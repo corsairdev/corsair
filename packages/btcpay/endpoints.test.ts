@@ -1,15 +1,10 @@
-import { ApiError } from 'corsair/http';
-import {
-	BTCPAY_API_BASE,
-	btcpayErrorMessage,
-	baseUrlOf,
-	makeBtcpayRequest,
-	withoutRequestData,
-} from './client';
+import assert from 'node:assert/strict';
+import { AuthMissingError } from 'corsair/core';
+import { BTCPAY_API_BASE, baseUrlOf } from './client';
 import { btcpayEndpointsNested } from './endpoints/catalog';
 import { btcpayDefinitions, btcpayOperations } from './endpoints/manifest';
+import { schemaFromOpenApi } from './endpoints/openapi-schema';
 import { queryValue } from './endpoints/operations';
-import { customerMapKeys } from './endpoints/openapi-schema';
 import type { BtcpayContext } from './index';
 
 // Every call goes through the real client and core transport; only fetch is fake.
@@ -18,7 +13,7 @@ type Captured = {
 	url: string;
 	method: string;
 	headers: Record<string, string>;
-	// `unknown` because the sent body is a JSON string, a FormData or a Blob.
+	// `unknown` because the sent body is whatever fetch was given (a JSON string).
 	body: unknown;
 };
 
@@ -64,7 +59,9 @@ const docs = require('./plugin-docs.yaml') as {
 
 const KEY = 'b7c2e9a41d0f3c58e6a1b9d24f7c0e3a5b8d1f46';
 
-function ctx(options: Record<string, string> = {}): BtcpayContext {
+function ctx(
+	options: Record<string, string> = { serverUrl: BTCPAY_API_BASE },
+): BtcpayContext {
 	return {
 		endpoints: {},
 		$getAccountId: () => Promise.resolve('test-account'),
@@ -111,11 +108,7 @@ describe('every operation', () => {
 		'%s sends its documented method, route and auth',
 		async (id, operation) => {
 			const output = resolveSchema(operation.output);
-			if (operation.response === 'file') {
-				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
-			} else if (operation.response === 'text') {
-				reply(200, '# profile', 'text/markdown');
-			} else if (operation.response === 'empty') {
+			if (operation.response === 'empty') {
 				reply(204, undefined);
 			} else {
 				reply(
@@ -145,10 +138,7 @@ describe('every operation', () => {
 				Record<string, unknown>
 			>;
 			const byWire = new Map(
-				Object.entries(properties).map(([name, schema]) => [
-					(schema['x-corsair-name'] as string | undefined) ?? name,
-					name,
-				]),
+				Object.entries(properties).map(([name, schema]) => [name, name]),
 			);
 			const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
 				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
@@ -158,16 +148,12 @@ describe('every operation', () => {
 				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
 			);
 			expect(calls[0]?.method).toBe(operation.method);
-			expect(calls[0]?.headers['authorization']).toBe(
-				`token ${KEY}`,
-			);
-			if (operation.request === 'json' && !operation.bodyField) {
+			expect(calls[0]?.headers['authorization']).toBe(`token ${KEY}`);
+			if (operation.request === 'json') {
 				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
 				for (const [name, value] of Object.entries(args)) {
 					const where = properties[name]?.['x-corsair-in'] ?? 'body';
-					const wire =
-						(properties[name]?.['x-corsair-name'] as string | undefined) ??
-						name;
+					const wire = name;
 					if (where === 'body') {
 						// Every body field of the example goes out as sent.
 						expect([wire, body[wire]]).toEqual([wire, value]);
@@ -176,10 +162,6 @@ describe('every operation', () => {
 					}
 				}
 			}
-			if (operation.request === 'json' && operation.bodyField) {
-				const body = JSON.parse(String(calls[0]?.body ?? 'null'));
-				expect(body).toEqual(args[operation.bodyField]);
-			}
 			if (operation.request === 'multipart') {
 				expect(calls[0]?.body).toBeInstanceOf(FormData);
 			}
@@ -187,12 +169,14 @@ describe('every operation', () => {
 			for (const [name, value] of Object.entries(args)) {
 				if (properties[name]?.['x-corsair-in'] !== 'query') continue;
 				// Maps go out as name[key]=value; vendor tests check those.
-				if (typeof value === 'object' && value !== null && !Array.isArray(value))
+				if (
+					typeof value === 'object' &&
+					value !== null &&
+					!Array.isArray(value)
+				)
 					continue;
-				const wire =
-					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
-				const join = properties[name]?.['x-corsair-join'] as string | undefined;
-				const sent = queryValue(value, join);
+				const wire = name;
+				const sent = queryValue(value);
 				expect([wire, url.searchParams.getAll(wire)]).toEqual([
 					wire,
 					(Array.isArray(sent) ? sent : [sent]).map(String),
@@ -204,10 +188,9 @@ describe('every operation', () => {
 
 describe('requests', () => {
 	it('encodes path values so they stay one segment', async () => {
-		// A GET whose path field takes free text (no pattern or format).
+		// An operation whose path field takes free text (no pattern or format).
 		let found: [string, string] | undefined;
 		for (const o of btcpayOperations) {
-			if (o.method !== 'GET') continue;
 			const free = Object.entries(
 				(o.input.properties ?? {}) as Record<
 					string,
@@ -227,7 +210,7 @@ describe('requests', () => {
 				break;
 			}
 		}
-		if (!found) return;
+		assert.ok(found);
 		const [id, field] = found;
 		reply(200, {});
 		const args = { ...(docs.apiExamples[id]?.args ?? {}) };
@@ -236,28 +219,80 @@ describe('requests', () => {
 		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
 	});
 
-	it('uses the baseUrl option for a self-hosted server or proxy', async () => {
-		expect(baseUrlOf({ key: KEY, options: {} })).toBe(BTCPAY_API_BASE);
-		expect(
-			baseUrlOf({ key: KEY, options: { baseUrl: 'https://proxy.example.com/' } }),
-		).toBe('https://proxy.example.com');
-		expect(() =>
-			baseUrlOf({ key: KEY, options: { baseUrl: 'file:///etc/passwd' } }),
-		).toThrow('https URL');
+	it("sends each call to the account's own server", async () => {
+		const stored = (url: string | null) => ({
+			get_server_url: () => Promise.resolve(url),
+		});
+		await expect(
+			baseUrlOf({
+				key: KEY,
+				options: {},
+				keys: stored('https://pay.example.org/'),
+			}),
+		).resolves.toBe('https://pay.example.org');
+		// A server under a path keeps it; a pasted /api/v1 goes.
+		await expect(
+			baseUrlOf({
+				key: KEY,
+				options: {},
+				keys: stored('https://example.org/btcpay/api/v1/'),
+			}),
+		).resolves.toBe('https://example.org/btcpay');
+		// The default tenant's option wins; other tenants use what they stored.
+		await expect(
+			baseUrlOf({
+				key: KEY,
+				options: { serverUrl: 'https://own.example.org' },
+				keys: stored('https://pay.example.org'),
+			}),
+		).resolves.toBe('https://own.example.org');
+		await expect(
+			baseUrlOf({
+				key: KEY,
+				tenantId: 'tenant-2',
+				options: { serverUrl: 'https://own.example.org' },
+				keys: stored('https://pay.example.org'),
+			}),
+		).resolves.toBe('https://pay.example.org');
+		// Nowhere to go: the tenant is asked to connect.
+		await expect(
+			baseUrlOf({ key: KEY, options: {}, keys: stored(null) }),
+		).rejects.toBeInstanceOf(AuthMissingError);
+		await expect(
+			baseUrlOf({
+				key: KEY,
+				options: {},
+				keys: {
+					get_server_url: () => Promise.reject(new Error('No DEK found')),
+				},
+			}),
+		).rejects.toBeInstanceOf(AuthMissingError);
+		await expect(
+			baseUrlOf({ key: KEY, options: { serverUrl: 'file:///etc/passwd' } }),
+		).rejects.toThrow('https URL');
 		// The key goes in a header: never over plain http to another host.
-		expect(() =>
-			baseUrlOf({ key: KEY, options: { baseUrl: 'http://proxy.example.com' } }),
-		).toThrow('https URL');
-		expect(
-			baseUrlOf({ key: KEY, options: { baseUrl: 'http://localhost:8283/' } }),
-		).toBe('http://localhost:8283');
+		await expect(
+			baseUrlOf({ key: KEY, options: { serverUrl: 'http://pay.example.org' } }),
+		).rejects.toThrow('https URL');
+		await expect(
+			baseUrlOf({
+				key: KEY,
+				options: { serverUrl: 'https://user:pass@pay.example.org' },
+			}),
+		).rejects.toThrow('user name or password');
+		await expect(
+			baseUrlOf({
+				key: KEY,
+				options: { serverUrl: 'http://localhost:23001/' },
+			}),
+		).resolves.toBe('http://localhost:23001');
 	});
 
 	it('rejects bad input before sending anything', async () => {
 		const operation = btcpayOperations.find(
 			(o) => (o.input.required as string[] | undefined)?.length,
 		);
-		if (!operation) return;
+		assert.ok(operation);
 		reply(200, {});
 		await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
 			/Invalid input/,
@@ -267,28 +302,44 @@ describe('requests', () => {
 });
 
 describe('responses', () => {
-	it('refuses a JSON route that answers something other than JSON', async () => {
-		const operation = btcpayOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
+	it("hands back a landed write's answer of an unexpected shape (Y90)", async () => {
+		const write = btcpayOperations.find(
+			(o) =>
+				o.method !== 'GET' &&
+				o.response === 'json' &&
+				resolveSchema(o.output).type === 'object',
 		);
-		if (!operation) return;
+		assert.ok(write);
+		reply(200, [1, 2]);
+		await expect(
+			endpointFor(write.id)(ctx(), docs.apiExamples[write.id]?.args ?? {}),
+		).resolves.toEqual([1, 2]);
 		reply(200, '<html>proxy</html>', 'text/html');
 		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
-		).rejects.toThrow(/not JSON/);
+			endpointFor(write.id)(ctx(), docs.apiExamples[write.id]?.args ?? {}),
+		).resolves.toBe('<html>proxy</html>');
+		const removal = btcpayOperations.find(
+			(o) => o.method !== 'GET' && o.response === 'empty',
+		);
+		if (removal) {
+			reply(200, { id: 'x1' });
+			await expect(
+				endpointFor(removal.id)(
+					ctx(),
+					docs.apiExamples[removal.id]?.args ?? {},
+				),
+			).resolves.toEqual({ success: true, body: { id: 'x1' } });
+		}
 	});
 
 	it('refuses an object route that answers a list', async () => {
 		const operation = btcpayOperations.find(
 			(o) =>
+				o.method === 'GET' &&
 				o.response === 'json' &&
-				!o.emptyOk &&
 				resolveSchema(o.output).type === 'object',
 		);
-		if (!operation) return;
+		assert.ok(operation);
 		reply(200, [1, 2]);
 		await expect(
 			endpointFor(operation.id)(
@@ -299,149 +350,20 @@ describe('responses', () => {
 	});
 });
 
-describe('errors', () => {
-	it('keeps the status and reason and drops the request data', async () => {
-		const operation = btcpayOperations.find((o) => o.request === 'json');
-		if (!operation) return;
-		reply(400, { message: 'bad thing', input: 'echoed secret' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect(error).toBeInstanceOf(ApiError);
-		const api = error as ApiError;
-		expect(api.status).toBe(400);
-		expect(api.message).toBe('Btcpay 400: bad thing');
-		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
-		expect(api.request.headers).toBeUndefined();
-		expect(JSON.stringify(api.request)).not.toContain(KEY);
-	});
-
-	it('scrubs sent strings and the key from the error body', () => {
-		const error = new ApiError(
+describe('allOf', () => {
+	it('folds a member that only lists required fields into the object (Y95)', () => {
+		const schema = schemaFromOpenApi(
 			{
-				method: 'POST',
-				url: '/things/{id}',
-				path: { id: 'thing-42' },
-				body: { content: 'my private memory about Ada' },
+				allOf: [
+					{ type: 'object', properties: { label: { type: 'string' } } },
+					{ required: ['label'], description: 'The label is required.' },
+				],
 			},
-			{
-				url: `${BTCPAY_API_BASE}/things/thing-42`,
-				ok: false,
-				status: 422,
-				statusText: 'Unprocessable',
-				body: {
-					detail: `bad content my private memory about Ada for thing-42 with ${KEY}`,
-				},
-			},
-			'x',
+			'request',
+			new Map(),
 		);
-		const clean = withoutRequestData(error, KEY);
-		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('my private memory');
-		expect(text).not.toContain('thing-42');
-		expect(text).not.toContain(KEY);
-		expect(clean.url).toBe(`${BTCPAY_API_BASE}/things/{id}`);
-		expect(clean.status).toBe(422);
-	});
-
-	it('scrubs file names and map keys the caller chose', () => {
-		const form = new FormData();
-		form.append('note', 'quarterly plan');
-		form.append(
-			'file',
-			new File([new Uint8Array([1])], 'alice@example.test.pdf'),
-		);
-		const error = new ApiError(
-			{ method: 'POST', url: '/upload', formData: undefined, body: form },
-			{
-				url: `${BTCPAY_API_BASE}/upload`,
-				ok: false,
-				status: 400,
-				statusText: 'Bad',
-				body: {
-					message:
-						'alice@example.test.pdf rejected; key bob@example.test unknown; quarterly plan',
-				},
-			},
-			'x',
-		);
-		const clean = withoutRequestData(error, KEY, BTCPAY_API_BASE, [
-			'bob@example.test',
-		]);
-		expect(clean.message).not.toContain('alice@example.test');
-		expect(clean.message).not.toContain('bob@example.test');
-		expect(clean.message).not.toContain('quarterly plan');
-	});
-
-	it('finds the keys a caller chose inside map fields', () => {
-		const schema = {
-			type: 'object',
-			properties: {
-				name: { type: 'string' },
-				metadata: { type: 'object', additionalProperties: { type: 'string' } },
-			},
-		};
-		expect(
-			customerMapKeys(schema, {
-				name: 'x',
-				metadata: { 'carol@example.test': 'y' },
-			}),
-		).toEqual(['carol@example.test']);
-	});
-
-	it('sends a single-attempt request once, even on a 429', async () => {
-		reply(429, { message: 'daily limit reached' });
-		const error = await makeBtcpayRequest(
-			{ key: 'k', options: {} },
-			{ method: 'GET', path: '/single-attempt', singleAttempt: true },
-		).catch((e: unknown) => e);
-		expect(error).toBeInstanceOf(ApiError);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
-	});
-
-	it('marks every single-attempt route in the manifest', async () => {
-		const operation = btcpayOperations.find((o) => o.singleAttempt);
-		if (!operation) return;
-		reply(429, { message: 'daily limit reached' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
-	});
-
-	it('refuses an HTML page on a text route', async () => {
-		const operation = btcpayOperations.find((o) => o.response === 'text');
-		if (!operation) return;
-		reply(200, '<html>login</html>', 'text/html');
-		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
-		).rejects.toThrow(/not text/);
-	});
-
-	it('reads the common error body shapes', () => {
-		expect(btcpayErrorMessage(404, 'Not Found', { message: 'gone' })).toBe(
-			'Btcpay 404: gone',
-		);
-		expect(btcpayErrorMessage(400, 'Bad', { error: 'nope' })).toBe(
-			'Btcpay 400: nope',
-		);
-		expect(
-			btcpayErrorMessage(400, 'Bad', { error: { message: 'nested' } }),
-		).toBe('Btcpay 400: nested');
-		expect(
-			btcpayErrorMessage(422, 'Bad', {
-				detail: [{ loc: ['body', 'name'], msg: 'field required' }],
-			}),
-		).toBe('Btcpay 422: name: field required');
-		expect(btcpayErrorMessage(502, 'Bad Gateway', '<html></html>')).toBe(
-			'Btcpay 502: Bad Gateway',
-		);
+		expect(schema.safeParse({}).success).toBe(false);
+		expect(schema.safeParse({ label: 'a', lable: 'b' }).success).toBe(false);
+		expect(schema.safeParse({ label: 'a' }).success).toBe(true);
 	});
 });

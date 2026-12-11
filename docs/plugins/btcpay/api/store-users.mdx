@@ -1,0 +1,294 @@
+---
+title: "BTCPay Server API: Store Users"
+sidebarTitle: "Store Users"
+description: "BTCPay Server API reference for Store Users: 8 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`storeUsers.add`
+
+Add a store user. By default, this creates a store invitation. To add the user directly, set requireInvitation to false; this requires server settings permission. Body: id, storeRole, requireInvitation. Permission: btcpay.store.canmodifystoresettings. Gives the user the role on the store, or creates an invitation BTCPay emails them (its token and link are left out of the answer).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.storeUsers.add({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	id: 'jonah@ridgelinecoffee.com',
+	storeRole: 'Employee',
+	requireInvitation: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `id` | `string` | No | The id or email of the user |
+| `storeRole` | `string` | No | The role of the user. Default roles are `Owner`, `Manager`, `Employee` and `Guest` |
+| `requireInvitation` | `boolean \| null` | No | Whether to create a store invitation instead of adding the user directly. Defaults to `true`. Setting this to `false` requires server settings permission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeInvitation` | `object \| null` | No | Invitation details when an invitation was created. |
+
+<AccordionGroup>
+<Accordion title="storeInvitation full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelInvitation
+
+`storeUsers.cancelInvitation`
+
+Cancel the specified user's pending store invitation. Permission: btcpay.store.canmodifystoresettings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.storeUsers.cancelInvitation({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', idOrEmail: 'maya@ridgelinecoffee.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `idOrEmail` | `string` | Yes | The user's id or email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`storeUsers.list`
+
+View users of the specified store. Permission: btcpay.store.canviewstoresettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.storeUsers.list({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  roleId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInvitations
+
+`storeUsers.listInvitations`
+
+View pending and expired invitations for the specified store. Permission: btcpay.store.canviewstoresettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.storeUsers.listInvitations({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  storeId?: string | null,
+  storeName?: string | null,
+  userId?: string | null,
+  userEmail?: string | null,
+  roleId?: string | null,
+  invitedByUserId?: string | null | null,
+  created?: string | null,
+  expiresAt?: string | null,
+  isExpired?: boolean | null,
+  isForCurrentUser?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`storeUsers.remove`
+
+Removes the specified store user. If there is no other owner, this endpoint will fail. Permission: btcpay.store.canmodifystoresettings. The user loses access to the store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.storeUsers.remove({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', idOrEmail: 'maya@ridgelinecoffee.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `idOrEmail` | `string` | Yes | The user's id or email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## resendInvitation
+
+`storeUsers.resendInvitation`
+
+Generate and deliver a new token for an existing pending store invitation. Permission: btcpay.store.canmodifystoresettings. Makes a new invitation token (the old one stops working) and emails the link; the token and link are left out of the answer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.storeUsers.resendInvitation({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', idOrEmail: 'maya@ridgelinecoffee.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `idOrEmail` | `string` | Yes | The user's id or email |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`storeUsers.update`
+
+Update the role of an existing store user. Body: id, storeRole. Permission: btcpay.store.canmodifystoresettings. Changes what the user can do in the store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.storeUsers.update({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', idOrEmail: 'maya@ridgelinecoffee.com', storeRole: 'Manager' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `idOrEmail` | `string` | Yes | The user's id or email |
+| `id` | `string` | No | The id or email of the user |
+| `storeRole` | `string` | No | The role of the user. Default roles are `Owner`, `Manager`, `Employee` and `Guest` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateRole
+
+`storeUsers.updateRole`
+
+Changes a store user's role: the body names the user (userId or email) and the role. Body: id, storeRole. Permission: btcpay.store.canmodifystoresettings. Changes what the user can do in the store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.storeUsers.updateRole({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', id: 'jonah@ridgelinecoffee.com', storeRole: 'Manager' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `id` | `string` | No | The id or email of the user |
+| `storeRole` | `string` | No | The role of the user. Default roles are `Owner`, `Manager`, `Employee` and `Guest` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+

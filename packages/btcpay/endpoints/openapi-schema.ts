@@ -1,4 +1,4 @@
-import { FileInputSchema, FileOutputSchema } from 'corsair/http';
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type {
 	BtcpayOpenApiSchema,
@@ -16,12 +16,12 @@ function isRecord(value: unknown): value is OpenApiDocument {
 
 /**
  * `request` keeps the published contract for what a caller sends: required
- * fields, closed enums, patterns, and length and number limits. Objects keep
- * keys the spec doesn't list, so a field Btcpay adds before this plugin is
- * regenerated still reaches it; Btcpay ignores or refuses a key it doesn't know.
- * Objects the spec closes (`additionalProperties: false`) refuse extra keys.
+ * fields, closed enums, patterns, and length and number limits. Objects
+ * refuse keys the spec doesn't list, at every depth, so a typo or a field the
+ * route doesn't take fails before anything is sent; free-form objects
+ * (metadata, `additionalProperties`) keep any key.
  *
- * `response` parses what Btcpay sends: every field is optional and nullable,
+ * `response` parses what BTCPay Server sends: every field is optional and nullable,
  * enums are open and unknown fields pass through, so a field the provider adds
  * or leaves empty doesn't fail a read. Types the spec declares (string, number,
  * array, object) are still checked.
@@ -40,10 +40,80 @@ function unionOf(options: z.ZodType[]): z.ZodType {
 	return z.union([first, second, ...rest]);
 }
 
+const UUID_TEXT =
+	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DATE_TEXT = /^\d{4}-\d{2}-\d{2}$/;
+// ISO 8601: seconds, fractions and the offset are optional, and an offset may
+// be hours only (`-07`, as some vendors' examples write it).
+const DATE_TIME_TEXT =
+	/^(\d{4}-\d{2}-\d{2})[Tt ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:[Zz]|[+-]\d{2}(?::?\d{2})?)?$/;
+const EMAIL_TEXT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** A calendar date that exists (no 2026-02-30). */
+function isRealDate(text: string): boolean {
+	const date = new Date(`${text}T00:00:00Z`);
+	return (
+		!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text
+	);
+}
+
+/** An ISO 8601 date-time on a real date and clock. */
+function isDateTime(text: string): boolean {
+	const parts = DATE_TIME_TEXT.exec(text);
+	return (
+		parts !== null &&
+		isRealDate(parts[1] ?? '') &&
+		Number(parts[2]) < 24 &&
+		Number(parts[3]) < 60 &&
+		Number(parts[4] ?? 0) < 61
+	);
+}
+
+/** An absolute URL with a scheme. */
+function isAbsoluteUrl(text: string): boolean {
+	try {
+		return /^[a-z][a-z0-9+.-]*:$/i.test(new URL(text).protocol);
+	} catch {
+		return false;
+	}
+}
+
 /**
- * The spec's `pattern` as a RegExp (an E.164 number, a hex hash, a handle).
+ * The spec's string formats, checked on inputs (Y103): a date of "yesterday"
+ * or an id that isn't a UUID is refused before anything is sent. A `date`
+ * also takes a full date-time, which some specs document for date fields.
+ * Answers are not checked against them: the vendor's own values pass as they
+ * come.
+ */
+const STRING_FORMATS: Record<
+	string,
+	{ test: (text: string) => boolean; message: string }
+> = {
+	uuid: { test: (text) => UUID_TEXT.test(text), message: 'Invalid UUID' },
+	uuid4: { test: (text) => UUID_TEXT.test(text), message: 'Invalid UUID' },
+	date: {
+		test: (text) =>
+			DATE_TEXT.test(text) ? isRealDate(text) : isDateTime(text),
+		message: 'Invalid date: expected YYYY-MM-DD',
+	},
+	'date-time': {
+		test: isDateTime,
+		message: 'Invalid date-time: expected ISO 8601, like 2026-12-10T09:30:00Z',
+	},
+	email: {
+		test: (text) => EMAIL_TEXT.test(text),
+		message: 'Invalid email address',
+	},
+	uri: {
+		test: isAbsoluteUrl,
+		message: 'Invalid URL: expected an absolute URL',
+	},
+};
+
+/**
+ * The spec's `pattern` as a RegExp (a hex hash, a handle).
  * A pattern JavaScript can't compile is skipped rather than failing the whole
- * schema: Btcpay still checks it.
+ * schema: BTCPay Server still checks it.
  */
 // `unknown` is necessary because the keyword comes from provider JSON.
 function patternOf(value: unknown): RegExp | undefined {
@@ -66,7 +136,7 @@ function withDescription(schema: z.ZodType, value: OpenApiDocument) {
 
 /**
  * An open enum for responses: any value of the declared type, so a status
- * Btcpay adds later still parses, but never a value of another type.
+ * BTCPay Server adds later still parses, but never a value of another type.
  */
 // `unknown` is necessary because enum and const members are provider JSON scalars of any type.
 function openScalarSchema(type: unknown, members: unknown[]): z.ZodType {
@@ -140,6 +210,24 @@ function resolve(value: unknown): unknown {
 	return current;
 }
 
+/** Keys an allOf member may carry without being a schema of its own (Y95). */
+const ANNOTATION_KEYS: ReadonlySet<string> = new Set([
+	'required',
+	'readOnly',
+	'writeOnly',
+	'description',
+	'title',
+	'example',
+	'examples',
+	'deprecated',
+	'nullable',
+]);
+
+function isAnnotationOnly(member: OpenApiDocument): boolean {
+	const keys = Object.keys(member);
+	return keys.length > 0 && keys.every((key) => ANNOTATION_KEYS.has(key));
+}
+
 /**
  * allOf members that are all objects merge into one object (a spec uses allOf
  * to attach a description to a $ref, or to build one object from its parts). Returns undefined
@@ -156,6 +244,16 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 			part = mergeAllOf(part.allOf);
 		}
 		if (!isRecord(part)) return undefined;
+		// A member with only annotations (`required`, `readOnly`, a description) adds
+		// its required names to the object; it is not a schema of its own (Y95).
+		if (isAnnotationOnly(part)) {
+			if (Array.isArray(part.required)) {
+				for (const name of part.required) {
+					if (typeof name === 'string') required.push(name);
+				}
+			}
+			continue;
+		}
 		if (Array.isArray(part.oneOf) || Array.isArray(part.anyOf)) {
 			return undefined;
 		}
@@ -178,11 +276,115 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	return { type: 'object', properties, required };
 }
 
+// `unknown` because a property schema is raw provider JSON Schema.
+function constantsOf(value: unknown): unknown[] | undefined {
+	if (!isRecord(value)) return undefined;
+	if ('const' in value) return [value.const];
+	const members = Array.isArray(value.enum)
+		? value.enum.filter((member) => member !== null)
+		: [];
+	return members.length > 0 ? members : undefined;
+}
+
+/**
+ * A union member's object schemas: itself, or the members of the union it is
+ * (Polar's SystemEvent inside Event), followed a few levels deep.
+ */
+// `unknown` because union members are raw provider JSON Schema documents.
+function objectsOf(member: unknown, depth = 0): unknown[] {
+	const resolved = resolve(member);
+	if (!isRecord(resolved) || isRecord(resolved.properties) || depth > 4) {
+		return [resolved];
+	}
+	const list = Array.isArray(resolved.oneOf)
+		? resolved.oneOf
+		: Array.isArray(resolved.anyOf)
+			? resolved.anyOf
+			: undefined;
+	if (!list) return [resolved];
+	return list
+		.filter((entry) => !isNullSchema(entry))
+		.flatMap((entry) => objectsOf(entry, depth + 1));
+}
+
+/**
+ * The property every member fixes to its own constants (a tag such as a field
+ * value's `type`; a member may take a few), with each member's values;
+ * undefined when there is none or two members share a value.
+ */
+// `unknown` because union members are raw provider JSON Schema documents.
+function unionTag(
+	members: unknown[],
+): { property: string; values: unknown[][] } | undefined {
+	const objects = members.map((member) => objectsOf(member));
+	const first = objects[0]?.[0];
+	if (!isRecord(first) || !isRecord(first.properties)) return undefined;
+	for (const property of Object.keys(first.properties)) {
+		// A member that is itself a union takes every tag its members fix.
+		const values = objects.map((parts) => {
+			const tags = parts.map((part) =>
+				isRecord(part) && isRecord(part.properties)
+					? constantsOf(part.properties[property])
+					: undefined,
+			);
+			if (tags.some((entry) => entry === undefined)) return undefined;
+			return [...new Set((tags as unknown[][]).flat())];
+		});
+		if (values.some((tags) => tags === undefined)) continue;
+		const all = (values as unknown[][]).flat();
+		if (new Set(all).size === all.length) {
+			return { property, values: values as unknown[][] };
+		}
+	}
+	return undefined;
+}
+
+/**
+ * A response union. Response schemas leave constants open (a newer API may
+ * add a value), so when every member fixes a tag property, a value with a
+ * known tag must also parse as the member that tag names; an unknown tag
+ * only has to match the union. The union itself is unchanged, so the docs
+ * list each member once.
+ */
+// `unknown` because union members are raw provider JSON Schema documents.
+function taggedUnion(members: unknown[], built: z.ZodType[]): z.ZodType {
+	const tag = members.length > 1 ? unionTag(members) : undefined;
+	if (!tag) return unionOf(built);
+	const { property, values } = tag;
+	return unionOf(built).refine(
+		(value) => {
+			const named = isRecord(value) ? value[property] : undefined;
+			const index = values.findIndex((tags) => tags.includes(named));
+			return index === -1 || built[index]?.safeParse(value).success === true;
+		},
+		{ message: `does not match the member its ${property} names` },
+	);
+}
+
+/**
+ * A request body's tagged members (q2-gen.py `x-corsair-variants`): the tag
+ * property and, per tag value, that member's own schema for each field.
+ */
+// `unknown` because the manifest entry is raw JSON.
+function variantsOf(
+	value: unknown,
+):
+	| { property: string; members: Record<string, Record<string, unknown>> }
+	| undefined {
+	if (!isRecord(value) || typeof value.property !== 'string') return undefined;
+	if (!isRecord(value.members)) return undefined;
+	const members: Record<string, Record<string, unknown>> = {};
+	for (const [tag, fields] of Object.entries(value.members)) {
+		if (isRecord(fields)) members[tag] = fields;
+	}
+	return { property: value.property, members };
+}
+
 /** References being built right now (conversion is synchronous). */
 const building = new Set<string>();
 
 // `unknown` is necessary because schema conversion starts with untrusted provider JSON.
-function schemaFromOpenApi(
+export function schemaFromOpenApi(
 	value: unknown,
 	mode: SchemaMode,
 	cache: Map<string, z.ZodType>,
@@ -207,11 +409,7 @@ function schemaFromOpenApi(
 			// fields) would show as a disabled field.
 			building.add(cacheKey);
 			try {
-				schema = schemaFromOpenApi(
-					btcpayDefinitions[reference],
-					mode,
-					cache,
-				);
+				schema = schemaFromOpenApi(btcpayDefinitions[reference], mode, cache);
 			} finally {
 				building.delete(cacheKey);
 			}
@@ -248,9 +446,10 @@ function schemaFromOpenApi(
 		if (!Array.isArray(list)) continue;
 		const members = list.filter((member) => !isNullSchema(member));
 		if (members.length > 0 && members.every(isConstraintOnly)) break;
-		const schema = unionOf(
-			members.map((member) => schemaFromOpenApi(member, mode, cache)),
+		const built = members.map((member) =>
+			schemaFromOpenApi(member, mode, cache),
 		);
+		const schema = strict ? unionOf(built) : taggedUnion(members, built);
 		const isNullable = nullable || members.length !== list.length;
 		return withDescription(isNullable ? schema.nullable() : schema, value);
 	}
@@ -270,6 +469,7 @@ function schemaFromOpenApi(
 					cache,
 				)
 			: value.allOf
+					.filter((member) => !(isRecord(member) && isAnnotationOnly(member)))
 					.map((member) => schemaFromOpenApi(member, mode, cache))
 					.reduce((left, right) => z.intersection(left, right));
 		return withDescription(nullable ? schema.nullable() : schema, value);
@@ -292,17 +492,29 @@ function schemaFromOpenApi(
 		const minLength = value.minLength;
 		const maxLength = value.maxLength;
 		if (strict && typeof minLength === 'number') {
-			stringSchema = stringSchema.refine((text) => [...text].length >= minLength, {
-				message: `Too short: expected at least ${minLength} characters`,
-			});
+			stringSchema = stringSchema.refine(
+				(text) => [...text].length >= minLength,
+				{
+					message: `Too short: expected at least ${minLength} characters`,
+				},
+			);
 		}
 		if (strict && typeof maxLength === 'number') {
-			stringSchema = stringSchema.refine((text) => [...text].length <= maxLength, {
-				message: `Too long: expected at most ${maxLength} characters`,
-			});
+			stringSchema = stringSchema.refine(
+				(text) => [...text].length <= maxLength,
+				{
+					message: `Too long: expected at most ${maxLength} characters`,
+				},
+			);
 		}
 		const pattern = strict ? patternOf(value.pattern) : undefined;
 		if (pattern) stringSchema = stringSchema.regex(pattern);
+		const format = strict ? STRING_FORMATS[String(value.format)] : undefined;
+		if (format) {
+			stringSchema = stringSchema.refine(format.test, {
+				message: format.message,
+			});
+		}
 		schema = stringSchema;
 		// The string member of a `["integer", "string"]` field (a page size) carries
 		// the field's range too: a digit string gets the same bounds as the number.
@@ -387,10 +599,24 @@ function schemaFromOpenApi(
 							? propertySchema.optional()
 							: propertySchema.nullish();
 			}
-			// Unknown keys are kept (see SchemaMode), except in a request object the
-			// spec closes with `additionalProperties: false`.
-			let objectSchema =
-				strict && value.additionalProperties === false
+			// A request object refuses keys the spec doesn't list, at every depth
+			// (Y36), unless it is free-form (no properties, or any key allowed by
+			// `additionalProperties`). Answers keep unknown keys (see SchemaMode).
+			const freeForm =
+				Object.keys(properties).length === 0 ||
+				value.additionalProperties === true ||
+				isRecord(value.additionalProperties);
+			// Named fields plus typed extra keys (event metadata: `_cost`, `_llm`,
+			// then scalars): a request checks the extra values as well.
+			const extra =
+				strict &&
+				Object.keys(properties).length > 0 &&
+				isRecord(value.additionalProperties)
+					? schemaFromOpenApi(value.additionalProperties, mode, cache)
+					: undefined;
+			let objectSchema = extra
+				? z.object(shape).catchall(extra)
+				: strict && !freeForm
 					? z.object(shape).strict()
 					: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
@@ -400,15 +626,55 @@ function schemaFromOpenApi(
 				objectSchema = objectSchema.superRefine((input, ctx) => {
 					const given = input as Record<string, unknown>;
 					const met = alternatives.some((names) =>
-						names.every((name) => given[name] !== undefined && given[name] !== null),
+						names.every(
+							(name) => given[name] !== undefined && given[name] !== null,
+						),
 					);
 					if (!met) {
 						ctx.addIssue({
 							code: 'custom',
-							message: `Btcpay needs at least one of: ${alternatives
+							message: `BTCPay Server needs at least one of: ${alternatives
 								.map((names) => names.join(' + '))
 								.join(', ')}`,
 						});
+					}
+				});
+			}
+			// A body flattened from a tagged union (x-corsair-variants): each
+			// field that differs between members must also parse as the member
+			// its tag names, not only as whichever member happens to fit.
+			const variants = strict
+				? variantsOf(value['x-corsair-variants'])
+				: undefined;
+			if (variants) {
+				const members = new Map(
+					Object.entries(variants.members).map(([tag, fields]) => [
+						tag,
+						Object.entries(fields).map(
+							([name, field]) =>
+								[name, schemaFromOpenApi(field, mode, cache)] as const,
+						),
+					]),
+				);
+				objectSchema = objectSchema.superRefine((input, ctx) => {
+					const given = input as Record<string, unknown>;
+					const tag = given[variants.property];
+					const fields = typeof tag === 'string' ? members.get(tag) : undefined;
+					for (const [name, field] of fields ?? []) {
+						// Only an omitted field is skipped: an explicit null must suit the
+						// member too (`email: null` fits a team customer, not an individual).
+						if (given[name] === undefined) continue;
+						const parsed = field.safeParse(given[name]);
+						if (parsed.success) continue;
+						for (const issue of parsed.error.issues) {
+							// The issue keeps its code: an unknown key is still reported by
+							// count and the member's field names, never the key sent (Y47).
+							ctx.addIssue({
+								...issue,
+								path: [name, ...issue.path],
+								message: `${issue.message} (for ${variants.property} ${tag})`,
+							});
+						}
 					}
 				});
 			}
@@ -421,23 +687,12 @@ function schemaFromOpenApi(
 	return withDescription(nullable ? schema.nullable() : schema, value);
 }
 
-/** What a route that answers with text (Markdown, plain text) returns. */
-export const BtcpayTextResponseSchema = z
-	.object({
-		text: z.string().describe('The response body as text.'),
-		contentType: z
-			.string()
-			.nullable()
-			.describe('The content type Btcpay answered with.'),
-	})
-	.strict();
-
 /** What a call that answers 2xx with no body returns. */
 export const BtcpayEmptyResponseSchema = z
 	.object({
 		success: z
 			.literal(true)
-			.describe('Btcpay accepted the call; it answered with no body.'),
+			.describe('BTCPay Server accepted the call; it answered with no body.'),
 	})
 	.strict();
 
@@ -451,11 +706,9 @@ const operationsById = new Map(
 	btcpayOperations.map((operation) => [operation.id, operation]),
 );
 
-export function btcpayOperationFor(
-	id: string,
-): BtcpayOperationDefinition {
+export function btcpayOperationFor(id: string): BtcpayOperationDefinition {
 	const operation = operationsById.get(id);
-	if (!operation) throw new Error('Btcpay operation is unavailable');
+	if (!operation) throw new Error('BTCPay Server operation is unavailable');
 	return operation;
 }
 
@@ -485,31 +738,20 @@ export function getBtcpayInputSchema(
 
 function buildOutputSchema(operation: BtcpayOperationDefinition): z.ZodType {
 	if (operation.response === 'empty') return BtcpayEmptyResponseSchema;
-	if (operation.response === 'file') return FileOutputSchema;
-	// The top-level response stays non-null: a null or empty body is malformed,
-	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
-	if (operation.response === 'text') return BtcpayTextResponseSchema;
-	const schema = schemaFromOpenApi(
-		operation.output,
-		'response',
-		definitionCache,
-	);
-	const paging = operation.headerCursor;
-	if (paging) {
-		return z
-			.object({
-				[paging.items]: schema.describe('This page of results.'),
-				nextCursor: z
-					.string()
-					.nullable()
-					.describe(
-						`Pass as ${paging.input} to read the next page; null on the last page.`,
-					),
-			});
+	// The top-level response stays non-null: a null or empty body is malformed.
+	return schemaFromOpenApi(operation.output, 'response', definitionCache);
+}
+
+/**
+ * A component schema by name (a webhook payload such as
+ * `WebhookInvoiceSettledEvent`), built on first use like the response
+ * schemas: unknown keys are kept.
+ */
+export function getBtcpayDefinitionSchema(name: string): z.ZodType {
+	if (!Object.hasOwn(btcpayDefinitions, name)) {
+		throw new Error('BTCPay Server schema is unavailable');
 	}
-	return operation.emptyOk
-		? z.union([schema, BtcpayEmptyResponseSchema])
-		: schema;
+	return schemaFromOpenApi({ $ref: name }, 'response', definitionCache);
 }
 
 export function getBtcpayOutputSchema(id: string): z.ZodType {
@@ -554,31 +796,28 @@ export const btcpayInputSchemas = lazyRecord(getBtcpayInputSchema);
 export const btcpayOutputSchemas = lazyRecord(getBtcpayOutputSchema);
 
 /**
- * - `path`, `query`, `header`: the named parameter.
+ * - `path`, `query`: the named parameter.
  * - `body`: one field of the JSON body (the default).
- * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
  */
-export type BtcpayFieldLocation = 'path' | 'query' | 'header' | 'body' | 'rawBody';
+export type BtcpayFieldLocation = 'path' | 'query' | 'body';
+
+const HANDLED_LOCATIONS: ReadonlySet<string> = new Set([
+	'path',
+	'query',
+	'body',
+]);
 
 export type BtcpayInputField = {
 	name: string;
 	in: BtcpayFieldLocation;
 	/** The name on the wire when the input renames it (a body field that clashes with a path id). */
 	wire: string;
-	/** The HTTP header a header field is sent as. */
-	header?: string;
-	/** A query list sent as one joined value (`include=chunks,memories`). */
-	join?: string;
-	/** A path value that may hold slashes (a file path): each segment is encoded on its own. */
-	slashes?: boolean;
 };
 
 const fieldCache = new Map<string, readonly BtcpayInputField[]>();
 
 /** Where each named input goes. Body fields are whatever is left over. */
-export function btcpayInputFields(
-	id: string,
-): readonly BtcpayInputField[] {
+export function btcpayInputFields(id: string): readonly BtcpayInputField[] {
 	let fields = fieldCache.get(id);
 	if (fields) return fields;
 	const operation = btcpayOperationFor(id);
@@ -589,22 +828,16 @@ export function btcpayInputFields(
 		const record = isRecord(property) ? property : {};
 		const location =
 			typeof record['x-corsair-in'] === 'string'
-				? (record['x-corsair-in'] as BtcpayFieldLocation)
+				? record['x-corsair-in']
 				: 'body';
+		// A location operations.ts doesn't send would drop the field silently.
+		if (!HANDLED_LOCATIONS.has(location)) {
+			throw new Error(`BTCPay Server field ${name} has an unknown location`);
+		}
 		return {
 			name,
-			in: location,
-			wire:
-				typeof record['x-corsair-name'] === 'string'
-					? record['x-corsair-name']
-					: name,
-			...(typeof record['x-corsair-header'] === 'string'
-				? { header: record['x-corsair-header'] }
-				: {}),
-			...(typeof record['x-corsair-join'] === 'string'
-				? { join: record['x-corsair-join'] }
-				: {}),
-			...(record['x-corsair-slashes'] === true ? { slashes: true } : {}),
+			in: location as BtcpayFieldLocation,
+			wire: name,
 		};
 	});
 	fieldCache.set(id, fields);
@@ -612,35 +845,39 @@ export function btcpayInputFields(
 }
 
 /**
- * The keys a caller chose inside map-shaped fields (metadata, filters by
- * key): customer data the transport can't tell from field names, so the
- * client scrubs them from error bodies too. Declared field names are not
- * collected.
+ * The fields the object at `path` declares (every union member's), for an
+ * unknown-key error: names from the spec, never the keys the caller sent.
  */
-// `unknown` because the walk pairs a validated value with its raw JSON Schema.
-export function customerMapKeys(schema: unknown, value: unknown, depth = 0): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
-	const options = alternatives(schema);
-	if (Array.isArray(value)) {
-		const items = options.find((option) => option.items !== undefined)?.items;
-		return value.flatMap((item) => customerMapKeys(items, item, depth + 1));
-	}
-	const keys: string[] = [];
-	for (const [key, inner] of Object.entries(value)) {
+export function btcpayFieldsAt(
+	id: string,
+	path: readonly PropertyKey[],
+	mode: 'input' | 'output',
+): string[] {
+	const operation = btcpayOperationFor(id);
+	// `unknown` is necessary because the walk covers raw JSON Schema documents.
+	let current: unknown = mode === 'input' ? operation.input : operation.output;
+	for (const segment of path) {
+		const options = alternatives(current);
+		if (typeof segment === 'number') {
+			current = options.find((option) => option.items !== undefined)?.items;
+			continue;
+		}
+		const key = String(segment);
 		const declared = options.find(
 			(option) => isRecord(option.properties) && key in option.properties,
 		);
-		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
-			continue;
-		}
-		keys.push(key);
-		const map = options.find((option) =>
-			isRecord(option.additionalProperties),
-		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
+		current =
+			declared && isRecord(declared.properties)
+				? declared.properties[key]
+				: options.find((option) => isRecord(option.additionalProperties))
+						?.additionalProperties;
 	}
-	return keys;
+	const names = new Set<string>();
+	for (const option of alternatives(current)) {
+		if (!isRecord(option.properties)) continue;
+		for (const name of Object.keys(option.properties)) names.add(name);
+	}
+	return [...names];
 }
 
 /** Shown in place of a map key (a metadata key, a header name) in an issue path. */
@@ -675,15 +912,7 @@ export function maskedIssuePath(
 	// `unknown` is necessary because the walk covers raw JSON Schema documents.
 	let current: unknown = mode === 'input' ? operation.input : operation.output;
 	const parts: string[] = [];
-	let rest = path;
-	// A header-paged output wraps the documented list in `{ <items>, nextCursor }`.
-	const paging = mode === 'output' ? operation.headerCursor : undefined;
-	if (paging && (path[0] === paging.items || path[0] === 'nextCursor')) {
-		parts.push(String(path[0]));
-		if (path[0] === 'nextCursor') return parts.join('.');
-		rest = path.slice(1);
-	}
-	for (const segment of rest) {
+	for (const segment of path) {
 		const options = alternatives(current);
 		if (typeof segment === 'number') {
 			parts.push(String(segment));

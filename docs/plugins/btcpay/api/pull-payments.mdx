@@ -1,0 +1,403 @@
+---
+title: "BTCPay Server API: Pull Payments"
+sidebarTitle: "Pull Payments"
+description: "BTCPay Server API reference for Pull Payments: 8 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`pullPayments.archive`
+
+Archive this pull payment (Will cancel all payouts awaiting for payment). The store is resolved automatically from the pull payment. Permission: btcpay.store.canarchivepullpayments. Its link stops taking claims; payouts already claimed stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.pullPayments.archive({ pullPaymentId: 'TxWsC8AhwfRwKfyt7EqwXWSJiXx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pullPaymentId` | `string` | Yes | The ID of the pull payment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`pullPayments.create`
+
+A pull payment allows its receiver to ask for payouts up to amount of currency every period. Body: name, description, amount, currency, BOLT11Expiration, autoApproveClaims, startsAt, expiresAt, payoutMethods. Permission: btcpay.store.cancreatenonapprovedpullpayments or btcpay.store.cancreatepullpayments. The pull payment's link (viewLink) lets whoever has it claim payouts up to the amount from the store's funds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.pullPayments.create({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	name: 'Refund RC-1042',
+	amount: '18.50',
+	currency: 'USD',
+	autoApproveClaims: false,
+	payoutMethods: ['BTC-CHAIN', 'BTC-LN'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `name` | `string \| null` | No | The name of the pull payment |
+| `description` | `string \| null` | No | The description of the pull payment |
+| `amount` | `string` | No | The amount in `currency` of this pull payment as a decimal string |
+| `currency` | `string` | No | The currency of the amount. |
+| `BOLT11Expiration` | `string \| null` | No | If lightning is activated, do not accept BOLT11 invoices with expiration less than … days |
+| `autoApproveClaims` | `boolean \| null` | No | Any payouts created for this pull payment will skip the approval phase upon creation |
+| `startsAt` | `number \| null` | No | When this pull payment is effective. Already started if null or unspecified. |
+| `expiresAt` | `number \| null` | No | When this pull payment expires. Never expires if null or unspecified. |
+| `payoutMethods` | `string[] \| null` | No | The list of supported payout methods supported by this pull payment. Available options can be queried from the `StorePaymentMethods_GetStorePaymentMethods` endpoint. If `null`, all available payout methods will be supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Id of the pull payment |
+| `name` | `string \| null` | No | Name given to pull payment when it was created |
+| `description` | `string \| null` | No | Description given to pull payment when it was created |
+| `currency` | `string \| null` | No | The currency of the pull payment's amount |
+| `amount` | `string \| null` | No | The amount in the currency of this pull payment as a decimal string |
+| `BOLT11Expiration` | `string \| null` | No | If lightning is activated, do not accept BOLT11 invoices with expiration less than … days |
+| `autoApproveClaims` | `boolean \| null \| null` | No | Any payouts created for this pull payment will skip the approval phase upon creation |
+| `archived` | `boolean \| null` | No | Whether this pull payment is archived |
+| `viewLink` | `string \| null` | No | The link to a page to claim payouts to this pull payment |
+
+
+
+---
+
+## createPayout
+
+`pullPayments.createPayout`
+
+Create a new payout. Body: destination, amount, payoutMethodId. Takes no permission (public route on the server). Claims a payout from the pull payment to the destination; the store pays it once approved (automatically if autoApproveClaims or a payout processor runs).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.pullPayments.createPayout({
+	pullPaymentId: 'TxWsC8AhwfRwKfyt7EqwXWSJiXx',
+	destination: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+	amount: '25.00',
+	payoutMethodId: 'BTC-CHAIN',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pullPaymentId` | `string` | Yes | The ID of the pull payment |
+| `destination` | `string` | No | The destination of the payout (can be an address or a BIP21 url) |
+| `amount` | `string` | No | The amount of the payout in the currency of the pull payment (eg. USD). |
+| `payoutMethodId` | `string` | No | Payout method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the payout |
+| `revision` | `number \| null` | No | The revision number of the payout. This revision number is incremented when the payout amount or destination is modified before the approval. |
+| `pullPaymentId` | `string \| null` | No | The id of the pull payment this payout belongs to |
+| `date` | `string \| null` | No | The creation date of the payout as a unix timestamp |
+| `destination` | `string \| null` | No | The destination of the payout (can be an address or a BIP21 url) |
+| `originalCurrency` | `string \| null` | No | The currency before being converted into the payout's currency |
+| `originalAmount` | `string \| null` | No | The amount in originalCurrency before being converted into the payout's currency |
+| `payoutCurrency` | `string \| null` | No | The currency of the payout after conversion. |
+| `payoutAmount` | `string \| null \| null` | No | The amount in payoutCurrency after conversion. (This property is set after the payout has been Approved) |
+| `payoutMethodId` | `string \| null` | No | Payout method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning |
+| `state` | `string \| null` | No | The state of the payout (`AwaitingApproval`, `AwaitingPayment`, `InProgress`, `Completed`, `Cancelled`) |
+| `paymentProof` | `object \| null` | No | Additional information around how the payout is being or has been paid out. The mentioned properties are all optional (except `proofType`) and you can introduce any json format you wish. |
+| `metadata` | `object \| null` | No | Additional information around the payout that can be supplied. The mentioned properties are all optional and you can introduce any json format you wish. |
+
+<AccordionGroup>
+<Accordion title="paymentProof full type">
+
+```text
+{
+  proofType?: string | null,
+  id?: string | null | null,
+  link?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  source?: string | null | null,
+  sourceLink?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`pullPayments.get`
+
+Returns a pull payment: name, amount, currency, period, archived state and viewLink (the page where its payouts are claimed). Takes no permission (public route on the server).
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.pullPayments.get({ pullPaymentId: 'TxWsC8AhwfRwKfyt7EqwXWSJiXx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pullPaymentId` | `string` | Yes | The ID of the pull payment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Id of the pull payment |
+| `name` | `string \| null` | No | Name given to pull payment when it was created |
+| `description` | `string \| null` | No | Description given to pull payment when it was created |
+| `currency` | `string \| null` | No | The currency of the pull payment's amount |
+| `amount` | `string \| null` | No | The amount in the currency of this pull payment as a decimal string |
+| `BOLT11Expiration` | `string \| null` | No | If lightning is activated, do not accept BOLT11 invoices with expiration less than … days |
+| `autoApproveClaims` | `boolean \| null \| null` | No | Any payouts created for this pull payment will skip the approval phase upon creation |
+| `archived` | `boolean \| null` | No | Whether this pull payment is archived |
+| `viewLink` | `string \| null` | No | The link to a page to claim payouts to this pull payment |
+
+
+
+---
+
+## getLnurl
+
+`pullPayments.getLnurl`
+
+Get Pull Payment LNURL details. Takes no permission (public route on the server). The answer is the pull payment's LNURL-withdraw link, which withdraws its funds for whoever scans it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.pullPayments.getLnurl({ pullPaymentId: 'TxWsC8AhwfRwKfyt7EqwXWSJiXx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pullPaymentId` | `string` | Yes | The ID of the pull payment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lnurlBech32` | `string \| null` | No | Bech32 representation of LNURL |
+| `lnurlUri` | `string \| null` | No | URI representation of LNURL |
+
+
+
+---
+
+## getPayout
+
+`pullPayments.getPayout`
+
+Get payout. Takes no permission (public route on the server).
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.pullPayments.getPayout({ pullPaymentId: 'TxWsC8AhwfRwKfyt7EqwXWSJiXx', payoutId: 'aMbx9q2WsWBLfB4bTDrzRQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pullPaymentId` | `string` | Yes | The ID of the pull payment |
+| `payoutId` | `string` | Yes | The ID of the pull payment payout |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the payout |
+| `revision` | `number \| null` | No | The revision number of the payout. This revision number is incremented when the payout amount or destination is modified before the approval. |
+| `pullPaymentId` | `string \| null` | No | The id of the pull payment this payout belongs to |
+| `date` | `string \| null` | No | The creation date of the payout as a unix timestamp |
+| `destination` | `string \| null` | No | The destination of the payout (can be an address or a BIP21 url) |
+| `originalCurrency` | `string \| null` | No | The currency before being converted into the payout's currency |
+| `originalAmount` | `string \| null` | No | The amount in originalCurrency before being converted into the payout's currency |
+| `payoutCurrency` | `string \| null` | No | The currency of the payout after conversion. |
+| `payoutAmount` | `string \| null \| null` | No | The amount in payoutCurrency after conversion. (This property is set after the payout has been Approved) |
+| `payoutMethodId` | `string \| null` | No | Payout method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning |
+| `state` | `string \| null` | No | The state of the payout (`AwaitingApproval`, `AwaitingPayment`, `InProgress`, `Completed`, `Cancelled`) |
+| `paymentProof` | `object \| null` | No | Additional information around how the payout is being or has been paid out. The mentioned properties are all optional (except `proofType`) and you can introduce any json format you wish. |
+| `metadata` | `object \| null` | No | Additional information around the payout that can be supplied. The mentioned properties are all optional and you can introduce any json format you wish. |
+
+<AccordionGroup>
+<Accordion title="paymentProof full type">
+
+```text
+{
+  proofType?: string | null,
+  id?: string | null | null,
+  link?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  source?: string | null | null,
+  sourceLink?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pullPayments.list`
+
+Get the pull payments of a store. Query: includeArchived. Permission: btcpay.store.canmanagepullpayments.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.pullPayments.list({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `includeArchived` | `boolean` | No | Whether this should list archived pull payments |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  currency?: string | null,
+  amount?: string | null,
+  BOLT11Expiration?: string | null,
+  autoApproveClaims?: boolean | null | null,
+  archived?: boolean | null,
+  viewLink?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPayouts
+
+`pullPayments.listPayouts`
+
+Get payouts. Query: includeCancelled. Takes no permission (public route on the server).
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.pullPayments.listPayouts({ pullPaymentId: 'TxWsC8AhwfRwKfyt7EqwXWSJiXx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pullPaymentId` | `string` | Yes | The ID of the pull payment |
+| `includeCancelled` | `boolean` | No | Whether this should list cancelled payouts |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  revision?: number | null,
+  pullPaymentId?: string | null,
+  date?: string | null,
+  destination?: string | null,
+  originalCurrency?: string | null,
+  originalAmount?: string | null,
+  payoutCurrency?: string | null,
+  payoutAmount?: string | null | null,
+  payoutMethodId?: string | null,
+  state?: string | null,
+  paymentProof?: {
+    proofType?: string | null,
+    id?: string | null | null,
+    link?: string | null | null
+  } | null,
+  metadata?: {
+    source?: string | null | null,
+    sourceLink?: string | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

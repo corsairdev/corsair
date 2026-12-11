@@ -40,8 +40,8 @@ export const errorHandlers = {
 			const msg = text(error);
 			return msg.includes('too many requests') || msg.includes('rate limit');
 		},
-		// Core's request() has already retried this 429 (three times, honouring
-		// Retry-After) before it reaches a handler. Retrying the endpoint again
+		// The client has already retried this 429 (up to three times, when the
+		// wait is a minute or less) before it reaches a handler. Retrying the endpoint again
 		// would multiply the attempts.
 		handler: async () => ({ maxRetries: 0 }),
 	},
@@ -88,7 +88,7 @@ export const errorHandlers = {
 			return code !== undefined && code >= 500;
 		},
 		// Only reads are retried: a write may already have happened, and
-		// Btcpay documents no idempotency keys.
+		// BTCPay Server documents no idempotency keys.
 		handler: async (error: Error) =>
 			isRead(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }

@@ -2,9 +2,9 @@ import { z } from 'zod';
 import btcpayManifestJson from '../btcpay-manifest.json';
 
 /**
- * btcpay-manifest.json is Btcpay's published OpenAPI spec (https://docs.btcpayserver.org/API/Greenfield/v1/swagger.json (BTCPay Server Greenfield API, 2.4))
+ * btcpay-manifest.json is BTCPay Server's published OpenAPI spec (https://docs.btcpayserver.org/API/Greenfield/v1/swagger.json (BTCPay Server Greenfield API, 2.4))
  * cut down to what this plugin uses: one entry per operation with a flat
- * input schema (path, query, header and body fields in one object, each
+ * input schema (path, query and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the
  * response schema, plus the component schemas they reference in
  * `definitions`. Each operation's `id` is its Corsair name.
@@ -24,41 +24,10 @@ const OperationSchema = z
 		path: z.string().regex(/^\/[A-Za-z0-9_/{}.-]*$/),
 		tag: z.string(),
 		summary: z.string(),
-		/**
-		 * `json`: a JSON body. `multipart`: a form (file fields as bytes).
-		 * `form`: URL-encoded fields. `binary`: the file itself is the body.
-		 * `none`: no body.
-		 */
-		request: z.enum(['json', 'multipart', 'form', 'binary', 'none']),
-		/** `file`: bytes returned as a Files output. `text`: `{ text }`. `empty`: a 2xx with no body. */
-		response: z.enum(['json', 'file', 'text', 'empty']),
-		/** A JSON route that may also answer with no body. */
-		emptyOk: z.literal(true).optional(),
-		/** The input field that holds the whole body (a JSON array, a file). */
-		bodyField: z.string().optional(),
-		/** The content type a `binary` body is sent as. */
-		bodyMediaType: z.string().optional(),
-		/** The content types a `file` route documents. */
-		fileTypes: z.array(z.string()).optional(),
-		/** Body fields the vendor sets itself (readOnly): dropped before sending. */
-		serverSetFields: z.array(z.string()).optional(),
-		/** A route the vendor is slow to answer: its own request timeout. */
-		timeoutMs: z.number().int().positive().optional(),
-		/** A larger upload limit than the plugin's default, where the vendor documents one. */
-		maxUploadBytes: z.number().int().positive().optional(),
-		/** A route whose 429 means a daily quota is spent: sent once, never retried. */
-		singleAttempt: z.literal(true).optional(),
-		/**
-		 * A JSON list route that sends its next-page token only in a response
-		 * header: the output is `{ <items>: [...], nextCursor }`, and the
-		 * token goes back in the `input` field.
-		 */
-		headerCursor: z
-			.object({ header: z.string(), items: z.string(), input: z.string() })
-			.strict()
-			.optional(),
-		/** A route the vendor marks deprecated but still serves. */
-		deprecated: z.literal(true).optional(),
+		/** `json`: a JSON body. `multipart`: a form (file fields as bytes). `none`: no body. */
+		request: z.enum(['json', 'multipart', 'none']),
+		/** `json`: a JSON body. `empty`: a 2xx with no body. */
+		response: z.enum(['json', 'empty']),
 		input: OpenApiSchemaDocument,
 		output: OpenApiSchemaDocument.optional(),
 	})

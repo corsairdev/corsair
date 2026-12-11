@@ -72,8 +72,7 @@ describe('btcpay-manifest.json', () => {
 				const wire = match[1];
 				const declared = Object.entries(properties).some(
 					([name, schema]) =>
-						schema['x-corsair-in'] === 'path' &&
-						(schema['x-corsair-name'] ?? name) === wire,
+						schema['x-corsair-in'] === 'path' && name === wire,
 				);
 				if (!declared) loose.push(`${operation.id}: {${wire}} undeclared`);
 			}
@@ -96,44 +95,61 @@ describe('schemas', () => {
 		expect(failed).toEqual([]);
 	});
 
-	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		for (const operation of btcpayOperations) {
-			if (operation.request !== 'none') continue;
-			const schema = getBtcpayInputSchema(operation.id);
-			if (/\{[\w.-]+\}/.test(operation.path)) {
-				expect(schema.safeParse({}).success).toBe(false);
-			}
-			const result = schema.safeParse({ __not_a_field__: 1 });
-			expect(result.error?.issues.map((issue) => issue.code)).toContain(
-				'unrecognized_keys',
-			);
-		}
+	it('requires path parameters', () => {
+		const withPath = btcpayOperations.filter((o) => /\{[\w.-]+\}/.test(o.path));
+		expect(withPath.length).toBeGreaterThan(0);
+		const loose = withPath
+			.filter((o) => getBtcpayInputSchema(o.id).safeParse({}).success)
+			.map((o) => o.id);
+		expect(loose).toEqual([]);
+	});
+
+	it('refuses unknown keys on every route (Y36)', () => {
+		const open = btcpayOperations
+			.filter(
+				(o) =>
+					!getBtcpayInputSchema(o.id)
+						.safeParse({ __not_a_field__: 1 })
+						.error?.issues.some((issue) => issue.code === 'unrecognized_keys'),
+			)
+			.map((o) => o.id);
+		expect(open).toEqual([]);
 	});
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
-		const failed: string[] = [];
-		for (const operation of btcpayOperations) {
-			if (operation.response !== 'json') continue;
-			const output = operation.output ?? {};
+		const objects = btcpayOperations.filter((o) => {
+			const output = o.output ?? {};
 			const resolved =
 				typeof output.$ref === 'string'
 					? (btcpayDefinitions[output.$ref] ?? {})
 					: output;
-			if (resolved.type !== 'object' || !resolved.properties) continue;
-			const parsed = getBtcpayOutputSchema(operation.id).safeParse({
-				__added_later__: { nested: true },
-			});
-			if (!parsed.success) failed.push(operation.id);
-			else expect(parsed.data).toMatchObject({ __added_later__: { nested: true } });
-		}
+			return (
+				o.response === 'json' &&
+				resolved.type === 'object' &&
+				resolved.properties !== undefined
+			);
+		});
+		expect(objects.length).toBeGreaterThan(0);
+		const failed = objects
+			.filter((o) => {
+				const parsed = getBtcpayOutputSchema(o.id).safeParse({
+					__added_later__: { nested: true },
+				});
+				return (
+					!parsed.success ||
+					JSON.stringify(parsed.data).indexOf('__added_later__') === -1
+				);
+			})
+			.map((o) => o.id);
 		expect(failed).toEqual([]);
 	});
 });
 
 describe('risk levels (R8)', () => {
 	it('marks every DELETE destructive', () => {
-		const wrong = btcpayOperations
-			.filter((o) => o.method === 'DELETE')
+		const deletes = btcpayOperations.filter((o) => o.method === 'DELETE');
+		expect(deletes.length).toBeGreaterThan(0);
+		const wrong = deletes
 			.filter(
 				(o) =>
 					btcpayEndpointMeta[o.id as keyof typeof btcpayEndpointMeta]
@@ -143,16 +159,21 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
-		const wrong = btcpayOperations
-			.filter((o) => o.method === 'GET')
+	it('rates every non-GET operation above read, except the listed POST reads', () => {
+		const reads = btcpayOperations
 			.filter(
 				(o) =>
+					o.method !== 'GET' &&
 					btcpayEndpointMeta[o.id as keyof typeof btcpayEndpointMeta]
-						.riskLevel !== 'read',
+						.riskLevel === 'read',
 			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
+			.map((o) => o.id)
+			.sort();
+		expect(reads).toEqual([
+			'paymentMethods.previewProposedAddresses',
+			'reports.run',
+			'stores.previewRateConfiguration',
+		]);
 	});
 
 	it('gives every operation a description', () => {

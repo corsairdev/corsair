@@ -1,0 +1,312 @@
+---
+title: "BTCPay Server API: Payment Methods"
+sidebarTitle: "Payment Methods"
+description: "BTCPay Server API reference for Payment Methods: 6 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`paymentMethods.delete`
+
+Delete information about the stores' configured payment method. Permission: btcpay.store.canmodifystoresettings. The store stops accepting that payment method on new invoices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.paymentMethods.delete({ paymentMethodId: 'BTC-CHAIN', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`paymentMethods.get`
+
+Returns one of the store's payment methods. includeConfig adds its settings; a Lightning connectionString (it holds the node's macaroon or access key) is left out. Query: includeConfig. Permission: btcpay.store.canviewstoresettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.paymentMethods.get({ paymentMethodId: 'BTC-CHAIN', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `includeConfig` | `boolean` | No | Fetch the config of the payment methods, if `true`, the permission `btcpay.store.canmodifystoresettings` is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether the payment method is enabled |
+| `paymentMethodId` | `string \| null` | No | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `config` | `object \| null` | No | Associated dynamic data based on payment method type. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  useBech32Scheme?: boolean | null,
+  lud12Enabled?: boolean | null,
+  lud21Enabled?: boolean | null
+} | {
+  connectionString?: string | null
+} | {
+  derivationScheme?: string | null,
+  label?: string | null,
+  accountKeyPath?: string | null
+} | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`paymentMethods.list`
+
+Lists the store's payment methods (on-chain wallets, Lightning, LNURL). includeConfig adds each one's settings; a Lightning connectionString (it holds the node's macaroon or access key) is left out. Query: onlyEnabled, includeConfig. Permission: btcpay.store.canviewstoresettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.paymentMethods.list({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `onlyEnabled` | `boolean` | No | Fetch payment methods that are enabled/disabled only |
+| `includeConfig` | `boolean` | No | Fetch the config of the payment methods, if `true`, the permission `btcpay.store.canmodifystoresettings` is required. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  enabled?: boolean | null,
+  paymentMethodId?: string | null,
+  config?: {
+    useBech32Scheme?: boolean | null,
+    lud12Enabled?: boolean | null,
+    lud21Enabled?: boolean | null
+  } | {
+    connectionString?: string | null
+  } | {
+    derivationScheme?: string | null,
+    label?: string | null,
+    accountKeyPath?: string | null
+  } | {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## previewAddresses
+
+`paymentMethods.previewAddresses`
+
+View addresses of the current payment method of the store. Pages with offset and count. Permission: btcpay.store.canviewwallet.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.paymentMethods.previewAddresses({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', paymentMethodId: 'BTC-CHAIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `paymentMethodId` | `string` | Yes | The payment method id of the payment method to update |
+| `offset` | `number` | No | From which index to fetch the addresses |
+| `count` | `number` | No | Number of addresses to preview |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `object[] \| null` | No | a list of addresses generated by the derivation scheme |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  keyPath?: string | null,
+  address?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewProposedAddresses
+
+`paymentMethods.previewProposedAddresses`
+
+View addresses of a proposed payment method of the store. Pages with offset and count. Body: derivationScheme. Permission: btcpay.store.canmanagewalletsettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.paymentMethods.previewProposedAddresses({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', paymentMethodId: 'BTC-CHAIN', derivationScheme: 'xpub6CUGRUonZSQ4TWtTMmzXdrXDtypWKiKrhko4egpiMZbpiaQL2jkwSB1icqYh2cfDfVxdx4df189oLKnC5fSwqPfgyP3hooxujYzAu3fDVmz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `offset` | `number` | No | From which index to fetch the addresses |
+| `count` | `number` | No | Number of addresses to preview |
+| `derivationScheme` | `string` | No | The derivation scheme |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `object[] \| null` | No | a list of addresses generated by the derivation scheme |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  keyPath?: string | null,
+  address?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`paymentMethods.update`
+
+Update information about the stores' configured payment method. Body: enabled, config. Permission: btcpay.store.canmodifystoresettings. Changes where the store receives payments (the wallet's derivation scheme or the Lightning node): invoices pay to the new destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.paymentMethods.update({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', paymentMethodId: 'BTC-CHAIN', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `enabled` | `boolean \| null` | No | Whether the payment method is enabled, leave null or unspecified to not change current setting |
+| `config` | `object \| string \| null` | No | The new payment method config, leave null or unspecified to not change current setting |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  useBech32Scheme?: boolean,
+  lud12Enabled?: boolean,
+  lud21Enabled?: boolean
+} | {
+  connectionString?: string
+} | {
+  derivationScheme?: string,
+  label?: string,
+  accountKeyPath?: string
+} | {
+} | string | string | string | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether the payment method is enabled |
+| `paymentMethodId` | `string \| null` | No | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `config` | `object \| null` | No | Associated dynamic data based on payment method type. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  useBech32Scheme?: boolean | null,
+  lud12Enabled?: boolean | null,
+  lud21Enabled?: boolean | null
+} | {
+  connectionString?: string | null
+} | {
+  derivationScheme?: string | null,
+  label?: string | null,
+  accountKeyPath?: string | null
+} | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

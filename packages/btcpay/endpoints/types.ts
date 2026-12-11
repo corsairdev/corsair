@@ -1,15 +1,12 @@
 import type { z } from 'zod';
-import {
-	btcpayInputSchemas,
-	btcpayOutputSchemas,
-} from './openapi-schema';
+import { btcpayInputSchemas, btcpayOutputSchemas } from './openapi-schema';
 import type {
 	BtcpayOperationInputs,
 	BtcpayOperationOutputs,
 } from './operation-types';
 
 // Inputs and outputs of every operation, keyed by its Corsair name
-// (`projects.tasks.create`, `invoices.list`).
+// (`apiKeys.create`, `apiKeys.createForUser`).
 
 export type BtcpayEndpointInputs = BtcpayOperationInputs;
 export type BtcpayEndpointOutputs = BtcpayOperationOutputs;

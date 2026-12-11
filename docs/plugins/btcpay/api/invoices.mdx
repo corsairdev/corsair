@@ -1,0 +1,981 @@
+---
+title: "BTCPay Server API: Invoices"
+sidebarTitle: "Invoices"
+description: "BTCPay Server API reference for Invoices: 11 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activatePaymentMethod
+
+`invoices.activatePaymentMethod`
+
+Activate an invoice payment method (if lazy payments mode is enabled). Permission: btcpay.store.canviewinvoices.
+
+**Risk:** `write`
+
+```ts
+await corsair.btcpay.api.invoices.activatePaymentMethod({ invoiceId: 'Bt8hZyTyVNr7oWyuN9bm6a', paymentMethodId: 'BTC-CHAIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | The invoice ID |
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## archive
+
+`invoices.archive`
+
+Archives the specified invoice. Permission: btcpay.store.canmodifyinvoices. Hides the invoice from lists; invoices.unarchive brings it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.invoices.archive({ invoiceId: 'Bt8hZyTyVNr7oWyuN9bm6a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | The invoice ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`invoices.create`
+
+Create a new invoice. Body: metadata, checkout, receipt, amount, currency, additionalSearchTerms. Permission: btcpay.store.cancreateinvoice. The invoice's checkoutLink is a public payment page: whoever has the link can pay it at the amount set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.invoices.create({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	amount: '18.50',
+	currency: 'USD',
+	metadata: { orderId: 'RC-1042', itemDesc: 'Ethiopia Guji, 340 g' },
+	checkout: { redirectURL: 'https://ridgelinecoffee.com/orders/RC-1042' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `metadata` | `object` | No | Additional information around the invoice that can be supplied. The mentioned properties are all optional and you can introduce any json format you wish. See [BTCPay Server's documentation](https://docs.btcpayserver.org/Developers/api/invoice-metadata/) for more information. |
+| `checkout` | `object \| null` | No | Additional settings to customize the checkout flow |
+| `receipt` | `object \| null` | No | Additional settings to customize the public receipt |
+| `amount` | `string \| null` | No | The amount of the invoice. If null or unspecified, the invoice will be a top-up invoice. (ie. The invoice will consider any payment as a full payment) |
+| `currency` | `string \| null` | No | The currency of the invoice (if null, empty or unspecified, the currency will be the store's settings default)' |
+| `additionalSearchTerms` | `string[] \| null` | No | Additional search term to help you find this invoice via text search |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  buyerName?: string | null,
+  buyerEmail?: string | null,
+  buyerCountry?: string | null,
+  buyerZip?: string | null,
+  buyerState?: string | null,
+  buyerCity?: string | null,
+  buyerAddress1?: string | null,
+  buyerAddress2?: string | null,
+  buyerPhone?: string | null,
+  itemDesc?: string | null,
+  itemCode?: string | null,
+  orderId?: string | null,
+  orderUrl?: string | null,
+  taxIncluded?: number | null,
+  physical?: string | null,
+  paymentRequestId?: string | null,
+  posData?: {
+  },
+  receiptData?: {
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="checkout full type">
+
+```text
+{
+  speedPolicy?: HighSpeed | LowMediumSpeed | LowSpeed | MediumSpeed | null,
+  paymentMethods?: string[] | null,
+  defaultPaymentMethod?: string | null,
+  lazyPaymentMethods?: boolean | null,
+  expirationMinutes?: number | null,
+  monitoringMinutes?: number | null,
+  paymentTolerance?: number | null,
+  redirectURL?: string | null,
+  redirectAutomatically?: boolean | null,
+  defaultLanguage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receipt full type">
+
+```text
+{
+  enabled?: boolean | null,
+  showQR?: boolean | null,
+  showPayments?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | Additional information around the invoice that can be supplied. The mentioned properties are all optional and you can introduce any json format you wish. See [BTCPay Server's documentation](https://docs.btcpayserver.org/Developers/api/invoice-metadata/) for more information. |
+| `checkout` | `object \| null` | No | Additional settings to customize the checkout flow |
+| `receipt` | `object \| null` | No | Additional settings to customize the public receipt |
+| `id` | `string \| null` | No | The invoice ID |
+| `storeId` | `string \| null` | No | The store identifier that the invoice belongs to |
+| `amount` | `string \| null` | No | The amount of the invoice. Note that the amount will be zero for a top-up invoice that is paid after invoice expiry. |
+| `paidAmount` | `string \| null` | No | The actual amount paid by the customer/buyer. |
+| `currency` | `string \| null` | No | The currency of the invoice |
+| `type` | `string \| null` | No | The type of the invoice |
+| `checkoutLink` | `string \| null` | No | The link to the checkout page, where you can redirect the customer |
+| `createdTime` | `number \| null` | No | The creation time of the invoice |
+| `expirationTime` | `number \| null` | No | The expiration time of the invoice |
+| `monitoringExpiration` | `number \| null` | No | Expiration time for monitoring of the invoice for any changes |
+| `status` | `string \| null` | No | The status of the invoice |
+| `additionalStatus` | `string \| null` | No | An additional status that describes why an invoice is in its current status. |
+| `availableStatusesForManualMarking` | `string[] \| null` | No | The statuses the invoice can be manually marked as |
+| `archived` | `boolean \| null` | No | true if the invoice is archived |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  buyerName?: string | null | null,
+  buyerEmail?: string | null | null,
+  buyerCountry?: string | null | null,
+  buyerZip?: string | null | null,
+  buyerState?: string | null | null,
+  buyerCity?: string | null | null,
+  buyerAddress1?: string | null | null,
+  buyerAddress2?: string | null | null,
+  buyerPhone?: string | null | null,
+  itemDesc?: string | null | null,
+  itemCode?: string | null | null,
+  orderId?: string | null | null,
+  orderUrl?: string | null | null,
+  taxIncluded?: number | null | null,
+  physical?: string | null | null,
+  paymentRequestId?: string | null | null,
+  posData?: {
+  } | null,
+  receiptData?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checkout full type">
+
+```text
+{
+  speedPolicy?: string | null | null,
+  paymentMethods?: string[] | null | null,
+  defaultPaymentMethod?: string | null | null,
+  lazyPaymentMethods?: boolean | null | null,
+  expirationMinutes?: number | null | null,
+  monitoringMinutes?: number | null | null,
+  paymentTolerance?: number | null | null,
+  redirectURL?: string | null | null,
+  redirectAutomatically?: boolean | null | null,
+  defaultLanguage?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="receipt full type">
+
+```text
+{
+  enabled?: boolean | null | null,
+  showQR?: boolean | null | null,
+  showPayments?: boolean | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+View information about the specified invoice. Query: includePaymentMethods. Permission: btcpay.store.canviewinvoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.invoices.get({ invoiceId: 'Bt8hZyTyVNr7oWyuN9bm6a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | The invoice ID |
+| `includePaymentMethods` | `boolean` | No | Includes payment methods available to the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | Additional information around the invoice that can be supplied. The mentioned properties are all optional and you can introduce any json format you wish. See [BTCPay Server's documentation](https://docs.btcpayserver.org/Developers/api/invoice-metadata/) for more information. |
+| `checkout` | `object \| null` | No | Additional settings to customize the checkout flow |
+| `receipt` | `object \| null` | No | Additional settings to customize the public receipt |
+| `id` | `string \| null` | No | The invoice ID |
+| `storeId` | `string \| null` | No | The store identifier that the invoice belongs to |
+| `amount` | `string \| null` | No | The amount of the invoice. Note that the amount will be zero for a top-up invoice that is paid after invoice expiry. |
+| `paidAmount` | `string \| null` | No | The actual amount paid by the customer/buyer. |
+| `currency` | `string \| null` | No | The currency of the invoice |
+| `type` | `string \| null` | No | The type of the invoice |
+| `checkoutLink` | `string \| null` | No | The link to the checkout page, where you can redirect the customer |
+| `createdTime` | `number \| null` | No | The creation time of the invoice |
+| `expirationTime` | `number \| null` | No | The expiration time of the invoice |
+| `monitoringExpiration` | `number \| null` | No | Expiration time for monitoring of the invoice for any changes |
+| `status` | `string \| null` | No | The status of the invoice |
+| `additionalStatus` | `string \| null` | No | An additional status that describes why an invoice is in its current status. |
+| `availableStatusesForManualMarking` | `string[] \| null` | No | The statuses the invoice can be manually marked as |
+| `archived` | `boolean \| null` | No | true if the invoice is archived |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  buyerName?: string | null | null,
+  buyerEmail?: string | null | null,
+  buyerCountry?: string | null | null,
+  buyerZip?: string | null | null,
+  buyerState?: string | null | null,
+  buyerCity?: string | null | null,
+  buyerAddress1?: string | null | null,
+  buyerAddress2?: string | null | null,
+  buyerPhone?: string | null | null,
+  itemDesc?: string | null | null,
+  itemCode?: string | null | null,
+  orderId?: string | null | null,
+  orderUrl?: string | null | null,
+  taxIncluded?: number | null | null,
+  physical?: string | null | null,
+  paymentRequestId?: string | null | null,
+  posData?: {
+  } | null,
+  receiptData?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checkout full type">
+
+```text
+{
+  speedPolicy?: string | null | null,
+  paymentMethods?: string[] | null | null,
+  defaultPaymentMethod?: string | null | null,
+  lazyPaymentMethods?: boolean | null | null,
+  expirationMinutes?: number | null | null,
+  monitoringMinutes?: number | null | null,
+  paymentTolerance?: number | null | null,
+  redirectURL?: string | null | null,
+  redirectAutomatically?: boolean | null | null,
+  defaultLanguage?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="receipt full type">
+
+```text
+{
+  enabled?: boolean | null | null,
+  showQR?: boolean | null | null,
+  showPayments?: boolean | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRefundTriggerData
+
+`invoices.getRefundTriggerData`
+
+View calculated refund amounts for the specified invoice/payment-method. Permission: btcpay.store.cancreatepullpayments.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.invoices.getRefundTriggerData({ invoiceId: 'Bt8hZyTyVNr7oWyuN9bm6a', paymentMethodId: 'BTC-CHAIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | The invoice ID |
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentAmountThen` | `string \| null` | No | The amount in crypto at the time the invoice was paid. |
+| `paymentAmountNow` | `string \| null` | No | The current amount in crypto. |
+| `invoiceAmount` | `string \| null` | No | The fiat amount at the rate when the refund will be sent. |
+| `paymentCurrency` | `string \| null` | No | The crypto currency of the invoice |
+| `paymentCurrencyDivisibility` | `number \| null` | No | The maximum divisibility supported by the crypto currency of the invoice |
+| `invoiceCurrencyDivisibility` | `number \| null` | No | The maximum divisibility supported by the fiat currency of the invoice |
+| `invoiceCurrency` | `string \| null` | No | The fiat currency of the invoice |
+| `overpaidPaymentAmount` | `string \| null \| null` | No | The amount by which the invoice is overpaid |
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+View information about the existing invoices. Query: orderId, textSearch, status, endDate, includePaymentMethods, startDate. Pages with take and skip. Permission: btcpay.store.canviewinvoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.invoices.list({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', status: 'Settled', take: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `orderId` | `string[]` | No | Array of OrderIds to fetch the invoices for |
+| `textSearch` | `string` | No | A term that can help locating specific invoices. |
+| `status` | `Expired \| Invalid \| New \| Processing \| Settled` | No | The status of the invoice |
+| `endDate` | `number` | No | A unix timestamp in seconds |
+| `includePaymentMethods` | `boolean` | No | Includes payment methods available to the response |
+| `take` | `number \| null` | No | Number of records returned in response |
+| `skip` | `number \| null` | No | Number of records to skip |
+| `startDate` | `number` | No | A unix timestamp in seconds |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  metadata?: {
+    buyerName?: string | null | null,
+    buyerEmail?: string | null | null,
+    buyerCountry?: string | null | null,
+    buyerZip?: string | null | null,
+    buyerState?: string | null | null,
+    buyerCity?: string | null | null,
+    buyerAddress1?: string | null | null,
+    buyerAddress2?: string | null | null,
+    buyerPhone?: string | null | null,
+    itemDesc?: string | null | null,
+    itemCode?: string | null | null,
+    orderId?: string | null | null,
+    orderUrl?: string | null | null,
+    taxIncluded?: number | null | null,
+    physical?: string | null | null,
+    paymentRequestId?: string | null | null,
+    posData?: {
+    } | null,
+    receiptData?: {
+    } | null | null
+  } | null,
+  checkout?: {
+    speedPolicy?: string | null | null,
+    paymentMethods?: string[] | null | null,
+    defaultPaymentMethod?: string | null | null,
+    lazyPaymentMethods?: boolean | null | null,
+    expirationMinutes?: number | null | null,
+    monitoringMinutes?: number | null | null,
+    paymentTolerance?: number | null | null,
+    redirectURL?: string | null | null,
+    redirectAutomatically?: boolean | null | null,
+    defaultLanguage?: string | null | null
+  } | null | null,
+  receipt?: {
+    enabled?: boolean | null | null,
+    showQR?: boolean | null | null,
+    showPayments?: boolean | null | null
+  } | null | null,
+  id?: string | null,
+  storeId?: string | null,
+  amount?: string | null,
+  paidAmount?: string | null,
+  currency?: string | null,
+  type?: string | null,
+  checkoutLink?: string | null,
+  createdTime?: number | null,
+  expirationTime?: number | null,
+  monitoringExpiration?: number | null,
+  status?: string | null,
+  additionalStatus?: string | null,
+  availableStatusesForManualMarking?: string[] | null,
+  archived?: boolean | null,
+  paymentMethods?: {
+    paymentMethodId?: string | null,
+    currency?: string | null,
+    destination?: string | null,
+    paymentLink?: string | null | null,
+    rate?: string | null,
+    paymentMethodPaid?: string | null,
+    totalPaid?: string | null,
+    due?: string | null,
+    amount?: string | null,
+    paymentMethodFee?: string | null,
+    payments?: {
+      id?: string | null,
+      receivedDate?: number | null,
+      value?: string | null,
+      fee?: string | null,
+      status?: string | null,
+      destination?: string | null
+    }[] | null,
+    activated?: boolean | null,
+    additionalData?: {
+      keyPath?: string | null,
+      payjoinEnabled?: boolean | null,
+      accountDerivation?: string | null,
+      recommendedFeeRate?: string | null,
+      paymentMethodFeeRate?: string | null
+    } | {
+      providedComment?: string | null | null,
+      consumedLightningAddress?: string | null | null
+    } | {
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPaymentMethods
+
+`invoices.listPaymentMethods`
+
+View information about the specified invoice's payment methods. Query: includeSensitive, onlyAccountedPayments. Permission: btcpay.store.canviewinvoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.invoices.listPaymentMethods({ invoiceId: 'Bt8hZyTyVNr7oWyuN9bm6a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | The invoice ID |
+| `includeSensitive` | `boolean` | No | If `true`, `additionalData` might include sensitive data (such as xpub). Requires the permission `btcpay.store.canmodifystoresettings`. |
+| `onlyAccountedPayments` | `boolean` | No | If default or true, only returns payments which are accounted (in Bitcoin, this mean not returning RBF'd or double spent payments) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  paymentMethodId?: string | null,
+  currency?: string | null,
+  destination?: string | null,
+  paymentLink?: string | null | null,
+  rate?: string | null,
+  paymentMethodPaid?: string | null,
+  totalPaid?: string | null,
+  due?: string | null,
+  amount?: string | null,
+  paymentMethodFee?: string | null,
+  payments?: {
+    id?: string | null,
+    receivedDate?: number | null,
+    value?: string | null,
+    fee?: string | null,
+    status?: string | null,
+    destination?: string | null
+  }[] | null,
+  activated?: boolean | null,
+  additionalData?: {
+    keyPath?: string | null,
+    payjoinEnabled?: boolean | null,
+    accountDerivation?: string | null,
+    recommendedFeeRate?: string | null,
+    paymentMethodFeeRate?: string | null
+  } | {
+    providedComment?: string | null | null,
+    consumedLightningAddress?: string | null | null
+  } | {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markStatus
+
+`invoices.markStatus`
+
+Mark an invoice as invalid or settled. Body: status. Permission: btcpay.store.canmanageinvoicestatus. Marks the invoice Settled (the merchant ships without the payment arriving) or Invalid; settled invoices fire InvoiceSettled webhooks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.invoices.markStatus({ invoiceId: 'Bt8hZyTyVNr7oWyuN9bm6a', status: 'Settled' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | The invoice ID |
+| `status` | `Invalid \| Settled` | No | Mark an invoice as completed or invalid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | Additional information around the invoice that can be supplied. The mentioned properties are all optional and you can introduce any json format you wish. See [BTCPay Server's documentation](https://docs.btcpayserver.org/Developers/api/invoice-metadata/) for more information. |
+| `checkout` | `object \| null` | No | Additional settings to customize the checkout flow |
+| `receipt` | `object \| null` | No | Additional settings to customize the public receipt |
+| `id` | `string \| null` | No | The invoice ID |
+| `storeId` | `string \| null` | No | The store identifier that the invoice belongs to |
+| `amount` | `string \| null` | No | The amount of the invoice. Note that the amount will be zero for a top-up invoice that is paid after invoice expiry. |
+| `paidAmount` | `string \| null` | No | The actual amount paid by the customer/buyer. |
+| `currency` | `string \| null` | No | The currency of the invoice |
+| `type` | `string \| null` | No | The type of the invoice |
+| `checkoutLink` | `string \| null` | No | The link to the checkout page, where you can redirect the customer |
+| `createdTime` | `number \| null` | No | The creation time of the invoice |
+| `expirationTime` | `number \| null` | No | The expiration time of the invoice |
+| `monitoringExpiration` | `number \| null` | No | Expiration time for monitoring of the invoice for any changes |
+| `status` | `string \| null` | No | The status of the invoice |
+| `additionalStatus` | `string \| null` | No | An additional status that describes why an invoice is in its current status. |
+| `availableStatusesForManualMarking` | `string[] \| null` | No | The statuses the invoice can be manually marked as |
+| `archived` | `boolean \| null` | No | true if the invoice is archived |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  buyerName?: string | null | null,
+  buyerEmail?: string | null | null,
+  buyerCountry?: string | null | null,
+  buyerZip?: string | null | null,
+  buyerState?: string | null | null,
+  buyerCity?: string | null | null,
+  buyerAddress1?: string | null | null,
+  buyerAddress2?: string | null | null,
+  buyerPhone?: string | null | null,
+  itemDesc?: string | null | null,
+  itemCode?: string | null | null,
+  orderId?: string | null | null,
+  orderUrl?: string | null | null,
+  taxIncluded?: number | null | null,
+  physical?: string | null | null,
+  paymentRequestId?: string | null | null,
+  posData?: {
+  } | null,
+  receiptData?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checkout full type">
+
+```text
+{
+  speedPolicy?: string | null | null,
+  paymentMethods?: string[] | null | null,
+  defaultPaymentMethod?: string | null | null,
+  lazyPaymentMethods?: boolean | null | null,
+  expirationMinutes?: number | null | null,
+  monitoringMinutes?: number | null | null,
+  paymentTolerance?: number | null | null,
+  redirectURL?: string | null | null,
+  redirectAutomatically?: boolean | null | null,
+  defaultLanguage?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="receipt full type">
+
+```text
+{
+  enabled?: boolean | null | null,
+  showQR?: boolean | null | null,
+  showPayments?: boolean | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`invoices.refund`
+
+Refund invoice. Body: name, description, payoutMethods, refundVariant (required), subtractPercentage, customAmount, customCurrency. Permission: btcpay.store.cancreatepullpayments. Creates a refund: a pull payment the customer claims through its link (viewLink in pullPayments.get), paid from the store's funds. Archive the pull payment to stop it before it is claimed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.invoices.refund({ invoiceId: 'Bt8hZyTyVNr7oWyuN9bm6a', refundVariant: 'CurrentRate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | The invoice ID |
+| `name` | `string \| null` | No | Name of the pull payment (Default: 'Refund' followed by the invoice id) |
+| `description` | `string` | No | Description of the pull payment |
+| `payoutMethods` | `string[] \| null` | No | The list of payout methods the refund can be claimed in. Available options can be queried from the `StorePaymentMethods_GetStorePaymentMethods` endpoint. If `null`, falls back to the deprecated single payout method, and if that is also `null`, to the default payout method of the original invoice. |
+| `refundVariant` | `CurrentRate \| Custom \| Fiat \| OverpaidAmount \| RateThen` | Yes | * `RateThen`: Refund the crypto currency price, at the rate the invoice got paid. * `CurrentRate`: Refund the crypto currency price, at the current rate. *`Fiat`: Refund the invoice currency, at the rate when the refund will be sent. *`OverpaidAmount`: Refund the crypto currency amount that was overpaid. *`Custom`: Specify the amount, currency, and rate of the refund. (see `customAmount` and `customCurrency`) |
+| `subtractPercentage` | `string` | No | Optional percentage by which to reduce the refund, e.g. as processing charge or to compensate for the mining fee. |
+| `customAmount` | `string` | No | The amount to refund if the `refundVariant` is `Custom`. |
+| `customCurrency` | `string` | No | The currency to refund if the `refundVariant` is `Custom` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Id of the pull payment |
+| `name` | `string \| null` | No | Name given to pull payment when it was created |
+| `description` | `string \| null` | No | Description given to pull payment when it was created |
+| `currency` | `string \| null` | No | The currency of the pull payment's amount |
+| `amount` | `string \| null` | No | The amount in the currency of this pull payment as a decimal string |
+| `BOLT11Expiration` | `string \| null` | No | If lightning is activated, do not accept BOLT11 invoices with expiration less than … days |
+| `autoApproveClaims` | `boolean \| null \| null` | No | Any payouts created for this pull payment will skip the approval phase upon creation |
+| `archived` | `boolean \| null` | No | Whether this pull payment is archived |
+| `viewLink` | `string \| null` | No | The link to a page to claim payouts to this pull payment |
+
+
+
+---
+
+## unarchive
+
+`invoices.unarchive`
+
+Unarchive an invoice. Permission: btcpay.store.canmodifyinvoices.
+
+**Risk:** `write`
+
+```ts
+await corsair.btcpay.api.invoices.unarchive({ invoiceId: 'Bt8hZyTyVNr7oWyuN9bm6a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | The invoice ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | Additional information around the invoice that can be supplied. The mentioned properties are all optional and you can introduce any json format you wish. See [BTCPay Server's documentation](https://docs.btcpayserver.org/Developers/api/invoice-metadata/) for more information. |
+| `checkout` | `object \| null` | No | Additional settings to customize the checkout flow |
+| `receipt` | `object \| null` | No | Additional settings to customize the public receipt |
+| `id` | `string \| null` | No | The invoice ID |
+| `storeId` | `string \| null` | No | The store identifier that the invoice belongs to |
+| `amount` | `string \| null` | No | The amount of the invoice. Note that the amount will be zero for a top-up invoice that is paid after invoice expiry. |
+| `paidAmount` | `string \| null` | No | The actual amount paid by the customer/buyer. |
+| `currency` | `string \| null` | No | The currency of the invoice |
+| `type` | `string \| null` | No | The type of the invoice |
+| `checkoutLink` | `string \| null` | No | The link to the checkout page, where you can redirect the customer |
+| `createdTime` | `number \| null` | No | The creation time of the invoice |
+| `expirationTime` | `number \| null` | No | The expiration time of the invoice |
+| `monitoringExpiration` | `number \| null` | No | Expiration time for monitoring of the invoice for any changes |
+| `status` | `string \| null` | No | The status of the invoice |
+| `additionalStatus` | `string \| null` | No | An additional status that describes why an invoice is in its current status. |
+| `availableStatusesForManualMarking` | `string[] \| null` | No | The statuses the invoice can be manually marked as |
+| `archived` | `boolean \| null` | No | true if the invoice is archived |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  buyerName?: string | null | null,
+  buyerEmail?: string | null | null,
+  buyerCountry?: string | null | null,
+  buyerZip?: string | null | null,
+  buyerState?: string | null | null,
+  buyerCity?: string | null | null,
+  buyerAddress1?: string | null | null,
+  buyerAddress2?: string | null | null,
+  buyerPhone?: string | null | null,
+  itemDesc?: string | null | null,
+  itemCode?: string | null | null,
+  orderId?: string | null | null,
+  orderUrl?: string | null | null,
+  taxIncluded?: number | null | null,
+  physical?: string | null | null,
+  paymentRequestId?: string | null | null,
+  posData?: {
+  } | null,
+  receiptData?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checkout full type">
+
+```text
+{
+  speedPolicy?: string | null | null,
+  paymentMethods?: string[] | null | null,
+  defaultPaymentMethod?: string | null | null,
+  lazyPaymentMethods?: boolean | null | null,
+  expirationMinutes?: number | null | null,
+  monitoringMinutes?: number | null | null,
+  paymentTolerance?: number | null | null,
+  redirectURL?: string | null | null,
+  redirectAutomatically?: boolean | null | null,
+  defaultLanguage?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="receipt full type">
+
+```text
+{
+  enabled?: boolean | null | null,
+  showQR?: boolean | null | null,
+  showPayments?: boolean | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Updates the specified invoice. Body: metadata. Permission: btcpay.store.canmodifyinvoices.
+
+**Risk:** `write`
+
+```ts
+await corsair.btcpay.api.invoices.update({
+	invoiceId: 'Bt8hZyTyVNr7oWyuN9bm6a',
+	metadata: { orderId: 'RC-1042', itemDesc: 'Ethiopia Guji, 340 g', shipped: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | The invoice ID |
+| `metadata` | `object` | No | Additional information around the invoice that can be supplied. The mentioned properties are all optional and you can introduce any json format you wish. See [BTCPay Server's documentation](https://docs.btcpayserver.org/Developers/api/invoice-metadata/) for more information. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  buyerName?: string | null,
+  buyerEmail?: string | null,
+  buyerCountry?: string | null,
+  buyerZip?: string | null,
+  buyerState?: string | null,
+  buyerCity?: string | null,
+  buyerAddress1?: string | null,
+  buyerAddress2?: string | null,
+  buyerPhone?: string | null,
+  itemDesc?: string | null,
+  itemCode?: string | null,
+  orderId?: string | null,
+  orderUrl?: string | null,
+  taxIncluded?: number | null,
+  physical?: string | null,
+  paymentRequestId?: string | null,
+  posData?: {
+  },
+  receiptData?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | Additional information around the invoice that can be supplied. The mentioned properties are all optional and you can introduce any json format you wish. See [BTCPay Server's documentation](https://docs.btcpayserver.org/Developers/api/invoice-metadata/) for more information. |
+| `checkout` | `object \| null` | No | Additional settings to customize the checkout flow |
+| `receipt` | `object \| null` | No | Additional settings to customize the public receipt |
+| `id` | `string \| null` | No | The invoice ID |
+| `storeId` | `string \| null` | No | The store identifier that the invoice belongs to |
+| `amount` | `string \| null` | No | The amount of the invoice. Note that the amount will be zero for a top-up invoice that is paid after invoice expiry. |
+| `paidAmount` | `string \| null` | No | The actual amount paid by the customer/buyer. |
+| `currency` | `string \| null` | No | The currency of the invoice |
+| `type` | `string \| null` | No | The type of the invoice |
+| `checkoutLink` | `string \| null` | No | The link to the checkout page, where you can redirect the customer |
+| `createdTime` | `number \| null` | No | The creation time of the invoice |
+| `expirationTime` | `number \| null` | No | The expiration time of the invoice |
+| `monitoringExpiration` | `number \| null` | No | Expiration time for monitoring of the invoice for any changes |
+| `status` | `string \| null` | No | The status of the invoice |
+| `additionalStatus` | `string \| null` | No | An additional status that describes why an invoice is in its current status. |
+| `availableStatusesForManualMarking` | `string[] \| null` | No | The statuses the invoice can be manually marked as |
+| `archived` | `boolean \| null` | No | true if the invoice is archived |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  buyerName?: string | null | null,
+  buyerEmail?: string | null | null,
+  buyerCountry?: string | null | null,
+  buyerZip?: string | null | null,
+  buyerState?: string | null | null,
+  buyerCity?: string | null | null,
+  buyerAddress1?: string | null | null,
+  buyerAddress2?: string | null | null,
+  buyerPhone?: string | null | null,
+  itemDesc?: string | null | null,
+  itemCode?: string | null | null,
+  orderId?: string | null | null,
+  orderUrl?: string | null | null,
+  taxIncluded?: number | null | null,
+  physical?: string | null | null,
+  paymentRequestId?: string | null | null,
+  posData?: {
+  } | null,
+  receiptData?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checkout full type">
+
+```text
+{
+  speedPolicy?: string | null | null,
+  paymentMethods?: string[] | null | null,
+  defaultPaymentMethod?: string | null | null,
+  lazyPaymentMethods?: boolean | null | null,
+  expirationMinutes?: number | null | null,
+  monitoringMinutes?: number | null | null,
+  paymentTolerance?: number | null | null,
+  redirectURL?: string | null | null,
+  redirectAutomatically?: boolean | null | null,
+  defaultLanguage?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="receipt full type">
+
+```text
+{
+  enabled?: boolean | null | null,
+  showQR?: boolean | null | null,
+  showPayments?: boolean | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

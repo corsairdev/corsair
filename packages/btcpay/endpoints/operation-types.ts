@@ -1,4 +1,4 @@
-// Generated from Btcpay's OpenAPI spec (https://docs.btcpayserver.org/API/Greenfield/v1/swagger.json (BTCPay Server Greenfield API, 2.4),
+// Generated from BTCPay Server's OpenAPI spec (https://docs.btcpayserver.org/API/Greenfield/v1/swagger.json (BTCPay Server Greenfield API, 2.4),
 // fetched 2026-12-10); btcpay-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional
@@ -265,7 +265,7 @@ export type BtcpayFeatureModelInput = {
 export type BtcpayInvoiceIdInput = string;
 
 /** Additional information around the invoice that can be supplied. The mentioned properties are all optional and you can introduce any json format you wish. See [BTCPay Server's documentation](https://docs.btcpayserver.org/Developers/api/invoice-metadata/) for more information. */
-export type BtcpayInvoiceMetadataInput = ({
+export type BtcpayInvoiceMetadataInput = {
 	/** Visible in the invoice details view and in the BitPay API-compatible endpoints. */
 	buyerName?: string | null;
 	/** Visible in the invoice details view and in the BitPay API-compatible endpoints. */
@@ -284,12 +284,10 @@ export type BtcpayInvoiceMetadataInput = ({
 	buyerAddress2?: string | null;
 	/** Visible in the invoice details view and in the BitPay API-compatible endpoints. */
 	buyerPhone?: string | null;
-} | {
 	/** When using the Point of Sale (except in keypad or cart view), this field is set to the item description of the purchased item. This information is included in the CSV invoice export feature and appears in the invoice details view. */
 	itemDesc?: string | null;
 	/** When using the Point of Sale (except in keypad or cart view), this field is set to the item code of the purchased item. This information is included in the CSV invoice export feature and appears in the invoice details view. */
 	itemCode?: string | null;
-} | {
 	/** Refers to the order ID from an external system, such as an e-commerce platform like WooCommerce. This property is indexed, allowing for efficient invoice searches using the `orderId`. */
 	orderId?: string | null;
 	/** Refers to a URL linking back to the order page of the external system. This link is displayed in the invoice details view. */
@@ -298,21 +296,23 @@ export type BtcpayInvoiceMetadataInput = ({
 	taxIncluded?: number | null;
 	/** Indicates if this is a physical good; displayed in the invoice details view and in the BitPay API-compatible endpoints. */
 	physical?: string | null;
-} | {
 	/** In the invoice details view, a link is provided for navigating to the payment request page associated with the invoice. */
 	paymentRequestId?: string | null;
-} | {
 	/** A custom JSON object that represents information displayed in the invoice details view. */
 	posData?: Record<string, BtcpayJsonValue>;
-} | {
 	/** A custom JSON object that represents information displayed on the receipt page of an invoice. */
 	receiptData?: Record<string, BtcpayJsonValue> | null;
-});
+};
 
 /** The status of the invoice */
-export type BtcpayInvoiceStatusInput = "Expired" | "Invalid" | "New" | "Processing" | "Settled";
+export type BtcpayInvoiceStatusInput =
+	| 'Expired'
+	| 'Invalid'
+	| 'New'
+	| 'Processing'
+	| 'Settled';
 
-export type BtcpayInvoiceStatusMarkInput = "Invalid" | "Settled";
+export type BtcpayInvoiceStatusMarkInput = 'Invalid' | 'Settled';
 
 export type BtcpayLNURLPayPaymentMethodBaseDataInput = {
 	/** Whether to use [LUD-01](https://github.com/fiatjaf/lnurl-rfc/blob/luds/01.md)'s bech32 format or to use [LUD-17](https://github.com/fiatjaf/lnurl-rfc/blob/luds/17.md) url formatting. */
@@ -329,7 +329,10 @@ export type BtcpayLightningNetworkPaymentMethodBaseDataInput = {
 };
 
 /** Check whether network fee should be added to the invoice if on-chain payment is used. ([More information](https://docs.btcpayserver.org/FAQ/Stores/#add-network-fee-to-invoice-vary-with-mining-fees)) */
-export type BtcpayNetworkFeeModeInput = "Always" | "MultiplePaymentsOnly" | "Never";
+export type BtcpayNetworkFeeModeInput =
+	| 'Always'
+	| 'MultiplePaymentsOnly'
+	| 'Never';
 
 /** Offering's ID */
 export type BtcpayOfferingIdInput = string;
@@ -355,7 +358,7 @@ export type BtcpayOnChainWalletObjectLinkInput = {
 };
 
 /** Defines how the system should behave when payment is processed during a plan checkout or migration. * `SoftMigration`: Starts the plan only if payment is due. If no payment is due yet, the amount is added as credit instead of starting the plan. * `HardMigration`: Starts the plan immediately,… */
-export type BtcpayOnPayBehaviorInput = "HardMigration" | "SoftMigration";
+export type BtcpayOnPayBehaviorInput = 'HardMigration' | 'SoftMigration';
 
 /** Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL */
 export type BtcpayPaymentMethodIdInput = string;
@@ -364,16 +367,22 @@ export type BtcpayPaymentMethodIdInput = string;
 export type BtcpayPayoutMethodIdInput = string;
 
 /** Additional information around how the payout is being or has been paid out. The mentioned properties are all optional (except `proofType`) and you can introduce any json format you wish. */
-export type BtcpayPayoutPaymentProofInput = ({
+export type BtcpayPayoutPaymentProofInput = {
+	/** The type of payment proof it is. */
+	proofType?: string;
 	/** A unique identifier to the proof of payout payment. */
 	id?: string | null;
-} | {
 	/** A link to the proof of payout payment. */
 	link?: string | null;
-});
+};
 
 /** The state of the payout (`AwaitingApproval`, `AwaitingPayment`, `InProgress`, `Completed`, `Cancelled`) */
-export type BtcpayPayoutStateInput = "AwaitingApproval" | "AwaitingPayment" | "Cancelled" | "Completed" | "InProgress";
+export type BtcpayPayoutStateInput =
+	| 'AwaitingApproval'
+	| 'AwaitingPayment'
+	| 'Cancelled'
+	| 'Completed'
+	| 'InProgress';
 
 /** Unique identifier of the plan checkout session. */
 export type BtcpayPlanCheckoutIdInput = string;
@@ -394,7 +403,11 @@ export type BtcpayReceiptOptionsInput = {
 };
 
 /** This is a risk mitigation parameter for the merchant to configure how they want to fulfill orders depending on the number of block confirmations for the transaction made by the consumer on the selected cryptocurrency. `"HighSpeed"`: 0 confirmations (1 confirmation if RBF enabled in transaction)… */
-export type BtcpaySpeedPolicyInput = "HighSpeed" | "LowMediumSpeed" | "LowSpeed" | "MediumSpeed";
+export type BtcpaySpeedPolicyInput =
+	| 'HighSpeed'
+	| 'LowMediumSpeed'
+	| 'LowSpeed'
+	| 'MediumSpeed';
 
 /** Store ID of the item */
 export type BtcpayStoreIdInput = string;
@@ -410,7 +423,7 @@ export type BtcpayTimeSpanMinutesInput = BtcpayTimeSpanInput;
 /** A span of times in seconds */
 export type BtcpayTimeSpanSecondsInput = BtcpayTimeSpanInput;
 
-export type BtcpayTransactionStatusInput = "Confirmed" | "Unconfirmed";
+export type BtcpayTransactionStatusInput = 'Confirmed' | 'Unconfirmed';
 
 /** A unix timestamp in seconds */
 export type BtcpayUnixTimestampInput = number;
@@ -734,7 +747,14 @@ export type BtcpayGenericPaymentMethodData = {
 	enabled?: boolean | null;
 	paymentMethodId?: BtcpayPaymentMethodId | null;
 	/** Associated dynamic data based on payment method type. */
-	config?: (BtcpayLNURLPayPaymentMethodBaseData | BtcpayLightningNetworkPaymentMethodBaseData | BtcpayOnChainPaymentMethodBaseData | Record<string, BtcpayJsonValue>) | null;
+	config?:
+		| (
+				| BtcpayLNURLPayPaymentMethodBaseData
+				| BtcpayLightningNetworkPaymentMethodBaseData
+				| BtcpayOnChainPaymentMethodBaseData
+				| Record<string, BtcpayJsonValue>
+		  )
+		| null;
 };
 
 export type BtcpayGetEmailSettings = BtcpayEmailSettingsBase & {
@@ -797,15 +817,17 @@ export type BtcpayInvoiceDataBase = {
 	receipt?: BtcpayReceiptOptions | null;
 };
 
-export type BtcpayInvoiceDataList = Array<BtcpayInvoiceData & {
-	paymentMethods?: Array<BtcpayInvoicePaymentMethodDataModel> | null;
-}>;
+export type BtcpayInvoiceDataList = Array<
+	BtcpayInvoiceData & {
+		paymentMethods?: Array<BtcpayInvoicePaymentMethodDataModel> | null;
+	}
+>;
 
 /** The invoice ID */
 export type BtcpayInvoiceId = string;
 
 /** Additional information around the invoice that can be supplied. The mentioned properties are all optional and you can introduce any json format you wish. See [BTCPay Server's documentation](https://docs.btcpayserver.org/Developers/api/invoice-metadata/) for more information. */
-export type BtcpayInvoiceMetadata = ({
+export type BtcpayInvoiceMetadata = {
 	/** Visible in the invoice details view and in the BitPay API-compatible endpoints. */
 	buyerName?: string | null;
 	/** Visible in the invoice details view and in the BitPay API-compatible endpoints. */
@@ -824,12 +846,10 @@ export type BtcpayInvoiceMetadata = ({
 	buyerAddress2?: string | null;
 	/** Visible in the invoice details view and in the BitPay API-compatible endpoints. */
 	buyerPhone?: string | null;
-} | {
 	/** When using the Point of Sale (except in keypad or cart view), this field is set to the item description of the purchased item. This information is included in the CSV invoice export feature and appears in the invoice details view. */
 	itemDesc?: string | null;
 	/** When using the Point of Sale (except in keypad or cart view), this field is set to the item code of the purchased item. This information is included in the CSV invoice export feature and appears in the invoice details view. */
 	itemCode?: string | null;
-} | {
 	/** Refers to the order ID from an external system, such as an e-commerce platform like WooCommerce. This property is indexed, allowing for efficient invoice searches using the `orderId`. */
 	orderId?: string | null;
 	/** Refers to a URL linking back to the order page of the external system. This link is displayed in the invoice details view. */
@@ -838,16 +858,13 @@ export type BtcpayInvoiceMetadata = ({
 	taxIncluded?: number | null;
 	/** Indicates if this is a physical good; displayed in the invoice details view and in the BitPay API-compatible endpoints. */
 	physical?: string | null;
-} | {
 	/** In the invoice details view, a link is provided for navigating to the payment request page associated with the invoice. */
 	paymentRequestId?: string | null;
-} | {
 	/** A custom JSON object that represents information displayed in the invoice details view. */
 	posData?: Record<string, BtcpayJsonValue> | null;
-} | {
 	/** A custom JSON object that represents information displayed on the receipt page of an invoice. */
 	receiptData?: Record<string, BtcpayJsonValue> | null;
-});
+};
 
 export type BtcpayInvoicePaymentMethodDataModel = {
 	paymentMethodId?: BtcpayPaymentMethodId | null;
@@ -874,23 +891,29 @@ export type BtcpayInvoicePaymentMethodDataModel = {
 	/** If the payment method is activated (when lazy payments option is enabled */
 	activated?: boolean | null;
 	/** Additional data provided by the payment method. */
-	additionalData?: ({
-		/** The key path relative to the account derviation key. */
-		keyPath?: string | null;
-		/** If the payjoin feature is enabled for this payment method. */
-		payjoinEnabled?: boolean | null;
-		/** The derivation scheme used to derive addresses (null if `includeSensitive` is `false`) */
-		accountDerivation?: string | null;
-		/** The recommended fee rate for this payment method. */
-		recommendedFeeRate?: string | null;
-		/** The fee rate charged to the user as `PaymentMethodFee`. */
-		paymentMethodFeeRate?: string | null;
-	} | {
-		/** The provided comment to a LNUrl payment with comments enabled */
-		providedComment?: string | null;
-		/** The consumed lightning address of a LN Address payment */
-		consumedLightningAddress?: string | null;
-	} | Record<string, BtcpayJsonValue>) | null;
+	additionalData?:
+		| (
+				| {
+						/** The key path relative to the account derviation key. */
+						keyPath?: string | null;
+						/** If the payjoin feature is enabled for this payment method. */
+						payjoinEnabled?: boolean | null;
+						/** The derivation scheme used to derive addresses (null if `includeSensitive` is `false`) */
+						accountDerivation?: string | null;
+						/** The recommended fee rate for this payment method. */
+						recommendedFeeRate?: string | null;
+						/** The fee rate charged to the user as `PaymentMethodFee`. */
+						paymentMethodFeeRate?: string | null;
+				  }
+				| {
+						/** The provided comment to a LNUrl payment with comments enabled */
+						providedComment?: string | null;
+						/** The consumed lightning address of a LN Address payment */
+						consumedLightningAddress?: string | null;
+				  }
+				| Record<string, BtcpayJsonValue>
+		  )
+		| null;
 };
 
 export type BtcpayInvoiceRefundTriggerData = {
@@ -1372,13 +1395,14 @@ export type BtcpayPayoutDataList = Array<BtcpayPayoutData>;
 export type BtcpayPayoutMethodId = string;
 
 /** Additional information around how the payout is being or has been paid out. The mentioned properties are all optional (except `proofType`) and you can introduce any json format you wish. */
-export type BtcpayPayoutPaymentProof = ({
+export type BtcpayPayoutPaymentProof = {
+	/** The type of payment proof it is. */
+	proofType?: string | null;
 	/** A unique identifier to the proof of payout payment. */
 	id?: string | null;
-} | {
 	/** A link to the proof of payout payment. */
 	link?: string | null;
-});
+};
 
 export type BtcpayPayoutProcessorData = {
 	/** unique identifier of the payout processor */
@@ -1794,7 +1818,8 @@ export type BtcpayWebhookDataBase = {
 	} | null;
 };
 
-export type BtcpayWebhookDataCreateResult = BtcpayWebhookData & Record<string, BtcpayJsonValue>;
+export type BtcpayWebhookDataCreateResult = BtcpayWebhookData &
+	Record<string, BtcpayJsonValue>;
 
 export type BtcpayWebhookDataList = Array<BtcpayWebhookData>;
 
@@ -1882,7 +1907,7 @@ export type BtcpayOperationInputs = {
 		/** Contribution goal reset frequency amount */
 		resetEveryAmount?: number | null;
 		/** Contribution goal reset frequency */
-		resetEvery?: "Never" | "Hour" | "Day" | "Month" | "Year" | null;
+		resetEvery?: 'Never' | 'Hour' | 'Day' | 'Month' | 'Year' | null;
 		/** Whether perk values are displayed */
 		displayPerksValue?: boolean | null;
 		/** Whether perk ranking is displayed */
@@ -1920,7 +1945,7 @@ export type BtcpayOperationInputs = {
 		/** App description */
 		description?: string | null;
 		/** App view type (e.g., static, cart, etc...) */
-		defaultView?: "Static" | "Cart" | "Light" | "Print" | null;
+		defaultView?: 'Static' | 'Cart' | 'Light' | 'Print' | null;
 		/** Display item selection for keypad */
 		showItems?: boolean | null;
 		/** Whether the option to enter a custom amount is shown */
@@ -2039,7 +2064,7 @@ export type BtcpayOperationInputs = {
 		/** Contribution goal reset frequency amount */
 		resetEveryAmount?: number | null;
 		/** Contribution goal reset frequency */
-		resetEvery?: "Never" | "Hour" | "Day" | "Month" | "Year" | null;
+		resetEvery?: 'Never' | 'Hour' | 'Day' | 'Month' | 'Year' | null;
 		/** Whether perk values are displayed */
 		displayPerksValue?: boolean | null;
 		/** Whether perk ranking is displayed */
@@ -2079,7 +2104,7 @@ export type BtcpayOperationInputs = {
 		/** App description */
 		description?: string | null;
 		/** App view type (e.g., static, cart, etc...) */
-		defaultView?: "Static" | "Cart" | "Light" | "Print" | null;
+		defaultView?: 'Static' | 'Cart' | 'Light' | 'Print' | null;
 		/** Display item selection for keypad */
 		showItems?: boolean | null;
 		/** Whether the option to enter a custom amount is shown */
@@ -2227,7 +2252,12 @@ export type BtcpayOperationInputs = {
 		/** The list of payout methods the refund can be claimed in. Available options can be queried from the `StorePaymentMethods_GetStorePaymentMethods` endpoint. If `null`, falls back to the deprecated single payout method, and if that is also `null`, to the default payout method of the original invoice. */
 		payoutMethods?: Array<string> | null;
 		/** * `RateThen`: Refund the crypto currency price, at the rate the invoice got paid. * `CurrentRate`: Refund the crypto currency price, at the current rate. *`Fiat`: Refund the invoice currency, at the rate when the refund will be sent. *`OverpaidAmount`: Refund the crypto currency amount that was… */
-		refundVariant: "CurrentRate" | "Custom" | "Fiat" | "OverpaidAmount" | "RateThen";
+		refundVariant:
+			| 'CurrentRate'
+			| 'Custom'
+			| 'Fiat'
+			| 'OverpaidAmount'
+			| 'RateThen';
 		/** Optional percentage by which to reduce the refund, e.g. as processing charge or to compensate for the mining fee. */
 		subtractPercentage?: string;
 		/** The amount to refund if the `refundVariant` is `Custom`. */
@@ -2339,7 +2369,7 @@ export type BtcpayOperationInputs = {
 		/** Custom metadata for the plan. */
 		metadata?: Record<string, BtcpayJsonValue>;
 		/** Recurring interval for billing. */
-		recurringType?: "Lifetime" | "Monthly" | "Quarterly" | "Yearly" | null;
+		recurringType?: 'Lifetime' | 'Monthly' | 'Quarterly' | 'Yearly' | null;
 		/** List of features from the offering included in this plan. */
 		features?: Array<string> | null;
 	};
@@ -2401,7 +2431,7 @@ export type BtcpayOperationInputs = {
 		/** Custom metadata for the plan. */
 		metadata?: Record<string, BtcpayJsonValue>;
 		/** Recurring interval for billing. */
-		recurringType?: "Lifetime" | "Monthly" | "Quarterly" | "Yearly" | null;
+		recurringType?: 'Lifetime' | 'Monthly' | 'Quarterly' | 'Yearly' | null;
 		/** List of features from the offering included in this plan. */
 		features?: Array<string> | null;
 	};
@@ -2457,7 +2487,15 @@ export type BtcpayOperationInputs = {
 		/** Whether the payment method is enabled, leave null or unspecified to not change current setting */
 		enabled?: boolean | null;
 		/** The new payment method config, leave null or unspecified to not change current setting */
-		config?: (BtcpayLNURLPayPaymentMethodBaseDataInput | BtcpayLightningNetworkPaymentMethodBaseDataInput | BtcpayOnChainPaymentMethodBaseDataInput | Record<string, BtcpayJsonValue> | string) | null;
+		config?:
+			| (
+					| BtcpayLNURLPayPaymentMethodBaseDataInput
+					| BtcpayLightningNetworkPaymentMethodBaseDataInput
+					| BtcpayOnChainPaymentMethodBaseDataInput
+					| Record<string, BtcpayJsonValue>
+					| string
+			  )
+			| null;
 	};
 	'paymentRequests.archive': {
 		/** The payment request to remove */
@@ -3685,340 +3723,438 @@ export type BtcpayOperationInputs = {
 	};
 };
 
+/** A 2xx answered with no body: a success on every route (Y105). */
+export type BtcpayEmptyAnswer = {
+	/** BTCPay Server accepted the call; it answered with no body. */
+	success: true;
+};
+
 export type BtcpayOperationOutputs = {
-	'apiKeys.create': BtcpayApiKeyData;
-	'apiKeys.createForUser': BtcpayApiKeyData;
-	'apiKeys.getCurrent': BtcpayApiKeyDataCurrent;
+	'apiKeys.create': BtcpayApiKeyData | BtcpayEmptyAnswer;
+	'apiKeys.createForUser': BtcpayApiKeyData | BtcpayEmptyAnswer;
+	'apiKeys.getCurrent': BtcpayApiKeyDataCurrent | BtcpayEmptyAnswer;
 	'apiKeys.revoke': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'apiKeys.revokeCurrent': BtcpayApiKeyData;
+	'apiKeys.revokeCurrent': BtcpayApiKeyData | BtcpayEmptyAnswer;
 	'apiKeys.revokeForUser': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'apps.createCrowdfund': BtcpayCrowdfundAppData;
-	'apps.createPointOfSale': BtcpayPointOfSaleAppData;
+	'apps.createCrowdfund': BtcpayCrowdfundAppData | BtcpayEmptyAnswer;
+	'apps.createPointOfSale': BtcpayPointOfSaleAppData | BtcpayEmptyAnswer;
 	'apps.delete': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
 	'apps.deleteItemImage': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'apps.get': BtcpayAppBaseData;
-	'apps.getCrowdfund': BtcpayCrowdfundAppData;
-	'apps.getPointOfSale': BtcpayPointOfSaleAppData;
-	'apps.getSales': BtcpayAppSalesStats;
-	'apps.getTopItems': Array<BtcpayAppItemStats>;
-	'apps.list': Array<BtcpayAppBaseData>;
-	'apps.listForStore': Array<BtcpayAppBaseData>;
-	'apps.updateCrowdfund': BtcpayCrowdfundAppData;
-	'apps.updatePointOfSale': BtcpayPointOfSaleAppData;
-	'apps.uploadItemImage': BtcpayFileData;
+	'apps.get': BtcpayAppBaseData | BtcpayEmptyAnswer;
+	'apps.getCrowdfund': BtcpayCrowdfundAppData | BtcpayEmptyAnswer;
+	'apps.getPointOfSale': BtcpayPointOfSaleAppData | BtcpayEmptyAnswer;
+	'apps.getSales': BtcpayAppSalesStats | BtcpayEmptyAnswer;
+	'apps.getTopItems': Array<BtcpayAppItemStats> | BtcpayEmptyAnswer;
+	'apps.list': Array<BtcpayAppBaseData> | BtcpayEmptyAnswer;
+	'apps.listForStore': Array<BtcpayAppBaseData> | BtcpayEmptyAnswer;
+	'apps.updateCrowdfund': BtcpayCrowdfundAppData | BtcpayEmptyAnswer;
+	'apps.updatePointOfSale': BtcpayPointOfSaleAppData | BtcpayEmptyAnswer;
+	'apps.uploadItemImage': BtcpayFileData | BtcpayEmptyAnswer;
 	'files.delete': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'files.get': BtcpayFileData;
-	'files.list': Array<BtcpayFileData>;
-	'files.upload': BtcpayFileData;
+	'files.get': BtcpayFileData | BtcpayEmptyAnswer;
+	'files.list': Array<BtcpayFileData> | BtcpayEmptyAnswer;
+	'files.upload': BtcpayFileData | BtcpayEmptyAnswer;
 	'invitations.accept': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
 	'invitations.decline': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'invitations.get': BtcpayStoreInvitationData;
+	'invitations.get': BtcpayStoreInvitationData | BtcpayEmptyAnswer;
 	'invoices.activatePaymentMethod': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
 	'invoices.archive': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'invoices.create': BtcpayInvoiceData;
-	'invoices.get': BtcpayInvoiceData;
-	'invoices.getRefundTriggerData': BtcpayInvoiceRefundTriggerData;
-	'invoices.list': BtcpayInvoiceDataList;
-	'invoices.listPaymentMethods': Array<BtcpayInvoicePaymentMethodDataModel>;
-	'invoices.markStatus': BtcpayInvoiceData;
-	'invoices.refund': BtcpayPullPaymentData;
-	'invoices.unarchive': BtcpayInvoiceData;
-	'invoices.update': BtcpayInvoiceData;
+	'invoices.create': BtcpayInvoiceData | BtcpayEmptyAnswer;
+	'invoices.get': BtcpayInvoiceData | BtcpayEmptyAnswer;
+	'invoices.getRefundTriggerData':
+		| BtcpayInvoiceRefundTriggerData
+		| BtcpayEmptyAnswer;
+	'invoices.list': BtcpayInvoiceDataList | BtcpayEmptyAnswer;
+	'invoices.listPaymentMethods':
+		| Array<BtcpayInvoicePaymentMethodDataModel>
+		| BtcpayEmptyAnswer;
+	'invoices.markStatus': BtcpayInvoiceData | BtcpayEmptyAnswer;
+	'invoices.refund': BtcpayPullPaymentData | BtcpayEmptyAnswer;
+	'invoices.unarchive': BtcpayInvoiceData | BtcpayEmptyAnswer;
+	'invoices.update': BtcpayInvoiceData | BtcpayEmptyAnswer;
 	'lightningAddresses.delete': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'lightningAddresses.get': BtcpayLightningAddressData;
-	'lightningAddresses.list': Array<BtcpayLightningAddressData>;
-	'lightningAddresses.upsert': BtcpayLightningAddressData;
+	'lightningAddresses.get': BtcpayLightningAddressData | BtcpayEmptyAnswer;
+	'lightningAddresses.list':
+		| Array<BtcpayLightningAddressData>
+		| BtcpayEmptyAnswer;
+	'lightningAddresses.upsert': BtcpayLightningAddressData | BtcpayEmptyAnswer;
 	'notifications.delete': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'notifications.get': BtcpayNotificationData;
-	'notifications.getSettings': BtcpayNotificationSettingsData;
-	'notifications.list': BtcpayNotificationData;
-	'notifications.update': BtcpayNotificationData;
-	'notifications.updateSettings': BtcpayNotificationSettingsData;
-	'offerings.create': BtcpayOfferingModel;
-	'offerings.createPlan': BtcpayOfferingPlanModel;
-	'offerings.get': BtcpayOfferingModel;
-	'offerings.getPlan': BtcpayOfferingPlanModel;
-	'offerings.list': Array<BtcpayOfferingModel>;
-	'offerings.update': BtcpayOfferingModel;
-	'offerings.updatePlan': BtcpayOfferingPlanModel;
+	'notifications.get': BtcpayNotificationData | BtcpayEmptyAnswer;
+	'notifications.getSettings':
+		| BtcpayNotificationSettingsData
+		| BtcpayEmptyAnswer;
+	'notifications.list': BtcpayNotificationData | BtcpayEmptyAnswer;
+	'notifications.update': BtcpayNotificationData | BtcpayEmptyAnswer;
+	'notifications.updateSettings':
+		| BtcpayNotificationSettingsData
+		| BtcpayEmptyAnswer;
+	'offerings.create': BtcpayOfferingModel | BtcpayEmptyAnswer;
+	'offerings.createPlan': BtcpayOfferingPlanModel | BtcpayEmptyAnswer;
+	'offerings.get': BtcpayOfferingModel | BtcpayEmptyAnswer;
+	'offerings.getPlan': BtcpayOfferingPlanModel | BtcpayEmptyAnswer;
+	'offerings.list': Array<BtcpayOfferingModel> | BtcpayEmptyAnswer;
+	'offerings.update': BtcpayOfferingModel | BtcpayEmptyAnswer;
+	'offerings.updatePlan': BtcpayOfferingPlanModel | BtcpayEmptyAnswer;
 	'paymentMethods.delete': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'paymentMethods.get': BtcpayGenericPaymentMethodData;
-	'paymentMethods.list': Array<BtcpayGenericPaymentMethodData>;
-	'paymentMethods.previewAddresses': BtcpayOnChainPaymentMethodPreviewResultData;
-	'paymentMethods.previewProposedAddresses': BtcpayOnChainPaymentMethodPreviewResultData;
-	'paymentMethods.update': BtcpayGenericPaymentMethodData;
+	'paymentMethods.get': BtcpayGenericPaymentMethodData | BtcpayEmptyAnswer;
+	'paymentMethods.list':
+		| Array<BtcpayGenericPaymentMethodData>
+		| BtcpayEmptyAnswer;
+	'paymentMethods.previewAddresses':
+		| BtcpayOnChainPaymentMethodPreviewResultData
+		| BtcpayEmptyAnswer;
+	'paymentMethods.previewProposedAddresses':
+		| BtcpayOnChainPaymentMethodPreviewResultData
+		| BtcpayEmptyAnswer;
+	'paymentMethods.update': BtcpayGenericPaymentMethodData | BtcpayEmptyAnswer;
 	'paymentRequests.archive': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'paymentRequests.create': BtcpayPaymentRequestData;
-	'paymentRequests.createInvoice': BtcpayInvoiceData;
-	'paymentRequests.get': BtcpayPaymentRequestData;
-	'paymentRequests.list': BtcpayPaymentRequestDataList;
-	'paymentRequests.update': BtcpayPaymentRequestData;
-	'payoutProcessors.getLightning': Array<BtcpayLightningAutomatedTransferSettings>;
-	'payoutProcessors.getOnChain': Array<BtcpayOnChainAutomatedTransferSettings>;
-	'payoutProcessors.list': Array<BtcpayPayoutProcessorData>;
-	'payoutProcessors.listForStore': Array<BtcpayPayoutProcessorData>;
-	'payoutProcessors.listLightning': Array<BtcpayLightningAutomatedTransferSettings>;
-	'payoutProcessors.listOnChain': Array<BtcpayOnChainAutomatedTransferSettings>;
+	'paymentRequests.create': BtcpayPaymentRequestData | BtcpayEmptyAnswer;
+	'paymentRequests.createInvoice': BtcpayInvoiceData | BtcpayEmptyAnswer;
+	'paymentRequests.get': BtcpayPaymentRequestData | BtcpayEmptyAnswer;
+	'paymentRequests.list': BtcpayPaymentRequestDataList | BtcpayEmptyAnswer;
+	'paymentRequests.update': BtcpayPaymentRequestData | BtcpayEmptyAnswer;
+	'payoutProcessors.getLightning':
+		| Array<BtcpayLightningAutomatedTransferSettings>
+		| BtcpayEmptyAnswer;
+	'payoutProcessors.getOnChain':
+		| Array<BtcpayOnChainAutomatedTransferSettings>
+		| BtcpayEmptyAnswer;
+	'payoutProcessors.list': Array<BtcpayPayoutProcessorData> | BtcpayEmptyAnswer;
+	'payoutProcessors.listForStore':
+		| Array<BtcpayPayoutProcessorData>
+		| BtcpayEmptyAnswer;
+	'payoutProcessors.listLightning':
+		| Array<BtcpayLightningAutomatedTransferSettings>
+		| BtcpayEmptyAnswer;
+	'payoutProcessors.listOnChain':
+		| Array<BtcpayOnChainAutomatedTransferSettings>
+		| BtcpayEmptyAnswer;
 	'payoutProcessors.remove': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'payoutProcessors.updateLightning': BtcpayLightningAutomatedTransferSettings;
-	'payoutProcessors.updateOnChain': BtcpayOnChainAutomatedTransferSettings;
-	'payoutProcessors.updateOnChainForStore': BtcpayOnChainAutomatedTransferSettings;
-	'payouts.approve': BtcpayPayoutData;
+	'payoutProcessors.updateLightning':
+		| BtcpayLightningAutomatedTransferSettings
+		| BtcpayEmptyAnswer;
+	'payoutProcessors.updateOnChain':
+		| BtcpayOnChainAutomatedTransferSettings
+		| BtcpayEmptyAnswer;
+	'payoutProcessors.updateOnChainForStore':
+		| BtcpayOnChainAutomatedTransferSettings
+		| BtcpayEmptyAnswer;
+	'payouts.approve': BtcpayPayoutData | BtcpayEmptyAnswer;
 	'payouts.cancel': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'payouts.create': BtcpayPayoutData;
-	'payouts.get': BtcpayPayoutData;
-	'payouts.list': BtcpayPayoutDataList;
+	'payouts.create': BtcpayPayoutData | BtcpayEmptyAnswer;
+	'payouts.get': BtcpayPayoutData | BtcpayEmptyAnswer;
+	'payouts.list': BtcpayPayoutDataList | BtcpayEmptyAnswer;
 	'payouts.mark': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
 	'payouts.markPaid': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'planCheckouts.create': BtcpayPlanCheckoutModel;
-	'planCheckouts.get': BtcpayPlanCheckoutModel;
-	'planCheckouts.proceed': BtcpayPlanCheckoutModel;
+	'planCheckouts.create': BtcpayPlanCheckoutModel | BtcpayEmptyAnswer;
+	'planCheckouts.get': BtcpayPlanCheckoutModel | BtcpayEmptyAnswer;
+	'planCheckouts.proceed': BtcpayPlanCheckoutModel | BtcpayEmptyAnswer;
 	'pullPayments.archive': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'pullPayments.create': BtcpayPullPaymentData;
-	'pullPayments.createPayout': BtcpayPayoutData;
-	'pullPayments.get': BtcpayPullPaymentData;
-	'pullPayments.getLnurl': BtcpayLNURLData;
-	'pullPayments.getPayout': BtcpayPayoutData;
-	'pullPayments.list': BtcpayPullPaymentDataList;
-	'pullPayments.listPayouts': BtcpayPayoutDataList;
-	'reports.list': Array<string>;
-	'reports.run': BtcpayStoreReportResponse;
-	'server.getEmailSettings': BtcpayGetServerEmailSettings;
-	'server.getHealth': BtcpayApplicationHealthData;
-	'server.getInfo': BtcpayApplicationServerInfoData;
-	'server.listLanguages': Array<{
-		/** The language code */
-		code?: string | null;
-		/** The language name */
-		currentLanguage?: string | null;
-	}>;
-	'server.listPermissions': Array<{
-		/** The permission id */
-		name?: string | null;
-		/** Permissions included in this array are also granted by this permission */
-		included?: Array<string> | null;
-	}>;
-	'server.listRateSources': Array<{
-		/** The id of the rate provider */
-		id?: string | null;
-		/** The name of the rate provider */
-		name?: string | null;
-	}>;
-	'server.listRoles': BtcpayRoleData;
-	'server.updateEmailSettings': BtcpayGetServerEmailSettings;
+	'pullPayments.create': BtcpayPullPaymentData | BtcpayEmptyAnswer;
+	'pullPayments.createPayout': BtcpayPayoutData | BtcpayEmptyAnswer;
+	'pullPayments.get': BtcpayPullPaymentData | BtcpayEmptyAnswer;
+	'pullPayments.getLnurl': BtcpayLNURLData | BtcpayEmptyAnswer;
+	'pullPayments.getPayout': BtcpayPayoutData | BtcpayEmptyAnswer;
+	'pullPayments.list': BtcpayPullPaymentDataList | BtcpayEmptyAnswer;
+	'pullPayments.listPayouts': BtcpayPayoutDataList | BtcpayEmptyAnswer;
+	'reports.list': Array<string> | BtcpayEmptyAnswer;
+	'reports.run': BtcpayStoreReportResponse | BtcpayEmptyAnswer;
+	'server.getEmailSettings': BtcpayGetServerEmailSettings | BtcpayEmptyAnswer;
+	'server.getHealth': BtcpayApplicationHealthData | BtcpayEmptyAnswer;
+	'server.getInfo': BtcpayApplicationServerInfoData | BtcpayEmptyAnswer;
+	'server.listLanguages':
+		| Array<{
+				/** The language code */
+				code?: string | null;
+				/** The language name */
+				currentLanguage?: string | null;
+		  }>
+		| BtcpayEmptyAnswer;
+	'server.listPermissions':
+		| Array<{
+				/** The permission id */
+				name?: string | null;
+				/** Permissions included in this array are also granted by this permission */
+				included?: Array<string> | null;
+		  }>
+		| BtcpayEmptyAnswer;
+	'server.listRateSources':
+		| Array<{
+				/** The id of the rate provider */
+				id?: string | null;
+				/** The name of the rate provider */
+				name?: string | null;
+		  }>
+		| BtcpayEmptyAnswer;
+	'server.listRoles': BtcpayRoleData | BtcpayEmptyAnswer;
+	'server.updateEmailSettings':
+		| BtcpayGetServerEmailSettings
+		| BtcpayEmptyAnswer;
 	'serverLightning.connectToNode': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'serverLightning.createInvoice': BtcpayLightningInvoiceData;
-	'serverLightning.getBalance': BtcpayLightningNodeBalanceData;
-	'serverLightning.getDepositAddress': string;
-	'serverLightning.getHistogram': BtcpayHistogramData;
-	'serverLightning.getInfo': BtcpayLightningNodeInformationData;
-	'serverLightning.getInvoice': BtcpayLightningInvoiceData;
-	'serverLightning.getPayment': BtcpayLightningPaymentData;
-	'serverLightning.listChannels': Array<BtcpayLightningChannelData>;
-	'serverLightning.listInvoices': Array<BtcpayLightningInvoiceData>;
-	'serverLightning.listPayments': Array<BtcpayLightningPaymentData>;
+	'serverLightning.createInvoice':
+		| BtcpayLightningInvoiceData
+		| BtcpayEmptyAnswer;
+	'serverLightning.getBalance':
+		| BtcpayLightningNodeBalanceData
+		| BtcpayEmptyAnswer;
+	'serverLightning.getDepositAddress': string | BtcpayEmptyAnswer;
+	'serverLightning.getHistogram': BtcpayHistogramData | BtcpayEmptyAnswer;
+	'serverLightning.getInfo':
+		| BtcpayLightningNodeInformationData
+		| BtcpayEmptyAnswer;
+	'serverLightning.getInvoice': BtcpayLightningInvoiceData | BtcpayEmptyAnswer;
+	'serverLightning.getPayment': BtcpayLightningPaymentData | BtcpayEmptyAnswer;
+	'serverLightning.listChannels':
+		| Array<BtcpayLightningChannelData>
+		| BtcpayEmptyAnswer;
+	'serverLightning.listInvoices':
+		| Array<BtcpayLightningInvoiceData>
+		| BtcpayEmptyAnswer;
+	'serverLightning.listPayments':
+		| Array<BtcpayLightningPaymentData>
+		| BtcpayEmptyAnswer;
 	'serverLightning.openChannel': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'serverLightning.payInvoice': BtcpayLightningPaymentData;
+	'serverLightning.payInvoice': BtcpayLightningPaymentData | BtcpayEmptyAnswer;
 	'storeLightning.connectToNode': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'storeLightning.createInvoice': BtcpayLightningInvoiceData;
-	'storeLightning.getBalance': BtcpayLightningNodeBalanceData;
-	'storeLightning.getDepositAddress': string;
-	'storeLightning.getHistogram': BtcpayHistogramData;
-	'storeLightning.getInfo': BtcpayLightningNodeInformationData;
-	'storeLightning.getInvoice': BtcpayLightningInvoiceData;
-	'storeLightning.getPayment': BtcpayLightningPaymentData;
-	'storeLightning.listChannels': Array<BtcpayLightningChannelData>;
-	'storeLightning.listInvoices': Array<BtcpayLightningInvoiceData>;
-	'storeLightning.listPayments': Array<BtcpayLightningPaymentData>;
+	'storeLightning.createInvoice':
+		| BtcpayLightningInvoiceData
+		| BtcpayEmptyAnswer;
+	'storeLightning.getBalance':
+		| BtcpayLightningNodeBalanceData
+		| BtcpayEmptyAnswer;
+	'storeLightning.getDepositAddress': string | BtcpayEmptyAnswer;
+	'storeLightning.getHistogram': BtcpayHistogramData | BtcpayEmptyAnswer;
+	'storeLightning.getInfo':
+		| BtcpayLightningNodeInformationData
+		| BtcpayEmptyAnswer;
+	'storeLightning.getInvoice': BtcpayLightningInvoiceData | BtcpayEmptyAnswer;
+	'storeLightning.getPayment': BtcpayLightningPaymentData | BtcpayEmptyAnswer;
+	'storeLightning.listChannels':
+		| Array<BtcpayLightningChannelData>
+		| BtcpayEmptyAnswer;
+	'storeLightning.listInvoices':
+		| Array<BtcpayLightningInvoiceData>
+		| BtcpayEmptyAnswer;
+	'storeLightning.listPayments':
+		| Array<BtcpayLightningPaymentData>
+		| BtcpayEmptyAnswer;
 	'storeLightning.openChannel': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'storeLightning.payInvoice': BtcpayLightningPaymentData;
-	'storeUsers.add': BtcpayAddStoreUserResult;
+	'storeLightning.payInvoice': BtcpayLightningPaymentData | BtcpayEmptyAnswer;
+	'storeUsers.add': BtcpayAddStoreUserResult | BtcpayEmptyAnswer;
 	'storeUsers.cancelInvitation': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'storeUsers.list': BtcpayStoreUserDataList;
-	'storeUsers.listInvitations': BtcpayStoreInvitationDataList;
+	'storeUsers.list': BtcpayStoreUserDataList | BtcpayEmptyAnswer;
+	'storeUsers.listInvitations':
+		| BtcpayStoreInvitationDataList
+		| BtcpayEmptyAnswer;
 	'storeUsers.remove': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'storeUsers.resendInvitation': BtcpayStoreInvitationResult;
+	'storeUsers.resendInvitation':
+		| BtcpayStoreInvitationResult
+		| BtcpayEmptyAnswer;
 	'storeUsers.update': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
 	'storeUsers.updateRole': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'stores.create': BtcpayStoreData;
+	'stores.create': BtcpayStoreData | BtcpayEmptyAnswer;
 	'stores.delete': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
 	'stores.deleteLogo': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'stores.get': BtcpayStoreData;
-	'stores.getEmailSettings': BtcpayGetEmailSettings;
-	'stores.getRateConfiguration': BtcpayStoreRateConfiguration;
-	'stores.getRates': Array<BtcpayStoreRateResult>;
-	'stores.list': BtcpayStoreDataList;
-	'stores.listRoles': BtcpayRoleData;
-	'stores.previewRateConfiguration': Array<BtcpayStoreRateResult>;
+	'stores.get': BtcpayStoreData | BtcpayEmptyAnswer;
+	'stores.getEmailSettings': BtcpayGetEmailSettings | BtcpayEmptyAnswer;
+	'stores.getRateConfiguration':
+		| BtcpayStoreRateConfiguration
+		| BtcpayEmptyAnswer;
+	'stores.getRates': Array<BtcpayStoreRateResult> | BtcpayEmptyAnswer;
+	'stores.list': BtcpayStoreDataList | BtcpayEmptyAnswer;
+	'stores.listRoles': BtcpayRoleData | BtcpayEmptyAnswer;
+	'stores.previewRateConfiguration':
+		| Array<BtcpayStoreRateResult>
+		| BtcpayEmptyAnswer;
 	'stores.sendEmail': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'stores.update': BtcpayStoreData;
-	'stores.updateEmailSettings': BtcpayGetEmailSettings;
-	'stores.updateRateConfiguration': BtcpayStoreRateConfiguration;
-	'stores.uploadLogo': BtcpayApplicationUserData;
-	'subscriberPortal.createSession': BtcpayPortalSessionModel;
-	'subscriberPortal.getSession': BtcpayPortalSessionModel;
+	'stores.update': BtcpayStoreData | BtcpayEmptyAnswer;
+	'stores.updateEmailSettings': BtcpayGetEmailSettings | BtcpayEmptyAnswer;
+	'stores.updateRateConfiguration':
+		| BtcpayStoreRateConfiguration
+		| BtcpayEmptyAnswer;
+	'stores.uploadLogo': BtcpayApplicationUserData | BtcpayEmptyAnswer;
+	'subscriberPortal.createSession':
+		| BtcpayPortalSessionModel
+		| BtcpayEmptyAnswer;
+	'subscriberPortal.getSession': BtcpayPortalSessionModel | BtcpayEmptyAnswer;
 	'subscribers.delete': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'subscribers.get': BtcpaySubscriberModel;
-	'subscribers.getCredit': BtcpayCreditModel;
-	'subscribers.suspend': BtcpaySubscriberModel;
-	'subscribers.unsuspend': BtcpaySubscriberModel;
-	'subscribers.updateCredit': BtcpayCreditModel;
-	'subscribers.updateDates': BtcpaySubscriberModel;
-	'users.create': BtcpayApplicationUserData;
+	'subscribers.get': BtcpaySubscriberModel | BtcpayEmptyAnswer;
+	'subscribers.getCredit': BtcpayCreditModel | BtcpayEmptyAnswer;
+	'subscribers.suspend': BtcpaySubscriberModel | BtcpayEmptyAnswer;
+	'subscribers.unsuspend': BtcpaySubscriberModel | BtcpayEmptyAnswer;
+	'subscribers.updateCredit': BtcpayCreditModel | BtcpayEmptyAnswer;
+	'subscribers.updateDates': BtcpaySubscriberModel | BtcpayEmptyAnswer;
+	'users.create': BtcpayApplicationUserData | BtcpayEmptyAnswer;
 	'users.delete': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
 	'users.deleteCurrent': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
 	'users.deleteCurrentPicture': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'users.get': BtcpayApplicationUserData;
-	'users.getCurrent': BtcpayApplicationUserData;
-	'users.list': Array<BtcpayApplicationUserData>;
+	'users.get': BtcpayApplicationUserData | BtcpayEmptyAnswer;
+	'users.getCurrent': BtcpayApplicationUserData | BtcpayEmptyAnswer;
+	'users.list': Array<BtcpayApplicationUserData> | BtcpayEmptyAnswer;
 	'users.setApproval': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
 	'users.setLock': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'users.updateCurrent': BtcpayApplicationUserData;
-	'users.uploadCurrentPicture': BtcpayApplicationUserData;
-	'wallet.broadcastTransaction': BtcpayOnChainWalletTransactionData;
-	'wallet.createTransaction': (BtcpayOnChainWalletTransactionData | BtcpayCreateOnChainTransactionResponse | string);
+	'users.updateCurrent': BtcpayApplicationUserData | BtcpayEmptyAnswer;
+	'users.uploadCurrentPicture': BtcpayApplicationUserData | BtcpayEmptyAnswer;
+	'wallet.broadcastTransaction':
+		| BtcpayOnChainWalletTransactionData
+		| BtcpayEmptyAnswer;
+	'wallet.createTransaction':
+		| BtcpayOnChainWalletTransactionData
+		| BtcpayCreateOnChainTransactionResponse
+		| string
+		| BtcpayEmptyAnswer;
 	'wallet.deleteObject': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
 	'wallet.deleteObjectLink': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'wallet.getAddress': BtcpayOnChainWalletAddressData;
-	'wallet.getFeeRate': BtcpayOnChainWalletFeeRateData;
-	'wallet.getHistogram': BtcpayHistogramData;
-	'wallet.getObject': BtcpayOnChainWalletObjectData;
-	'wallet.getOverview': BtcpayOnChainWalletOverviewData;
-	'wallet.getTransaction': BtcpayOnChainWalletTransactionData;
-	'wallet.listObjects': Array<BtcpayOnChainWalletObjectData>;
-	'wallet.listTransactions': Array<BtcpayOnChainWalletTransactionData>;
-	'wallet.listUtxos': Array<BtcpayOnChainWalletUTXOData>;
+	'wallet.getAddress': BtcpayOnChainWalletAddressData | BtcpayEmptyAnswer;
+	'wallet.getFeeRate': BtcpayOnChainWalletFeeRateData | BtcpayEmptyAnswer;
+	'wallet.getHistogram': BtcpayHistogramData | BtcpayEmptyAnswer;
+	'wallet.getObject': BtcpayOnChainWalletObjectData | BtcpayEmptyAnswer;
+	'wallet.getOverview': BtcpayOnChainWalletOverviewData | BtcpayEmptyAnswer;
+	'wallet.getTransaction':
+		| BtcpayOnChainWalletTransactionData
+		| BtcpayEmptyAnswer;
+	'wallet.listObjects':
+		| Array<BtcpayOnChainWalletObjectData>
+		| BtcpayEmptyAnswer;
+	'wallet.listTransactions':
+		| Array<BtcpayOnChainWalletTransactionData>
+		| BtcpayEmptyAnswer;
+	'wallet.listUtxos': Array<BtcpayOnChainWalletUTXOData> | BtcpayEmptyAnswer;
 	'wallet.unreserveAddress': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'wallet.updateTransaction': BtcpayOnChainWalletTransactionData;
-	'wallet.upsertObject': BtcpayOnChainWalletObjectData;
+	'wallet.updateTransaction':
+		| BtcpayOnChainWalletTransactionData
+		| BtcpayEmptyAnswer;
+	'wallet.upsertObject': BtcpayOnChainWalletObjectData | BtcpayEmptyAnswer;
 	'wallet.upsertObjectLink': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'webhooks.create': BtcpayWebhookDataCreateResult;
+	'webhooks.create': BtcpayWebhookDataCreateResult | BtcpayEmptyAnswer;
 	'webhooks.delete': {
-		/** Btcpay accepted the call; it answered with no body. */
+		/** BTCPay Server accepted the call; it answered with no body. */
 		success: true;
 	};
-	'webhooks.get': BtcpayWebhookData;
-	'webhooks.getDelivery': BtcpayWebhookDeliveryData;
-	'webhooks.getDeliveryRequest': Record<string, BtcpayJsonValue>;
-	'webhooks.list': BtcpayWebhookDataList;
-	'webhooks.listDeliveries': BtcpayWebhookDeliveryList;
-	'webhooks.redeliver': string;
-	'webhooks.update': BtcpayWebhookData;
+	'webhooks.get': BtcpayWebhookData | BtcpayEmptyAnswer;
+	'webhooks.getDelivery': BtcpayWebhookDeliveryData | BtcpayEmptyAnswer;
+	'webhooks.getDeliveryRequest':
+		| Record<string, BtcpayJsonValue>
+		| BtcpayEmptyAnswer;
+	'webhooks.list': BtcpayWebhookDataList | BtcpayEmptyAnswer;
+	'webhooks.listDeliveries': BtcpayWebhookDeliveryList | BtcpayEmptyAnswer;
+	'webhooks.redeliver': string | BtcpayEmptyAnswer;
+	'webhooks.update': BtcpayWebhookData | BtcpayEmptyAnswer;
 };
