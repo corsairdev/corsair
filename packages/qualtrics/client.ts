@@ -83,7 +83,11 @@ export async function requestQualtrics(
 				status: response.status,
 			};
 		}
-		const raw = await response.text().catch(() => undefined);
+		const raw = await response.text().catch(() => {
+			if (response.ok && method === 'GET')
+				throw new Error('Unable to read the Qualtrics response.');
+			return undefined;
+		});
 		let data: unknown;
 		if (raw?.trim()) {
 			try {
@@ -102,7 +106,7 @@ export async function requestQualtrics(
 		const error = asRecord(meta.error);
 		const scrub = errorRedactor([token], sent);
 		const safe = (value: unknown) =>
-			typeof value === 'string' ? scrub(value.slice(0, 4096)) : undefined;
+			typeof value === 'string' ? scrub(value).slice(0, 4096) : undefined;
 		const code = safe(error.errorCode);
 		const message =
 			safe(error.errorMessage) ?? safe(source.message) ?? safe(data);

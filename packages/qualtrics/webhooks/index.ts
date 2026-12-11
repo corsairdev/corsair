@@ -85,8 +85,6 @@ function handler(
 					statusCode: 400,
 					error: 'Invalid Qualtrics event body.',
 				};
-			const local =
-				(ctx.tenantId ?? 'default') === 'default' ? ctx.options : undefined;
 			let brand: string | undefined;
 			let secret: string | undefined;
 			if (ctx.key) {
@@ -95,7 +93,7 @@ function handler(
 					.safeParse(JSON.parse(ctx.key));
 				if (stored.success) ({ brand, secret } = stored.data);
 			}
-			const wantedBrand = brand ?? local?.brandId;
+			const wantedBrand = brand;
 			if (wantedBrand && wantedBrand !== event.message.BrandID)
 				return {
 					success: false,

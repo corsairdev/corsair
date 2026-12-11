@@ -6,7 +6,7 @@ export const questionId = z.string().regex(/^QID[a-z0-9]+$/i);
 export const responseId = z.string().regex(/^R_[a-z0-9]+$/i);
 export const versionId = z.string().regex(/^[\w-]+$/);
 export const id = z.string().regex(/^[\w-]+$/);
-export const language = z.string().regex(/^[A-Za-z]{2,3}(?:-[A-Za-z]{2,4})?$/);
+export const language = z.string().regex(/^[A-Za-z]{2,3}(?:-[A-Za-z]{1,4})?$/);
 export const dateTime = z.iso.datetime({ offset: true });
 export const localDateTime = z.iso
 	.datetime({ offset: true, local: true })
@@ -60,6 +60,8 @@ export const question = z.strictObject({
 	SubSelector: id.optional(),
 	Choices: z.record(z.string(), choice).optional(),
 	ChoiceOrder: z.array(z.string()).optional(),
+	Answers: z.record(z.string(), choice).optional(),
+	AnswerOrder: z.array(z.string()).optional(),
 	Configuration: z
 		.strictObject({
 			QuestionDescriptionOption: z.enum(['UseText', 'SpecifyLabel']).optional(),
@@ -72,7 +74,9 @@ export const question = z.strictObject({
 			MobileFirst: z.boolean().optional(),
 		})
 		.optional(),
-	Language: z.array(language).optional(),
+	Language: z
+		.union([z.array(language), z.record(z.string(), z.json())])
+		.optional(),
 	Validation: z
 		.strictObject({
 			Settings: z.strictObject({
@@ -97,14 +101,17 @@ export const block = z.strictObject({
 	ReferencedBlockID: id.optional(),
 	BlockElements: z
 		.array(
-			z.strictObject({ Type: z.literal('Question'), QuestionID: questionId }),
+			z.discriminatedUnion('Type', [
+				z.strictObject({ Type: z.literal('Question'), QuestionID: questionId }),
+				z.strictObject({ Type: z.literal('Page Break') }),
+			]),
 		)
 		.optional(),
 	Options: z
 		.strictObject({
 			BlockLocking: text.optional(),
 			RandomizeQuestions: text.optional(),
-			BlockVisibility: text.optional(),
+			BlockVisiblity: text.optional(),
 		})
 		.optional(),
 });

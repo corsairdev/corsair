@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { qualtrics } from './index';
 
 const surveyId = 'SV_AC9djukXwTm';
@@ -183,7 +184,11 @@ it('keeps the entire provider reason while removing the survey title and echoed 
 		400,
 	);
 	await expect(
-		api().surveys.create({ SurveyName: 'Customer Satisfaction Survey' }),
+		api().surveys.create({
+			SurveyName: 'Customer Satisfaction Survey',
+			Language: 'EN',
+			ProjectCategory: 'CORE',
+		}),
 	).rejects.toMatchObject({
 		status: 400,
 		message:
@@ -233,4 +238,89 @@ it('does not retry an import already in progress', async () => {
 		}),
 	).rejects.toMatchObject({ status: 429 });
 	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('sends documented Matrix answers and object-form translations', async () => {
+	const question = {
+		QuestionText: 'Rate each visit',
+		QuestionType: 'Matrix' as const,
+		Selector: 'Likert',
+		SubSelector: 'SingleAnswer',
+		Choices: { '1': { Display: 'First visit' } },
+		ChoiceOrder: ['1'],
+		Answers: { '1': { Display: 'Good' }, '2': { Display: 'Excellent' } },
+		AnswerOrder: ['1', '2'],
+		Language: {},
+	};
+	queue({ result: { QuestionID: 'QID1' } });
+	await expect(
+		api().questions.create({ surveyId, question }),
+	).resolves.toHaveProperty('result.QuestionID', 'QID1');
+	wire('POST', `/survey-definitions/${surveyId}/questions`, question);
+});
+it('sends a documented Page Break and BlockVisiblity field', async () => {
+	const block = {
+		Description: 'Section',
+		Type: 'Standard' as const,
+		BlockElements: [{ Type: 'Page Break' as const }],
+		Options: { BlockVisiblity: 'Expanded' },
+	};
+	queue({ result: {} });
+	await api().blocks.update({ surveyId, blockId: 'BL_123', block });
+	wire('PUT', `/survey-definitions/${surveyId}/blocks/BL_123`, block);
+});
+it('requires survey creation fields and accepts ZH-S', async () => {
+	await expect(
+		api().surveys.create({ SurveyName: 'Sample' } as never),
+	).rejects.toThrow(/Language/);
+	expect(fetch).not.toHaveBeenCalled();
+	queue({ result: { SurveyID: surveyId } });
+	const body = {
+		SurveyName: 'Sample',
+		Language: 'ZH-S',
+		ProjectCategory: 'CORE' as const,
+	};
+	await api().surveys.create(body);
+	wire('POST', '/survey-definitions', body);
+});
+it('scrubs embedded fields named after enum fields and a token at the truncation boundary', async () => {
+	const value = 'Private Person';
+	const padding = '.'.repeat(4052);
+	queue(
+		{ meta: { error: { errorMessage: `${value} ${padding} ${key}` } } },
+		400,
+	);
+	await expect(
+		api().responses.update({
+			surveyId,
+			responseId: 'R_123',
+			embeddedData: { Language: value },
+		}),
+	).rejects.toMatchObject({
+		message: `Qualtrics HTTP 400: [REDACTED] ${padding} [REDACTED]`,
+	});
+});
+
+it('does not substitute an inline key for a selected account without a token', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'qualtrics', 'default');
+		const c = createCorsair({
+			plugins: [qualtrics({ key, datacenter: 'yul1' })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+			multiTenancy: true,
+		});
+		const row = await db.db
+			.selectFrom('corsair_accounts')
+			.select('id')
+			.executeTakeFirstOrThrow();
+		const selected = c.withTenant('default', {
+			accounts: { qualtrics: row.id },
+		}).qualtrics;
+		await expect(selected.api.surveys.list({})).rejects.toThrow(/qualtrics/i);
+		expect(fetch).not.toHaveBeenCalled();
+	} finally {
+		await db.cleanup();
+	}
 });

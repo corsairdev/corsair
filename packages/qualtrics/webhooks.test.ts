@@ -136,6 +136,26 @@ it('routes by the brand in the signed payload and rejects the other tenant key',
 			action: 'surveys.activated',
 			response: { success: true },
 		});
+		await corsair
+			.withTenant('team-b')
+			.qualtrics.keys.set_qualtrics_brand_id('team-a');
+		await expect(
+			processWebhook(
+				corsair,
+				headers,
+				form('team-a', 'team-b signing key', topic, message),
+				{ tenantId: 'team-b' },
+			),
+		).resolves.toMatchObject({ response: { success: true } });
+		await expect(
+			processWebhook(
+				corsair,
+				headers,
+				form('team-a', 'team-a signing key', topic, message),
+				{ tenantId: 'team-b' },
+			),
+		).resolves.toMatchObject({ response: { statusCode: 401 } });
+
 		jest
 			.mocked(fetch)
 			.mockResolvedValueOnce(

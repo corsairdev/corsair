@@ -18,9 +18,10 @@ export function errorRedactor(
 		sent.add(encodeURIComponent(value.toWellFormed()));
 		sent.add(JSON.stringify(value).slice(1, -1));
 	};
-	function visit(value: unknown, name: string) {
+	function visit(value: unknown, name: string, userFields = false) {
 		if (typeof value === 'string') {
 			if (
+				!userFields &&
 				/^(form|offset|pageSize|QuestionType|Selector|SubSelector|format|Language|ProjectCategory|SurveyStatus)$/i.test(
 					name,
 				)
@@ -28,9 +29,10 @@ export function errorRedactor(
 				return;
 			if (secretField.test(name) || value.length >= 3) add(value);
 		} else if (Array.isArray(value)) {
-			for (const item of value) visit(item, name);
+			for (const item of value) visit(item, name, userFields);
 		} else if (typeof value === 'object' && value !== null) {
-			for (const [key, item] of Object.entries(value)) visit(item, key);
+			for (const [key, item] of Object.entries(value))
+				visit(item, key, userFields || name === 'embeddedData');
 		}
 	}
 	for (const [name, value] of Object.entries(values)) visit(value, name);

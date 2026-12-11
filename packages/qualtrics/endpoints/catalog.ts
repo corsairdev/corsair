@@ -79,10 +79,8 @@ const operations = {
 		'/survey-definitions',
 		{
 			SurveyName: z.string().min(1),
-			Language: language.optional(),
-			ProjectCategory: z
-				.enum(['CORE', 'CX', 'EX', 'BX', 'PX', 'MX'])
-				.optional(),
+			Language: language,
+			ProjectCategory: z.enum(['CORE', 'CX', 'EX', 'BX', 'PX', 'MX']),
 		},
 		envelope(
 			z.looseObject({
@@ -131,7 +129,7 @@ const operations = {
 	'blocks.create': define(
 		'POST',
 		'/survey-definitions/{surveyId}/blocks',
-		{ surveyId: surveyId, block: block },
+		{ surveyId: surveyId, block: block.extend({ BlockElements: z.tuple([]) }) },
 		envelope(resultObject),
 		{ bodyField: 'block' },
 	),

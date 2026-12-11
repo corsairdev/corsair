@@ -24,7 +24,7 @@ await corsair.qualtrics.api.blocks.create({
 	block: {
 		Description: 'Customer satisfaction',
 		Type: 'Standard',
-		BlockElements: [{ Type: 'Question', QuestionID: 'QID1' }],
+		BlockElements: [],
 	},
 });
 ```
@@ -47,14 +47,11 @@ await corsair.qualtrics.api.blocks.create({
   SubType?: Reference,
   LibraryID?: string,
   ReferencedBlockID?: string,
-  BlockElements?: {
-    Type: Question,
-    QuestionID: string
-  }[],
+  BlockElements: [],
   Options?: {
     BlockLocking?: string,
     RandomizeQuestions?: string,
-    BlockVisibility?: string
+    BlockVisiblity?: string
   }
 }
 ```
@@ -226,14 +223,18 @@ await corsair.qualtrics.api.blocks.update({
   SubType?: Reference,
   LibraryID?: string,
   ReferencedBlockID?: string,
-  BlockElements?: {
-    Type: Question,
-    QuestionID: string
-  }[],
+  BlockElements?: (
+    {
+      Type: Question,
+      QuestionID: string
+    } | {
+      Type: Page Break
+    }
+  )[],
   Options?: {
     BlockLocking?: string,
     RandomizeQuestions?: string,
-    BlockVisibility?: string
+    BlockVisiblity?: string
   }
 }
 ```
@@ -674,6 +675,14 @@ await corsair.qualtrics.api.questions.create({
     Recode?: string
   }>,
   ChoiceOrder?: string[],
+  Answers?: Record<string, {
+    Display: string,
+    Image?: string,
+    TextEntry?: boolean,
+    Exclusive?: boolean,
+    Recode?: string
+  }>,
+  AnswerOrder?: string[],
   Configuration?: {
     QuestionDescriptionOption?: UseText | SpecifyLabel,
     TextPosition?: string,
@@ -684,7 +693,7 @@ await corsair.qualtrics.api.questions.create({
     NumColumns?: number,
     MobileFirst?: boolean
   },
-  Language?: string[],
+  Language?: string[] | Record<string, JsonValue>,
   Validation?: {
     Settings: {
       ForceResponse?: string,
@@ -930,6 +939,14 @@ await corsair.qualtrics.api.questions.update({
     Recode?: string
   }>,
   ChoiceOrder?: string[],
+  Answers?: Record<string, {
+    Display: string,
+    Image?: string,
+    TextEntry?: boolean,
+    Exclusive?: boolean,
+    Recode?: string
+  }>,
+  AnswerOrder?: string[],
   Configuration?: {
     QuestionDescriptionOption?: UseText | SpecifyLabel,
     TextPosition?: string,
@@ -940,7 +957,7 @@ await corsair.qualtrics.api.questions.update({
     NumColumns?: number,
     MobileFirst?: boolean
   },
-  Language?: string[],
+  Language?: string[] | Record<string, JsonValue>,
   Validation?: {
     Settings: {
       ForceResponse?: string,
@@ -2106,8 +2123,8 @@ await corsair.qualtrics.api.surveys.create({ SurveyName: 'Customer Satisfaction 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `SurveyName` | `string` | Yes | — |
-| `Language` | `string` | No | — |
-| `ProjectCategory` | `CORE \| CX \| EX \| BX \| PX \| MX` | No | — |
+| `Language` | `string` | Yes | — |
+| `ProjectCategory` | `CORE \| CX \| EX \| BX \| PX \| MX` | Yes | — |
 
 
 
