@@ -156,7 +156,7 @@ export function guardSharefileHooks<T extends object>(
 							).success ||
 							!authenticDelivery(ctx, observed)
 						) {
-							return { ctx, args: request, continue: true as const };
+							return { ctx, args: observed, continue: true as const };
 						}
 						return before(ctx, observed);
 					},
