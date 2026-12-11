@@ -1135,6 +1135,7 @@ export const BaseProviders = [
 	'wordpress',
 	'workable',
 	'workday',
+	'workdayadaptiveplanning',
 	'workiom',
 	'workos',
 	'worksnaps',
@@ -2309,6 +2310,7 @@ export const ProviderDisplayNames = {
 	wordpress: 'WordPress',
 	workable: 'Workable',
 	workday: 'Workday',
+	workdayadaptiveplanning: 'Workday Adaptive Planning',
 	workiom: 'Workiom',
 	workos: 'WorkOS',
 	worksnaps: 'Worksnaps',
@@ -3490,6 +3492,7 @@ export type AllProviders =
 	| 'wordpress'
 	| 'workable'
 	| 'workday'
+	| 'workdayadaptiveplanning'
 	| 'workiom'
 	| 'workos'
 	| 'worksnaps'

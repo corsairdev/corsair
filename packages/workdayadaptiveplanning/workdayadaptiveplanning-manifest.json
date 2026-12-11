@@ -1,0 +1,1042 @@
+{
+  "source": "https://doc.workday.com/adaptive-planning/en-us/workday-adaptive-planning-documentation/integration/api-methods-xml-/brk1623709249507.html",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "accounts.create",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "Create a GL",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "parentId": {
+            "type": "integer",
+            "description": "A numeric Workday Adaptive Planning identifier.",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string",
+            "description": "The configured name in Workday Adaptive Planning."
+          },
+          "code": {
+            "type": "string",
+            "description": "The configured internal code in Workday Adaptive Planning."
+          },
+          "isGroup": {
+            "type": "boolean",
+            "description": "Create a group account."
+          },
+          "description": {
+            "type": "string",
+            "description": "A description of the model resource."
+          },
+          "shortName": {
+            "type": "string",
+            "description": "The short label displayed in the model."
+          },
+          "exchangeRateType": {
+            "type": "string",
+            "description": "The configured internal code in Workday Adaptive Planning."
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attributeId": {
+                  "type": "integer",
+                  "description": "A numeric Workday Adaptive Planning identifier.",
+                  "minimum": 0
+                },
+                "valueId": {
+                  "type": "integer",
+                  "description": "A numeric Workday Adaptive Planning identifier.",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "required": ["attributeId", "valueId"]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["parentId", "name", "code", "isGroup"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "accounts.list",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "List GL",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "versionName": {
+            "type": "string",
+            "description": "The plan or actuals version name."
+          },
+          "sheetId": {
+            "type": "integer",
+            "description": "A numeric Workday Adaptive Planning identifier.",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "data.export",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "Export values from a selected plan or actuals version",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "versionName": {
+            "type": "string",
+            "description": "The plan or actuals version name."
+          },
+          "stream": {
+            "type": "boolean",
+            "description": "Use the provider streaming response format."
+          },
+          "start": {
+            "type": "string",
+            "description": "Beginning of the time span, using a configured time code."
+          },
+          "end": {
+            "type": "string",
+            "description": "End of the time span, using a configured time code."
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "The configured internal code in Workday Adaptive Planning."
+                },
+                "isAssumption": {
+                  "type": "boolean",
+                  "description": "Match assumption accounts."
+                },
+                "includeDescendants": {
+                  "type": "boolean",
+                  "description": "Include descendant accounts."
+                }
+              },
+              "additionalProperties": false,
+              "required": ["code"]
+            }
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The configured name in Workday Adaptive Planning."
+                },
+                "includeDescendants": {
+                  "type": "boolean",
+                  "description": "Include level descendants."
+                },
+                "isRollup": {
+                  "type": "boolean",
+                  "description": "Include rollup values."
+                }
+              },
+              "additionalProperties": false,
+              "required": ["name"]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["versionName"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "data.exportModeledSheet",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "Export modeled-sheet rows for a specified version and sheet",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "versionName": {
+            "type": "string",
+            "description": "The plan or actuals version name."
+          },
+          "sheetName": {
+            "type": "string",
+            "description": "The configured name in Workday Adaptive Planning."
+          },
+          "jobNumber": {
+            "type": "integer",
+            "description": "A numeric Workday Adaptive Planning identifier.",
+            "minimum": 0
+          },
+          "pageNumber": {
+            "type": "integer",
+            "description": "A numeric Workday Adaptive Planning identifier.",
+            "minimum": 0
+          },
+          "start": {
+            "type": "string",
+            "description": "Beginning of the time span."
+          },
+          "end": {
+            "type": "string",
+            "description": "End of the time span."
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The configured name in Workday Adaptive Planning."
+                },
+                "includeDescendants": {
+                  "type": "boolean",
+                  "description": "Include level descendants."
+                },
+                "isRollup": {
+                  "type": "boolean",
+                  "description": "Include rollup values."
+                }
+              },
+              "additionalProperties": false,
+              "required": ["name"]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["versionName", "sheetName"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "dimensions.create",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "dimensions.create",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The configured name in Workday Adaptive Planning."
+          },
+          "shortName": {
+            "type": "string",
+            "description": "The short label displayed in the model."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "dimensions.createValue",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "dimensions.createValue",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dimensionId": {
+            "type": "integer",
+            "description": "A numeric Workday Adaptive Planning identifier.",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string",
+            "description": "The configured name in Workday Adaptive Planning."
+          },
+          "description": {
+            "type": "string",
+            "description": "A description of the model resource."
+          },
+          "shortName": {
+            "type": "string",
+            "description": "The short label displayed in the model."
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attributeId": {
+                  "type": "integer",
+                  "description": "A numeric Workday Adaptive Planning identifier.",
+                  "minimum": 0
+                },
+                "valueId": {
+                  "type": "integer",
+                  "description": "A numeric Workday Adaptive Planning identifier.",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "required": ["attributeId", "valueId"]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["dimensionId", "name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "dimensions.list",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "dimensions.list",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "versionName": {
+            "type": "string",
+            "description": "The plan or actuals version name."
+          },
+          "dimensionIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "description": "A numeric Workday Adaptive Planning identifier.",
+              "minimum": 0
+            }
+          },
+          "dimensionValues": {
+            "type": "boolean",
+            "description": "Include dimension value records."
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "dimensions.listFamilies",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "dimensions.listFamilies",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "levels.create",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "Create an organization level beneath an existing parent level",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "parentId": {
+            "type": "integer",
+            "description": "A numeric Workday Adaptive Planning identifier.",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string",
+            "description": "The configured name in Workday Adaptive Planning."
+          },
+          "shortName": {
+            "type": "string",
+            "description": "The short label displayed in the model."
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attributeId": {
+                  "type": "integer",
+                  "description": "A numeric Workday Adaptive Planning identifier.",
+                  "minimum": 0
+                },
+                "valueId": {
+                  "type": "integer",
+                  "description": "A numeric Workday Adaptive Planning identifier.",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "required": ["attributeId", "valueId"]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["parentId", "name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "levels.list",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "levels.list",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "versionId": {
+            "type": "integer",
+            "description": "The plan or actuals version ID.",
+            "minimum": 0
+          },
+          "inaccessibleValues": {
+            "type": "boolean",
+            "description": "Include otherwise inaccessible member values if the user has permission."
+          },
+          "sheetId": {
+            "type": "integer",
+            "description": "A numeric Workday Adaptive Planning identifier.",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "model.getCalendar",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "Retrieve calendar metadata for the planning instance",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "model.getTime",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "model.getTime",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "includeAllLocales": {
+            "type": "boolean",
+            "description": "Include labels for all locales."
+          },
+          "includeLegacyInformation": {
+            "type": "boolean",
+            "description": "Include time metadata for legacy clients."
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "model.getTransactionDefinition",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "model.getTransactionDefinition",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "model.listAttributes",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "model.listAttributes",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "model.listCurrencies",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "model.listCurrencies",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "model.listInstances",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "model.listInstances",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accessibleInstances": {
+            "type": "boolean",
+            "description": "Limit the results to instances accessible to the user."
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "model.listLocales",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "model.listLocales",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "sheets.getDefinition",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "Retrieve a modeled or cube sheet definition by ID",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sheetId": {
+            "type": "integer",
+            "description": "A numeric Workday Adaptive Planning identifier.",
+            "minimum": 0
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["modeled", "cube"],
+            "description": "The sheet definition type."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["sheetId", "kind"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "sheets.list",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "sheets.list",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    },
+    {
+      "id": "versions.list",
+      "method": "POST",
+      "path": "/api/v40",
+      "tag": "Other",
+      "summary": "versions.list",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "output": {
+            "description": "Provider output as parsed XML or CSV text."
+          },
+          "messages": {
+            "description": "Provider warning details."
+          },
+          "rowCountSent": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["success", "status"]
+      }
+    }
+  ],
+  "definitions": {}
+}
