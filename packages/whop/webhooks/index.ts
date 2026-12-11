@@ -82,15 +82,28 @@ function sanitizeDelivery(delivery: unknown, sanitized: object) {
 		typeof delivery !== 'object' ||
 		!Object.isExtensible(delivery)
 	)
-		return;
+		return false;
 	const prototype = Object.getPrototypeOf(delivery);
-	if (prototype !== Object.prototype && prototype !== null) return;
-	for (const field of Object.keys(delivery))
-		Reflect.deleteProperty(delivery, field);
-	Object.defineProperties(
-		delivery,
-		Object.getOwnPropertyDescriptors(sanitized),
+	if (prototype !== Object.prototype && prototype !== null) return false;
+	const projected = Object.getOwnPropertyDescriptors(sanitized);
+	const existing = Object.getOwnPropertyDescriptors(delivery);
+	const locked = Object.entries(existing).filter(
+		([, descriptor]) => !descriptor.configurable,
 	);
+	if (
+		locked.some(
+			([field, descriptor]) =>
+				!('value' in descriptor) ||
+				!Object.hasOwn(projected, field) ||
+				!Object.is(descriptor.value, projected[field]?.value),
+		)
+	)
+		return false;
+	for (const [field] of locked) delete projected[field];
+	for (const [field, descriptor] of Object.entries(existing))
+		if (descriptor.configurable) Reflect.deleteProperty(delivery, field);
+	Object.defineProperties(delivery, projected);
+	return true;
 }
 
 export function event<const E extends string>(type: E) {
@@ -151,7 +164,12 @@ export function event<const E extends string>(type: E) {
 					statusCode: 400,
 					error: 'Invalid Whop webhook payload.',
 				};
-			sanitizeDelivery(request.payload, clean.data);
+			if (!sanitizeDelivery(request.payload, clean.data))
+				return {
+					success: false,
+					statusCode: 400,
+					error: 'Whop webhook requires a mutable JSON payload.',
+				};
 			return { success: true, data: clean.data };
 		},
 	};

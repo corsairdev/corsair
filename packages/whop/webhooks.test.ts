@@ -51,6 +51,21 @@ it('accepts the current and older signed account envelopes and masks their crede
 		{ action: 'payments.succeeded', response: { success: true } },
 	);
 });
+it('accepts a signed delivery with a read-only ID and scrubs its mutable data', async () => {
+	const c = createCorsair({ plugins: [whop({ accountId, webhookSecret })] });
+	const event = { ...example, account_id: accountId };
+	Object.defineProperty(event, 'id', {
+		value: id,
+		configurable: false,
+		writable: false,
+	});
+	const raw = JSON.stringify(event);
+	await expect(processWebhook(c, headers(raw), event)).resolves.toMatchObject({
+		response: { success: true },
+		body: { data: { id: 'pay_1', status: 'paid' } },
+	});
+	expect(event.data).not.toHaveProperty('client_secret');
+});
 it('refuses forged raw bodies and stale or future signed timestamps', async () => {
 	const c = createCorsair({ plugins: [whop({ accountId, webhookSecret })] });
 	const raw = JSON.stringify({ ...example, account_id: accountId });

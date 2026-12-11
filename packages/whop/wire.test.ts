@@ -105,7 +105,7 @@ it('masks payment-scoped credentials and recovery links in nested unexpected res
 	});
 });
 it.each(['', ' ', '-'])(
-	'keeps the vendor message for an idempotency key and title of %j',
+	'keeps the vendor message for a title of %j',
 	async (value) => {
 		reply(
 			{
@@ -120,7 +120,6 @@ it.each(['', ' ', '-'])(
 		await expect(
 			api().products.create({
 				body: { account_id, title: value },
-				'Idempotency-Key': value,
 			}),
 		).rejects.toThrow(
 			'Whop HTTP 422: validation_error Title is invalid. Visit https://docs.whop.com or contact support@whop.com.',
@@ -200,16 +199,46 @@ it('sends product metadata and plan attributes and checkout styling', async () =
 	);
 	expect(JSON.parse(String(request('POST', '/plans')?.body))).toEqual(plan);
 });
-it('rejects an invalid idempotency header without echoing it', async () => {
-	await expect(
-		api().products.create({
-			'Idempotency-Key': 'private-test\nvalue',
-			body: { account_id, title: 'Sample' },
-		}),
-	).rejects.toThrow(
-		/^Invalid Whop input\. Idempotency-Key must be printable ASCII\.$/,
+it.each(['private-test\nvalue', ' ', '', ' padded', 'padded '])(
+	'rejects a noncanonical idempotency key without exposing its value',
+	async (header) => {
+		await expect(
+			api().products.create({
+				'Idempotency-Key': header,
+				body: { account_id, title: 'Sample' },
+			}),
+		).rejects.toThrow(
+			/^Invalid Whop input\. Idempotency-Key must be nonempty printable ASCII without surrounding spaces\.$/,
+		);
+		expect(fetch).not.toHaveBeenCalled();
+	},
+);
+it('omits oversized diagnostics and masks a token inside adjacent characters', async () => {
+	const token = 'unsubscribe-token';
+	reply({ message: `Beforeprefix${token}suffix after.` }, 400);
+	await expect(api().members.unsubscribe({ id: 'm_1', token })).rejects.toThrow(
+		'Whop HTTP 400: Beforeprefix[REDACTED]suffix after.',
 	);
+	reply({ message: `Too long: ${'x'.repeat(4100)}` }, 400);
+	await expect(api().members.unsubscribe({ id: 'm_1', token })).rejects.toThrow(
+		/^Whop HTTP 400$/,
+	);
+});
+it('validates invoice items and sends supported membership date and metadata forms', async () => {
+	await expect(
+		api().invoices.create({ body: { account_id, items: [null] } } as never),
+	).rejects.toThrow('body.items.0');
 	expect(fetch).not.toHaveBeenCalled();
+	for (const body of [
+		{ current_period_end: '2027-01-15' },
+		{ metadata: { seat: '42' } },
+	]) {
+		reply({ id: 'mem_1' });
+		await api().memberships.update({ id: 'mem_1', body });
+		expect(
+			JSON.parse(String(request('PATCH', '/memberships/mem_1')?.body)),
+		).toEqual(body);
+	}
 });
 it('classifies the tax preview and shipment lookup as reads', () => {
 	expect(whop({ key }).endpointMeta).toMatchObject({

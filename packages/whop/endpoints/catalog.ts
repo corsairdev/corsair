@@ -3,6 +3,195 @@ import type { RequiredPluginEndpointSchemas } from 'corsair/core';
 import { z } from 'zod';
 import { define } from './define';
 
+const invoiceItem = z.union([
+	z.strictObject({
+		variant_id: z.string().min(1),
+		quantity: z.int().min(1).max(999999).optional(),
+	}),
+	z.strictObject({
+		variant: z.strictObject({
+			allow_multiple_quantity: z.union([z.boolean(), z.null()]).optional(),
+			application_fee_amount: z.union([z.number(), z.null()]).optional(),
+			billing_period: z.union([z.int().min(2).max(365), z.null()]).optional(),
+			billing_type: z
+				.union([
+					z.union([
+						z.literal(null),
+						z.literal('renewal'),
+						z.literal('one_time'),
+					]),
+					z.null(),
+				])
+				.optional(),
+			currency: z.enum([
+				'usd',
+				'sgd',
+				'inr',
+				'aud',
+				'brl',
+				'cad',
+				'dkk',
+				'eur',
+				'nok',
+				'gbp',
+				'sek',
+				'chf',
+				'hkd',
+				'huf',
+				'jpy',
+				'mxn',
+				'myr',
+				'pln',
+				'czk',
+				'nzd',
+				'aed',
+				'eth',
+				'ape',
+				'cop',
+				'ron',
+				'thb',
+				'bgn',
+				'idr',
+				'dop',
+				'php',
+				'try',
+				'krw',
+				'twd',
+				'vnd',
+				'pkr',
+				'clp',
+				'uyu',
+				'ars',
+				'zar',
+				'dzd',
+				'tnd',
+				'mad',
+				'kes',
+				'kwd',
+				'jod',
+				'all',
+				'xcd',
+				'amd',
+				'bsd',
+				'bhd',
+				'bob',
+				'bam',
+				'khr',
+				'crc',
+				'xof',
+				'egp',
+				'etb',
+				'gmd',
+				'ghs',
+				'gtq',
+				'gyd',
+				'ils',
+				'jmd',
+				'mop',
+				'mga',
+				'mur',
+				'mdl',
+				'mnt',
+				'nad',
+				'ngn',
+				'mkd',
+				'omr',
+				'pyg',
+				'pen',
+				'qar',
+				'rwf',
+				'sar',
+				'rsd',
+				'lkr',
+				'tzs',
+				'ttd',
+				'uzs',
+				'rub',
+				'btc',
+				'cny',
+				'usdt',
+				'kzt',
+				'awg',
+				'whop_usd',
+				'xau',
+				'hnl',
+			]),
+			description: z.union([z.string(), z.null()]).optional(),
+			expiration_days: z.union([z.int(), z.null()]).optional(),
+			force_create_new_plan: z.union([z.boolean(), z.null()]).optional(),
+			initial_price: z.union([z.number(), z.null()]).optional(),
+			internal_notes: z.union([z.string(), z.null()]).optional(),
+			override_tax_type: z
+				.union([
+					z.union([
+						z.literal(null),
+						z.literal('exclusive'),
+						z.literal('inclusive'),
+						z.literal('unspecified'),
+					]),
+					z.null(),
+				])
+				.optional(),
+			product: z
+				.union([
+					z.strictObject({
+						collect_shipping_address: z
+							.union([z.boolean(), z.null()])
+							.optional(),
+						custom_statement_descriptor: z
+							.union([z.string(), z.null()])
+							.optional(),
+						description: z.union([z.string(), z.null()]).optional(),
+						external_identifier: z.string(),
+						global_affiliate_percentage: z
+							.union([z.number(), z.null()])
+							.optional(),
+						global_affiliate_status: z
+							.union([
+								z.union([
+									z.literal(null),
+									z.literal('enabled'),
+									z.literal('disabled'),
+								]),
+								z.null(),
+							])
+							.optional(),
+						headline: z.union([z.string(), z.null()]).optional(),
+						product_tax_code_id: z.union([z.string(), z.null()]).optional(),
+						redirect_purchase_url: z.union([z.string(), z.null()]).optional(),
+						route: z.union([z.string(), z.null()]).optional(),
+						title: z.string(),
+						visibility: z
+							.enum(['visible', 'hidden', 'archived', 'quick_link'])
+							.optional(),
+					}),
+					z.null(),
+				])
+				.optional(),
+			product_id: z.union([z.string(), z.null()]).optional(),
+			redirect_url: z.union([z.string(), z.null()]).optional(),
+			renewal_price: z.union([z.number(), z.null()]).optional(),
+			split_pay_required_payments: z.union([z.int(), z.null()]).optional(),
+			title: z.union([z.string(), z.null()]).optional(),
+			trial_period_days: z.union([z.int(), z.null()]).optional(),
+			visibility: z
+				.union([
+					z.union([
+						z.literal(null),
+						z.literal('visible'),
+						z.literal('hidden'),
+						z.literal('archived'),
+						z.literal('quick_link'),
+					]),
+					z.null(),
+				])
+				.optional(),
+		}),
+		quantity: z.int().min(1).max(999999).optional(),
+		description: z.string().max(1000).nullish(),
+	}),
+]);
+
 const operations = {
 	'checkoutConfigurations.list': define(
 		'GET',
@@ -1171,7 +1360,7 @@ const operations = {
 					.union([z.iso.datetime({ offset: true }), z.null()])
 					.optional(),
 				email_address: z.union([z.string(), z.null()]).optional(),
-				items: z.array(z.json()).min(1).max(50),
+				items: z.array(invoiceItem).min(1).max(50),
 				mailing_address_id: z.union([z.string(), z.null()]).optional(),
 				member_id: z.union([z.string(), z.null()]).optional(),
 				memo: z.union([z.string().max(1000), z.null()]).optional(),
@@ -1957,7 +2146,7 @@ const operations = {
 				due_at: z
 					.union([z.iso.datetime({ offset: true }), z.null()])
 					.optional(),
-				items: z.array(z.json()).min(1).max(50).optional(),
+				items: z.array(invoiceItem).min(1).max(50).optional(),
 				mailing_address_id: z.union([z.string(), z.null()]).optional(),
 				member_id: z.union([z.string(), z.null()]).optional(),
 				memo: z.union([z.string().max(1000), z.null()]).optional(),
@@ -4901,8 +5090,10 @@ const operations = {
 					cancels_at: z
 						.union([z.iso.datetime({ offset: true }), z.null()])
 						.optional(),
-					current_period_end: z.iso.datetime({ offset: true }).optional(),
-					metadata: z.strictObject({}).optional(),
+					current_period_end: z
+						.union([z.iso.datetime({ offset: true }), z.iso.date()])
+						.optional(),
+					metadata: z.record(z.string(), z.json()).optional(),
 					payment_method_id: z.string().optional(),
 					renewal_price: z.number().optional(),
 					scheduled_variant_id: z.union([z.string(), z.null()]).optional(),

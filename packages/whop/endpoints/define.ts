@@ -65,8 +65,10 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			const value = values[name];
 			if (value == null) continue;
 			const headerValue = String(value);
-			if (!/^[\x20-\x7e]*$/.test(headerValue))
-				throw new Error(`Invalid Whop input. ${name} must be printable ASCII.`);
+			if (!/^[\x21-\x7e](?:[\x20-\x7e]*[\x21-\x7e])?$/.test(headerValue))
+				throw new Error(
+					`Invalid Whop input. ${name} must be nonempty printable ASCII without surrounding spaces.`,
+				);
 			headers.set(name, headerValue);
 		}
 		const body = options.body ? values[options.body] : undefined;

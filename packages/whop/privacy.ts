@@ -12,19 +12,27 @@ export function errorRedactor(
 	values: Record<string, unknown>,
 ) {
 	const sent = new Set<string>();
-	const add = (value: string) => {
+	const sentCredentials = new Set<string>();
+	let overBudget = false;
+	const add = (values: Set<string>, value: string) => {
+		if (value.length > 4096 || sent.size + sentCredentials.size >= 512) {
+			overBudget = true;
+			return;
+		}
 		if (!alphanumeric.test(value)) return;
-		sent.add(value);
-		sent.add(encodeURIComponent(value.toWellFormed()));
-		sent.add(JSON.stringify(value).slice(1, -1));
+		values.add(value);
+		values.add(encodeURIComponent(value.toWellFormed()));
+		values.add(JSON.stringify(value).slice(1, -1));
 	};
 	function visit(value: unknown, name: string) {
+		if (overBudget) return;
 		if (typeof value === 'string') {
 			if (
 				/^(limit|offset|sort|mode|state|filter|type|post_format)$/i.test(name)
 			)
 				return;
-			if (secretField.test(name) || value.length >= 3) add(value);
+			if (secretField.test(name)) add(sentCredentials, value);
+			else if (value.length >= 3) add(sent, value);
 		} else if (Array.isArray(value)) {
 			for (const item of value) visit(item, name);
 		} else if (typeof value === 'object' && value !== null) {
@@ -33,23 +41,27 @@ export function errorRedactor(
 	}
 	for (const [name, value] of Object.entries(values)) visit(value, name);
 	const privateValues = [...sent].sort((a, b) => b.length - a.length);
-	return (source: string) => {
-		let result = source;
-		for (const credential of credentials) {
-			if (!alphanumeric.test(credential)) continue;
-			result = result
-				.replaceAll(credential, '[REDACTED]')
-				.replaceAll(
-					encodeURIComponent(credential.toWellFormed()),
-					'[REDACTED]',
-				);
-		}
+	for (const credential of credentials) add(sentCredentials, credential);
+	const privateCredentials = [...sentCredentials].sort(
+		(a, b) => b.length - a.length,
+	);
+	return (result: string) => {
+		if (overBudget || result.length > 4096) return '';
 		const protectedParts = [...result.matchAll(vendor)].map(
 			(match) => [match.index, match.index + match[0].length] as const,
 		);
 		const mask = new Uint8Array(result.length);
+		const credentialMask = new Uint8Array(result.length);
 		const protect = new Uint8Array(result.length);
 		for (const [from, to] of protectedParts) protect.fill(1, from, to);
+		for (const credential of privateCredentials) {
+			for (
+				let at = result.indexOf(credential);
+				at >= 0;
+				at = result.indexOf(credential, at + credential.length)
+			)
+				credentialMask.fill(1, at, at + credential.length);
+		}
 		for (const value of privateValues) {
 			if (!alphanumeric.test(value)) continue;
 			for (
@@ -73,7 +85,8 @@ export function errorRedactor(
 		let output = '';
 		let redacting = false;
 		for (let i = 0; i < result.length; i++) {
-			const privateCharacter = mask[i] === 1 && protect[i] !== 1;
+			const privateCharacter =
+				credentialMask[i] === 1 || (mask[i] === 1 && protect[i] !== 1);
 			if (!privateCharacter) output += result[i];
 			else if (!redacting) output += '[REDACTED]';
 			redacting = privateCharacter;
