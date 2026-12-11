@@ -144,7 +144,9 @@ it('falls back to option credentials with a database and prefers stored credenti
 	try {
 		await createIntegrationAndAccount(db.db, 'pigment');
 		const c = createCredentialTestClient({
-			plugins: [pigment({ key: optionKey })],
+			plugins: [
+				pigment({ key: optionKey, baseUrl: 'https://pigment.example.test' }),
+			],
 			database: db.db,
 			kek: '0123456789abcdef0123456789abcdef',
 		});
@@ -157,7 +159,8 @@ it('falls back to option credentials with a database and prefers stored credenti
 		await c.pigment.api.metadata.listApplications({});
 		expect(fetchMock).toHaveBeenCalledTimes(2);
 		for (const [i, key] of [optionKey, storedKey].entries()) {
-			const init = fetchMock.mock.calls[i]?.[1];
+			const [url, init] = fetchMock.mock.calls[i] ?? [];
+			expect(new URL(String(url)).hostname).toBe('pigment.example.test');
 			expect(new Headers(init?.headers).get('Authorization')).toEqual(
 				`Bearer ${key}`,
 			);
