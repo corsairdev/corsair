@@ -354,14 +354,15 @@ export function withoutRequestData(
 			].sort((a, b) => b.text.length - a.text.length);
 	// Bulk request errors may echo a whole import. Avoid scanning a large
 	// diagnostic once per submitted contact.
-	const body = bulk
-		? undefined
-		: scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
+	const withoutEchoes = bulk ? undefined : withoutEchoedValues(error.body);
+	const body = scrubContacts(scrubSent(withoutEchoes, sent));
+	// Keep the diagnostic's structural names long enough to extract its masked values.
+	const diagnostic = scrubContacts(scrubSent(withoutEchoes, sent, 0, false));
 	const scrubbedStatus = bulk
 		? ''
 		: scrubContacts(scrubSent(error.statusText, sent));
 	const statusText = typeof scrubbedStatus === 'string' ? scrubbedStatus : '';
-	const message = sendsparkErrorMessage(error.status, statusText, body);
+	const message = sendsparkErrorMessage(error.status, statusText, diagnostic);
 	return new ApiError(
 		{
 			...error.request,
@@ -700,7 +701,12 @@ function escapeRegExp(text: string): string {
 
 /** Replaces every sent string inside an error body with [REDACTED]. */
 // `unknown` because the error body is untrusted provider JSON.
-function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
+function scrubSent(
+	value: unknown,
+	sent: SentString[],
+	depth = 0,
+	renameKeys = true,
+): unknown {
 	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
@@ -720,14 +726,14 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return text;
 	}
 	if (Array.isArray(value)) {
-		return value.map((item) => scrubSent(item, sent, depth + 1));
+		return value.map((item) => scrubSent(item, sent, depth + 1, renameKeys));
 	}
 	if (typeof value === 'object' && value !== null) {
 		// Error field names can echo a caller-defined key as well.
 		const result: Record<string, unknown> = Object.create(null);
 		let renamed = 0;
 		for (const [field, child] of Object.entries(value)) {
-			const fieldName = scrubSent(field, sent, depth + 1);
+			const fieldName = renameKeys ? scrubSent(field, sent, depth + 1) : field;
 			const key =
 				fieldName === field
 					? field
@@ -751,7 +757,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 								? part
 								: REDACTED,
 						)
-					: scrubSent(child, sent, depth + 1);
+					: scrubSent(child, sent, depth + 1, renameKeys);
 		}
 		return result;
 	}

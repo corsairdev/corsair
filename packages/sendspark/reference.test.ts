@@ -173,6 +173,35 @@ it('redacts free-form prospect field names and values from provider errors', asy
 	expect(fetch).toHaveBeenCalledTimes(1);
 });
 
+it('keeps the diagnostic when a custom field shares the provider message key', async () => {
+	const customValue = 'Private pipeline value';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ message: `Campaign unavailable for ${customValue}` },
+				{ status: 400 },
+			),
+		);
+	await expect(
+		api().prospects.add({
+			workspaceId,
+			dynamicId,
+			processAndAuthorizeCharge: true,
+			prospect: {
+				contactName: 'Jamie Parker',
+				contactEmail: 'jamie@example.com',
+				backgroundUrl: 'https://example.com/',
+				fields: { message: customValue },
+			},
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		message: 'Sendspark 400: Campaign unavailable for [REDACTED]',
+		body: { '[REDACTED]#0': 'Campaign unavailable for [REDACTED]' },
+	});
+});
+
 it('downloads WebVTT and rejects a redirected subtitle fetch', async () => {
 	const client = api();
 	const subtitle =
