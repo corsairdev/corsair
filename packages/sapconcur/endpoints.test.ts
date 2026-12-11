@@ -38,16 +38,21 @@ it('encodes the report context and sends the locale and OAuth token', async () =
 	expect(headers.get('Accept-Language')).toBe('en-US');
 });
 
-it('sends COMPACT mode when retrieving a purchase request', async () => {
+it('sends COMPACT mode and preserves purchase order and exception arrays', async () => {
+	const compact = {
+		purchaseRequestId: userID,
+		purchaseOrders: [{ purchaseOrderNumber: 'PO10001' }],
+		purchaseRequestExceptions: [{ exceptionCode: '0070071', isCleared: false }],
+	};
 	const fetch = jest
 		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(response({ purchaseRequestId: userID }));
+		.mockResolvedValueOnce(response(compact));
 	const c = createCorsair({
 		plugins: [sapconcur({ key: token, geolocation: origin })],
 	});
 	await expect(
 		c.sapconcur.api.purchaseRequests.get({ id: userID, mode: 'COMPACT' }),
-	).resolves.toMatchObject({ purchaseRequestId: userID });
+	).resolves.toEqual(compact);
 	const [url, init] = fetch.mock.calls[0] ?? [];
 	expect(String(url)).toBe(
 		`${origin}/purchaserequest/v4/purchaserequests/${userID}?mode=COMPACT`,

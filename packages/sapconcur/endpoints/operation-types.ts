@@ -2507,9 +2507,9 @@ export type SapConcurPurchaseRequestgetPurchaseRequestCompact = {
 	/** The workflow status of the purchase request. Possible values are: Approved, Pending Approval, Pending Cost Object Approval, Sent Back To Employee, Not Submitted, Submitted, Pending Processor Review, Vendor Approval, Approval Time Expired. */
 	purchaseRequestWorkflowStatus?: string | null;
 	/** If the purchase request has been approved and a purchase order generated, this array contains the purchase order details. If empty, this element will not be returned. */
-	purchaseOrders?: SapConcurPurchaseRequestpurchaseOrder | null;
+	purchaseOrders?: Array<SapConcurPurchaseRequestpurchaseOrder> | null;
 	/** An array of exceptions, if present on the purchase request. If empty, this element will not be returned. */
-	purchaseRequestExceptions?: SapConcurPurchaseRequestpurchaseRequestException | null;
+	purchaseRequestExceptions?: Array<SapConcurPurchaseRequestpurchaseRequestException> | null;
 };
 
 export type SapConcurPurchaseRequestpurchaseOrder = {
@@ -2523,7 +2523,7 @@ export type SapConcurPurchaseRequestpurchaseRequestException = {
 	/** The unique exception code. */
 	exceptionCode?: string | null;
 	/** Whether the exception has been cleared. */
-	isCleared?: string | null;
+	isCleared?: boolean | null;
 	/** The unique exception id of the purchase request. */
 	prExceptionId?: string | null;
 	/** The message of the exception with details. */
