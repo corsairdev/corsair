@@ -195,6 +195,7 @@ export const BaseProviders = [
 	'celigo',
 	'censusbureau',
 	'certifier',
+	'certn',
 	'certspotter',
 	'chargebee',
 	'chartmogul',
@@ -1428,6 +1429,7 @@ export const ProviderDisplayNames = {
 	celigo: 'Celigo',
 	censusbureau: 'US Census Bureau',
 	certifier: 'Certifier',
+	certn: 'Certn',
 	certspotter: 'SSLMate Cert Spotter',
 	chargebee: 'Chargebee',
 	chartmogul: 'ChartMogul',
@@ -2668,6 +2670,7 @@ export type AllProviders =
 	| 'celigo'
 	| 'censusbureau'
 	| 'certifier'
+	| 'certn'
 	| 'certspotter'
 	| 'chargebee'
 	| 'chartmogul'
