@@ -196,6 +196,7 @@ export const BaseProviders = [
 	'chatfai',
 	'chatwork',
 	'checkoutcom',
+	'checkr',
 	'chmeetings',
 	'cincopa',
 	'circleci',
@@ -1365,6 +1366,7 @@ export const ProviderDisplayNames = {
 	chatfai: 'ChatFAI',
 	chatwork: 'Chatwork',
 	checkoutcom: 'Checkout.com',
+	checkr: 'Checkr',
 	chmeetings: 'ChMeetings',
 	cincopa: 'Cincopa',
 	circleci: 'CircleCI',
@@ -2541,6 +2543,7 @@ export type AllProviders =
 	| 'chatfai'
 	| 'chatwork'
 	| 'checkoutcom'
+	| 'checkr'
 	| 'chmeetings'
 	| 'cincopa'
 	| 'circleci'

@@ -1,0 +1,269 @@
+---
+title: "Checkr API: Invitations"
+sidebarTitle: "Invitations"
+description: "Checkr API reference for Invitations: 4 `checkr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkr API reference](/plugins/checkr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`invitations.cancel`
+
+Cancel an existing Invitation. Cancels an existing Invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.invitations.cancel({ id: '467024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Invitation's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `invitation_url` | `string \| number \| null` | No | URL for the Invitation. |
+| `status` | `string \| null` | No | Status of the Invitation. |
+| `created_at` | `string \| number \| null` | No | Time at which the Invitation was created. |
+| `expires_at` | `string \| number \| null` | No | Time at which the Invitation will expire. |
+| `completed_at` | `string \| number \| null \| null` | No | Time at which the Invitation was completed by the candidate. |
+| `deleted_at` | `string \| number \| null \| null` | No | Time at which the Invitation was deleted. |
+| `package` | `string \| number \| null` | No | Package associated with the Invitation. |
+| `candidate_id` | `string \| number \| null` | No | ID of the Candidate to whom the Invitation was sent. |
+| `report_id` | `string \| number \| null \| null` | No | ID of the Report created by the completion of this Invitation. Will be null if the Invitation has not yet been completed. |
+| `archived` | `boolean \| null` | No | Returns `true` if the invitation is archived. |
+| `archived_info` | `object \| null` | No | Information relating to an archived report or invitation |
+
+<AccordionGroup>
+<Accordion title="archived_info full type">
+
+```text
+{
+  time?: string | number | null,
+  user?: {
+    email?: string | number | null | null,
+    id?: string | number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`invitations.create`
+
+Create a new Invitation. Creates a new Invitation resource. Needs approval: it emails the candidate an invitation to start a background check (billed when they complete it).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.invitations.create({ package: 'driver_pro', candidate_id: '551564b7865af96a28b13f36' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package` | `string` | Yes | `slug` of the associated package. |
+| `candidate_id` | `string` | Yes | ID of the Candidate for whom the Invitation is created. |
+| `node` | `string` | No | &lt;font color="red"&gt;Required&lt;/font&gt; for hierarchy-enabled accounts. `custom_id` of the associated node. |
+| `work_locations` | `object[]` | No | &lt;font color="red"&gt;Required&lt;/font&gt; for hierarchy-enabled accounts. Array of locations described using country, state, and city. When country is not specified defaults to US. State is required for US candidates. Country is required for non-US candidates. |
+| `tags` | `string[]` | No | Array of tags for the Report. |
+
+<AccordionGroup>
+<Accordion title="work_locations full type">
+
+```text
+{
+  country?: string,
+  state: string,
+  city?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `invitation_url` | `string \| number \| null` | No | URL for the Invitation. |
+| `status` | `string \| null` | No | Status of the Invitation. |
+| `created_at` | `string \| number \| null` | No | Time at which the Invitation was created. |
+| `expires_at` | `string \| number \| null` | No | Time at which the Invitation will expire. |
+| `completed_at` | `string \| number \| null \| null` | No | Time at which the Invitation was completed by the candidate. |
+| `deleted_at` | `string \| number \| null \| null` | No | Time at which the Invitation was deleted. |
+| `package` | `string \| number \| null` | No | Package associated with the Invitation. |
+| `candidate_id` | `string \| number \| null` | No | ID of the Candidate to whom the Invitation was sent. |
+| `report_id` | `string \| number \| null \| null` | No | ID of the Report created by the completion of this Invitation. Will be null if the Invitation has not yet been completed. |
+| `archived` | `boolean \| null` | No | Returns `true` if the invitation is archived. |
+| `archived_info` | `object \| null` | No | Information relating to an archived report or invitation |
+
+<AccordionGroup>
+<Accordion title="archived_info full type">
+
+```text
+{
+  time?: string | number | null,
+  user?: {
+    email?: string | number | null | null,
+    id?: string | number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`invitations.get`
+
+Retrieve an existing Invitation. Returns an existing Invitation with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.invitations.get({ id: '467024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Invitation's ID. |
+| `include_deleted` | `boolean` | No | Retrieve an invitation that has been deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `invitation_url` | `string \| number \| null` | No | URL for the Invitation. |
+| `status` | `string \| null` | No | Status of the Invitation. |
+| `created_at` | `string \| number \| null` | No | Time at which the Invitation was created. |
+| `expires_at` | `string \| number \| null` | No | Time at which the Invitation will expire. |
+| `completed_at` | `string \| number \| null \| null` | No | Time at which the Invitation was completed by the candidate. |
+| `deleted_at` | `string \| number \| null \| null` | No | Time at which the Invitation was deleted. |
+| `package` | `string \| number \| null` | No | Package associated with the Invitation. |
+| `candidate_id` | `string \| number \| null` | No | ID of the Candidate to whom the Invitation was sent. |
+| `report_id` | `string \| number \| null \| null` | No | ID of the Report created by the completion of this Invitation. Will be null if the Invitation has not yet been completed. |
+| `archived` | `boolean \| null` | No | Returns `true` if the invitation is archived. |
+| `archived_info` | `object \| null` | No | Information relating to an archived report or invitation |
+
+<AccordionGroup>
+<Accordion title="archived_info full type">
+
+```text
+{
+  time?: string | number | null,
+  user?: {
+    email?: string | number | null | null,
+    id?: string | number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invitations.list`
+
+List existing Invitations. Returns a list of existing Invitations with the input `status` or `candidate_id`. * If no parameters are passed, returns all Invitations. * If `candidate_id` or `status` is passed, returns Invitations that match the input parameter. * If both `candidate_id` and `status` are passed, return Invitations that match both parameters. Returns 400 if the (optional) `status` parameter is not `pending`, `expired`, or `completed`. Note: This call will not return invitations with non-US `work_locations`. Use GET /invitations/&#123;id&#125; (docs.checkr.com/apis/openapi/invitations/getinvitation) to retrieve candidates outside the US.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.invitations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | No | ID of the candidate to whom the invitation was issued. |
+| `status` | `pending \| completed \| expired` | No | Status of the Invitation. |
+| `page` | `number \| null` | No | Specifies the page number to retrieve. |
+| `per_page` | `number \| null` | No | Indicates how many records each page should contain. The default value is 25 records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | A list |
+| `next_href` | `string \| number \| null` | No | — |
+| `previous_href` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: string | null,
+  uri?: string | number | null,
+  invitation_url?: string | number | null,
+  status?: string | null,
+  created_at?: string | number | null,
+  expires_at?: string | number | null,
+  completed_at?: string | number | null | null,
+  deleted_at?: string | number | null | null,
+  package?: string | number | null,
+  candidate_id?: string | number | null,
+  report_id?: string | number | null | null,
+  archived?: boolean | null,
+  archived_info?: {
+    time?: string | number | null,
+    user?: {
+      email?: string | number | null | null,
+      id?: string | number | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

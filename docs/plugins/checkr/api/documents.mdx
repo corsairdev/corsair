@@ -1,0 +1,161 @@
+---
+title: "Checkr API: Documents"
+sidebarTitle: "Documents"
+description: "Checkr API reference for Documents: 3 `checkr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkr API reference](/plugins/checkr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`documents.get`
+
+Retrieve a Document. Returns an existing Document with the input ID. Report Document IDs can be retrieved from the Retrieve an existing Report (docs.checkr.com/apis/openapi/reports/getreport) endpoint. Candidate Document IDs can be retrieved using the List a Candidate's Documents (docs.checkr.com/apis/openapi/documents/getcandidatedocuments) endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.documents.get({ id: '496429' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Document to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `type` | `string \| null` | No | The type of Document. |
+| `created_at` | `string \| number \| null` | No | Time at which the Document was created. |
+| `download_uri` | `string \| number \| null` | No | JSON encoded URL of the document. This URL is valid for 15 minutes. |
+| `filesize` | `number \| string \| null` | No | File’s size in bytes. |
+| `filename` | `string \| number \| null` | No | File’s name. |
+| `content_type` | `string \| number \| null` | No | File’s content type. |
+| `locale` | `string \| number \| null` | No | Locale of the Document. |
+
+
+
+---
+
+## listForCandidate
+
+`documents.listForCandidate`
+
+List a Candidate's Documents. Returns an array of candidate-provided Documents for the input `candidate_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.documents.listForCandidate({ candidate_id: '831374' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | ID of the Candidate for whom documents will be retrieved. |
+| `types` | `(alien_id \| citizenship_certificate \| consent \| credit_report_consent_form \| degree \| diploma \| driver_abstract \| driver_license \| driver_license_back \| driver_license_history \| education_certificate \| education_proof \| electronic_consent_form \| employment_proof \| government_id \| international_consent_form \| military_id \| national_id \| national_id_back \| passport \| passport_signature_page \| paystub \| previous_driver_license \| professional_license_certification_image \| selfie \| ssn_card \| state_id_card \| state_id_card_back \| student_id \| tax_form1099 \| tax_form_schedule_c \| tax_form_w2 \| taxpayer_id \| transcript)[]` | No | The type of candidate-provided document to return. If `types[]` is not included in the call, all available Candidate Documents will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `object` | `string \| null` | No | A list |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: string | null,
+  type?: string | null,
+  created_at?: string | number | null,
+  download_uri?: string | number | null,
+  filesize?: number | string | null,
+  filename?: string | number | null,
+  content_type?: string | number | null,
+  locale?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`documents.upload`
+
+Upload a new Candidate Document. Uploads a new Candidate Document. For a consent PDF, upload with `type` `consent`, save the `id` from the response, and pass it in `consent_document_ids` on Create a new Report (docs.checkr.com/apis/openapi/reports/createreport). Uploading the file does not attach it to the report. Needs approval: it uploads a candidate document (an ID, a consent form) Checkr uses in screening.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.documents.upload({
+	candidate_id: '831374',
+	file: { base64: 'JVBERi0xLjQK', contentType: 'application/pdf', filename: 'file.pdf' },
+	type: 'alien_id',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | Upload a document for the input `candidate_id`. |
+| `type` | `alien_id \| citizenship_certificate \| consent \| credit_report_consent_form \| degree \| diploma \| driver_abstract \| driver_license \| driver_license_back \| driver_license_history \| education_certificate \| education_proof \| electronic_consent_form \| employment_proof \| government_id \| international_consent_form \| military_id \| national_id \| national_id_back \| passport \| passport_signature_page \| paystub \| previous_driver_license \| professional_license_certification_image \| selfie \| ssn_card \| state_id_card \| state_id_card_back \| student_id \| tax_form1099 \| tax_form_schedule_c \| tax_form_w2 \| taxpayer_id \| transcript` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | Path to the document on your local file system. Valid MIME types: `image/gif`, `image/jpg`, `image/jpeg`, `image/png`, `image/bmp`, `image/tiff`, `application/pdf`, `image/heic`. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `type` | `string \| null` | No | The type of Document. |
+| `created_at` | `string \| number \| null` | No | Time at which the Document was created. |
+| `download_uri` | `string \| number \| null` | No | JSON encoded URL of the document. This URL is valid for 15 minutes. |
+| `filesize` | `number \| string \| null` | No | File’s size in bytes. |
+| `filename` | `string \| number \| null` | No | File’s name. |
+| `content_type` | `string \| number \| null` | No | File’s content type. |
+| `locale` | `string \| number \| null` | No | Locale of the Document. |
+
+
+
+---
+

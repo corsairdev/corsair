@@ -1,0 +1,2862 @@
+---
+title: "Checkr API: Screenings"
+sidebarTitle: "Screenings"
+description: "Checkr API reference for Screenings: 28 `checkr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkr API reference](/plugins/checkr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCountyCriminalSearch
+
+`screenings.getCountyCriminalSearch`
+
+Retrieve an existing County Criminal Search. Returns an existing County Criminal Search with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getCountyCriminalSearch({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the County Criminal Search to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| null) \| null` | No | — |
+| `assessment` | `string \| null \| null` | No | The assessment for this screening. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `estimated_completion_time` | `string \| number \| null` | No | Estimated time of completion for the Search. This estimate will be based on the maximum turnaround time across all counties searched. |
+| `estimated_completion_date` | `string \| number \| null` | No | Estimated date of completion for the Search. |
+| `county` | `string \| number \| null` | No | County in which the record was recorded. |
+| `state` | `string \| number \| null` | No | State in which the record was recorded. |
+| `records` | `object[] \| null` | No | Array of CriminalRecord objects. |
+| `filtered_by_positive_adjudication_records` | `object[] \| null` | No | Array of CriminalRecord objects filtered out by your account’s Positive Adjudication Matrix or by your account’s Assess configuration. |
+| `screening_pointers` | `(string & (string \| number))[] \| null` | No | Array of `screening_pointers` associated with the screening. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  charges?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filtered_by_positive_adjudication_records full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  filtered_by_positive_adjudication_charges?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDrugAlcoholClearinghouseSearch
+
+`screenings.getDrugAlcoholClearinghouseSearch`
+
+Retrieve an existing Drug & Alcohol Clearinghouse Search. Returns an existing Drug & Alcohol Clearinghouse Search with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getDrugAlcoholClearinghouseSearch({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Drug & Alcohol Clearinghouse Search to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `report_id` | `string \| number \| null` | No | The ID of the Report. |
+| `query_result` | `string \| null \| null` | No | The result of the Drug & Alcohol Clearinghouse query. |
+| `query_type` | `string \| null \| null` | No | The type of Drug & Alcohol Clearinghouse query conducted. Screenings created before this field was introduced return `pre_hire`. |
+| `status` | `string \| null` | No | The status of the screening. |
+| `cancellation_reason` | `string \| null \| null` | No | The reason the screening was canceled. |
+| `cancellation_reason_description` | `string \| null \| null` | No | Description of the `cancellation_reason` for the screening. |
+
+
+
+---
+
+## getEducationVerification
+
+`screenings.getEducationVerification`
+
+Retrieve an existing Education Verification. Returns an existing Education Verification with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getEducationVerification({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Education Verification to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| null) \| null` | No | — |
+| `assessment` | `string \| null \| null` | No | The assessment for this screening. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `includes_canceled` | `boolean \| null \| null` | No | If account has opted in to report lifecycle phase two, indicates the presence of canceled histories. Otherwise, `null`. |
+| `records` | `object[] \| null` | No | Array of CandidateEducationHistory records. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  result?: {
+    verified?: boolean | null,
+    degrees?: {
+      title?: string | number | null,
+      majors?: string | number | null,
+      major_concentrations?: string | number | null,
+      minors?: string | number | null,
+      year_awarded?: string | number | null
+    }[] | null
+  } | null,
+  school?: {
+    id?: string | number | null,
+    object?: string | null,
+    uri?: string | number | null,
+    candidate_id?: string | number | null,
+    name?: string | number | null,
+    degree?: string | number | null,
+    year_awarded?: number | string | null,
+    major?: string | number | null,
+    phone?: string | number | null | null,
+    minor?: string | number | null,
+    start_date?: string | number | null,
+    end_date?: string | number | null,
+    current?: boolean | null,
+    school_url?: string | number | null,
+    address?: {
+      street?: string | number | null,
+      unit?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      zipcode?: string | number | null,
+      country?: string | number | null
+    } | null
+  } | null,
+  events?: {
+    text?: string | number | null,
+    created_at?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  status?: string | null,
+  cancellation_reason?: string | null | null,
+  cancellation_reason_description?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmploymentVerification
+
+`screenings.getEmploymentVerification`
+
+Retrieve an existing Employment Verification. Returns an existing Employment Verification with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getEmploymentVerification({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Employment Verification to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| null) \| null` | No | — |
+| `assessment` | `string \| null \| null` | No | The assessment for this screening. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `includes_canceled` | `boolean \| null \| null` | No | If account has opted in to report lifecycle phase two, indicates the presence of canceled histories. Otherwise, `null`. |
+| `records` | `object[] \| null` | No | Array of CandidateEmploymentHistory objects. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  result?: {
+    start_date?: {
+      verified?: boolean | null,
+      comments?: string | number | null,
+      ignored?: string | number | null | null
+    } | null,
+    end_date?: {
+      verified?: boolean | null,
+      comments?: string | number | null,
+      ignored?: string | number | null | null
+    } | null,
+    position?: {
+      verified?: boolean | null,
+      comments?: string | number | null,
+      ignored?: string | number | null | null
+    } | null,
+    contract_type?: {
+      verified?: boolean | null,
+      comments?: string | number | null,
+      ignored?: string | number | null | null
+    } | null,
+    salary?: {
+      verified?: boolean | null,
+      comments?: string | number | null,
+      ignored?: string | number | null | null
+    } | null,
+    questions?: {
+      sort_number?: number | string | null,
+      text?: string | number | null,
+      response?: string | number | null
+    }[] | null
+  } | null,
+  employer?: {
+    id?: string | number | null,
+    object?: string | null,
+    uri?: string | number | null,
+    candidate_id?: string | number | null,
+    name?: string | number | null,
+    position?: string | number | null,
+    salary?: number | string | null,
+    contract_type?: string | null,
+    do_not_contact?: boolean | null,
+    start_date?: string | number | null,
+    end_date?: string | number | null,
+    employer_url?: string | number | null,
+    address?: {
+      street?: string | number | null,
+      unit?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      zipcode?: string | number | null,
+      country?: string | number | null
+    } | null,
+    manager?: {
+      name?: string | number | null,
+      title?: string | number | null,
+      email?: string | number | null,
+      phone?: string | number | null
+    } | null
+  } | null,
+  events?: {
+    text?: string | number | null,
+    created_at?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  status?: string | null,
+  cancellation_reason?: string | null | null,
+  cancellation_reason_description?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFacisSearch
+
+`screenings.getFacisSearch`
+
+Retrieve an existing FACIS Search. Returns an existing FACIS Search with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getFacisSearch({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Facis Search to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the screening. |
+| `result` | `string \| null \| null` | No | Outcome of the screening. |
+| `cancellation_reason` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `object` | `string \| null` | No | — |
+| `subtype` | `string \| null` | No | Level number representing the breadth of data sources searched |
+| `records` | `object[] \| null` | No | Array of FacisRecord objects. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  dob?: string | number | null,
+  authority?: string | number | null,
+  database_registry?: string | number | null,
+  sactions?: {
+    saction?: string | number | null,
+    entry_date?: string | number | null,
+    acquisition_date?: string | number | null,
+    publication_date?: string | number | null,
+    case_number?: string | number | null
+  }[] | null,
+  full_name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFederalCivilSearch
+
+`screenings.getFederalCivilSearch`
+
+Retrieve an existing Federal Civil Search. Returns an existing Federal Civil Search with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getFederalCivilSearch({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Federal Civil Search to retrieve. |
+| `exclude` | `string` | No | Indicates whether to return district screenings in pointer search payload |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| null) \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `records` | `object[] \| null` | No | Array of CriminalRecord objects. |
+| `records_hidden_by_assess` | `object[] \| null` | No | Array of CriminalRecord objects filtered out by your account’s Assess configuration. |
+| `filtered_by_positive_adjudication_records` | `object[] \| null` | No | Array of CriminalRecord objects filtered out by your account’s Positive Adjudication Matrix. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  charges?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="records_hidden_by_assess full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  charges_hidden_by_assess?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filtered_by_positive_adjudication_records full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  filtered_by_positive_adjudication_charges?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFederalCriminalSearch
+
+`screenings.getFederalCriminalSearch`
+
+Retrieve an existing Federal Criminal Search. Returns an existing Federal Criminal Search with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getFederalCriminalSearch({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Federal Criminal Search to retrieve. |
+| `exclude` | `string` | No | Indicates whether to return disctrict screenings in pointer search payload |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| null) \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `assessment` | `string \| null \| null` | No | The assessment for this screening. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `records` | `object[] \| null` | No | Array of CriminalRecord objects. |
+| `filtered_by_positive_adjudication_records` | `object[] \| null` | No | Array of CriminalRecord objects filtered out by your account’s Positive Adjudication Matrix or by your account’s Assess configuration. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  charges?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filtered_by_positive_adjudication_records full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  filtered_by_positive_adjudication_charges?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFederalDistrictCivilSearch
+
+`screenings.getFederalDistrictCivilSearch`
+
+Retrieve an existing Federal District Civil Search. Returns an existing Federal District Civil Search with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getFederalDistrictCivilSearch({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Federal District Civil Search to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| null) \| null` | No | — |
+| `assessment` | `string \| null \| null` | No | The assessment for this screening. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `records` | `object[] \| null` | No | Array of CriminalRecord objects. |
+| `records_hidden_by_assess` | `object[] \| null` | No | Array of CriminalRecord objects filtered out by your account’s Assess configuration. |
+| `filtered_by_positive_adjudication_records` | `object[] \| null` | No | Array of CriminalRecord objects filtered out by your account’s Positive Adjudication Matrix. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  charges?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="records_hidden_by_assess full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  charges_hidden_by_assess?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filtered_by_positive_adjudication_records full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  filtered_by_positive_adjudication_charges?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFederalDistrictCriminalSearch
+
+`screenings.getFederalDistrictCriminalSearch`
+
+Retrieve an existing Federal District Criminal Search. Returns an existing Federal District Criminal Search with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getFederalDistrictCriminalSearch({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Federal District Criminal Search to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| null) \| null` | No | — |
+| `assessment` | `string \| null \| null` | No | The assessment for this screening. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `records` | `object[] \| null` | No | Array of CriminalRecord objects. |
+| `records_hidden_by_assess` | `object[] \| null` | No | Array of CriminalRecord objects filtered out by your account’s Assess configuration. |
+| `filtered_by_positive_adjudication_records` | `object[] \| null` | No | Array of CriminalRecord objects filtered out by your account’s Positive Adjudication Matrix. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  charges?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="records_hidden_by_assess full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  charges_hidden_by_assess?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filtered_by_positive_adjudication_records full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  filtered_by_positive_adjudication_charges?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFmcsaPreEmploymentScreeningProgramSearch
+
+`screenings.getFmcsaPreEmploymentScreeningProgramSearch`
+
+Retrieve an existing FMCSA Pre-Employment Screening Program Search. Returns an existing FMCSA Pre-Employment Screening Program Search with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getFmcsaPreEmploymentScreeningProgramSearch({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the FMCSA Pre-Employment Screening Program Search to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `report_id` | `string \| number \| null` | No | The ID of the Report. |
+| `record_result` | `string \| null \| null` | No | The result of the FMCSA Pre-Employment Screening Program query. |
+| `pdf_url` | `string \| number \| null \| null` | No | A presigned URL to download the PSP report PDF. Expires after one hour. |
+| `status` | `string \| null` | No | The status of the screening. |
+| `cancellation_reason` | `string \| null \| null` | No | The reason the screening was canceled. |
+| `cancellation_reason_description` | `string \| null \| null` | No | Description of the `cancellation_reason` for the screening. |
+
+
+
+---
+
+## getGlobalWatchlistSearch
+
+`screenings.getGlobalWatchlistSearch`
+
+Retrieve an existing Global Watchlist Search. Returns an existing Global Watchlist Search with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getGlobalWatchlistSearch({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Global Watchlist Search to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| null) \| null` | No | — |
+| `assessment` | `string \| null \| null` | No | The assessment for this screening. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `records` | `object[] \| null` | No | Array of CriminalRecord objects. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  charges?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIdentityDataEvaluation
+
+`screenings.getIdentityDataEvaluation`
+
+Retrieve an existing identity data evaluation. Returns an existing identity data evaluation with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getIdentityDataEvaluation({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the identity data evaluation to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `(string \| number) & (string \| number) \| null` | No | — |
+| `status` | `string \| null` | No | Status of the screening. |
+| `result` | `string \| null \| null` | No | Result of the screening. |
+| `assessment` | `string \| null \| null` | No | The assessment for this screening. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `ssn_risk` | `object \| null` | No | SSN risk data associated with the evaluation. |
+
+<AccordionGroup>
+<Accordion title="ssn_risk full type">
+
+```text
+{
+  id?: string | number | null,
+  risk_flag?: string | null,
+  distinct_dobs?: number | string | null,
+  distinct_employers?: number | string | null,
+  distinct_full_names?: number | string | null,
+  total_usages_completed?: number | string | null,
+  internal_account_usages?: {
+    name?: string | number | null,
+    dob?: string | number | null,
+    email?: string | number | null,
+    candidate_resource_id?: string | number | null
+  }[] | null,
+  external_account_usages?: {
+    name?: string | number | null,
+    dob?: string | number | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInternationalAdverseMediaSearch
+
+`screenings.getInternationalAdverseMediaSearch`
+
+Retrieve an existing International Adverse Media Search. Returns an existing International Adverse Media Search with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getInternationalAdverseMediaSearch({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the International Adverse Media Search to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string \| null` | No | Status of the screening. |
+| `result` | `string \| null \| null` | No | Result of the screening. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `country` | `string \| number \| null` | No | ISO country code of the jurisdiction where the search was run |
+| `pdf_url` | `string \| number \| null` | No | URL to PDF document containing screening result details |
+
+
+
+---
+
+## getInternationalCriminalSearch
+
+`screenings.getInternationalCriminalSearch`
+
+Retrieve an existing International Criminal Search. Returns an existing International Criminal Search with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getInternationalCriminalSearch({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the International Criminal Search to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string \| null` | No | Status of the screening. |
+| `result` | `string \| null \| null` | No | Result of the screening. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `records` | `object[] \| null` | No | Array of CriminalRecord objects. |
+| `country` | `string \| number \| null` | No | ISO country code of the jurisdiction where the search was run |
+| `pdf_url` | `string \| number \| null` | No | URL to PDF document containing screening result details |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: (string | number)& (string | number) | null,
+    unit?: (string | number)& (string | number) | null,
+    city?: (string | number)& (string | number) | null,
+    state?: (string | number)& (string | number) | null,
+    zipcode?: (string | number)& (string | number) | null,
+    country?: (string | number)& (string | number) | null
+  } | null,
+  charges?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInternationalEducationVerification
+
+`screenings.getInternationalEducationVerification`
+
+Retrieve an existing International Education Verificaiton. Returns an existing International Education Verificaiton with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getInternationalEducationVerification({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the International Education Verificaiton to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string \| null` | No | Status of the screening. |
+| `result` | `string \| null \| null` | No | Result of the screening. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `records` | `object[] \| null` | No | Array of CandidateEducationHistory records. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  result?: {
+    verified?: boolean | null
+  } | null,
+  school?: {
+    id?: string | number | null,
+    object?: string | null,
+    uri?: string | number | null,
+    candidate_id?: string | number | null,
+    name?: string | number | null,
+    degree?: string | number | null,
+    year_awarded?: number | string | null,
+    major?: string | number | null,
+    phone?: string | number | null | null,
+    minor?: string | number | null,
+    start_date?: string | number | null,
+    end_date?: string | number | null,
+    current?: boolean | null,
+    school_url?: string | number | null,
+    address?: {
+      street?: (string | number)& (string | number) | null,
+      unit?: (string | number)& (string | number) | null,
+      city?: (string | number)& (string | number) | null,
+      state?: (string | number)& (string | number) | null,
+      zipcode?: (string | number)& (string | number) | null,
+      country?: (string | number)& (string | number) | null
+    } | null
+  } | null,
+  events?: {
+    text?: string | number | null,
+    created_at?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  status?: string | null,
+  country?: string | number | null,
+  pdf_url?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInternationalEmploymentVerification
+
+`screenings.getInternationalEmploymentVerification`
+
+Retrieve an existing International Employment Verification. Returns an existing International Employment Verification with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getInternationalEmploymentVerification({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the International Employment Verification to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string \| null` | No | Status of the screening. |
+| `result` | `string \| null \| null` | No | Result of the screening. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `records` | `object[] \| null` | No | Array of CandidateEmploymentHistory objects. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  result?: {
+    start_date?: {
+      verified?: boolean | null,
+      comments?: string | number | null,
+      ignored?: string | number | null | null
+    } | null,
+    end_date?: {
+      verified?: boolean | null,
+      comments?: string | number | null,
+      ignored?: string | number | null | null
+    } | null,
+    position?: {
+      verified?: boolean | null,
+      comments?: string | number | null,
+      ignored?: string | number | null | null
+    } | null,
+    contract_type?: {
+      verified?: boolean | null,
+      comments?: string | number | null,
+      ignored?: string | number | null | null
+    } | null,
+    salary?: {
+      verified?: boolean | null,
+      comments?: string | number | null,
+      ignored?: string | number | null | null
+    } | null,
+    questions?: {
+      sort_number?: number | string | null,
+      text?: string | number | null,
+      response?: string | number | null
+    }[] | null
+  } | null,
+  employer?: {
+    id?: string | number | null,
+    object?: string | null,
+    uri?: string | number | null,
+    candidate_id?: string | number | null,
+    name?: string | number | null,
+    position?: string | number | null,
+    salary?: number | string | null,
+    contract_type?: string | null,
+    do_not_contact?: boolean | null,
+    start_date?: string | number | null,
+    end_date?: string | number | null,
+    employer_url?: string | number | null,
+    address?: {
+      street?: (string | number)& (string | number) | null,
+      unit?: (string | number)& (string | number) | null,
+      city?: (string | number)& (string | number) | null,
+      state?: (string | number)& (string | number) | null,
+      zipcode?: (string | number)& (string | number) | null,
+      country?: (string | number)& (string | number) | null
+    } | null,
+    manager?: {
+      name?: string | number | null,
+      title?: string | number | null,
+      email?: string | number | null,
+      phone?: string | number | null
+    } | null
+  } | null,
+  events?: {
+    text?: string | number | null,
+    created_at?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  status?: string | null,
+  country?: string | number | null,
+  pdf_url?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInternationalGlobalWatchlistSearch
+
+`screenings.getInternationalGlobalWatchlistSearch`
+
+Retrieve an existing International Global Watchlist Search. Returns an existing International Global Watchlist Search with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getInternationalGlobalWatchlistSearch({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the International Global Watchlist Search to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string \| null` | No | Status of the screening. |
+| `result` | `string \| null \| null` | No | Result of the screening. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `country` | `string \| number \| null` | No | ISO country code of the jurisdiction where the search was run |
+| `pdf_url` | `string \| number \| null` | No | URL to PDF document containing screening result details |
+
+
+
+---
+
+## getInternationalIdentityDocumentValidation
+
+`screenings.getInternationalIdentityDocumentValidation`
+
+Retrieve an existing International Identity Document Validation. Returns an existing International Identity Document Validation with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getInternationalIdentityDocumentValidation({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the International Identity Document Validation to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string \| null` | No | Status of the screening. |
+| `result` | `string \| null \| null` | No | Result of the screening. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `pdf_url` | `string \| number \| null` | No | URL to PDF document containing screening result details |
+
+
+
+---
+
+## getInternationalMotorVehicleReport
+
+`screenings.getInternationalMotorVehicleReport`
+
+Retrieve an existing International Motor Vehicle Report. Returns an existing International Motor Vehicle Report with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getInternationalMotorVehicleReport({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the International Motor Vehicle Report to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string \| null` | No | Status of the screening. |
+| `result` | `string \| null \| null` | No | Result of the screening. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `country` | `string \| number \| null` | No | ISO 3166-2 country code of the jurisdiction where the search was run |
+| `pdf_url` | `string \| number \| null` | No | URL to PDF document containing screening result details |
+| `license_reports` | `object[] \| null` | No | Array of LicenseReport objects |
+
+<AccordionGroup>
+<Accordion title="license_reports full type">
+
+```text
+{
+  license_status?: string | number | null,
+  actual_license_class?: string | number | null,
+  is_valid_license_class?: boolean | null,
+  license_infos?: {
+    license_number?: string | number | null,
+    country?: string | number | null,
+    subdivision?: string | number | null,
+    license_class?: string | number | null,
+    expiration_date?: string | number | null,
+    is_current?: boolean | null
+  }[] | null,
+  violations?: {
+    issued_date?: string | number | null,
+    description?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMotorVehicleReport
+
+`screenings.getMotorVehicleReport`
+
+Retrieve an existing Motor Vehicle Report. Returns an existing Motor Vehicle Report with the input ID. The response documented here is the multi-MVR format, returned when the `Accept: application/vnd.checkr.multimvr+json` header is set (recommended). Without the header the endpoint still works, but returns the legacy format where the license details are flattened onto the top-level object instead of nested under `license_reports`.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getMotorVehicleReport({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Motor Vehicle Report to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| null) \| null` | No | — |
+| `assessment` | `string \| null \| null` | No | The assessment for this screening. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `license_reports` | `object[] \| null` | No | Array of license reports |
+| `full_name` | `string \| number \| null` | No | Candidate’s full name, as listed with the DMV. |
+| `license_number` | `string \| number \| null` | No | Candidate’s driver’s license number. |
+| `license_state` | `string \| number \| null` | No | Candidate’s driver’s license state of issue. |
+| `previous_license_number` | `string \| number \| null` | No | Candidate’s previous driver’s license number. |
+| `previous_license_state` | `string \| number \| null` | No | Candidate’s previous driver’s license state of issue. |
+| `license_status` | `string \| number \| null` | No | Status of the license as returned by the DMV if found, or status indicating the license is not found or not available. |
+| `license_type` | `string \| number \| null` | No | Type of the license as returned by the DMV. |
+| `license_class` | `string \| number \| null` | No | Class of the license as returned by the DMV. |
+| `dob` | `string \| number \| null` | No | Date of Birth of the individual the license was issued to as returned by the DMV. |
+| `expiration_date` | `string \| number \| null` | No | Date on which the license expires. |
+| `covid_extension` | `boolean \| null` | No | Returns `true` when the MVR report has been automatically adjusted for DMV license expiration date extension. This field will be returned in the response data for impacted reports only. |
+| `issued_date` | `string \| number \| null` | No | Date on which the license was issued. |
+| `first_issued_date` | `string \| number \| null` | No | Date on which the license was first issued. Used to determine if the candidate meets minimum experience requirements. |
+| `inferred_issued_date` | `string \| number \| null \| null` | No | Checkr-inferred license issued date based on data returned by the DMV. |
+| `restrictions` | `(string \| number)[] \| null` | No | Array of restrictions, as returned by the individual states' DMV. |
+| `custom_rules` | `object \| null` | No | Object with custom rules applied to generate this MVR. |
+| `not_found` | `boolean \| null` | No | No license found by the DMV matching the candidate's license number/state and PII. |
+| `experience_failed` | `boolean \| null` | No | If true, the MVR has an unsatisfied StrictExperience rule. |
+| `type` | `string \| number \| null` | No | MVR type. |
+| `privilege_to_drive` | `string \| null` | No | Displays the validity of the license, as determined by the returned `license_status`, `license_class`, and `expiration_date`. If one or more of these three fields indicates that the license is not valid, `privilege_to_drive` is `invalid`. |
+| `accidents` | `object[] \| null` | No | Array of Accident objects. |
+| `violations` | `object[] \| null` | No | Array of Violation objects. |
+| `suspensions` | `object[] \| null` | No | Array of Suspension objects. |
+
+<AccordionGroup>
+<Accordion title="license_reports full type">
+
+```text
+{
+  number?: string | number | null,
+  dob?: string | number | null,
+  state?: string | number | null,
+  status?: string | number | null,
+  type?: string | number | null,
+  class?: string | number | null,
+  expiration_date?: string | number | null,
+  expiration_extension_record?: {
+    name?: string | number | null,
+    description?: string | number | null,
+    extended_expiration_date?: string | number | null
+  } | null,
+  issued_date?: string | number | null,
+  first_issued_date?: string | number | null,
+  restrictions?: (string | number)[] | null,
+  current_license?: boolean | null,
+  privilege_to_drive?: string | null,
+  violations?: {
+    type?: string | number | null,
+    issued_date?: string | number | null,
+    conviction_date?: string | number | null,
+    description?: string | number | null,
+    points?: number | string | null,
+    city?: string | number | null | null,
+    county?: string | number | null,
+    state?: string | number | null,
+    ticket_number?: string | number | null,
+    disposition?: string | number | null | null,
+    category?: string | number | null | null,
+    court_name?: string | number | null | null,
+    acd_code?: string | number | null | null,
+    state_code?: string | number | null | null,
+    docket?: string | number | null | null,
+    additional_info?: string | number | null | null
+  }[] | null,
+  accidents?: {
+    accident_date?: string | number | null,
+    description?: string | number | null,
+    city?: string | number | null | null,
+    county?: string | number | null,
+    state?: string | number | null | null,
+    order_number?: string | number | null,
+    points?: any | null | null,
+    vehicle_speed?: number | string | null | null,
+    reinstatement_date?: string | number | null | null,
+    action_taken?: string | number | null,
+    ticket_number?: string | number | null | null,
+    enforcing_agency?: string | number | null,
+    jurisdiction?: string | number | null | null,
+    severity?: string | number | null | null,
+    violation_number?: string | number | null | null,
+    license_plate?: string | number | null,
+    fine_amount?: number | string | null | null,
+    state_code?: string | number | null | null,
+    acd_code?: string | number | null | null,
+    injury_accident?: boolean | null,
+    fatality_accident?: boolean | null,
+    fatality_count?: number | string | null,
+    injury_count?: number | string | null,
+    vehicles_involved_count?: number | string | null,
+    report_number?: string | number | null | null,
+    policy_number?: string | number | null | null,
+    group?: string | null | null,
+    note?: string | number | null
+  }[] | null,
+  suspensions?: {
+    description?: string | number | null,
+    start_date?: string | number | null,
+    end_date?: string | number | null,
+    state?: string | number | null
+  }[] | null,
+  miscellaneous_incidents?: {
+    description?: string | number | null,
+    date?: string | number | null,
+    additional_info?: string | number | null
+  }[] | null,
+  endorsements?: (string | number)[] | null,
+  medical_certificates?: {
+    status?: string | number | null,
+    issued_date?: string | number | null,
+    expiration_date?: string | number | null,
+    self_certification?: string | number | null,
+    examiner?: {
+      full_name?: string | number | null,
+      specialty?: string | number | null,
+      license_number?: string | number | null,
+      license_state?: string | number | null,
+      registration_number?: string | number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_rules full type">
+
+```text
+{
+  rule_key_1?: {
+    description?: string | number | null,
+    satisfied?: boolean | null
+  } | null,
+  rule_key_2?: {
+    description?: string | number | null,
+    satisfied?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="accidents full type">
+
+```text
+{
+  accident_date?: string | number | null,
+  description?: string | number | null,
+  city?: string | number | null | null,
+  county?: string | number | null,
+  state?: string | number | null | null,
+  order_number?: string | number | null,
+  points?: any | null | null,
+  vehicle_speed?: number | string | null | null,
+  reinstatement_date?: string | number | null | null,
+  action_taken?: string | number | null,
+  ticket_number?: string | number | null | null,
+  enforcing_agency?: string | number | null,
+  jurisdiction?: string | number | null | null,
+  severity?: string | number | null | null,
+  violation_number?: string | number | null | null,
+  license_plate?: string | number | null,
+  fine_amount?: number | string | null | null,
+  state_code?: string | number | null | null,
+  acd_code?: string | number | null | null,
+  injury_accident?: boolean | null,
+  fatality_accident?: boolean | null,
+  fatality_count?: number | string | null,
+  injury_count?: number | string | null,
+  vehicles_involved_count?: number | string | null,
+  report_number?: string | number | null | null,
+  policy_number?: string | number | null | null,
+  group?: string | null | null,
+  note?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="violations full type">
+
+```text
+{
+  type?: string | number | null,
+  issued_date?: string | number | null,
+  conviction_date?: string | number | null,
+  description?: string | number | null,
+  points?: number | string | null,
+  city?: string | number | null | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  ticket_number?: string | number | null,
+  disposition?: string | number | null | null,
+  category?: string | number | null | null,
+  court_name?: string | number | null | null,
+  acd_code?: string | number | null | null,
+  state_code?: string | number | null | null,
+  docket?: string | number | null | null,
+  additional_info?: string | number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="suspensions full type">
+
+```text
+{
+  description?: string | number | null,
+  start_date?: string | number | null,
+  end_date?: string | number | null,
+  state?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNationalCriminalSearch
+
+`screenings.getNationalCriminalSearch`
+
+Retrieve an existing National Criminal Search. Returns an existing National Criminal Search with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getNationalCriminalSearch({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the National Criminal Search to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| number \| null) \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `records` | `object[] \| null` | No | Array of CriminalRecord objects. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  charges?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPersonalReferenceVerification
+
+`screenings.getPersonalReferenceVerification`
+
+Retrieve an existing Personal Reference Verification. Returns an existing Personal Reference Verification with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getPersonalReferenceVerification({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Personal Reference Verification to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| null) \| null` | No | — |
+| `assessment` | `string \| null \| null` | No | The assessment for this screening. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `name` | `string \| number \| null` | No | Personal Reference's full name. |
+| `email` | `string \| number \| null` | No | Personal Reference's email address. |
+| `phone` | `string \| number \| null` | No | Personal Reference's phone number. |
+| `relationship` | `string \| number \| null` | No | Relationship between Candidate and Personal Reference. |
+| `questions` | `object[] \| null` | No | Array of questions and answers received from Personal Reference. |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  question?: string | number | null,
+  answer?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfessionalLicenseVerification
+
+`screenings.getProfessionalLicenseVerification`
+
+Retrieve an existing Professional License Verification. Returns an existing Professional License Verification with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getProfessionalLicenseVerification({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Professional License Verification to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| null) \| null` | No | — |
+| `assessment` | `string \| null \| null` | No | The assessment for this screening. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `documents` | `object[] \| null` | No | An array of documents captured for the Professional License Verification. |
+| `certifications` | `object[] \| null` | No | An array of candidate input objects and license verification results objects. |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: string | null,
+  type?: string | null,
+  created_at?: string | number | null,
+  download_uri?: string | number | null,
+  filesize?: number | string | null,
+  filename?: string | number | null,
+  content_type?: string | number | null,
+  locale?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="certifications full type">
+
+```text
+{
+  result?: {
+    certification_issued_to?: string | number | null,
+    certification_issuer?: string | number | null,
+    certification_issuer_region?: string | number | null,
+    certification_expiration?: string | number | null,
+    verified_by?: string | null,
+    sub_results?: {
+      name?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    sub_checks?: {
+      name?: string | null,
+      status?: string | null
+    }[] | null
+  } | null,
+  input?: {
+    certification_issued_to?: string | number | null,
+    certification_issuer?: string | number | null,
+    license_number?: string | number | null,
+    license_type?: string | number | null,
+    certification_issuer_website?: string | number | null,
+    additional_text?: string | number | null
+  } | null,
+  candidate_documents?: {
+    id?: string | number | null,
+    object?: string | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    download_uri?: string | number | null,
+    filesize?: number | string | null,
+    filename?: string | number | null,
+    content_type?: string | number | null,
+    locale?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfessionalReferenceVerification
+
+`screenings.getProfessionalReferenceVerification`
+
+Retrieve an existing Professional Reference Verification. Returns an existing Professional Reference Verification with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getProfessionalReferenceVerification({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Professional Reference Verification to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| null) \| null` | No | — |
+| `assessment` | `string \| null \| null` | No | The assessment for this screening. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `name` | `string \| number \| null` | No | Professional Reference's full name. |
+| `email` | `string \| number \| null` | No | Professional Reference's email address. |
+| `phone` | `string \| number \| null` | No | Professional Reference's phone number. |
+| `relationship` | `string \| number \| null` | No | Relationship between Candidate and Professional Reference. |
+| `questions` | `object[] \| null` | No | Array of questions and answers received from Professional Reference. |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  question?: string | number | null,
+  answer?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSexOffenderSearch
+
+`screenings.getSexOffenderSearch`
+
+Retrieve an existing Sex Offender Registry Search. Returns an existing Sex Offender Registry Search with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getSexOffenderSearch({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Sex Offender Search to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| number \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| null) \| null` | No | — |
+| `assessment` | `string \| null \| null` | No | The assessment for this screening. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `records` | `object[] \| null` | No | Array of SexRecord objects. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  registry?: string | number | null,
+  full_name?: string | number | null,
+  age?: number | string | null,
+  dob?: string | number | null,
+  registration_start?: string | number | null,
+  registration_end?: string | number | null,
+  state?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSocialMediaScreening
+
+`screenings.getSocialMediaScreening`
+
+Retrieve an existing Social Media Screening. Returns an existing Social Media Screening with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getSocialMediaScreening({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Social Media Screening to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| null) \| null` | No | — |
+| `assessment` | `string \| null \| null` | No | The assessment for this screening. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `document` | `object \| null` | No | PDF document containing the social media screening results. Returned once the screening status is complete. |
+| `flagged_behaviors` | `(string \| number)[] \| null` | No | List of behavior categories flagged during the screening. |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  created_at?: string | number | null,
+  download_uri?: string | number | null,
+  filesize?: number | string | null,
+  filename?: string | number | null,
+  content_type?: string | number | null,
+  locale?: string | number | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSsnTrace
+
+`screenings.getSsnTrace`
+
+Retrieve an existing SSN Trace. Returns an existing SSN Trace with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getSsnTrace({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the SSN Trace to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| number \| null) \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | Time at which the screening was created. |
+| `completed_at` | `string \| number \| null` | No | Time at which the screening was completed. |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `ssn` | `string \| number \| null` | No | Candidate’s social security number. This value will be redacted in all return calls, except for the last four digits. |
+| `no_data` | `boolean \| null` | No | No data was returned for the input Candidate PII. |
+| `dob_mismatch` | `boolean \| null` | No | If true, the name on the SSN Trace matches the candidate's provided information, but the DOB does not. |
+| `name_mismatch` | `boolean \| null` | No | If true, the DOB associated with the addresses returned from the SSN Trace matches the candidate's input DOB, but the name does not. |
+| `data_mismatch` | `boolean \| null` | No | If true, information returned from the SSN Trace does not match any of the candidate’s provided information. |
+| `thin_file` | `boolean \| null` | No | No information found. |
+| `invalid_issuance_year` | `boolean \| null` | No | If true, the input SSN has a year of issuance that precedes the candidate's reported year of birth. |
+| `death_index` | `boolean \| null` | No | If true, the input SSN is listed on the Social Security Administration's “Death Master File”. |
+| `ssn_already_taken` | `boolean \| null` | No | If true, another Candidate with same SSN already exists in our system. |
+| `issued_year` | `number \| string \| null` | No | The year the ID was issued. |
+| `issued_state` | `string \| number \| null` | No | The US state where the ID was issued. |
+| `addresses` | `any[] \| null` | No | This field has been deprecated and will return an empty array. |
+| `aliases` | `any[] \| null` | No | This field has been deprecated and will return an empty array. |
+
+
+
+---
+
+## getStateCriminalSearch
+
+`screenings.getStateCriminalSearch`
+
+Retrieve an existing State Criminal Search. Returns an existing State Criminal Search with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.screenings.getStateCriminalSearch({ id: '304652' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the State Criminal Search to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `(string \| number) & string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `status` | `string & string \| null` | No | — |
+| `result` | `(string \| null) & (string \| null) \| null` | No | — |
+| `assessment` | `string \| null \| null` | No | The assessment for this screening. This field will be non-null only for Assess-enabled accounts. For accounts with Assess enabled, it will be null for reports completed before Assess was enabled, and null for a short time after report completion while the account's Assess rules are applied. |
+| `created_at` | `(string \| number) & (string \| number) \| null` | No | — |
+| `completed_at` | `(string \| number) & (string \| number) \| null` | No | — |
+| `turnaround_time` | `number \| string \| null` | No | Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. |
+| `cancellation_reason` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `cancellation_reason_description` | `string \| number \| null \| null` | No | See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. |
+| `estimated_completion_time` | `string \| number \| null` | No | Estimated time of completion for the Screening. This estimate will be based on the maximum turnaround time across all states searched. |
+| `state` | `string \| number \| null` | No | State searched for these records. |
+| `records` | `object[] \| null` | No | Array of CriminalRecord objects. |
+| `filtered_by_positive_adjudication_records` | `object[] \| null` | No | Array of CriminalRecord objects filtered out by your account’s Positive Adjudication Matrix or by your account’s Assess configuration. |
+| `screening_pointers` | `(string & (string \| number))[] \| null` | No | Array of `screening_pointers` associated with the screening. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  charges?: {
+    id?: string | number | null,
+    charge?: string | number | null,
+    category?: string | null,
+    charge_type?: string | number | null | null,
+    charge_id?: string | number | null | null,
+    classification?: string | number | null,
+    deposition?: string | number | null | null,
+    defendant?: string | number | null | null,
+    plaintiff?: string | number | null | null,
+    sentence?: string | number | null,
+    disposition?: string | number | null,
+    probation_status?: string | number | null | null,
+    offense_date?: string | number | null,
+    deposition_date?: string | number | null,
+    arrest_date?: string | number | null | null,
+    charge_date?: string | number | null | null,
+    sentence_date?: string | number | null | null,
+    disposition_date?: string | number | null,
+    conviction_date?: string | number | null | null,
+    release_date?: string | number | null | null,
+    next_court_date?: string | number | null | null,
+    court?: string | number | null,
+    plea?: string | number | null,
+    assessment?: string | number | null,
+    prison_time?: string | number | null,
+    jail_time?: string | number | null,
+    probation_time?: string | number | null,
+    restitution?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filtered_by_positive_adjudication_records full type">
+
+```text
+{
+  id?: string | number | null,
+  case_number?: string | number | null,
+  file_date?: string | number | null | null,
+  arresting_agency?: string | number | null,
+  court_jurisdiction?: string | number | null | null,
+  court_of_record?: string | number | null | null,
+  full_name?: string | number | null,
+  dob?: string | number | null,
+  yob?: number | string | null,
+  county?: string | number | null,
+  state?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

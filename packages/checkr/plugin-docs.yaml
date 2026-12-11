@@ -1,0 +1,272 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Checkr's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Checkr
+domain: checkr.com
+category: hr
+description: "Run Checkr background checks: candidates and their licenses, employers and schools, invitations, reports and each screening, adverse actions, packages, programs, continuous checks and subscriptions, Forms I-9, account hierarchy and webhooks (123 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Checkr API v1 (docs.checkr.com), built from Checkr's published OpenAPI spec.
+
+  - **API key (`api_key`):** a Checkr secret API key (Account Settings > Developer Settings), sent as the HTTP Basic username with an empty password. A Checkr partner's access token for a connected customer account works the same way. Checkr runs production (api.checkr.com) and staging (api.checkr-staging.com) apart, each with its own keys: the plugin's `environment` option (`production` or `staging`) sets the host for every tenant.
+
+  Ordering a check costs money and contacts the candidate: `reports.create`, `invitations.create`, subscriptions and continuous checks need approval, and so do adverse actions (an FCRA notice to the candidate). Lists page with `page` and `per_page` and return `next_href`, `previous_href` and `count`. Every POST carries an `Idempotency-Key` the plugin generates, so a POST retried after a 429 isn't run twice. Rate limit: 1,200 requests a minute; a 429 is retried after `X-Ratelimit-Reset` when that is under a minute away.
+
+  Webhooks: Checkr signs each delivery with `X-Checkr-Signature`, the HMAC-SHA256 of the body keyed by the account's oldest secret API key (Checkr has no separate webhook secret). Store that key as the account's `webhook_signature` (several, one per line), or leave it out to verify with the account's API key. Events route to the tenant whose stored `account_id` matches the delivery's `account_id`.
+examples:
+  read:
+    path: candidates.list
+    title: List candidates
+    args: {"per_page": 25}
+  write:
+    path: candidates.create
+    title: Create a candidate
+    args: {"email": "john.smith@gmail.com"}
+apiExamples:
+  account.create:
+    args: {"client_id": "56269e3411a549fd07ed8d92", "name": "Acme Corporation", "purpose": "employment", "user": {"full_name": "Jeanette Hughes"}, "company": {"city": "San Francisco"}}
+  account.get:
+    args: {}
+  adverseActions.cancel:
+    args: {"id": "116359"}
+  adverseActions.create:
+    args: {"report_id": "250147", "adverse_item_ids": ["581393"]}
+  adverseActions.get:
+    args: {"id": "116359"}
+  adverseActions.listForReport:
+    args: {"report_id": "250147"}
+  candidateStories.create:
+    args: {"report_id": "250147", "content": "Since my case, I have received the following certifications (see attachments)", "documents": [{"filename": "evidence_of_rehab.pdf"}]}
+  candidateStories.delete:
+    args: {"id": "689852"}
+  candidateStories.get:
+    args: {"id": "689852"}
+  candidates.create:
+    args: {"email": "john.smith@gmail.com"}
+  candidates.createPostalAddress:
+    args: {"candidate_id": "831374", "name": "John Smith", "street": "123 Main St", "city": "Santa Monica", "state": "CA", "zipcode": "90401"}
+  candidates.get:
+    args: {"id": "758815"}
+  candidates.getSsn:
+    args: {"candidate_id": "831374"}
+  candidates.list:
+    args: {}
+  candidates.listPostalAddresses:
+    args: {"candidate_id": "831374"}
+  candidates.requestPiiRemoval:
+    args: {"id": "758815", "deletion_contact_email_address": "john.smith@gmail.com"}
+  candidates.update:
+    args: {"id": "758815", "uri": "/v1/candidates/e44aa283528e6fde7d542194"}
+  continuousChecks.cancel:
+    args: {"id": "400122"}
+  continuousChecks.create:
+    args: {"candidate_id": "831374", "type": "criminal"}
+  continuousChecks.get:
+    args: {"id": "400122"}
+  continuousChecks.list:
+    args: {"candidate_id": "831374"}
+  continuousChecks.update:
+    args: {"id": "400122", "node": "custom_id"}
+  counties.list:
+    args: {}
+  documents.get:
+    args: {"id": "496429"}
+  documents.listForCandidate:
+    args: {"candidate_id": "831374"}
+  documents.upload:
+    args: {"candidate_id": "831374", "file": {"base64": "JVBERi0xLjQK", "contentType": "application/pdf", "filename": "file.pdf"}, "type": "alien_id"}
+  driverLicenses.create:
+    args: {"candidate_id": "831374", "number": "F2222222", "state": "CA", "current": true}
+  driverLicenses.delete:
+    args: {"driver_license_id": "332889", "candidate_id": "831374"}
+  driverLicenses.get:
+    args: {"driver_license_id": "332889", "candidate_id": "831374"}
+  driverLicenses.list:
+    args: {"candidate_id": "831374"}
+  driverLicenses.update:
+    args: {"driver_license_id": "332889", "candidate_id": "831374", "number": "F1111111"}
+  employers.create:
+    args: {"candidate_id": "831374", "name": "Checkr", "position": "Software Engineer", "contract_type": "full_time", "start_date": "2016-06-01", "address": {"street": "123 Main St."}}
+  employers.delete:
+    args: {"employer_id": "468087", "candidate_id": "831374"}
+  employers.get:
+    args: {"employer_id": "468087", "candidate_id": "831374"}
+  employers.list:
+    args: {"candidate_id": "831374"}
+  formsI9.create:
+    args: {"candidate_id": "3de7e278beb24d14a3785e2dd02cca49", "start_date": "2026-04-29", "worksite_id": "25a06fdc-c2f0-4bb2-b455-1666c1608c6e", "workflow_type": "remote_section_1_only"}
+  formsI9.get:
+    args: {"id": "7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f"}
+  formsI9.getPdf:
+    args: {"id": "7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f"}
+  formsI9.list:
+    args: {}
+  geos.create:
+    args: {"name": "San Francisco", "state": "CA"}
+  geos.delete:
+    args: {"id": "225866"}
+  geos.get:
+    args: {"id": "225866"}
+  geos.list:
+    args: {}
+  geos.update:
+    args: {"id": "225866", "city": "San Francisco"}
+  hierarchy.addNodes:
+    args: {"nodes": [{"name": "Acme Staffing", "custom_id": "zpy8orej4r614ize"}]}
+  hierarchy.get:
+    args: {}
+  hierarchy.getStatus:
+    args: {}
+  hierarchy.replace:
+    args: {"nodes": [{"name": "Acme Staffing", "custom_id": "zpy8orej4r614ize"}]}
+  invitations.cancel:
+    args: {"id": "467024"}
+  invitations.create:
+    args: {"package": "driver_pro", "candidate_id": "551564b7865af96a28b13f36"}
+  invitations.get:
+    args: {"id": "467024"}
+  invitations.list:
+    args: {}
+  nodes.delete:
+    args: {"custom_id": "337729"}
+  nodes.get:
+    args: {"custom_id": "337729"}
+  nodes.list:
+    args: {}
+  nodes.update:
+    args: {"custom_id": "337729"}
+  packages.delete:
+    args: {"id": "621849"}
+  packages.get:
+    args: {"id": "621849"}
+  packages.list:
+    args: {}
+  professionalLicenses.create:
+    args: {"candidate_id": "831374", "issuer_name": "Medical Board of California", "issuer_region": "CA", "license_type": "Physician", "certification_document_id": "75573"}
+  professionalLicenses.delete:
+    args: {"candidate_id": "831374", "license_id": "647714"}
+  professionalLicenses.list:
+    args: {"candidate_id": "831374"}
+  programs.get:
+    args: {"id": "551200"}
+  programs.list:
+    args: {}
+  reports.addTag:
+    args: {"id": "770975", "tag": "To Review"}
+  reports.applyReviewAction:
+    args: {"id": "770975", "decision": "continue"}
+  reports.complete:
+    args: {"id": "770975"}
+  reports.create:
+    args: {"package": "driver_pro", "candidate_id": "e44aa283528e6fde7d542194", "consent_document_ids": ["b73f89e14b393979857806f9"]}
+  reports.get:
+    args: {"id": "770975"}
+  reports.getEta:
+    args: {"id": "770975"}
+  reports.getProgressiveStatus:
+    args: {"id": "770975"}
+  reports.listAddresses:
+    args: {"report_id": "250147"}
+  reports.listAdverseItems:
+    args: {"report_id": "250147"}
+  reports.listAssessments:
+    args: {"report_id": "250147"}
+  reports.listTags:
+    args: {"id": "770975"}
+  reports.listVerifications:
+    args: {"report_id": "250147"}
+  reports.removeTag:
+    args: {"id": "770975", "tag": "West Coast"}
+  reports.replaceTags:
+    args: {"id": "770975", "tags": ["To Review"]}
+  reports.update:
+    args: {"id": "770975", "package": "driver_pro"}
+  schools.create:
+    args: {"candidate_id": "831374", "name": "College University", "degree": "BA", "major": "Russian Literature", "address": {"street": "123 Main St."}}
+  schools.delete:
+    args: {"id": "719020", "candidate_id": "831374"}
+  schools.get:
+    args: {"id": "719020", "candidate_id": "831374"}
+  schools.list:
+    args: {"candidate_id": "831374"}
+  screenings.getCountyCriminalSearch:
+    args: {"id": "304652"}
+  screenings.getDrugAlcoholClearinghouseSearch:
+    args: {"id": "304652"}
+  screenings.getEducationVerification:
+    args: {"id": "304652"}
+  screenings.getEmploymentVerification:
+    args: {"id": "304652"}
+  screenings.getFacisSearch:
+    args: {"id": "304652"}
+  screenings.getFederalCivilSearch:
+    args: {"id": "304652"}
+  screenings.getFederalCriminalSearch:
+    args: {"id": "304652"}
+  screenings.getFederalDistrictCivilSearch:
+    args: {"id": "304652"}
+  screenings.getFederalDistrictCriminalSearch:
+    args: {"id": "304652"}
+  screenings.getFmcsaPreEmploymentScreeningProgramSearch:
+    args: {"id": "304652"}
+  screenings.getGlobalWatchlistSearch:
+    args: {"id": "304652"}
+  screenings.getIdentityDataEvaluation:
+    args: {"id": "304652"}
+  screenings.getInternationalAdverseMediaSearch:
+    args: {"id": "304652"}
+  screenings.getInternationalCriminalSearch:
+    args: {"id": "304652"}
+  screenings.getInternationalEducationVerification:
+    args: {"id": "304652"}
+  screenings.getInternationalEmploymentVerification:
+    args: {"id": "304652"}
+  screenings.getInternationalGlobalWatchlistSearch:
+    args: {"id": "304652"}
+  screenings.getInternationalIdentityDocumentValidation:
+    args: {"id": "304652"}
+  screenings.getInternationalMotorVehicleReport:
+    args: {"id": "304652"}
+  screenings.getMotorVehicleReport:
+    args: {"id": "304652"}
+  screenings.getNationalCriminalSearch:
+    args: {"id": "304652"}
+  screenings.getPersonalReferenceVerification:
+    args: {"id": "304652"}
+  screenings.getProfessionalLicenseVerification:
+    args: {"id": "304652"}
+  screenings.getProfessionalReferenceVerification:
+    args: {"id": "304652"}
+  screenings.getSexOffenderSearch:
+    args: {"id": "304652"}
+  screenings.getSocialMediaScreening:
+    args: {"id": "304652"}
+  screenings.getSsnTrace:
+    args: {"id": "304652"}
+  screenings.getStateCriminalSearch:
+    args: {"id": "304652"}
+  subscriptions.cancel:
+    args: {"id": "395201"}
+  subscriptions.create:
+    args: {"package": "slug", "candidate_id": "831374", "start_date": "2026-04-09"}
+  subscriptions.get:
+    args: {"id": "395201"}
+  subscriptions.list:
+    args: {}
+  subscriptions.update:
+    args: {"id": "395201", "package": "Subscription package"}
+  users.list:
+    args: {}
+  verifications.get:
+    args: {"verification_id": "11225"}
+  webhooks.create:
+    args: {"webhook_url": "https://harbor-staffing.com"}
+  webhooks.delete:
+    args: {"id": "823427"}
+  webhooks.get:
+    args: {"id": "823427"}
+  webhooks.list:
+    args: {}
+  worksites.list:
+    args: {}
