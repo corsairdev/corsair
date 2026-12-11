@@ -177,15 +177,9 @@ export function espocrm<const T extends EspoCrmPluginOptions>(
 					secret,
 				});
 			}
-			if (
-				!storedKey &&
-				!storedBase &&
-				!secret &&
-				isDefault &&
-				options.key &&
-				options.baseUrl
-			) {
-				return JSON.stringify({ token: options.key, baseUrl: options.baseUrl });
+			const inlineBase = options.baseUrl || storedBase;
+			if (!storedKey && isDefault && options.key && inlineBase) {
+				return JSON.stringify({ token: options.key, baseUrl: inlineBase });
 			}
 			throw new AuthMissingError('espocrm', 'api_key');
 		},

@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { espocrmEndpointsNested } from './endpoints/catalog';
 import type { EspoCrmContext } from './index';
 import { espocrm } from './index';
@@ -218,4 +219,37 @@ it('refuses a redirect without forwarding the API key to another origin', async 
 	});
 	expect(mock).toHaveBeenCalledTimes(1);
 	expect(mock.mock.calls[0]?.[1]?.redirect).toBe('manual');
+});
+
+it('uses the inline key for an empty default account and prefers its stored key', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'espocrm', 'default');
+		const corsair = createCorsair({
+			plugins: [espocrm({ key: 'mock-inline' })],
+			database: db.db,
+			kek: Buffer.alloc(32, 51).toString('base64'),
+		});
+		await corsair.keys.espocrm.issue_new_dek();
+		const account = corsair.espocrm;
+		await account.keys.issue_new_dek();
+		await account.keys.set_base_url('https://saved.example.com');
+		expect(await account.keys.get_api_key()).toBeNull();
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json({ list: [], total: 0 }));
+		await account.api.accounts.list({});
+		await account.keys.set_api_key('mock-stored');
+		await account.api.accounts.list({});
+		expect(
+			mock.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('x-api-key'),
+			),
+		).toEqual(['mock-inline', 'mock-stored']);
+		expect(mock.mock.calls.map(([url]) => new URL(String(url)).origin)).toEqual(
+			['https://saved.example.com', 'https://saved.example.com'],
+		);
+	} finally {
+		db.cleanup();
+	}
 });
