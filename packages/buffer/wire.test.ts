@@ -252,9 +252,92 @@ it('rejects public template visibility before sending a write', async () => {
 				organizationId: 'org_1',
 				title: 'Example',
 				body: 'Example',
+				description: 'Reusable campaign announcement',
 				visibility: 'public',
 			},
 		} as never),
 	).rejects.toThrow('Invalid Buffer input.');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('reports when a mutation response body is unavailable without retrying', async () => {
+	const stream = new ReadableStream({
+		start: (controller) => controller.error(new Error('Disconnected')),
+	});
+	jest.mocked(fetch).mockResolvedValueOnce(new Response(stream));
+	await expect(
+		api().posts.delete({ input: { id: 'post_1' } }),
+	).resolves.toEqual({
+		ok: true,
+		status: 200,
+		bodyUnavailable: true,
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('omits oversized error text before redaction', async () => {
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(new Response('x'.repeat(8192), { status: 400 }));
+	await expect(api().account.get({})).rejects.toThrow(
+		/^Buffer HTTP 400 request failed\.$/,
+	);
+});
+
+it('scrubs publishing errors in post results while preserving post text', async () => {
+	const post = cases.find(({ name }) => name === 'posts.get')?.value;
+	const text = 'Contact writer@example.test';
+	response('post', {
+		...post,
+		text,
+		error: {
+			message: 'Cannot publish to customer@example.test',
+			supportUrl: null,
+		},
+	});
+	await expect(
+		api().posts.get({ input: { id: 'post-1' } }),
+	).resolves.toMatchObject({
+		text,
+		error: { message: 'Cannot publish to [REDACTED]', supportUrl: null },
+	});
+});
+
+it('rejects ambiguous media and link attachments before sending', async () => {
+	const id = 'post_1';
+	const image = { url: 'https://example.com/image.png' };
+	const postMetadata = {
+		bluesky: { linkAttachment: { url: 'https://example.com/post' } },
+	};
+	await expect(
+		api().posts.update({ input: { id, assets: [{}] } }),
+	).rejects.toThrow('exactly one asset variant');
+	await expect(
+		api().posts.update({
+			input: {
+				id,
+				assets: [{ image, video: { url: 'https://example.com/video.mp4' } }],
+			},
+		}),
+	).rejects.toThrow('exactly one asset variant');
+	await expect(
+		api().posts.update({
+			input: { id, assets: [{ image }], metadata: postMetadata },
+		}),
+	).rejects.toThrow('cannot be combined with media assets');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('rejects an empty template description before sending', async () => {
+	await expect(
+		api().templates.create({
+			input: {
+				organizationId: 'org_1',
+				body: 'Example',
+				title: 'Example',
+				description: '',
+			},
+		}),
+	).rejects.toThrow('description');
 	expect(fetch).not.toHaveBeenCalled();
 });

@@ -140,11 +140,17 @@ export const VideoAssetInput = z.strictObject({
 	thumbnailUrl: z.string().nullish(),
 	url: z.string().nullish(),
 });
-export const AssetInput = z.strictObject({
-	document: DocumentAssetInput.nullish(),
-	image: ImageAssetInput.nullish(),
-	video: VideoAssetInput.nullish(),
-});
+export const AssetInput = z
+	.strictObject({
+		document: DocumentAssetInput.nullish(),
+		image: ImageAssetInput.nullish(),
+		video: VideoAssetInput.nullish(),
+	})
+	.refine(
+		({ document, image, video }) =>
+			[document, image, video].filter(Boolean).length === 1,
+		'Provide exactly one asset variant.',
+	);
 export const LinkAttachmentThumbnailInput = z.strictObject({
 	id: z.string().min(1).nullish(),
 	url: z.string().nullish(),
@@ -165,11 +171,33 @@ export const ThreadItemMetadataInput = z.strictObject({
 	bluesky: ThreadItemBlueskyMetadataInput.nullish(),
 	threads: ThreadItemThreadsMetadataInput.nullish(),
 });
-export const ThreadedPostInput = z.strictObject({
-	assets: z.array(AssetInput),
-	metadata: ThreadItemMetadataInput.nullish(),
-	text: z.string().nullish(),
-});
+function mediaAndLinkAreExclusive(input: {
+	assets?: unknown[] | null;
+	metadata?: Record<string, unknown> | null;
+}) {
+	return (
+		!input.assets?.length ||
+		!input.metadata ||
+		!Object.values(input.metadata).some(
+			(service) =>
+				service &&
+				typeof service === 'object' &&
+				'linkAttachment' in service &&
+				service.linkAttachment != null,
+		)
+	);
+}
+
+const mediaAndLinkMessage =
+	'A link attachment cannot be combined with media assets.';
+
+export const ThreadedPostInput = z
+	.strictObject({
+		assets: z.array(AssetInput),
+		metadata: ThreadItemMetadataInput.nullish(),
+		text: z.string().nullish(),
+	})
+	.refine(mediaAndLinkAreExclusive, mediaAndLinkMessage);
 export const BlueskyPostMetadataInput = z.strictObject({
 	linkAttachment: LinkAttachmentInput.nullish(),
 	thread: z.array(ThreadedPostInput).nullish(),
@@ -364,40 +392,44 @@ export const PostInputMetaData = z.strictObject({
 	twitter: TwitterPostMetadataInput.nullish(),
 	youtube: YoutubePostMetadataInput.nullish(),
 });
-export const CreatePostInput = z.strictObject({
-	aiAssisted: z.boolean().nullish(),
-	assets: z.array(AssetInput),
-	channelId: z.string().min(1),
-	draftId: z.string().min(1).nullish(),
-	dueAt: z.iso.datetime({ offset: true }).nullish(),
-	ideaId: z.string().min(1).nullish(),
-	metadata: PostInputMetaData.nullish(),
-	mode: z.enum(['addToQueue', 'customScheduled', 'shareNext', 'shareNow']),
-	needsApproval: z.boolean(),
-	saveToDraft: z.boolean().nullish(),
-	schedulingType: z.enum(['automatic', 'notification']),
-	source: z.string().nullish(),
-	tagIds: z.array(z.string().min(1)).nullish(),
-	text: z.string().nullish(),
-});
-export const EditPostInput = z.strictObject({
-	id: z.string().min(1),
-	aiAssisted: z.boolean().nullish(),
-	approvalChange: z.enum(['request', 'revert']).nullish(),
-	assets: z.array(AssetInput).nullish(),
-	draftId: z.string().min(1).nullish(),
-	dueAt: z.iso.datetime({ offset: true }).nullish(),
-	ideaId: z.string().min(1).nullish(),
-	metadata: PostInputMetaData.nullish(),
-	mode: z
-		.enum(['addToQueue', 'customScheduled', 'shareNext', 'shareNow'])
-		.nullish(),
-	saveToDraft: z.boolean().nullish(),
-	schedulingType: z.enum(['automatic', 'notification']).nullish(),
-	source: z.string().nullish(),
-	tagIds: z.array(z.string().min(1)).nullish(),
-	text: z.string().nullish(),
-});
+export const CreatePostInput = z
+	.strictObject({
+		aiAssisted: z.boolean().nullish(),
+		assets: z.array(AssetInput),
+		channelId: z.string().min(1),
+		draftId: z.string().min(1).nullish(),
+		dueAt: z.iso.datetime({ offset: true }).nullish(),
+		ideaId: z.string().min(1).nullish(),
+		metadata: PostInputMetaData.nullish(),
+		mode: z.enum(['addToQueue', 'customScheduled', 'shareNext', 'shareNow']),
+		needsApproval: z.boolean(),
+		saveToDraft: z.boolean().nullish(),
+		schedulingType: z.enum(['automatic', 'notification']),
+		source: z.string().nullish(),
+		tagIds: z.array(z.string().min(1)).nullish(),
+		text: z.string().nullish(),
+	})
+	.refine(mediaAndLinkAreExclusive, mediaAndLinkMessage);
+export const EditPostInput = z
+	.strictObject({
+		id: z.string().min(1),
+		aiAssisted: z.boolean().nullish(),
+		approvalChange: z.enum(['request', 'revert']).nullish(),
+		assets: z.array(AssetInput).nullish(),
+		draftId: z.string().min(1).nullish(),
+		dueAt: z.iso.datetime({ offset: true }).nullish(),
+		ideaId: z.string().min(1).nullish(),
+		metadata: PostInputMetaData.nullish(),
+		mode: z
+			.enum(['addToQueue', 'customScheduled', 'shareNext', 'shareNow'])
+			.nullish(),
+		saveToDraft: z.boolean().nullish(),
+		schedulingType: z.enum(['automatic', 'notification']).nullish(),
+		source: z.string().nullish(),
+		tagIds: z.array(z.string().min(1)).nullish(),
+		text: z.string().nullish(),
+	})
+	.refine(mediaAndLinkAreExclusive, mediaAndLinkMessage);
 export const DeletePostInput = z.strictObject({ id: z.string().min(1) });
 export const MovePostInQueueInput = z.strictObject({
 	id: z.string().min(1),
@@ -509,7 +541,7 @@ export const PostTemplateTaxonomyInput = z.strictObject({
 });
 export const CreatePostTemplateInput = z.strictObject({
 	body: z.string(),
-	description: z.string().nullish(),
+	description: z.string().min(1),
 	emoji: z.string().nullish(),
 	organizationId: z.string().min(1),
 	title: z.string(),

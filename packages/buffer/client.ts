@@ -62,18 +62,20 @@ export async function requestBuffer(
 	const raw = await response.text().catch(() => {
 		if (response.ok && op.read)
 			throw new Error('Unable to read the Buffer response.');
-		return '';
+		return undefined;
 	});
 	let data: unknown;
 	try {
-		data = JSON.parse(raw);
+		data = raw === undefined ? undefined : JSON.parse(raw);
 	} catch {
 		data = undefined;
 	}
 	const envelope = record(data);
 	const scrub = errorRedactor([key], variables);
 	const safe = (message: unknown) =>
-		typeof message === 'string' ? scrub(message).slice(0, 4096) : undefined;
+		typeof message === 'string' && message.length <= 4096
+			? scrub(message).slice(0, 4096)
+			: undefined;
 	const errors = (Array.isArray(envelope.errors) ? envelope.errors : [])
 		.slice(0, 20)
 		.map((error: unknown) => {
@@ -104,14 +106,12 @@ export async function requestBuffer(
 		);
 	}
 	const value = record(envelope.data)[field];
-	const typed = record(value);
-	const cleaned =
-		typeof typed.message === 'string' && typeof typed.__typename === 'string'
-			? { ...typed, message: safe(typed.message) }
-			: value;
 	return {
 		status: response.status,
-		value: cleanBufferOutput(cleaned, [key]),
-		body: raw.trim() ? cleanBufferOutput(data ?? scrub(raw), [key]) : undefined,
+		bodyUnavailable: raw === undefined,
+		value: cleanBufferOutput(value, [key], safe),
+		body: raw?.trim()
+			? cleanBufferOutput(data ?? safe(raw) ?? '[REDACTED]', [key], safe)
+			: undefined,
 	};
 }

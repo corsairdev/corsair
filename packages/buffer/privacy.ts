@@ -85,14 +85,37 @@ export function errorRedactor(
 export function cleanBufferOutput(
 	value: unknown,
 	credentials: readonly string[],
+	scrubError: (message: string) => string | undefined,
+	publishingError = false,
 ): unknown {
 	if (Array.isArray(value))
-		return value.map((item) => cleanBufferOutput(item, credentials));
+		return value.map((item) =>
+			cleanBufferOutput(item, credentials, scrubError),
+		);
 	if (value !== null && typeof value === 'object') {
+		const typedResult =
+			'__typename' in value && typeof value.__typename === 'string';
 		return Object.fromEntries(
 			Object.entries(value)
 				.filter(([key]) => !secretField.test(key))
-				.map(([key, item]) => [key, cleanBufferOutput(item, credentials)]),
+				.map(([key, item]) => {
+					const errorField =
+						((publishingError || typedResult) && key === 'message') ||
+						(publishingError && key === 'supportUrl');
+					const cleaned =
+						errorField && typeof item === 'string'
+							? (scrubError(item) ?? '[REDACTED]')
+							: item;
+					return [
+						key,
+						cleanBufferOutput(
+							cleaned,
+							credentials,
+							scrubError,
+							key === 'error',
+						),
+					];
+				}),
 		);
 	}
 	if (typeof value !== 'string') return value;
