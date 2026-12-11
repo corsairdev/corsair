@@ -1,6 +1,7 @@
 import type { CorsairDatabase } from '../../db/kysely/database';
 import type { HubConfig } from '../../hub';
 import type { ManagedPricingFailedWhen } from '../../hub/contracts/managed-pricing-api';
+import { noteManagedCharge } from '../../hub/managed-charges';
 import type { ManagedPricingCall } from '../../hub/managed-pricing-auth';
 import {
 	answeredFailed,
@@ -608,6 +609,9 @@ export function bindEndpointsRecursively({
 						}
 						key = resolved.apiKey;
 						meteredCall = resolved.call;
+						// Charged now: Corsair Cloud's runtime keeps the key, so a call its
+						// script's time limit cuts off can be given back exactly.
+						noteManagedCharge(resolved.call);
 						usagePath = resolved.usagePath;
 						failedWhen = resolved.failedWhen;
 					} else if (keyBuilder) {

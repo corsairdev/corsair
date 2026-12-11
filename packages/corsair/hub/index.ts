@@ -117,6 +117,10 @@ export {
 	resolveManagedAccessToken,
 } from './managed-auth';
 export {
+	type ManagedCharge,
+	withManagedChargeListener,
+} from './managed-charges';
+export {
 	ManagedOAuthDeliveryError,
 	type ProcessManagedOAuthDeliveryOptions,
 	type ProcessManagedOAuthDeliveryResult,

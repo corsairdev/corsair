@@ -74,6 +74,7 @@ export {
 	listHubProjectConnections,
 	type ManagedAccessTokenResult,
 	type ManagedAuthContext,
+	type ManagedCharge,
 	type ManagedKeyBuilderContext,
 	ManagedOAuthDeliveryError,
 	type ManagedPricingApiKeyResult,
@@ -124,6 +125,7 @@ export {
 	verifyDeliveryEnvelope,
 	verifyPermissionToken,
 	verifySignedTunnelDelivery,
+	withManagedChargeListener,
 } from './hub/index';
 export {
 	CORSAIR_TUNNEL_PATH,
