@@ -1,0 +1,148 @@
+---
+title: "Chili Piper API: Chat"
+sidebarTitle: "Chat"
+description: "Chili Piper API reference for Chat: 2 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listLogs
+
+`chat.listLogs`
+
+[operation: chat-logs] READ-ONLY Read the tenant's Chat AI conversation logs over a time window. Reads the tenant's Chat AI conversation logs over a time window — the read-only audit trail of who chatted, how they were routed, and what got booked. Chat is tenant-scoped: by default the logs of all workspaces are returned, and workspaceId only narrows them to one workspace (a filter, not an access boundary), so a Workspace Admin also reads the whole tenant. Each entry carries the full bot/guest transcript, the routing outcome, and any meetings booked. Use it to inspect or debug live chat routing after the fact. The start/end window (ISO-8601) spans at most 30 days. Pass playbookId (repeatable) to restrict to specific chat playbooks. Narrow to a specific guest or rule with guestEmail (case-insensitive exact match), guestId (exact match), ruleId (exact match on any routing rule executed in the session; stable across rule renames), and/or ruleName (exact match on any routing rule executed in the session). Pages start at 0; pageSize defaults to 10, max 50. → &#123;results: [&#123;guestId, sessionId, playbookId, guestEmail, startedAt, endedAt, ended, targetedUrl, respondedUrl, routingOutcome, ruleId, ruleName, evaluatedRules: [&#123;ruleId, ruleName, ruleType, matched, evaluatedAt&#125;], conversationAssigneeId, assignments: [&#123;assigneeId, method, assignmentType&#125;], routedAt, repJoined, chatAiStarted, meetingBooked, meetings: [&#123;assigneeId, origin, scheduledAt&#125;], messages: [&#123;role, content, timestamp&#125;]&#125;], total, page, pageSize&#125; Note: routingOutcome is one of Routed | NotRouted | Abandoned; role is one of Bot | Guest; meetings[N].origin is one of Journey | Inbox | NoMeeting; assignments is the full assignee roster (every candidate under double round robin), assignments[N].assignmentType is one of Conversation | Meeting; conversationAssigneeId is the primary Conversation assignee see: workspace-list (find workspaceId to filter by).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.chat.listLogs({ start: '2026-04-14T00:00:00Z', end: '2026-04-14T17:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Optional workspace id to filter logs by. When omitted, the logs of the whole tenant are returned. |
+| `start` | `string` | Yes | time of start such as 2025-01-08T13:46:18.681Z (ISO8601 format) |
+| `end` | `string` | Yes | time of end such as 2025-01-14T13:46:18.681Z (ISO8601 format) |
+| `playbookId` | `string[]` | No | Optional chat playbook id(s) to restrict the logs to; repeatable. When omitted, all playbooks are considered. |
+| `guestEmail` | `string` | No | Optional guest email to filter logs by (case-insensitive exact match). When omitted, all guests are considered. |
+| `guestId` | `string` | No | Optional guest id to filter logs by (exact match). When omitted, all guests are considered. |
+| `ruleId` | `string` | No | Optional routing-rule id to filter logs by (exact match on any rule executed in the session). Stable across rule renames. When omitted, all rules are considered. |
+| `ruleName` | `string` | No | Optional routing-rule name to filter logs by (exact match on any rule executed in the session). When omitted, all rules are considered. |
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. Maximum is 50 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    guestId?: string | null,
+    sessionId?: number | null,
+    playbookId?: string | null,
+    guestEmail?: string | null,
+    startedAt?: string | null,
+    endedAt?: string | null,
+    ended?: boolean | null,
+    targetedUrl?: string | null,
+    respondedUrl?: string | null,
+    routingOutcome?: string | null,
+    ruleId?: string | null,
+    ruleName?: string | null,
+    evaluatedRules?: {
+      ruleId?: string | null,
+      ruleName?: string | null,
+      ruleType?: string | null,
+      matched?: boolean | null,
+      evaluatedAt?: string | null
+    }[] | null,
+    conversationAssigneeId?: string | null,
+    assignments?: {
+      assigneeId?: string | null,
+      method?: string | null,
+      assignmentType?: string | null
+    }[] | null,
+    routedAt?: string | null,
+    repJoined?: boolean | null,
+    chatAiStarted?: boolean | null,
+    meetingBooked?: boolean | null,
+    meetings?: {
+      assigneeId?: string | null,
+      origin?: string | null,
+      scheduledAt?: string | null
+    }[] | null,
+    messages?: {
+      role?: string | null,
+      content?: string | null,
+      timestamp?: string | null
+    }[] | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTranscript
+
+`chat.listTranscript`
+
+[operation: chat-transcript] READ-ONLY Read one guest's full chat conversation transcript. Reads the conversation transcript for a single guest — every message actually sent, drawn from the message archive rather than the session log. Unlike chat-logs (whose messages carry only Chat AI turns), the transcript spans all three senders: Guest, Bot and Rep (a rep who took over the live chat). A reply-button selection reads as its label text (" [Shortcut]") attributed to the Guest. Pages are cursor-paginated newest-first: omit before for the latest page, then echo the returned nextCursor to walk older pages — pass nextCursor.before as before and each nextCursor.seenIds value as a beforeSeenId; nextCursor is absent at the room start. pageSize defaults to 50 (max 200). The transcript is tenant-wide: the message archive is keyed by guest only, so no workspace is needed (a Workspace Admin can read any guest of the tenant). Find the guestId via chat-logs over the time window. → &#123;messages: [&#123;sender, text, timestamp&#125;], nextCursor: &#123;before, seenIds&#125;&#125; Note: sender is one of Guest | Bot | Rep; nextCursor is the cursor for the next-older page (echo before + seenIds), absent at the room start see: chat-logs (find guestId).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.chat.listTranscript({ guestId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestId` | `string` | Yes | Guest whose transcript to read (exact match). Find it via chat-logs. |
+| `before` | `string` | No | Boundary timestamp cursor: echo the previous page's `nextCursor.before`; omit for the latest page. |
+| `beforeSeenId` | `string[]` | No | Message-archive ids already returned at `before` (echo `nextCursor.seenIds`); repeatable, ignored when `before` is omitted. |
+| `pageSize` | `number` | No | Number of messages per page (1–200, default 50). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  messages?: {
+    sender?: string | null,
+    text?: string | null,
+    timestamp?: string | null
+  }[] | null,
+  nextCursor?: {
+    before?: string | null,
+    seenIds?: string[] | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
