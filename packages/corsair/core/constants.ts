@@ -163,6 +163,7 @@ export const BaseProviders = [
 	'browseruse',
 	'btcpay',
 	'bubble',
+	'buffer',
 	'bugherd',
 	'bugsnag',
 	'buildkite',
@@ -1337,6 +1338,7 @@ export const ProviderDisplayNames = {
 	browseruse: 'Browser Use',
 	btcpay: 'BTCPay Server',
 	bubble: 'Bubble',
+	buffer: 'Buffer',
 	bugherd: 'BugHerd',
 	bugsnag: 'BugSnag',
 	buildkite: 'Buildkite',
@@ -2518,6 +2520,7 @@ export type AllProviders =
 	| 'browseruse'
 	| 'btcpay'
 	| 'bubble'
+	| 'buffer'
 	| 'bugherd'
 	| 'bugsnag'
 	| 'buildkite'
