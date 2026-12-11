@@ -330,11 +330,9 @@ export function createFlatfileOperation<Id extends FlatfileOperationId>(
 			});
 		} else {
 			const recordPath =
-				id === 'records.list'
+				id === 'records.list' || id === 'records.insert'
 					? ['data', 'records']
-					: id === 'records.insert'
-						? ['data']
-						: undefined;
+					: undefined;
 			response = filterFlatfileOutput(result.data, 0, recordPath);
 		}
 		const parsedOutput =

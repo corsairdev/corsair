@@ -46,15 +46,21 @@ test('lists records by page with the vendor-required header and bearer auth', as
 test('inserts the SDK’s bare record array and refuses an empty insert', async () => {
 	const fetcher = reply({
 		data: {
-			records: [
-				{ id: 'us_rc_YOUR_ID', values: { firstName: { value: 'John' } } },
-			],
+			success: true,
+			records: [{ id: 'us_rc_YOUR_ID', values: { token: { value: 'blue' } } }],
 		},
 	});
-	const body = [{ firstName: { value: 'John' }, lastName: { value: 'Smith' } }];
-	await expect(
-		api.records.insert(context, { sheetId, body }),
-	).resolves.toHaveProperty('data.records');
+	const body = [{ token: { value: 'blue' } }];
+	await expect(api.records.insert(context, { sheetId, body })).resolves.toEqual(
+		{
+			data: {
+				success: true,
+				records: [
+					{ id: 'us_rc_YOUR_ID', values: { token: { value: 'blue' } } },
+				],
+			},
+		},
+	);
 	expect(fetcher).toHaveBeenCalledWith(
 		base + '/sheets/us_sh_YOUR_ID/records',
 		expect.objectContaining({ method: 'POST', body: JSON.stringify(body) }),
