@@ -1114,6 +1114,7 @@ export const BaseProviders = [
 	'waiverfile',
 	'wakatime',
 	'wati',
+	'wave',
 	'webex',
 	'webflow',
 	'webscraperio',
@@ -2288,6 +2289,7 @@ export const ProviderDisplayNames = {
 	waiverfile: 'WaiverFile',
 	wakatime: 'WakaTime',
 	wati: 'Wati',
+	wave: 'Wave',
 	webex: 'Webex',
 	webflow: 'Webflow',
 	webscraperio: 'WebScraper.io',
@@ -3469,6 +3471,7 @@ export type AllProviders =
 	| 'waiverfile'
 	| 'wakatime'
 	| 'wati'
+	| 'wave'
 	| 'webex'
 	| 'webflow'
 	| 'webscraperio'
