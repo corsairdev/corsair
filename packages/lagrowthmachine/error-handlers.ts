@@ -29,7 +29,12 @@ const READ_ROUTES = new Set(
 function isRead(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
 	const method = error.request?.method;
-	if (method === 'GET') return true;
+	if (
+		['/leads/enrich/{enrichRequestId}', '/posts/enrich'].includes(
+			error.request.url,
+		)
+	)
+		return false;
 	return READ_ROUTES.has(`${method} ${error.request?.url}`);
 }
 

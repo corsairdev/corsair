@@ -367,13 +367,18 @@ function textOf(value: unknown): string | undefined {
 				// `unknown` because a validation entry's fields are narrowed one by one.
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
-				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
-					: typeof entry.path === 'string'
-						? entry.path
-						: Array.isArray(entry.path)
-							? entry.path.join('.')
-							: undefined;
+				const location = entry.loc ?? entry.path;
+				const where = Array.isArray(location)
+					? location
+							.filter(
+								(part) =>
+									part !== 'body' &&
+									(typeof part === 'string' || typeof part === 'number'),
+							)
+							.join('.')
+					: typeof location === 'string'
+						? location
+						: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
 			.filter((part): part is string => typeof part === 'string')
@@ -484,7 +489,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	const add = (text: string, secret: boolean, wholeWord = false) => {
 		if (
 			/[\p{L}\p{N}]/u.test(text) &&
-			text.length >= (secret ? 1 : 3) &&
+			text.length >= (secret ? 1 : 2) &&
 			!found.has(text)
 		) {
 			found.set(text, wholeWord || text.length < WHOLE_WORD_BELOW);
@@ -675,12 +680,35 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' || scrubSent(child, sent, depth + 1),
-			]),
-		);
+		const result = Object.create(null) as Record<string, unknown>;
+		let counter = 0;
+		for (const [field, child] of Object.entries(value)) {
+			const visible = scrubSent(field, sent, depth + 1);
+			const key =
+				visible === field
+					? field
+					: replacementKey(result, value, () => ++counter);
+			if (field === 'loc' || field === 'path') {
+				// Provider paths may contain arbitrary user data. Keep only fixed wire field names.
+				const safe = new Set([
+					'body',
+					'query',
+					'path',
+					'name',
+					'firstName',
+					'lastName',
+					'email',
+					'leadId',
+					'campaignId',
+				]);
+				const segment = (part: unknown) =>
+					typeof part === 'string' && safe.has(part) ? part : REDACTED;
+				result[key] = Array.isArray(child)
+					? child.map(segment)
+					: segment(child);
+			} else result[key] = scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }

@@ -30,6 +30,12 @@ import {
 	matchLagrowthmachineTenant,
 } from './webhooks';
 
+type InboxWebhookHook = NonNullable<
+	NonNullable<
+		NonNullable<InternalLaGrowthMachinePlugin['webhookHooks']>['inbox']
+	>['message']
+>;
+
 export type LaGrowthMachinePluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** Create the API key in All settings, Integrations & API, API. */
@@ -38,6 +44,7 @@ export type LaGrowthMachinePluginOptions = {
 	/** Bearer token generated for this workspace’s inbox subscription. */
 	inboxWebhookToken?: string;
 	hooks?: InternalLaGrowthMachinePlugin['hooks'];
+	webhookHooks?: { inbox?: { message?: Pick<InboxWebhookHook, 'after'> } };
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof lagrowthmachineEndpointsNested>;
 };
@@ -116,6 +123,11 @@ export function lagrowthmachine<const T extends LaGrowthMachinePluginOptions>(
 		endpoints: lagrowthmachineEndpointsNested,
 		webhooks: lagrowthmachineWebhooks,
 		webhookSchemas: lagrowthmachineWebhookSchemas,
+		webhookHooks: {
+			inbox: {
+				message: { after: options.webhookHooks?.inbox?.message?.after },
+			},
+		},
 		authConfig: lagrowthmachineAuthConfig,
 		endpointMeta: lagrowthmachineEndpointMeta,
 		endpointSchemas: lagrowthmachineEndpointSchemas,

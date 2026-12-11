@@ -94,13 +94,45 @@ export function queryValue(value: unknown, join?: string): unknown {
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
  */
+function visitorFields(input: unknown): unknown {
+	if (!input || typeof input !== 'object' || Array.isArray(input)) return input;
+	const allowed = new Set(
+		lagrowthmachineInputFields('leads.importVisitor').map(
+			(field) => field.name,
+		),
+	);
+	function keep(value: unknown, fields: Set<string>) {
+		return value && typeof value === 'object' && !Array.isArray(value)
+			? Object.fromEntries(
+					Object.entries(value).filter(([key]) => fields.has(key)),
+				)
+			: value;
+	}
+	const wrapper = keep(input, allowed) as Record<string, unknown>;
+	if (wrapper.contact !== undefined)
+		wrapper.contact = keep(
+			wrapper.contact,
+			new Set([
+				'first_name',
+				'last_name',
+				'email',
+				'title',
+				'company',
+				'linkedin_url',
+			]),
+		);
+	if (wrapper.segment !== undefined)
+		wrapper.segment = keep(wrapper.segment, new Set(['id', 'name']));
+	return wrapper;
+}
+
 export function createLaGrowthMachineOperation<
 	Id extends LaGrowthMachineOperationId,
 >(id: Id): LaGrowthMachineOperationEndpoint<Id> {
 	return async (ctx, input) => {
 		const operation = lagrowthmachineOperationFor(id);
 		const parsedInput = getLaGrowthMachineInputSchema(id).safeParse(
-			input ?? {},
+			id === 'leads.importVisitor' ? visitorFields(input ?? {}) : (input ?? {}),
 		);
 		if (!parsedInput.success) {
 			// Paths and messages only: zod's messages name what was expected, not the value sent.

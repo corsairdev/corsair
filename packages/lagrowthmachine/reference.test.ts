@@ -226,3 +226,60 @@ it('routes inbox webhooks across two stored accounts and verifies the entire tok
 		db.cleanup();
 	}
 });
+
+it('runs the verified inbox hook with metadata and strips lead and message text', async () => {
+	const after = jest.fn();
+	const corsair = createCorsair({
+		plugins: [
+			lagrowthmachine({
+				webhookHooks: { inbox: { message: { after } } },
+			}),
+		],
+	});
+	const message = {
+		messageChannel: 'EMAIL',
+		createdAt: 1700000000000,
+		sent: true,
+		received: false,
+		content: 'private text',
+	};
+	await processWebhook(
+		corsair,
+		{},
+		{
+			...message,
+			lead: { id: 'fixture-lead', email: 'private@example.test' },
+			messages: [message],
+		},
+		undefined,
+		{ plugin: 'lagrowthmachine', hubVerified: true },
+	);
+	expect(after).toHaveBeenCalledTimes(1);
+	expect(after.mock.calls[0]?.[1]?.data).toMatchObject({
+		lead: { id: 'fixture-lead' },
+		sent: true,
+	});
+	expect(JSON.stringify(after.mock.calls[0]?.[1]?.data)).not.toContain(
+		'private',
+	);
+});
+
+it('sends a raw audience name and only mapped visitor fields', async () => {
+	const corsair = api();
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	const payload = {
+		provider: 'vector' as const,
+		audienceId: 'New Visitors',
+		contact: { email: 'fixture@example.test', unmapped: 'unused' },
+		unmapped: 'unused',
+	};
+	await corsair.lagrowthmachine.api.leads.importVisitor(payload);
+	expect(mock.mock.calls[0]?.[0]).toBe(
+		'https://apiv2.lagrowthmachine.com/flow/leads/visitors/vector/New%20Visitors',
+	);
+	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toEqual({
+		contact: { email: 'fixture@example.test' },
+	});
+});

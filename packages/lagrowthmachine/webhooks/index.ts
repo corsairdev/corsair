@@ -2,16 +2,17 @@ import { timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
 import type { LaGrowthMachineContext } from '../index';
-import { maskLagrowthmachine } from '../privacy';
 
-const message = z.looseObject({
+const message = z.object({
 	messageChannel: z.enum(['LINKEDIN', 'EMAIL']),
 	createdAt: z.number(),
 	sent: z.boolean(),
 	received: z.boolean(),
 });
 const inboxEvent = message.extend({
-	lead: z.looseObject({}).nullish(),
+	lead: z
+		.object({ id: z.string().optional(), _id: z.string().optional() })
+		.nullish(),
 	messages: z.array(message),
 });
 type InboxEvent = z.infer<typeof inboxEvent>;
@@ -56,7 +57,7 @@ const inbox: CorsairWebhook<LaGrowthMachineContext, InboxEvent, InboxEvent> = {
 				};
 			}
 		}
-		const event = inboxEvent.safeParse(maskLagrowthmachine(request.payload));
+		const event = inboxEvent.safeParse(request.payload);
 		if (!event.success)
 			return {
 				success: false,

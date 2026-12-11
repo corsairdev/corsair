@@ -152,7 +152,7 @@ describe('risk levels (R8)', () => {
 
 	it('marks every non-GET route other than the read POSTs as a change', () => {
 		// Routes that only read although they are not a GET (a search sent as POST).
-		const readPosts: string[] = ['crm.search'];
+		const readPosts: string[] = ['crm.search', 'posts.enrich'];
 		const wrong = lagrowthmachineOperations
 			.filter((o) => o.method !== 'GET' && !readPosts.includes(o.id))
 			.filter(

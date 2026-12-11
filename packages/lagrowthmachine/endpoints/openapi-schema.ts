@@ -460,7 +460,31 @@ export function lagrowthmachineOperationFor(
 function buildInputSchema(
 	operation: LaGrowthMachineOperationDefinition,
 ): z.ZodType {
-	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	let schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id === 'leads.search') {
+		schema = schema.refine(
+			(value) => {
+				if (!isRecord(value)) return false;
+				const supplied = (key: string) =>
+					typeof value[key] === 'string' && value[key].trim().length > 0;
+				return (
+					[
+						'leadId',
+						'crmId',
+						'linkedinUrl',
+						'linkedinId',
+						'linkedinPublicId',
+						'linkedinLongPublicId',
+						'email',
+					].some(supplied) ||
+					(supplied('firstname') &&
+						supplied('lastname') &&
+						(supplied('companyName') || supplied('companyUrl')))
+				);
+			},
+			{ message: 'Supply a lead lookup criterion' },
+		);
+	}
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject

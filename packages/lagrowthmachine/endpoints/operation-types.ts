@@ -548,7 +548,7 @@ export type LaGrowthMachineOperationInputs = {
 	'leads.importVisitor': {
 		/** The visitor identification tool. */
 		provider: 'rb2b' | 'warmly' | 'vector';
-		/** Name of the audience (matched first) or its ID. Created with this name if it does not exist. URL-encode spaces. */
+		/** Name of the audience (matched first) or its ID. Created with this name if it does not exist. Pass the name with spaces as written. */
 		audienceId: string;
 		/** RB2B, Warmly. */
 		'LinkedIn URL'?: string;

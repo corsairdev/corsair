@@ -258,7 +258,7 @@ export const lagrowthmachineEndpointMeta = {
 			'Use this endpoint to get one campaign: its status, audience, sending identity and settings. This endpoint takes no query parameter: any query parameter is rejected with a `404` error.',
 	},
 	'campaigns.getShared': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Returns a preview of a campaign shared with an access code: name, description, language, the inventory of sequence actions and the content of its messages. Use it to review a shared campaign before copying it with `POST /campaigns/duplicate/accessible/{code}`. Leading and trailing spaces in the code are ignored.',
 	},
@@ -508,7 +508,7 @@ export const lagrowthmachineEndpointMeta = {
 			'Lists the members (users) of the workspace. Use a member `id` as the `memberId` required by some endpoints, such as sending a LinkedIn message.',
 	},
 	'posts.enrich': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Fetches the content and engagement of a public LinkedIn post from its URL: text, author, reaction counts, comments and reposts, posting date and URN. Costs 1 credit per successful call. The balance is checked first (`400` when it is too low) and the credit is only charged when the post is fetched. Requires a plan with enrichment; during a trial it requires the external enrichment option. The result is returned synchronously. No campaign or identity is needed.',
 	},
