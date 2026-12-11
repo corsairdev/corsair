@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import manifest from './appveyor-manifest.json';
 import { appveyorApiError } from './client';
 import { APPVEYOR_OPERATION_IDS, createAppVeyorOperation } from './endpoints';
@@ -186,3 +187,36 @@ it('validates the manifest and omits unstructured provider error text', () => {
 	);
 	expect(error.message).toBe('AppVeyor 400: HTTP 400');
 });
+
+it.each([false, true])(
+	'uses the factory token with an empty database key store (initialized: %s)',
+	async (initialized) => {
+		const db = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db.db, 'appveyor', 'default');
+			const corsair = createCorsair({
+				plugins: [appveyor({ key: key })],
+				database: db.db,
+				kek: '0123456789abcdef0123456789abcdef',
+			});
+			const keys = corsair.appveyor.keys;
+			if (initialized) await keys.issue_new_dek();
+			const send = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(Response.json([]));
+			await corsair.appveyor.api.projects.list({});
+			expect(
+				new Headers(send.mock.calls[0]?.[1]?.headers).get('authorization'),
+			).toBe(`Bearer ${key}`);
+			if (!initialized) await keys.issue_new_dek();
+			await keys.set_api_key('stored-token');
+			send.mockResolvedValueOnce(Response.json([]));
+			await corsair.appveyor.api.projects.list({});
+			expect(
+				new Headers(send.mock.calls[1]?.[1]?.headers).get('authorization'),
+			).toBe('Bearer stored-token');
+		} finally {
+			db.cleanup();
+		}
+	},
+);
