@@ -32,6 +32,13 @@ const ITEMS = [
 		Art: AccountsArt,
 	},
 	{
+		id: 'sharing',
+		label: 'Sharing',
+		title: 'Share one integration',
+		body: 'Your team pays for one seat but several people need it? Connect it once and share it, so everyone’s agent can use it.',
+		Art: ShareArt,
+	},
+	{
 		id: 'permissions',
 		label: 'Permissions',
 		title: 'Decide what each app may do',
@@ -155,6 +162,36 @@ function AccountsArt() {
 					<line x1={36} y1={48} x2={52} y2={y + 5} className="guide" />
 					<rect x={52} y={y} width={92} height={10} rx={5} className="ink" />
 					<circle cx={60 + i * 14} cy={y + 5} r={2.4} className="pap" />
+				</g>
+			))}
+		</>
+	);
+}
+
+/**
+ * Sharing: one seat (the rust square) and three people. A small copy of the
+ * seat slides out to each person in turn and stays, then all three return.
+ */
+function ShareArt() {
+	return (
+		<>
+			<rect x={22} y={36} width={24} height={24} className="acc" />
+			{[22, 48, 74].map((y, i) => (
+				<g key={y}>
+					<circle cx={128} cy={y} r={9} className="ink" />
+					<rect
+						x={30}
+						y={44}
+						width={8}
+						height={8}
+						className="acc qs-seat"
+						style={
+							{
+								'--y': `${y - 48}px`,
+								'--o': `${0.2 + i * 0.45}s`,
+							} as CSSProperties
+						}
+					/>
 				</g>
 			))}
 		</>
