@@ -62,6 +62,7 @@ export const BaseProviders = [
 	'amplitude',
 	'anchorbrowser',
 	'anonyflow',
+	'anrok',
 	'anthropicadministrator',
 	'anyapi',
 	'anymailfinder',
@@ -167,6 +168,7 @@ export const BaseProviders = [
 	'browseruse',
 	'btcpay',
 	'bubble',
+	'buddyworks',
 	'buffer',
 	'bugherd',
 	'bugsnag',
@@ -221,6 +223,7 @@ export const BaseProviders = [
 	'clockify',
 	'cloro',
 	'close',
+	'cloud66',
 	'cloudcart',
 	'cloudconvert',
 	'cloudflare',
@@ -386,6 +389,7 @@ export const BaseProviders = [
 	'extractaai',
 	'facebook',
 	'factorial',
+	'fairing',
 	'fal',
 	'faraday',
 	'fathom',
@@ -585,6 +589,7 @@ export const BaseProviders = [
 	'jigsawstack',
 	'jina',
 	'jira',
+	'jobadder',
 	'jobber',
 	'jobnimbus',
 	'jotform',
@@ -786,6 +791,7 @@ export const BaseProviders = [
 	'openseo',
 	'openweathermap',
 	'orbit',
+	'ordinal',
 	'oura',
 	'outline',
 	'outlook',
@@ -846,6 +852,7 @@ export const BaseProviders = [
 	'planetscale',
 	'platerecognizer',
 	'plausible',
+	'pleo',
 	'ploid',
 	'podio',
 	'podium',
@@ -1020,6 +1027,7 @@ export const BaseProviders = [
 	'snyk',
 	'sophoscentral',
 	'sourcegraph',
+	'spendesk',
 	'spider',
 	'splitwise',
 	'splunk',
@@ -1156,6 +1164,7 @@ export const BaseProviders = [
 	'veriphone',
 	'vestaboard',
 	'vimeo',
+	'vincere',
 	'virustotal',
 	'vivaengage',
 	'vlmrun',
@@ -1296,6 +1305,7 @@ export const ProviderDisplayNames = {
 	amplitude: 'Amplitude',
 	anchorbrowser: 'Anchor Browser',
 	anonyflow: 'Anonyflow',
+	anrok: 'Anrok',
 	anthropicadministrator: 'Anthropic Administrator',
 	anyapi: 'AnyAPI',
 	anymailfinder: 'Anymail Finder',
@@ -1401,6 +1411,7 @@ export const ProviderDisplayNames = {
 	browseruse: 'Browser Use',
 	btcpay: 'BTCPay Server',
 	bubble: 'Bubble',
+	buddyworks: 'Buddy',
 	buffer: 'Buffer',
 	bugherd: 'BugHerd',
 	bugsnag: 'BugSnag',
@@ -1455,6 +1466,7 @@ export const ProviderDisplayNames = {
 	clockify: 'Clockify',
 	cloro: 'cloro',
 	close: 'Close',
+	cloud66: 'Cloud 66',
 	cloudcart: 'CloudCart',
 	cloudconvert: 'CloudConvert',
 	cloudflare: 'Cloudflare',
@@ -1620,6 +1632,7 @@ export const ProviderDisplayNames = {
 	extractaai: 'Extracta.ai',
 	facebook: 'Facebook',
 	factorial: 'Factorial',
+	fairing: 'Fairing',
 	fal: 'fal',
 	faraday: 'Faraday',
 	fathom: 'Fathom',
@@ -1819,6 +1832,7 @@ export const ProviderDisplayNames = {
 	jigsawstack: 'JigsawStack',
 	jina: 'Jina',
 	jira: 'Jira',
+	jobadder: 'JobAdder',
 	jobber: 'Jobber',
 	jobnimbus: 'JobNimbus',
 	jotform: 'Jotform',
@@ -2020,6 +2034,7 @@ export const ProviderDisplayNames = {
 	openseo: 'OpenSEO',
 	openweathermap: 'OpenWeatherMap',
 	orbit: 'Orbit',
+	ordinal: 'Ordinal',
 	oura: 'Oura',
 	outline: 'Outline',
 	outlook: 'Outlook',
@@ -2080,6 +2095,7 @@ export const ProviderDisplayNames = {
 	planetscale: 'PlanetScale',
 	platerecognizer: 'Plate Recognizer',
 	plausible: 'Plausible',
+	pleo: 'Pleo',
 	ploid: 'Ploid',
 	podio: 'Podio',
 	podium: 'Podium',
@@ -2254,6 +2270,7 @@ export const ProviderDisplayNames = {
 	snyk: 'Snyk',
 	sophoscentral: 'Sophos Central',
 	sourcegraph: 'Sourcegraph',
+	spendesk: 'Spendesk',
 	spider: 'Spider',
 	splitwise: 'Splitwise',
 	splunk: 'Splunk',
@@ -2390,6 +2407,7 @@ export const ProviderDisplayNames = {
 	veriphone: 'Veriphone',
 	vestaboard: 'Vestaboard',
 	vimeo: 'Vimeo',
+	vincere: 'Vincere',
 	virustotal: 'VirusTotal',
 	vivaengage: 'Viva Engage',
 	vlmrun: 'VLM Run',
@@ -2537,6 +2555,7 @@ export type AllProviders =
 	| 'amplitude'
 	| 'anchorbrowser'
 	| 'anonyflow'
+	| 'anrok'
 	| 'anthropicadministrator'
 	| 'anyapi'
 	| 'anymailfinder'
@@ -2642,6 +2661,7 @@ export type AllProviders =
 	| 'browseruse'
 	| 'btcpay'
 	| 'bubble'
+	| 'buddyworks'
 	| 'buffer'
 	| 'bugherd'
 	| 'bugsnag'
@@ -2696,6 +2716,7 @@ export type AllProviders =
 	| 'clockify'
 	| 'cloro'
 	| 'close'
+	| 'cloud66'
 	| 'cloudcart'
 	| 'cloudconvert'
 	| 'cloudflare'
@@ -2861,6 +2882,7 @@ export type AllProviders =
 	| 'extractaai'
 	| 'facebook'
 	| 'factorial'
+	| 'fairing'
 	| 'fal'
 	| 'faraday'
 	| 'fathom'
@@ -3060,6 +3082,7 @@ export type AllProviders =
 	| 'jigsawstack'
 	| 'jina'
 	| 'jira'
+	| 'jobadder'
 	| 'jobber'
 	| 'jobnimbus'
 	| 'jotform'
@@ -3261,6 +3284,7 @@ export type AllProviders =
 	| 'openseo'
 	| 'openweathermap'
 	| 'orbit'
+	| 'ordinal'
 	| 'oura'
 	| 'outline'
 	| 'outlook'
@@ -3321,6 +3345,7 @@ export type AllProviders =
 	| 'planetscale'
 	| 'platerecognizer'
 	| 'plausible'
+	| 'pleo'
 	| 'ploid'
 	| 'podio'
 	| 'podium'
@@ -3495,6 +3520,7 @@ export type AllProviders =
 	| 'snyk'
 	| 'sophoscentral'
 	| 'sourcegraph'
+	| 'spendesk'
 	| 'spider'
 	| 'splitwise'
 	| 'splunk'
@@ -3631,6 +3657,7 @@ export type AllProviders =
 	| 'veriphone'
 	| 'vestaboard'
 	| 'vimeo'
+	| 'vincere'
 	| 'virustotal'
 	| 'vivaengage'
 	| 'vlmrun'
