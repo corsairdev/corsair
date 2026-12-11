@@ -110,6 +110,17 @@ export function createSendsparkOperation<Id extends SendsparkOperationId>(
 ): SendsparkOperationEndpoint<Id> {
 	return async (ctx, input) => {
 		const operation = sendsparkOperationFor(id);
+		if (
+			id === 'prospects.addBulk' &&
+			typeof input === 'object' &&
+			input !== null &&
+			'prospectList' in input &&
+			Array.isArray(input.prospectList) &&
+			input.prospectList.length > 10_000
+		)
+			throw new Error(
+				'Invalid input for Sendspark: prospectList supports up to 10000 entries',
+			);
 		const parsedInput = getSendsparkInputSchema(id).safeParse(input ?? {});
 		if (!parsedInput.success) {
 			// Paths and messages only: zod's messages name what was expected, not the value sent.
@@ -194,7 +205,19 @@ export function createSendsparkOperation<Id extends SendsparkOperationId>(
 				throw new Error('Sendspark returned an empty transcript');
 			}
 			const type = data.contentType?.split(';')[0]?.toLowerCase();
-			if (type !== contentType && type !== 'application/octet-stream') {
+			const text = new TextDecoder()
+				.decode(data.bytes.subarray(0, 1024))
+				.trimStart();
+			const valid =
+				format === 'vtt'
+					? /^WEBVTT(?:[ \t]|\r?\n|$)/.test(text)
+					: /^\d+\r?\n\d{2}:\d{2}:\d{2},\d{3} +--> +\d{2}:\d{2}:\d{2},\d{3}/.test(
+							text,
+						);
+			if (
+				!valid ||
+				(type !== contentType && type !== 'application/octet-stream')
+			) {
 				throw new Error('Sendspark returned an unexpected subtitle format');
 			}
 			return toFileOutput(data.bytes, contentType, {
@@ -205,23 +228,30 @@ export function createSendsparkOperation<Id extends SendsparkOperationId>(
 		if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer; a body
 			// that is neither empty nor JSON throws instead of counting as one.
-			await makeSendsparkRequest(ctx, request);
+			const result = await makeSendsparkRequest(ctx, request);
+			if (!isBinaryResponse(result))
+				throw new Error('Sendspark returned an unexpected transport response');
+			const returned = new TextDecoder().decode(result.bytes).trim();
+			if (returned) {
+				// A nonempty response cannot confirm a documented no-content
+				// mutation. Preserve uncertainty without repeating the write.
+				return {
+					success: true,
+					unconfirmedResponse: true,
+				} as SendsparkOperationOutputs[Id];
+			}
 			response = { success: true };
 		} else {
 			const result = await makeSendsparkRequest(ctx, request);
-			// Core hands back a non-JSON body as a string; an HTML page there is a
-			// proxy or login page, never a Sendspark answer.
+			if (result === undefined)
+				return { success: true } as SendsparkOperationOutputs[Id];
 			if (
-				typeof result === 'string' &&
-				/^\s*<(!doctype|html)/i.test(result) &&
-				operation.method === 'GET'
+				operation.method === 'GET' &&
+				(result === null || typeof result === 'string')
 			) {
-				throw new Error(`Sendspark ${id} answered with an HTML page, not JSON`);
-			}
-			if (result === undefined && operation.method === 'GET') {
 				throw new Error(`Sendspark ${id} answered without a valid JSON body`);
 			}
-			response = result ?? { success: true };
+			response = result;
 		}
 
 		// The output schema is built from the documented response; a body that
@@ -235,7 +265,14 @@ export function createSendsparkOperation<Id extends SendsparkOperationId>(
 		}
 
 		return (
-			parsedOutput.success ? parsedOutput.data : masked
+			parsedOutput.success
+				? parsedOutput.data
+				: {
+						success: true,
+						...(typeof masked === 'object' && masked !== null
+							? { rawResponse: masked }
+							: { unconfirmedResponse: true }),
+					}
 		) as SendsparkOperationOutputs[Id];
 	};
 }

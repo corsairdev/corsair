@@ -488,16 +488,24 @@ export function getSendsparkInputSchema(
 }
 
 function buildOutputSchema(operation: SendsparkOperationDefinition): z.ZodType {
-	if (operation.response === 'empty') return SendsparkEmptyResponseSchema;
+	if (operation.response === 'empty')
+		return SendsparkEmptyResponseSchema.extend({
+			unconfirmedResponse: z.literal(true).optional(),
+		});
 	// The top-level response stays non-null: a null or empty body is malformed.
 	const schema = schemaFromOpenApi(
 		operation.output,
 		'response',
 		definitionCache,
 	);
+	const acknowledgment = z.object({
+		success: z.literal(true),
+		rawResponse: z.unknown().optional(),
+		unconfirmedResponse: z.literal(true).optional(),
+	});
 	return operation.id === 'transcripts.get'
-		? z.union([FileOutputSchema, schema])
-		: schema;
+		? z.union([FileOutputSchema, schema, acknowledgment])
+		: z.union([schema, acknowledgment]);
 }
 
 export function getSendsparkOutputSchema(id: string): z.ZodType {

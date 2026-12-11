@@ -12,7 +12,7 @@ pnpm add @corsair-dev/sendspark
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `campaigns.create` | `sendspark.api.campaigns.create` | `write` | Create a dynamic video campaign in the workspace, optionally selecting its folder. |
+| `campaigns.create` | `sendspark.api.campaigns.create` | `write` | Create a named dynamic video campaign in the workspace. |
 | `campaigns.get` | `sendspark.api.campaigns.get` | `read` | Fetch the settings and details for one workspace dynamic video campaign. |
 | `campaigns.getSettings` | `sendspark.api.campaigns.getSettings` | `read` | Read the workspace defaults used for dynamic video campaigns. |
 | `campaigns.list` | `sendspark.api.campaigns.list` | `read` | List dynamic video campaigns in a workspace. Use offset and limit to page through the results. |

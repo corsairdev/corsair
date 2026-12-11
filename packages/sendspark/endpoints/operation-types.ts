@@ -631,7 +631,7 @@ export type SendsparkOperationInputs = {
 	};
 };
 
-export type SendsparkOperationOutputs = {
+type SendsparkDocumentedOutputs = {
 	'campaigns.create': SendsparkResponseCreateDynamicsCampaignSchema;
 	'campaigns.get': SendsparkModel57;
 	'campaigns.getSettings': SendsparkDynamicSettingsGetResponseSchema;
@@ -659,4 +659,17 @@ export type SendsparkOperationOutputs = {
 	'webhooks.update': SendsparkModifyWebhookResponseSchema;
 	'workspaces.getIdentifier': SendsparkGetWorkspaceIdByApiKeyResponseSchema;
 	'workspaces.list': SendsparkWorspacesResponseSchema;
+};
+
+/** Acknowledged requests can omit a result or return an alternate mutation response. */
+export type SendsparkOperationOutputs = {
+	[Id in keyof SendsparkDocumentedOutputs]:
+		| SendsparkDocumentedOutputs[Id]
+		| ({
+				success: true;
+				rawResponse?: SendsparkJsonValue;
+				unconfirmedResponse?: true;
+		  } & Partial<
+				Record<Exclude<keyof SendsparkDocumentedOutputs[Id], 'success'>, never>
+		  >);
 };

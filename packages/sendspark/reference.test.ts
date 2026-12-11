@@ -199,3 +199,56 @@ it('prefers each stored credential and limits factory defaults to the default te
 		db.cleanup();
 	}
 });
+
+it('rejects a generic media response that is not the requested subtitle format', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response('<html>fixture</html>', {
+				headers: { 'Content-Type': 'application/octet-stream' },
+			}),
+		)
+		.mockResolvedValueOnce(
+			new Response('1\n00:00:00,000 --> 00:00:01,000\nExample\n', {
+				headers: { 'Content-Type': 'application/octet-stream' },
+			}),
+		);
+	const args = { workspaceId, campaignId: dynamicId, format: 'srt' as const };
+	await expect(api().transcripts.get(args)).rejects.toThrow(
+		/unexpected subtitle format/,
+	);
+	await expect(api().transcripts.get(args)).resolves.toMatchObject({
+		filename: 'sendspark-transcript.srt',
+	});
+});
+
+it('rejects invalid minute additions and oversized imports before transport', async () => {
+	const client = api();
+	const mock = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		client.videoMinutes.addMinutes({
+			workspaceId,
+			bundleId: 'fixture-bundle',
+			addMinutes: 0,
+		}),
+	).rejects.toThrow(/Invalid input/);
+	await expect(
+		client.prospects.addBulk({
+			workspaceId,
+			dynamicId,
+			processAndAuthorizeCharge: true,
+			prospectList: new Array(10_001),
+		}),
+	).rejects.toThrow(/10000 entries/);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('distinguishes an empty success from a null JSON read', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(null))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	const workspace = api().workspaces;
+	await expect(workspace.getIdentifier({})).rejects.toThrow(/valid JSON body/);
+	await expect(workspace.getIdentifier({})).resolves.toEqual({ success: true });
+});

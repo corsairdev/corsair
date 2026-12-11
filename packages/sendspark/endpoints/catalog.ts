@@ -81,8 +81,7 @@ export const sendsparkEndpointSchemas = {
 export const sendsparkEndpointMeta = {
 	'campaigns.create': {
 		riskLevel: 'write',
-		description:
-			'Create a dynamic video campaign in the workspace, optionally selecting its folder.',
+		description: 'Create a named dynamic video campaign in the workspace.',
 	},
 	'campaigns.get': {
 		riskLevel: 'read',

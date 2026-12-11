@@ -343,15 +343,23 @@ export function withoutRequestData(
 	base: string = SENDSPARK_API_BASE,
 	secret?: string,
 ): ApiError {
-	const sent = [
-		...[key, secret]
-			.filter((value): value is string => !!value)
-			.map((text) => ({ text, wholeWord: false })),
-		...sentStrings(error.request),
-	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
-	// A proxy can send its own reason phrase: it is scrubbed like the body.
-	const scrubbedStatus = scrubContacts(scrubSent(error.statusText, sent));
+	const bulk = error.request.url.endsWith('/prospects/bulk');
+	const sent = bulk
+		? []
+		: [
+				...[key, secret]
+					.filter((value): value is string => !!value)
+					.map((text) => ({ text, wholeWord: false })),
+				...sentStrings(error.request),
+			].sort((a, b) => b.text.length - a.text.length);
+	// Bulk request errors may echo a whole import. Avoid scanning a large
+	// diagnostic once per submitted contact.
+	const body = bulk
+		? undefined
+		: scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
+	const scrubbedStatus = bulk
+		? ''
+		: scrubContacts(scrubSent(error.statusText, sent));
 	const statusText = typeof scrubbedStatus === 'string' ? scrubbedStatus : '';
 	const message = sendsparkErrorMessage(error.status, statusText, body);
 	return new ApiError(
@@ -396,13 +404,18 @@ function textOf(value: unknown): string | undefined {
 				// `unknown` because a validation entry's fields are narrowed one by one.
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
-				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
-					: typeof entry.path === 'string'
-						? entry.path
-						: Array.isArray(entry.path)
-							? entry.path.join('.')
-							: undefined;
+				const location = entry.loc ?? entry.path;
+				const where = Array.isArray(location)
+					? location
+							.filter(
+								(part) =>
+									part !== 'body' &&
+									(typeof part === 'number' || typeof part === 'string'),
+							)
+							.join('.')
+					: typeof location === 'string'
+						? location
+						: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
 			.filter((part): part is string => typeof part === 'string')
@@ -699,7 +712,25 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return Object.fromEntries(
 			Object.entries(value).map(([field, child]) => [
 				field,
-				field === 'loc' || scrubSent(child, sent, depth + 1),
+				field === 'loc' || field === 'path'
+					? (Array.isArray(child) ? child : [child]).map((part) =>
+							(typeof part === 'number' && Number.isSafeInteger(part)) ||
+							(typeof part === 'string' &&
+								[
+									'body',
+									'query',
+									'prospect',
+									'prospectList',
+									'name',
+									'contactName',
+									'contactEmail',
+									'backgroundUrl',
+									'addMinutes',
+								].includes(part))
+								? part
+								: REDACTED,
+						)
+					: scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}
