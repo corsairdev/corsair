@@ -151,7 +151,9 @@ it('accepts Cardly IDs, offset pagination, null artwork pages, and numeric postc
 	fetchMock.mockResolvedValueOnce(
 		Response.json({
 			state: { status: 'OK' },
-			data: { results: [{ id, pages: ['https://example.com/art.png', null] }] },
+			data: {
+				results: [{ id, artwork: ['https://example.com/art.png', null] }],
+			},
 		}),
 	);
 	fetchMock.mockResolvedValueOnce(
@@ -162,7 +164,7 @@ it('accepts Cardly IDs, offset pagination, null artwork pages, and numeric postc
 	);
 	const artwork = await client().artwork.list({ limit: 10, offset: 20 });
 	expect(artwork).toMatchObject({
-		data: { results: [{ id, pages: ['https://example.com/art.png', null] }] },
+		data: { results: [{ id, artwork: ['https://example.com/art.png', null] }] },
 	});
 	expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
 		'https://api.card.ly/v2/art?limit=10&offset=20',

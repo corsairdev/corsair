@@ -171,7 +171,7 @@ const operations = {
 								slug: z.string().nullish(),
 								fullPath: z.string().nullish(),
 								description: z.string().nullish(),
-								artwork: z.array(z.string()).nullish(),
+								artwork: z.array(z.string().nullable()).nullish(),
 								media: z
 									.looseObject({
 										id: z.unknown().nullish(),
@@ -222,7 +222,7 @@ const operations = {
 					slug: z.string().nullish(),
 					fullPath: z.string().nullish(),
 					description: z.string().nullish(),
-					artwork: z.array(z.string()).nullish(),
+					artwork: z.array(z.string().nullable()).nullish(),
 					media: z
 						.looseObject({
 							id: z.string().nullish(),
@@ -285,7 +285,7 @@ const operations = {
 					slug: z.string().nullish(),
 					fullPath: z.string().nullish(),
 					description: z.string().nullish(),
-					artwork: z.array(z.string()).nullish(),
+					artwork: z.array(z.string().nullable()).nullish(),
 					media: z
 						.looseObject({
 							id: z.string().nullish(),
@@ -363,7 +363,7 @@ const operations = {
 					slug: z.string().nullish(),
 					fullPath: z.string().nullish(),
 					description: z.string().nullish(),
-					artwork: z.array(z.string()).nullish(),
+					artwork: z.array(z.string().nullable()).nullish(),
 					media: z
 						.looseObject({
 							id: z.string().nullish(),
@@ -426,7 +426,7 @@ const operations = {
 					slug: z.string().nullish(),
 					fullPath: z.string().nullish(),
 					description: z.string().nullish(),
-					artwork: z.array(z.string()).nullish(),
+					artwork: z.array(z.string().nullable()).nullish(),
 					media: z
 						.looseObject({
 							id: z.string().nullish(),
