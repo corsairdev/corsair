@@ -1,0 +1,403 @@
+---
+title: "Paylocity API: Staged Employees"
+sidebarTitle: "Staged Employees"
+description: "Paylocity API reference for Staged Employees: 1 `paylocity.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Paylocity API reference](/plugins/paylocity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`stagedEmployees.create`
+
+Create New Employee in Web Link will send partially completed or potentially erroneous new hire record to Web Link, where it can be corrected and completed by company administrator or authorized Paylocity Service Bureau employee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paylocity.api.stagedEmployees.create({ firstName: 'Jane', lastName: 'Doe', companyId: 'GC3456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The Paylocity Company Identifier. This is the unique value provided by Paylocity to each specific Payroll Entity. **Allowable Values:** 9 char max |
+| `additionalDirectDeposit` | `object[]` | No | Add up to 19 direct deposit accounts in addition to the main direct deposit account. IMPORTANT: A direct deposit update will remove ALL existing main and additional direct deposit information in WebPay and replace with information provided on the request. GET API will not return direct deposit data. |
+| `benefitSetup` | `object[]` | No | Add setup values used for employee benefits integration, insurance plan settings, and ACA reporting. |
+| `birthDate` | `string` | No | Employee birthdate. Common formats include *MM-DD-CCYY*, *CCYY-MM-DD*. |
+| `customBooleanFields` | `object[]` | No | Up to 8 custom fields of boolean (checkbox) type value.&lt;br /&gt;&lt;br /&gt;If your company is using the Unlimited Custom Fields platform, DO NOT USE THIS PARAMETER. Instead, please follow the bulk upload process described in Peak article PCTY-148055. |
+| `customDateFields` | `object[]` | No | Up to 8 custom fields of the date type value.&lt;br /&gt;&lt;br /&gt;If your company is using the Unlimited Custom Fields platform, DO NOT USE THIS PARAMETER. Instead, please follow the bulk upload process described in Peak article PCTY-148055. |
+| `customDropDownFields` | `object[]` | No | Up to 8 custom fields of the dropdown type value.&lt;br /&gt;&lt;br /&gt;If your company is using the Unlimited Custom Fields platform, DO NOT USE THIS PARAMETER. Instead, please follow the bulk upload process described in Peak article PCTY-148055. |
+| `customNumberFields` | `object[]` | No | Up to 8 custom fields of numeric type value.&lt;br /&gt;&lt;br /&gt;If your company is using the Unlimited Custom Fields platform, DO NOT USE THIS PARAMETER. Instead, please follow the bulk upload process described in Peak article PCTY-148055. |
+| `customTextFields` | `object[]` | No | Up to 8 custom fields of text type value.&lt;br /&gt;&lt;br /&gt;If your company is using the Unlimited Custom Fields platform, DO NOT USE THIS PARAMETER. Instead, please follow the bulk upload process described in Peak article PCTY-148055. |
+| `departmentPosition` | `object[]` | No | Add home department cost center, position, supervisor, reviewer, employment type, EEO class, pay settings, and union information. |
+| `disabilityDescription` | `string` | No | Indicates if employee has disability status. |
+| `employeeId` | `string` | No | Leave blank to have Web Pay automatically assign the next available employee ID.&lt;br /&gt; Max length: 10 |
+| `ethnicity` | `string` | No | Employee ethnicity.&lt;br /&gt; Max length: 10 |
+| `federalTax` | `object[]` | No | Add federal tax amount type (taxCalculationCode), amount or percentage, filing status, and exemptions. |
+| `firstName` | `string` | No | Employee first name. &lt;br /&gt;Max length: 40 |
+| `fitwExemptReason` | `string` | No | Reason code for FITW exemption. Common values are *SE* (Statutory employee), *CR* (clergy/Religious). &lt;br /&gt; Max length: 30 |
+| `futaExemptReason` | `string` | No | Reason code for FUTA exemption. Common values are *501* (5019c)(3) Organization), *IC* (Independent Contractor).&lt;br /&gt; Max length: 30 |
+| `gender` | `string` | No | Employee gender. Common values *M* (Male), *F* (Female). &lt;br /&gt;Max length: 1 |
+| `homeAddress` | `object[]` | No | Add employee's home address, personal phone numbers, and personal email. |
+| `isEmployee943` | `boolean` | No | Indicates if employee in agriculture or farming. |
+| `isSmoker` | `boolean` | No | Indicates if employee is a smoker. |
+| `lastName` | `string` | No | Employee last name. &lt;br /&gt;Max length: 40 |
+| `localTax` | `object[]` | No | Add local tax code, filing status, and exemptions including PA-PSD taxes. |
+| `mainDirectDeposit` | `object[]` | No | Add the main direct deposit account. After deposits are made to any additional direct deposit accounts, the remaining net check is deposited in the main direct deposit account. IMPORTANT: A direct deposit update will remove ALL existing main and additional direct deposit information in WebPay and replace with what is provided on the request. GET API will not return direct deposit data. |
+| `maritalStatus` | `string` | No | Employee marital status. Common values *D (Divorced), M (Married), S (Single), W (Widowed)*. &lt;br /&gt;Max length: 10 |
+| `medExemptReason` | `string` | No | Reason code for Medicare exemption. Common values are *501* (5019c)(3) Organization), *IC* (Independent Contractor).&lt;br /&gt; Max length: 30 |
+| `middleName` | `string` | No | Employee middle name.&lt;br /&gt; Max length: 20 |
+| `nonPrimaryStateTax` | `object[]` | No | Add non-primary state tax code, amount type (taxCalculationCode), amount or percentage, filing status, exemptions, supplemental check (specialCheckCalc), and reciprocity code information. |
+| `preferredName` | `string` | No | Employee preferred display name.&lt;br /&gt; Max length: 20 |
+| `primaryPayRate` | `object[]` | No | Add hourly or salary pay rate, effective date, and pay frequency. |
+| `primaryStateTax` | `object[]` | No | Add primary state tax code, amount type (taxCalculationCode), amount or percentage, filing status, exemptions, and supplemental check (specialCheckCalc) information. Only one primary state is allowed. |
+| `priorLastName` | `string` | No | Prior last name if applicable.&lt;br /&gt;Max length: 40 |
+| `salutation` | `string` | No | Employee preferred salutation. &lt;br /&gt;Max length: 10 |
+| `sitwExemptReason` | `string` | No | Reason code for SITW exemption. Common values are *SE* (Statutory employee), *CR* (clergy/Religious). &lt;br /&gt; Max length: 30 |
+| `ssExemptReason` | `string` | No | Reason code for Social Security exemption. Common values are *SE* (Statutory employee), *CR* (clergy/Religious). &lt;br /&gt; Max length: 30 |
+| `ssn` | `string` | No | Employee social security number. Leave it blank if valid social security number not available. &lt;br /&gt;Max length: 11 |
+| `status` | `object[]` | No | Add employee status, change reason, effective date, and adjusted seniority date. Note that companies that are still in Implementation cannot hire future employees. |
+| `suffix` | `string` | No | Employee name suffix. Common values are *Jr, Sr, II*.&lt;br /&gt;Max length: 30 |
+| `suiExemptReason` | `string` | No | Reason code for SUI exemption. Common values are *SE* (Statutory employee), *CR* (clergy/Religious). &lt;br /&gt; Max length: 30 |
+| `suiState` | `string` | No | Employee SUI (State Unemployment Insurance) state. &lt;br /&gt;Max length: 2 |
+| `taxDistributionCode1099R` | `string` | No | Employee 1099R distribution code. Common values are *7* (Normal Distribution), *F* (Charitable Gift Annuity). &lt;br /&gt;Max length: 1 |
+| `taxForm` | `string` | No | Employee tax form for reporting income. Valid values are *W2, 1099M, 1099R, 1099NEC, Non-US*. Default is W2. &lt;br /&gt;Max length: 15 |
+| `veteranDescription` | `string` | No | Indicates if employee is a veteran. |
+| `webTime` | `object` | No | Add Web Time badge number and charge rate and synchronize Web Pay and Web Time employee data. |
+| `workAddress` | `object[]` | No | Add employee's work address, phone numbers, and email. Work Location drop down field is not included. |
+| `workEligibility` | `object[]` | No | Add I-9 work authorization information. |
+
+<AccordionGroup>
+<Accordion title="additionalDirectDeposit full type">
+
+```text
+{
+  accountNumber?: string,
+  accountType?: string,
+  amount?: number,
+  amountType?: string,
+  isSkipPreNote?: boolean,
+  preNoteDate?: string,
+  routingNumber?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="benefitSetup full type">
+
+```text
+{
+  benefitClass?: string,
+  benefitClassEffectiveDate?: string,
+  benefitSalary?: number,
+  benefitSalaryEffectiveDate?: string,
+  doNotApplyAdministrativePeriod?: boolean,
+  isMeasureAcaEligibility?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="customBooleanFields full type">
+
+```text
+{
+  category: PayrollAndHR,
+  label: string,
+  value: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="customDateFields full type">
+
+```text
+{
+  category: PayrollAndHR,
+  label: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customDropDownFields full type">
+
+```text
+{
+  category: PayrollAndHR,
+  label: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customNumberFields full type">
+
+```text
+{
+  category: PayrollAndHR,
+  label: string,
+  value: number
+}[]
+```
+</Accordion>
+
+<Accordion title="customTextFields full type">
+
+```text
+{
+  category: PayrollAndHR,
+  label: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="departmentPosition full type">
+
+```text
+{
+  changeReason?: string,
+  clockBadgeNumber?: string,
+  costCenter1?: string,
+  costCenter2?: string,
+  costCenter3?: string,
+  effectiveDate?: string,
+  employeeType?: string,
+  equalEmploymentOpportunityClass?: string,
+  isMinimumWageExempt?: boolean,
+  isOvertimeExempt?: boolean,
+  isSupervisorReviewer?: boolean,
+  isUnionDuesCollected?: boolean,
+  isUnionInitiationCollected?: boolean,
+  jobTitle?: string,
+  payGroup?: string,
+  positionCode?: string,
+  shift?: string,
+  supervisorCompanyNumber?: string,
+  supervisorEmployeeId?: string,
+  tipped?: string,
+  unionAffiliationDate?: string,
+  unionCode?: string,
+  unionPosition?: string,
+  workersCompensation?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="federalTax full type">
+
+```text
+{
+  amount?: number,
+  deductionsAmount?: number,
+  dependentsAmount?: number,
+  exemptions?: number,
+  filingStatus?: string,
+  higherRate?: boolean,
+  otherIncomeAmount?: number,
+  percentage?: number,
+  taxCalculationCode?: string,
+  w4FormYear?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="homeAddress full type">
+
+```text
+{
+  address1?: string,
+  address2?: string,
+  city?: string,
+  country?: string,
+  county?: string,
+  emailAddress?: string,
+  mobilePhone?: string,
+  phone?: string,
+  postalCode?: string,
+  state?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="localTax full type">
+
+```text
+{
+  exemptions?: number,
+  exemptions2?: number,
+  filingStatus?: string,
+  residentPSD?: string,
+  taxCode?: string,
+  workPSD?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="mainDirectDeposit full type">
+
+```text
+{
+  accountNumber?: string,
+  accountType?: string,
+  isSkipPreNote?: boolean,
+  preNoteDate?: string,
+  routingNumber?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="nonPrimaryStateTax full type">
+
+```text
+{
+  amount?: number,
+  deductionsAmount?: number,
+  dependentsAmount?: number,
+  exemptions?: number,
+  exemptions2?: number,
+  filingStatus?: string,
+  higherRate?: boolean,
+  otherIncomeAmount?: number,
+  percentage?: number,
+  reciprocityCode?: string,
+  specialCheckCalc?: number,
+  taxCalculationCode?: number,
+  taxCode?: number,
+  w4FormYear?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="primaryPayRate full type">
+
+```text
+{
+  baseRate?: number,
+  changeReason?: string,
+  defaultHours?: number,
+  effectiveDate?: string,
+  isAutoPay?: boolean,
+  payFrequency?: string,
+  payGrade?: string,
+  payType?: string,
+  ratePer?: string,
+  salary?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="primaryStateTax full type">
+
+```text
+{
+  amount?: number,
+  deductionsAmount?: number,
+  dependentsAmount?: number,
+  exemptions?: number,
+  exemptions2?: number,
+  filingStatus?: string,
+  higherRate?: boolean,
+  otherIncomeAmount?: number,
+  percentage?: number,
+  specialCheckCalc?: string,
+  taxCalculationCode?: string,
+  taxCode?: string,
+  w4FormYear?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  adjustedSeniorityDate?: string,
+  changeReason?: string,
+  effectiveDate?: string,
+  employeeStatus?: string,
+  hireDate?: string,
+  isEligibleForRehire?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="webTime full type">
+
+```text
+{
+  badgeNumber?: string,
+  chargeRate?: number,
+  isTimeLaborEnabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="workAddress full type">
+
+```text
+{
+  address1?: string,
+  address2?: string,
+  city?: string,
+  country?: string,
+  county?: string,
+  emailAddress?: string,
+  mobilePhone?: string,
+  pager?: string,
+  phone?: string,
+  phoneExtension?: string,
+  postalCode?: string,
+  state?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="workEligibility full type">
+
+```text
+{
+  alienOrAdmissionDocumentNumber?: string,
+  attestedDate?: string,
+  countryOfIssuance?: string,
+  foreignPassportNumber?: string,
+  i94AdmissionNumber?: string,
+  i9DateVerified?: string,
+  i9Notes?: string,
+  isI9Verified?: boolean,
+  isSsnVerified?: boolean,
+  ssnDateVerified?: string,
+  ssnNotes?: string,
+  visaType?: string,
+  workAuthorization?: string,
+  workUntil?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  trackingNumber?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

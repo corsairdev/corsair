@@ -772,6 +772,7 @@ export const BaseProviders = [
 	'passslot',
 	'payhere',
 	'payhip',
+	'paylocity',
 	'paypal',
 	'paystack',
 	'pdf4me',
@@ -1946,6 +1947,7 @@ export const ProviderDisplayNames = {
 	passslot: 'PassSlot',
 	payhere: 'Payhere',
 	payhip: 'Payhip',
+	paylocity: 'Paylocity',
 	paypal: 'PayPal',
 	paystack: 'Paystack',
 	pdf4me: 'PDF4me',
@@ -3127,6 +3129,7 @@ export type AllProviders =
 	| 'passslot'
 	| 'payhere'
 	| 'payhip'
+	| 'paylocity'
 	| 'paypal'
 	| 'paystack'
 	| 'pdf4me'
