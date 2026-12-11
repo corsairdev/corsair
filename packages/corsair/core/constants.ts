@@ -359,6 +359,7 @@ export const BaseProviders = [
 	'elorus',
 	'emailable',
 	'emailoctopus',
+	'emarsys',
 	'emelia',
 	'employmenthero',
 	'encodian',
@@ -1592,6 +1593,7 @@ export const ProviderDisplayNames = {
 	elorus: 'Elorus',
 	emailable: 'Emailable',
 	emailoctopus: 'EmailOctopus',
+	emarsys: 'SAP Emarsys',
 	emelia: 'Emelia',
 	employmenthero: 'Employment Hero',
 	encodian: 'Encodian',
@@ -2832,6 +2834,7 @@ export type AllProviders =
 	| 'elorus'
 	| 'emailable'
 	| 'emailoctopus'
+	| 'emarsys'
 	| 'emelia'
 	| 'employmenthero'
 	| 'encodian'

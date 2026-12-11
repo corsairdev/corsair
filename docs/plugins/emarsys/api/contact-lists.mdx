@@ -1,0 +1,396 @@
+---
+title: "SAP Emarsys API: Contact Lists"
+sidebarTitle: "Contact Lists"
+description: "SAP Emarsys API reference for Contact Lists: 9 `emarsys.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SAP Emarsys API reference](/plugins/emarsys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContactsToContactList
+
+`contactLists.addContactsToContactList`
+
+Adds new contacts to an existing contact list. Note: The number of items must not exceed 1000.
+
+**Risk:** `write`
+
+```ts
+await corsair.emarsys.api.contactLists.addContactsToContactList({ listId: 1, key_id: 'example', external_ids: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | The contact list identifier. |
+| `key_id` | `string \| number` | Yes | Identifies the contact by their `id`, `uid`, or the name/integer id of a custom field, such as `email`. |
+| `external_ids` | `number \| string \| any[]` | Yes | List of contact identifiers to be inserted. **Note**: The number of items must not exceed 1000. **Format:** \| Value \| Type \| Example \| \| --- \| --- \| --- \| \| Simple \| string or integer \| [&lt;br&gt; "thor@example.com",&lt;br&gt; "odin@example.com",&lt;br&gt; "loki@example.com"&lt;br&gt; ] \| \| Multichoice \| array \| [&lt;br&gt; [1,2,3],&lt;br&gt; [2,3],&lt;br&gt; [1,4]&lt;br&gt;] \| |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
+| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
+| `data` | `object \| null` | No | The requested data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  inserted_contacts?: number | null,
+  errors?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countContacts
+
+`contactLists.countContacts`
+
+Returns the number of contacts in a contact list.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.contactLists.countContacts({ listId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | The contact list identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
+| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
+| `data` | `number \| null` | No | The number of contacts in the contact list. |
+
+
+
+---
+
+## create
+
+`contactLists.create`
+
+Creates or updates a contact list with the provided parameters. Note: The number of items must not exceed 1000.
+
+**Risk:** `write`
+
+```ts
+await corsair.emarsys.api.contactLists.create({ key_id: 'example', name: 'example', external_ids: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string \| number` | Yes | Identifies the contact by their `id`, `uid`, or the name/integer id of a custom field, such as `email`. |
+| `name` | `string` | Yes | The unique name of the contact list. |
+| `description` | `string` | No | Additional information about the contact list. |
+| `external_ids` | `number \| string \| any[]` | Yes | List of contact identifiers to be inserted. **Note**: The number of items must not exceed 1000. **Format:** \| Value \| Type \| Example \| \| --- \| --- \| --- \| \| Simple \| string or integer \| [&lt;br&gt; "thor@example.com",&lt;br&gt; "odin@example.com",&lt;br&gt; "loki@example.com"&lt;br&gt; ] \| \| Multichoice \| array \| [&lt;br&gt; [1,2,3],&lt;br&gt; [2,3],&lt;br&gt; [1,4]&lt;br&gt;] \| |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
+| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
+| `data` | `object \| null` | No | The requested data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  errors?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contactLists.delete`
+
+Deletes a contact list. Note: Contacts in the list are not affected. Warning: If a contact list is used in a combined segment, you cannot delete it (error ``400``, reply ``3008``).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.contactLists.delete({ listId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | The contact list identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys response code. Successful requests return *0*; otherwise, see [errors](docs/response-codes/http-400-errors.md). |
+| `replyText` | `string \| null` | No | Additional information on the status of the request. |
+| `data` | `string \| number \| object \| null` | No | Contains the requested data, if applicable. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+string | number | {
+  ?: {
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contactLists.list`
+
+Returns a list of the available contact lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.contactLists.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
+| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created?: string | null,
+  type?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactIds
+
+`contactLists.listContactIds`
+
+Returns a list of contact identifiers (`contactIds`) from the contact list. Example https://api.emarsys.net/api/v3/contactlist/123456789/contactIds?$skiptoken=330&$top=10000.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.contactLists.listContactIds({ contactlistId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactlistId` | `number` | Yes | The contact list identifier. |
+| `$skiptoken` | `number` | No | A token which specifies the position of the page to be fetched. |
+| `$top` | `number` | No | Number of contact ids to be batched together in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `any[] \| null` | No | List of contact ids. |
+| `next` | `string \| null` | No | Path that can be used to obtain the next result chunk. In case `next` is null in the response, then this was the last chunk, no further chunks can be obtained. |
+
+
+
+---
+
+## removeContactsFromContactList
+
+`contactLists.removeContactsFromContactList`
+
+Removes contacts from an existing contact list. Note: The number of items must not exceed 1000.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.contactLists.removeContactsFromContactList({ listId: 1, key_id: 'example', external_ids: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | The contact list identifier. |
+| `key_id` | `string \| number` | Yes | Identifies the contact by their `id`, `uid`, or the name/integer id of a custom field, such as `email`. |
+| `external_ids` | `number \| string \| any[]` | Yes | List of contact identifiers to be inserted. **Note**: The number of items must not exceed 1000. **Format:** \| Value \| Type \| Example \| \| --- \| --- \| --- \| \| Simple \| string or integer \| [&lt;br&gt; "thor@example.com",&lt;br&gt; "odin@example.com",&lt;br&gt; "loki@example.com"&lt;br&gt; ] \| \| Multichoice \| array \| [&lt;br&gt; [1,2,3],&lt;br&gt; [2,3],&lt;br&gt; [1,4]&lt;br&gt;] \| |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
+| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
+| `data` | `object \| null` | No | The requested data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted_contacts?: number | null,
+  errors?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`contactLists.rename`
+
+Renames an existing contact list.
+
+**Risk:** `write`
+
+```ts
+await corsair.emarsys.api.contactLists.rename({ listId: 1, name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | The contact list identifier. |
+| `name` | `string` | Yes | The new unique name of the contact list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
+| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
+| `data` | `object \| null` | No | The requested data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`contactLists.replace`
+
+Overwrites an existing contact list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.contactLists.replace({ listId: 1, key_id: 'example', external_ids: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | The contact list identifier. |
+| `key_id` | `string \| number` | Yes | Identifies the contact by their `id`, `uid`, or the name/integer id of a custom field, such as `email`. |
+| `external_ids` | `number \| string \| any[]` | Yes | List of contact identifiers to be included. **Format:** \| Value \| Type \| Example \| \| --- \| --- \| --- \| \| Simple \| string or integer \| [&lt;br&gt; "thor@example.com",&lt;br&gt; "odin@example.com",&lt;br&gt; "loki@example.com"&lt;br&gt; ] \| \| Multichoice \| array \| [&lt;br&gt; [1,2,3],&lt;br&gt; [2,3],&lt;br&gt; [1,4]&lt;br&gt;] \| |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
+| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
+| `data` | `object \| null` | No | The requested data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  inserted_contacts?: number | null,
+  errors?: {
+    loki@example.com?: {
+      2008?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

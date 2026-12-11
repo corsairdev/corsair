@@ -1,0 +1,239 @@
+---
+title: "SAP Emarsys API: Fields"
+sidebarTitle: "Fields"
+description: "SAP Emarsys API reference for Fields: 5 `emarsys.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SAP Emarsys API reference](/plugins/emarsys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createField
+
+`fields.createField`
+
+Creates a new field in the contact database. Please note that you cannot create single- or multi-choice fields via the API, nor can you create more than one field at a time. Note: The endpoint replicates the functionality of the Field Generator in the Emarsys application. To manage fields, go to Admin &gt; Field Editor &gt; Create Field.
+
+**Risk:** `write`
+
+```ts
+await corsair.emarsys.api.fields.createField({ name: 'example', application_type: 'shorttext' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The unique name of the new field. |
+| `application_type` | `shorttext \| longtext \| largetext \| date \| url \| numeric` | Yes | The type of the new field. **Supported values:** \| Type \| Description \| \| --- \| --- \| \| shorttext \| Text field, maxiumum 60 characters \| \|longtext\| Text field, maximum 255 characters \| \|largetext\| Text field, no limitations \| \|date\| Date field \| \|url\| URL field \| \|numeric\| Numeric field, maxiumum 24 digits \| **Note:** Single- and multichoice fields are not supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
+| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
+| `data` | `object \| null` | No | The requested data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteField
+
+`fields.deleteField`
+
+Deletes a custom contact field. Important: This action cannot be reverted, and removes all existing contact data associated with the field.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.fields.deleteField({ fieldId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `number` | Yes | The identifier of the field to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys response code. Successful requests return *0*; otherwise, see [errors](docs/response-codes/http-400-errors.md). |
+| `replyText` | `string \| null` | No | Additional information on the status of the request. |
+| `data` | `string \| number \| object \| null` | No | Contains the requested data, if applicable. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+string | number | {
+  ?: {
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableChoicesOfASingleField
+
+`fields.listAvailableChoicesOfASingleField`
+
+Gives you a list of all available options for any given single or multi-choice field. Tip: See List customer forms for how to list forms and newsletters. If you want to update a contact's single choice field, use this endpoint to find out the relevant `choice` identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.fields.listAvailableChoicesOfASingleField({ languageId: 'ar', fieldID: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languageId` | `ar \| bg \| bp \| cn \| cz \| de \| dk \| el \| en \| es \| et \| fi \| fr \| he \| hi \| hr \| hu \| it \| jp \| ko \| lt \| lv \| mk \| mo \| mx \| nl \| no \| pl \| pr \| ro \| ru \| sc \| sk \| sl \| sr \| sv \| th \| tr \| uk \| vi` | Yes | The two-letter ISO 639-1 language code. See available [language codes](docs/appendix/language-codes.md). **Note:** Using the `/field/{fieldId}/choice` URI without the `translate/{languageId}` path returns the default English fields. |
+| `fieldID` | `number` | Yes | The field identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
+| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  choice?: string | null,
+  bit_position?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableChoicesOfMultipleField
+
+`fields.listAvailableChoicesOfMultipleField`
+
+Generates a list of all available options for the specified multi-choice field. Tip: See List customer forms for how to list forms and newsletters.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.fields.listAvailableChoicesOfMultipleField({ language: 'ar', fields: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `ar \| bg \| bp \| cn \| cz \| de \| dk \| el \| en \| es \| et \| fi \| fr \| he \| hi \| hr \| hu \| it \| jp \| ko \| lt \| lv \| mk \| mo \| mx \| nl \| no \| pl \| pr \| ro \| ru \| sc \| sk \| sl \| sr \| sv \| th \| tr \| uk \| vi` | Yes | The two-letter ISO 639-1 language code. For available language codes, see [Language codes](docs/appendix/language-codes.md). **Note:** Using the `/field/{fieldId}/choice` URI without the `translate/{languageId}` path returns the default English fields. |
+| `fields` | `number` | Yes | The field identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
+| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  {
+    fieldId
+  }?: {
+    id?: string | null,
+    choice?: string | null,
+    bit_position?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableFields
+
+`fields.listAvailableFields`
+
+Generates a list of the available contact fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.fields.listAvailableFields({ languageId: 'ar' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languageId` | `ar \| bg \| bp \| cn \| cz \| de \| dk \| el \| en \| es \| et \| fi \| fr \| he \| hi \| hr \| hu \| it \| jp \| ko \| lt \| lv \| mk \| mo \| mx \| nl \| no \| pl \| pr \| ro \| ru \| sc \| sk \| sl \| sr \| sv \| th \| tr \| uk \| vi` | Yes | The two-letter ISO 639-1 language code. See available [language codes](docs/appendix/language-codes.md). **Note:** Using the `/field` URI without the `translate/{languageId}` path returns the default English fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
+| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
+| `data` | `object[] \| null` | No | The requested data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  application_type?: string | null,
+  string_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

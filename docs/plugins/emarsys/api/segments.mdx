@@ -1,0 +1,540 @@
+---
+title: "SAP Emarsys API: Segments"
+sidebarTitle: "Segments"
+description: "SAP Emarsys API reference for Segments: 11 `emarsys.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SAP Emarsys API reference](/plugins/emarsys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countContactsInSegment
+
+`segments.countContactsInSegment`
+
+Provides the number of contacts in the specified segment. Note: This endpoint does not return data immediately because it requires further processing.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.segments.countContactsInSegment({ segmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `number` | Yes | The segment identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
+| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
+| `data` | `number \| null` | No | The current number of contacts in the segment. |
+
+
+
+---
+
+## createSegment
+
+`segments.createSegment`
+
+Creates a segment based on the specified contact and email behavior criteria. ### Overview Critera are represented as JSON object nodes in the request body. The relationship between the nodes is defined by the following: - Grouping operators link filter conditions with a logical AND or OR operator using the `type` property. - The node hierarchy correspond to the structure of the filters. For easier understanding of the nested contact criteria, see the configuration of filter conditions in the Emarsys application: !Filter conditions in the Emarsys application ### Node Structure Nodes can either be conjunctive or a criteria nodes. The function of each node is defined in the `type` property. - Conjunctive nodes: Nodes with a grouping operator `and` or `or` establish the relationship between parent and children nodes, and do not have any other property. - Criteria nodes: Nodes with the `criteria` property define a filter condition. | Criterion Type | Mandatory Properties | Optional Properties | | --- | --- | --- | | Contact criteria | - field - operator - value || | Behavior criteria | - criteria | - time_restriction | Important: - Either one contact or behavior criteria must be specified in the request. - Nested nodes are specified in a `children` array of the JSON payload. See the Request Body section for details. Note: Mobile behavior, geolocation, and Smart Insight criteria are not supported using the API at the moment.
+
+**Risk:** `write`
+
+```ts
+await corsair.emarsys.api.segments.createSegment({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Unique name of the contact segment. |
+| `description` | `string` | No | The description of the contact segment. |
+| `baseContactListId` | `string` | No | Creates a segment based on a contact list. **Note**: Use the value *0* to use all available contacts. |
+| `contactCriteria` | `object` | No | The new contact criteria. |
+| `behaviourCriteria` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contactCriteria full type">
+
+```text
+{
+  type?: and | or | criteria,
+  field_id?: string,
+  operator?: string,
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="behaviourCriteria full type">
+
+```text
+{
+  criteria?: response_open_click | response_click | bounce | noresponse_open_click | noresponse_click,
+  time_restriction?: string,
+  type?: and | or | criteria
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys response code. Successful requests return *0*; otherwise, see [errors](docs/response-codes/http-400-errors.md). |
+| `replyText` | `string \| null` | No | Additional information on the status of the request. |
+| `data` | `string \| number \| object \| null` | No | Contains the requested data, if applicable. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+string | number | {
+  ?: {
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSegment
+
+`segments.deleteSegment`
+
+Delete a Segment in the connected SAP Engagement Cloud account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.segments.deleteSegment({ segmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `number` | Yes | The segment identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys response code. Successful requests return *0*; otherwise, see [errors](docs/response-codes/http-400-errors.md). |
+| `replyText` | `string \| null` | No | Additional information on the status of the request. |
+| `data` | `string \| number \| object \| null` | No | Contains the requested data, if applicable. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+string | number | {
+  ?: {
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSegmentContactCriteria
+
+`segments.getSegmentContactCriteria`
+
+Returns the contact criteria for the specified segment. For details on how the response body is structured, see Create a segment endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.segments.getSegmentContactCriteria({ segmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `number` | Yes | The segment identifier. **Note:** The identifier must not be *0*. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
+| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
+| `data` | `object \| null` | No | The requested data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  children?: {
+    type?: string | null,
+    field?: string | null,
+    operator?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSegments
+
+`segments.listSegments`
+
+Generates a list of segments.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.segments.listSegments({ segmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | The identifier of the segment. If provided, returns the details of the specified only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
+| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
+| `data` | `object[] \| null` | No | The requested data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  tags?: string[] | null,
+  criteriaTypes?: string | null,
+  baseContactListId?: number | null,
+  predefinedSegmentId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookUpContactInSegment
+
+`segments.lookUpContactInSegment`
+
+Looks up a specific contact in a segment. If the segment includes the contact, returns `true`, otherwise returns `false`.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.segments.lookUpContactInSegment({ contactId: 1, segmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number` | Yes | The contact identifier (`id`). |
+| `segmentId` | `number` | Yes | The segment identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
+| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
+| `data` | `boolean \| null` | No | Returns `true` if the contact is included in the specified segment. Otherwise returns `false`. |
+
+
+
+---
+
+## pollStatusContactSegmentBatch
+
+`segments.pollStatusContactSegmentBatch`
+
+Poll this endpoint to check the status of a started segment run of multiple contacts. Once the process is completed, returns information on the contacts included in the segment. Note: Use the Run a Segment for Multiple Contacts endpoint to initiate the segment run. Note: The contact list created as a result of the segment run is available for at least 12 hours. You can find its ID in the response: `contact_list_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.segments.pollStatusContactSegmentBatch({ runId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The identifier of the segment run. Get this identifier on the [Run a Segment for Multiple Contacts](https://dev.emarsys.com/docs/emarsys-api/b3A6MjQ4OTk4NjE) endpoint to start the segment caclulation process. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys response code. Successful requests return *0*. |
+| `replyText` | `string \| null` | No | Additional information on the status of the request. |
+| `data` | `object \| null` | No | Contains the requested data, if applicable. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  result?: {
+    contact_list_id?: number | null,
+    user_count?: number | null,
+    opt_in_count?: number | null,
+    duration?: number | null
+  } | null,
+  run_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pollStatusContactSegmentSingle
+
+`segments.pollStatusContactSegmentSingle`
+
+Poll this endpoint to check the status of a started segment run of a single contact. Once the process is completed, returns whether the specified contact is included in the segment. Note: Use the Run a segment for a single contact endpoint to initiate the segment run and specify the contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.segments.pollStatusContactSegmentSingle({ runId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The identifier of the segment run. Get this identifier on the [Run a segment for a single contact](https://dev.emarsys.com/docs/emarsys-api/b3A6MjQ4OTk4NTg) endpoint to start the segment caclulation process. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys response code. Successful requests return *0*. |
+| `replyText` | `string \| null` | No | Additional information on the status of the request. |
+| `data` | `object \| null` | No | Contains the requested data, if applicable. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  result?: {
+    is_in_segment?: boolean | null
+  } | null,
+  run_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runContactSegmentBatch
+
+`segments.runContactSegmentBatch`
+
+Starts the segment calculation process and returns information on the included contacts. Important: Depending on the composition of the segment, the running time may take hours. Use the Poll the Status of a Segment Run for Multiple Contacts endpoint to check the status.
+
+**Risk:** `write`
+
+```ts
+await corsair.emarsys.api.segments.runContactSegmentBatch({ segmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | The identifier of the segment to run. Use the [List segments](https://dev.emarsys.com/docs/emarsys-api/b3A6MjQ4OTk4NDk) endpoint to get the identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys response code. Successful requests return *0*. |
+| `replyText` | `string \| null` | No | Additional information on the status of the request. |
+| `data` | `object \| null` | No | Contains the requested data, if applicable. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  run_id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runContactSegmentSingle
+
+`segments.runContactSegmentSingle`
+
+Checks whether the specified contact is included in a segment and starts the segment running process. Important: Depending on the composition of the segment, the running time may take hours. Use the Poll the status of a segment run for a single contact endpoint to check the status.
+
+**Risk:** `write`
+
+```ts
+await corsair.emarsys.api.segments.runContactSegmentSingle({ segmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | The identifier of the segment to run. Use the [List segments](https://dev.emarsys.com/docs/emarsys-api/b3A6MjQ4OTk4NDk) endpoint to get the identifier. |
+| `contact_id` | `number` | No | Checks whether the contact specified by its internal identifier is included in the segment. Use the [List Contact Data](reference/openapi.json/paths/~1v3~1contact~1query~1/get) or the [Get Internal Contact Identifiers](/reference/openapi.json/paths/~1v3~1contact~1query~1&#123;keyId&#125;=&#123;keyValue&#125;/get) endpoint to get the internal identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys response code. Successful requests return *0*. |
+| `replyText` | `string \| null` | No | Additional information on the status of the request. |
+| `data` | `object \| null` | No | Contains the requested data, if applicable. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  run_id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContactCriteriaInSegment
+
+`segments.updateContactCriteriaInSegment`
+
+Updates the contact criteria of a specific segment. For details on how the response body is structured, see Create a segment endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.emarsys.api.segments.updateContactCriteriaInSegment({ segmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `number` | Yes | The segment identifier. **Note:** The identifier must not be *0*. |
+| `type` | `and \| or` | No | The grouping operator that defines the relationship between filter nodes. |
+| `children` | `object[]` | No | Contains the defined criteria. **Note:** Additional conjunctions can be added as a separate children branch. |
+
+<AccordionGroup>
+<Accordion title="children full type">
+
+```text
+{
+  type?: and | or | criteria,
+  field?: string,
+  operator?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replyCode` | `number \| null` | No | The Emarsys [response code](docs/response-codes/error-codes.md). |
+| `replyText` | `string \| null` | No | The summary of the [response](docs/response-codes/error-codes.md). |
+| `data` | `object \| null` | No | The requested data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  children?: {
+    type?: string | null,
+    field?: string | null,
+    operator?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
