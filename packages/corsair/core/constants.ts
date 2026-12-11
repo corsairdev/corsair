@@ -75,6 +75,7 @@ export const BaseProviders = [
 	'apisports',
 	'apollo',
 	'appointo',
+	'appveyor',
 	'aryn',
 	'asana',
 	'ascora',
@@ -1249,6 +1250,7 @@ export const ProviderDisplayNames = {
 	apisports: 'API-Sports',
 	apollo: 'Apollo',
 	appointo: 'Appointo',
+	appveyor: 'AppVeyor',
 	aryn: 'Aryn',
 	asana: 'Asana',
 	ascora: 'Ascora',
@@ -2430,6 +2432,7 @@ export type AllProviders =
 	| 'apisports'
 	| 'apollo'
 	| 'appointo'
+	| 'appveyor'
 	| 'aryn'
 	| 'asana'
 	| 'ascora'
