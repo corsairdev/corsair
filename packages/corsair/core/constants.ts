@@ -610,6 +610,7 @@ export const BaseProviders = [
 	'litescrape',
 	'livechat',
 	'livesession',
+	'llmwhisperer',
 	'lob',
 	'lodgify',
 	'logbrew',
@@ -1769,6 +1770,7 @@ export const ProviderDisplayNames = {
 	litescrape: 'LiteScrape',
 	livechat: 'LiveChat',
 	livesession: 'LiveSession',
+	llmwhisperer: 'LLMWhisperer',
 	lob: 'Lob',
 	lodgify: 'Lodgify',
 	logbrew: 'LogBrew',
@@ -2935,6 +2937,7 @@ export type AllProviders =
 	| 'litescrape'
 	| 'livechat'
 	| 'livesession'
+	| 'llmwhisperer'
 	| 'lob'
 	| 'lodgify'
 	| 'logbrew'
