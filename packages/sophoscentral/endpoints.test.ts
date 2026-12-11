@@ -205,3 +205,12 @@ it('rejects an empty endpoint group update before sending a request', async () =
 	).rejects.toThrow('new endpoint group name or description');
 	expect(fetcher).not.toHaveBeenCalled();
 });
+
+it('acknowledges an empty successful endpoint read', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	expect(await createSophosCentralOperation('endpoints.list')(ctx, {})).toEqual(
+		{ ok: true, status: 200 },
+	);
+});

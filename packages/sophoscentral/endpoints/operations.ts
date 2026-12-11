@@ -96,10 +96,7 @@ export function createSophosCentralOperation<
 			},
 			invalidateSophosCentralToken,
 		);
-		if (
-			operation.response === 'empty' ||
-			(result.body === undefined && operation.method !== 'GET')
-		)
+		if (result.body === undefined || operation.response === 'empty')
 			return { ok: true, status: result.status };
 		const output = getSophosCentralProviderSchema(operation).safeParse(
 			result.body,
