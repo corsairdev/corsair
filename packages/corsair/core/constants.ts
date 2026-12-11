@@ -871,6 +871,7 @@ export const BaseProviders = [
 	'piloterr',
 	'pilvio',
 	'planetscale',
+	'planningcenteronline',
 	'platerecognizer',
 	'plausible',
 	'pleo',
@@ -2140,6 +2141,7 @@ export const ProviderDisplayNames = {
 	piloterr: 'Piloterr',
 	pilvio: 'Pilvio',
 	planetscale: 'PlanetScale',
+	planningcenteronline: 'Planning Center Online',
 	platerecognizer: 'Plate Recognizer',
 	plausible: 'Plausible',
 	pleo: 'Pleo',
@@ -3416,6 +3418,7 @@ export type AllProviders =
 	| 'piloterr'
 	| 'pilvio'
 	| 'planetscale'
+	| 'planningcenteronline'
 	| 'platerecognizer'
 	| 'plausible'
 	| 'pleo'
