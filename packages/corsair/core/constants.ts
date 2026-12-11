@@ -274,6 +274,7 @@ export const BaseProviders = [
 	'contentstack',
 	'contextdev',
 	'contextsevenmcp',
+	'controld',
 	'conversiontools',
 	'convertapi',
 	'convex',
@@ -1550,6 +1551,7 @@ export const ProviderDisplayNames = {
 	contentstack: 'Contentstack',
 	contextdev: 'Context.dev',
 	contextsevenmcp: 'Context7',
+	controld: 'Control D',
 	conversiontools: 'Conversion Tools',
 	convertapi: 'ConvertAPI',
 	convex: 'Convex',
@@ -2833,6 +2835,7 @@ export type AllProviders =
 	| 'contentstack'
 	| 'contextdev'
 	| 'contextsevenmcp'
+	| 'controld'
 	| 'conversiontools'
 	| 'convertapi'
 	| 'convex'
