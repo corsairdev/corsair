@@ -986,6 +986,7 @@ export const BaseProviders = [
 	'shipengine',
 	'shippo',
 	'shopify',
+	'shopline',
 	'shortcut',
 	'shortio',
 	'shortpixel',
@@ -2219,6 +2220,7 @@ export const ProviderDisplayNames = {
 	shipengine: 'ShipStation API (formerly ShipEngine)',
 	shippo: 'Shippo',
 	shopify: 'Shopify',
+	shopline: 'SHOPLINE',
 	shortcut: 'Shortcut',
 	shortio: 'Short.io',
 	shortpixel: 'ShortPixel',
@@ -3459,6 +3461,7 @@ export type AllProviders =
 	| 'shipengine'
 	| 'shippo'
 	| 'shopify'
+	| 'shopline'
 	| 'shortcut'
 	| 'shortio'
 	| 'shortpixel'

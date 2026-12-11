@@ -1,0 +1,650 @@
+---
+title: "SHOPLINE API: Size Chart"
+sidebarTitle: "Size Chart"
+description: "SHOPLINE API reference for Size Chart: 4 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchDeleteSizechart
+
+`sizeChart.batchDeleteSizechart`
+
+Batch delete sizechart. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_product_sizechart`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.sizeChart.batchDeleteSizechart({
+	sizechart_ids: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sizechart_ids` | `string[]` | Yes | The IDs of `sizechart`. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createASizeChart
+
+`sizeChart.createASizeChart`
+
+Create a size chart to introduce the size information of your products to your customers. Required access scope * `write_product_sizechart`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.sizeChart.createASizeChart({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `req` | `object` | No | Request parameters. |
+
+<AccordionGroup>
+<Accordion title="req full type">
+
+```text
+{
+  title: string,
+  product_list?: string[],
+  applicable_attribute_list: string[],
+  applicable_product_type?: string,
+  collection_list?: string[],
+  language_scope?: string,
+  status?: boolean,
+  contents: {
+    table_content?: {
+      country_size?: {
+        country_size_data: {
+          country: string,
+          data: string[]
+        }[],
+        cover_attribute?: boolean,
+        status?: boolean
+      },
+      remark?: string,
+      size_data: {
+        row_data: string[]
+      }[],
+      unit?: {
+        default_unit?: string,
+        unit_type?: string,
+        convert_unit?: string
+      }
+    },
+    tabs?: {
+      tab_content?: {
+        text?: string,
+        title?: string,
+        type: string,
+        url?: string,
+        cross_table_content?: {
+          size_data: {
+            row_data: string[]
+          }[],
+          column_title?: string,
+          column_unit?: {
+            convert_unit?: string,
+            default_unit?: string,
+            unit_type?: string
+          },
+          remark?: string,
+          row_title?: string,
+          row_unit?: {
+            convert_unit?: string,
+            default_unit?: string,
+            unit_type?: string
+          }
+        },
+        table_content?: {
+          size_data: {
+            row_data: string[]
+          }[],
+          unit?: {
+            convert_unit?: string,
+            default_unit?: string,
+            unit_type?: string
+          },
+          country_size?: {
+            country_size_data: {
+              country: string,
+              data: string[]
+            }[],
+            cover_attribute?: boolean,
+            status?: boolean
+          },
+          remark?: string
+        },
+        tabs?: {
+          tab_name: string,
+          tab_content?: {
+            type: string,
+            url?: string,
+            cross_table_content?: {
+              size_data: {
+                row_data: string[]
+              }[],
+              column_title?: string,
+              column_unit?: {
+                default_unit?: string,
+                unit_type?: string,
+                convert_unit?: string
+              },
+              remark?: string,
+              row_title?: string,
+              row_unit?: {
+                convert_unit?: string,
+                default_unit?: string,
+                unit_type?: string
+              }
+            },
+            table_content?: {
+              country_size?: {
+                country_size_data: {
+                  data: string[],
+                  country: string
+                }[],
+                cover_attribute?: boolean,
+                status?: boolean
+              },
+              remark?: string,
+              size_data: {
+                row_data: string[]
+              }[],
+              unit?: {
+                convert_unit?: string,
+                default_unit?: string,
+                unit_type?: string
+              }
+            },
+            text?: string,
+            title?: string
+          }[]
+        }[]
+      }[],
+      tab_name: string
+    }[],
+    text?: string,
+    title?: string,
+    type: string,
+    url?: string,
+    cross_table_content?: {
+      row_title?: string,
+      row_unit?: {
+        unit_type?: string,
+        convert_unit?: string,
+        default_unit?: string
+      },
+      size_data: {
+        row_data: string[]
+      }[],
+      column_title?: string,
+      column_unit?: {
+        default_unit?: string,
+        unit_type?: string,
+        convert_unit?: string
+      },
+      remark?: string
+    }
+  }[],
+  languages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    size_chart_id?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryProductSizeDataInBatch
+
+`sizeChart.queryProductSizeDataInBatch`
+
+Query the product size data in batch maintained in the size chart app. Required access scope * `read_product_sizechart`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.sizeChart.queryProductSizeDataInBatch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_num` | `number` | No | The page number where the queried data is located. If not provided, it defaults to the first page. |
+| `page_size` | `number` | No | The number of size chart entries per page. Default value：20 Value range：1-20 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    size_charts?: {
+      languages?: string[] | null,
+      applicable_product_type?: string | null,
+      collection_list?: string[] | null,
+      applicable_attribute_list?: string[] | null,
+      language_scope?: string | null,
+      size_chart_id?: string | null,
+      status?: boolean | null,
+      product_list?: string[] | null,
+      contents?: {
+        text?: string | null,
+        title?: string | null,
+        type?: string | null,
+        url?: string | null,
+        cross_table_content?: {
+          row_title?: string | null,
+          row_unit?: {
+            convert_unit?: string | null,
+            default_unit?: string | null,
+            unit_type?: string | null
+          } | null,
+          size_data?: {
+            row_data?: string[] | null
+          }[] | null,
+          column_title?: string | null,
+          column_unit?: {
+            convert_unit?: string | null,
+            default_unit?: string | null,
+            unit_type?: string | null
+          } | null,
+          remark?: string | null
+        } | null,
+        table_content?: {
+          size_data?: {
+            row_data?: string[] | null
+          }[] | null,
+          unit?: {
+            convert_unit?: string | null,
+            default_unit?: string | null,
+            unit_type?: string | null
+          } | null,
+          country_size?: {
+            status?: boolean | null,
+            country_size_data?: {
+              country?: string | null,
+              data?: string[] | null
+            }[] | null,
+            cover_attribute?: boolean | null
+          } | null,
+          remark?: string | null
+        } | null,
+        tabs?: {
+          tab_content?: {
+            url?: string | null,
+            cross_table_content?: {
+              size_data?: {
+                row_data?: string[] | null
+              }[] | null,
+              column_title?: string | null,
+              column_unit?: {
+                default_unit?: string | null,
+                unit_type?: string | null,
+                convert_unit?: string | null
+              } | null,
+              remark?: string | null,
+              row_title?: string | null,
+              row_unit?: {
+                convert_unit?: string | null,
+                default_unit?: string | null,
+                unit_type?: string | null
+              } | null
+            } | null,
+            table_content?: {
+              country_size?: {
+                status?: boolean | null,
+                country_size_data?: {
+                  country?: string | null,
+                  data?: string[] | null
+                }[] | null,
+                cover_attribute?: boolean | null
+              } | null,
+              remark?: string | null,
+              size_data?: {
+                row_data?: string[] | null
+              }[] | null,
+              unit?: {
+                unit_type?: string | null,
+                convert_unit?: string | null,
+                default_unit?: string | null
+              } | null
+            } | null,
+            tabs?: {
+              tab_content?: {
+                text?: string | null,
+                title?: string | null,
+                type?: string | null,
+                url?: string | null,
+                cross_table_content?: {
+                  size_data?: {
+                    row_data?: string[] | null
+                  }[] | null,
+                  column_title?: string | null,
+                  column_unit?: {
+                    default_unit?: string | null,
+                    unit_type?: string | null,
+                    convert_unit?: string | null
+                  } | null,
+                  remark?: string | null,
+                  row_title?: string | null,
+                  row_unit?: {
+                    convert_unit?: string | null,
+                    default_unit?: string | null,
+                    unit_type?: string | null
+                  } | null
+                } | null,
+                table_content?: {
+                  country_size?: {
+                    country_size_data?: {
+                      country?: string | null,
+                      data?: string[] | null
+                    }[] | null,
+                    cover_attribute?: boolean | null,
+                    status?: boolean | null
+                  } | null,
+                  remark?: string | null,
+                  size_data?: {
+                    row_data?: string[] | null
+                  }[] | null,
+                  unit?: {
+                    unit_type?: string | null,
+                    convert_unit?: string | null,
+                    default_unit?: string | null
+                  } | null
+                } | null
+              }[] | null,
+              tab_name?: string | null
+            }[] | null,
+            text?: string | null,
+            title?: string | null,
+            type?: string | null
+          }[] | null,
+          tab_name?: string | null
+        }[] | null
+      }[] | null,
+      title?: string | null,
+      update_time?: string | null,
+      create_time?: string | null
+    }[] | null,
+    total?: number | null,
+    has_next?: boolean | null,
+    page_num?: number | null,
+    page_size?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateASizeChart
+
+`sizeChart.updateASizeChart`
+
+Update a size chart. After the update, the product sizes will prioritize displaying the latest data. Required access scope * `write_product_sizechart`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.sizeChart.updateASizeChart({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `req` | `object` | No | Request parameters. |
+
+<AccordionGroup>
+<Accordion title="req full type">
+
+```text
+{
+  status?: boolean,
+  collection_list?: string[],
+  languages?: string[],
+  product_list?: string[],
+  size_chart_id: string,
+  contents?: {
+    cross_table_content?: {
+      size_data: {
+        row_data: string[]
+      }[],
+      column_title?: string,
+      column_unit?: {
+        convert_unit?: string,
+        default_unit?: string,
+        unit_type?: string
+      },
+      remark?: string,
+      row_title?: string,
+      row_unit?: {
+        convert_unit?: string,
+        default_unit?: string,
+        unit_type?: string
+      }
+    },
+    table_content?: {
+      remark?: string,
+      size_data: {
+        row_data: string[]
+      }[],
+      unit?: {
+        default_unit?: string,
+        unit_type?: string,
+        convert_unit?: string
+      },
+      country_size?: {
+        cover_attribute?: boolean,
+        status?: boolean,
+        country_size_data: {
+          country: string,
+          data: string[]
+        }[]
+      }
+    },
+    tabs?: {
+      tab_content?: {
+        url?: string,
+        cross_table_content?: {
+          column_title?: string,
+          column_unit?: {
+            convert_unit?: string,
+            default_unit?: string,
+            unit_type?: string
+          },
+          remark?: string,
+          row_title?: string,
+          row_unit?: {
+            default_unit?: string,
+            unit_type?: string,
+            convert_unit?: string
+          },
+          size_data: {
+            row_data: string[]
+          }[]
+        },
+        table_content?: {
+          country_size?: {
+            country_size_data: {
+              country: string,
+              data: string[]
+            }[],
+            cover_attribute?: boolean,
+            status?: boolean
+          },
+          remark?: string,
+          size_data: {
+            row_data: string[]
+          }[],
+          unit?: {
+            convert_unit?: string,
+            default_unit?: string,
+            unit_type?: string
+          }
+        },
+        tabs?: {
+          tab_content?: {
+            type: string,
+            url?: string,
+            cross_table_content?: {
+              remark?: string,
+              row_title?: string,
+              row_unit?: {
+                convert_unit?: string,
+                default_unit?: string,
+                unit_type?: string
+              },
+              size_data: {
+                row_data: string[]
+              }[],
+              column_title?: string,
+              column_unit?: {
+                convert_unit?: string,
+                default_unit?: string,
+                unit_type?: string
+              }
+            },
+            table_content?: {
+              size_data: {
+                row_data: string[]
+              }[],
+              unit?: {
+                default_unit?: string,
+                unit_type?: string,
+                convert_unit?: string
+              },
+              country_size?: {
+                country_size_data: {
+                  country: string,
+                  data: string[]
+                }[],
+                cover_attribute?: boolean,
+                status?: boolean
+              },
+              remark?: string
+            },
+            text?: string,
+            title?: string
+          }[],
+          tab_name: string
+        }[],
+        text?: string,
+        title?: string,
+        type: string
+      }[],
+      tab_name: string
+    }[],
+    text?: string,
+    title?: string,
+    type: string,
+    url?: string
+  }[],
+  applicable_product_type?: string,
+  title?: string,
+  applicable_attribute_list?: string[],
+  language_scope?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    size_chart_id?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
