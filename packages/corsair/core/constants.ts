@@ -1072,6 +1072,7 @@ export const BaseProviders = [
 	'turbotpipes',
 	'turso',
 	'twelvedata',
+	'twentycrm',
 	'twentyfirst',
 	'twentyonerisk',
 	'twilio',
@@ -2246,6 +2247,7 @@ export const ProviderDisplayNames = {
 	turbotpipes: 'Turbot Pipes',
 	turso: 'Turso',
 	twelvedata: 'Twelve Data',
+	twentycrm: 'Twenty CRM',
 	twentyfirst: '21st',
 	twentyonerisk: 'TwentyOneRisk',
 	twilio: 'Twilio',
@@ -3427,6 +3429,7 @@ export type AllProviders =
 	| 'turbotpipes'
 	| 'turso'
 	| 'twelvedata'
+	| 'twentycrm'
 	| 'twentyfirst'
 	| 'twentyonerisk'
 	| 'twilio'
