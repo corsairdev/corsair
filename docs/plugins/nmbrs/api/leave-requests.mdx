@@ -1,0 +1,168 @@
+---
+title: "Nmbrs API: Leave Requests"
+sidebarTitle: "Leave Requests"
+description: "Nmbrs API reference for Leave Requests: 3 `nmbrs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leaveRequests.create`
+
+Create a leave request for a specific employee, including the status of the request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.leaveRequests.create({
+	employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2',
+	startDate: '2025-04-01',
+	endDate: '2025-04-01',
+	hours: 3.5,
+	leaveGroupId: '5b6a77c7-6abe-4f31-93dc-2692169e3ea4',
+	status: 'approved',
+	type: 'takeUp',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+| `hours` | `number` | Yes | Amount of hours to be registered on this hour component |
+| `leaveGroupId` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `status` | `pending \| approved \| rejected \| cancelled` | Yes | Status of the leave request |
+| `type` | `takeUp \| buildUp \| expired` | Yes | Usage type of the leave request |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  leaveRequestId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`leaveRequests.delete`
+
+To delete a leave request made by an employee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.leaveRequests.delete({ employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2', leaverequestId: '5b6a77c7-6abe-4f31-93dc-2692169e3ea4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `leaverequestId` | `string` | Yes | Unique identifier of a leave request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## listByCompany
+
+`leaveRequests.listByCompany`
+
+Get leave request history of employees.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.leaveRequests.listByCompany({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `changedFrom` | `string` | No | Filter for results starting from this changedAt date |
+| `employeeId` | `string` | No | Filter for results for a specific employee |
+| `year` | `number` | No | Year of the search, takes the current year of the company when left empty |
+| `status` | `Approved \| Pending \| Rejected \| Cancelled` | No | Filter based on the status of leave requests |
+| `type` | `Withdrawal \| Store \| Expired` | No | Filter based on the usage type of leave requests |
+| `leaveGroupId` | `string` | No | Filter for results for a specific leave group |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    employeeId?: string | null,
+    EmployeeLeaveRequests?: {
+      leaveRequestsId?: string | null,
+      leaveGroupId?: string | null,
+      status?: string | null,
+      type?: string | null,
+      startDate?: string | null,
+      endDate?: string | null,
+      hours?: number | null,
+      createdAt?: string | null,
+      changedAt?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

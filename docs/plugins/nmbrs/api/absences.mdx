@@ -1,0 +1,147 @@
+---
+title: "Nmbrs API: Absences"
+sidebarTitle: "Absences"
+description: "Nmbrs API reference for Absences: 2 `nmbrs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`absences.create`
+
+Create an employee absence: opens a new absence dossier and records the first absence registration. Covers both legacy Absence_Insert and Absence2_Insert operations. The returned absenceDossierId matches absenceDossierId on dossiers in GET /api/companies/&#123;companyId&#125;/employees/absences. The returned absenceId matches absenceId in the employeeAbsences array of that GET response. remark must not contain medical information. The first workflow action in Nmbrs is applied by default; selecting a task is out of scope for this API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.absences.create({
+	companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c',
+	employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2',
+	startDate: '2026-05-12',
+	registrationStartDate: '2026-05-12',
+	percentage: 100,
+	remark: null,
+	dossierType: 8,
+	cause: 'unknown',
+	caseManagerId: null,
+	mobilityIssues: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `startDate` | `string` | Yes | — |
+| `registrationStartDate` | `string` | Yes | — |
+| `percentage` | `number` | Yes | — |
+| `remark` | `string \| null` | No | Optional remark; must not contain medical information. |
+| `dossierType` | `8 \| 9 \| 10 \| 11 \| 12 \| 13 \| 14 \| 15 \| 16 \| 17 \| 18 \| 19` | Yes | Absence dossier type identifier (SIVI 2017 / SIVI 2022). Matches `absenceDossierType` on dossiers returned by GET employee absences. \| Value \| Description \| \| --- \| --- \| \| 8 \| Geen vangnetgeval / Ziekte \| \| 9 \| Verzuim a.g.v. van zwangerschap en/of bevalling \| \| 10 \| Verzuim a.g.v. van orgaandonatie \| \| 11 \| WW uitkering en meer dan xx weken verzuim \| \| 12 \| Uitzendkracht of oproepkracht \| \| 13 \| Beëindiging dienstverband tijdens verzuim \| \| 14 \| Gedeeltelijk ao verzuim binnen \| \| 15 \| Bijzonder dienstverband \| \| 16 \| Overige oorzaken \| \| 17 \| Zwangerschapsverlof (WAZO) \| \| 18 \| Adoptieverlof (WAZO) \| \| 19 \| Pleegzorgverlof (WAZO) \| |
+| `cause` | `unknown \| trafficAccident \| workRelatedAccident` | Yes | Absence cause for the dossier. Matches `absenceCause` on dossiers returned by GET employee absences. \| Value \| Description \| \| --- \| --- \| \| unknown \| Unknown, Insufficient Information \| \| trafficAccident \| Traffic accident with recourse possibilities \| \| workRelatedAccident \| Work related accident \| |
+| `caseManagerId` | `string \| null` | No | Optional case manager; null when no case manager is assigned. |
+| `mobilityIssues` | `boolean` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  absenceDossierId?: string | null,
+  absenceId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByCompany
+
+`absences.listByCompany`
+
+Get absences (sickness) history of all employees within a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.absences.listByCompany({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `changedFrom` | `string` | No | Filter for results starting from this changedAt date |
+| `createdFrom` | `string` | No | Filter for results starting from this createdAt date |
+| `employeeId` | `string` | No | Filter for results for a specific employee |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    employeeId?: string | null,
+    employeeAbsenceDossiers?: {
+      absenceDossierId?: string | null,
+      absenceDossierType?: string | null,
+      absenceCause?: string | null,
+      caseManager?: string | null,
+      mobilityIssues?: boolean | null,
+      createdAt?: string | null | null,
+      changedAt?: string | null | null,
+      employeeAbsences?: {
+        absenceId?: string | null,
+        percentage?: number | null,
+        startDate?: string | null | null,
+        registrationStartDate?: string | null | null,
+        endDate?: string | null | null,
+        registrationEndDate?: string | null | null,
+        remark?: string | null,
+        createdAt?: string | null | null,
+        changedAt?: string | null | null
+      }[] | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,416 @@
+---
+title: "Nmbrs API: Employees"
+sidebarTitle: "Employees"
+description: "Nmbrs API reference for Employees: 4 `nmbrs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employees.create`
+
+Create a new employee in a company. Using this call, you can create an employee with personal information added to the employee. An employeeId will be returned and can be used to update other employee endpoints as contracts, schedule, salary, etc.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.employees.create({
+	companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c',
+	PersonalInfo: {
+		basicInfo: {
+			employeeNumber: 98072,
+			firstName: 'John',
+			firstNameInFull: 'string',
+			prefix: 'van der',
+			initials: 'string',
+			lastName: 'Doe',
+			employeeType: 'applicant',
+		},
+		birthInfo: {
+			birthDate: '1980-02-27',
+			birthCountryCodeISO: 'NL',
+			nationalityCodeISO: 'PT',
+			deceasedOn: '1980-02-27',
+			gender: 'unspecified',
+		},
+		contactInfo: {
+			privateEmail: 'doe@private.com',
+			businessEmail: 'doe@business.com',
+			businessPhone: '+351222222',
+			businessMobilePhone: '+351222222',
+			privatePhone: '+351222222',
+			privateMobilePhone: '+351222222',
+			otherPhone: '+351222222',
+		},
+		partnerInfo: { partnerPrefix: 'string', partnerName: 'string', ascriptionCode: 0 },
+		period: { year: 2021, period: 4 },
+	},
+	AdditionalEmployeeInfo: { inServiceDate: '2019-08-24', defaultEmployeeTemplate: '5b6a77c7-6abe-4f31-93dc-2692169e3ea4' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `PersonalInfo` | `object` | No | Detailed employee object |
+| `AdditionalEmployeeInfo` | `object` | No | Payroll employees are created to be used on the payroll run |
+
+<AccordionGroup>
+<Accordion title="PersonalInfo full type">
+
+```text
+{
+  basicInfo?: {
+    employeeNumber?: number,
+    firstName?: string | null,
+    firstNameInFull?: string | null,
+    prefix?: string | null,
+    initials?: string | null,
+    lastName: string,
+    employeeType: applicant | newHire | payroll | formerPayroll | external | formerExternal | rejectedApplicant
+  },
+  birthInfo?: {
+    birthDate?: string | null,
+    birthCountryCodeISO?: string | null,
+    nationalityCodeISO?: string | null,
+    deceasedOn?: string | null,
+    gender?: unspecified | male | female | unknown | null
+  },
+  contactInfo?: {
+    privateEmail?: string | null,
+    businessEmail?: string | null,
+    businessPhone?: string | null,
+    businessMobilePhone?: string | null,
+    privatePhone?: string | null,
+    privateMobilePhone?: string | null,
+    otherPhone?: string | null
+  },
+  partnerInfo?: {
+    partnerPrefix?: string | null,
+    partnerName?: string | null,
+    maritalStatus?: married | unmarried | livingTogether | divorced | registeredPartner | widowWidower | notSpecified | null,
+    ascriptionCode?: number | null
+  },
+  period?: {
+    year?: number,
+    period?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="AdditionalEmployeeInfo full type">
+
+```text
+{
+  inServiceDate?: string,
+  defaultEmployeeTemplate?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  employeeId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`employees.get`
+
+Get detailed information about a specific employee. The data returned is detailed and refers to the latest entry on current period of the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.employees.get({ employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    employeeId?: string | null,
+    personalInfo?: {
+      personalInfoId?: string | null,
+      basicInfo?: {
+        employeeNumber?: number | null,
+        firstName?: string | null | null,
+        firstNameInFull?: string | null | null,
+        prefix?: string | null | null,
+        initials?: string | null | null,
+        lastName?: string | null,
+        employeeType?: string | null
+      } | null,
+      birthInfo?: {
+        birthDate?: string | null | null,
+        birthCountry?: {
+          codeISO?: string | null,
+          description?: string | null
+        } | null,
+        nationality?: {
+          codeISO?: string | null,
+          description?: string | null
+        } | null,
+        deceasedOn?: string | null | null,
+        gender?: string | null | null
+      } | null,
+      contactInfo?: {
+        privateEmail?: string | null | null,
+        businessEmail?: string | null | null,
+        businessPhone?: string | null | null,
+        businessMobilePhone?: string | null | null,
+        privatePhone?: string | null | null,
+        privateMobilePhone?: string | null | null,
+        otherPhone?: string | null | null
+      } | null,
+      partnerInfo?: {
+        partnerPrefix?: string | null | null,
+        partnerName?: string | null | null,
+        ascription?: {
+          code?: number | null,
+          ascription?: string | null | null
+        } | null,
+        maritalStatus?: string | null
+      } | null,
+      emergencyInfo?: {
+        emergencyContact?: string | null | null,
+        emergencyPhone?: string | null | null,
+        emergencyRelationship?: string | null | null
+      } | null,
+      period?: {
+        year?: number | null,
+        period?: number | null
+      } | null,
+      createdAt?: string | null
+    } | null,
+    manager?: {
+      managerId?: string | null,
+      number?: number | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      gender?: string | null,
+      department?: {
+        departmentId?: string | null,
+        code?: number | null,
+        description?: string | null
+      } | null,
+      function?: {
+        functionId?: string | null,
+        code?: number | null,
+        description?: string | null
+      } | null,
+      phoneNumber?: string | null,
+      cellphone?: string | null,
+      fax?: string | null,
+      email?: string | null
+    } | null,
+    department?: {
+      departmentId?: string | null,
+      code?: number | null,
+      description?: string | null
+    } | null,
+    function?: {
+      functionId?: string | null,
+      code?: number | null,
+      description?: string | null
+    } | null,
+    address?: {
+      addressId?: string | null,
+      isDefault?: boolean | null | string | null,
+      type?: string | null,
+      street?: string | null,
+      houseNumber?: string | null | null,
+      houseNumberAddition?: string | null | null,
+      postalCode?: string | null | null,
+      city?: string | null,
+      stateProvince?: string | null | null,
+      countryISOCode?: string | null | null,
+      period?: {
+        year?: number | null,
+        period?: number | null
+      } | null,
+      createdAt?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByCompany
+
+`employees.listByCompany`
+
+Get list of all employees from a company. Returns the current period data of each employee. Useful to map the employees available.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.employees.listByCompany({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `employeeType` | `string` | No | Type of the employee. You can send a list of types to be retrieved. Possible types: applicant, newHire, payroll, formerPayroll, external, formerExternal, rejectedApplicant |
+| `employeeId` | `string` | No | Filter for results for a specific employee |
+| `createdFrom` | `string` | No | Filter for results starting from this createdAt date |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    employeeId?: string | null,
+    employeeBasicInfo?: {
+      employeeNumber?: number | null,
+      firstName?: string | null | null,
+      firstNameInFull?: string | null | null,
+      prefix?: string | null | null,
+      initials?: string | null | null,
+      lastName?: string | null,
+      employeeType?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByPayrollRun
+
+`employees.listByPayrollRun`
+
+Get the employees that are processed in a specific payroll run.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.employees.listByPayrollRun({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', payrollRunId: 'ca34db07-5a03-4cf3-b487-469eea59f1b2', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `payrollRunId` | `string` | Yes | Unique identifier of the payroll run |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `year` | `number` | No | Year of the search (use together with the period). If empty, returns the current period. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    employeeId?: string | null,
+    employeeNumber?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

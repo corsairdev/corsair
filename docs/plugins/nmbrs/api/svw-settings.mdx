@@ -1,0 +1,263 @@
+---
+title: "Nmbrs API: Svw Settings"
+sidebarTitle: "Svw Settings"
+description: "Nmbrs API reference for Svw Settings: 3 `nmbrs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`svwSettings.create`
+
+Create SVW settings of a specific employee. A new SVW settings entry will be created in Nmbrs, starting from the applied start period.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.svwSettings.create({
+	employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2',
+	ZW: true,
+	WW: true,
+	waoWia: true,
+	natureOfEmployment: 1,
+	phaseClassification: 1,
+	codeZvw: 'A',
+	taxSequenceNumber: 0,
+	incomeRelatedContributionZvw: 0,
+	influenceObligedInsurance: 0,
+	wageCostBenefit: { code: 0, endPeriod: 0, endYear: 0 },
+	CAO: 9999,
+	hirerCAO: 9999,
+	period: { year: 2021, period: 4 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `ZW` | `boolean` | No | — |
+| `WW` | `boolean` | No | — |
+| `waoWia` | `boolean` | No | — |
+| `natureOfEmployment` | `number` | Yes | - 1 - 4 - 6 - 7 - 11 - 18 - 21 - 22 - 23 - 24 - 79 - 81 - 82 - 83 |
+| `phaseClassification` | `number` | No | Only applied when nature of employment is 11 \| Temporary worker - 1 - 3 - 4 - 5 - 6 - 17 - 18 - 19 - 38 - 40 - 41 - 43 |
+| `codeZvw` | `A \| B \| G \| H \| I \| K \| L \| M \| N` | Yes | — |
+| `taxSequenceNumber` | `number` | Yes | — |
+| `incomeRelatedContributionZvw` | `number` | Yes | - 0 - 1 - 2 - 3 |
+| `influenceObligedInsurance` | `0 \| A \| B \| D \| E` | Yes | — |
+| `wageCostBenefit` | `object` | No | — |
+| `CAO` | `number` | No | — |
+| `hirerCAO` | `number` | No | Only applied in case nature of employment is Payrolling |
+| `period` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="wageCostBenefit full type">
+
+```text
+{
+  code?: number,
+  endPeriod?: number,
+  endYear?: number
+}
+```
+</Accordion>
+
+<Accordion title="period full type">
+
+```text
+{
+  year?: number,
+  period?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  employeeSVWSettingsId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCompany
+
+`svwSettings.getCompany`
+
+Retrieve the company's SVW table (Dutch social insurance) settings, including sector classification, collective labour agreement (CAO) codes, and employer contribution rates for WGA, ZW, and AOF. These settings determine the employer's social insurance obligations for payroll processing.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.svwSettings.getCompany({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `period` | `number` | No | Period of the search (use together with the year). If empty, returns the current period. |
+| `year` | `number` | No | Year of the search (use together with the period). If empty, returns the current period. |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `createdFrom` | `string` | No | Filter for results starting from this createdAt date |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    SVWSettingsId?: string | null,
+    ownRiskDifWGA?: boolean | null,
+    ownRiskHealthCare?: boolean | null,
+    AOF?: string | null,
+    diffWGAWn?: number | null,
+    diffWGAWg?: number | null,
+    zwWg?: number | null,
+    sector?: {
+      sectorCode?: string | null,
+      description?: string | null
+    } | null,
+    CAO?: {
+      CAOCode?: string | null,
+      description?: string | null
+    } | null,
+    period?: {
+      year?: number | null,
+      period?: number | null
+    } | null,
+    createdAt?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEmployees
+
+`svwSettings.listEmployees`
+
+Get SVW settings of employees of a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.svwSettings.listEmployees({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `createdFrom` | `string` | No | Filter for results starting from this createdAt date |
+| `employeeId` | `string` | No | Filter for results for a specific employee |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    employeeId?: string | null,
+    employeeSVWSettings?: {
+      employeeId?: string | null,
+      ZW?: boolean | null,
+      WW?: boolean | null,
+      waoWia?: boolean | null,
+      natureOfEmployment?: string | null,
+      phaseClassification?: string | null,
+      taxSequenceNumber?: number | null,
+      codeZvw?: string | null,
+      incomeRelatedContributionZvw?: string | null,
+      influenceObligedInsurance?: string | null,
+      wageCostBenefit?: {
+        code?: number | null,
+        description?: string | null,
+        endPeriod?: number | null,
+        endYear?: number | null
+      } | null,
+      CAO?: {
+        code?: number | null,
+        CAODescription?: string | null
+      } | null,
+      hirerCAO?: {
+        code?: number | null,
+        CAODescription?: string | null
+      } | null,
+      period?: {
+        year?: number | null,
+        period?: number | null
+      } | null,
+      createdAt?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

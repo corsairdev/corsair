@@ -1,0 +1,78 @@
+---
+title: "Nmbrs API: Parental Leave"
+sidebarTitle: "Parental Leave"
+description: "Nmbrs API reference for Parental Leave: 1 `nmbrs.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listByCompany
+
+`parentalLeave.listByCompany`
+
+Retrieve the parental leave history for all employees in a company. Returns registered parental leave periods including start date, end date, and leave type. For general leave requests, use the leave requests endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.parentalLeave.listByCompany({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `createdFrom` | `string` | No | Filter for results starting from this createdAt date |
+| `employeeId` | `string` | No | Filter for results for a specific employee |
+| `year` | `number` | No | Year of the search, takes the current year of the company when left empty |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    employeeId?: string | null,
+    EmployeeParentalLeaves?: {
+      parentalLeaveId?: string | null,
+      parentalLeaveType?: {
+        code?: string | null,
+        description?: string | null
+      } | null,
+      startBalance?: number | null,
+      taxSequenceNumber?: number | null | null,
+      startDate?: string | null,
+      endDate?: string | null | null,
+      createdAt?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

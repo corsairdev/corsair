@@ -1,0 +1,244 @@
+---
+title: "Nmbrs API: Schedules"
+sidebarTitle: "Schedules"
+description: "Nmbrs API reference for Schedules: 3 `nmbrs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`schedules.create`
+
+Update the schedule of a specific employee. A new schedule entry will be created in Nmbrs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.schedules.create({ employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2', startDate: '2021-01-01T09:29:18Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `startDate` | `string` | Yes | — |
+| `hoursPerWeek` | `number \| null` | No | — |
+| `week1` | `object` | No | Schedule hours |
+| `week2` | `object` | No | Schedule hours |
+
+<AccordionGroup>
+<Accordion title="week1 full type">
+
+```text
+{
+  hoursMonday?: number,
+  hoursTuesday?: number,
+  hoursWednesday?: number,
+  hoursThursday?: number,
+  hoursFriday?: number,
+  hoursSaturday?: number,
+  hoursSunday?: number
+}
+```
+</Accordion>
+
+<Accordion title="week2 full type">
+
+```text
+{
+  hoursMonday?: number,
+  hoursTuesday?: number,
+  hoursWednesday?: number,
+  hoursThursday?: number,
+  hoursFriday?: number,
+  hoursSaturday?: number,
+  hoursSunday?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  scheduleId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCompany
+
+`schedules.listCompany`
+
+Get fulltime schedules settings of a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.schedules.listCompany({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `year` | `number` | No | Year of the search (use together with the period). If empty, returns the current period. |
+| `period` | `number` | No | Period of the search (use together with the year). If empty, returns the current period. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    scheduleNumber?: number | null,
+    scheduleCalcMethod?: {
+      calcMethod?: number | null,
+      calcMethodDescription?: string | null
+    } | null,
+    hours?: {
+      monday?: number | null,
+      tuesday?: number | null,
+      wednesday?: number | null,
+      thursday?: number | null,
+      friday?: number | null,
+      saturday?: number | null,
+      sunday?: number | null,
+      monday2?: number | null,
+      tuesday2?: number | null,
+      wednesday2?: number | null,
+      thursday2?: number | null,
+      friday2?: number | null,
+      saturday2?: number | null,
+      sunday2?: number | null
+    } | null,
+    createdAt?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEmployees
+
+`schedules.listEmployees`
+
+Get schedules from all employees of a company. For each employee, this call returns the mutation history.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.schedules.listEmployees({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `createdFrom` | `string` | No | Filter for results starting from this createdAt date |
+| `employeeId` | `string` | No | Filter for results for a specific employee |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    employeeId?: string | null,
+    schedules?: {
+      scheduleId?: string | null,
+      startDate?: string | null,
+      parttimePercentage?: number | null,
+      hoursPerWeek?: number | null,
+      daysPerWeek?: number | null,
+      week1?: {
+        hoursMonday?: number | null,
+        hoursTuesday?: number | null,
+        hoursWednesday?: number | null,
+        hoursThursday?: number | null,
+        hoursFriday?: number | null,
+        hoursSaturday?: number | null,
+        hoursSunday?: number | null
+      } | null,
+      week2?: {
+        hoursMonday?: number | null,
+        hoursTuesday?: number | null,
+        hoursWednesday?: number | null,
+        hoursThursday?: number | null,
+        hoursFriday?: number | null,
+        hoursSaturday?: number | null,
+        hoursSunday?: number | null
+      } | null,
+      createdAt?: string | null
+    }[] | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

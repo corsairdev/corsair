@@ -755,6 +755,7 @@ export const BaseProviders = [
 	'neverbounce',
 	'newsapi',
 	'nextdns',
+	'nmbrs',
 	'nocodb',
 	'nocrm',
 	'northflank',
@@ -1988,6 +1989,7 @@ export const ProviderDisplayNames = {
 	neverbounce: 'NeverBounce',
 	newsapi: 'NewsAPI',
 	nextdns: 'NextDNS',
+	nmbrs: 'Nmbrs',
 	nocodb: 'NocoDB',
 	nocrm: 'noCRM',
 	northflank: 'Northflank',
@@ -3228,6 +3230,7 @@ export type AllProviders =
 	| 'neverbounce'
 	| 'newsapi'
 	| 'nextdns'
+	| 'nmbrs'
 	| 'nocodb'
 	| 'nocrm'
 	| 'northflank'

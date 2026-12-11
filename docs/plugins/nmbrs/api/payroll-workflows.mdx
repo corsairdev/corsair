@@ -1,0 +1,81 @@
+---
+title: "Nmbrs API: Payroll Workflows"
+sidebarTitle: "Payroll Workflows"
+description: "Nmbrs API reference for Payroll Workflows: 1 `nmbrs.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`payrollWorkflows.get`
+
+Retrieve the payroll processing workflow of a company for a given year, including every track (payroll run, wage tax declaration, pension export, period) and the status of each action within it. Provide only the year to retrieve all periods of that year in a single call. Add a period to narrow the result to one period. If neither is provided, the current year is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.payrollWorkflows.get({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `year` | `number` | No | Year of the search. If empty, returns the current year. |
+| `period` | `number` | No | Period of the search (use together with the year). If empty, returns all periods of the year. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    year?: number | null,
+    periods?: {
+      period?: number | null,
+      tracks?: {
+        name?: string | null,
+        status?: string | null,
+        actions?: {
+          action?: {
+            code?: number | null,
+            label?: string | null
+          } | null,
+          status?: {
+            code?: number | null,
+            label?: string | null
+          } | null,
+          runAt?: string | null | null
+        }[] | null
+      }[] | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
