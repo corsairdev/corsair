@@ -163,12 +163,12 @@ export function employmenthero<const T extends EmploymentheroPluginOptions>(
 			if (local?.trim()) {
 				const keys = ctx.keys;
 				if (!keys) return local;
-				const [stored, refreshToken] = await Promise.all([
+				const [stored, refreshToken, expiresAt] = await Promise.all([
 					storedKey(() => keys.get_access_token()),
 					storedKey(() => keys.get_refresh_token()),
+					storedKey(() => keys.get_expires_at()),
 				]);
 				const canRefresh =
-					stored &&
 					refreshToken &&
 					(ctx.hub ||
 						(await storedKey(
@@ -177,14 +177,18 @@ export function employmenthero<const T extends EmploymentheroPluginOptions>(
 									await keys.get_integration_credentials()
 								).client_secret,
 						)));
-				if (!canRefresh) return stored || local;
+				if (!canRefresh)
+					return stored && (!expiresAt || Number(expiresAt) > Date.now() / 1000)
+						? stored
+						: local;
 			}
 			if (!ctx.keys) throw new AuthMissingError('employmenthero', 'oauth_2');
-			return getOAuthAccessToken(ctx, {
+			const token = await getOAuthAccessToken(ctx, {
 				plugin: 'employmenthero',
 				tokenUrl: TOKEN_URL,
 				tokenAuthMethod: 'body',
 			});
+			return token.trim() || local || token;
 		},
 	} satisfies InternalEmploymentheroPlugin;
 }

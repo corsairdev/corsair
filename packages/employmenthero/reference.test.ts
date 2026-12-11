@@ -158,9 +158,13 @@ describe('Employment Hero HR response contracts', () => {
 		);
 	});
 
-	it.each(['harbor', 'default'])(
-		'refreshes the per-tenant access token and persists the rotated refresh token for %s',
-		async (tenantId) => {
+	it.each([
+		['harbor', 'mock-expired-token'],
+		['default', 'mock-expired-token'],
+		['default', null],
+	])(
+		'refreshes the per-tenant access token and persists the rotated refresh token for %s with access token %p',
+		async (tenantId, accessToken) => {
 			const db = createTestDatabase();
 			try {
 				await createIntegrationAndAccount(db.db, 'employmenthero', tenantId);
@@ -177,7 +181,7 @@ describe('Employment Hero HR response contracts', () => {
 				);
 				const tenant = corsair.withTenant(tenantId).employmenthero;
 				await tenant.keys.issue_new_dek();
-				await tenant.keys.set_access_token('mock-expired-token');
+				await tenant.keys.set_access_token(accessToken);
 				await tenant.keys.set_expires_at('1');
 				await tenant.keys.set_refresh_token('mock-expiring-refresh');
 				const fetch = jest
