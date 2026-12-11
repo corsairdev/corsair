@@ -75,13 +75,10 @@ it('verifies a rotated HMAC on the exact raw bytes and strips the stack key', as
 
 it('verifies an RSA-PSS certificate signature with the regional public key', async () => {
 	const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });
+	const publicKey = pair.publicKey.export({ type: 'pkcs1', format: 'pem' });
 	jest
 		.mocked(fetch)
-		.mockResolvedValueOnce(
-			Response.json({
-				'signing-key': pair.publicKey.export({ type: 'pkcs1', format: 'pem' }),
-			}),
-		);
+		.mockResolvedValueOnce(Response.json({ 'signing-key': publicKey }));
 	const raw = JSON.stringify(entryUpdate());
 	const sig = sign('sha256', Buffer.from(raw), {
 		key: pair.privateKey,
