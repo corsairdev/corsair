@@ -1,0 +1,362 @@
+---
+title: "QuickBooks Time API: Locations"
+sidebarTitle: "Locations"
+description: "QuickBooks Time API reference for Locations: 3 `tsheets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`locations.create`
+
+Add one or more locations to your company. Inspect the per-item status before retrying a batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.tsheets.api.locations.create({
+	data: [{
+		addr1: '235 E Colchester Dr',
+		addr2: '101',
+		city: 'Eagle',
+		state: 'ID',
+		zip: '83616',
+		country: 'US',
+		formatted_address: '235 E Colchester Dr, Meridian, ID 83646',
+		active: true,
+		label: 'TSheets HQ',
+		notes: 'Please use front door',
+		linked_objects: {
+			jobcodes: [3656485],
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  addr1?: string,
+  addr2?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  active?: boolean,
+  latitude?: number,
+  longitude?: number,
+  notes?: string,
+  linked_objects?: Record<string, any>,
+  formatted_address?: string,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    locations?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      addr1?: string | null,
+      addr2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      formatted_address?: string | null,
+      country?: string | null,
+      active?: boolean | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      place_id?: string | null,
+      place_id_hash?: string | null,
+      label?: string | null,
+      notes?: string | null,
+      geocoding_status?: string | null,
+      created?: string | null,
+      last_modified?: string | null,
+      linked_objects?: {
+        jobcodes?: number[] | null
+      } | null,
+      geofence_config_id?: any | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    jobcodes?: Record<string, {
+      id?: number | null,
+      active?: boolean | null,
+      parent_id?: number | null,
+      assigned_to_all?: boolean | null,
+      type?: string | null,
+      billable?: boolean | null,
+      billable_rate?: number | null,
+      short_code?: string | null,
+      name?: string | null,
+      created?: string | null,
+      last_modified?: string | null,
+      has_children?: boolean | null,
+      required_customfields?: number[] | null,
+      filtered_customfielditems?: Record<string, number[]> | null,
+      locations?: number[] | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`locations.list`
+
+Retrieves a list of all locations associated with your company, with optional filters to narrow down the results. Increment page while more is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.locations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | Comma separated list of one or more location ids you'd like to filter on. Only locations with an id set to one of these values will be returned. If omitted, all locations matching other specified filters are returned. |
+| `active` | `yes \| no \| both` | No | 'yes', 'no', or 'both'. Default is 'yes'. If a location is active, it is available for selection during time entry. |
+| `geocoding_status` | `string[]` | No | Comma separated list of one or more of the following values: 'none', 'in_progress', 'retry', 'error', or 'complete'. If omitted, all locations matching other specified filters are returned. |
+| `modified_before` | `string` | No | Only locations modified before this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm) |
+| `modified_since` | `string` | No | Only locations modified since this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm) |
+| `supplemental_data` | `yes \| no` | No | 'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned. |
+| `limit` | `number` | No | Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. |
+| `page` | `number` | No | Represents the page of results you'd like to retrieve. Default is 1. |
+| `by_jobcode_assignment` | `boolean` | No | true or false. If specified, only locations mapped to a jobcode the user is assigned to will be returned. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    locations?: Record<string, {
+      id?: number | null,
+      addr1?: string | null,
+      addr2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      formatted_address?: string | null,
+      active?: boolean | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      place_id?: string | null,
+      place_id_hash?: string | null,
+      label?: string | null,
+      notes?: string | null,
+      geocoding_status?: string | null,
+      created?: string | null,
+      last_modified?: string | null,
+      linked_objects?: {
+        jobcodes?: number[] | null
+      } | null,
+      geofence_config_id?: any | null
+    }> | null
+  } | null,
+  more?: boolean | null,
+  supplemental_data?: {
+    jobcodes?: Record<string, {
+      id?: number | null,
+      active?: boolean | null,
+      parent_id?: number | null,
+      assigned_to_all?: boolean | null,
+      type?: string | null,
+      billable?: boolean | null,
+      billable_rate?: number | null,
+      short_code?: string | null,
+      name?: string | null,
+      created?: string | null,
+      last_modified?: string | null,
+      has_children?: boolean | null,
+      required_customfields?: any[] | null,
+      filtered_customfielditems?: string | null,
+      locations?: number[] | null
+    }> | null,
+    geofence_configs?: Record<string, {
+      id?: number | null,
+      active?: boolean | null,
+      type?: string | null,
+      type_id?: number | null,
+      enabled?: boolean | null,
+      radius?: number | null,
+      created?: string | null,
+      last_modified?: string | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`locations.update`
+
+Edit one or more locations in your company. Inspect the per-item status before retrying a batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.tsheets.api.locations.update({
+	data: [{
+		id: 742413,
+		addr1: '235 E Colchester Dr',
+		addr2: '101',
+		city: 'Eagle',
+		state: 'ID',
+		zip: '83616',
+		country: 'US',
+		formatted_address: '235 E Colchester Dr, Meridian, ID 83646',
+		active: true,
+		label: 'TSheets HQ',
+		notes: 'Please use the front door',
+		linked_objects: {
+			jobcodes: [],
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  addr1?: string,
+  addr2?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  active?: boolean,
+  latitude?: number,
+  longitude?: number,
+  notes?: string,
+  linked_objects?: Record<string, any>,
+  id: number,
+  formatted_address?: string,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    locations?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      addr1?: string | null,
+      addr2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      formatted_address?: string | null,
+      country?: string | null,
+      active?: boolean | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      place_id?: string | null,
+      place_id_hash?: string | null,
+      label?: string | null,
+      notes?: string | null,
+      geocoding_status?: string | null,
+      created?: string | null,
+      last_modified?: string | null,
+      linked_objects?: Record<string, any> | null,
+      geofence_config_id?: any | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    jobcodes?: Record<string, {
+      id?: number | null,
+      active?: boolean | null,
+      parent_id?: number | null,
+      assigned_to_all?: boolean | null,
+      type?: string | null,
+      billable?: boolean | null,
+      billable_rate?: number | null,
+      short_code?: string | null,
+      name?: string | null,
+      created?: string | null,
+      last_modified?: string | null,
+      has_children?: boolean | null,
+      required_customfields?: number[] | null,
+      filtered_customfielditems?: Record<string, number[]> | null,
+      locations?: any[] | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

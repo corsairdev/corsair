@@ -1,0 +1,231 @@
+import type { CorsairEndpoint } from 'corsair/core';
+import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { createTsheetsOperation } from './endpoints';
+import { TsheetsManifestSchema, tsheetsManifest } from './endpoints/manifest';
+import type { TsheetsOperationId } from './endpoints/operation-types';
+import type { TsheetsContext } from './index';
+import { tsheets } from './index';
+import wire from './wire-fixtures.json';
+
+const HOST = 'https://rest.tsheets.com';
+const TOKEN = 'mock-tsheets-access-token';
+const client = () => createCorsair({ plugins: [tsheets({ key: TOKEN })] });
+
+describe('published QuickBooks Time routes', () => {
+	it('validates the manifest and has a fixture for every operation', () => {
+		expect(
+			TsheetsManifestSchema.parse(tsheetsManifest)
+				.operations.map(({ id }) => id)
+				.sort(),
+		).toEqual(wire.map(({ id }) => id).sort());
+	});
+
+	it.each(wire)(
+		'sends $method $url',
+		async ({ id, input, method, url, body }) => {
+			const fetch = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(new Response(null, { status: 204 }));
+			const invoke = createTsheetsOperation(
+				id as TsheetsOperationId,
+			) as CorsairEndpoint<TsheetsContext, unknown, unknown>;
+			await expect(
+				invoke({ key: TOKEN } as TsheetsContext, input),
+			).resolves.toEqual({ ok: true, status: 204 });
+			expect(fetch).toHaveBeenCalledTimes(1);
+			const [address, request] = fetch.mock.calls[0] ?? [];
+			expect(address).toBe(`${HOST}${url}`);
+			expect(request?.method).toBe(method);
+			expect(new Headers(request?.headers).get('Authorization')).toBe(
+				`Bearer ${TOKEN}`,
+			);
+			expect(
+				request?.body === undefined ? null : JSON.parse(String(request.body)),
+			).toEqual(body);
+		},
+	);
+});
+
+describe('QuickBooks Time API v1', () => {
+	it('sends CSV filters and follows the documented more flag with the next page', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({
+					results: {
+						timesheets: { '1': { id: 1, user_id: 12, duration: 3600 } },
+					},
+					more: true,
+				}),
+			)
+			.mockResolvedValueOnce(
+				Response.json({ results: { timesheets: {} }, more: false }),
+			);
+		const api = client().tsheets.api;
+		const params = { ids: [1, 2], limit: 1 };
+		await expect(
+			api.timesheets.list({ ...params, page: 1 }),
+		).resolves.toMatchObject({
+			results: { timesheets: { '1': { id: 1 } } },
+			more: true,
+		});
+		await expect(
+			api.timesheets.list({ ...params, page: 2 }),
+		).resolves.toMatchObject({ more: false });
+		expect(fetch.mock.calls[1]?.[0]).toBe(
+			`${HOST}/api/v1/timesheets?ids=1%2C2&limit=1&page=2`,
+		);
+	});
+
+	it.each(['', ' '])(
+		'retains vendor diagnostics after a blank first name (%j)',
+		async (first_name) => {
+			const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+				Response.json(
+					{
+						error: { message: 'A first name is required.' },
+						message: 'A first name is required.',
+					},
+					{ status: 417 },
+				),
+			);
+			await expect(
+				client().tsheets.api.users.update({ data: [{ id: 12, first_name }] }),
+			).rejects.toThrow('QuickBooks Time HTTP 417: A first name is required.');
+			expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+				data: [{ id: 12, first_name }],
+			});
+		},
+	);
+
+	it('sends a documented empty end for live clock-in and preserves mixed item statuses', async () => {
+		const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json({
+				results: {
+					timesheets: {
+						'1': { id: 452, _status_code: 200, _status_message: 'Created' },
+						'2': {
+							_status_code: 406,
+							_status_message: 'Time overlaps an existing entry.',
+							_status_extra: 'User worker@example.com has a conflict.',
+						},
+					},
+				},
+			}),
+		);
+		const draft = {
+			user_id: 12,
+			jobcode_id: 2,
+			type: 'regular' as const,
+			start: '2026-04-15T09:00:00-04:00',
+			end: '',
+		};
+		await expect(
+			client().tsheets.api.timesheets.create({
+				data: [draft, { ...draft, user_id: 13 }],
+			}),
+		).resolves.toMatchObject({
+			results: {
+				timesheets: {
+					'1': { _status_code: 200 },
+					'2': {
+						_status_code: 406,
+						_status_message: 'Time overlaps an existing entry.',
+						_status_extra: 'User [REDACTED] has a conflict.',
+					},
+				},
+			},
+		});
+		expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)).data[0].end).toBe(
+			'',
+		);
+	});
+
+	it('leaves a five-minute rate-limit response to the caller', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ message: 'Too Many Requests' },
+					{ status: 429, headers: { 'Retry-After': '300' } },
+				),
+			);
+		await expect(
+			client().tsheets.api.currentUser.get({}),
+		).rejects.toMatchObject({ status: 429, retryAfter: 300000 });
+		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+
+	it('refreshes OAuth through /grant and retains the rotated token', async () => {
+		const db = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db.db, 'tsheets', 'harbor');
+			const corsair = createCorsair({
+				plugins: [tsheets({ authType: 'oauth_2' })],
+				database: db.db,
+				kek: '0123456789abcdef0123456789abcdef',
+				multiTenancy: true,
+			});
+			await corsair.keys.tsheets.issue_new_dek();
+			await corsair.keys.tsheets.set_client_id('mock-time-client');
+			await corsair.keys.tsheets.set_client_secret('mock-time-secret');
+			const tenant = corsair.withTenant('harbor').tsheets;
+			await tenant.keys.issue_new_dek();
+			await tenant.keys.set_refresh_token('mock-select-refresh');
+			const fetch = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(
+					Response.json({
+						access_token: TOKEN,
+						refresh_token: 'mock-rotated-refresh',
+						expires_in: 3600,
+					}),
+				)
+				.mockResolvedValueOnce(
+					Response.json({
+						results: { users: { '12': { id: 12, first_name: 'Mary' } } },
+					}),
+				);
+			await expect(tenant.api.currentUser.get({})).resolves.toMatchObject({
+				results: { users: { '12': { id: 12 } } },
+			});
+			const [url, init] = fetch.mock.calls[0] ?? [];
+			expect(url).toBe(`${HOST}/api/v1/grant`);
+			expect(new URLSearchParams(String(init?.body)).get('grant_type')).toBe(
+				'refresh_token',
+			);
+			expect(
+				new Headers(fetch.mock.calls[1]?.[1]?.headers).get('Authorization'),
+			).toBe(`Bearer ${TOKEN}`);
+			await expect(tenant.keys.get_refresh_token()).resolves.toBe(
+				'mock-rotated-refresh',
+			);
+		} finally {
+			db.cleanup();
+		}
+	});
+});
+
+it.each(['', ' '])(
+	'does not scrub punctuation from errors for a blank password or username (%j)',
+	async (value) => {
+		const expected = 'The requested value is required.';
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ message: expected }, { status: 417 }),
+			)
+			.mockResolvedValueOnce(
+				Response.json({ message: expected }, { status: 417 }),
+			);
+		const api = client().tsheets.api;
+		await expect(
+			api.users.update({ data: [{ id: 12, password: value }] }),
+		).rejects.toThrow(`QuickBooks Time HTTP 417: ${expected}`);
+		await expect(
+			api.users.update({ data: [{ username: value }] }),
+		).rejects.toThrow(`QuickBooks Time HTTP 417: ${expected}`);
+		expect(fetch).toHaveBeenCalledTimes(2);
+	},
+);

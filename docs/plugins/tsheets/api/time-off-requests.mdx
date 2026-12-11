@@ -1,0 +1,379 @@
+---
+title: "QuickBooks Time API: Time Off Requests"
+sidebarTitle: "Time Off Requests"
+description: "QuickBooks Time API reference for Time Off Requests: 3 `tsheets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeOffRequests.create`
+
+Add one or more time off requests. Inspect the per-item status before retrying a batch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tsheets.api.timeOffRequests.create({
+	data: [{
+		time_off_request_notes: [{ note: 'Taking a four day weekend to go on vacation.' }],
+		time_off_request_entries: [{
+			date: '2018-11-15',
+			entry_method: 'manual',
+			duration: 28800,
+			jobcode_id: 1345687,
+		}, {
+			date: '2018-11-16',
+			entry_method: 'manual',
+			duration: 28800,
+			jobcode_id: 1345687,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: number,
+  time_off_request_notes?: {
+    note?: string
+  }[],
+  time_off_request_entries: {
+    date?: string,
+    entry_method?: string,
+    duration?: number,
+    jobcode_id?: number
+  }[],
+  status?: string,
+  active?: boolean,
+  time_off_request_id?: number,
+  note?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    time_off_requests?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      user_id?: number | null,
+      time_off_request_notes?: number[] | null,
+      time_off_request_entries?: number[] | null,
+      status?: string | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    users?: Record<string, {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      group_id?: number | null,
+      active?: boolean | null,
+      employee_number?: number | null,
+      salaried?: boolean | null,
+      exempt?: boolean | null,
+      username?: string | null,
+      email?: string | null,
+      payroll_id?: string | null,
+      hire_date?: string | null,
+      term_date?: string | null,
+      job_title?: string | null,
+      gender?: string | null,
+      last_modified?: string | null,
+      last_active?: string | null,
+      created?: string | null,
+      mobile_number?: string | null
+    }> | null,
+    time_off_request_notes?: Record<string, {
+      id?: number | null,
+      time_off_request_id?: number | null,
+      user_id?: number | null,
+      active?: boolean | null,
+      note?: string | null,
+      created?: string | null,
+      last_modified?: string | null
+    }> | null,
+    time_off_request_entries?: Record<string, {
+      id?: number | null,
+      time_off_request_id?: number | null,
+      status?: string | null,
+      approver_user_id?: number | null,
+      date?: string | null,
+      entry_method?: string | null,
+      duration?: number | null,
+      start_time?: string | null,
+      end_time?: string | null,
+      tz_string?: string | null,
+      jobcode_id?: number | null,
+      user_id?: number | null,
+      approved_timesheet_id?: number | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`timeOffRequests.list`
+
+Retrieves a list of time off requests associated with your company, with filters to narrow down the results. Increment page while more is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.timeOffRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | Comma separated list of one or more time off request ids you'd like to filter on. Only time off requests with an id set to one of these values will be returned. |
+| `user_ids` | `number[]` | No | Comma separated list of one or more user ids. Only time off requests linked to one of these user ids will be returned. Only administrators or group managers may retrieve time off requests for users other than themselves. Furthermore, administrators or group managers may only retrieve time off requests for users that belong to their company. |
+| `supplemental_data` | `yes \| no` | No | 'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned. |
+| `limit` | `number` | No | Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. |
+| `page` | `number` | No | Represents the page of results you'd like to retrieve. Default is 1. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    time_off_requests?: Record<string, {
+      id?: number | null,
+      user_id?: number | null,
+      time_off_request_notes?: number[] | null,
+      time_off_request_entries?: number[] | null,
+      status?: string | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null
+    }> | null
+  } | null,
+  more?: boolean | null,
+  supplemental_data?: {
+    users?: Record<string, {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      group_id?: number | null,
+      active?: boolean | null,
+      employee_number?: number | null,
+      salaried?: boolean | null,
+      exempt?: boolean | null,
+      username?: string | null,
+      email?: string | null,
+      payroll_id?: number | null,
+      hire_date?: string | null,
+      term_date?: string | null,
+      job_title?: string | null,
+      gender?: string | null,
+      last_modified?: string | null,
+      last_active?: string | null,
+      created?: string | null,
+      mobile_number?: string | null
+    }> | null,
+    time_off_request_notes?: Record<string, {
+      id?: number | null,
+      time_off_request_id?: number | null,
+      user_id?: number | null,
+      active?: boolean | null,
+      note?: string | null,
+      created?: string | null,
+      last_modified?: string | null
+    }> | null,
+    time_off_request_entries?: Record<string, {
+      id?: number | null,
+      time_off_request_id?: number | null,
+      status?: string | null,
+      approver_user_id?: number | null,
+      date?: string | null,
+      entry_method?: string | null,
+      duration?: number | null,
+      start_time?: string | null,
+      end_time?: string | null,
+      tz_string?: string | null,
+      jobcode_id?: number | null,
+      user_id?: number | null,
+      approved_timesheet_id?: number | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`timeOffRequests.update`
+
+Edit one or more time off requests. Inspect the per-item status before retrying a batch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tsheets.api.timeOffRequests.update({
+	data: [{ id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: number,
+  time_off_request_notes?: number,
+  time_off_request_entries?: number,
+  status?: string,
+  active?: boolean,
+  time_off_request_id?: number,
+  note?: string,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    time_off_requests?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      user_id?: number | null,
+      time_off_request_notes?: number[] | null,
+      time_off_request_entries?: number[] | null,
+      status?: string | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    users?: Record<string, {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      group_id?: number | null,
+      active?: boolean | null,
+      employee_number?: number | null,
+      salaried?: boolean | null,
+      exempt?: boolean | null,
+      username?: string | null,
+      email?: string | null,
+      payroll_id?: number | null,
+      hire_date?: string | null,
+      term_date?: string | null,
+      job_title?: string | null,
+      gender?: string | null,
+      last_modified?: string | null,
+      last_active?: string | null,
+      created?: string | null,
+      mobile_number?: string | null
+    }> | null,
+    time_off_request_notes?: Record<string, {
+      id?: number | null,
+      time_off_request_id?: number | null,
+      user_id?: number | null,
+      active?: boolean | null,
+      note?: string | null,
+      created?: string | null,
+      last_modified?: string | null
+    }> | null,
+    time_off_request_entries?: Record<string, {
+      id?: number | null,
+      time_off_request_id?: number | null,
+      status?: string | null,
+      approver_user_id?: number | null,
+      date?: string | null,
+      entry_method?: string | null,
+      duration?: number | null,
+      start_time?: string | null,
+      end_time?: string | null,
+      jobcode_id?: number | null,
+      user_id?: number | null,
+      approved_timesheet_id?: number | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

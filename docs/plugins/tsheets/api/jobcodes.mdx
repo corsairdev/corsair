@@ -1,0 +1,289 @@
+---
+title: "QuickBooks Time API: Jobcodes"
+sidebarTitle: "Jobcodes"
+description: "QuickBooks Time API reference for Jobcodes: 3 `tsheets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobcodes.create`
+
+Add one or more jobcodes to your company. Inspect the per-item status before retrying a batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.tsheets.api.jobcodes.create({
+	data: [{
+		name: 'Customer1',
+		parent_id: 12788279,
+		short_code: 'c1',
+		billable: true,
+		assigned_to_all: true,
+		billable_rate: 37.5,
+		connect_with_quickbooks: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  parent_id?: number,
+  name: string,
+  short_code?: string,
+  billable?: boolean,
+  billable_rate?: number,
+  assigned_to_all?: boolean,
+  active?: boolean,
+  connect_with_quickbooks?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    jobcodes?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      parent_id?: number | null,
+      assigned_to_all?: boolean | null,
+      billable?: boolean | null,
+      active?: boolean | null,
+      type?: string | null,
+      has_children?: boolean | null,
+      billable_rate?: number | null,
+      short_code?: string | null,
+      name?: string | null,
+      last_modified?: string | null,
+      created?: string | null,
+      required_customfields?: any[] | null,
+      filtered_customfielditems?: string | null,
+      connect_with_quickbooks?: boolean | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    jobcodes?: Record<string, {
+      id?: number | null,
+      parent_id?: number | null,
+      assigned_to_all?: boolean | null,
+      billable?: boolean | null,
+      active?: boolean | null,
+      type?: string | null,
+      has_children?: boolean | null,
+      billable_rate?: number | null,
+      short_code?: string | null,
+      name?: string | null,
+      last_modified?: string | null,
+      created?: string | null,
+      required_customfields?: any[] | null,
+      filtered_customfielditems?: string | null,
+      connect_with_quickbooks?: boolean | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`jobcodes.list`
+
+Retrieves a list of all jobcodes associated with your company, with optional filters to narrow down the results. For a more efficient way of retrieving jobcodes assigned to a _specific user_, please see the Jobcode Assignments endpoint. Increment page while more is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.jobcodes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | Comma separated list of one or more jobcode ids you'd like to filter on. Only jobcodes with an id set to one of these values will be returned. If omitted, all jobcodes matching other specified filters are returned. |
+| `parent_ids` | `number[]` | No | Default is _-1_ (meaning all jobcodes will be returned regardless of `parent_id`). Comma separated list of one or more jobcode `parent_ids` you'd like to filter on. Only jobcodes with a `parent_id` set to one of these values will be returned. Additionally you can use _0_ to get only the top-level jobcodes. Then get the `id` of any results with `has_children`=_yes_ and feed that in as the value of `parent_ids` for your next request to get the 2nd level of jobcodes, and so on, to traverse an entire tree of jobcodes. Use _-1_ to return all jobcodes regardless of `parent_id`. This is especially useful when combined with the `modified_since` filter. When `parent_ids` is _-1_, you'll have the jobcode records needed to trace each result back to it's top level parent in the `supplemental_data` section of the response. |
+| `name` | `string` | No | * will be interpreted as a wild card. Starts matching from the beginning of the string. |
+| `type` | `string` | No | Indicates jobcode type. One of 'regular', 'pto', 'paid_break', 'unpaid_break', or 'all'. Default is 'regular'. |
+| `active` | `yes \| no \| both` | No | 'yes', 'no', or 'both'. Default is 'yes'. If a jobcode is active, it is available for selection during time entry. |
+| `customfields` | `boolean` | No | _true_ or _false_. If _true_, custom fields for this jobcode will be returned. If _false_, the customfields object will be omitted. |
+| `modified_before` | `string` | No | Only jobcodes modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `modified_since` | `string` | No | Only jobcodes modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `supplemental_data` | `yes \| no` | No | 'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned. |
+| `limit` | `number` | No | Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. |
+| `page` | `number` | No | Represents the page of results you'd like to retrieve. Default is 1. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    jobcodes?: Record<string, {
+      id?: number | null,
+      parent_id?: number | null,
+      assigned_to_all?: boolean | null,
+      billable?: boolean | null,
+      active?: boolean | null,
+      type?: string | null,
+      has_children?: boolean | null,
+      billable_rate?: number | null,
+      short_code?: string | null,
+      name?: string | null,
+      last_modified?: string | null,
+      created?: string | null,
+      filtered_customfielditems?: string | null,
+      required_customfields?: any[] | null,
+      locations?: any[] | null,
+      connect_with_quickbooks?: boolean | null
+    }> | null
+  } | null,
+  more?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`jobcodes.update`
+
+Edit one or more jobcodes in your company. Inspect the per-item status before retrying a batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.tsheets.api.jobcodes.update({
+	data: [{
+		id: 10606354,
+		short_code: 'cc3',
+		billable: false,
+		name: 'Customer30',
+		billable_rate: 57.5,
+		connect_with_quickbooks: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  parent_id?: number,
+  name?: string,
+  short_code?: string,
+  billable?: boolean,
+  billable_rate?: number,
+  assigned_to_all?: boolean,
+  active?: boolean,
+  connect_with_quickbooks?: boolean,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    jobcodes?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      parent_id?: number | null,
+      assigned_to_all?: boolean | null,
+      billable?: boolean | null,
+      active?: boolean | null,
+      type?: string | null,
+      has_children?: boolean | null,
+      billable_rate?: number | null,
+      short_code?: string | null,
+      name?: string | null,
+      connect_with_quickbooks?: boolean | null,
+      last_modified?: string | null,
+      created?: string | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    jobcodes?: Record<string, {
+      id?: number | null,
+      parent_id?: number | null,
+      assigned_to_all?: boolean | null,
+      billable?: boolean | null,
+      active?: boolean | null,
+      type?: string | null,
+      has_children?: boolean | null,
+      billable_rate?: number | null,
+      short_code?: string | null,
+      name?: string | null,
+      connect_with_quickbooks?: boolean | null,
+      last_modified?: string | null,
+      created?: string | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

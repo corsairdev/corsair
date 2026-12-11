@@ -1,0 +1,210 @@
+---
+title: "QuickBooks Time API: Jobcode Assignments"
+sidebarTitle: "Jobcode Assignments"
+description: "QuickBooks Time API reference for Jobcode Assignments: 3 `tsheets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobcodeAssignments.create`
+
+Add one or more jobcode assignments to a user. Inspect the per-item status before retrying a batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.tsheets.api.jobcodeAssignments.create({
+	data: [{ user_id: 1234, jobcode_id: 37 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id: number,
+  jobcode_id: number,
+  active?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: Record<string, any> | null,
+  more?: boolean | null,
+  supplemental_data?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`jobcodeAssignments.delete`
+
+Delete one or more jobcode assignments for a user. Inspect the per-item status before retrying a batch.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tsheets.api.jobcodeAssignments.delete({
+	ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | Comma separated list of jobcode assignment ids you'd like to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    jobcode_assignments?: {
+      1234?: {
+        _status_code?: number | null,
+        _status_message?: string | null,
+        _status_extra?: string | null,
+        id?: string | null
+      } | null,
+      56788052?: {
+        _status_code?: number | null,
+        _status_message?: string | null,
+        id?: number | null
+      } | null,
+      58078296?: {
+        _status_code?: number | null,
+        _status_message?: string | null,
+        id?: number | null
+      } | null,
+      ?: {
+        _status_code?: number | null,
+        _status_message?: string | null,
+        _status_extra?: string | null,
+        id?: string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`jobcodeAssignments.list`
+
+Retrieves a list of all jobcode assignments associated with users, with optional filters to narrow down the results. Note that jobcodes with the property `assigned_to_all` set to _true_ will always be considered assigned to any given user. `assigned_to_all` jobcode assignments are indicated by a `user_id` value of _0_ in the results. Also note that only active jobcodes will be considered assigned, as once a jobcode is archived, it is no longer available for selection for time entry. Increment page while more is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.jobcodeAssignments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_ids` | `number[]` | No | Comma separated string of one or more user ids for whom you'd like to retrieve jobcode assignments. If none are specified, all jobcode assignments (which you have rights to view) will be returned. Only jobcode assignments belonging to these `user_ids` or where the jobcode `assigned_to_all` property is _true_ will be returned. Results where `assigned_to_all` is _true_ for a jobcode are indicated by a `user_id` value of _0_ for the `jobcode_assignment` object. To view jobcode assignments for users other than yourself you must be an admin or a group manager or have the `manage_users` permission or the `manage_jobcodes` permission. |
+| `type` | `string` | No | Refers to the jobcode type - 'regular', 'pto', 'unpaid_break', 'paid_break', or 'all'. Defaults to 'regular'. |
+| `jobcode_id` | `number` | No | If specified, only assignments for jobcodes with the given id are returned. |
+| `jobcode_parent_id` | `number` | No | When omitted, all jobcode assignments are returned regardless of jobcode parent. If specified, only assignments for jobcodes with the given jobcode `parent_id` are returned. To get a list of only top-level jobcode assignments, pass in a `jobcode_parent_id` of _0_. |
+| `active` | `yes \| both \| no` | No | 'yes', 'no, or 'both'. Default is 'both'. 'yes' means the assignment is active, 'no' means it is deleted/inactive. |
+| `active_jobcodes` | `yes \| both \| no` | No | 'yes', 'no, or 'both'. Default is 'both'. 'yes' means only assignments where the jobcode is active, 'no' means only assignments where jobcodes are inactive. |
+| `modified_before` | `string` | No | Only jobcode assignments modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `modified_since` | `string` | No | Only jobcode assignments modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`). |
+| `supplemental_data` | `yes \| no` | No | 'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned. |
+| `limit` | `number` | No | Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. |
+| `page` | `number` | No | Represents the page of results you'd like to retrieve. Default is 1. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    jobcode_assignments?: Record<string, {
+      id?: number | null,
+      user_id?: number | null,
+      jobcode_id?: number | null,
+      active?: boolean | null,
+      last_modified?: string | null,
+      created?: string | null
+    }> | null
+  } | null,
+  more?: boolean | null,
+  supplemental_data?: {
+    jobcodes?: Record<string, {
+      id?: number | null,
+      parent_id?: number | null,
+      assigned_to_all?: boolean | null,
+      billable?: boolean | null,
+      active?: boolean | null,
+      type?: string | null,
+      has_children?: boolean | null,
+      billable_rate?: number | null,
+      short_code?: string | null,
+      name?: string | null,
+      last_modified?: string | null,
+      created?: string | null,
+      locations?: any[] | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
