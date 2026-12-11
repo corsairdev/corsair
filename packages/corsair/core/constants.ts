@@ -212,6 +212,7 @@ export const BaseProviders = [
 	'clay',
 	'clearout',
 	'cleverreach',
+	'clickfunnels',
 	'clickhouse',
 	'clickmeeting',
 	'clicksend',
@@ -1445,6 +1446,7 @@ export const ProviderDisplayNames = {
 	clay: 'Clay',
 	clearout: 'Clearout',
 	cleverreach: 'CleverReach',
+	clickfunnels: 'ClickFunnels',
 	clickhouse: 'Clickhouse',
 	clickmeeting: 'ClickMeeting',
 	clicksend: 'ClickSend',
@@ -2685,6 +2687,7 @@ export type AllProviders =
 	| 'clay'
 	| 'clearout'
 	| 'cleverreach'
+	| 'clickfunnels'
 	| 'clickhouse'
 	| 'clickmeeting'
 	| 'clicksend'
