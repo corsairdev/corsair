@@ -24,6 +24,7 @@ import type {
 import { errorHandlers } from './error-handlers';
 import { CirclebackSchema } from './schema';
 import {
+	circlebackSignatureError,
 	circlebackWebhookSchemas,
 	circlebackWebhooks,
 	matchesCircleback,
@@ -110,12 +111,29 @@ export function circleback<const T extends CirclebackPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	const hooks = options.webhookHooks?.events?.meeting;
+	const before = hooks?.before;
 	return {
 		id: 'circleback',
 		schema: CirclebackSchema,
 		options: options,
 		hooks: options.hooks,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: hooks && {
+			events: {
+				meeting: {
+					...hooks,
+					before:
+						before &&
+						((ctx, args) => {
+							// Let the handler return 401 without exposing the event to user hooks.
+							if (circlebackSignatureError(ctx.key, args)) {
+								return { ctx, args, continue: true };
+							}
+							return before(ctx, args);
+						}),
+				},
+			},
+		},
 		endpoints: circlebackEndpointsNested,
 		webhooks: circlebackWebhooks,
 		webhookSchemas: circlebackWebhookSchemas,

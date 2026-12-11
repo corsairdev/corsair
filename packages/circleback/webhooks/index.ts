@@ -1,5 +1,9 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
+import type {
+	CorsairWebhook,
+	RawWebhookRequest,
+	WebhookRequest,
+} from 'corsair/core';
 import { z } from 'zod';
 import type { CirclebackContext } from '../index';
 
@@ -83,6 +87,26 @@ export function matchesCircleback(request: RawWebhookRequest) {
 	);
 }
 
+export function circlebackSignatureError(
+	key: string,
+	request: WebhookRequest,
+): string | undefined {
+	if (request.hubVerified === true) return undefined;
+	const signed = signature(request.headers);
+	if (
+		!key ||
+		request.rawBody === undefined ||
+		!signed ||
+		!/^[a-f0-9]{64}$/i.test(signed)
+	) {
+		return 'Missing Circleback signature data';
+	}
+	const digest = createHmac('sha256', key).update(request.rawBody).digest();
+	if (!timingSafeEqual(digest, Buffer.from(signed, 'hex'))) {
+		return 'Invalid Circleback signature';
+	}
+}
+
 const meeting: CorsairWebhook<
 	CirclebackContext,
 	unknown,
@@ -90,31 +114,11 @@ const meeting: CorsairWebhook<
 > = {
 	match: (request) => payload.safeParse(parse(request.body)).success,
 	handler: async (ctx, request) => {
-		const { rawBody } = request;
-		if (request.hubVerified !== true) {
-			const signed = signature(request.headers);
-			if (
-				!ctx.key ||
-				rawBody === undefined ||
-				!signed ||
-				!/^[a-f0-9]{64}$/i.test(signed)
-			) {
-				return {
-					success: false,
-					statusCode: 401,
-					error: 'Missing Circleback signature data',
-				};
-			}
-			const digest = createHmac('sha256', ctx.key).update(rawBody).digest();
-			if (!timingSafeEqual(digest, Buffer.from(signed, 'hex'))) {
-				return {
-					success: false,
-					statusCode: 401,
-					error: 'Invalid Circleback signature',
-				};
-			}
-		}
-		const checked = payload.safeParse(parse(rawBody ?? request.payload));
+		const error = circlebackSignatureError(ctx.key, request);
+		if (error) return { success: false, statusCode: 401, error };
+		const checked = payload.safeParse(
+			parse(request.rawBody ?? request.payload),
+		);
 		if (!checked.success)
 			return {
 				success: false,

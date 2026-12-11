@@ -183,13 +183,24 @@ function delivery(signingSecret: string) {
 	};
 }
 
-it('runs the after hook for a signed notes-only callback', async () => {
+it('runs configured hooks only for a signed or hub-verified notes-only callback', async () => {
+	const before = jest.fn();
 	const after = jest.fn();
 	const corsair = createCorsair({
 		plugins: [
 			circleback({
 				webhookSecret: secret,
-				webhookHooks: { events: { meeting: { after } } },
+				webhookHooks: {
+					events: {
+						meeting: {
+							before: (ctx, args) => {
+								before();
+								return { ctx, args, continue: true };
+							},
+							after,
+						},
+					},
+				},
 			}),
 		],
 	});
@@ -209,10 +220,19 @@ it('runs the after hook for a signed notes-only callback', async () => {
 		response: { success: false, statusCode: 401 },
 	});
 	expect(after).toHaveBeenCalledTimes(1);
+	expect(before).toHaveBeenCalledTimes(1);
 	expect(after.mock.calls[0]?.[1]).toMatchObject({
 		success: true,
 		data: notesOnly,
 	});
+	await expect(
+		processWebhook(corsair, {}, body, undefined, {
+			plugin: 'circleback',
+			hubVerified: true,
+		}),
+	).resolves.toMatchObject({ response: { success: true } });
+	expect(after).toHaveBeenCalledTimes(2);
+	expect(before).toHaveBeenCalledTimes(2);
 });
 
 it('verifies raw webhook bytes and rejects a changed body or reused default key', async () => {
