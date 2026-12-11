@@ -85,7 +85,9 @@ const destructive = (description: string) =>
 	({ riskLevel: 'destructive', description }) as const;
 
 export const onesignalEndpointMeta = {
-	'notifications.create': write('Send a push, email, or SMS notification'),
+	'notifications.create': destructive(
+		'Send a push, email, or SMS notification',
+	),
 	'notifications.list': read('List notification ids and delivery counts'),
 	'templates.create': write('Create a reusable message template'),
 	'users.create': write('Create a user and optional subscriptions'),
@@ -99,7 +101,7 @@ export const onesignalEndpointMeta = {
 	'subscriptions.update': write('Enable or disable a subscription'),
 	'apps.get': read('Read an app name and player count'),
 	'segments.list': read('List segment ids and names'),
-	'activities.start': write('Start an iOS Live Activity'),
+	'activities.start': destructive('Start an iOS Live Activity'),
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof onesignalEndpointsNested
 >;

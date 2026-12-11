@@ -291,3 +291,18 @@ describe('onesignal endpoints', () => {
 		).rejects.toMatchObject({ status: 401, body: undefined, url: '' });
 	});
 });
+
+describe('onesignal risk levels', () => {
+	it('asks before sending anything to users', async () => {
+		const { onesignalEndpointMeta } = await import('./index');
+		expect(onesignalEndpointMeta['notifications.create'].riskLevel).toBe(
+			'destructive',
+		);
+		expect(onesignalEndpointMeta['activities.start'].riskLevel).toBe(
+			'destructive',
+		);
+		expect(onesignalEndpointMeta['devices.delete'].riskLevel).toBe(
+			'destructive',
+		);
+	});
+});
