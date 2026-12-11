@@ -1,0 +1,772 @@
+---
+title: "Elastic Email API: Statistics"
+sidebarTitle: "Statistics"
+description: "Elastic Email API reference for Statistics: 5 `elasticemail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elastic Email API reference](/plugins/elasticemail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAccount
+
+`statistics.getAccount`
+
+Returns aggregate account statistics for whole UTC calendar days from from through to, inclusive. When to is omitted, the range ends on the current UTC day. Required Access Level: ViewReports.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.statistics.getAccount({ from: '2026-12-07T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | UTC date and time. Its UTC calendar day is included as the first day in the range. |
+| `to` | `string \| null` | No | Optional UTC date and time. Its UTC calendar day is included as the last day in the range; it must be later than from. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Delivery and engagement totals for a period or a single sending channel. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Recipients?: number | null,
+  EmailTotal?: number | null,
+  SmsTotal?: number | null,
+  Delivered?: number | null,
+  Bounced?: number | null,
+  InProgress?: number | null,
+  Opened?: number | null,
+  Clicked?: number | null,
+  Unsubscribed?: number | null,
+  Complaints?: number | null,
+  Inbound?: number | null,
+  ManualCancel?: number | null,
+  NotDelivered?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCampaign
+
+`statistics.getCampaign`
+
+Returns delivery and engagement totals for one campaign. Required Access Level: ViewChannels.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.statistics.getCampaign({ name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the campaign to retrieve. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Delivery and engagement totals available for one named channel or campaign. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ChannelName?: string | null,
+  Recipients?: number | null,
+  EmailTotal?: number | null,
+  Delivered?: number | null,
+  Bounced?: number | null,
+  Opened?: number | null,
+  Clicked?: number | null,
+  Unsubscribed?: number | null,
+  Complaints?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChannel
+
+`statistics.getChannel`
+
+Returns delivery and engagement totals for one named channel. Required Access Level: ViewChannels.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.statistics.getChannel({ name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the channel to retrieve. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Delivery and engagement totals available for one named channel or campaign. |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ChannelName?: string | null,
+  Recipients?: number | null,
+  EmailTotal?: number | null,
+  Delivered?: number | null,
+  Bounced?: number | null,
+  Opened?: number | null,
+  Clicked?: number | null,
+  Unsubscribed?: number | null,
+  Complaints?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCampaigns
+
+`statistics.listCampaigns`
+
+Returns statistics for the account's campaigns. Follow the page.next operation when page.has_more is true. Required Access Level: ViewChannels.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.statistics.listCampaigns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many campaign statistics to return. |
+| `offset` | `number` | No | How many campaign statistics to skip. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ChannelName?: string | null,
+  Recipients?: number | null,
+  EmailTotal?: number | null,
+  Delivered?: number | null,
+  Bounced?: number | null,
+  Opened?: number | null,
+  Clicked?: number | null,
+  Unsubscribed?: number | null,
+  Complaints?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChannels
+
+`statistics.listChannels`
+
+Returns statistics for the account's active non-campaign channels. Follow the page.next operation when page.has_more is true. Required Access Level: ViewChannels.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.statistics.listChannels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many channel statistics to return. |
+| `offset` | `number` | No | How many channel statistics to skip. |
+| `impersonateAs` | `string` | No | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `blockers` | `object[] \| null` | No | — |
+| `next_steps` | `object[] \| null` | No | — |
+| `agent_notes` | `object[] \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ChannelName?: string | null,
+  Recipients?: number | null,
+  EmailTotal?: number | null,
+  Delivered?: number | null,
+  Bounced?: number | null,
+  Opened?: number | null,
+  Clicked?: number | null,
+  Unsubscribed?: number | null,
+  Complaints?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="blockers full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null,
+  actor?: string | null,
+  subject?: string | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next_steps full type">
+
+```text
+{
+  id?: string | null,
+  actor?: string | null,
+  title?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  request_body?: {
+    content_type?: string | null,
+    parts?: {
+      name?: string | null,
+      content_type?: string | null,
+      required?: boolean | null,
+      repeatable?: boolean | null
+    }[] | null
+  } | null,
+  clears?: string[] | null,
+  documentation_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="agent_notes full type">
+
+```text
+{
+  code?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  operation?: {
+    operation_id?: string | null,
+    method?: string | null,
+    path?: string | null
+  } | null,
+  after_seconds?: number | null,
+  max_attempts?: number | null,
+  until_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

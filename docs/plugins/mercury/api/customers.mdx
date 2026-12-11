@@ -1,0 +1,296 @@
+---
+title: "Mercury API: Customers"
+sidebarTitle: "Customers"
+description: "Mercury API reference for Customers: 5 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+Create a customer. Mercury POST /api/v1/ar/customers.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.customers.create({ email: 'ada@example.com', name: 'Northwind Labs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | Address input for creating or updating customers |
+| `email` | `string` | Yes | — |
+| `name` | `string` | Yes | The name of the customer. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address1: string,
+  address2?: string | null,
+  city: string,
+  country: string,
+  name: string,
+  postalCode: string,
+  region: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | Customer address information for Accounts Receivable API |
+| `deletedAt` | `string \| null \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `id` | `string \| null` | No | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
+| `name` | `string \| null` | No | Name of customer. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address1?: string | null,
+  address2?: string | null | null,
+  city?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  region?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Delete a customer. Mercury DELETE /api/v1/ar/customers/&#123;customerId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.customers.delete({ customerId: '1bbeb310-f442-5ba2-8bfa-8096a2af62a5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`customers.get`
+
+Get a customer. Mercury GET /api/v1/ar/customers/&#123;customerId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.customers.get({ customerId: '1bbeb310-f442-5ba2-8bfa-8096a2af62a5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | Customer address information for Accounts Receivable API |
+| `deletedAt` | `string \| null \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `id` | `string \| null` | No | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
+| `name` | `string \| null` | No | Name of customer. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address1?: string | null,
+  address2?: string | null | null,
+  city?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  region?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customers.list`
+
+List all customers. Mercury GET /api/v1/ar/customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.customers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_after` | `string` | No | The ID of the customer to start the page after (exclusive). When provided, results will begin with the customer immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the customer to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customers` | `object[] \| null` | No | The list of customers for this page |
+| `page` | `object \| null` | No | Pagination cursors for navigating to next/previous pages |
+
+<AccordionGroup>
+<Accordion title="customers full type">
+
+```text
+{
+  address?: {
+    address1?: string | null,
+    address2?: string | null | null,
+    city?: string | null,
+    country?: string | null,
+    postalCode?: string | null,
+    region?: string | null
+  } | null | null,
+  deletedAt?: string | null | null,
+  email?: string | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customers.update`
+
+Update a customer. Mercury POST /api/v1/ar/customers/&#123;customerId&#125;.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mercury.api.customers.update({
+	customerId: '1bbeb310-f442-5ba2-8bfa-8096a2af62a5',
+	email: 'ada@example.com',
+	name: 'Northwind Labs',
+	resendOpenInvoices: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
+| `address` | `object \| null` | No | Address input for creating or updating customers |
+| `email` | `string` | Yes | — |
+| `name` | `string` | Yes | The name of the customer. |
+| `resendOpenInvoices` | `boolean` | Yes | Open invoices for the customer will be resent with updated data when this is true. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address1: string,
+  address2?: string | null,
+  city: string,
+  country: string,
+  name: string,
+  postalCode: string,
+  region: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | Customer address information for Accounts Receivable API |
+| `deletedAt` | `string \| null \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `id` | `string \| null` | No | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
+| `name` | `string \| null` | No | Name of customer. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address1?: string | null,
+  address2?: string | null | null,
+  city?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  region?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

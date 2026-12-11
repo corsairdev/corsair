@@ -1,0 +1,123 @@
+---
+title: "Sentry API: Flags"
+sidebarTitle: "Flags"
+description: "Sentry API reference for Flags: 2 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getLog
+
+`flags.getLog`
+
+Retrieve an Organization's Flag Log. Return a single feature flag change recorded for an organization. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.flags.getLog({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `flag_log_id` | `number \| string` | Yes | The ID of the flag log entry you'd like to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The audit log entry |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  action?: created | deleted | updated | string | null,
+  createdAt?: string | null,
+  createdBy?: string | null | null,
+  createdByType?: email | id | name | string | null | null | null,
+  flag?: string | null,
+  provider?: generic | flagpole | launchdarkly | unleash | statsig | string | null | null | null,
+  tags?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`flags.listLogs`
+
+List an Organization's Flag Logs. Return a paginated list of feature flag changes (creations, updates and deletions) recorded for an organization within the requested time range. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.flags.listLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `statsPeriodStart` | `string` | No | How long ago the query period starts, in the same format as `statsPeriod`. Must be sent with `statsPeriodEnd`, and is ignored when `statsPeriod` is sent. |
+| `statsPeriodEnd` | `string` | No | How long ago the query period ends, in the same format as `statsPeriod`. Must be sent with `statsPeriodStart`, and is ignored when `statsPeriod` is sent. |
+| `flag` | `string[] \| string` | No | The name of a feature flag to filter by. Repeat the parameter to match multiple flags. |
+| `provider` | `(flagpole \| generic \| launchdarkly \| statsig \| unknown \| unleash)[] \| flagpole \| generic \| launchdarkly \| statsig \| unknown \| unleash` | No | The flag provider to filter by. Use `unknown` to match logs without a provider. Repeat the parameter to match multiple providers. |
+| `sort` | `string` | No | The field to sort results by. Available fields are: - `action` - `createdAt` - `createdBy` - `createdByType` - `flag` - `provider` Prefix with `-` to sort in descending order. |
+| `per_page` | `number \| string` | No | Limit the number of rows to return in the result. Default and maximum allowed is 100. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Audit log entries |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    action?: created | deleted | updated | string | null,
+    createdAt?: string | null,
+    createdBy?: string | null | null,
+    createdByType?: email | id | name | string | null | null | null,
+    flag?: string | null,
+    provider?: generic | flagpole | launchdarkly | unleash | statsig | string | null | null | null,
+    tags?: {
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1400 @@
+---
+title: "Moneybird API: Reports"
+sidebarTitle: "Reports"
+description: "Moneybird API reference for Reports: 21 `moneybird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Moneybird API reference](/plugins/moneybird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assets
+
+`reports.assets`
+
+Assets report: get the assets report for the administration (scope: documents)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.assets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period` | `string` | No | The period can be a date range or one of the presets. Date ranges must consist of whole months (start on 1st, end on last day of month). **Date range formats:** - `YYYYMMDD..YYYYMMDD` (e.g., `20250101..20250131`) - `YYYYMM..YYYYMM` (e.g., `202501..202501`) - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `next_month` - Next month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `next_quarter` - Next quarter - `this_year` - Current year - `prev_year` - Previous year - `next_year` - Next year **Maximum period: 12 months.** |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  asset_id?: string | number | null,
+  ledger_account_id?: string | number | null,
+  name?: string | null,
+  purchase_date?: string | null,
+  lifespan?: string | null | null,
+  purchase_value?: string | null,
+  calculated_purchase_value?: string | null,
+  residual_value?: string | null,
+  total_value_changes_since_purchase?: string | null,
+  value_at_begin?: string | null,
+  investment?: string | null,
+  depreciation?: string | null,
+  divestment?: string | null,
+  value_changes?: string | null,
+  value_at_end?: string | null,
+  value_not_in_use?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## balanceSheet
+
+`reports.balanceSheet`
+
+Balance sheet report: get the balance sheet report for the administration showing the financial position at the end of the specified period (scope: bank)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.balanceSheet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period` | `string` | No | The period can be a date range or one of the presets. Date ranges must consist of whole months (start on 1st, end on last day of month). **Date range formats:** - `YYYYMMDD..YYYYMMDD` (e.g., `20250101..20250131`) - `YYYYMM..YYYYMM` (e.g., `202501..202501`) - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `next_month` - Next month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `next_quarter` - Next quarter - `this_year` - Current year - `prev_year` - Previous year - `next_year` - Next year **Maximum period: 12 months.** |
+| `granularity` | `month \| quarter \| year` | No | Splits the report into periods of a month, a quarter or a year. The response then also contains `periods`, with the same fields for each period. The first and the last period are cut off at the start and the end of `period`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `debit` | `object \| null` | No | Debit side of the balance sheet (assets) |
+| `credit` | `object \| null` | No | Credit side of the balance sheet (equity and liabilities) |
+| `periods` | `object[] \| null` | No | Only present when `granularity` is given. One item for each month, quarter or year in `period`, oldest first. |
+
+<AccordionGroup>
+<Accordion title="debit full type">
+
+```text
+{
+  total?: string | null,
+  current_assets?: {
+    ledger_account_id?: string | null,
+    value?: string | null,
+    children?: {
+      ledger_account_id?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  non_current_assets?: {
+    ledger_account_id?: string | null,
+    value?: string | null,
+    children?: {
+      ledger_account_id?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credit full type">
+
+```text
+{
+  total?: string | null,
+  equity?: {
+    ledger_account_id?: string | null,
+    value?: string | null,
+    children?: {
+      ledger_account_id?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  provisions?: {
+    ledger_account_id?: string | null,
+    value?: string | null,
+    children?: {
+      ledger_account_id?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  non_current_liabilities?: {
+    ledger_account_id?: string | null,
+    value?: string | null,
+    children?: {
+      ledger_account_id?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  current_liabilities?: {
+    ledger_account_id?: string | null,
+    value?: string | null,
+    children?: {
+      ledger_account_id?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  open_years?: {
+    year?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+  period?: string | null,
+  debit?: {
+    total?: string | null,
+    current_assets?: {
+      ledger_account_id?: string | null,
+      value?: string | null,
+      children?: {
+        ledger_account_id?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    non_current_assets?: {
+      ledger_account_id?: string | null,
+      value?: string | null,
+      children?: {
+        ledger_account_id?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  credit?: {
+    total?: string | null,
+    equity?: {
+      ledger_account_id?: string | null,
+      value?: string | null,
+      children?: {
+        ledger_account_id?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    provisions?: {
+      ledger_account_id?: string | null,
+      value?: string | null,
+      children?: {
+        ledger_account_id?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    non_current_liabilities?: {
+      ledger_account_id?: string | null,
+      value?: string | null,
+      children?: {
+        ledger_account_id?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    current_liabilities?: {
+      ledger_account_id?: string | null,
+      value?: string | null,
+      children?: {
+        ledger_account_id?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    open_years?: {
+      year?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bankBalance
+
+`reports.bankBalance`
+
+Bank balance report: get the booked balance of each financial account at the end of the specified period (scope: bank)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.bankBalance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period` | `string` | No | The period can be a date range or one of the presets. Date ranges must consist of whole months (start on 1st, end on last day of month). **Date range formats:** - `YYYYMMDD..YYYYMMDD` (e.g., `20250101..20250131`) - `YYYYMM..YYYYMM` (e.g., `202501..202501`) - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `next_month` - Next month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `next_quarter` - Next quarter - `this_year` - Current year - `prev_year` - Previous year - `next_year` - Next year **Maximum period: 12 months.** |
+| `granularity` | `month \| quarter \| year` | No | Splits the report into periods of a month, a quarter or a year. The response then also contains `periods`, with the same fields for each period. The first and the last period are cut off at the start and the end of `period`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `string \| null` | No | The total of `financial_accounts`, the same as `closing_balance` of the cash flow report |
+| `financial_accounts` | `object[] \| null` | No | The booked balance of every financial account except private withdrawal accounts. Like the balance sheet, an account with a zero balance in every period is left out. |
+| `periods` | `object[] \| null` | No | Only present when `granularity` is given. One item for each month, quarter or year in `period`, oldest first. |
+
+<AccordionGroup>
+<Accordion title="financial_accounts full type">
+
+```text
+{
+  financial_account_id?: string | number | null,
+  name?: string | null,
+  type?: string | null,
+  balance?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+  period?: string | null,
+  total?: string | null,
+  financial_accounts?: {
+    financial_account_id?: string | number | null,
+    name?: string | null,
+    type?: string | null,
+    balance?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cashFlow
+
+`reports.cashFlow`
+
+Cash flow report: get the cash flow report for the administration showing cash received and cash paid during the specified period (scope: bank)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.cashFlow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period` | `string` | No | The period can be a date range or one of the presets. Date ranges must consist of whole months (start on 1st, end on last day of month). **Date range formats:** - `YYYYMMDD..YYYYMMDD` (e.g., `20250101..20250131`) - `YYYYMM..YYYYMM` (e.g., `202501..202501`) - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `next_month` - Next month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `next_quarter` - Next quarter - `this_year` - Current year - `prev_year` - Previous year - `next_year` - Next year **Maximum period: 12 months.** |
+| `granularity` | `month \| quarter \| year` | No | Splits the report into periods of a month, a quarter or a year. The response then also contains `periods`, with the same fields for each period. The first and the last period are cut off at the start and the end of `period`. |
+| `financial_account_id` | `string \| number` | No | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cash_received_by_ledger_account` | `object \| null` | No | Data grouped by ledger account. Contains an array of ledger account entries with ledger_account_id and value. |
+| `cash_paid_by_ledger_account` | `object \| null` | No | Data grouped by ledger account. Contains an array of ledger account entries with ledger_account_id and value. |
+| `opening_balance` | `string \| null` | No | The balance of the financial accounts at the start of the period |
+| `closing_balance` | `string \| null` | No | The balance of the financial accounts at the end of the period |
+| `periods` | `object[] \| null` | No | Only present when `granularity` is given. One item for each month, quarter or year in `period`, oldest first. |
+
+<AccordionGroup>
+<Accordion title="cash_received_by_ledger_account full type">
+
+```text
+{
+  ledger_accounts?: {
+    ledger_account_id?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cash_paid_by_ledger_account full type">
+
+```text
+{
+  ledger_accounts?: {
+    ledger_account_id?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+  period?: string | null,
+  cash_received_by_ledger_account?: {
+    ledger_accounts?: {
+      ledger_account_id?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  cash_paid_by_ledger_account?: {
+    ledger_accounts?: {
+      ledger_account_id?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  opening_balance?: string | null,
+  closing_balance?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creditors
+
+`reports.creditors`
+
+Creditors report (scope: documents)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.creditors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period` | `string` | No | The period can be a date range or one of the presets. Date ranges must consist of whole months (start on 1st, end on last day of month). **Date range formats:** - `YYYYMMDD..YYYYMMDD` (e.g., `20250101..20250131`) - `YYYYMM..YYYYMM` (e.g., `202501..202501`) - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `next_month` - Next month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `next_quarter` - Next quarter - `this_year` - Current year - `prev_year` - Previous year - `next_year` - Next year **Maximum period: 12 months.** |
+| `granularity` | `month \| quarter \| year` | No | Splits the report into periods of a month, a quarter or a year. The response then also contains `periods`, with the same fields for each period. The first and the last period are cut off at the start and the end of `period`. |
+| `page` | `number \| string` | No | — |
+| `per_page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditors` | `object[] \| null` | No | — |
+| `periods` | `object[] \| null` | No | Only present when `granularity` is given. One item for each month, quarter or year in `period`, oldest first. |
+
+<AccordionGroup>
+<Accordion title="creditors full type">
+
+```text
+{
+  contact_id?: string | number | null | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+  period?: string | null,
+  creditors?: {
+    contact_id?: string | number | null | null,
+    amount?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creditorsAging
+
+`reports.creditorsAging`
+
+Creditors aging report (scope: documents)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.creditorsAging({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period_until` | `string` | No | A period until which a report should be generated. **Date range formats:** - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `this_year` - Current year - `prev_year` - Previous year |
+| `page` | `number \| string` | No | — |
+| `per_page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creditors full type">
+
+```text
+{
+  contact_id?: string | number | null | null,
+  amount?: string | null,
+  aging_buckets?: {
+    name?: string | null,
+    amount?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## debtors
+
+`reports.debtors`
+
+Debtors report (scope: sales_invoices)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.debtors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period` | `string` | No | The period can be a date range or one of the presets. Date ranges must consist of whole months (start on 1st, end on last day of month). **Date range formats:** - `YYYYMMDD..YYYYMMDD` (e.g., `20250101..20250131`) - `YYYYMM..YYYYMM` (e.g., `202501..202501`) - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `next_month` - Next month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `next_quarter` - Next quarter - `this_year` - Current year - `prev_year` - Previous year - `next_year` - Next year **Maximum period: 12 months.** |
+| `granularity` | `month \| quarter \| year` | No | Splits the report into periods of a month, a quarter or a year. The response then also contains `periods`, with the same fields for each period. The first and the last period are cut off at the start and the end of `period`. |
+| `page` | `number \| string` | No | — |
+| `per_page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `debtors` | `object[] \| null` | No | — |
+| `periods` | `object[] \| null` | No | Only present when `granularity` is given. One item for each month, quarter or year in `period`, oldest first. |
+
+<AccordionGroup>
+<Accordion title="debtors full type">
+
+```text
+{
+  contact_id?: string | number | null | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+  period?: string | null,
+  debtors?: {
+    contact_id?: string | number | null | null,
+    amount?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## debtorsAging
+
+`reports.debtorsAging`
+
+Debtors aging report (scope: sales_invoices)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.debtorsAging({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period_until` | `string` | No | A period until which a report should be generated. **Date range formats:** - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `this_year` - Current year - `prev_year` - Previous year |
+| `page` | `number \| string` | No | — |
+| `per_page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `debtors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="debtors full type">
+
+```text
+{
+  contact_id?: string | number | null | null,
+  amount?: string | null,
+  aging_buckets?: {
+    name?: string | null,
+    amount?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## expensesByContact
+
+`reports.expensesByContact`
+
+Expenses by contact report (scope: documents)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.expensesByContact({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period` | `string` | No | The period can be a date range or one of the presets. Date ranges must consist of whole months (start on 1st, end on last day of month). **Date range formats:** - `YYYYMMDD..YYYYMMDD` (e.g., `20250101..20250131`) - `YYYYMM..YYYYMM` (e.g., `202501..202501`) - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `next_month` - Next month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `next_quarter` - Next quarter - `this_year` - Current year - `prev_year` - Previous year - `next_year` - Next year **Maximum period: 12 months.** |
+| `granularity` | `month \| quarter \| year` | No | Splits the report into periods of a month, a quarter or a year. The response then also contains `periods`, with the same fields for each period. The first and the last period are cut off at the start and the end of `period`. |
+| `contact_id` | `string \| number` | No | A unique record identifier |
+| `page` | `number \| string` | No | — |
+| `per_page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expenses_by_contact` | `object[] \| null` | No | — |
+| `periods` | `object[] \| null` | No | Only present when `granularity` is given. One item for each month, quarter or year in `period`, oldest first. |
+
+<AccordionGroup>
+<Accordion title="expenses_by_contact full type">
+
+```text
+{
+  contact_id?: string | number | null | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+  period?: string | null,
+  expenses_by_contact?: {
+    contact_id?: string | number | null | null,
+    amount?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## expensesByProject
+
+`reports.expensesByProject`
+
+Expenses by project report (scope: documents)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.expensesByProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period` | `string` | No | The period can be a date range or one of the presets. Date ranges must consist of whole months (start on 1st, end on last day of month). **Date range formats:** - `YYYYMMDD..YYYYMMDD` (e.g., `20250101..20250131`) - `YYYYMM..YYYYMM` (e.g., `202501..202501`) - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `next_month` - Next month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `next_quarter` - Next quarter - `this_year` - Current year - `prev_year` - Previous year - `next_year` - Next year **Maximum period: 12 months.** |
+| `granularity` | `month \| quarter \| year` | No | Splits the report into periods of a month, a quarter or a year. The response then also contains `periods`, with the same fields for each period. The first and the last period are cut off at the start and the end of `period`. |
+| `page` | `number \| string` | No | — |
+| `per_page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expenses_by_project` | `object[] \| null` | No | — |
+| `periods` | `object[] \| null` | No | Only present when `granularity` is given. One item for each month, quarter or year in `period`, oldest first. |
+
+<AccordionGroup>
+<Accordion title="expenses_by_project full type">
+
+```text
+{
+  project_id?: string | number | null | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+  period?: string | null,
+  expenses_by_project?: {
+    project_id?: string | number | null | null,
+    amount?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportAuditfile
+
+`reports.exportAuditfile`
+
+Export auditfile: queue the export of an auditfile (XAF XML format) for the specified year (scopes: bank, documents, estimates, sales_invoices and settings)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.reports.exportAuditfile({ year: '2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `year` | `string` | Yes | The year for which to generate the auditfile |
+| `version` | `3.2 \| 4.0` | No | The XAF version of the auditfile |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## exportBrugstaat
+
+`reports.exportBrugstaat`
+
+Export brugstaat: queue the export of a brugstaat XML file for the specified year (scopes: bank, documents and sales_invoices)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.reports.exportBrugstaat({ year: '2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `year` | `string` | Yes | The year for which to generate the brugstaat |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## exportLedgerAccounts
+
+`reports.exportLedgerAccounts`
+
+Export ledger accounts: queue the export of ledger accounts (grootboekkaarten) to an Excel file for the specified year (scopes: documents and sales_invoices)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.reports.exportLedgerAccounts({ year: '2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `year` | `string` | Yes | The year for which to generate the ledger accounts |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## generalLedger
+
+`reports.generalLedger`
+
+General ledger report: get the general ledger report for the administration showing all ledger accounts with their balances and movements during the specified period (scope: bank)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.generalLedger({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period` | `string` | No | The period can be a date range or one of the presets. Date ranges must consist of whole months (start on 1st, end on last day of month). **Date range formats:** - `YYYYMMDD..YYYYMMDD` (e.g., `20250101..20250131`) - `YYYYMM..YYYYMM` (e.g., `202501..202501`) - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `next_month` - Next month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `next_quarter` - Next quarter - `this_year` - Current year - `prev_year` - Previous year - `next_year` - Next year **Maximum period: 12 months.** |
+| `granularity` | `month \| quarter \| year` | No | Splits the report into periods of a month, a quarter or a year. The response then also contains `periods`, with the same fields for each period. The first and the last period are cut off at the start and the end of `period`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `debit_sums` | `object \| null` | No | Data grouped by ledger account. Contains an array of ledger account entries with ledger_account_id and value. |
+| `credit_sums` | `object \| null` | No | Data grouped by ledger account. Contains an array of ledger account entries with ledger_account_id and value. |
+| `start_balance` | `object \| null` | No | Data grouped by ledger account. Contains an array of ledger account entries with ledger_account_id and value. |
+| `final_balance` | `object \| null` | No | Data grouped by ledger account. Contains an array of ledger account entries with ledger_account_id and value. |
+| `periods` | `object[] \| null` | No | Only present when `granularity` is given. One item for each month, quarter or year in `period`, oldest first. |
+
+<AccordionGroup>
+<Accordion title="debit_sums full type">
+
+```text
+{
+  ledger_accounts?: {
+    ledger_account_id?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credit_sums full type">
+
+```text
+{
+  ledger_accounts?: {
+    ledger_account_id?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="start_balance full type">
+
+```text
+{
+  ledger_accounts?: {
+    ledger_account_id?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="final_balance full type">
+
+```text
+{
+  ledger_accounts?: {
+    ledger_account_id?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+  period?: string | null,
+  debit_sums?: {
+    ledger_accounts?: {
+      ledger_account_id?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  credit_sums?: {
+    ledger_accounts?: {
+      ledger_account_id?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  start_balance?: {
+    ledger_accounts?: {
+      ledger_account_id?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  final_balance?: {
+    ledger_accounts?: {
+      ledger_account_id?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## journalEntries
+
+`reports.journalEntries`
+
+Journal entries report: get the journal entries report showing all bookings within the specified period, one page at a time; needs contact_id, project_id or ledger_account_id (scopes: documents and sales_invoices)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.journalEntries({ ledger_account_id: '458026356994737217', period: 'this_year' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period` | `string` | No | The period can be a date range or one of the presets. Date ranges must consist of whole months (start on 1st, end on last day of month). **Date range formats:** - `YYYYMMDD..YYYYMMDD` (e.g., `20250101..20250131`) - `YYYYMM..YYYYMM` (e.g., `202501..202501`) - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `next_month` - Next month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `next_quarter` - Next quarter - `this_year` - Current year - `prev_year` - Previous year - `next_year` - Next year **Maximum period: 12 months.** |
+| `page` | `number \| string` | No | — |
+| `per_page` | `number \| string` | No | — |
+| `project_id` | `string` | No | Filter by project ID, use "null" to filter entries without project |
+| `contact_id` | `string` | No | Filter by contact ID, use "null" to filter entries without contact |
+| `ledger_account_id` | `string \| number` | No | A unique record identifier |
+| `account_type` | `non_current_assets \| current_assets \| equity \| non_current_liabilities \| current_liabilities \| revenue \| direct_costs \| expenses \| other_income_expenses \| other \| temporary \| provisions` | No | Filter by ledger account type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page; 100 when left out), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  date?: string | null,
+  document_type?: string | null,
+  document_id?: string | number | null,
+  ledger_account_id?: string | number | null,
+  project_id?: string | number | null | null,
+  contact_id?: string | number | null | null,
+  tax_rate_id?: string | number | null | null,
+  financial_account_id?: string | number | null | null,
+  amount?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## profitLoss
+
+`reports.profitLoss`
+
+Profit loss report: get the profit loss report for the administration (scopes: documents and sales_invoices)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.profitLoss({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period` | `string` | No | The period can be a date range or one of the presets. Date ranges must consist of whole months (start on 1st, end on last day of month). **Date range formats:** - `YYYYMMDD..YYYYMMDD` (e.g., `20250101..20250131`) - `YYYYMM..YYYYMM` (e.g., `202501..202501`) - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `next_month` - Next month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `next_quarter` - Next quarter - `this_year` - Current year - `prev_year` - Previous year - `next_year` - Next year **Maximum period: 12 months.** |
+| `granularity` | `month \| quarter \| year` | No | Splits the report into periods of a month, a quarter or a year. The response then also contains `periods`, with the same fields for each period. The first and the last period are cut off at the start and the end of `period`. |
+| `project_id` | `string \| number` | No | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revenue_by_ledger_account` | `object \| null` | No | Data grouped by ledger account. Contains an array of ledger account entries with ledger_account_id and value. |
+| `direct_costs_by_ledger_account` | `object \| null` | No | Data grouped by ledger account. Contains an array of ledger account entries with ledger_account_id and value. |
+| `expenses_by_ledger_account` | `object \| null` | No | Data grouped by ledger account. Contains an array of ledger account entries with ledger_account_id and value. |
+| `other_income_expenses_by_ledger_account` | `object \| null` | No | Data grouped by ledger account. Contains an array of ledger account entries with ledger_account_id and value. |
+| `gross_profit` | `string \| null` | No | `total_revenue` minus the total of `direct_costs_by_ledger_account` |
+| `operating_profit` | `string \| null` | No | `gross_profit` minus the total of `expenses_by_ledger_account`, so excluding other income and expenses |
+| `net_profit` | `string \| null` | No | `total_revenue` minus `total_expenses` |
+| `total_expenses` | `string \| null` | No | The total of `direct_costs_by_ledger_account` plus `expenses_by_ledger_account` minus `other_income_expenses_by_ledger_account` |
+| `total_revenue` | `string \| null` | No | The total of `revenue_by_ledger_account` |
+| `periods` | `object[] \| null` | No | Only present when `granularity` is given. One item for each month, quarter or year in `period`, oldest first. |
+
+<AccordionGroup>
+<Accordion title="revenue_by_ledger_account full type">
+
+```text
+{
+  ledger_accounts?: {
+    ledger_account_id?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="direct_costs_by_ledger_account full type">
+
+```text
+{
+  ledger_accounts?: {
+    ledger_account_id?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expenses_by_ledger_account full type">
+
+```text
+{
+  ledger_accounts?: {
+    ledger_account_id?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="other_income_expenses_by_ledger_account full type">
+
+```text
+{
+  ledger_accounts?: {
+    ledger_account_id?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+  period?: string | null,
+  revenue_by_ledger_account?: {
+    ledger_accounts?: {
+      ledger_account_id?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  direct_costs_by_ledger_account?: {
+    ledger_accounts?: {
+      ledger_account_id?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  expenses_by_ledger_account?: {
+    ledger_accounts?: {
+      ledger_account_id?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  other_income_expenses_by_ledger_account?: {
+    ledger_accounts?: {
+      ledger_account_id?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  gross_profit?: string | null,
+  operating_profit?: string | null,
+  net_profit?: string | null,
+  total_expenses?: string | null,
+  total_revenue?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revenueByContact
+
+`reports.revenueByContact`
+
+Revenue by contact report (scope: sales_invoices)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.revenueByContact({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period` | `string` | No | The period can be a date range or one of the presets. Date ranges must consist of whole months (start on 1st, end on last day of month). **Date range formats:** - `YYYYMMDD..YYYYMMDD` (e.g., `20250101..20250131`) - `YYYYMM..YYYYMM` (e.g., `202501..202501`) - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `next_month` - Next month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `next_quarter` - Next quarter - `this_year` - Current year - `prev_year` - Previous year - `next_year` - Next year **Maximum period: 12 months.** |
+| `granularity` | `month \| quarter \| year` | No | Splits the report into periods of a month, a quarter or a year. The response then also contains `periods`, with the same fields for each period. The first and the last period are cut off at the start and the end of `period`. |
+| `contact_id` | `string \| number` | No | A unique record identifier |
+| `page` | `number \| string` | No | — |
+| `per_page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revenue_by_contact` | `object[] \| null` | No | — |
+| `periods` | `object[] \| null` | No | Only present when `granularity` is given. One item for each month, quarter or year in `period`, oldest first. |
+
+<AccordionGroup>
+<Accordion title="revenue_by_contact full type">
+
+```text
+{
+  contact_id?: string | number | null | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+  period?: string | null,
+  revenue_by_contact?: {
+    contact_id?: string | number | null | null,
+    amount?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revenueByProject
+
+`reports.revenueByProject`
+
+Revenue by project report (scope: sales_invoices)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.revenueByProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period` | `string` | No | The period can be a date range or one of the presets. Date ranges must consist of whole months (start on 1st, end on last day of month). **Date range formats:** - `YYYYMMDD..YYYYMMDD` (e.g., `20250101..20250131`) - `YYYYMM..YYYYMM` (e.g., `202501..202501`) - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `next_month` - Next month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `next_quarter` - Next quarter - `this_year` - Current year - `prev_year` - Previous year - `next_year` - Next year **Maximum period: 12 months.** |
+| `granularity` | `month \| quarter \| year` | No | Splits the report into periods of a month, a quarter or a year. The response then also contains `periods`, with the same fields for each period. The first and the last period are cut off at the start and the end of `period`. |
+| `page` | `number \| string` | No | — |
+| `per_page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revenue_by_project` | `object[] \| null` | No | — |
+| `periods` | `object[] \| null` | No | Only present when `granularity` is given. One item for each month, quarter or year in `period`, oldest first. |
+
+<AccordionGroup>
+<Accordion title="revenue_by_project full type">
+
+```text
+{
+  project_id?: string | number | null | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+  period?: string | null,
+  revenue_by_project?: {
+    project_id?: string | number | null | null,
+    amount?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions
+
+`reports.subscriptions`
+
+Subscriptions report: get the subscriptions report for the administration (scope: sales_invoices)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.subscriptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period` | `string` | No | The period can be a date range or one of the presets. Date ranges must consist of whole months (start on 1st, end on last day of month). **Date range formats:** - `YYYYMMDD..YYYYMMDD` (e.g., `20250101..20250131`) - `YYYYMM..YYYYMM` (e.g., `202501..202501`) - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `next_month` - Next month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `next_quarter` - Next quarter - `this_year` - Current year - `prev_year` - Previous year - `next_year` - Next year **Maximum period: 12 months.** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monthly_recurring_revenue` | `string \| null` | No | — |
+| `annual_run_rate` | `string \| null` | No | — |
+| `churn_rate` | `string \| null` | No | — |
+| `lifetime_value` | `string \| null` | No | — |
+
+
+
+---
+
+## tax
+
+`reports.tax`
+
+Tax report: get the tax report for the administration (scopes: documents and sales_invoices)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.tax({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period` | `string` | No | The period can be a date range or one of the presets. Date ranges must consist of whole months (start on 1st, end on last day of month). **Date range formats:** - `YYYYMMDD..YYYYMMDD` (e.g., `20250101..20250131`) - `YYYYMM..YYYYMM` (e.g., `202501..202501`) - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `next_month` - Next month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `next_quarter` - Next quarter - `this_year` - Current year - `prev_year` - Previous year - `next_year` - Next year **Maximum period: 12 months.** |
+| `granularity` | `month \| quarter \| year` | No | Splits the report into periods of a month, a quarter or a year. The response then also contains `periods`, with the same fields for each period. The first and the last period are cut off at the start and the end of `period`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tax_rates` | `object[] \| null` | No | — |
+| `periods` | `object[] \| null` | No | Only present when `granularity` is given. One item for each month, quarter or year in `period`, oldest first. |
+
+<AccordionGroup>
+<Accordion title="tax_rates full type">
+
+```text
+{
+  tax_rate_id?: string | number | null,
+  name?: string | null,
+  percentage?: string | null | null,
+  report_reference?: string | null,
+  amount?: string | null,
+  type?: string | null,
+  tax?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+  period?: string | null,
+  tax_rates?: {
+    tax_rate_id?: string | number | null,
+    name?: string | null,
+    percentage?: string | null | null,
+    report_reference?: string | null,
+    amount?: string | null,
+    type?: string | null,
+    tax?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## workingCapital
+
+`reports.workingCapital`
+
+Working capital report: get the working capital of the administration at the end of the specified period, with the same figures as the balance card on the reports page (scope: bank)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.reports.workingCapital({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `period` | `string` | No | The period can be a date range or one of the presets. Date ranges must consist of whole months (start on 1st, end on last day of month). **Date range formats:** - `YYYYMMDD..YYYYMMDD` (e.g., `20250101..20250131`) - `YYYYMM..YYYYMM` (e.g., `202501..202501`) - `YYYYMM` (e.g., `202501`) **Preset options:** - `this_month` - Current month (default if not specified) - `prev_month` - Previous month - `next_month` - Next month - `this_quarter` - Current quarter - `prev_quarter` - Previous quarter - `next_quarter` - Next quarter - `this_year` - Current year - `prev_year` - Previous year - `next_year` - Next year **Maximum period: 12 months.** |
+| `granularity` | `month \| quarter \| year` | No | Splits the report into periods of a month, a quarter or a year. The response then also contains `periods`, with the same fields for each period. The first and the last period are cut off at the start and the end of `period`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `working_capital` | `string \| null` | No | Current assets minus current liabilities |
+| `bank` | `string \| null` | No | The balance of the financial accounts, or zero when that balance is negative |
+| `to_receive` | `string \| null` | No | The current assets other than `bank` |
+| `to_pay` | `string \| null` | No | The current liabilities, including a negative balance of the financial accounts |
+| `periods` | `object[] \| null` | No | Only present when `granularity` is given. One item for each month, quarter or year in `period`, oldest first. |
+
+<AccordionGroup>
+<Accordion title="periods full type">
+
+```text
+{
+  period?: string | null,
+  working_capital?: string | null,
+  bank?: string | null,
+  to_receive?: string | null,
+  to_pay?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

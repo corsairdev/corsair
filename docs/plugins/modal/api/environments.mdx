@@ -1,0 +1,172 @@
+---
+title: "Modal API: Environments"
+sidebarTitle: "Environments"
+description: "Modal API reference for Environments: 5 `modal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Modal API reference](/plugins/modal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`environments.create`
+
+Create an environment in the workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.environments.create({ name: 'dev', restricted: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Environment name, e.g. "main" or "dev". |
+| `restricted` | `boolean` | No | Only users with an explicit role in the environment can access it. |
+| `defaultRole` | `string` | No | Default environment role for workspace members. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## delete
+
+`environments.delete`
+
+Delete an environment and every App, Volume, Secret, Queue and Dict in it. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.modal.api.environments.delete({ name: 'dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Environment name, e.g. "main" or "dev". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`environments.get`
+
+Look up a Modal environment by name and return its id.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.environments.get({ name: 'dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Environment name, e.g. "main" or "dev". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+## getDefault
+
+`environments.getDefault`
+
+The environment calls run in: the account's configured environment, else the workspace default.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.environments.getDefault({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`environments.list`
+
+List the environments in the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.environments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Most items to return (1-1000, default 200). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environments` | `object[]` | Yes | — |
+| `truncated` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```text
+{
+  environmentId: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,357 @@
+---
+title: "PingOne API: Data Explorations"
+sidebarTitle: "Data Explorations"
+description: "PingOne API reference for Data Explorations: 3 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dataExplorations.create`
+
+Creates a report of all SMS devices. The reference documents these request shapes: Create report of MFA-enabled devices - results in file; Create report of SMS devices - entries in response.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.dataExplorations.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	dataExplorationTemplate: { id: '53edc85e-2cf3-5c87-b503-745b92ee91ca' },
+	fields: [{ name: 'userId' }, { name: 'username' }, { name: 'phone' }, { name: 'deviceStatus' }, { name: 'deviceId' }],
+	filter: '(mfaEnabled eq "true")',
+	deliverAs: 'ASYNC_FILE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `filter` | `string` | No | N/A |
+| `limit` | `string` | No | (1-1000) |
+| `expand` | `string` | No | `entries` |
+| `order` | `string` | No | N/A |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` (or `_links.prev`) href of the previous page. |
+| `dataExplorationTemplate` | `object` | No | — |
+| `fields` | `object[]` | No | — |
+| `bodyFilter` | `string` | No | — |
+| `sync` | `string` | No | — |
+| `deliverAs` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataExplorationTemplate full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `filter` | `string \| null` | No | — |
+| `orderBy` | `any[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `deliverAs` | `string \| null` | No | — |
+| `sync` | `boolean \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `dataExplorationTemplate` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  entries?: {
+    href?: string | null
+  } | null,
+  dataExplorationTemplate?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  entries?: {
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null,
+      environment?: {
+        href?: string | null
+      } | null,
+      dataExploration?: {
+        href?: string | null
+      } | null,
+      next?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: number | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    expiresAt?: string | null,
+    dataExploration?: {
+      id?: string | null
+    } | null,
+    values?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataExplorationTemplate full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`dataExplorations.get`
+
+After running the report creation request, poll with this call, using the ID that was returned when you created the report, until the `status` field in the response equals `SUCCESS`. When the response contains the status `SUCCESS`, it will also include a link for downloading a zipped csv file, a link for downloading a zipped JSON file, and a password for opening the zip files. Use this information to download and unzip the report. The links in the response are only valid for five minutes. If more than five minutes has elapsed from the time of the request that returned the links, get updated links by running the request again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.dataExplorations.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', dataExplorationID: '290abb2c-0ea1-53b0-8130-219b1b469992' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `dataExplorationID` | `string` | Yes | The ID of the data exploration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `filter` | `string \| null` | No | — |
+| `orderBy` | `any[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `deliverAs` | `string \| null` | No | — |
+| `zipPassword` | `string \| null` | No | — |
+| `csvPresignedUrl` | `string \| null` | No | — |
+| `jsonPresignedUrl` | `string \| null` | No | — |
+| `sync` | `boolean \| null` | No | — |
+| `dataExplorationTemplate` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  dataExplorationTemplate?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dataExplorationTemplate full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntries
+
+`dataExplorations.listEntries`
+
+Returns the results for a defined report. The first page of results is included in the `entries` object. If there are additional pages of results that have to be retrieved, the response will include a `next` object. Use the value of `next.href` as the URL for the next GET request.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.dataExplorations.listEntries({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', dataExplorationID: '290abb2c-0ea1-53b0-8130-219b1b469992' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `dataExplorationID` | `string` | Yes | The ID of the data exploration. |
+| `filter` | `string` | No | N/A |
+| `limit` | `string` | No | (1-1000) |
+| `expand` | `string` | No | N/A |
+| `order` | `string` | No | N/A |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` (or `_links.prev`) href of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  dataExploration?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  entries?: {
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null,
+      environment?: {
+        href?: string | null
+      } | null,
+      dataExploration?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: number | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    expiresAt?: string | null,
+    dataExploration?: {
+      id?: string | null
+    } | null,
+    values?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

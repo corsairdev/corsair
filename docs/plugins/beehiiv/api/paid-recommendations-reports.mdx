@@ -1,0 +1,145 @@
+---
+title: "beehiiv API: Paid Recommendations Reports"
+sidebarTitle: "Paid Recommendations Reports"
+description: "beehiiv API reference for Paid Recommendations Reports: 2 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`paidRecommendationsReports.get`
+
+Get paid recommendation partner report &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: posts:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.paidRecommendationsReports.get({
+	publicationId: 'pub_00000000-0000-0000-0000-000000000000',
+	partnershipId: 'rec_agr_00000000-0000-0000-0000-000000000000',
+	start_date: '2025-01-01',
+	end_date: '2026-04-10',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `partnershipId` | `string` | Yes | The prefixed ID of the paid recommendations agreement. |
+| `start_date` | `string` | Yes | The first day of the range in `YYYY-MM-DD` format. |
+| `end_date` | `string` | Yes | The last day of the range in `YYYY-MM-DD` format. Must be on or after `start_date`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  partnership_id?: string | null,
+  offer?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  recommending_publication?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  spend_cents?: number | null,
+  subscribers_gained?: {
+    verified?: number | null,
+    pending?: number | null,
+    failed?: number | null,
+    pending_opt_in?: number | null
+  } | null,
+  cost_per_verified_subscriber_cents?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`paidRecommendationsReports.list`
+
+List paid recommendation partner reports &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: posts:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.paidRecommendationsReports.list({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', start_date: '2025-01-01', end_date: '2026-04-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `start_date` | `string` | Yes | The first day of the range in `YYYY-MM-DD` format. |
+| `end_date` | `string` | Yes | The last day of the range in `YYYY-MM-DD` format. Must be on or after `start_date`. |
+| `offer_id` | `string \| null` | No | The prefixed ID of the paid recommendations offer. |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `cursor` | `string \| null` | No | Use the opaque cursor token from `next_cursor` to fetch the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One report per partnership, including partnerships with no activity in the date range. |
+| `limit` | `number \| null \| null` | No | The limit placed on the results. If no limit was specified in the request, this defaults to 10. |
+| `page` | `number \| null \| null` | No | **Offset pagination only**: The page number the results are from. Only present when using deprecated offset-based pagination. |
+| `total_pages` | `number \| null \| null` | No | **Offset pagination only**: The total number of pages. Only present when using deprecated offset-based pagination. |
+| `has_more` | `boolean \| null \| null` | No | **Cursor pagination only**: Indicates whether there are more results available after the current page. |
+| `next_cursor` | `string \| null \| null` | No | **Cursor pagination only**: The cursor token to use for fetching the next page of results. This will be null if has_more is false. |
+| `total_results` | `number \| null \| null` | No | The total number of results from all pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  partnership_id?: string | null,
+  offer?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  recommending_publication?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  spend_cents?: number | null,
+  subscribers_gained?: {
+    verified?: number | null,
+    pending?: number | null,
+    failed?: number | null,
+    pending_opt_in?: number | null
+  } | null,
+  cost_per_verified_subscriber_cents?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

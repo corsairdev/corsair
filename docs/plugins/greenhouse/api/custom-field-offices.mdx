@@ -1,0 +1,157 @@
+---
+title: "Greenhouse API: Custom Field Offices"
+sidebarTitle: "Custom Field Offices"
+description: "Greenhouse API reference for Custom Field Offices: 3 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFieldOffices.create`
+
+Makes a custom field visible on one more office and returns the pairing. Once a field has any office rows, it is visible only on those offices. The custom field must have a `field_type` of `job`, `offer`, `opening` or `agency_question`. The user must be a Site Admin or have the Manage custom fields permission. Requires harvest:custom_field_offices:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.customFieldOffices.create({ custom_field_id: 1, office_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `number` | Yes | Id of the custom field to scope. The field becomes visible only on jobs, openings, or offers whose office matches one of the field's `custom_field_offices` rows. Any `custom_field_departments` rows on the same field still apply, so both scopings restrict it. From `GET /v3/custom_fields`. |
+| `office_id` | `number` | Yes | Id of the office to grant visibility to. Must belong to the same organization as the custom field. From `GET /v3/offices`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `custom_field_id` | `number \| null` | No | Id of the custom field whose visibility is being scoped. References a `/v3/custom_fields` row. |
+| `office_id` | `number \| null` | No | Id of the office the custom field is restricted to. References a `/v3/offices` row. |
+
+
+
+---
+
+## delete
+
+`customFieldOffices.delete`
+
+Removes an office from a custom field's visibility list. Deleting a field's last office row makes it visible on every office again. The user must be a Site Admin or have the Manage custom fields permission. Requires harvest:custom_field_offices:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.customFieldOffices.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`customFieldOffices.list`
+
+Lists the office pairings that restrict where custom fields are visible. A custom field with no office pairings is visible on every office. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:custom_field_offices:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.customFieldOffices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `custom_field_ids` | `number[]` | No | Comma separated list |
+| `office_ids` | `number[]` | No | Comma separated list |
+| `fields` | `(created_at \| custom_field_id \| id \| office_id \| updated_at)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  custom_field_id?: number | null,
+  office_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

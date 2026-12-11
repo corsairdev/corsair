@@ -1,0 +1,191 @@
+---
+title: "GitLab API: Repository"
+sidebarTitle: "Repository"
+description: "GitLab API reference for Repository: 3 `gitlab.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitLab API reference](/plugins/gitlab/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## compare
+
+`repository.compare`
+
+Compare branches, tags, or commits
+
+**Risk:** `read`
+
+```ts
+await corsair.gitlab.api.repository.compare({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `straight` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commit` | `object` | No | — |
+| `commits` | `object[]` | No | — |
+| `diffs` | `object[]` | No | — |
+| `compare_timeout` | `boolean` | No | — |
+| `compare_same_ref` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="commit full type">
+
+```text
+{
+  id: string,
+  short_id?: string,
+  title?: string,
+  message?: string,
+  author_name?: string,
+  author_email?: string,
+  authored_date?: string,
+  committed_date?: string,
+  committer_name?: string,
+  committer_email?: string,
+  parent_ids?: string[],
+  web_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="commits full type">
+
+```text
+{
+  id: string,
+  short_id?: string,
+  title?: string,
+  message?: string,
+  author_name?: string,
+  author_email?: string,
+  authored_date?: string,
+  committed_date?: string,
+  committer_name?: string,
+  committer_email?: string,
+  parent_ids?: string[],
+  web_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="diffs full type">
+
+```text
+{
+  old_path: string,
+  new_path: string,
+  a_mode?: string,
+  b_mode?: string,
+  diff: string,
+  new_file?: boolean,
+  renamed_file?: boolean,
+  deleted_file?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFile
+
+`repository.getFile`
+
+Get a file from the repository
+
+**Risk:** `read`
+
+```ts
+await corsair.gitlab.api.repository.getFile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `file_path` | `string` | Yes | — |
+| `ref` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | — |
+| `file_path` | `string` | Yes | — |
+| `size` | `number` | No | — |
+| `encoding` | `string` | No | — |
+| `content` | `string` | No | — |
+| `content_sha256` | `string` | No | — |
+| `ref` | `string` | No | — |
+| `blob_id` | `string` | No | — |
+| `commit_id` | `string` | No | — |
+| `last_commit_id` | `string` | No | — |
+
+
+
+---
+
+## getTree
+
+`repository.getTree`
+
+List repository tree (files and directories)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitlab.api.repository.getTree({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `project_id` | `number \| string` | Yes | — |
+| `path` | `string` | No | — |
+| `ref` | `string` | No | — |
+| `recursive` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  type: string,
+  path: string,
+  mode?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

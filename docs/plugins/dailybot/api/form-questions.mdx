@@ -1,0 +1,173 @@
+---
+title: "Dailybot API: Form Questions"
+sidebarTitle: "Form Questions"
+description: "Dailybot API reference for Form Questions: 4 `dailybot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dailybot API reference](/plugins/dailybot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`formQuestions.create`
+
+Adds a question to a form (text, boolean, multiple_choice or numeric; at most 50 per form).
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.formQuestions.create({
+	uuid: 'e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46',
+	type: 'multiple_choice',
+	label: 'Severity?',
+	short_question: 'Severity',
+	options: ['SEV1', 'SEV2', 'SEV3'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Form UUID. |
+| `type` | `string` | Yes | Question type: text, boolean, multiple_choice or numeric. |
+| `label` | `string` | Yes | The question as people see it. |
+| `short_question` | `string` | No | Short title used in reports. Required unless the create call sets generate_short_question. |
+| `is_blocker` | `boolean` | No | Marks the question as the blocker question. |
+| `options` | `any[]` | No | Choices for a multiple_choice question. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`formQuestions.delete`
+
+Deletes a form question.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dailybot.api.formQuestions.delete({ uuid: 'e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46', q_uuid: 'a2c4e6f8-0b1d-4f3a-8c5e-7a9b1d3f5c27' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Form UUID. |
+| `q_uuid` | `string` | Yes | Question UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dailybot accepted the call; it answered with no body. |
+
+
+
+---
+
+## reorder
+
+`formQuestions.reorder`
+
+Sets the order of a form's questions: question_uuids must list every question once.
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.formQuestions.reorder({
+	uuid: 'e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46',
+	question_uuids: ['a2c4e6f8-0b1d-4f3a-8c5e-7a9b1d3f5c27', 'b3d5f7a9-1c2e-4a4c-9e6a-8b0c2d4e6f38'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Form UUID. |
+| `question_uuids` | `string[]` | Yes | Every question UUID of the item, each once, in the new order. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`formQuestions.update`
+
+Changes a form question.
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.formQuestions.update({ uuid: 'e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46', q_uuid: 'a2c4e6f8-0b1d-4f3a-8c5e-7a9b1d3f5c27', label: 'What happened, in one sentence?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Form UUID. |
+| `q_uuid` | `string` | Yes | Question UUID. |
+| `type` | `string` | No | Question type: text, boolean, multiple_choice or numeric. |
+| `label` | `string` | No | The question as people see it. |
+| `short_question` | `string` | No | Short title used in reports. Required unless the create call sets generate_short_question. |
+| `is_blocker` | `boolean` | No | Marks the question as the blocker question. |
+| `options` | `any[]` | No | Choices for a multiple_choice question. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

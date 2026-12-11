@@ -1,0 +1,580 @@
+---
+title: "Zoho CRM API: Functions"
+sidebarTitle: "Functions"
+description: "Zoho CRM API reference for Functions: 9 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`functions.create`
+
+Function. Use this API to create a function in your Zoho CRM account. Create Deluge, Java, Node.js, or Python functions with metadata and code. Deluge code can be JSON-embedded (_code) or uploaded as a .ds file; others require a ZIP package. Note: - Up to 20,000 functions per organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.functions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| object \| custom` | No | Upload the function implementation. This parameter is optional for Deluge functions; if omitted, the function is created without an implementation. For Java, Node.js, and Python functions, upload the function package as a ZIP file. |
+| `metadata` | `object` | No | The request body for creating or updating functions, containing function metadata and publish configuration. |
+
+<AccordionGroup>
+<Accordion title="code full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  functions?: {
+    _code?: string | null,
+    api_name?: string | null,
+    name?: string | null,
+    description?: string | null,
+    runtime?: Deluge 1.0 | Java 8 | Java 17 | NodeJS 8 | NodeJS 22 | Python 3.12 | null,
+    category?: Button | Automation | Schedule | Related List | Standalone | Signals | Validation Rule | Dynamic | null
+  }[] | null,
+  publish?: {
+    changelog?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  functions?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  functions?: {
+    code?: string | null,
+    details?: {
+      id?: string | null,
+      errors?: {
+        code?: string | null,
+        details?: {
+          errors?: {
+            file?: string | null,
+            line?: number | null,
+            message?: string | null
+          }[] | null
+        } | null,
+        message?: string | null,
+        status?: string | null
+      } | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`functions.delete`
+
+Function. To delete a function identified by its unique ID or API name from your Zoho CRM organization. The function can't be deleted if it has active references or associations, such as workflow rules, buttons, or schedules, references from other functions, or REST API exposure. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.functions.delete({ fxIdentifier: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fxIdentifier` | `string \| string` | Yes | Specify the unique ID or API name of the function. You can obtain the function ID or API name using the [Functions API](functions.yaml#$.paths./settings/functions.get). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functions` | `object[] \| null` | No | The list of function deletion result items returned in the response. |
+
+<AccordionGroup>
+<Accordion title="functions full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`functions.get`
+
+Function. Use this API to retrieve the details of a specific function in your Zoho CRM account by specifying its unique ID or API name. The response contains information such as the function's runtime, category, state, arguments, tags, REST API mode, and creation and modification details.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.functions.get({ fxIdentifier: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fxIdentifier` | `string \| string` | Yes | Specify the unique ID or API name of the function. You can obtain the function ID or API name using the [Functions API](functions.yaml#$.paths./settings/functions.get). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  functions?: {
+    return_type?: string | null | null,
+    created_time?: string | null,
+    has_draft?: boolean | null,
+    description?: string | null | null,
+    runtime?: string | null,
+    language?: string | null,
+    source?: string | null,
+    rest_api_mode?: string[] | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    modified_time?: string | null,
+    api_name?: string | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    arguments?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null | null,
+    state?: string | null,
+    id?: string | null,
+    Tag?: {
+      name?: string | null,
+      id?: string | null,
+      color_code?: string | null
+    }[] | null,
+    category?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCategories
+
+`functions.getCategories`
+
+Function Categories. To retrieve all the Function categories supported by the current Zoho CRM account and indicate whether each category is available for use. Different Zoho CRM editions and enabled features support different Function categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.functions.getCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  categories?: {
+    allowed?: boolean | null,
+    category?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCode
+
+`functions.getCode`
+
+Download Function Code. This API downloads the source code of the specified function. - Deluge Functions: A Deluge function consists of a single source file containing the function logic. When downloaded, the API returns the function as a .ds file with a maximum file size of 2 MB.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.functions.getCode({ fxIdentifier: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string` | No | Specify which version of the function code to retrieve. Possible values: **draft** - Retrieves the draft version of the function code. When omitted, the published version is returned. |
+| `fxIdentifier` | `string \| string` | Yes | Specify the unique ID or API name of the function. You can obtain the function ID or API name using the [Functions API](functions.yaml#$.paths./settings/functions.get). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getRuntimes
+
+`functions.getRuntimes`
+
+List Function Runtime. To retrieve the list of all supported function runtimes available in your Zoho CRM organization, including the programming language, runtime version identifier, and deprecation status for each entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.functions.getRuntimes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  runtimes?: {
+    deprecated?: boolean | null,
+    runtime?: string | null,
+    language?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`functions.list`
+
+Functions. To retrieve a paginated list of all functions in your Zoho CRM account. The response contains metadata about each function, including its name, API name, runtime, category, state, arguments, tags, and timestamps.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.functions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string` | No | Specify the page number to retrieve records. The **page** parameter, together with the **per_page** parameter, supports retrieving the first 2,000 records. To retrieve records beyond the first 2,000, use the **page_token** parameter. Do not use this parameter with the page_token parameter. **Possible Values:** Positive integers **Default Value:** 1 |
+| `per_page` | `number \| string` | No | Specify the maximum number of functions to retrieve per page. This value also determines the number of functions returned when the corresponding **page_token** is used. You cannot use this parameter with the **page_token** parameter. **Possible Values:** 1 to 200. **Default Value:** 200. |
+| `page_token` | `string` | No | The token to retrieve functions beyond the first 2000 records. Use the **next_page_token** or **previous_page_token** value from the previous response to retrieve the next or previous set of functions, respectively. The API returns the same number of functions as the **per_page** value used in the request that generated the token. If **page_token** is specified along with **page** or **per_page**, the **page_token** value takes precedence. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  functions?: {
+    return_type?: string | null | null,
+    created_time?: string | null,
+    has_draft?: boolean | null,
+    description?: string | null | null,
+    runtime?: string | null,
+    language?: string | null,
+    source?: string | null,
+    rest_api_mode?: string[] | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    modified_time?: string | null,
+    api_name?: string | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    arguments?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null | null,
+    state?: string | null,
+    id?: string | null,
+    Tag?: {
+      name?: string | null,
+      id?: string | null,
+      color_code?: string | null
+    }[] | null,
+    category?: string | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    next_page_token?: string | null | null,
+    count?: number | null,
+    sort_by?: string | null,
+    page?: number | null,
+    previous_page_token?: string | null | null,
+    page_token_expiry?: string | null | null,
+    sort_order?: string | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publish
+
+`functions.publish`
+
+Publish a function. This API is applicable only to Java, Node.js, and Python functions. The function must have an unpublished draft version before it can be published. Deluge functions are automatically published when they are created or updated and cannot be published using this API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.functions.publish({ fxIdentifier: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fxIdentifier` | `string \| string` | Yes | Specify the unique ID or API name of the function. You can obtain the function ID or API name using the [Functions API](functions.yaml#$.paths./settings/functions.get). |
+| `publish` | `object` | No | Specify the publish configuration for the function. For **Deluge** functions, specifying this object records the changelog for the published revision. Deluge functions are published automatically regardless of whether this object is specified or not. For **Java, Node.js**, and **Python** functions, specifying this object attempts to publish the function after it is created. If this object is omitted, the function is created in the unpublished state. In that case, use the [Publish Function API](functions.yaml#$.paths./settings/functions/&#123;fxIdentifier&#125;/actions/publish.post) to publish the function later. |
+
+<AccordionGroup>
+<Accordion title="publish full type">
+
+```text
+{
+  changelog?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publish` | `object[] \| null` | No | Represents the list of results returned for the publish operation. |
+
+<AccordionGroup>
+<Accordion title="publish full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`functions.update`
+
+Update a function by identifier. Use this API to update an existing function in your Zoho CRM account. You can update the function name, description, code, and publish configuration. For Deluge functions, you can also update arguments by modifying the script's function declaration.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.functions.update({ fxIdentifier: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fxIdentifier` | `string \| string` | Yes | Specify the unique ID or API name of the function. You can obtain the function ID or API name using the [Functions API](functions.yaml#$.paths./settings/functions.get). |
+| `code` | `string \| object \| custom` | No | Specify the binary file content of the function code package to upload. |
+| `metadata` | `object` | No | The request body for updating functions, including function details and publish configuration. |
+
+<AccordionGroup>
+<Accordion title="code full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  functions?: {
+    _code?: string | null,
+    api_name?: string | null,
+    name?: string | null,
+    description?: string | null,
+    runtime?: Deluge 1.0 | Java 8 | Java 17 | NodeJS 8 | NodeJS 22 | Python 3.12 | null,
+    category?: Button | Automation | Schedule | Related List | Standalone | Signals | Validation Rule | Dynamic | null
+  }[] | null,
+  publish?: {
+    changelog?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  functions?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  functions?: {
+    code?: string | null,
+    details?: {
+      id?: string | null,
+      errors?: {
+        code?: string | null,
+        details?: {
+          errors?: {
+            file?: string | null,
+            line?: number | null,
+            message?: string | null
+          }[] | null
+        } | null,
+        message?: string | null,
+        status?: string | null
+      } | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

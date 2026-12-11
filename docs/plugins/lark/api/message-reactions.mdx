@@ -1,0 +1,189 @@
+---
+title: "Lark API: Message Reactions"
+sidebarTitle: "Message Reactions"
+description: "Lark API reference for Message Reactions: 3 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`messageReactions.create`
+
+Add a reaction for a message. Adds a reaction of the specified type for a specified message. The reaction is shown to everyone in the chat. Scopes (any one): `im:message`, `im:message.reactions:write_only`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.messageReactions.create({
+	message_id: 'om_a8f2294b************a1a38afaac9d',
+	reaction_type: { emoji_type: 'SMILE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | Message ID of the reaction to be added. How to get the ID: - After calling the Send message interface, get it from the `message_id` parameter of the response result. - Listen to the Receive message event. When the event is triggered, you can get the `message_id` of the message from the event body. - Call the Get session history messages interface and get it from the `message_id` parameter of the response result. |
+| `reaction_type` | `object` | Yes | Reaction type |
+
+<AccordionGroup>
+<Accordion title="reaction_type full type">
+
+```text
+{
+  emoji_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reaction_id` | `string \| null` | No | Resource ID. After adding a reaction to a message, you will get a unique ID for the reaction. You can use this ID to delete the message reaction. |
+| `operator` | `object \| null` | No | Adds an operator for a reaction. |
+| `action_time` | `string \| null` | No | The time when the message emoticon reply was added. Unix timestamp, unit: ms |
+| `reaction_type` | `object \| null` | No | Reaction type |
+
+<AccordionGroup>
+<Accordion title="operator full type">
+
+```text
+{
+  operator_id?: string | null,
+  operator_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reaction_type full type">
+
+```text
+{
+  emoji_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`messageReactions.delete`
+
+Delete a reaction for a message. Deletes a reaction for a specified message. Scopes (any one): `im:message`, `im:message.reactions:write_only`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.messageReactions.delete({ message_id: 'om_8964d1b4*********2b31383276113', reaction_id: 'ZCaCIjUBVVWSrm5L-3ZTw*************sNa8dHVplEzzSfJVUVLMLcS_' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | Message ID of the reaction to be deleted. How to get the ID: - After calling the Send message interface, get it from the `message_id` parameter of the response result. - Listen to the Receive message event. When the event is triggered, you can get the `message_id` of the message from the event body. - Call the Get session history messages interface and get it from the `message_id` parameter of the response result. |
+| `reaction_id` | `string` | Yes | ID of the reaction to be deleted, how to get the ID: - Call the Add message reaction interface to add an emoji reply, and get it in the returned result. - Call the Get message reaction interface to get the ID of a certain emoji reply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reaction_id` | `string \| null` | No | Resource ID |
+| `operator` | `object \| null` | No | Adds an operator for a reaction. |
+| `action_time` | `string \| null` | No | The time when the message emoticon reply was added. Unix timestamp, unit: ms |
+| `reaction_type` | `object \| null` | No | Reaction type |
+
+<AccordionGroup>
+<Accordion title="operator full type">
+
+```text
+{
+  operator_id?: string | null,
+  operator_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reaction_type full type">
+
+```text
+{
+  emoji_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`messageReactions.list`
+
+List message reactions. Obtains a list of reactions of the specified type for a specified message. Scopes (any one): `im:message.reactions:read`, `im:message:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.messageReactions.list({ message_id: 'om_8964d1b4*********2b31383276113' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reaction_type` | `string` | No | Type of the message reaction to be queriedreaction type. Note: If this parameter is not filled in, all types of reactions will be obtained. |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | — |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `message_id` | `string` | Yes | Message ID of the reaction to be obtained. For the description, refer to Message ID description. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Queries a reaction list based on the specified reaction_type. |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  reaction_id?: string | null,
+  operator?: {
+    operator_id?: string | null,
+    operator_type?: string | null
+  } | null,
+  action_time?: string | null,
+  reaction_type?: {
+    emoji_type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

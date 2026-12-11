@@ -1,0 +1,408 @@
+---
+title: "Checkout.com API: Customers"
+sidebarTitle: "Customers"
+description: "Checkout.com API reference for Customers: 4 `checkoutcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkout.com API reference](/plugins/checkoutcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+Store a customer's details in a customer object to reuse in future payments. When creating a customer, you can link payment instruments – the customer `id` returned can be passed as a source when making a payment. NOTE: Specify a `default` instrument, otherwise the `instruments` array will not be saved on creation.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.customers.create({
+	email: 'brucewayne@gmail.com',
+	name: 'Bruce Wayne',
+	phone: { country_code: '+1', number: '415 555 2671' },
+	default: 'src_wmlfc3zyhqzehihu7giusaaawu',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The customer's email address |
+| `name` | `string` | No | The customer's name |
+| `phone` | `object` | No | The customer's phone number |
+| `metadata` | `object` | No | Allows you to store additional information about a customer. You can include a maximum of 20 key-value pairs. Each key and value can be up to 100 characters long. |
+| `default` | `string` | No | The ID of the instrument you want to set as this customer's default instrument |
+
+<AccordionGroup>
+<Accordion title="phone full type">
+
+```text
+{
+  country_code?: string,
+  number?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The customer's unique identifier |
+
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Delete a customer and all of their linked payment instruments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.checkoutcom.api.customers.delete({ identifier: 'cus_y3oqhf46pyzuxjbcn2giaqnb44' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The customer's ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Checkout.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customers.get`
+
+Returns the details of a customer and their payment instruments.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.customers.get({ identifier: 'cus_y3oqhf46pyzuxjbcn2giaqnb44' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `any \| object` | Yes | The customer's ID or email |
+
+<AccordionGroup>
+<Accordion title="identifier full type">
+
+```text
+any | {
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The customer's unique identifier |
+| `email` | `string \| null` | No | The customer's email address |
+| `default` | `string \| null` | No | The ID for this customer's default instrument |
+| `name` | `string \| null` | No | The customer's name |
+| `phone` | `object \| null` | No | The customer's phone number |
+| `metadata` | `object \| null` | No | A set of key-value pairs that is attached to a customer |
+| `instruments` | `object[] \| null` | No | The details of the instruments linked to this customer |
+
+<AccordionGroup>
+<Accordion title="phone full type">
+
+```text
+{
+  country_code?: string | null,
+  number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="instruments full type">
+
+```text
+(
+  {
+    type?: string | null,
+    id?: string | null,
+    fingerprint?: string | null,
+    account_type?: string | null,
+    account_number?: string | null,
+    bank_code?: string | null,
+    branch_code?: string | null,
+    iban?: string | null,
+    bban?: string | null,
+    swift_bic?: string | null,
+    currency?: string | null,
+    country?: string | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      tax_id?: string | null,
+      date_of_birth?: string | null,
+      country_of_birth?: string | null,
+      residential_status?: string | null,
+      billing_address?: {
+        address_line1?: string | null,
+        address_line2?: string | null,
+        city?: string | null,
+        state?: string | null,
+        zip?: string | null,
+        country?: string | null
+      } | null,
+      phone?: {
+        country_code?: string | null,
+        number?: string | null
+      } | null,
+      identification?: {
+        type?: string | null,
+        issuing_country?: string | null,
+        number?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      company_name?: string | null,
+      tax_id?: string | null,
+      billing_address?: {
+        address_line1?: string | null,
+        address_line2?: string | null,
+        city?: string | null,
+        state?: string | null,
+        zip?: string | null,
+        country?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      company_name?: string | null,
+      tax_id?: string | null,
+      billing_address?: {
+        address_line1?: string | null,
+        address_line2?: string | null,
+        city?: string | null,
+        state?: string | null,
+        zip?: string | null,
+        country?: string | null
+      } | null
+    } | null,
+    bank?: {
+      name?: string | null,
+      branch?: string | null,
+      address?: {
+        address_line1?: string | null,
+        address_line2?: string | null,
+        city?: string | null,
+        state?: string | null,
+        zip?: string | null,
+        country?: string | null
+      } | null
+    } | null,
+    metadata?: {
+    } | null
+  } | {
+    type?: string | null,
+    id?: string | null,
+    fingerprint?: string | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null,
+    scheme?: string | null,
+    last4?: string | null,
+    bin?: string | null,
+    card_type?: string | null,
+    card_category?: string | null,
+    issuer?: string | null,
+    issuer_country?: string | null,
+    product_id?: string | null,
+    product_type?: string | null,
+    account_holder?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      billing_address?: {
+        address_line1?: string | null,
+        address_line2?: string | null,
+        city?: string | null,
+        state?: string | null,
+        zip?: string | null,
+        country?: string | null
+      } | null,
+      phone?: {
+        country_code?: string | null,
+        number?: string | null
+      } | null
+    } | null,
+    card_wallet_type?: string | null,
+    token_format?: string | null,
+    metadata?: {
+    } | null
+  } | {
+    type?: string | null,
+    id?: string | null,
+    fingerprint?: string | null,
+    created_on?: string | null,
+    modified_on?: string | null,
+    vault_id?: string | null,
+    instrument_data?: {
+      account_type?: string | null,
+      account_number?: string | null,
+      bank_code?: string | null,
+      currency?: string | null,
+      country?: string | null
+    } | null,
+    account_holder?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      company_name?: string | null,
+      type?: string | null
+    } | null,
+    customer?: {
+      id?: string | null,
+      email?: string | null,
+      name?: string | null,
+      default?: boolean | null,
+      metadata?: {
+      } | null
+    } | null
+  } | {
+    type?: string | null,
+    id?: string | null,
+    fingerprint?: string | null,
+    created_on?: string | null,
+    modified_on?: string | null,
+    vault_id?: string | null,
+    instrument_data?: {
+      account_number?: string | null,
+      country?: string | null,
+      currency?: string | null,
+      payment_type?: string | null,
+      mandate_id?: string | null,
+      date_of_signature?: string | null
+    } | null,
+    account_holder?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      billing_address?: {
+        address_line1?: string | null,
+        address_line2?: string | null,
+        city?: string | null,
+        zip?: string | null,
+        country?: string | null
+      } | null
+    } | null,
+    customer?: {
+      id?: string | null,
+      email?: string | null,
+      name?: string | null,
+      default?: boolean | null,
+      metadata?: {
+      } | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customers.update`
+
+Update the details of a customer and link payment instruments to them.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.customers.update({
+	identifier: 'cus_y3oqhf46pyzuxjbcn2giaqnb44',
+	name: 'Jia Tsang',
+	phone: { country_code: '+44', number: '7700900123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The customer's ID |
+| `email` | `string` | No | The email address of the customer |
+| `name` | `string` | No | The name of the customer |
+| `phone` | `object` | No | The customer's phone number |
+| `metadata` | `object` | No | Allows you to store additional information about a customer. You can include a maximum of 20 key-value pairs. Each key and value can be up to 100 characters long. Providing metadata in this request will replace any existing stored for this customer. |
+| `default` | `string` | No | The ID of this customer's default instrument |
+
+<AccordionGroup>
+<Accordion title="phone full type">
+
+```text
+{
+  country_code?: string,
+  number?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Checkout.com accepted the call; it answered with no body. |
+
+
+
+---
+

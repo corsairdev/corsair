@@ -1,0 +1,546 @@
+---
+title: "Amika API: Command Runs"
+sidebarTitle: "Command Runs"
+description: "Amika API reference for Command Runs: 5 `amika.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amika API reference](/plugins/amika/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`commandRuns.cancel`
+
+Requests cancellation of a queued or running command run.
+
+**Risk:** `write`
+
+```ts
+await corsair.amika.api.commandRuns.cancel({ id: 'cr_01M82B7K2N4P6Q8R0S2T4V6X8Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Command run id (`cr_…`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Command run id (`cr_…`). |
+| `rig_id` | `string \| null \| null` | No | Rig the run runs on. Null after the rig is deleted. |
+| `rig_name` | `string \| null \| null` | No | Name of the rig. Null after the rig is deleted. |
+| `session` | `string \| null` | No | Session (FIFO lane) of the run on the rig. |
+| `source` | `object \| null` | No | — |
+| `status` | `string \| null` | No | `queued`: waiting for its session, the rig, or the workspace. `in_progress`: the command started. `completed`: finished; see `conclusion`. |
+| `controller_phase` | `string \| null` | No | Detailed step of the run, for progress displays. Use `status` for logic. |
+| `conclusion` | `string \| null \| null` | No | Result of a `completed` run. Null before completion. `success`: exit code 0. `failure`: non-zero exit code. `cancelled`: cancelled by request. `timed_out`: the command exceeded `timeout_ms`. `queue_timed_out`: the command did not start within `queue_timeout_ms`. `error`: Amika could not run the command. |
+| `exit_code` | `number \| null \| null` | No | Exit code of the command. Null if the command did not exit. |
+| `workspace` | `object \| null` | No | Where the command runs. `rig`: the rig's own files. `git_checkout`: a fresh checkout of `repository_url` at `revision`, made for GitHub Actions runs. |
+| `command` | `string \| null` | No | Shell command. |
+| `cwd` | `string \| null \| null` | No | Working directory as requested. Null: the agent directory (`AMIKA_AGENT_CWD`). |
+| `timeout_ms` | `number \| null` | No | Maximum run time of the command, in ms. |
+| `queue_timeout_ms` | `number \| null \| null` | No | Maximum wait before the command starts, in ms. Null: no limit. |
+| `rig_status_on_finish` | `string \| null \| null` | No | Status to give the rig when its last incomplete run finishes. If more than one run sets it, the run that started last decides. Omit to restore the rig's status from before the runs. |
+| `cancel_requested_at` | `string \| string \| any \| null \| null` | No | When a cancel was requested. |
+| `started_at` | `string \| string \| any \| null \| null` | No | When the run left the queue. |
+| `completed_at` | `string \| string \| any \| null \| null` | No | When the run completed. |
+| `created_at` | `string \| string \| null` | No | When the run was created. |
+| `updated_at` | `string \| string \| null` | No | When the run last changed. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  kind?: string | null
+} | {
+  kind?: string | null,
+  repository?: {
+    id?: string | null,
+    owner?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  source_sha?: string | null,
+  git_ref?: string | null,
+  head_branch?: string | null,
+  pull_request_number?: number | null | null,
+  workflow_ref?: string | null,
+  workflow_run_id?: string | null,
+  workflow_run_attempt?: number | null,
+  workflow_job_key?: string | null
+} | {
+  kind?: string | null,
+  repository?: {
+    id?: string | null,
+    owner?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  installation_id?: string | null,
+  runner_name?: string | null,
+  label_set?: string[] | null,
+  requested_for_job_id?: string | null
+} | {
+  kind?: string | null,
+  job_id?: string | null,
+  job_run_id?: string | null,
+  step?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  kind?: string | null,
+  repository_url?: string | null,
+  revision?: string | null
+} | {
+  kind?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`commandRuns.create`
+
+Queues one shell command on a rig (run with bash -e -o pipefail) and answers at once. Name an existing rig (rig_id, rig_name or rig_ref) or create one with rig_create; a stopped rig is started. Poll commandRuns.get for status and commandRuns.listEvents for output. An idempotencyKey is made for you when you leave it out.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amika.api.commandRuns.create({ rig_ref: 'dev-rig', command: 'pnpm install && pnpm test', timeout_ms: 600000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns the run or job this key already made. Leave it out and the plugin sends a new random key. |
+| `rig_id` | `string` | No | Existing rig to run on, by id. |
+| `rig_name` | `string` | No | Existing rig to run on, by name. |
+| `rig_ref` | `string` | No | Existing rig to run on, by id or name. Returns 409 `resource_ref_ambiguous` if the value matches one rig's id and another rig's name. |
+| `rig_create` | `object` | No | Create a new rig with this `POST /rigs` body, then run on it. Returns 409 `sandbox_name_conflict` if the name is in use. |
+| `session` | `string` | No | FIFO lane on the rig. Runs in one session start in creation order, one at a time. Runs in different sessions run in parallel. Default `default`. |
+| `command` | `string` | Yes | Shell command. Amika runs it with `bash -e -o pipefail`. |
+| `timeout_ms` | `number` | Yes | Maximum run time of the command, in milliseconds. The clock starts when the command process starts. At the limit, the conclusion is `timed_out`. |
+| `queue_timeout_ms` | `number` | No | Maximum wait from creation until the command process starts, in milliseconds. The wait includes the session queue, rig start, and workspace setup. At the limit, the conclusion is `queue_timed_out`. Omit for no limit. |
+| `rig_status_on_finish` | `active \| stopped \| deleted` | No | Status to give the rig when its last incomplete run finishes. If more than one run sets it, the run that started last decides. Omit to restore the rig's status from before the runs. |
+| `cwd` | `string` | No | Working directory of the command. Absolute, or relative to the agent directory (`AMIKA_AGENT_CWD`). Default: the agent directory. |
+
+<AccordionGroup>
+<Accordion title="rig_create full type">
+
+```text
+{
+  name: string,
+  repo_url?: string,
+  git_url?: string,
+  github_url?: string,
+  branch?: string,
+  new_branch_name?: string,
+  provider?: daytona | e2b | freestyle | vercel | instabox | smol | lume | amika-hostd | simulate,
+  host_id?: string,
+  cloud_account_id?: string,
+  cloud_account_name?: string,
+  cloud_account_ref?: string,
+  runtime?: string,
+  resources?: {
+    vcpus: number,
+    memoryGib: number,
+    diskGib: number
+  },
+  auto_stop_interval?: number,
+  auto_delete_interval?: number,
+  amika_opencode_web?: string | number | any | null,
+  env_vars?: Record<string, string>,
+  secret_env_vars?: Record<string, string>,
+  disabled_repo_env_var_names?: string[],
+  setup_script_text?: string,
+  skip_setup_script?: boolean,
+  agent_credentials?: {
+    kind: claude | codex,
+    name?: string,
+    type?: oauth | api_key,
+    none?: true
+  }[],
+  preset?: coder | coder-plus-docker | macos-coder,
+  size?: string,
+  snapshot?: string | null,
+  integration_ids?: string[],
+  agent?: claude | codex,
+  github_auth_mode?: pat | app_token,
+  amika_api_key?: {
+    mode: new,
+    scope: org | user
+  } | {
+    mode: none
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Command run id (`cr_…`). |
+| `rig_id` | `string \| null \| null` | No | Rig the run runs on. Null after the rig is deleted. |
+| `rig_name` | `string \| null \| null` | No | Name of the rig. Null after the rig is deleted. |
+| `session` | `string \| null` | No | Session (FIFO lane) of the run on the rig. |
+| `source` | `object \| null` | No | — |
+| `status` | `string \| null` | No | `queued`: waiting for its session, the rig, or the workspace. `in_progress`: the command started. `completed`: finished; see `conclusion`. |
+| `controller_phase` | `string \| null` | No | Detailed step of the run, for progress displays. Use `status` for logic. |
+| `conclusion` | `string \| null \| null` | No | Result of a `completed` run. Null before completion. `success`: exit code 0. `failure`: non-zero exit code. `cancelled`: cancelled by request. `timed_out`: the command exceeded `timeout_ms`. `queue_timed_out`: the command did not start within `queue_timeout_ms`. `error`: Amika could not run the command. |
+| `exit_code` | `number \| null \| null` | No | Exit code of the command. Null if the command did not exit. |
+| `workspace` | `object \| null` | No | Where the command runs. `rig`: the rig's own files. `git_checkout`: a fresh checkout of `repository_url` at `revision`, made for GitHub Actions runs. |
+| `command` | `string \| null` | No | Shell command. |
+| `cwd` | `string \| null \| null` | No | Working directory as requested. Null: the agent directory (`AMIKA_AGENT_CWD`). |
+| `timeout_ms` | `number \| null` | No | Maximum run time of the command, in ms. |
+| `queue_timeout_ms` | `number \| null \| null` | No | Maximum wait before the command starts, in ms. Null: no limit. |
+| `rig_status_on_finish` | `string \| null \| null` | No | Status to give the rig when its last incomplete run finishes. If more than one run sets it, the run that started last decides. Omit to restore the rig's status from before the runs. |
+| `cancel_requested_at` | `string \| string \| any \| null \| null` | No | When a cancel was requested. |
+| `started_at` | `string \| string \| any \| null \| null` | No | When the run left the queue. |
+| `completed_at` | `string \| string \| any \| null \| null` | No | When the run completed. |
+| `created_at` | `string \| string \| null` | No | When the run was created. |
+| `updated_at` | `string \| string \| null` | No | When the run last changed. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  kind?: string | null
+} | {
+  kind?: string | null,
+  repository?: {
+    id?: string | null,
+    owner?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  source_sha?: string | null,
+  git_ref?: string | null,
+  head_branch?: string | null,
+  pull_request_number?: number | null | null,
+  workflow_ref?: string | null,
+  workflow_run_id?: string | null,
+  workflow_run_attempt?: number | null,
+  workflow_job_key?: string | null
+} | {
+  kind?: string | null,
+  repository?: {
+    id?: string | null,
+    owner?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  installation_id?: string | null,
+  runner_name?: string | null,
+  label_set?: string[] | null,
+  requested_for_job_id?: string | null
+} | {
+  kind?: string | null,
+  job_id?: string | null,
+  job_run_id?: string | null,
+  step?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  kind?: string | null,
+  repository_url?: string | null,
+  revision?: string | null
+} | {
+  kind?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`commandRuns.get`
+
+Reads one command run: status (queued, in_progress, completed), conclusion (success, failure, timed_out...), exit code, timing and its rig.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.commandRuns.get({ id: 'cr_01M82B7K2N4P6Q8R0S2T4V6X8Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Command run id (`cr_…`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Command run id (`cr_…`). |
+| `rig_id` | `string \| null \| null` | No | Rig the run runs on. Null after the rig is deleted. |
+| `rig_name` | `string \| null \| null` | No | Name of the rig. Null after the rig is deleted. |
+| `session` | `string \| null` | No | Session (FIFO lane) of the run on the rig. |
+| `source` | `object \| null` | No | — |
+| `status` | `string \| null` | No | `queued`: waiting for its session, the rig, or the workspace. `in_progress`: the command started. `completed`: finished; see `conclusion`. |
+| `controller_phase` | `string \| null` | No | Detailed step of the run, for progress displays. Use `status` for logic. |
+| `conclusion` | `string \| null \| null` | No | Result of a `completed` run. Null before completion. `success`: exit code 0. `failure`: non-zero exit code. `cancelled`: cancelled by request. `timed_out`: the command exceeded `timeout_ms`. `queue_timed_out`: the command did not start within `queue_timeout_ms`. `error`: Amika could not run the command. |
+| `exit_code` | `number \| null \| null` | No | Exit code of the command. Null if the command did not exit. |
+| `workspace` | `object \| null` | No | Where the command runs. `rig`: the rig's own files. `git_checkout`: a fresh checkout of `repository_url` at `revision`, made for GitHub Actions runs. |
+| `command` | `string \| null` | No | Shell command. |
+| `cwd` | `string \| null \| null` | No | Working directory as requested. Null: the agent directory (`AMIKA_AGENT_CWD`). |
+| `timeout_ms` | `number \| null` | No | Maximum run time of the command, in ms. |
+| `queue_timeout_ms` | `number \| null \| null` | No | Maximum wait before the command starts, in ms. Null: no limit. |
+| `rig_status_on_finish` | `string \| null \| null` | No | Status to give the rig when its last incomplete run finishes. If more than one run sets it, the run that started last decides. Omit to restore the rig's status from before the runs. |
+| `cancel_requested_at` | `string \| string \| any \| null \| null` | No | When a cancel was requested. |
+| `started_at` | `string \| string \| any \| null \| null` | No | When the run left the queue. |
+| `completed_at` | `string \| string \| any \| null \| null` | No | When the run completed. |
+| `created_at` | `string \| string \| null` | No | When the run was created. |
+| `updated_at` | `string \| string \| null` | No | When the run last changed. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  kind?: string | null
+} | {
+  kind?: string | null,
+  repository?: {
+    id?: string | null,
+    owner?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  source_sha?: string | null,
+  git_ref?: string | null,
+  head_branch?: string | null,
+  pull_request_number?: number | null | null,
+  workflow_ref?: string | null,
+  workflow_run_id?: string | null,
+  workflow_run_attempt?: number | null,
+  workflow_job_key?: string | null
+} | {
+  kind?: string | null,
+  repository?: {
+    id?: string | null,
+    owner?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  installation_id?: string | null,
+  runner_name?: string | null,
+  label_set?: string[] | null,
+  requested_for_job_id?: string | null
+} | {
+  kind?: string | null,
+  job_id?: string | null,
+  job_run_id?: string | null,
+  step?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  kind?: string | null,
+  repository_url?: string | null,
+  revision?: string | null
+} | {
+  kind?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`commandRuns.list`
+
+Lists command runs (queued shell commands on rigs), filtered by rig, status or session.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.commandRuns.list({ rig: 'dev-rig' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rig` | `string` | No | Only runs on this rig. `rig_by` sets how to read the value. |
+| `rig_by` | `name \| id \| ref \| name_or_id` | No | How to read `rig`: `id`, `name`, or `ref` (id or name; the default). `name_or_id` is an alias for `ref`. |
+| `session` | `string` | No | Only runs in this session. |
+| `status` | `queued \| in_progress \| completed` | No | Only runs with this status. |
+| `source_kind` | `api \| github_actions \| github_actions_runner \| job` | No | Only runs with this source kind. |
+| `source_id` | `string` | No | Only runs with this canonical source id. Requires `source_kind`. For `job`, the id is the job id. |
+| `limit` | `number` | No | Maximum number of runs to return. 1 to 100, default 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Command runs, newest first. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  rig_id?: string | null | null,
+  rig_name?: string | null | null,
+  session?: string | null,
+  source?: {
+    kind?: string | null
+  } | {
+    kind?: string | null,
+    repository?: {
+      id?: string | null,
+      owner?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    source_sha?: string | null,
+    git_ref?: string | null,
+    head_branch?: string | null,
+    pull_request_number?: number | null | null,
+    workflow_ref?: string | null,
+    workflow_run_id?: string | null,
+    workflow_run_attempt?: number | null,
+    workflow_job_key?: string | null
+  } | {
+    kind?: string | null,
+    repository?: {
+      id?: string | null,
+      owner?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    installation_id?: string | null,
+    runner_name?: string | null,
+    label_set?: string[] | null,
+    requested_for_job_id?: string | null
+  } | {
+    kind?: string | null,
+    job_id?: string | null,
+    job_run_id?: string | null,
+    step?: number | null | null
+  } | null,
+  status?: string | null,
+  controller_phase?: string | null,
+  conclusion?: string | null | null,
+  exit_code?: number | null | null,
+  workspace?: {
+    kind?: string | null,
+    repository_url?: string | null,
+    revision?: string | null
+  } | {
+    kind?: string | null
+  } | null,
+  command?: string | null,
+  cwd?: string | null | null,
+  timeout_ms?: number | null,
+  queue_timeout_ms?: number | null | null,
+  rig_status_on_finish?: string | null | null,
+  cancel_requested_at?: string | string | any | null | null,
+  started_at?: string | string | any | null | null,
+  completed_at?: string | string | any | null | null,
+  created_at?: string | string | null,
+  updated_at?: string | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`commandRuns.listEvents`
+
+Reads the output events of a command run after a sequence number: pass the next_sequence of the previous answer as after to read on from there.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.commandRuns.listEvents({ id: 'cr_01M82B7K2N4P6Q8R0S2T4V6X8Z', after: 0, limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Command run id (`cr_…`). |
+| `after` | `number \| null` | No | Return events with a sequence number greater than this value. Send the `next_sequence` of the previous response. Default 0. |
+| `limit` | `number` | No | Maximum number of events to return. 1 to 200, default 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Events in sequence order. |
+| `next_sequence` | `number \| null` | No | Send as `after` in the next request. Equals `after` when there are no new events. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  sequence?: number | null,
+  stream?: string | null,
+  content?: string | null,
+  byte_length?: number | null,
+  created_at?: string | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

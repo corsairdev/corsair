@@ -1,0 +1,132 @@
+---
+title: "GetResponse API: Folders"
+sidebarTitle: "Folders"
+description: "GetResponse API reference for Folders: 3 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`folders.create`
+
+Create a folder. Takes `name`.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.folders.create({ name: 'sample folder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The folder name |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  folderId?: string | null,
+  name?: string | null,
+  size?: number | null,
+  createdOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`folders.delete`
+
+Delete folder by folder ID. Takes `folderId`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.folders.delete({ folderId: 'Pa5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `string` | Yes | The folder ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`folders.list`
+
+Get the list of folders. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `sort[name]`, `sort[size]`, `sort[createdOn]`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.folders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search folders by name |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[size]` | `ASC \| DESC` | No | — |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  folderId?: string | null,
+  name?: string | null,
+  size?: number | null,
+  createdOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

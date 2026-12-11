@@ -1,0 +1,177 @@
+---
+title: "Finnhub API: Technical Analysis"
+sidebarTitle: "Technical Analysis"
+description: "Finnhub API reference for Technical Analysis: 4 `finnhub.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finnhub API reference](/plugins/finnhub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getIndicator
+
+`technicalAnalysis.getIndicator`
+
+Technical Indicators. Return technical indicator with price data. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.technicalAnalysis.getIndicator({
+	symbol: 'AAPL',
+	resolution: 'D',
+	from: 1583098857,
+	to: 1584308457,
+	indicator: 'rsi',
+	indicatorFields: { timeperiod: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | symbol |
+| `resolution` | `string` | Yes | Supported resolution includes &lt;code&gt;1, 5, 15, 30, 60, D, W, M &lt;/code&gt;.Some timeframes might not be available depending on the exchange. |
+| `from` | `number` | Yes | UNIX timestamp. Interval initial value. |
+| `to` | `number` | Yes | UNIX timestamp. Interval end value. |
+| `indicator` | `string` | Yes | Indicator name. Full list can be found &lt;a href="https://docs.google.com/spreadsheets/d/1ylUvKHVYN2E87WdwIza8ROaCpd48ggEl1k5i5SgA29k/edit?usp=sharing" target="_blank"&gt;here&lt;/a&gt;. |
+| `indicatorFields` | `Record<string, number \| string \| boolean>` | No | Indicator-specific query parameters, such as timeperiod for RSI. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getPattern
+
+`technicalAnalysis.getPattern`
+
+Pattern Recognition. Run pattern recognition algorithm on a symbol. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.technicalAnalysis.getPattern({ symbol: 'AAPL', resolution: 'D' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | Symbol |
+| `resolution` | `string` | Yes | Supported resolution includes &lt;code&gt;1, 5, 15, 30, 60, D, W, M &lt;/code&gt;.Some timeframes might not be available depending on the exchange. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `points` | `object[] \| null` | No | Array of patterns. |
+
+<AccordionGroup>
+<Accordion title="points full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSupportResistance
+
+`technicalAnalysis.getSupportResistance`
+
+Support/Resistance. Get support and resistance levels for a symbol. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.technicalAnalysis.getSupportResistance({ symbol: 'AAPL', resolution: 'D' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | Symbol |
+| `resolution` | `string` | Yes | Supported resolution includes &lt;code&gt;1, 5, 15, 30, 60, D, W, M &lt;/code&gt;.Some timeframes might not be available depending on the exchange. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `levels` | `number[] \| null` | No | Array of support and resistance levels. |
+
+
+
+---
+
+## getTechnicalIndicator
+
+`technicalAnalysis.getTechnicalIndicator`
+
+Aggregate Indicators. Get aggregate signal of multiple technical indicators such as MACD, RSI, Moving Average v.v. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.technicalAnalysis.getTechnicalIndicator({ symbol: 'AAPL', resolution: 'D' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | symbol |
+| `resolution` | `string` | Yes | Supported resolution includes &lt;code&gt;1, 5, 15, 30, 60, D, W, M &lt;/code&gt;.Some timeframes might not be available depending on the exchange. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `technicalAnalysis` | `object \| null` | No | — |
+| `trend` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="technicalAnalysis full type">
+
+```text
+{
+  count?: {
+    buy?: number | null,
+    neutral?: number | null,
+    sell?: number | null
+  } | null,
+  signal?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trend full type">
+
+```text
+{
+  adx?: number | null,
+  trending?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

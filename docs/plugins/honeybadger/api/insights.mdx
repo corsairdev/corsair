@@ -1,0 +1,68 @@
+---
+title: "Honeybadger API: Insights"
+sidebarTitle: "Insights"
+description: "Honeybadger API reference for Insights: 1 `honeybadger.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Honeybadger API reference](/plugins/honeybadger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`insights.query`
+
+Run a BadgerQL query over the project event streams and return its rows; a POST that changes nothing
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.insights.query({ project_id: 'Xk9mZp', query: '@size > 0 | limit 10', ts: '1h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `query` | `string` | Yes | BadgerQL query. |
+| `stream_ids` | `string[]` | No | Streams to search. Omitted or empty searches every stream on the project. |
+| `ts` | `string` | No | Time range for the query, such as `1h`. |
+| `timezone` | `string` | No | Timezone for time bucketing and display, such as `UTC`. |
+
+A POST that changes nothing, so it is a read and safe to replay. The `data` columns depend on the query.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue>` | Yes | — |
+| `links` | `object \| null` | No | Links into the Honeybadger web UI. |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  web: string
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

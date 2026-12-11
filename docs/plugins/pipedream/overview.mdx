@@ -1,0 +1,154 @@
+---
+title: "Pipedream plugin"
+sidebarTitle: "Overview"
+description: "Connect your users' app accounts with Pipedream Connect, list apps, run prebuilt actions, deploy triggers, and send API requests through Pipedream's proxy with a user's account (69 operations)."
+---
+
+Use **Pipedream** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Calls use the workspace's OAuth client: create one in Pipedream (workspace settings &gt; API &gt; OAuth clients) and store its `client_id` and the client secret as `api_key`. The plugin exchanges them for a Bearer token at `https://api.pipedream.com/v1/oauth/token` (client credentials) and reuses it until two minutes before it expires. Pipedream Connect is cloud only.
+
+Most operations act in one Connect project: pass its `project_id` (`proj_...`, from projects.list or the project settings). Each call names the project environment in `x-pd-environment`: `production`, unless the account stores `environment` as `development`.
+
+End users are identified by your own `external_user_id`. Their connected accounts (`apn_...`) never come back with credentials through this plugin, and reads leave out webhook signing keys and prop values a component marks secret. The proxy operations send a request to an app's API with a user's connected account: pass the full `url`, and optionally `params`, `headers` and a JSON `body`.
+
+Trigger events (`triggers.event`) are verified with the webhook's signing key (`x-pd-signature`, HMAC-SHA256 over the timestamp and the raw body, within five minutes). Set the project's webhook URL (projectEnvironment.updateWebhook) to your Corsair webhook endpoint with `?project_id=proj_...` added, store the project id as `project_id` and the signing key it returns as `webhook_signature` (used whole): deliveries go to the account that stored that project. Connection webhooks (`webhook_uri` on tokens.create) are not signed by Pipedream, so the plugin does not accept them.
+
+**What you get:**
+
+- 69 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/pipedream better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/pipedream better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/pipedream better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/pipedream better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { pipedream } from '@corsair-dev/pipedream';
+
+export const corsair = createCorsair({
+	plugins: [
+		pipedream(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Pipedream API key before the first call: `pnpm corsair setup --plugin=pipedream --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+pipedream()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'pipedream',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List a user's connected accounts**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.pipedream.api.accounts.list({ project_id: 'proj_BgsRyvp', external_user_id: 'user-abc-123' });
+```
+
+
+**Run a prebuilt action**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.pipedream.api.actions.run({
+	project_id: 'proj_BgsRyvp',
+	id: 'slack-send-message',
+	external_user_id: 'user-abc-123',
+	configured_props: {
+		slack: { authProvisionId: 'apn_kVh9AoD' },
+		conversation: 'C0123456789',
+		text: 'Deploy finished',
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/pipedream/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/pipedream/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/pipedream/api">
+    Every `pipedream.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/pipedream/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

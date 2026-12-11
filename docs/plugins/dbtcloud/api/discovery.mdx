@@ -1,0 +1,60 @@
+---
+title: "dbt Cloud API: Discovery"
+sidebarTitle: "Discovery"
+description: "dbt Cloud API reference for Discovery: 1 `dbtcloud.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`discovery.query`
+
+Run a GraphQL query against the dbt Discovery API: models, sources, tests, exposures, lineage and run results of an environment (`environment(id: ...) { applied { models(first: 10) { edges { node { name uniqueId executionInfo { lastRunStatus } } } } } }`). The schema is at https://docs.getdbt.com/docs/dbt-cloud-apis/discovery-schema-environment. The API is read-only (no mutations) and takes a personal access token or a service token with Metadata Only or Semantic Layer Only permission; it is sent to the account's metadata host (`metadata.cloud.getdbt.com`, `metadata.emea.dbt.com`, `ab123.metadata.us1.dbt.com`).
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.discovery.query({ query: '{ environment(id: 218762) { applied { models(first: 10) { edges { node { name uniqueId executionInfo { lastRunStatus executeCompletedAt } } } } } } }' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The GraphQL query (no mutations). |
+| `variables` | `Record<string, any>` | No | Values for the variables the query declares. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

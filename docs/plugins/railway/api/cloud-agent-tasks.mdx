@@ -1,0 +1,468 @@
+---
+title: "Railway API: Cloud Agent Tasks"
+sidebarTitle: "Cloud Agent Tasks"
+description: "Railway API reference for Cloud Agent Tasks: 7 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`cloudAgentTasks.cancel`
+
+Stop a task. Before its prompt is sent it never starts; after, only its own run is aborted. The task ends CANCELLED, with "The task was cancelled" as its error. A finished task is left as is
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.cloudAgentTasks.cancel({ taskId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `taskId` | `string \| null` | No | — |
+
+
+
+---
+
+## dispatch
+
+`cloudAgentTasks.dispatch`
+
+Start a task and return its handle. Creates a fresh agent by default; replyToTaskId continues the original conversation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.cloudAgentTasks.dispatch({
+	input: { environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17', prompt: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  agentName?: string,
+  allowCreate?: boolean,
+  cloudAgentId?: string,
+  context?: any,
+  conversationKey?: string,
+  dashboardHandoff?: boolean,
+  environmentId: string,
+  externalRef?: string,
+  idempotencyKey?: string,
+  images?: {
+    data?: string,
+    filename?: string,
+    mediaType?: string,
+    url?: string
+  }[],
+  interactive?: boolean,
+  metadata?: any,
+  mode?: FOLLOW_UP | PROMPT | STEER,
+  model?: string,
+  outputSchema?: any,
+  projectId: string,
+  prompt: string,
+  reasoningEffort?: string,
+  replyToTaskId?: string,
+  sessionId?: string,
+  source?: {
+    branch?: string,
+    repo?: string,
+    serviceId?: string
+  },
+  webhookProgress?: boolean,
+  webhookSecret?: string,
+  webhookUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudAgentId` | `string \| null` | No | — |
+| `dashboardRunUrl` | `string \| null` | No | Set when dashboardHandoff moved the prompt to the agent dashboard: the task is a new run there, not a turn on the agent asked for, and this is its link. Follow it there; its questions and approvals wait on the dashboard. |
+| `deliveredAsReply` | `boolean \| null` | No | The prompt answered the agent's open question on this session instead of starting a turn; taskId is the task that asked. |
+| `replayed` | `boolean \| null` | No | — |
+| `sessionId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `taskId` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`cloudAgentTasks.get`
+
+Read a task turn without waking the VM: the latest on the agent/session, or taskId's
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.cloudAgentTasks.get({ cloudAgentId: '0000000c-5c1e-4d8a-9f43-2b6e1c0a9d17', sessionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudAgentId` | `string` | Yes | — |
+| `sessionId` | `string` | Yes | — |
+| `taskId` | `string` | No | An earlier turn on this session; default the latest. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[] \| null` | No | Files the agent linked in its result, once it ends. |
+| `cloudAgentId` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `externalRef` | `string \| null` | No | — |
+| `metadata` | `any \| null` | No | — |
+| `model` | `string \| null` | No | The model the turn ran on, once it was submitted. |
+| `pendingInteractions` | `object[] \| null` | No | Answer these with cloudAgentTaskRespond. |
+| `progress` | `object \| null` | No | — |
+| `reasoningEffort` | `string \| null` | No | — |
+| `sessionId` | `string \| null` | No | — |
+| `sessionState` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `structuredOutput` | `any \| null` | No | — |
+| `taskId` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  bytes?: number | null,
+  contentType?: string | null,
+  expiresAt?: string | null,
+  filename?: string | null,
+  id?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pendingInteractions full type">
+
+```text
+{
+  actions?: string[] | null,
+  expiresAt?: string | null,
+  fields?: any | null,
+  kind?: string | null,
+  message?: string | null,
+  requestId?: string | null,
+  requestedAt?: string | null,
+  server?: string | null,
+  summary?: any | null,
+  tool?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  attempt?: number | null,
+  steps?: number | null,
+  todos?: any | null,
+  tools?: string[] | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cloudAgentTasks.list`
+
+List task records in an environment, newest first. Filter to one agent, or with sessionId to one session's turns
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.cloudAgentTasks.list({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudAgentId` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `environmentId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `sessionId` | `string` | No | Requires cloudAgentId. |
+| `status` | `AWAITING_INPUT \| CANCELLED \| COMPLETED \| FAILED \| PENDING \| RUNNING` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  cloudAgentId?: string | null,
+  completedAt?: string | null,
+  createdAt?: string | null,
+  createdVia?: string | null,
+  error?: string | null,
+  externalRef?: string | null,
+  id?: string | null,
+  metadata?: any | null,
+  model?: string | null,
+  promptPreview?: string | null,
+  reasoningEffort?: string | null,
+  requestedByUserId?: string | null,
+  sessionId?: string | null,
+  startedAt?: string | null,
+  status?: string | null,
+  structuredOutput?: any | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## models
+
+`cloudAgentTasks.models`
+
+The models a task in this environment can run on, and the default a new conversation starts on
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.cloudAgentTasks.models({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaultModel` | `string \| null` | No | — |
+| `defaultReasoningEffort` | `string \| null` | No | — |
+| `models` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="models full type">
+
+```text
+{
+  displayName?: string | null,
+  id?: string | null,
+  isDefault?: boolean | null,
+  provider?: string | null,
+  reasoningEfforts?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recover
+
+`cloudAgentTasks.recover`
+
+Recover the latest task response from the agent. May wake the VM
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.cloudAgentTasks.recover({ cloudAgentId: '0000000c-5c1e-4d8a-9f43-2b6e1c0a9d17', sessionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloudAgentId` | `string` | Yes | — |
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[] \| null` | No | Files the agent linked in its result, once it ends. |
+| `cloudAgentId` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `externalRef` | `string \| null` | No | — |
+| `metadata` | `any \| null` | No | — |
+| `model` | `string \| null` | No | The model the turn ran on, once it was submitted. |
+| `pendingInteractions` | `object[] \| null` | No | Answer these with cloudAgentTaskRespond. |
+| `progress` | `object \| null` | No | — |
+| `reasoningEffort` | `string \| null` | No | — |
+| `sessionId` | `string \| null` | No | — |
+| `sessionState` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `structuredOutput` | `any \| null` | No | — |
+| `taskId` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  bytes?: number | null,
+  contentType?: string | null,
+  expiresAt?: string | null,
+  filename?: string | null,
+  id?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pendingInteractions full type">
+
+```text
+{
+  actions?: string[] | null,
+  expiresAt?: string | null,
+  fields?: any | null,
+  kind?: string | null,
+  message?: string | null,
+  requestId?: string | null,
+  requestedAt?: string | null,
+  server?: string | null,
+  summary?: any | null,
+  tool?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  attempt?: number | null,
+  steps?: number | null,
+  todos?: any | null,
+  tools?: string[] | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## respond
+
+`cloudAgentTasks.respond`
+
+Answer a question the task is waiting on. Wakes a sleeping VM to deliver it (the question survives sleep); poll cloudAgentTask for the outcome
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.cloudAgentTasks.respond({
+	input: { action: 'ACCEPT', requestId: 'example', taskId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  action: ACCEPT | ALLOW | APPROVE | CANCEL | DECLINE | DENY,
+  answeredBy?: string,
+  content?: any,
+  requestId: string,
+  taskId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outcome` | `string \| null` | No | — |
+| `taskId` | `string \| null` | No | — |
+
+
+
+---
+

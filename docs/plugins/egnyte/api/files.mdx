@@ -1,0 +1,1056 @@
+---
+title: "Egnyte API: Files"
+sidebarTitle: "Files"
+description: "Egnyte API reference for Files: 20 `egnyte.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`files.delete`
+
+Delete a file or folder.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.egnyte.api.files.delete({ path: 'Shared/Documents' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Full path to the file or folder to delete. |
+| `entry_id` | `string` | No | Optional file version identifier. When provided, only that specific version of the file will be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent_folder_path` | `string \| null` | No | Path of the parent folder of the deleted item. |
+
+
+
+---
+
+## deleteById
+
+`files.deleteById`
+
+Delete a file or folder by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.egnyte.api.files.deleteById({ type: 'file', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `file \| folder` | Yes | Literal string `file` or `folder`. |
+| `id` | `string` | Yes | Unique ID of the file (`group_id`) or folder (`folder_id`). |
+| `entry_id` | `string` | No | Optional file version identifier. When provided, only that specific version of the file will be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent_folder_path` | `string \| null` | No | Path of the parent folder of the deleted item. |
+
+
+
+---
+
+## download
+
+`files.download`
+
+Download file content by path.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.files.download({ path: 'Shared/Documents' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Full path to the file to download (e.g. `/Shared/Documents/report.pdf`). Slashes must be URL-encoded. |
+| `entry_id` | `string` | No | Optional file version identifier. When provided, the specified revision of the file will be returned instead of the latest. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  filename?: string,
+  contentOmitted: over_limit,
+  fileId?: string,
+  bytesRead: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadById
+
+`files.downloadById`
+
+Download file content by file ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.files.downloadById({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique file system ID (`group_id`) of the file to download. |
+| `entry_id` | `string` | No | Optional file version identifier. When provided, the specified revision of the file will be returned instead of the latest. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  filename?: string,
+  contentOmitted: over_limit,
+  fileId?: string,
+  bytesRead: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## fileMetadata.get
+
+`files.fileMetadata.get`
+
+Get metadata values for a file or file version.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.files.fileMetadata.get({ id: 'doc_8f2k1x9q', namespaceName: 'my-namespace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `namespaceName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Array containing metadata values. Each item is an object keyed by namespace name. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+Record<string, {
+}>[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fileMetadata.replace
+
+`files.fileMetadata.replace`
+
+Set metadata values on a file or file version.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.files.fileMetadata.replace({
+	id: 'file-id',
+	namespaceName: 'my-namespace',
+	metadata: { 'string-key': 'egnyte', 'int-key': 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The file group ID or entry ID. |
+| `namespaceName` | `string` | Yes | — |
+| `metadata` | `Record<string, string \| number \| boolean \| (string \| number \| boolean \| null)[] \| null>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## folderMetadata.get
+
+`files.folderMetadata.get`
+
+Get metadata values for a folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.files.folderMetadata.get({ id: 'doc_8f2k1x9q', namespaceName: 'my-namespace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `namespaceName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Array containing metadata values. Each item is an object keyed by namespace name. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+Record<string, {
+}>[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## folderMetadata.replace
+
+`files.folderMetadata.replace`
+
+Set metadata values on a folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.files.folderMetadata.replace({
+	id: 'folder-id',
+	namespaceName: 'my-namespace',
+	metadata: { 'string-key': 'Marketing Campaign', 'int-key': 42 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Folder ID. |
+| `namespaceName` | `string` | Yes | — |
+| `metadata` | `Record<string, string \| number \| boolean \| (string \| number \| boolean \| null)[] \| null>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Retrieve file or folder metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.files.get({ path: 'Shared/Documents' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Full path to the file or folder (e.g. `/Shared/Documents`). Slashes must be URL-encoded. |
+| `list_content` | `boolean` | No | Set to `true` to list contents of the folder; ignored when the path refers to a file. |
+| `count` | `number` | No | Number of items to return when listing folder contents (default 100, max 1000). |
+| `offset` | `number` | No | Zero-based index at which to begin returning folder contents. |
+| `sort_by` | `name \| last_modified \| uploaded_by \| custom_metadata` | No | Field to sort by when listing folder contents. |
+| `sort_direction` | `ascending \| descending` | No | Direction of sort: `ascending` (default) or `descending`. |
+| `perms` | `boolean` | No | If set to `true`, returns which users and groups have permissions on the folder. Requires admin token. |
+| `include_perm` | `boolean` | No | If set to `true`, includes permission information for the file or folder in the response. |
+| `include_locks` | `boolean` | No | If set to `true`, includes locking information for files in the response. |
+| `include_collaboration` | `boolean` | No | If set to `true`, includes collaboration metadata in the response. |
+| `allowed_link_types` | `boolean` | No | If set to `true`, includes information about allowed link types. |
+| `key` | `string` | No | Retrieve a specific version of the file by its entry ID (UUID). |
+| `list_custom_metadata` | `boolean` | No | If set to `true`, custom metadata attached to files and folders will be included in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `is_folder` | `boolean \| null` | No | — |
+| `folder_id` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total_count` | `number \| null` | No | — |
+| `folders` | `object[] \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `entry_id` | `string \| null` | No | — |
+| `group_id` | `string \| null` | No | — |
+| `lastModified` | `number \| null` | No | — |
+| `uploaded` | `number \| null` | No | — |
+| `checksum` | `string \| null` | No | — |
+| `num_versions` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  name?: string | null,
+  path?: string | null,
+  folder_id?: string | null,
+  parent_id?: string | null,
+  is_folder?: boolean | null,
+  lastModified?: number | null,
+  uploaded?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  name?: string | null,
+  path?: string | null,
+  size?: number | null,
+  entry_id?: string | null,
+  group_id?: string | null,
+  is_folder?: boolean | null,
+  lastModified?: number | null,
+  uploaded?: number | null,
+  checksum?: string | null,
+  num_versions?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getById
+
+`files.getById`
+
+Retrieve file or folder metadata by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.files.getById({ type: 'file', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `file \| folder` | Yes | Literal string `file` or `folder`. |
+| `id` | `string` | Yes | Unique ID of the file (`group_id`) or folder (`folder_id`). |
+| `list_content` | `boolean` | No | — |
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `sort_by` | `name \| last_modified \| uploaded_by \| custom_metadata` | No | — |
+| `sort_direction` | `ascending \| descending` | No | — |
+| `perms` | `boolean` | No | — |
+| `include_perm` | `boolean` | No | — |
+| `include_locks` | `boolean` | No | — |
+| `include_collaboration` | `boolean` | No | — |
+| `allowed_link_types` | `boolean` | No | — |
+| `key` | `string` | No | — |
+| `list_custom_metadata` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `is_folder` | `boolean \| null` | No | — |
+| `folder_id` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total_count` | `number \| null` | No | — |
+| `folders` | `object[] \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `entry_id` | `string \| null` | No | — |
+| `group_id` | `string \| null` | No | — |
+| `lastModified` | `number \| null` | No | — |
+| `uploaded` | `number \| null` | No | — |
+| `checksum` | `string \| null` | No | — |
+| `num_versions` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  name?: string | null,
+  path?: string | null,
+  folder_id?: string | null,
+  parent_id?: string | null,
+  is_folder?: boolean | null,
+  lastModified?: number | null,
+  uploaded?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  name?: string | null,
+  path?: string | null,
+  size?: number | null,
+  entry_id?: string | null,
+  group_id?: string | null,
+  is_folder?: boolean | null,
+  lastModified?: number | null,
+  uploaded?: number | null,
+  checksum?: string | null,
+  num_versions?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFolderStats
+
+`files.getFolderStats`
+
+Get folder statistics by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.files.getFolderStats({ folder_id: '4abfdc36-2a1b-44b4-8792-01bf43c0d0f9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | Unique ID of the folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allVersionsSize` | `number \| null` | No | Total size of all file versions in bytes. |
+| `allFilesSize` | `number \| null` | No | Total size of all current file versions in bytes. |
+| `filesCount` | `number \| null` | No | Total number of files. |
+| `fileVersionsCount` | `number \| null` | No | Total number of file versions. |
+| `foldersCount` | `number \| null` | No | Total number of subfolders. |
+| `allVersionsSizeInKB` | `number \| null` | No | Total size of all file versions in kilobytes. |
+| `allFilesSizeInKB` | `number \| null` | No | Total size of all current file versions in kilobytes. |
+
+
+
+---
+
+## perform
+
+`files.perform`
+
+Perform a file or folder operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.files.perform({ path: 'Shared/Documents', action: 'add_folder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Full path to the file or folder that is the subject of the operation. |
+| `action` | `add_folder \| move \| copy \| rename \| lock \| unlock` | Yes | The operation to perform. |
+| `destination` | `string` | No | Destination path for move or copy operations. |
+| `new_name` | `string` | No | New name when renaming or when moving/copying to rename the item. |
+| `permissions` | `keep_original \| inherit_from_parent` | No | How permissions are derived on move/copy. One of `keep_original` or `inherit_from_parent`. |
+| `folder_options_mode` | `string` | No | How folder options are handled on move/copy. One of `keep_source` or `apply_destination`. |
+| `destination_id` | `string` | No | Destination folder ID for ID-based move/copy operations. |
+| `lock_token` | `string` | No | Token required to unlock the file. If omitted on lock, a random token is generated. |
+| `lock_timeout` | `number` | No | Lock duration in seconds (default 3600, max 604800). |
+| `collaboration` | `string` | No | Collaboration token for UI Integration Framework apps (Base64-encoded). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  path?: string | null,
+  folder_id?: string | null,
+  group_id?: string | null,
+  lock_token?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## performById
+
+`files.performById`
+
+Perform a file or folder operation by ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.files.performById({ type: 'file', id: 'doc_8f2k1x9q', action: 'move' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `file \| folder` | Yes | Literal string `file` or `folder`. |
+| `id` | `string` | Yes | Unique ID of the file (`group_id`) or folder (`folder_id`). |
+| `action` | `move \| copy \| lock \| unlock` | Yes | The operation to perform. |
+| `destination` | `string` | No | Destination path for move or copy operations. |
+| `destination_id` | `string` | No | Destination folder ID for ID-based move/copy operations. |
+| `name` | `string` | No | Destination entity name when using destination_id. |
+| `permissions` | `keep_original \| inherit_from_parent` | No | How permissions are derived on move/copy. One of `keep_original` or `inherit_from_parent`. |
+| `folder_options_mode` | `string` | No | How folder options are handled on move/copy. One of `keep_source` or `apply_destination`. |
+| `lock_token` | `string` | No | Token required to unlock the file. If omitted on lock, a random token is generated. |
+| `lock_timeout` | `number` | No | Lock duration in seconds (default 3600, max 604800). |
+| `collaboration` | `string` | No | Collaboration token for UI Integration Framework apps (Base64-encoded). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  path?: string | null,
+  folder_id?: string | null,
+  group_id?: string | null,
+  lock_token?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## trash.create
+
+`files.trash.create`
+
+Restore or Permanently Delete Items from Trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.files.trash.create({
+	action: 'RESTORE',
+	ids: ['doc_8f2k1x9q'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `RESTORE \| PURGE` | Yes | Action to perform on the specified trash items. |
+| `ids` | `string[]` | Yes | Array of trash item IDs (max 10). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  resources?: {
+    id?: string | null,
+    code?: string | null,
+    descriptions?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## trash.list
+
+`files.trash.list`
+
+List Trash Contents (v2).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.files.trash.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_by` | `date_deleted \| name \| deleted_by \| purge_date \| orig_location \| owner \| type` | No | Field to sort by. |
+| `sort_direction` | `asc \| desc` | No | Sort order. |
+| `count` | `number` | No | Number of entries per page. |
+| `offset` | `number` | No | Zero-based index of the first entry to return. |
+| `deletedBy` | `string` | No | Filter by user's first and/or last name (URL-encoded). Required if startDate or endDate is used. |
+| `startDate` | `string` | No | Start of date range in ISO-8601 format (e.g. 2016-04-18T16:11:38Z). Required if deletedBy or endDate is used. |
+| `endDate` | `string` | No | End of date range in ISO-8601 format. Required if deletedBy or startDate is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of items returned in this response. |
+| `offset` | `number \| null` | No | Zero-based offset of the first item. |
+| `has_more` | `boolean \| null` | No | Whether additional pages are available. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  path?: string | null,
+  name?: string | null,
+  size?: number | null,
+  deleted_by?: string | null,
+  delete_date?: string | null,
+  purge_date?: string | null,
+  last_modified?: string | null,
+  owner?: {
+    id?: number | null,
+    username?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    typeName?: string | null
+  } | null,
+  data_retention_info?: {
+    retention?: string | null,
+    earliest_expiry?: string | null,
+    is_retained?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trashTotalcount.get
+
+`files.trashTotalcount.get`
+
+Get Trash Total Count.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.files.trashTotalcount.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | Total number of items in trash. |
+
+
+
+---
+
+## updateOptions
+
+`files.updateOptions`
+
+Modify folder options.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.files.updateOptions({ path: 'Shared/Documents' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Full path to the folder (e.g. Shared/Contracts). Each segment must be URL-encoded separately. Do not encode forward slashes. |
+| `folder_description` | `string` | No | Text description of the folder. Maximum 200 characters. |
+| `allow_links` | `boolean` | No | Whether any links (both private and public) can be created for files or sub-folders within this folder. When set to false, all link creation is disabled regardless of the public_links setting. |
+| `allow_upload_links` | `boolean` | No | Whether upload links are allowed for this folder. |
+| `public_links` | `files_folders \| folders \| files \| disabled` | No | Public link permissions. |
+| `restrict_move_delete` | `boolean` | No | If true, restricts move and delete operations to Admins and Owners only. If false, maps to admins_owners_or_full_access_users. Cannot be applied to top-level folders in /Shared or /Private. If both restrict_move_delete and move_delete_folder_restriction are provided, move_delete_folder_restriction takes precedence. |
+| `move_delete_folder_restriction` | `admins_owners_or_full_access_users \| admins_or_owners \| admins_only` | No | Granular move/delete restriction level. Cannot be applied to top-level folders in /Shared or /Private. Takes precedence over restrict_move_delete if both are provided. |
+| `inheritance_rule` | `legacy \| this_folder_only \| this_folder_and_subfolders_until_overridden \| this_folder_and_subfolders` | No | Controls how the updated settings propagate to subfolders. this_folder_only applies settings without propagation. legacy uses legacy propagation behavior. |
+| `email_preferences` | `object` | No | Email notification settings. Write-only — not included in the response. Setting content_accessed for a Standard User will return a 400 error. |
+
+<AccordionGroup>
+<Accordion title="email_preferences full type">
+
+```text
+{
+  content_updates?: boolean,
+  content_accessed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Folder name. |
+| `lastModified` | `number \| null` | No | Last modified timestamp in milliseconds since epoch. |
+| `uploaded` | `number \| null` | No | Upload timestamp in milliseconds since epoch. |
+| `path` | `string \| null` | No | Full path to the folder. |
+| `folder_id` | `string \| null` | No | Unique identifier for the folder. |
+| `parent_id` | `string \| null` | No | Unique identifier of the parent folder. |
+| `folder_description` | `string \| null` | No | Text description of the folder. |
+| `is_folder` | `boolean \| null` | No | Always true for folders. |
+| `allow_links` | `boolean \| null` | No | Whether any links can be created for files or sub-folders within this folder. |
+| `allow_upload_links` | `boolean \| null` | No | Whether upload links are allowed for this folder. |
+| `allowed_file_link_types` | `string[] \| null` | No | List of allowed file link types for this folder. |
+| `allowed_folder_link_types` | `string[] \| null` | No | List of allowed folder link types for this folder. |
+| `public_links` | `string \| null` | No | Public link permission setting. |
+| `restrict_move_delete` | `boolean \| null` | No | Whether move/delete operations are restricted to Admins and Owners. |
+| `move_delete_folder_restriction` | `string \| null` | No | Granular move/delete restriction level. Legacy data may also return none (deprecated, equivalent to no restriction). |
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload file content by path.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.files.upload({
+	path: 'Shared/Documents',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Full path where the file will be stored. |
+| `checksum` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+| `file` | `string \| object \| custom` | Yes | The file data to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `checksum` | `string \| null` | No | — |
+| `entry_id` | `string \| null` | No | — |
+| `group_id` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+
+
+---
+
+## uploadChunk
+
+`files.uploadChunk`
+
+Chunked upload by path.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.files.uploadChunk({
+	path: 'Shared/Documents/notes.txt',
+	chunkNumber: 2,
+	chunkChecksum: 'c09248a54d9361ed0eadb98941c6073738ec8eba6a4c109e250500f60020001e23ae9d3749d4717dac2d49a71527ca1fe90a70cd3b0813dc52860878495aba27',
+	uploadId: '4abfdc36-2a1b-44b4-8792-01bf43c0d0f9',
+	lastChunk: true,
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | The full path where the file will be uploaded. |
+| `chunkNumber` | `number` | Yes | Chunk number starting at 1. |
+| `chunkChecksum` | `string` | Yes | SHA512 hash of the chunk data. |
+| `uploadId` | `string` | No | Upload ID returned from the first chunk. Required for all chunks after the first. |
+| `lastChunk` | `boolean` | No | Set to `true` for the final chunk. |
+| `checksum` | `string` | No | Composite whole-file checksum in the format `{version}-{numChunks}-{chunkSize}-{SHA512 of the concatenated hex-encoded chunk checksums}` — not a plain SHA512 of the file bytes. Required on the final chunk. |
+| `lastModified` | `string` | No | Optional last-modified timestamp for the file. |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `checksum` | `string \| null` | No | — |
+| `entry_id` | `string \| null` | No | — |
+| `group_id` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `chunkChecksum` | `string \| null \| null` | No | SHA512 checksum Egnyte returned for the accepted chunk. |
+| `uploadId` | `string \| null \| null` | No | Upload ID to send with subsequent Egnyte chunks. |
+
+
+
+---
+
+## uploadChunkById
+
+`files.uploadChunkById`
+
+Chunked upload by file ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.files.uploadChunkById({
+	id: '4abfdc36-2a1b-44b4-8792-01bf43c0d0f9',
+	chunkNumber: 2,
+	chunkChecksum: 'c09248a54d9361ed0eadb98941c6073738ec8eba6a4c109e250500f60020001e23ae9d3749d4717dac2d49a71527ca1fe90a70cd3b0813dc52860878495aba27',
+	uploadId: '4abfdc36-2a1b-44b4-8792-01bf43c0d0f9',
+	lastChunk: true,
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique file system ID (`group_id`) of the file. |
+| `chunkNumber` | `number` | Yes | Chunk number starting at 1. |
+| `chunkChecksum` | `string` | Yes | SHA512 hash of the chunk data. |
+| `uploadId` | `string` | No | Upload ID returned from the first chunk. Required for all chunks after the first. |
+| `lastChunk` | `boolean` | No | Set to `true` for the final chunk. |
+| `checksum` | `string` | No | Composite whole-file checksum in the format `{version}-{numChunks}-{chunkSize}-{SHA512 of the concatenated hex-encoded chunk checksums}` — not a plain SHA512 of the file bytes. Required on the final chunk. |
+| `lastModified` | `string` | No | Optional last-modified timestamp for the file. |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `checksum` | `string \| null` | No | — |
+| `entry_id` | `string \| null` | No | — |
+| `group_id` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `chunkChecksum` | `string \| null \| null` | No | SHA512 checksum Egnyte returned for the accepted chunk. |
+| `uploadId` | `string \| null \| null` | No | Upload ID to send with subsequent Egnyte chunks. |
+
+
+
+---
+

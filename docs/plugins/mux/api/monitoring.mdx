@@ -1,0 +1,310 @@
+---
+title: "Mux API: Monitoring"
+sidebarTitle: "Monitoring"
+description: "Mux API reference for Monitoring: 6 `mux.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mux API reference](/plugins/mux/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBreakdown
+
+`monitoring.getBreakdown`
+
+Get Monitoring Breakdown.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.monitoring.getBreakdown({ MONITORING_METRIC_ID: 'current-concurrent-viewers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MONITORING_METRIC_ID` | `current-concurrent-viewers \| current-rebuffering-percentage \| exits-before-video-start \| playback-failure-percentage \| current-average-bitrate \| video-startup-failure-percentage` | Yes | ID of the Monitoring Metric |
+| `dimension` | `asn \| cdn \| country \| operating_system \| player_name \| region \| stream_type \| sub_property_id \| video_series \| video_title \| view_has_ad` | No | Dimension the specified value belongs to |
+| `timestamp` | `number` | No | Timestamp to limit results by. This value must be provided as a unix timestamp. Defaults to the current unix timestamp. |
+| `filters[]` | `string[]` | No | Limit the results to rows that match conditions from provided key:value pairs. Must be provided as an array query string parameter. To exclude rows that match a certain condition, prepend a `!` character to the dimension. Possible filter names are the same as returned by the List Monitoring Dimensions endpoint. Example: * `filters[]=operating_system:windows&filters[]=!country:US` |
+| `order_by` | `negative_impact \| value \| views \| field` | No | Value to order the results by |
+| `order_direction` | `asc \| desc` | No | Sort order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `total_row_count` | `number \| null \| null` | No | — |
+| `timeframe` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  value?: string | null | null,
+  negative_impact?: number | null,
+  metric_value?: number | null | null,
+  display_value?: string | null,
+  concurrent_viewers?: number | null,
+  starting_up_viewers?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBreakdownTimeseries
+
+`monitoring.listBreakdownTimeseries`
+
+Get Monitoring Breakdown Timeseries.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.monitoring.listBreakdownTimeseries({ MONITORING_METRIC_ID: 'current-concurrent-viewers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MONITORING_METRIC_ID` | `current-concurrent-viewers \| current-rebuffering-percentage \| exits-before-video-start \| playback-failure-percentage \| current-average-bitrate \| video-startup-failure-percentage` | Yes | ID of the Monitoring Metric |
+| `dimension` | `asn \| cdn \| country \| operating_system \| player_name \| region \| stream_type \| sub_property_id \| video_series \| video_title \| view_has_ad` | No | Dimension the specified value belongs to |
+| `timeframe[]` | `string[]` | No | Timeframe window to limit results by. Must be provided as an array query string parameter (e.g. timeframe[]=). The default for this is the last 60 seconds of available data. Timeframes larger than 10 minutes are not allowed, and must be within the last 24 hours. |
+| `filters[]` | `string[]` | No | Limit the results to rows that match conditions from provided key:value pairs. Must be provided as an array query string parameter. To exclude rows that match a certain condition, prepend a `!` character to the dimension. Possible filter names are the same as returned by the List Monitoring Dimensions endpoint. Example: * `filters[]=operating_system:windows&filters[]=!country:US` |
+| `limit` | `number` | No | Number of items to include in each timestamp's `value` list. The default is 10, and the maximum is 100. |
+| `order_by` | `negative_impact \| value \| views \| field` | No | Value to order the results by |
+| `order_direction` | `asc \| desc` | No | Sort order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `total_row_count` | `number \| null \| null` | No | — |
+| `timeframe` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  values?: {
+    value?: string | null | null,
+    metric_value?: number | null | null,
+    concurrent_viewers?: number | null,
+    starting_up_viewers?: number | null
+  }[] | null,
+  date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDimensions
+
+`monitoring.listDimensions`
+
+List Monitoring Dimensions.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.monitoring.listDimensions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `total_row_count` | `number \| null \| null` | No | — |
+| `timeframe` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistogramTimeseries
+
+`monitoring.listHistogramTimeseries`
+
+Get Monitoring Histogram Timeseries.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.monitoring.listHistogramTimeseries({ MONITORING_HISTOGRAM_METRIC_ID: 'video-startup-time' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MONITORING_HISTOGRAM_METRIC_ID` | `video-startup-time` | Yes | ID of the Monitoring Histogram Metric |
+| `filters[]` | `string[]` | No | Limit the results to rows that match conditions from provided key:value pairs. Must be provided as an array query string parameter. To exclude rows that match a certain condition, prepend a `!` character to the dimension. Possible filter names are the same as returned by the List Monitoring Dimensions endpoint. Example: * `filters[]=operating_system:windows&filters[]=!country:US` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `total_row_count` | `number \| null \| null` | No | — |
+| `timeframe` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  bucket_unit?: string | null,
+  buckets?: {
+    start?: number | null,
+    end?: number | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  timestamp?: string | null,
+  sum?: number | null,
+  p95?: number | null | null,
+  median?: number | null | null,
+  max_percentage?: number | null,
+  bucket_values?: {
+    percentage?: number | null,
+    count?: number | null
+  }[] | null,
+  average?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetrics
+
+`monitoring.listMetrics`
+
+List Monitoring Metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.monitoring.listMetrics({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `total_row_count` | `number \| null \| null` | No | — |
+| `timeframe` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeseries
+
+`monitoring.listTimeseries`
+
+Get Monitoring Timeseries.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.monitoring.listTimeseries({ MONITORING_METRIC_ID: 'current-concurrent-viewers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MONITORING_METRIC_ID` | `current-concurrent-viewers \| current-rebuffering-percentage \| exits-before-video-start \| playback-failure-percentage \| current-average-bitrate \| video-startup-failure-percentage` | Yes | ID of the Monitoring Metric |
+| `filters[]` | `string[]` | No | Limit the results to rows that match conditions from provided key:value pairs. Must be provided as an array query string parameter. To exclude rows that match a certain condition, prepend a `!` character to the dimension. Possible filter names are the same as returned by the List Monitoring Dimensions endpoint. Example: * `filters[]=operating_system:windows&filters[]=!country:US` |
+| `timestamp` | `number` | No | Timestamp to use as the start of the timeseries data. This value must be provided as a unix timestamp. Defaults to 30 minutes ago. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `total_row_count` | `number \| null \| null` | No | — |
+| `timeframe` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  value?: number | null | null,
+  date?: string | null,
+  concurrent_viewers?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,160 @@
+---
+title: "Alpaca API: Option Contracts"
+sidebarTitle: "Option Contracts"
+description: "Alpaca API reference for Option Contracts: 2 `alpaca.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`optionContracts.get`
+
+Get an option contract by symbol or contract ID. The symbol or id should be passed in as a path parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.optionContracts.get({ symbol_or_id: 'AAPL250620C00100000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol_or_id` | `string` | Yes | symbol or contract ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `close_price` | `string \| null` | No | The close price of the option contract. |
+| `close_price_date` | `string \| null` | No | The date of the close price data. |
+| `deliverables` | `object[] \| null` | No | Represents the deliverables tied to the option contract. While standard contracts entail a single deliverable, non-standard ones can encompass multiple deliverables, each potentially customized with distinct parameters. This array is included in the list contracts response only if the query parameter show_deliverables=true is provided. |
+| `expiration_date` | `string \| null` | No | The expiration date of the option contract. |
+| `id` | `string \| null` | No | The unique identifier of the option contract. |
+| `multiplier` | `string \| null` | No | The multiplier of the option contract is crucial for calculating both the trade premium and the extended strike price. In standard contracts, the multiplier is always set to 100. For instance, if a contract is traded at $1.50 and the multiplier is 100, the total amount debited when buying the contract would be $150.00. Similarly, when exercising a call contract, the total cost will be equal to the strike price times the multiplier. |
+| `name` | `string \| null` | No | The name of the option contract. |
+| `open_interest` | `string \| null` | No | The open interest of the option contract. |
+| `open_interest_date` | `string \| null` | No | The date of the open interest data. |
+| `ppind` | `boolean \| null` | No | The ppind (Penny Program Indicator) field indicates whether an option contract is eligible for penny price increments, with `true` meaning it is part of the Penny Program and `false` meaning it is not. |
+| `root_symbol` | `string \| null` | No | The root symbol of the option contract. |
+| `size` | `string \| null` | No | Represents the number of underlying shares to be delivered in case the contract is exercised/assigned. For standard contracts, this is always 100. This field should not be used as a multiplier, specially for non-standard contracts. |
+| `status` | `string \| null` | No | The status of the option contract. |
+| `strike_price` | `string \| null` | No | The strike price of the option contract. |
+| `style` | `string \| null` | No | The style of the option contract. |
+| `symbol` | `string \| null` | No | The symbol representing the option contract. |
+| `tradable` | `boolean \| null` | No | Indicates whether the option contract is tradable. |
+| `type` | `string \| null` | No | The type of the option contract. |
+| `underlying_asset_id` | `string \| null` | No | The unique identifier of the underlying asset. |
+| `underlying_symbol` | `string \| null` | No | The underlying symbol of the option contract. |
+
+<AccordionGroup>
+<Accordion title="deliverables full type">
+
+```text
+{
+  allocation_percentage?: string | null,
+  amount?: string | null,
+  asset_id?: string | null,
+  delayed_settlement?: boolean | null,
+  settlement_method?: string | null,
+  settlement_type?: string | null,
+  symbol?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`optionContracts.list`
+
+This endpoint allows you to retrieve a list of option contracts based on various filtering criteria. By default only active contracts that expire before the upcoming weekend are returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.optionContracts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `underlying_symbols` | `string` | No | Filter contracts by one or more underlying symbols. |
+| `show_deliverables` | `boolean` | No | Include deliverables array in the response. |
+| `status` | `active \| inactive` | No | Filter contracts by status (active/inactive). By default only active contracts are returned. |
+| `expiration_date` | `string` | No | Filter contracts by the exact expiration date (format: YYYY-MM-DD). |
+| `expiration_date_gte` | `string` | No | Filter contracts with expiration date greater than or equal to the specified date. |
+| `expiration_date_lte` | `string` | No | Filter contracts with expiration date less than or equal to the specified date. By default this is set to the next weekend. |
+| `root_symbol` | `string` | No | Filter contracts by the root symbol. |
+| `type` | `call \| put` | No | The type of the option contract. |
+| `style` | `american \| european` | No | The style of the option contract. |
+| `strike_price_gte` | `number` | No | Filter contracts with strike price greater than or equal to the specified value. |
+| `strike_price_lte` | `number` | No | Filter contracts with strike price less than or equal to the specified value. |
+| `page_token` | `string` | No | Used for pagination, this token retrieves the next page of results. It is obtained from the response of the preceding page when additional pages are available. |
+| `limit` | `number` | No | The number of contracts to limit per page (default=100, max=10000). |
+| `ppind` | `boolean` | No | The ppind (Penny Program Indicator) field indicates whether an option contract is eligible for penny price increments, with `true` meaning it is part of the Penny Program and `false` meaning it is not. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Use this token in your next API call to paginate through the dataset and retrieve the next page of results. A null token indicates there are no more data to fetch. |
+| `option_contracts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="option_contracts full type">
+
+```text
+{
+  close_price?: string | null,
+  close_price_date?: string | null,
+  deliverables?: {
+    allocation_percentage?: string | null,
+    amount?: string | null,
+    asset_id?: string | null,
+    delayed_settlement?: boolean | null,
+    settlement_method?: string | null,
+    settlement_type?: string | null,
+    symbol?: string | null,
+    type?: string | null
+  }[] | null,
+  expiration_date?: string | null,
+  id?: string | null,
+  multiplier?: string | null,
+  name?: string | null,
+  open_interest?: string | null,
+  open_interest_date?: string | null,
+  ppind?: boolean | null,
+  root_symbol?: string | null,
+  size?: string | null,
+  status?: string | null,
+  strike_price?: string | null,
+  style?: string | null,
+  symbol?: string | null,
+  tradable?: boolean | null,
+  type?: string | null,
+  underlying_asset_id?: string | null,
+  underlying_symbol?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,289 @@
+---
+title: "Procore API: Patterns"
+sidebarTitle: "Patterns"
+description: "Procore API reference for Patterns: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSegmentToProject
+
+`patterns.addSegmentToProject`
+
+Add segment to the project pattern. Project-level: takes the project id.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.patterns.addSegmentToProject({ project_id: 6778, segment_id: 4567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `segment_id` | `number` | Yes | ID of the WBS Segment to add to or remove from the project pattern. Retrieve valid segment IDs from the segments[].id field returned by GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/patterns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## listCompanyWbs
+
+`patterns.listCompanyWbs`
+
+List Company WBS Patterns. All patterns for a given company Takes `company_id`; optional `include`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.patterns.listCompanyWbs({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `include` | `tier_depth[]` | No | Optional response extensions. Pass include[]=tier_depth to include the tier_depth field on each segment in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `segments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | number | null,
+  position?: number | string | null,
+  segment_items_count?: number | string | null | null,
+  tier_depth?: number | string | null,
+  required?: boolean | null,
+  delimiter?: string | number | null,
+  project_can_modify_origin_project?: boolean | null,
+  project_can_delete_origin_company?: boolean | null,
+  structure?: string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  wbs_pattern_id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectWbs
+
+`patterns.listProjectWbs`
+
+List Project WBS Patterns. Lists the project's WBS pattern: the ordered segments that make up each WBS code on the project. `required: true` marks the segments the project requires; the cost code and cost type (line_item_type) segments are always marked.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.patterns.listProjectWbs({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `include` | `tier_depth[]` | No | Optional response extensions. Pass include[]=tier_depth to include the tier_depth field on each segment in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `is_project_level_ordered` | `boolean \| null` | No | — |
+| `segments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | number | null,
+  position?: number | string | null,
+  segment_items_count?: number | string | null | null,
+  tier_depth?: number | string | null,
+  required?: boolean | null,
+  delimiter?: string | number | null,
+  project_can_modify_origin_project?: boolean | null,
+  project_can_delete_origin_company?: boolean | null,
+  structure?: string | null,
+  selectable_tiers?: boolean | null,
+  is_included_in_project_pattern?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  wbs_pattern_id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeSegmentFromProject
+
+`patterns.removeSegmentFromProject`
+
+Remove segment from the project pattern. Project-level: takes the project id. Needs approval: its action (remove) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.patterns.removeSegmentFromProject({ project_id: 6778, segment_id: 4567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `segment_id` | `number` | Yes | ID of the WBS Segment to add to or remove from the project pattern. Retrieve valid segment IDs from the segments[].id field returned by GET /rest/v1.0/companies/&#123;company_id&#125;/work_breakdown_structure/patterns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateCompanySSegmentOrder
+
+`patterns.updateCompanySSegmentOrder`
+
+Update Company Pattern's Segment Order. Updates the segment order on a company pattern.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.patterns.updateCompanySSegmentOrder({
+	company_id: 8,
+	updated_order: [{ segment_id: 4567, position: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `updated_order` | `object[]` | Yes | Array of segment position assignments. Every segment in the pattern must be included. |
+
+<AccordionGroup>
+<Accordion title="updated_order full type">
+
+```text
+{
+  segment_id: number,
+  position: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateProjectSSegmentOrder
+
+`patterns.updateProjectSSegmentOrder`
+
+Update Project Pattern's Segment Order. Updates the segment order on a project pattern.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.patterns.updateProjectSSegmentOrder({
+	project_id: 6778,
+	updated_order: [{ segment_id: 4567, position: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `updated_order` | `object[]` | Yes | Array of segment position assignments. Every segment in the pattern must be included. |
+
+<AccordionGroup>
+<Accordion title="updated_order full type">
+
+```text
+{
+  segment_id: number,
+  position: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+

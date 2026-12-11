@@ -1,0 +1,1292 @@
+---
+title: "Affinity API: Notes"
+sidebarTitle: "Notes"
+description: "Affinity API reference for Notes: 11 `affinity.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Create a new note. By default it is authored by the calling user; set `creator` to attribute it to a different internal person in your organization. Notes can be attached directly to entities (`Persons`, `Companies`, `Opportunities`), anchored to an interaction (`meeting`, `call`, or `chat message`), or written as a reply to an existing note. The `type` field selects the shape of the request body. AI Notetaker note types (`ai-notetaker`, `ai-notetaker-reply`) are system-generated and cannot be created through this endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.affinity.api.notes.create({
+	type: 'entities',
+	content: { html: '<p>Intro call went well; follow up in two weeks.</p>' },
+	companies: [{ id: 12345 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `entities \| interaction \| user-reply` | Yes | The note type. Must be `entities` to create a note attached to only entities. |
+| `content` | `object` | Yes | The note's body content. Only `html` is supported on write; supply rendered HTML limited to the allowed tags listed below. |
+| `creator` | `object` | No | — |
+| `createdAt` | `string` | No | The time to record as when the note was created. Set this to backfill historical notes with their original date. Defaults to the current time when omitted. |
+| `persons` | `object[]` | No | — |
+| `companies` | `object[]` | No | — |
+| `opportunities` | `object[]` | No | — |
+| `permissions` | `object` | No | — |
+| `shares` | `object[]` | No | The persons and teams to share the note with. Use `shares` only when `permissions.sharingType` is `shared`. Otherwise, `shares` returns `400 Bad Request`. |
+| `interaction` | `object` | No | A reference to the existing interaction that an interaction note will be attached to. Notes can be attached to a meeting, call, or chat message. |
+| `parent` | `object` | No | A reference to an existing note by its id. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  html: string
+}
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="persons full type">
+
+```text
+{
+  id: number
+}[] | {
+  id: number
+}[]
+```
+</Accordion>
+
+<Accordion title="companies full type">
+
+```text
+{
+  id: number
+}[] | {
+  id: number
+}[]
+```
+</Accordion>
+
+<Accordion title="opportunities full type">
+
+```text
+{
+  id: number
+}[] | {
+  id: number
+}[]
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  sharingType: public | private | shared
+} | {
+  sharingType: public | private | shared
+}
+```
+</Accordion>
+
+<Accordion title="shares full type">
+
+```text
+(
+  {
+    type: person,
+    person: {
+      id: number
+    }
+  } | {
+    type: team,
+    team: {
+      id: number
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="interaction full type">
+
+```text
+{
+  id: number,
+  type: meeting
+} | {
+  id: number,
+  type: call
+} | {
+  id: number,
+  type: chat-message
+}
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  content?: {
+    html?: string | null | null
+  } | null,
+  creator?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null,
+  mentions?: {
+    id?: number | null,
+    type?: string | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  type?: string | null
+} | {
+  id?: number | null,
+  content?: {
+    html?: string | null | null
+  } | null,
+  creator?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null,
+  mentions?: {
+    id?: number | null,
+    type?: string | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  type?: string | null,
+  interaction?: {
+    id?: number | null,
+    type?: string | null
+  } | {
+    id?: number | null,
+    type?: string | null
+  } | {
+    id?: number | null,
+    type?: string | null
+  } | {
+    id?: number | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | null,
+  content?: {
+    html?: string | null | null
+  } | null,
+  creator?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null,
+  mentions?: {
+    id?: number | null,
+    type?: string | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  type?: string | null,
+  interaction?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  transcriptId?: number | null | null
+} | {
+  id?: number | null,
+  content?: {
+    html?: string | null | null
+  } | null,
+  creator?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null,
+  mentions?: {
+    id?: number | null,
+    type?: string | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  type?: string | null
+} | {
+  id?: number | null,
+  content?: {
+    html?: string | null | null
+  } | null,
+  creator?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null,
+  mentions?: {
+    id?: number | null,
+    type?: string | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  type?: string | null,
+  interaction?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  transcriptId?: number | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`notes.delete`
+
+Delete a note. You can only delete notes you created. Deleting a root note also deletes its replies (both user replies and AI Notetaker replies); deleting a reply removes only that reply.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.affinity.api.notes.delete({ noteId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `number` | Yes | The id of the Note to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Affinity accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`notes.get`
+
+Get a Note with a given id
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.notes.get({ noteId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `number` | Yes | The id of the Note |
+| `includes` | `(companiesPreview \| personsPreview \| opportunitiesPreview \| repliesCount \| permissions \| sharesPreview)[]` | No | Additional properties to include in the response |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  content?: {
+    html?: string | null | null
+  } | null,
+  creator?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null,
+  mentions?: {
+    id?: number | null,
+    type?: string | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  type?: string | null
+} | {
+  id?: number | null,
+  content?: {
+    html?: string | null | null
+  } | null,
+  creator?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null,
+  mentions?: {
+    id?: number | null,
+    type?: string | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  type?: string | null,
+  interaction?: {
+    id?: number | null,
+    type?: string | null
+  } | {
+    id?: number | null,
+    type?: string | null
+  } | {
+    id?: number | null,
+    type?: string | null
+  } | {
+    id?: number | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | null,
+  content?: {
+    html?: string | null | null
+  } | null,
+  creator?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null,
+  mentions?: {
+    id?: number | null,
+    type?: string | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  type?: string | null,
+  interaction?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  transcriptId?: number | null | null
+} | {
+  id?: number | null,
+  content?: {
+    html?: string | null | null
+  } | null,
+  creator?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null,
+  mentions?: {
+    id?: number | null,
+    type?: string | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  type?: string | null
+} | {
+  id?: number | null,
+  content?: {
+    html?: string | null | null
+  } | null,
+  creator?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null,
+  mentions?: {
+    id?: number | null,
+    type?: string | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  type?: string | null,
+  interaction?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  transcriptId?: number | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`notes.list`
+
+Returns all notes, with the exception of replies. You can filter notes using the `filter` query parameter. The filter parameter is a string that you can specify conditions based on the following properties. | **Property Name** | **Type** | **Allowed Operators** | **Examples** | |---|---|---|---| | `id` | `int32` | `=` | `id=1\|id=2\|id=3` | | `creator.id` | `int32` | `=` | `creator.id=1` | | `createdAt` | `datetime` | `>`, `<`, `>=`, `<=` | `createdAt<2025-02-04T10:48:24Z` | | `updatedAt` | `datetime` | `>`, `<`, `>=`, `<=` | `updatedAt>=2025-02-03T10:48:24Z` |
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.notes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `boolean` | No | Include total count of the collection in the pagination response |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `filter` | `string` | No | Filter options |
+| `includes` | `(companiesPreview \| personsPreview \| opportunitiesPreview \| repliesCount \| permissions \| sharesPreview)[]` | No | Additional properties to include in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of Note objects |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    content?: {
+      html?: string | null | null
+    } | null,
+    creator?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null,
+    mentions?: {
+      id?: number | null,
+      type?: string | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    type?: string | null
+  } | {
+    id?: number | null,
+    content?: {
+      html?: string | null | null
+    } | null,
+    creator?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null,
+    mentions?: {
+      id?: number | null,
+      type?: string | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    type?: string | null,
+    interaction?: {
+      id?: number | null,
+      type?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null
+    } | null
+  } | {
+    id?: number | null,
+    content?: {
+      html?: string | null | null
+    } | null,
+    creator?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null,
+    mentions?: {
+      id?: number | null,
+      type?: string | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    type?: string | null,
+    interaction?: {
+      id?: number | null,
+      type?: string | null
+    } | null,
+    transcriptId?: number | null | null
+  } | {
+    id?: number | null,
+    content?: {
+      html?: string | null | null
+    } | null,
+    creator?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null,
+    mentions?: {
+      id?: number | null,
+      type?: string | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    type?: string | null
+  } | {
+    id?: number | null,
+    content?: {
+      html?: string | null | null
+    } | null,
+    creator?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null,
+    mentions?: {
+      id?: number | null,
+      type?: string | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    type?: string | null,
+    interaction?: {
+      id?: number | null,
+      type?: string | null
+    } | null,
+    transcriptId?: number | null | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachedCompanies
+
+`notes.listAttachedCompanies`
+
+Returns directly attached companies for a given Note.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.notes.listAttachedCompanies({ noteId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `number` | Yes | The id of the Note to get attached Companies |
+| `totalCount` | `boolean` | No | Include total count of the collection in the pagination response |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of Company results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  domain?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachedOpportunities
+
+`notes.listAttachedOpportunities`
+
+Returns directly attached opportunities for a given Note.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.notes.listAttachedOpportunities({ noteId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `number` | Yes | The id of the Note to get attached Opportunities |
+| `totalCount` | `boolean` | No | Include total count of the collection in the pagination response |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of Opportunity results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  listId?: number | null,
+  listName?: string | null,
+  isRestricted?: boolean | null,
+  isRedacted?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachedPersons
+
+`notes.listAttachedPersons`
+
+Returns directly attached persons for a given Note.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.notes.listAttachedPersons({ noteId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `number` | Yes | The id of the Note to get attached Persons |
+| `totalCount` | `boolean` | No | Include total count of the collection in the pagination response |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of Person results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  primaryEmailAddress?: string | null | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReplies
+
+`notes.listReplies`
+
+This endpoint returns reply notes for a given note id. You can filter replies using the `filter` query parameter. The filter parameter is a string that you can specify conditions based on the following properties. | **Property Name** | **Type** | **Allowed Operators** | **Examples** | |---|---|---|---| | `creator.id` | `int32` | `=` | `creator.id=1` | | `createdAt` | `datetime` | `>`, `<`, `>=`, `<=` | `createdAt<2025-02-04T10:48:24Z` | | `updatedAt` | `datetime` | `>`, `<`, `>=`, `<=` | `updatedAt>=2025-02-03T10:48:24Z` |
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.notes.listReplies({ noteId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `number` | Yes | Note ID |
+| `filter` | `string` | No | Filter options |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `totalCount` | `boolean` | No | Include total count of the collection in the pagination response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of Note Replies |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    content?: {
+      html?: string | null | null
+    } | null,
+    creator?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null,
+    mentions?: {
+      id?: number | null,
+      type?: string | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    type?: string | null
+  } | {
+    id?: number | null,
+    content?: {
+      html?: string | null | null
+    } | null,
+    creator?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null,
+    mentions?: {
+      id?: number | null,
+      type?: string | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    type?: string | null,
+    interaction?: {
+      id?: number | null,
+      type?: string | null
+    } | null,
+    transcriptId?: number | null | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShares
+
+`notes.listShares`
+
+(Beta) Returns the persons and teams that a Note is shared with, one entry for each person or team. For a reply, this returns the persons and teams of the note that it replies to. A reply is shared in the same way as its root note. Entries are returned only when the `permissions.sharingType` of the note is `shared`. A `public` note is shared with everyone in your organization, and a `private` note is shared with no one, so neither has entries here. This list is the sharing that was set on the note. It does not show every person who can read the note, and it differs in both directions.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.notes.listShares({ noteId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `number` | Yes | The id of the Note to get the persons and teams for |
+| `totalCount` | `boolean` | No | Include total count of the collection in the pagination response |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of the persons and teams that the note is shared with |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    type?: string | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    team?: {
+      id?: number | null,
+      name?: string | null,
+      privacyType?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`notes.search`
+
+Search notes by keyword. The scope of the search is controlled by the request body: - Provide `noteIds` to limit the search to specific notes. - Provide `companyId` to limit the search to notes associated with a specific company. Add `searchRelatedEntities: true` to also search notes on the company's external people and on its opportunities. - Omit both to search across your entire account. `noteIds` and `companyId` are mutually exclusive. Use `includes` to add each matched note's companies, persons and opportunities previews, as `GET /v2/notes` returns them.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.notes.search({ prompt: 'Series B terms' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includes` | `(note.companiesPreview \| note.personsPreview \| note.opportunitiesPreview)[]` | No | Additional properties to include in the response |
+| `prompt` | `string` | Yes | The search query. Returns up to `limit` notes ordered by relevance. Prompts with no strong matches may still return low-relevance results. |
+| `noteIds` | `number[]` | No | Limit search to these specific notes. Omit for org-wide search. |
+| `limit` | `number` | No | Maximum number of notes to return. |
+| `companyId` | `number` | No | Restrict search to notes associated with this company. |
+| `searchRelatedEntities` | `boolean` | No | Also search notes on the company's external people and on its opportunities. Defaults to `false`. Requires `companyId` when `true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Matching note results, one per note, ordered by relevance. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  note?: {
+    id?: number | null,
+    kind?: string | null,
+    opportunitiesPreview?: {
+      data?: {
+        id?: number | null,
+        name?: string | null,
+        listId?: number | null,
+        listName?: string | null,
+        isRestricted?: boolean | null,
+        isRedacted?: boolean | null
+      }[] | null,
+      totalCount?: number | null
+    } | null,
+    personsPreview?: {
+      data?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      }[] | null,
+      totalCount?: number | null
+    } | null,
+    companiesPreview?: {
+      data?: {
+        id?: number | null,
+        name?: string | null,
+        domain?: string | null | null
+      }[] | null,
+      totalCount?: number | null
+    } | null
+  } | null,
+  preview?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notes.update`
+
+Make an update to an existing note's body content, its entity associations, or its sharing. You can only update notes you have write access to. You can update any type of note including AI Notetaker notes (`ai-notetaker`, `ai-notetaker-reply`), but a note's type itself cannot be changed. All body properties are optional: only the properties supplied are updated, and other properties are left unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.affinity.api.notes.update({ noteId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `number` | Yes | The id of the Note to update |
+| `content` | `object` | No | The note's body content. Only `html` is supported on write; supply rendered HTML limited to the allowed tags listed below. |
+| `persons` | `object[]` | No | Persons attached to the note. Each item references a Person by id. Only valid for root notes. |
+| `companies` | `object[]` | No | Companies attached to the note. Each item references a Company by id. Only valid for root notes. |
+| `opportunities` | `object[]` | No | Opportunities attached to the note. Each item references an Opportunity by id. Only valid for root notes. |
+| `permissions` | `object` | No | How the note is shared within your organization. Your organization's sharing settings decide which sharing types a note can use. The settings for meeting notes can be different from the settings for other notes. A sharing type that your organization restricts returns `400 Bad Request`. In an organization that does not use Affinity's advanced permissions, only `public` is allowed. |
+| `shares` | `object[]` | No | If provided, replaces the persons and teams that the note is shared with. The same request must set `permissions.sharingType` to `shared`, even if the note is already shared. Otherwise, `shares` returns `400 Bad Request`. On an email note, `shares` returns a `400 Bad Request` error whose `param` is `permissions`. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  html: string
+}
+```
+</Accordion>
+
+<Accordion title="persons full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+
+<Accordion title="companies full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+
+<Accordion title="opportunities full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  sharingType: public | private | shared
+}
+```
+</Accordion>
+
+<Accordion title="shares full type">
+
+```text
+(
+  {
+    type: person,
+    person: {
+      id: number
+    }
+  } | {
+    type: team,
+    team: {
+      id: number
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Affinity accepted the call; it answered with no body. |
+
+
+
+---
+

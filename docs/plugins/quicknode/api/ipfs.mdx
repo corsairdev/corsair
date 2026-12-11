@@ -1,0 +1,683 @@
+---
+title: "QuickNode API: Ipfs"
+sidebarTitle: "Ipfs"
+description: "QuickNode API reference for Ipfs: 14 `quicknode.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickNode API reference](/plugins/quicknode/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## gateways.create
+
+`ipfs.gateways.create`
+
+Creates a dedicated IPFS gateway (name; isPrivate, isEnabled). A public gateway serves any CID to anyone, a private one only your pinned content.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.ipfs.gateways.create({ name: 'corsair-plugin-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the gateway |
+| `isPrivate` | `boolean` | No | A boolean value that indicates whether the new dedicated gateway is private or not. If set to true, the gateway is private and not publicly accessible. If set to false, the gateway is public and can be accessed by authorized users |
+| `isEnabled` | `boolean` | No | A boolean value that indicates whether the new dedicated gateway is enabled or not. If set to true, it means the gateway is currently enabled and operational. If set to false, it means the gateway is disabled and not functioning |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | An integer that represents the unique identifier of a specified gateway |
+| `uuid` | `string \| null` | No | A string that represents the universally unique identifier (UUID) of the new dedicated gateway. UUIDs are used to identify resources uniquely |
+| `createdAt` | `string \| null` | No | The date and time when the specified gateway was created |
+| `updatedAt` | `string \| null` | No | The date and time when the specified gateway was last updated |
+| `name` | `string \| null` | No | A string that specifies the name of the specified gateway. It is a human-readable identifier for the gateway |
+| `domain` | `string \| null` | No | The domain associated with the gateway |
+| `status` | `string \| null` | No | The status of the gateway |
+| `isPrivate` | `boolean \| null` | No | A boolean value that indicates whether the specified gateway is private or not. If set to true, the gateway is private and not publicly accessible. If set to false, the gateway is public and can be accessed by authorized users |
+| `isEnabled` | `boolean \| null` | No | A boolean value that indicates whether the specified gateway is enabled or not. If set to true, it means the gateway is currently enabled and operational. If set to false, it means the gateway is disabled and not functioning |
+
+
+
+---
+
+## gateways.delete
+
+`ipfs.gateways.delete`
+
+Deletes a dedicated IPFS gateway; links through its domain stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.ipfs.gateways.delete({ gatewayName: 'acme-gateway' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayName` | `string` | Yes | The name of the Gateway to be deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | A boolean value indicating the result of the deletion operation. If the value is true, it means the deletion was successful. If the value is false, it means the deletion failed or the specified gateway does not exist |
+
+
+
+---
+
+## gateways.get
+
+`ipfs.gateways.get`
+
+Returns a dedicated IPFS gateway: name, domain, whether it is private and whether it is enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.ipfs.gateways.get({ gatewayName: 'acme-gateway' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayName` | `string` | Yes | The name of the gateway |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | An integer that represents the unique identifier of a specified gateway |
+| `uuid` | `string \| null` | No | A string that represents the universally unique identifier (UUID) of the specified gateway. UUIDs are used to identify resources uniquely |
+| `createdAt` | `string \| null` | No | The date and time when the specified gateway was created |
+| `updatedAt` | `string \| null` | No | The date and time when the specified gateway was last updated |
+| `name` | `string \| null` | No | A string that specifies the name of the specified gateway. It is a human-readable identifier for the gateway |
+| `domain` | `string \| null` | No | The domain associated with the gateway |
+| `status` | `string \| null` | No | The status of the gateway |
+| `isPrivate` | `boolean \| null` | No | A boolean value that indicates whether the specified gateway is private or not. If set to true, it means the gateway is private and not publicly accessible. If set to false, it means the gateway is public and can be accessed by authorized users |
+| `isEnabled` | `boolean \| null` | No | A boolean value that indicates whether the specified gateway is enabled or not. If set to true, it means the gateway is currently enabled and operational. If set to false, it means the gateway is disabled and not functioning |
+
+
+
+---
+
+## gateways.list
+
+`ipfs.gateways.list`
+
+Lists the account's dedicated IPFS gateways: name, domain, whether each is private and whether it is enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.ipfs.gateways.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  uuid?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  qnAccountId?: string | null,
+  name?: string | null,
+  domain?: string | null,
+  status?: string | null,
+  isPrivate?: boolean | null,
+  isEnabled?: boolean | null,
+  cnameRecordId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## gateways.update
+
+`ipfs.gateways.update`
+
+Turns a dedicated IPFS gateway on or off (isEnabled) and makes it private or public (isPrivate).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.ipfs.gateways.update({ gatewayName: 'acme-gateway', isEnabled: true, isPrivate: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayName` | `string` | Yes | the name of the gateway to be updated |
+| `isEnabled` | `boolean` | Yes | A boolean value indicating whether the gateway should be enabled or disabled |
+| `isPrivate` | `boolean` | Yes | A boolean value indicating whether the gateway should be set as private or public |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the gateway |
+| `isPrivate` | `boolean \| null` | No | A boolean value indicating whether the gateway is private or not. If true, it means the gateway is private and not publicly accessible. If false, it means the gateway is public and can be accessed by authorized users |
+| `isEnabled` | `boolean \| null` | No | A boolean value indicating whether the gateway is enabled or disabled. If true, it means the gateway is currently enabled and operational. If false, it means the gateway is disabled and not functioning |
+| `id` | `number \| null` | No | The unique identifier of the gateway |
+| `domain` | `string \| null` | No | The domain associated with the gateway |
+| `status` | `string \| null` | No | The status of the gateway |
+| `uuid` | `string \| null` | No | The universally unique identifier (UUID) of the gateway. UUIDs are used to identify resources uniquely |
+| `createdAt` | `string \| null` | No | The date and time when the gateway was created |
+| `updatedAt` | `string \| null` | No | The date and time when the gateway was last updated |
+
+
+
+---
+
+## getDailyUsage
+
+`ipfs.getDailyUsage`
+
+Returns the account's IPFS bandwidth and storage use for today.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.ipfs.getDailyUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | null,
+  requestCount?: number | null | null,
+  storageBytes?: number | null | null,
+  bandwidthBytes?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUsage
+
+`ipfs.getUsage`
+
+Returns the account's IPFS bandwidth and storage use between startDate and endDate, per day, month or year (interval).
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.ipfs.getUsage({ startDate: '2026-12-01', endDate: '2026-12-08', interval: 'day' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | Represents the start date of the time interval for which usage data is requested, as a date (YYYY-MM-DD). |
+| `endDate` | `string` | Yes | Represents the end date of the time interval for which usage data is requested, as a date (YYYY-MM-DD). |
+| `interval` | `day \| month \| year` | Yes | Specifies the interval between data points in the usage data. It can be day, month or year |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interval` | `string \| null` | No | Indicates the time interval for which the usage data is provided. It can be day, month or year |
+| `startTime` | `string \| null` | No | Specifies the start time of the usage interval |
+| `endTime` | `string \| null` | No | Specifies the end time of the usage interval. In the given response |
+| `storageBytes` | `string \| number \| null \| null` | No | Represents the amount of storage used by the account within the specified time interval |
+| `bandwidthBytes` | `string \| number \| null \| null` | No | Indicates the amount of bandwidth used by the account within the specified time interval |
+| `gateways` | `object \| null` | No | Bandwidth used through each dedicated gateway in the window, by gateway name. |
+
+<AccordionGroup>
+<Accordion title="gateways full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## objects.get
+
+`ipfs.objects.get`
+
+Downloads the content of an object uploaded to IPFS through QuickNode, by its request id.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.ipfs.objects.get({ requestId: 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | Represents the ID of the request, which can be obtained from querying all pinned object by using 'Get All PinnedObjects' method |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## objects.upload
+
+`ipfs.objects.upload`
+
+Uploads a file to IPFS (Body, with Key as its name and ContentType) and pins it. Anyone with its CID can fetch it from any IPFS gateway, so this is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.ipfs.objects.upload({
+	Body: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+	Key: 'corsair-plugin-test.txt',
+	ContentType: 'text/plain',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Body` | `string \| object \| custom` | Yes | Indicates that the content of the file is being sent as the request body |
+| `Key` | `string` | Yes | The key or name under which the object will be stored |
+| `ContentType` | `string` | Yes | Indicates the content type of the object being uploaded. Possible values include application/pdf, audio/mpeg, image/jpeg, image/png, or text/plain |
+
+<AccordionGroup>
+<Accordion title="Body full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestid` | `string \| null` | No | Represents the ID of the request |
+| `status` | `string \| null` | No | Describes the status of the uploaded object |
+| `created` | `string \| null` | No | Specifies the date and time when the uploaded object was created |
+| `pin` | `object \| null` | No | The details of the uploaded object |
+| `info` | `object \| null` | No | The additional information about the uploaded object |
+| `delegates` | `string \| null` | No | An array having information about delegates or additional parties involved in the upload process |
+
+<AccordionGroup>
+<Accordion title="pin full type">
+
+```text
+{
+  cid?: string | null,
+  name?: string | null,
+  origins?: any[] | null,
+  meta?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```text
+{
+  size?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pins.create
+
+`ipfs.pins.create`
+
+Pins an existing CID (with a name, optional origins and meta), so QuickNode keeps a copy on IPFS. Anyone with the CID can fetch it from any IPFS gateway, so this is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.ipfs.pins.create({ cid: 'bafkreigh2akiscaildcqabsyg3dfr6chu3fgpregiymsck7e7aqa4s52zy', name: 'corsair-plugin-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cid` | `string` | Yes | Represents the CID (Content Identifier) that identifies the content to be pinned |
+| `name` | `string` | Yes | Specifies the name associated with the pinned object. The length should be less than or equal to 255 characters |
+| `origins` | `any[]` | No | A list of multi-addresses representing the origins of the pinned object |
+| `meta` | `object` | No | Contains details about the meta information of the pinned object |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  test?: string,
+  morevalue?: {
+    location?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| null` | No | Represents the ID of the request |
+| `status` | `string \| null` | No | Describes the status of the pinned object |
+| `cid` | `string \| null` | No | Represents the CID associated with the pinned object |
+| `name` | `string \| null` | No | Specifies the name associated with the pinned object |
+| `origins` | `string \| null` | No | A list of string values representing the origins of the pinned object |
+| `meta` | `object \| null` | No | Contains details about the meta information of the pinned object |
+| `uuid` | `string \| null` | No | Represents the UUID (Universally Unique Identifier) of the pinned object |
+| `createdAt` | `string \| null` | No | Specifies the date and time when the pinned object was created |
+| `updatedAt` | `string \| null` | No | Indicates the date and time when the pinned object was last updated |
+| `contentType` | `null \| null` | No | Represents the content type of the pinned object |
+| `size` | `null \| null` | No | Represents the size of the pinned object |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  test?: string | null,
+  morevalue?: {
+    location?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pins.delete
+
+`ipfs.pins.delete`
+
+Unpins an IPFS object: QuickNode stops keeping its copy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.ipfs.pins.delete({ requestId: 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | Represents the ID of the pinned object, which can be obtained from querying all pinned object by using 'Get All PinnedObjects' method |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `any \| null` | No | It returns true if the pinned object is deleted successfully. Otherwise, returns false |
+
+
+
+---
+
+## pins.get
+
+`ipfs.pins.get`
+
+Returns a pinned IPFS object: CID, name, content type, size, origins, pin status and metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.ipfs.pins.get({ requestId: 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | Represents the ID of the request associated with the pinned object, which can be obtained from querying all pinned object by using 'Get All PinnedObjects' method |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Represents the ID of the pinned object |
+| `uuid` | `string \| null` | No | Represents the Universally Unique Identifier (UUID) of the pinned object |
+| `createdAt` | `string \| null` | No | Specifies the date and time when the pinned object was created |
+| `updatedAt` | `string \| null` | No | Indicates the date and time when the pinned object was last updated |
+| `requestId` | `string \| null` | No | Represents the ID of the request associated with the pinned object |
+| `cid` | `string \| null` | No | Represents the Content Identifier (CID) associated with the pinned object |
+| `name` | `string \| null` | No | Specifies the name associated with the pinned object |
+| `contentType` | `string \| null` | No | Represents the content type of the pinned object |
+| `size` | `string \| null` | No | Represents the size of the pinned object |
+| `origins` | `any[] \| null` | No | Represents the origins of the pinned object |
+| `status` | `string \| null` | No | Describes the status of the pinned object |
+| `meta` | `object \| null` | No | Contains details about the metadata of the pinned object |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pins.list
+
+`ipfs.pins.list`
+
+Lists the account's pinned IPFS objects: request id, CID, name, status and size; pages with pageNumber and perPage.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.ipfs.pins.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | The page number of results that were returned with this response |
+| `perPage` | `number` | No | The maximum amount of objects to return on each page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A list of data containing information about each pinned object |
+| `totalItems` | `number \| null` | No | Represents the total number of items in the response |
+| `totalPages` | `number \| null` | No | Represents the total number of pages in the response |
+| `pageNumber` | `number \| null` | No | The page number of results that were returned with this response |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uuid?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  requestId?: string | null,
+  cid?: string | null,
+  name?: string | null,
+  contentType?: string | null,
+  size?: string | null,
+  origins?: any[] | null,
+  status?: string | null,
+  meta?: {
+  } | null,
+  source?: string | null,
+  parentId?: string | null,
+  type?: string | null,
+  path?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pins.update
+
+`ipfs.pins.update`
+
+Changes a pinned object's CID, name, origins or metadata. The new CID is served by every IPFS gateway, so this is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.ipfs.pins.update({ requestId: 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f', cid: 'bafkreigh2akiscaildcqabsyg3dfr6chu3fgpregiymsck7e7aqa4s52zy', name: 'corsair-plugin-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | Represents the ID of the request associated with the pinned object that needs to be updated, which can be obtained from querying all pinned object by using 'Get All PinnedObjects' method |
+| `cid` | `string` | Yes | Represents the Content Identifier (CID) that identifies the pinned object |
+| `name` | `string` | Yes | Specifies the new name associated with the pinned object. The length of the name should be less than or equal to 255 characters |
+| `origins` | `any[]` | No | A list of multi-addresses representing the origins of the pinned object |
+| `meta` | `object` | No | Contains details about the updated metadata of the pinned object |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  test?: string,
+  morevalue?: {
+    location?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| null` | No | Represents the ID of the request |
+| `status` | `string \| null` | No | Describes the status of the pinned object after the update |
+| `cid` | `string \| null` | No | Represents the CID associated with the pinned object |
+| `name` | `string \| null` | No | Specifies the updated name associated with the pinned object |
+| `origins` | `string \| null` | No | A list of string values representing the origins of the pinned object |
+| `meta` | `object \| null` | No | Contains details about the updated metadata of the pinned object |
+| `uuid` | `string \| null` | No | Represents the UUID (Universally Unique Identifier) of the pinned object |
+| `createdAt` | `string \| null` | No | Specifies the date and time when the pinned object was created |
+| `updatedAt` | `string \| null` | No | Indicates the date and time when the pinned object was last updated |
+| `contentType` | `null \| null` | No | Represents the content type of the pinned object |
+| `size` | `null \| null` | No | Represents the size of the pinned object |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  test?: string | null,
+  morevalue?: {
+    location?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

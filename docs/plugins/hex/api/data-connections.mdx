@@ -1,0 +1,1684 @@
+---
+title: "Hex API: Data Connections"
+sidebarTitle: "Data Connections"
+description: "Hex API reference for Data Connections: 5 `hex.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hex API reference](/plugins/hex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dataConnections.create`
+
+**Risk:** `write`
+
+```ts
+await corsair.hex.api.dataConnections.create({ name: 'Analytics warehouse', type: 'postgres', connectionDetails: { postgres: { hostname: 'warehouse.example.com', port: 5432, database: 'analytics', username: 'hex_service', password: 'your-password' } } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharing` | `object` | No | — |
+| `schemaRefreshAccess` | `ADMINS \| USERS_WITH_QUERY_ACCESS` | No | — |
+| `schemaRefreshSchedule` | `object` | No | — |
+| `schemaFilters` | `object` | No | — |
+| `sensitivity` | `object` | No | — |
+| `allowWritebackCells` | `boolean` | No | — |
+| `includeMagic` | `boolean` | No | — |
+| `connectViaSsh` | `boolean` | No | — |
+| `description` | `string` | No | — |
+| `connectionDetails` | `object` | Yes | — |
+| `type` | `alloydb \| athena \| bigquery \| clickhouse \| cloudsql__mysql \| cloudsql__postgres \| cloudsql__sqlserver \| databricks \| dremio \| mariadb \| materialize \| motherduck \| mysql \| postgres \| prestodb \| rds__mysql \| rds__postgres \| redshift \| snowflake \| sqlserver \| starburst \| transform \| trino` | Yes | — |
+| `name` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sharing full type">
+
+```text
+{
+  workspace?: {
+    public?: NONE | VIEW_RESULTS,
+    guests?: NONE | QUERY | VIEW_RESULTS,
+    members?: NONE | QUERY | VIEW_RESULTS
+  },
+  groups?: {
+    access: NONE | QUERY | VIEW_RESULTS,
+    group: {
+      id: string
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="schemaRefreshSchedule full type">
+
+```text
+{
+  cadence: HOURLY | DAILY | WEEKLY | MONTHLY | CUSTOM,
+  enabled: boolean,
+  daily?: {
+    timezoneString: string,
+    minute: number,
+    hour: number
+  } | null,
+  weekly?: {
+    timezoneString: string,
+    minute: number,
+    hour: number,
+    dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY
+  } | null,
+  monthly?: {
+    timezoneString: string,
+    minute: number,
+    hour: number,
+    day: number
+  } | null,
+  custom?: {
+    timezoneString: string,
+    cron: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="schemaFilters full type">
+
+```text
+{
+  tables?: {
+    exclude?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    },
+    include?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    }
+  },
+  schemas?: {
+    exclude?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    },
+    include?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    }
+  },
+  databases?: {
+    exclude?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    },
+    include?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sensitivity full type">
+
+```text
+{
+  configured: boolean
+}
+```
+</Accordion>
+
+<Accordion title="connectionDetails full type">
+
+```text
+{
+  athena: {
+    secretAccessKey: string,
+    accessKeyId: string,
+    workgroup?: string | null,
+    catalog?: string | null,
+    s3OutputPath: string,
+    port: number,
+    hostname: string
+  }
+} | {
+  bigquery: {
+    serviceAccountJsonConfig: string,
+    enableStorageApi?: boolean,
+    enableDriveAccess?: boolean,
+    projectId: string
+  }
+} | {
+  databricks: {
+    accessToken: string,
+    jdbcUrl: string
+  }
+} | {
+  postgres: {
+    password: string,
+    username: string,
+    database: string,
+    port: number,
+    hostname: string
+  }
+} | {
+  redshift: {
+    sslRootCert?: string | null,
+    password: string,
+    username: string,
+    database: string,
+    port: number,
+    host: string
+  }
+} | {
+  snowflake: {
+    role?: string | null,
+    passphrase: string,
+    privateKey: string,
+    username: string,
+    schema?: string | null,
+    database: string,
+    warehouse: string,
+    accountName: string
+  }
+} | {
+  trino: {
+    sessionProperties?: {
+      value: string,
+      key: string
+    }[] | null,
+    password?: string,
+    username: string,
+    schema?: string,
+    catalog?: string,
+    port: number,
+    hostname: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `alloydb \| athena \| bigquery \| clickhouse \| cloudsql__mysql \| cloudsql__postgres \| cloudsql__sqlserver \| databricks \| dremio \| mariadb \| materialize \| motherduck \| mysql \| postgres \| prestodb \| rds__mysql \| rds__postgres \| redshift \| snowflake \| sqlserver \| starburst \| transform \| trino \| string` | Yes | — |
+| `description` | `string` | No | — |
+| `sensitivity` | `object` | Yes | — |
+| `connectionDetails` | `object \| null` | Yes | — |
+| `connectViaSsh` | `boolean` | Yes | — |
+| `includeMagic` | `boolean` | Yes | — |
+| `allowWritebackCells` | `boolean` | Yes | — |
+| `schemaFilters` | `object` | No | — |
+| `schemaRefreshSchedule` | `object` | No | — |
+| `schemaRefreshAccess` | `ADMINS \| USERS_WITH_QUERY_ACCESS \| string` | Yes | — |
+| `sharing` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sensitivity full type">
+
+```text
+{
+  configured: boolean,
+  effective: boolean,
+  overrideReason: USER_SCOPED_OAUTH_RESULTS | string | null
+}
+```
+</Accordion>
+
+<Accordion title="connectionDetails full type">
+
+```text
+{
+  athena: {
+    accessKeyId?: string,
+    workgroup?: string | null,
+    catalog?: string | null,
+    s3OutputPath?: string,
+    port?: number,
+    hostname?: string
+  }
+} | {
+  bigquery: {
+    enableStorageApi?: boolean,
+    enableDriveAccess?: boolean,
+    projectId?: string
+  }
+} | {
+  clickhouse: {
+    username?: string,
+    port?: number,
+    hostname?: string
+  }
+} | {
+  databricks: {
+    jdbcUrl?: string
+  }
+} | {
+  postgres: {
+    username?: string,
+    database?: string,
+    port?: number,
+    hostname?: string
+  }
+} | {
+  redshift: {
+    username?: string,
+    database?: string,
+    port?: number,
+    host?: string
+  }
+} | {
+  snowflake: {
+    role?: string | null,
+    username?: string,
+    schema?: string | null,
+    database?: string,
+    warehouse?: string,
+    accountName?: string
+  }
+} | {
+  trino: {
+    sessionProperties?: {
+      value: string,
+      key: string
+    }[],
+    username?: string,
+    schema?: string,
+    catalog?: string,
+    port?: number,
+    hostname?: string
+  }
+} | {
+  rds__mysql: {
+    region?: string,
+    username?: string,
+    database?: string,
+    port?: number,
+    hostname?: string
+  }
+} | {
+  rds__postgres: {
+    region?: string,
+    username?: string,
+    database?: string,
+    port?: number,
+    hostname?: string
+  }
+} | {
+  alloydb: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  cloudsql__mysql: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  cloudsql__postgres: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  cloudsql__sqlserver: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  dremio: {
+    jdbcUrl?: string
+  }
+} | {
+  mariadb: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  materialize: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  motherduck: {
+    defaultDatabase?: string
+  }
+} | {
+  mysql: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }& {
+    region?: string
+  }
+} | {
+  prestodb: {
+    username?: string,
+    catalog?: string,
+    port?: number,
+    hostname?: string
+  }
+} | {
+  sqlserver: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  starburst: {
+    hostname?: string,
+    port?: number,
+    username?: string
+  }
+} | {
+  transform: {
+    hostname?: string,
+    port?: number,
+    username?: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="schemaFilters full type">
+
+```text
+{
+  tables?: {
+    exclude?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    },
+    include?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    }
+  },
+  schemas?: {
+    exclude?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    },
+    include?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    }
+  },
+  databases?: {
+    exclude?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    },
+    include?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="schemaRefreshSchedule full type">
+
+```text
+{
+  cadence: HOURLY | DAILY | WEEKLY | MONTHLY | CUSTOM,
+  enabled: boolean,
+  daily?: {
+    timezoneString: string,
+    minute: number,
+    hour: number
+  } | null,
+  weekly?: {
+    timezoneString: string,
+    minute: number,
+    hour: number,
+    dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY
+  } | null,
+  monthly?: {
+    timezoneString: string,
+    minute: number,
+    hour: number,
+    day: number
+  } | null,
+  custom?: {
+    timezoneString: string,
+    cron: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="sharing full type">
+
+```text
+{
+  workspace?: {
+    public?: NONE | QUERY | VIEW_RESULTS | string,
+    guests?: NONE | QUERY | VIEW_RESULTS | string,
+    members?: NONE | QUERY | VIEW_RESULTS | string
+  },
+  groups?: {
+    access: NONE | QUERY | VIEW_RESULTS | string,
+    group: {
+      name: string,
+      id: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`dataConnections.get`
+
+Get a single data connection by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.dataConnections.get({ dataConnectionId: '00000000-0000-4000-8000-000000000004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataConnectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `alloydb \| athena \| bigquery \| clickhouse \| cloudsql__mysql \| cloudsql__postgres \| cloudsql__sqlserver \| databricks \| dremio \| mariadb \| materialize \| motherduck \| mysql \| postgres \| prestodb \| rds__mysql \| rds__postgres \| redshift \| snowflake \| sqlserver \| starburst \| transform \| trino \| string` | Yes | — |
+| `description` | `string` | No | — |
+| `sensitivity` | `object` | Yes | — |
+| `connectionDetails` | `object \| null` | Yes | — |
+| `connectViaSsh` | `boolean` | Yes | — |
+| `includeMagic` | `boolean` | Yes | — |
+| `allowWritebackCells` | `boolean` | Yes | — |
+| `schemaFilters` | `object` | No | — |
+| `schemaRefreshSchedule` | `object` | No | — |
+| `schemaRefreshAccess` | `ADMINS \| USERS_WITH_QUERY_ACCESS \| string` | Yes | — |
+| `sharing` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sensitivity full type">
+
+```text
+{
+  configured: boolean,
+  effective: boolean,
+  overrideReason: USER_SCOPED_OAUTH_RESULTS | string | null
+}
+```
+</Accordion>
+
+<Accordion title="connectionDetails full type">
+
+```text
+{
+  athena: {
+    hostname?: string,
+    port?: number,
+    s3OutputPath?: string,
+    catalog?: string | null,
+    workgroup?: string | null,
+    accessKeyId?: string
+  }
+} | {
+  bigquery: {
+    projectId?: string,
+    enableDriveAccess?: boolean,
+    enableStorageApi?: boolean
+  }
+} | {
+  clickhouse: {
+    hostname?: string,
+    port?: number,
+    username?: string
+  }
+} | {
+  databricks: {
+    jdbcUrl?: string
+  }
+} | {
+  postgres: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  redshift: {
+    host?: string,
+    port?: number,
+    database?: string,
+    username?: string
+  }
+} | {
+  snowflake: {
+    accountName?: string,
+    warehouse?: string,
+    database?: string,
+    schema?: string | null,
+    username?: string,
+    role?: string | null
+  }
+} | {
+  trino: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    catalog?: string,
+    schema?: string,
+    sessionProperties?: {
+      key: string,
+      value: string
+    }[]
+  }
+} | {
+  rds__mysql: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string,
+    region?: string
+  }
+} | {
+  rds__postgres: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string,
+    region?: string
+  }
+} | {
+  alloydb: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  cloudsql__mysql: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  cloudsql__postgres: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  cloudsql__sqlserver: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  dremio: {
+    jdbcUrl?: string
+  }
+} | {
+  mariadb: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  materialize: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  motherduck: {
+    defaultDatabase?: string
+  }
+} | {
+  mysql: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string,
+    region?: string
+  }
+} | {
+  prestodb: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    catalog?: string
+  }
+} | {
+  sqlserver: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  starburst: {
+    hostname?: string,
+    port?: number,
+    username?: string
+  }
+} | {
+  transform: {
+    hostname?: string,
+    port?: number,
+    username?: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="schemaFilters full type">
+
+```text
+{
+  databases?: {
+    include?: {
+      matchType: EXACT | PREFIX | REGEX | SUFFIX | string,
+      values: string[]
+    },
+    exclude?: {
+      matchType: EXACT | PREFIX | REGEX | SUFFIX | string,
+      values: string[]
+    }
+  },
+  schemas?: {
+    include?: {
+      matchType: EXACT | PREFIX | REGEX | SUFFIX | string,
+      values: string[]
+    },
+    exclude?: {
+      matchType: EXACT | PREFIX | REGEX | SUFFIX | string,
+      values: string[]
+    }
+  },
+  tables?: {
+    include?: {
+      matchType: EXACT | PREFIX | REGEX | SUFFIX | string,
+      values: string[]
+    },
+    exclude?: {
+      matchType: EXACT | PREFIX | REGEX | SUFFIX | string,
+      values: string[]
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="schemaRefreshSchedule full type">
+
+```text
+{
+  cadence: HOURLY | DAILY | WEEKLY | MONTHLY | CUSTOM | string,
+  enabled: boolean,
+  daily?: {
+    hour: number,
+    minute: number,
+    timezoneString: string
+  } | null,
+  weekly?: {
+    dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | string,
+    hour: number,
+    minute: number,
+    timezoneString: string
+  } | null,
+  monthly?: {
+    day: number,
+    hour: number,
+    minute: number,
+    timezoneString: string
+  } | null,
+  custom?: {
+    cron: string,
+    timezoneString: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="sharing full type">
+
+```text
+{
+  groups?: {
+    group: {
+      id: string,
+      name: string
+    },
+    access: NONE | QUERY | VIEW_RESULTS | string
+  }[],
+  workspace?: {
+    members?: NONE | QUERY | VIEW_RESULTS | string,
+    guests?: NONE | QUERY | VIEW_RESULTS | string,
+    public?: NONE | QUERY | VIEW_RESULTS | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dataConnections.list`
+
+List the workspace's data connections.
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.dataConnections.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | — |
+| `before` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `sortBy` | `NAME \| CREATED_AT` | No | — |
+| `sortDirection` | `ASC \| DESC` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+(
+  {
+    id: string,
+    name: string,
+    type: alloydb | athena | bigquery | clickhouse | cloudsql__mysql | cloudsql__postgres | cloudsql__sqlserver | databricks | dremio | mariadb | materialize | motherduck | mysql | postgres | prestodb | rds__mysql | rds__postgres | redshift | snowflake | sqlserver | starburst | transform | trino | string,
+    description?: string,
+    sensitivity: {
+      configured: boolean,
+      effective: boolean,
+      overrideReason: USER_SCOPED_OAUTH_RESULTS | string | null
+    },
+    connectionDetails: {
+      athena: {
+        hostname?: string,
+        port?: number,
+        s3OutputPath?: string,
+        catalog?: string | null,
+        workgroup?: string | null,
+        accessKeyId?: string
+      }
+    } | {
+      bigquery: {
+        projectId?: string,
+        enableDriveAccess?: boolean,
+        enableStorageApi?: boolean
+      }
+    } | {
+      clickhouse: {
+        hostname?: string,
+        port?: number,
+        username?: string
+      }
+    } | {
+      databricks: {
+        jdbcUrl?: string
+      }
+    } | {
+      postgres: {
+        hostname?: string,
+        port?: number,
+        username?: string,
+        database?: string
+      }
+    } | {
+      redshift: {
+        host?: string,
+        port?: number,
+        database?: string,
+        username?: string
+      }
+    } | {
+      snowflake: {
+        accountName?: string,
+        warehouse?: string,
+        database?: string,
+        schema?: string | null,
+        username?: string,
+        role?: string | null
+      }
+    } | {
+      trino: {
+        hostname?: string,
+        port?: number,
+        username?: string,
+        catalog?: string,
+        schema?: string,
+        sessionProperties?: {
+          key: string,
+          value: string
+        }[]
+      }
+    } | {
+      rds__mysql: {
+        hostname?: string,
+        port?: number,
+        username?: string,
+        database?: string,
+        region?: string
+      }
+    } | {
+      rds__postgres: {
+        hostname?: string,
+        port?: number,
+        username?: string,
+        database?: string,
+        region?: string
+      }
+    } | {
+      alloydb: {
+        hostname?: string,
+        port?: number,
+        username?: string,
+        database?: string
+      }
+    } | {
+      cloudsql__mysql: {
+        hostname?: string,
+        port?: number,
+        username?: string,
+        database?: string
+      }
+    } | {
+      cloudsql__postgres: {
+        hostname?: string,
+        port?: number,
+        username?: string,
+        database?: string
+      }
+    } | {
+      cloudsql__sqlserver: {
+        hostname?: string,
+        port?: number,
+        username?: string,
+        database?: string
+      }
+    } | {
+      dremio: {
+        jdbcUrl?: string
+      }
+    } | {
+      mariadb: {
+        hostname?: string,
+        port?: number,
+        username?: string,
+        database?: string
+      }
+    } | {
+      materialize: {
+        hostname?: string,
+        port?: number,
+        username?: string,
+        database?: string
+      }
+    } | {
+      motherduck: {
+        defaultDatabase?: string
+      }
+    } | {
+      mysql: {
+        hostname?: string,
+        port?: number,
+        username?: string,
+        database?: string,
+        region?: string
+      }
+    } | {
+      prestodb: {
+        hostname?: string,
+        port?: number,
+        username?: string,
+        catalog?: string
+      }
+    } | {
+      sqlserver: {
+        hostname?: string,
+        port?: number,
+        username?: string,
+        database?: string
+      }
+    } | {
+      starburst: {
+        hostname?: string,
+        port?: number,
+        username?: string
+      }
+    } | {
+      transform: {
+        hostname?: string,
+        port?: number,
+        username?: string
+      }
+    } | null,
+    connectViaSsh: boolean,
+    includeMagic: boolean,
+    allowWritebackCells: boolean,
+    schemaFilters?: {
+      databases?: {
+        include?: {
+          matchType: EXACT | PREFIX | REGEX | SUFFIX | string,
+          values: string[]
+        },
+        exclude?: {
+          matchType: EXACT | PREFIX | REGEX | SUFFIX | string,
+          values: string[]
+        }
+      },
+      schemas?: {
+        include?: {
+          matchType: EXACT | PREFIX | REGEX | SUFFIX | string,
+          values: string[]
+        },
+        exclude?: {
+          matchType: EXACT | PREFIX | REGEX | SUFFIX | string,
+          values: string[]
+        }
+      },
+      tables?: {
+        include?: {
+          matchType: EXACT | PREFIX | REGEX | SUFFIX | string,
+          values: string[]
+        },
+        exclude?: {
+          matchType: EXACT | PREFIX | REGEX | SUFFIX | string,
+          values: string[]
+        }
+      }
+    },
+    schemaRefreshSchedule?: {
+      cadence: HOURLY | DAILY | WEEKLY | MONTHLY | CUSTOM | string,
+      enabled: boolean,
+      daily?: {
+        hour: number,
+        minute: number,
+        timezoneString: string
+      } | null,
+      weekly?: {
+        dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | string,
+        hour: number,
+        minute: number,
+        timezoneString: string
+      } | null,
+      monthly?: {
+        day: number,
+        hour: number,
+        minute: number,
+        timezoneString: string
+      } | null,
+      custom?: {
+        cron: string,
+        timezoneString: string
+      } | null
+    },
+    schemaRefreshAccess: ADMINS | USERS_WITH_QUERY_ACCESS | string,
+    sharing: {
+      groups?: {
+        group: {
+          id: string,
+          name: string
+        },
+        access: NONE | QUERY | VIEW_RESULTS | string
+      }[],
+      workspace?: {
+        members?: NONE | QUERY | VIEW_RESULTS | string,
+        guests?: NONE | QUERY | VIEW_RESULTS | string,
+        public?: NONE | QUERY | VIEW_RESULTS | string
+      }
+    }
+  } | {
+    id: string,
+    name: string,
+    type: alloydb | athena | bigquery | clickhouse | cloudsql__mysql | cloudsql__postgres | cloudsql__sqlserver | databricks | dremio | mariadb | materialize | motherduck | mysql | postgres | prestodb | rds__mysql | rds__postgres | redshift | snowflake | sqlserver | starburst | transform | trino | string,
+    description?: string,
+    sensitivity: {
+      configured: boolean,
+      effective: boolean,
+      overrideReason: USER_SCOPED_OAUTH_RESULTS | string | null
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  before: string | null,
+  after: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dataConnections.update`
+
+**Risk:** `write`
+
+```ts
+await corsair.hex.api.dataConnections.update({ dataConnectionId: '00000000-0000-4000-8000-000000000004', description: 'Updated database connection for production analytics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataConnectionId` | `string` | Yes | — |
+| `sharing` | `object` | No | — |
+| `schemaRefreshAccess` | `ADMINS \| USERS_WITH_QUERY_ACCESS` | No | — |
+| `schemaRefreshSchedule` | `object \| null` | No | — |
+| `schemaFilters` | `object` | No | — |
+| `sensitivity` | `object` | No | — |
+| `allowWritebackCells` | `boolean` | No | — |
+| `includeMagic` | `boolean` | No | — |
+| `connectViaSsh` | `boolean` | No | — |
+| `description` | `string` | No | — |
+| `connectionDetails` | `object` | No | — |
+| `name` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="sharing full type">
+
+```text
+{
+  workspace?: {
+    public?: NONE | VIEW_RESULTS,
+    guests?: NONE | QUERY | VIEW_RESULTS,
+    members?: NONE | QUERY | VIEW_RESULTS
+  },
+  groups?: {
+    upsert?: {
+      access: NONE | QUERY | VIEW_RESULTS,
+      group: {
+        id: string
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="schemaRefreshSchedule full type">
+
+```text
+{
+  cadence: HOURLY | DAILY | WEEKLY | MONTHLY | CUSTOM,
+  enabled: boolean,
+  daily?: {
+    timezoneString: string,
+    minute: number,
+    hour: number
+  } | null,
+  weekly?: {
+    timezoneString: string,
+    minute: number,
+    hour: number,
+    dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY
+  } | null,
+  monthly?: {
+    timezoneString: string,
+    minute: number,
+    hour: number,
+    day: number
+  } | null,
+  custom?: {
+    timezoneString: string,
+    cron: string
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schemaFilters full type">
+
+```text
+{
+  tables?: {
+    exclude?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    },
+    include?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    }
+  },
+  schemas?: {
+    exclude?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    },
+    include?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    }
+  },
+  databases?: {
+    exclude?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    },
+    include?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sensitivity full type">
+
+```text
+{
+  configured: boolean
+}
+```
+</Accordion>
+
+<Accordion title="connectionDetails full type">
+
+```text
+{
+  athena: {
+    secretAccessKey?: string,
+    accessKeyId?: string,
+    workgroup?: string | null,
+    catalog?: string | null,
+    s3OutputPath?: string,
+    port?: number,
+    hostname?: string
+  }
+} | {
+  bigquery: {
+    serviceAccountJsonConfig?: string,
+    enableStorageApi?: boolean,
+    enableDriveAccess?: boolean,
+    projectId?: string
+  }
+} | {
+  databricks: {
+    accessToken?: string,
+    jdbcUrl?: string
+  }
+} | {
+  postgres: {
+    password?: string,
+    username?: string,
+    database?: string,
+    port?: number,
+    hostname?: string
+  }
+} | {
+  redshift: {
+    sslRootCert?: string | null,
+    password?: string,
+    username?: string,
+    database?: string,
+    port?: number,
+    host?: string
+  }
+} | {
+  snowflake: {
+    role?: string | null,
+    passphrase?: string,
+    privateKey?: string,
+    username?: string,
+    schema?: string | null,
+    database?: string,
+    warehouse?: string,
+    accountName?: string
+  }
+} | {
+  trino: {
+    sessionProperties?: {
+      value: string,
+      key: string
+    }[] | null,
+    password?: string,
+    username?: string,
+    schema?: string,
+    catalog?: string,
+    port?: number,
+    hostname?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `alloydb \| athena \| bigquery \| clickhouse \| cloudsql__mysql \| cloudsql__postgres \| cloudsql__sqlserver \| databricks \| dremio \| mariadb \| materialize \| motherduck \| mysql \| postgres \| prestodb \| rds__mysql \| rds__postgres \| redshift \| snowflake \| sqlserver \| starburst \| transform \| trino \| string` | Yes | — |
+| `description` | `string` | No | — |
+| `sensitivity` | `object` | Yes | — |
+| `connectionDetails` | `object \| null` | Yes | — |
+| `connectViaSsh` | `boolean` | Yes | — |
+| `includeMagic` | `boolean` | Yes | — |
+| `allowWritebackCells` | `boolean` | Yes | — |
+| `schemaFilters` | `object` | No | — |
+| `schemaRefreshSchedule` | `object` | No | — |
+| `schemaRefreshAccess` | `ADMINS \| USERS_WITH_QUERY_ACCESS \| string` | Yes | — |
+| `sharing` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sensitivity full type">
+
+```text
+{
+  configured: boolean,
+  effective: boolean,
+  overrideReason: USER_SCOPED_OAUTH_RESULTS | string | null
+}
+```
+</Accordion>
+
+<Accordion title="connectionDetails full type">
+
+```text
+{
+  athena: {
+    accessKeyId?: string,
+    workgroup?: string | null,
+    catalog?: string | null,
+    s3OutputPath?: string,
+    port?: number,
+    hostname?: string
+  }
+} | {
+  bigquery: {
+    enableStorageApi?: boolean,
+    enableDriveAccess?: boolean,
+    projectId?: string
+  }
+} | {
+  clickhouse: {
+    username?: string,
+    port?: number,
+    hostname?: string
+  }
+} | {
+  databricks: {
+    jdbcUrl?: string
+  }
+} | {
+  postgres: {
+    username?: string,
+    database?: string,
+    port?: number,
+    hostname?: string
+  }
+} | {
+  redshift: {
+    username?: string,
+    database?: string,
+    port?: number,
+    host?: string
+  }
+} | {
+  snowflake: {
+    role?: string | null,
+    username?: string,
+    schema?: string | null,
+    database?: string,
+    warehouse?: string,
+    accountName?: string
+  }
+} | {
+  trino: {
+    sessionProperties?: {
+      value: string,
+      key: string
+    }[],
+    username?: string,
+    schema?: string,
+    catalog?: string,
+    port?: number,
+    hostname?: string
+  }
+} | {
+  rds__mysql: {
+    region?: string,
+    username?: string,
+    database?: string,
+    port?: number,
+    hostname?: string
+  }
+} | {
+  rds__postgres: {
+    region?: string,
+    username?: string,
+    database?: string,
+    port?: number,
+    hostname?: string
+  }
+} | {
+  alloydb: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  cloudsql__mysql: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  cloudsql__postgres: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  cloudsql__sqlserver: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  dremio: {
+    jdbcUrl?: string
+  }
+} | {
+  mariadb: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  materialize: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  motherduck: {
+    defaultDatabase?: string
+  }
+} | {
+  mysql: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }& {
+    region?: string
+  }
+} | {
+  prestodb: {
+    username?: string,
+    catalog?: string,
+    port?: number,
+    hostname?: string
+  }
+} | {
+  sqlserver: {
+    hostname?: string,
+    port?: number,
+    username?: string,
+    database?: string
+  }
+} | {
+  starburst: {
+    hostname?: string,
+    port?: number,
+    username?: string
+  }
+} | {
+  transform: {
+    hostname?: string,
+    port?: number,
+    username?: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="schemaFilters full type">
+
+```text
+{
+  tables?: {
+    exclude?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    },
+    include?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    }
+  },
+  schemas?: {
+    exclude?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    },
+    include?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    }
+  },
+  databases?: {
+    exclude?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    },
+    include?: {
+      values: string[],
+      matchType: EXACT | PREFIX | REGEX | SUFFIX
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="schemaRefreshSchedule full type">
+
+```text
+{
+  cadence: HOURLY | DAILY | WEEKLY | MONTHLY | CUSTOM,
+  enabled: boolean,
+  daily?: {
+    timezoneString: string,
+    minute: number,
+    hour: number
+  } | null,
+  weekly?: {
+    timezoneString: string,
+    minute: number,
+    hour: number,
+    dayOfWeek: SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY
+  } | null,
+  monthly?: {
+    timezoneString: string,
+    minute: number,
+    hour: number,
+    day: number
+  } | null,
+  custom?: {
+    timezoneString: string,
+    cron: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="sharing full type">
+
+```text
+{
+  workspace?: {
+    public?: NONE | QUERY | VIEW_RESULTS | string,
+    guests?: NONE | QUERY | VIEW_RESULTS | string,
+    members?: NONE | QUERY | VIEW_RESULTS | string
+  },
+  groups?: {
+    access: NONE | QUERY | VIEW_RESULTS | string,
+    group: {
+      name: string,
+      id: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSchema
+
+`dataConnections.updateSchema`
+
+Use this endpoint to add or remove a status (including endorsements) from databases, schemas, and tables
+
+**Risk:** `write`
+
+```ts
+await corsair.hex.api.dataConnections.updateSchema({
+	dataConnectionId: '00000000-0000-4000-8000-000000000004',
+	updates: [{ type: 'TABLE', name: 'analytics.public.orders', status: 'Endorsed' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataConnectionId` | `string` | Yes | — |
+| `updates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  type: DATABASE | SCHEMA | TABLE,
+  name: string,
+  status: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="updated full type">
+
+```text
+{
+  tables: {
+    status: string | null,
+    name: string
+  }[],
+  schemas: {
+    status: string | null,
+    name: string
+  }[],
+  databases: {
+    status: string | null,
+    name: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

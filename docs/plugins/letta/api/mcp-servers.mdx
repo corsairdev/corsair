@@ -1,0 +1,1426 @@
+---
+title: "Letta API: Mcp Servers"
+sidebarTitle: "Mcp Servers"
+description: "Letta API reference for Mcp Servers: 9 `letta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Letta API reference](/plugins/letta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mcpServers.create`
+
+Create Mcp Server. Add a new MCP server to the Letta MCP server config.
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.mcpServers.create({
+	config: {
+		args: ['example'],
+		command: 'example',
+	},
+	server_name: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object` | Yes | The MCP server configuration (Stdio, SSE, or Streamable HTTP) |
+| `server_name` | `string` | Yes | The name of the MCP server |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  args: string[],
+  command: string,
+  env?: Record<string, string>,
+  mcp_server_type?: stdio
+} | {
+  server_url: string,
+  auth_header?: string,
+  auth_token?: string,
+  custom_headers?: Record<string, string>,
+  mcp_server_type?: sse
+} | {
+  server_url: string,
+  auth_header?: string,
+  auth_token?: string,
+  custom_headers?: Record<string, string>,
+  mcp_server_type?: streamable_http
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `args` | `string[] \| null` | No | The arguments to pass to the command |
+| `command` | `string \| null` | No | The command to run (MCP 'local' client will run this command) |
+| `server_name` | `string \| null` | No | The name of the MCP server |
+| `id` | `string \| null` | No | The human-friendly ID of the Mcp_server |
+| `env` | `Record<string, string> \| null` | No | Environment variables to set |
+| `mcp_server_type` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`mcpServers.delete`
+
+Delete Mcp Server. Delete an MCP server by its ID. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.letta.api.mcpServers.delete({ mcp_server_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mcp_server_id` | `string` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`mcpServers.get`
+
+Retrieve Mcp Server. Get a specific MCP server.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.mcpServers.get({ mcp_server_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mcp_server_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `args` | `string[] \| null` | No | The arguments to pass to the command |
+| `command` | `string \| null` | No | The command to run (MCP 'local' client will run this command) |
+| `server_name` | `string \| null` | No | The name of the MCP server |
+| `id` | `string \| null` | No | The human-friendly ID of the Mcp_server |
+| `env` | `Record<string, string> \| null` | No | Environment variables to set |
+| `mcp_server_type` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`mcpServers.list`
+
+List Mcp Servers. Get a list of all configured MCP servers.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.mcpServers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  args?: string[] | null,
+  command?: string | null,
+  server_name?: string | null,
+  id?: string | null,
+  env?: Record<string, string> | null,
+  mcp_server_type?: string | null
+}[] | {
+  args?: string[] | null,
+  command?: string | null,
+  server_name?: string | null,
+  id?: string | null,
+  env?: Record<string, string> | null,
+  mcp_server_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refresh
+
+`mcpServers.refresh`
+
+Refresh Mcp Server Tools. Refresh tools for an MCP server by: 1. Fetching current tools from the MCP server 1. Deleting tools that no longer exist on the server 1. Updating schemas for existing tools 1. Adding new tools from the server Returns a summary of changes made.
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.mcpServers.refresh({ mcp_server_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mcp_server_id` | `string` | Yes | — |
+| `agent_id` | `string` | No | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tools.get
+
+`mcpServers.tools.get`
+
+Retrieve Mcp Tool. Get a specific MCP tool by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.mcpServers.tools.get({ mcp_server_id: 'example', tool_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mcp_server_id` | `string` | Yes | — |
+| `tool_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The human-friendly ID of the Tool |
+| `args_json_schema` | `object \| null` | No | The args JSON schema of the function. |
+| `created_by_id` | `string \| null` | No | The id of the user that made this Tool. |
+| `default_requires_approval` | `boolean \| null` | No | Default value for whether or not executing this tool requires approval. |
+| `description` | `string \| null` | No | The description of the tool. |
+| `enable_parallel_execution` | `boolean \| null` | No | If set to True, then this tool will potentially be executed concurrently with other tools. Default False. |
+| `json_schema` | `object \| null` | No | The JSON schema of the function. |
+| `last_updated_by_id` | `string \| null` | No | The id of the user that made this Tool. |
+| `metadata_` | `object \| null` | No | A dictionary of additional metadata for the tool. |
+| `name` | `string \| null` | No | The name of the function. |
+| `npm_requirements` | `object[] \| null` | No | Optional list of npm packages required by this tool. |
+| `pip_requirements` | `object[] \| null` | No | Optional list of pip packages required by this tool. |
+| `project_id` | `string \| null` | No | The project id of the tool. |
+| `return_char_limit` | `number \| null` | No | The maximum number of characters in the response. |
+| `source_code` | `string \| null` | No | The source code of the function. |
+| `source_type` | `string \| null` | No | The type of the source code. |
+| `tags` | `string[] \| null` | No | Metadata tags. |
+| `tool_type` | `string \| string \| string \| string \| string \| string \| string \| string \| string \| string \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="args_json_schema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="json_schema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata_ full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="npm_requirements full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pip_requirements full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tools.list
+
+`mcpServers.tools.list`
+
+List Tools For Mcp Server. Get a list of all tools for a specific MCP server.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.mcpServers.tools.list({ mcp_server_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mcp_server_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  args_json_schema?: {
+  } | null,
+  created_by_id?: string | null,
+  default_requires_approval?: boolean | null,
+  description?: string | null,
+  enable_parallel_execution?: boolean | null,
+  json_schema?: {
+  } | null,
+  last_updated_by_id?: string | null,
+  metadata_?: {
+  } | null,
+  name?: string | null,
+  npm_requirements?: {
+    name?: string | null,
+    version?: string | null
+  }[] | null,
+  pip_requirements?: {
+    name?: string | null,
+    version?: string | null
+  }[] | null,
+  project_id?: string | null,
+  return_char_limit?: number | null,
+  source_code?: string | null,
+  source_type?: string | null,
+  tags?: string[] | null,
+  tool_type?: string | string | string | string | string | string | string | string | string | string | string | null
+}[] | {
+  id?: string | null,
+  args_json_schema?: {
+  } | null,
+  created_by_id?: string | null,
+  default_requires_approval?: boolean | null,
+  description?: string | null,
+  enable_parallel_execution?: boolean | null,
+  json_schema?: {
+  } | null,
+  last_updated_by_id?: string | null,
+  metadata_?: {
+  } | null,
+  name?: string | null,
+  npm_requirements?: {
+    name?: string | null,
+    version?: string | null
+  }[] | null,
+  pip_requirements?: {
+    name?: string | null,
+    version?: string | null
+  }[] | null,
+  project_id?: string | null,
+  return_char_limit?: number | null,
+  source_code?: string | null,
+  source_type?: string | null,
+  tags?: string[] | null,
+  tool_type?: string | string | string | string | string | string | string | string | string | string | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tools.run
+
+`mcpServers.tools.run`
+
+Run Mcp Tool. Execute a specific MCP tool The request body should contain the tool arguments in the ToolExecuteRequest format. Executes the MCP tool with the arguments given.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.letta.api.mcpServers.tools.run({ mcp_server_id: 'example', tool_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mcp_server_id` | `string` | Yes | — |
+| `tool_id` | `string` | Yes | — |
+| `args` | `object` | No | Arguments to pass to the tool |
+
+<AccordionGroup>
+<Accordion title="args full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the tool execution and return object |
+| `agent_state` | `object \| null` | No | Representation of an agent's state. This is the state of the agent at a given time, and is persisted in the DB backend. The state has all the information needed to recreate a persisted agent. |
+| `func_return` | `any \| null` | No | The function return object |
+| `sandbox_config_fingerprint` | `string \| null` | No | The fingerprint of the config for the sandbox |
+| `stderr` | `string[] \| null` | No | Captured stderr from the function invocation |
+| `stdout` | `string[] \| null` | No | Captured stdout (prints, logs) from function invocation |
+
+<AccordionGroup>
+<Accordion title="agent_state full type">
+
+```text
+{
+  id?: string | null,
+  agent_type?: string | string | string | string | string | string | string | string | string | null,
+  blocks?: {
+    value?: string | null,
+    id?: string | null,
+    base_template_id?: string | null,
+    created_by_id?: string | null,
+    deployment_id?: string | null,
+    description?: string | null,
+    entity_id?: string | null,
+    hidden?: boolean | null,
+    is_template?: boolean | null,
+    label?: string | null,
+    last_updated_by_id?: string | null,
+    limit?: number | null,
+    metadata?: {
+    } | null,
+    preserve_on_migration?: boolean | null,
+    project_id?: string | null,
+    read_only?: boolean | null,
+    tags?: string[] | null,
+    template_id?: string | null,
+    template_name?: string | null
+  }[] | null,
+  llm_config?: {
+    context_window?: number | null,
+    model?: string | null,
+    model_endpoint_type?: string | null,
+    compatibility_type?: string | null,
+    display_name?: string | null,
+    effort?: string | null,
+    enable_reasoner?: boolean | null,
+    frequency_penalty?: number | null,
+    handle?: string | null,
+    max_reasoning_tokens?: number | null,
+    max_tokens?: number | null,
+    model_endpoint?: string | null,
+    model_wrapper?: string | null,
+    parallel_tool_calls?: boolean | null,
+    provider_category?: string | string | null,
+    provider_name?: string | null,
+    put_inner_thoughts_in_kwargs?: boolean | null,
+    reasoning_effort?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    return_logprobs?: boolean | null,
+    return_token_ids?: boolean | null,
+    strict?: boolean | null,
+    temperature?: number | null,
+    tier?: string | null,
+    tool_call_parser?: string | null,
+    top_logprobs?: number | null,
+    verbosity?: string | null
+  } | null,
+  memory?: {
+    blocks?: {
+      value?: string | null,
+      id?: string | null,
+      base_template_id?: string | null,
+      created_by_id?: string | null,
+      deployment_id?: string | null,
+      description?: string | null,
+      entity_id?: string | null,
+      hidden?: boolean | null,
+      is_template?: boolean | null,
+      label?: string | null,
+      last_updated_by_id?: string | null,
+      limit?: number | null,
+      metadata?: {
+      } | null,
+      preserve_on_migration?: boolean | null,
+      project_id?: string | null,
+      read_only?: boolean | null,
+      tags?: string[] | null,
+      template_id?: string | null,
+      template_name?: string | null
+    }[] | null,
+    agent_type?: string | string | string | string | string | string | string | string | string | string | null,
+    file_blocks?: {
+      file_id?: string | null,
+      is_open?: boolean | null,
+      source_id?: string | null,
+      value?: string | null,
+      id?: string | null,
+      base_template_id?: string | null,
+      created_by_id?: string | null,
+      deployment_id?: string | null,
+      description?: string | null,
+      entity_id?: string | null,
+      hidden?: boolean | null,
+      is_template?: boolean | null,
+      label?: string | null,
+      last_accessed_at?: string | null,
+      last_updated_by_id?: string | null,
+      limit?: number | null,
+      metadata?: {
+      } | null,
+      preserve_on_migration?: boolean | null,
+      project_id?: string | null,
+      read_only?: boolean | null,
+      tags?: string[] | null,
+      template_id?: string | null,
+      template_name?: string | null
+    }[] | null,
+    git_enabled?: boolean | null,
+    prompt_template?: string | null
+  } | null,
+  name?: string | null,
+  sources?: {
+    id?: string | null,
+    embedding_config?: {
+      embedding_dim?: number | null,
+      embedding_endpoint_type?: string | null,
+      embedding_model?: string | null,
+      azure_deployment?: string | null,
+      azure_endpoint?: string | null,
+      azure_version?: string | null,
+      batch_size?: number | null,
+      embedding_chunk_size?: number | null,
+      embedding_endpoint?: string | null,
+      handle?: string | null
+    } | null,
+    name?: string | null,
+    created_at?: string | null,
+    created_by_id?: string | null,
+    description?: string | null,
+    instructions?: string | null,
+    last_updated_by_id?: string | null,
+    metadata?: {
+    } | null,
+    updated_at?: string | null,
+    vector_db_provider?: string | string | string | null
+  }[] | null,
+  system?: string | null,
+  tags?: string[] | null,
+  tools?: {
+    id?: string | null,
+    args_json_schema?: {
+    } | null,
+    created_by_id?: string | null,
+    default_requires_approval?: boolean | null,
+    description?: string | null,
+    enable_parallel_execution?: boolean | null,
+    json_schema?: {
+    } | null,
+    last_updated_by_id?: string | null,
+    metadata_?: {
+    } | null,
+    name?: string | null,
+    npm_requirements?: {
+      name?: string | null,
+      version?: string | null
+    }[] | null,
+    pip_requirements?: {
+      name?: string | null,
+      version?: string | null
+    }[] | null,
+    project_id?: string | null,
+    return_char_limit?: number | null,
+    source_code?: string | null,
+    source_type?: string | null,
+    tags?: string[] | null,
+    tool_type?: string | string | string | string | string | string | string | string | string | string | string | null
+  }[] | null,
+  base_template_id?: string | null,
+  compaction_settings?: {
+    clip_chars?: number | null,
+    mode?: string | null,
+    model?: string | null,
+    model_settings?: {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      reasoning?: {
+        reasoning_effort?: string | null
+      } | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      strict?: boolean | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      reasoning?: {
+        reasoning_effort?: string | null
+      } | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      strict?: boolean | null,
+      temperature?: number | null
+    } | {
+      effort?: string | null,
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      strict?: boolean | null,
+      temperature?: number | null,
+      thinking?: {
+        budget_tokens?: number | null,
+        type?: string | null
+      } | null,
+      verbosity?: string | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_schema?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null,
+      thinking_config?: {
+        include_thoughts?: boolean | null,
+        thinking_budget?: number | null
+      } | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_schema?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null,
+      thinking_config?: {
+        include_thoughts?: boolean | null,
+        thinking_budget?: number | null
+      } | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      strict?: boolean | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null,
+      thinking?: {
+        clear_thinking?: boolean | null,
+        type?: string | null
+      } | null
+    } | {
+      effort?: string | null,
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      strict?: boolean | null,
+      temperature?: number | null,
+      thinking?: {
+        budget_tokens?: number | null,
+        type?: string | null
+      } | null,
+      verbosity?: string | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      response_format?: {
+        type?: string | null
+      } | {
+        json_schema?: {
+        } | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      temperature?: number | null
+    } | {
+      max_output_tokens?: number | null,
+      parallel_tool_calls?: boolean | null,
+      provider_type?: string | null,
+      reasoning?: {
+        reasoning_effort?: string | null
+      } | null,
+      temperature?: number | null
+    } | null,
+    prompt?: string | null,
+    prompt_acknowledgement?: boolean | null,
+    sliding_window_percentage?: number | null
+  } | null,
+  created_at?: string | null,
+  created_by_id?: string | null,
+  deployment_id?: string | null,
+  description?: string | null,
+  embedding?: string | null,
+  embedding_config?: {
+    embedding_dim?: number | null,
+    embedding_endpoint_type?: string | null,
+    embedding_model?: string | null,
+    azure_deployment?: string | null,
+    azure_endpoint?: string | null,
+    azure_version?: string | null,
+    batch_size?: number | null,
+    embedding_chunk_size?: number | null,
+    embedding_endpoint?: string | null,
+    handle?: string | null
+  } | null,
+  enable_sleeptime?: boolean | null,
+  entity_id?: string | null,
+  hidden?: boolean | null,
+  identities?: {
+    id?: string | null,
+    agent_ids?: string[] | null,
+    block_ids?: string[] | null,
+    identifier_key?: string | null,
+    identity_type?: string | null,
+    name?: string | null,
+    project_id?: string | null,
+    properties?: {
+      key?: string | null,
+      type?: string | null,
+      value?: string | number | boolean | {
+      } | null
+    }[] | null
+  }[] | null,
+  identity_ids?: string[] | null,
+  last_run_completion?: string | null,
+  last_run_duration_ms?: number | null,
+  last_stop_reason?: string | string | string | string | string | string | string | string | string | string | string | string | string | null,
+  last_updated_by_id?: string | null,
+  managed_group?: {
+    id?: string | null,
+    agent_ids?: string[] | null,
+    description?: string | null,
+    manager_type?: string | null,
+    base_template_id?: string | null,
+    deployment_id?: string | null,
+    hidden?: boolean | null,
+    last_processed_message_id?: string | null,
+    manager_agent_id?: string | null,
+    max_message_buffer_length?: number | null,
+    max_turns?: number | null,
+    min_message_buffer_length?: number | null,
+    project_id?: string | null,
+    shared_block_ids?: string[] | null,
+    sleeptime_agent_frequency?: number | null,
+    template_id?: string | null,
+    termination_token?: string | null,
+    turns_counter?: number | null
+  } | null,
+  max_files_open?: number | null,
+  message_buffer_autoclear?: boolean | null,
+  message_ids?: string[] | null,
+  metadata?: {
+  } | null,
+  model?: string | null,
+  model_settings?: {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    reasoning?: {
+      reasoning_effort?: string | null
+    } | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null
+  } | {
+  } | {
+    effort?: string | null,
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null,
+    thinking?: {
+      budget_tokens?: number | null,
+      type?: string | null
+    } | null,
+    verbosity?: string | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_schema?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null,
+    thinking_config?: {
+      include_thoughts?: boolean | null,
+      thinking_budget?: number | null
+    } | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_schema?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null,
+    thinking_config?: {
+      include_thoughts?: boolean | null,
+      thinking_budget?: number | null
+    } | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null,
+    thinking?: {
+      clear_thinking?: boolean | null,
+      type?: string | null
+    } | null
+  } | {
+    effort?: string | null,
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null,
+    thinking?: {
+      budget_tokens?: number | null,
+      type?: string | null
+    } | null,
+    verbosity?: string | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    reasoning?: {
+      reasoning_effort?: string | null
+    } | null,
+    temperature?: number | null
+  } | null,
+  multi_agent_group?: {
+    id?: string | null,
+    agent_ids?: string[] | null,
+    description?: string | null,
+    manager_type?: string | null,
+    base_template_id?: string | null,
+    deployment_id?: string | null,
+    hidden?: boolean | null,
+    last_processed_message_id?: string | null,
+    manager_agent_id?: string | null,
+    max_message_buffer_length?: number | null,
+    max_turns?: number | null,
+    min_message_buffer_length?: number | null,
+    project_id?: string | null,
+    shared_block_ids?: string[] | null,
+    sleeptime_agent_frequency?: number | null,
+    template_id?: string | null,
+    termination_token?: string | null,
+    turns_counter?: number | null
+  } | null,
+  pending_approval?: {
+    id?: string | null,
+    date?: string | null,
+    tool_call?: {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null,
+    tool_calls?: {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    }[] | {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | null
+  } | null,
+  per_file_view_window_char_limit?: number | null,
+  project_id?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  secrets?: {
+    agent_id?: string | null,
+    key?: string | null,
+    value?: string | null,
+    id?: string | null,
+    created_at?: string | null,
+    created_by_id?: string | null,
+    description?: string | null,
+    last_updated_by_id?: string | null,
+    updated_at?: string | null,
+    value_enc?: string | null
+  }[] | null,
+  template_id?: string | null,
+  timezone?: string | null,
+  tool_exec_environment_variables?: {
+    agent_id?: string | null,
+    key?: string | null,
+    value?: string | null,
+    id?: string | null,
+    created_at?: string | null,
+    created_by_id?: string | null,
+    description?: string | null,
+    last_updated_by_id?: string | null,
+    updated_at?: string | null,
+    value_enc?: string | null
+  }[] | null,
+  tool_rules?: (
+    {
+      children?: string[] | null,
+      tool_name?: string | null,
+      child_arg_nodes?: {
+        name?: string | null,
+        args?: {
+        } | null
+      }[] | null,
+      prompt_template?: string | null,
+      type?: string | null
+    } | {
+      tool_name?: string | null,
+      args?: {
+      } | null,
+      prompt_template?: string | null,
+      type?: string | null
+    } | {
+      tool_name?: string | null,
+      prompt_template?: string | null,
+      type?: string | null
+    } | {
+      child_output_mapping?: Record<string, string> | null,
+      tool_name?: string | null,
+      default_child?: string | null,
+      prompt_template?: string | null,
+      require_output_mapping?: boolean | null,
+      type?: string | null
+    } | {
+      tool_name?: string | null,
+      prompt_template?: string | null,
+      type?: string | null
+    } | {
+      tool_name?: string | null,
+      prompt_template?: string | null,
+      type?: string | null
+    } | {
+      max_count_limit?: number | null,
+      tool_name?: string | null,
+      prompt_template?: string | null,
+      type?: string | null
+    } | {
+      children?: string[] | null,
+      tool_name?: string | null,
+      prompt_template?: string | null,
+      type?: string | null
+    } | {
+      tool_name?: string | null,
+      prompt_template?: string | null,
+      type?: string | null
+    }
+  )[] | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`mcpServers.update`
+
+Update Mcp Server. Update an existing MCP server configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.mcpServers.update({
+	mcp_server_id: 'example',
+	config: {
+		args: ['example'],
+		command: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mcp_server_id` | `string` | Yes | — |
+| `config` | `object` | Yes | The MCP server configuration updates (Stdio, SSE, or Streamable HTTP) |
+| `server_name` | `string` | No | The name of the MCP server |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  args: string[],
+  command: string,
+  env?: Record<string, string>,
+  mcp_server_type?: stdio
+} | {
+  server_url: string,
+  auth_header?: string,
+  auth_token?: string,
+  custom_headers?: Record<string, string>,
+  mcp_server_type?: sse
+} | {
+  server_url: string,
+  auth_header?: string,
+  auth_token?: string,
+  custom_headers?: Record<string, string>,
+  mcp_server_type?: streamable_http
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `args` | `string[] \| null` | No | The arguments to pass to the command |
+| `command` | `string \| null` | No | The command to run (MCP 'local' client will run this command) |
+| `server_name` | `string \| null` | No | The name of the MCP server |
+| `id` | `string \| null` | No | The human-friendly ID of the Mcp_server |
+| `env` | `Record<string, string> \| null` | No | Environment variables to set |
+| `mcp_server_type` | `string \| null` | No | — |
+
+
+
+---
+

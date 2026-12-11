@@ -1,0 +1,713 @@
+---
+title: "Egnyte API: Audit"
+sidebarTitle: "Audit"
+description: "Egnyte API reference for Audit: 18 `egnyte.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## etmf.create
+
+`audit.etmf.create`
+
+Create eTMF Audit Report.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.audit.etmf.create({ format: 'csv', date_start: '2022-03-12', date_end: '2022-03-16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json` | Yes | Report format. |
+| `date_start` | `string` | Yes | Start date in YYYY-MM-DD or ISO 8601 format. |
+| `date_end` | `string` | Yes | End date in YYYY-MM-DD or ISO 8601 format (must be after date_start). |
+| `suppress_emails` | `boolean` | No | If true, suppresses email notifications on report completion. Default false. |
+| `users` | `string[]` | No | Egnyte usernames to report on. If omitted, includes all users. |
+| `etmf_actions` | `(STUDY_CREATED \| STUDY_UPDATED \| TRIAL_UPDATED \| COUNTRY_CREATED \| COUNTRY_UPDATED \| SITE_CREATED \| SITE_UPDATED \| STUDY_ACTIVATED \| STUDY_DEACTIVATED \| TRIAL_ACTIVATED \| TRIAL_DEACTIVATED \| COUNTRY_ACTIVATED \| COUNTRY_DEACTIVATED \| SITE_ACTIVATED \| SITE_DEACTIVATED \| DOCUMENT_ADDED \| DOCUMENT_DELETED \| DOCUMENT_RECLASSIFIED \| DOCUMENT_CLASSIFICATION_CHANGED \| ARTIFACT_CREATED \| ARTIFACT_STATUS_UPDATED \| REQUIRED_ARTIFACT_ADDED \| REQUIRED_ARTIFACT_REMOVED \| STUDY_PERMISSIONS_UPDATED \| TRIAL_PERMISSIONS_UPDATED \| COUNTRY_PERMISSIONS_UPDATED \| SITE_PERMISSIONS_UPDATED \| MILESTONE_ADDED \| MILESTONE_COMPLETED \| MILESTONE_ACTIVATED \| MILESTONE_UPDATED \| IMPORT_CREATED \| IMPORT_FAILED \| IMPORT_SUCCEEDED \| IMPORT_CONFIRMED \| IMPORT_REJECTED \| QC_INITIATED \| QC_APPROVED \| QC_REJECTED \| COMMENT_CREATED \| ARTIFACT_REQUIREMENT_SETTING_UPDATED \| MILESTONE_REQUIREMENT_SETTING_UPDATED \| MILESTONE_ACTIVATION_REQUIREMENT_SETTING_UPDATED \| ARTIFACT_UNBLINDED \| ARTIFACT_BLINDED)[]` | No | Actions to include. If omitted, includes all. |
+| `etmf_study_ids` | `string[]` | No | Study IDs to filter by. If omitted, includes all studies. |
+| `etmf_artifact_number` | `string` | No | Artifact number to filter by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job ID for tracking report generation status. |
+
+
+
+---
+
+## files.create
+
+`audit.files.create`
+
+Create File Audit Report.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.audit.files.create({
+	format: 'csv',
+	date_start: '2022-03-12',
+	date_end: '2022-03-16',
+	folders: ['/Shared/Documents'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json` | Yes | Report format. |
+| `date_start` | `string` | Yes | Start date in YYYY-MM-DD or ISO 8601 format. |
+| `date_end` | `string` | Yes | End date in YYYY-MM-DD or ISO 8601 format (must be after date_start). |
+| `suppress_emails` | `boolean` | No | If true, suppresses email notifications on report completion. Default false. |
+| `folders` | `string[]` | No | Absolute folder paths to report on. Required unless file is specified. |
+| `file` | `string` | No | Specific file path to report on. Supports * wildcard (cannot start with *). |
+| `users` | `string[]` | No | Egnyte usernames to report on. If omitted, includes all users. |
+| `transaction_type` | `(upload \| download \| preview \| delete \| copy \| move \| create_folder \| restore_trash \| delete_trash \| create_link \| delete_link \| download_link)[]` | No | Transactions to include. If omitted, includes all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job ID for tracking report generation status. |
+
+
+
+---
+
+## get
+
+`audit.get`
+
+Retrieve Audit Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.audit.get({ type: 'logins', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `logins \| files \| permissions \| users \| groups \| workgroup-settings \| workflows \| workflow-templates \| quality-docs \| quality-docs-categories \| quality-docs-courses \| etmf \| snapshot-restore \| upload-requests` | Yes | Type of audit report to retrieve. One of: logins, files, permissions, users, groups, workgroup-settings, workflows, workflow-templates, quality-docs, quality-docs-categories, quality-docs-courses, etmf, snapshot-restore, upload-requests. |
+| `id` | `string` | Yes | Report ID returned when creating the report. |
+| `offset` | `number` | No | Starting event index (0-based). Applies only to JSON-format reports. |
+| `count` | `number` | No | Number of events to return. Applies only to JSON-format reports. |
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  events?: {
+  }[] | null,
+  totalCount?: number | null
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## groups.create
+
+`audit.groups.create`
+
+Create Group Provisioning Audit Report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.audit.groups.create({ format: 'csv', date_start: '2022-03-12', date_end: '2022-03-16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json` | Yes | Report format. |
+| `date_start` | `string` | Yes | Start date in YYYY-MM-DD or ISO 8601 format. |
+| `date_end` | `string` | Yes | End date in YYYY-MM-DD or ISO 8601 format (must be after date_start). |
+| `suppress_emails` | `boolean` | No | If true, suppresses email notifications on report completion. Default false. |
+| `action_type` | `(CREATE \| ADD_USERS \| REMOVE_USERS \| RENAME \| DELETE)[]` | No | Actions to include. If omitted, includes all. |
+| `users` | `string[]` | No | Usernames of users who performed changes. |
+| `include_system_actions` | `boolean` | No | If true, includes system-initiated actions. Default false. |
+| `groups` | `string[]` | No | Group names to report on (case-insensitive). If omitted, includes all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job ID for tracking report generation status. |
+
+
+
+---
+
+## jobs.get
+
+`audit.jobs.get`
+
+Check Audit Report Generation Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.audit.jobs.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Job ID returned when creating the report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Current job status. |
+
+
+
+---
+
+## logins.create
+
+`audit.logins.create`
+
+Create Login Audit Report.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.audit.logins.create({
+	format: 'csv',
+	date_start: '2022-03-12',
+	date_end: '2022-03-16',
+	events: ['logins'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json` | Yes | Report format. |
+| `date_start` | `string` | Yes | Start date in YYYY-MM-DD or ISO 8601 format. |
+| `date_end` | `string` | Yes | End date in YYYY-MM-DD or ISO 8601 format (must be after date_start). |
+| `suppress_emails` | `boolean` | No | If true, suppresses email notifications on report completion. Default false. |
+| `events` | `(logins \| logouts \| account_lockouts \| password_resets \| failed_attempts)[]` | Yes | Events to include. |
+| `access_points` | `(Web \| FTP \| Mobile)[]` | No | Access points to include. If omitted, includes all. |
+| `users` | `string[]` | No | Egnyte usernames to report on. If omitted, includes all users. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job ID for tracking report generation status. |
+
+
+
+---
+
+## permissions.create
+
+`audit.permissions.create`
+
+Create Permissions Audit Report.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.audit.permissions.create({ format: 'csv', date_start: '2022-03-12', date_end: '2022-03-16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json` | Yes | Report format. |
+| `date_start` | `string` | Yes | Start date in YYYY-MM-DD or ISO 8601 format. |
+| `date_end` | `string` | Yes | End date in YYYY-MM-DD or ISO 8601 format (must be after date_start). |
+| `suppress_emails` | `boolean` | No | If true, suppresses email notifications on report completion. Default false. |
+| `folders` | `string[]` | No | Absolute folder paths to report on. If omitted, includes all folders. |
+| `assigners` | `string[]` | No | Usernames of users who assigned permissions. If omitted, includes all. |
+| `assignee_users` | `string[]` | No | Usernames of users who received permissions. |
+| `assignee_groups` | `string[]` | No | Group names that received permissions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job ID for tracking report generation status. |
+
+
+
+---
+
+## qualityDocs.create
+
+`audit.qualityDocs.create`
+
+Create Quality Docs Audit Report.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.audit.qualityDocs.create({ format: 'csv', date_start: '2022-03-12', date_end: '2022-03-16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json` | Yes | Report format. |
+| `date_start` | `string` | Yes | Start date in YYYY-MM-DD or ISO 8601 format. |
+| `date_end` | `string` | Yes | End date in YYYY-MM-DD or ISO 8601 format (must be after date_start). |
+| `suppress_emails` | `boolean` | No | If true, suppresses email notifications on report completion. Default false. |
+| `users` | `string[]` | No | Egnyte usernames to report on. If omitted, includes all users. |
+| `quality_document_id` | `string` | No | Specific Quality Docs document ID to report on. |
+| `quality_docs_categories` | `object[]` | No | Categories to filter by. |
+| `quality_docs_actions` | `(DOCUMENT_ADDED \| DOCUMENT_MODIFIED \| DOCUMENT_IMPORTED \| DOWNLOAD_RENDITION \| PREVIEW \| DOWNLOAD_ORIGINAL \| TRAINING_ASSIGNED \| TRAINING_MODIFIED \| TRAINING_CANCELED \| TRAINING_OVERDUE \| TRAINING_COMPLETED \| TRAINING_IMPORTED \| DRAFT_ADDED \| DRAFT_EDITED \| DRAFT_DELETED)[]` | No | Actions to include. If omitted, includes all. |
+| `quality_docs_statuses` | `(DRAFT \| EFFECTIVE \| FUTURE_EFFECTIVE \| OBSOLETE)[]` | No | Document statuses to include. If omitted, includes all. |
+
+<AccordionGroup>
+<Accordion title="quality_docs_categories full type">
+
+```text
+{
+  id?: string,
+  subcategoryIds?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job ID for tracking report generation status. |
+
+
+
+---
+
+## qualityDocsCategories.create
+
+`audit.qualityDocsCategories.create`
+
+Create Quality Docs Categories Audit Report.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.audit.qualityDocsCategories.create({ format: 'csv', date_start: '2022-03-12', date_end: '2022-03-16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json` | Yes | Report format. |
+| `date_start` | `string` | Yes | Start date in YYYY-MM-DD or ISO 8601 format. |
+| `date_end` | `string` | Yes | End date in YYYY-MM-DD or ISO 8601 format (must be after date_start). |
+| `suppress_emails` | `boolean` | No | If true, suppresses email notifications on report completion. Default false. |
+| `users` | `string[]` | No | Egnyte usernames to report on. If omitted, includes all users. |
+| `quality_docs_categories` | `object[]` | No | Categories to filter by. |
+| `quality_docs_categories_actions` | `(CATEGORY_ADDED \| CATEGORY_MODIFIED \| SUBCATEGORY_ADDED \| SUBCATEGORY_MODIFIED)[]` | No | Actions to include. If omitted, includes all. |
+
+<AccordionGroup>
+<Accordion title="quality_docs_categories full type">
+
+```text
+{
+  id?: string,
+  subcategoryIds?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job ID for tracking report generation status. |
+
+
+
+---
+
+## qualityDocsCourses.create
+
+`audit.qualityDocsCourses.create`
+
+Create Quality Docs Courses Audit Report.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.audit.qualityDocsCourses.create({ format: 'csv', date_start: '2022-03-12', date_end: '2022-03-16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json` | Yes | Report format. |
+| `date_start` | `string` | Yes | Start date in YYYY-MM-DD or ISO 8601 format. |
+| `date_end` | `string` | Yes | End date in YYYY-MM-DD or ISO 8601 format (must be after date_start). |
+| `suppress_emails` | `boolean` | No | If true, suppresses email notifications on report completion. Default false. |
+| `users` | `string[]` | No | Egnyte usernames to report on. If omitted, includes all users. |
+| `quality_docs_courses_ids` | `string[]` | No | Course IDs to filter by. If omitted, includes all courses. |
+| `quality_docs_courses_actions` | `(COURSE_CREATED \| COURSE_MODIFIED \| COURSE_STATUS_CHANGED \| COURSE_DOCUMENT_STATUS_CHANGED)[]` | No | Actions to include. If omitted, includes all. |
+| `quality_docs_courses_parameters` | `(NAME \| DESCRIPTION \| DAYS_TO_COMPLETE \| MIN_DAYS_BEFORE_OBSOLETE \| RECURRENCE_PERIOD \| START_DATE \| ASSIGNEES \| DOCUMENTS \| COURSE_STATUS \| DOCUMENT_STATUS)[]` | No | Course parameters to filter by. If omitted, includes all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job ID for tracking report generation status. |
+
+
+
+---
+
+## snapshotRestore.create
+
+`audit.snapshotRestore.create`
+
+Create Snapshot Restore Audit Report.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.audit.snapshotRestore.create({ format: 'csv', date_start: '2022-03-12', date_end: '2022-03-16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json` | Yes | Report format. |
+| `date_start` | `string` | Yes | Start date in YYYY-MM-DD or ISO 8601 format. |
+| `date_end` | `string` | Yes | End date in YYYY-MM-DD or ISO 8601 format (must be after date_start). |
+| `suppress_emails` | `boolean` | No | If true, suppresses email notifications on report completion. Default false. |
+| `users` | `string[]` | No | Egnyte usernames to report on. If omitted, includes all users. |
+| `include_system_actions` | `boolean` | No | If true, includes system-initiated actions. Default true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job ID for tracking report generation status. |
+
+
+
+---
+
+## stream
+
+`audit.stream`
+
+Retrieve Audit Events (stream via GET).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.audit.stream({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | Start of date range. Format: YYYY-MM-DD or ISO 8601 YYYY-MM-DDTHH:MM:SSZ. Must be within the last 7 days. Required if nextCursor is not provided. |
+| `endDate` | `string` | No | End of date range in YYYY-MM-DD or ISO 8601 YYYY-MM-DDTHH:MM:SSZ format. |
+| `nextCursor` | `string` | No | Cursor from the previous response. Required if startDate is not provided. |
+| `auditType` | `FILE_AUDIT \| LOGIN_AUDIT \| PERMISSION_AUDIT \| USER_AUDIT \| GROUP_AUDIT \| WG_SETTINGS_AUDIT \| WORKFLOW_AUDIT \| WORKFLOW_TEMPLATES_AUDIT \| QUALITY_DOCS_AUDIT \| QUALITY_DOCS_CATEGORIES_AUDIT \| QUALITY_DOCS_COURSES_AUDIT \| ETMF_AUDIT \| SNAPSHOT_RESTORE_AUDIT \| ESIGNATURE_AUDIT \| UPLOAD_REQUESTS_AUDIT \| AI_SAFEGUARDS_ENTRY_ALLOWED_AUDIT \| AI_SAFEGUARDS_ENTRY_REJECTED_AUDIT \| AI_SAFEGUARDS_ENTRY_REPORTED_AUDIT \| ANY` | No | Filter events by type. Repeat the parameter for multiple types. Defaults to ANY if omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| null` | No | Cursor to use in the next request to retrieve subsequent events. |
+| `events` | `object[] \| null` | No | Array of audit event objects. May contain 0 to 5,000 events. |
+| `moreEvents` | `boolean \| null` | No | true if more events are available; false if all events up to current time have been retrieved. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## streamFiltered
+
+`audit.streamFiltered`
+
+Retrieve Audit Events (stream via POST).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.audit.streamFiltered({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | Start of date range. Format: YYYY-MM-DD or ISO 8601 YYYY-MM-DDTHH:MM:SSZ. Must be within the last 7 days. Required if nextCursor is not provided. |
+| `endDate` | `string` | No | End of date range in YYYY-MM-DD or ISO 8601 YYYY-MM-DDTHH:MM:SSZ format. |
+| `nextCursor` | `string` | No | Cursor from the previous response. Required if startDate is not provided. |
+| `auditType` | `(FILE_AUDIT \| LOGIN_AUDIT \| PERMISSION_AUDIT \| USER_AUDIT \| GROUP_AUDIT \| WG_SETTINGS_AUDIT \| WORKFLOW_AUDIT \| WORKFLOW_TEMPLATES_AUDIT \| QUALITY_DOCS_AUDIT \| QUALITY_DOCS_CATEGORIES_AUDIT \| QUALITY_DOCS_COURSES_AUDIT \| ETMF_AUDIT \| SNAPSHOT_RESTORE_AUDIT \| ESIGNATURE_AUDIT \| UPLOAD_REQUESTS_AUDIT \| AI_SAFEGUARDS_ENTRY_ALLOWED_AUDIT \| AI_SAFEGUARDS_ENTRY_REJECTED_AUDIT \| AI_SAFEGUARDS_ENTRY_REPORTED_AUDIT \| ANY)[]` | No | Filter events by type. Defaults to ANY if omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextCursor` | `string \| null` | No | Cursor to use in the next request to retrieve subsequent events. |
+| `events` | `object[] \| null` | No | Array of audit event objects. May contain 0 to 5,000 events. |
+| `moreEvents` | `boolean \| null` | No | true if more events are available; false if all events up to current time have been retrieved. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadRequests.create
+
+`audit.uploadRequests.create`
+
+Create Upload Requests Audit Report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.audit.uploadRequests.create({ format: 'csv', date_start: '2022-03-12', date_end: '2022-03-16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json` | Yes | Report format. |
+| `date_start` | `string` | Yes | Start date in YYYY-MM-DD or ISO 8601 format. |
+| `date_end` | `string` | Yes | End date in YYYY-MM-DD or ISO 8601 format (must be after date_start). |
+| `suppress_emails` | `boolean` | No | If true, suppresses email notifications on report completion. Default false. |
+| `users` | `string[]` | No | Egnyte usernames to report on. If omitted, includes all users. |
+| `upload_requests_actions` | `(REQUEST_CREATED \| REQUEST_MODIFIED \| REQUEST_STATUS_CHANGED \| FILE_UPLOADED \| FILE_REMOVED \| DOCUMENT_SUBMITTED \| DOCUMENT_SKIPPED \| DOCUMENT_ACCEPTED \| DOCUMENT_REJECTED \| REQUEST_COMPLETED \| REQUEST_CANCELED)[]` | No | Actions to include. If omitted, includes all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job ID for tracking report generation status. |
+
+
+
+---
+
+## users.create
+
+`audit.users.create`
+
+Create User Provisioning Audit Report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.audit.users.create({ format: 'csv', date_start: '2022-03-12', date_end: '2022-03-16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json` | Yes | Report format. |
+| `date_start` | `string` | Yes | Start date in YYYY-MM-DD or ISO 8601 format. |
+| `date_end` | `string` | Yes | End date in YYYY-MM-DD or ISO 8601 format (must be after date_start). |
+| `suppress_emails` | `boolean` | No | If true, suppresses email notifications on report completion. Default false. |
+| `action_type` | `(CREATE \| UPDATE \| DISABLE \| ENABLE \| DELETE \| PASSWORD_RESET \| PASSWORD_CHANGE)[]` | No | Actions to include. If omitted, includes all. |
+| `performed_by` | `string[]` | No | Usernames of users who performed changes. |
+| `include_system_actions` | `boolean` | No | If true, includes system-initiated actions. Default false. |
+| `subject` | `string[]` | No | Usernames of users who were modified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job ID for tracking report generation status. |
+
+
+
+---
+
+## workflows.create
+
+`audit.workflows.create`
+
+Create Workflow Audit Report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.audit.workflows.create({ format: 'csv', date_start: '2022-03-12', date_end: '2022-03-16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json` | Yes | Report format. |
+| `date_start` | `string` | Yes | Start date in YYYY-MM-DD or ISO 8601 format. |
+| `date_end` | `string` | Yes | End date in YYYY-MM-DD or ISO 8601 format (must be after date_start). |
+| `suppress_emails` | `boolean` | No | If true, suppresses email notifications on report completion. Default false. |
+| `users` | `string[]` | No | Egnyte usernames to report on. If omitted, includes all users. |
+| `file` | `string` | No | Search pattern to filter workflows by name. Supports * wildcard. |
+| `workflow_actions` | `(WORKFLOW_CREATED \| WORKFLOW_CANCELLED \| WORKFLOW_COMPLETED \| STEP_ACTIVATED \| STEP_COMPLETED \| STEP_CANCELLED \| STEP_REJECTED \| STEP_FAILED \| WEBHOOK_CALLED \| WEBHOOK_COMPLETION_SIGNAL_RECEIVED \| WEBHOOK_RETRIED \| FILE_MOVED \| FILE_MOVE_RETRIED \| FILE_CONVERTED \| FILE_CONVERT_RETRIED \| TODO_TASK_COMPLETED \| REVIEW_TASK_COMPLETED \| REVIEW_TASK_CANCELLED \| APPROVAL_TASK_APPROVED \| APPROVAL_TASK_REJECTED \| APPROVAL_TASK_CANCELLED \| E_SIGNATURE_CAPTURED \| COMMENT_ADDED \| WORKFLOW_EDITED)[]` | No | Actions to include. If omitted, includes all. |
+| `workflow_types` | `(REVIEW_APPROVE \| TODO \| APPROVAL \| REVIEW \| MULTISTEP \| TEMPLATE)[]` | No | Workflow types to include. If omitted, includes all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job ID for tracking report generation status. |
+
+
+
+---
+
+## workflowTemplates.create
+
+`audit.workflowTemplates.create`
+
+Create Workflow Templates Audit Report.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.audit.workflowTemplates.create({ format: 'csv', date_start: '2022-03-12', date_end: '2022-03-16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json` | Yes | Report format. |
+| `date_start` | `string` | Yes | Start date in YYYY-MM-DD or ISO 8601 format. |
+| `date_end` | `string` | Yes | End date in YYYY-MM-DD or ISO 8601 format (must be after date_start). |
+| `suppress_emails` | `boolean` | No | If true, suppresses email notifications on report completion. Default false. |
+| `users` | `string[]` | No | Egnyte usernames to report on. If omitted, includes all users. |
+| `workflow_template_actions` | `(TEMPLATE_CREATED \| TEMPLATE_STATUS_CHANGED \| TEMPLATE_EDITED \| STEP_ADDED \| STEP_REMOVED \| ITEM_ADDED \| ITEM_REMOVED)[]` | No | Actions to include. If omitted, includes all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job ID for tracking report generation status. |
+
+
+
+---
+
+## workgroupSettings.create
+
+`audit.workgroupSettings.create`
+
+Create Configuration Settings Audit Report.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.audit.workgroupSettings.create({ format: 'csv', date_start: '2022-03-12', date_end: '2022-03-16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv \| json` | Yes | Report format. |
+| `date_start` | `string` | Yes | Start date in YYYY-MM-DD or ISO 8601 format. |
+| `date_end` | `string` | Yes | End date in YYYY-MM-DD or ISO 8601 format (must be after date_start). |
+| `suppress_emails` | `boolean` | No | If true, suppresses email notifications on report completion. Default false. |
+| `users` | `string[]` | No | Usernames of users who changed settings. If omitted, includes all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Job ID for tracking report generation status. |
+
+
+
+---
+

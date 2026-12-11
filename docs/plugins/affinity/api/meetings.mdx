@@ -1,0 +1,311 @@
+---
+title: "Affinity API: Meetings"
+sidebarTitle: "Meetings"
+description: "Affinity API reference for Meetings: 3 `affinity.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`meetings.create`
+
+(Beta) Creates a new Meeting logged as a manual interaction. The calling user is recorded as the meeting's creator; this cannot be set explicitly. Manually logged meetings have no organizer, so `organizer` is always `null`. `attendees` must name at least one internal and one external Person, and must not name the same Person twice. A create that repeats the `startTime` and the attendees of an existing manually logged call or meeting returns 400, and the error message names the existing interaction's `id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.affinity.api.meetings.create({
+	startTime: '2023-01-01T00:00:00Z',
+	attendees: [{
+		person: { id: 1 },
+	}, {
+		person: { id: 2 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | Yes | The timestamp of when the meeting starts. |
+| `attendees` | `object[]` | Yes | The people who attended the meeting. Each item references a Person by id. |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  person: {
+    id: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The meeting's unique identifier |
+| `loggingType` | `string \| null` | No | Indicates how the interaction was added to Affinity: either manually by a user ('manual') or automatically through Affinity's capture process ('automated'). |
+| `title` | `string \| null \| null` | No | The meeting's title |
+| `startTime` | `string \| null` | No | The timestamp of when the meeting starts |
+| `endTime` | `string \| null \| null` | No | The timestamp of when the meeting ends |
+| `allDay` | `boolean \| null` | No | Whether the meeting is all day |
+| `creator` | `object \| null` | No | The person who created the meeting |
+| `organizer` | `object \| null` | No | The person who organized the meeting |
+| `createdAt` | `string \| null` | No | The timestamp of when the meeting was created |
+| `updatedAt` | `string \| null \| null` | No | The timestamp of when the meeting was updated |
+| `attendeesPreview` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  emailAddress?: string | null | null,
+  person?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="organizer full type">
+
+```text
+{
+  emailAddress?: string | null | null,
+  person?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attendeesPreview full type">
+
+```text
+{
+  data?: {
+    emailAddress?: string | null | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null | null
+  }[] | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`meetings.get`
+
+(Beta) Retrieve detailed information about a specific Meeting you have access to view. Returns meeting details including title, timing, organizer, creator, and attendee information.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.meetings.get({ meetingId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `number` | Yes | Meeting ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The meeting's unique identifier |
+| `loggingType` | `string \| null` | No | Indicates how the interaction was added to Affinity: either manually by a user ('manual') or automatically through Affinity's capture process ('automated'). |
+| `title` | `string \| null \| null` | No | The meeting's title |
+| `startTime` | `string \| null` | No | The timestamp of when the meeting starts |
+| `endTime` | `string \| null \| null` | No | The timestamp of when the meeting ends |
+| `allDay` | `boolean \| null` | No | Whether the meeting is all day |
+| `creator` | `object \| null` | No | The person who created the meeting |
+| `organizer` | `object \| null` | No | The person who organized the meeting |
+| `createdAt` | `string \| null` | No | The timestamp of when the meeting was created |
+| `updatedAt` | `string \| null \| null` | No | The timestamp of when the meeting was updated |
+| `attendeesPreview` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  emailAddress?: string | null | null,
+  person?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="organizer full type">
+
+```text
+{
+  emailAddress?: string | null | null,
+  person?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attendeesPreview full type">
+
+```text
+{
+  data?: {
+    emailAddress?: string | null | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null | null
+  }[] | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`meetings.list`
+
+Paginate through all Meetings in Affinity. Returns basic information about past and future meeting interactions and its attendees. You can filter meetings using the `filter` query parameter. The filter parameter is a string that you can specify conditions based on the following properties.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.meetings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `filter` | `string` | No | Filter options |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of Meeting results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  loggingType?: string | null,
+  title?: string | null | null,
+  startTime?: string | null,
+  endTime?: string | null | null,
+  allDay?: boolean | null,
+  creator?: {
+    emailAddress?: string | null | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null | null
+  } | null | null,
+  organizer?: {
+    emailAddress?: string | null | null,
+    person?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  attendeesPreview?: {
+    data?: {
+      emailAddress?: string | null | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null | null
+    }[] | null,
+    totalCount?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,168 @@
+---
+title: "Bitly API: Domains"
+sidebarTitle: "Domains"
+description: "Bitly API reference for Domains: 4 `bitly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bitly API reference](/plugins/bitly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAgreements
+
+`domains.getAgreements`
+
+Get the registrar agreements that a user must accept before Bitly registers a domain. Pass each agreement_key to POST /domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.domains.getAgreements({ domain: 'bit.ly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | a domain, in Unicode or punycode |
+| `organization_guid` | `string` | No | A GUID for a Bitly organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_agreements` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domain_agreements full type">
+
+```text
+{
+  agreement_key?: string | null,
+  content?: string | null,
+  title?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShortenable
+
+`domains.listShortenable`
+
+Fetch the names of the custom domains the authenticated user can shorten links with, across every organization and group they belong to. The list holds verified domains only, and any member of a group can call it. For setup and verification state, use GET /custom_domains, which returns each domain with its validation_status and group assignments and requires an organization admin.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.domains.listShortenable({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bsds` | `string[] \| null` | No | — |
+
+
+
+---
+
+## purchase
+
+`domains.purchase`
+
+Register a domain that the organization's plan includes, and configure its DNS. Send the agreement_keys from GET /domains/&#123;domain&#125;/agreements. The caller must be an organization admin. Once the organization reaches the number of domains its plan includes, the request fails with ALREADY_RECEIVED_COMPLIMENTARY_DOMAIN. A domain priced at or above the complimentary limit fails with DOMAIN_NOT_COMPLIMENTARY.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bitly.api.domains.purchase({ organization_guid: 'Oa1bcd234eF', domain: 'chauncey.ly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agreement_keys` | `string[]` | No | — |
+| `domain` | `string` | No | the domain to register, in Unicode or punycode. |
+| `organization_guid` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_domain` | `string \| null` | No | the custom domain the registration created. An internationalized domain is returned in Unicode. |
+| `organization_guid` | `string \| null` | No | — |
+| `validation_status` | `string \| null` | No | a registration always starts pending, because Bitly configures the DNS after it |
+
+
+
+---
+
+## search
+
+`domains.search`
+
+Search the domains Bitly can register for an organization. The results hold available domains, and input_domain reports the status of the exact name you searched for. Register one with POST /domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.domains.search({ query: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | the domain name to search for, in Unicode or punycode, up to 32 bytes. Punycode may be up to 42 bytes when its Unicode form is within 32 bytes. |
+| `limit` | `number` | No | limit the amount of results returned, 25 maximum |
+| `organization_guid` | `string` | No | A GUID for a Bitly organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `input_domain` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  domain?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="input_domain full type">
+
+```text
+{
+  domain?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

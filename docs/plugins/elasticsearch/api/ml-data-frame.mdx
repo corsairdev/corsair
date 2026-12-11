@@ -1,0 +1,1648 @@
+---
+title: "Elasticsearch API: Ml Data Frame"
+sidebarTitle: "Ml Data Frame"
+description: "Elasticsearch API reference for Ml Data Frame: 10 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mlDataFrame.create`
+
+Create a data frame analytics job.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.mlDataFrame.create({
+	id: 'checkout-17',
+	analysis: {},
+	dest: { index: 'checkout-events' },
+	source: { index: 'checkout-events' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `allow_lazy_start` | `boolean` | No | Specifies whether this job can start when there is insufficient machine learning node capacity for it to be immediately assigned to a node. If set to `false` and a machine learning node with capacity to run the job cannot be immediately found, the API returns an error. If set to `true`, the API does not return an error; the job waits in the `starting` state until sufficient machine learning node capacity is available. This behavior is also affected by the cluster-wide `xpack.ml.max_lazy_ml_nodes` setting. |
+| `analysis` | `object` | Yes | The analysis configuration, which contains the information necessary to perform one of the following types of analysis: classification, outlier detection, or regression. |
+| `analyzed_fields` | `object` | No | Specifies `includes` and/or `excludes` patterns to select which fields will be included in the analysis. The patterns specified in `excludes` are applied last, therefore `excludes` takes precedence. In other words, if the same field is specified in both `includes` and `excludes`, then the field will not be included in the analysis. If `analyzed_fields` is not set, only the relevant fields will be included. For example, all the numeric fields for outlier detection. The supported fields vary for each type of analysis. Outlier detection requires numeric or `boolean` data to analyze. The algorithms don’t support missing values therefore fields that have data types other than numeric or boolean are ignored. Documents where included fields contain missing values, null values, or an array are also ignored. Therefore the `dest` index may contain documents that don’t have an outlier score. Regression supports fields that are numeric, `boolean`, `text`, `keyword`, and `ip` data types. It is also tolerant of missing values. Fields that are supported are included in the analysis, other fields are ignored. Documents where included fields contain an array with two or more values are also ignored. Documents in the `dest` index that don’t contain a results field are not included in the regression analysis. Classification supports fields that are numeric, `boolean`, `text`, `keyword`, and `ip` data types. It is also tolerant of missing values. Fields that are supported are included in the analysis, other fields are ignored. Documents where included fields contain an array with two or more values are also ignored. Documents in the `dest` index that don’t contain a results field are not included in the classification analysis. Classification analysis can be improved by mapping ordinal variable values to a single number. For example, in case of age ranges, you can model the values as `0-14 = 0`, `15-24 = 1`, `25-34 = 2`, and so on. |
+| `description` | `string` | No | A description of the job. |
+| `dest` | `object` | Yes | The destination configuration. |
+| `max_num_threads` | `number` | No | The maximum number of threads to be used by the analysis. Using more threads may decrease the time necessary to complete the analysis at the cost of using more CPU. Note that the process may use additional threads for operational functionality other than the analysis itself. |
+| `_meta` | `object` | No | — |
+| `model_memory_limit` | `string` | No | The approximate maximum amount of memory resources that are permitted for analytical processing. If your `elasticsearch.yml` file contains an `xpack.ml.max_model_memory_limit` setting, an error occurs when you try to create data frame analytics jobs that have `model_memory_limit` values greater than that setting. |
+| `source` | `object` | Yes | The configuration of how to source the analysis data. |
+| `headers` | `Record<string, string \| string[]>` | No | — |
+| `version` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="analysis full type">
+
+```text
+{
+  classification?: {
+    alpha?: number,
+    dependent_variable: string,
+    downsample_factor?: number,
+    early_stopping_enabled?: boolean,
+    eta?: number,
+    eta_growth_rate_per_tree?: number,
+    feature_bag_fraction?: number,
+    feature_processors?: {
+      frequency_encoding?: {
+        feature_name: string,
+        field: string,
+        frequency_map: Record<string, number>
+      },
+      multi_encoding?: {
+        processors: number[]
+      },
+      n_gram_encoding?: {
+        feature_prefix?: string,
+        field: string,
+        length?: number,
+        n_grams: number[],
+        start?: number,
+        custom?: boolean
+      },
+      one_hot_encoding?: {
+        field: string,
+        hot_map: string
+      },
+      target_mean_encoding?: {
+        default_value: number,
+        feature_name: string,
+        field: string,
+        target_map: Record<string, {
+        }>
+      }
+    }[],
+    gamma?: number,
+    lambda?: number,
+    max_optimization_rounds_per_hyperparameter?: number,
+    max_trees?: number,
+    num_top_feature_importance_values?: number,
+    prediction_field_name?: string,
+    randomize_seed?: number,
+    soft_tree_depth_limit?: number,
+    soft_tree_depth_tolerance?: number,
+    training_percent?: string | number
+  }& {
+    class_assignment_objective?: string,
+    num_top_classes?: number
+  },
+  outlier_detection?: {
+    compute_feature_influence?: boolean,
+    feature_influence_threshold?: number,
+    method?: string,
+    n_neighbors?: number,
+    outlier_fraction?: number,
+    standardization_enabled?: boolean
+  },
+  regression?: {
+    alpha?: number,
+    dependent_variable: string,
+    downsample_factor?: number,
+    early_stopping_enabled?: boolean,
+    eta?: number,
+    eta_growth_rate_per_tree?: number,
+    feature_bag_fraction?: number,
+    feature_processors?: {
+      frequency_encoding?: {
+        feature_name: string,
+        field: string,
+        frequency_map: Record<string, number>
+      },
+      multi_encoding?: {
+        processors: number[]
+      },
+      n_gram_encoding?: {
+        feature_prefix?: string,
+        field: string,
+        length?: number,
+        n_grams: number[],
+        start?: number,
+        custom?: boolean
+      },
+      one_hot_encoding?: {
+        field: string,
+        hot_map: string
+      },
+      target_mean_encoding?: {
+        default_value: number,
+        feature_name: string,
+        field: string,
+        target_map: Record<string, {
+        }>
+      }
+    }[],
+    gamma?: number,
+    lambda?: number,
+    max_optimization_rounds_per_hyperparameter?: number,
+    max_trees?: number,
+    num_top_feature_importance_values?: number,
+    prediction_field_name?: string,
+    randomize_seed?: number,
+    soft_tree_depth_limit?: number,
+    soft_tree_depth_tolerance?: number,
+    training_percent?: string | number
+  }& {
+    loss_function?: string,
+    loss_function_parameter?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="analyzed_fields full type">
+
+```text
+{
+  includes?: string[],
+  excludes?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="dest full type">
+
+```text
+{
+  index: string,
+  results_field?: string
+}
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  index: string | string[],
+  query?: any,
+  runtime_mappings?: any,
+  _source?: {
+    includes?: string[],
+    excludes?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorization` | `object \| null` | No | — |
+| `allow_lazy_start` | `boolean \| null` | No | — |
+| `analysis` | `object \| null` | No | — |
+| `analyzed_fields` | `object \| null` | No | — |
+| `create_time` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `dest` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `max_num_threads` | `number \| null` | No | — |
+| `_meta` | `object \| null` | No | — |
+| `model_memory_limit` | `string \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  api_key?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  roles?: string[] | null,
+  service_account?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analysis full type">
+
+```text
+{
+  classification?: {
+    alpha?: number | null,
+    dependent_variable?: string | null,
+    downsample_factor?: number | null,
+    early_stopping_enabled?: boolean | null,
+    eta?: number | null,
+    eta_growth_rate_per_tree?: number | null,
+    feature_bag_fraction?: number | null,
+    feature_processors?: {
+      frequency_encoding?: {
+        feature_name?: string | null,
+        field?: string | null,
+        frequency_map?: Record<string, number> | null
+      } | null,
+      multi_encoding?: {
+        processors?: number[] | null
+      } | null,
+      n_gram_encoding?: {
+        feature_prefix?: string | null,
+        field?: string | null,
+        length?: number | null,
+        n_grams?: number[] | null,
+        start?: number | null,
+        custom?: boolean | null
+      } | null,
+      one_hot_encoding?: {
+        field?: string | null,
+        hot_map?: string | null
+      } | null,
+      target_mean_encoding?: {
+        default_value?: number | null,
+        feature_name?: string | null,
+        field?: string | null,
+        target_map?: Record<string, {
+        }> | null
+      } | null
+    }[] | null,
+    gamma?: number | null,
+    lambda?: number | null,
+    max_optimization_rounds_per_hyperparameter?: number | null,
+    max_trees?: number | null,
+    num_top_feature_importance_values?: number | null,
+    prediction_field_name?: string | null,
+    randomize_seed?: number | null,
+    soft_tree_depth_limit?: number | null,
+    soft_tree_depth_tolerance?: number | null,
+    training_percent?: string | number | null
+  }& {
+    class_assignment_objective?: string | null,
+    num_top_classes?: number | null
+  } | null,
+  outlier_detection?: {
+    compute_feature_influence?: boolean | null,
+    feature_influence_threshold?: number | null,
+    method?: string | null,
+    n_neighbors?: number | null,
+    outlier_fraction?: number | null,
+    standardization_enabled?: boolean | null
+  } | null,
+  regression?: {
+    alpha?: number | null,
+    dependent_variable?: string | null,
+    downsample_factor?: number | null,
+    early_stopping_enabled?: boolean | null,
+    eta?: number | null,
+    eta_growth_rate_per_tree?: number | null,
+    feature_bag_fraction?: number | null,
+    feature_processors?: {
+      frequency_encoding?: {
+        feature_name?: string | null,
+        field?: string | null,
+        frequency_map?: Record<string, number> | null
+      } | null,
+      multi_encoding?: {
+        processors?: number[] | null
+      } | null,
+      n_gram_encoding?: {
+        feature_prefix?: string | null,
+        field?: string | null,
+        length?: number | null,
+        n_grams?: number[] | null,
+        start?: number | null,
+        custom?: boolean | null
+      } | null,
+      one_hot_encoding?: {
+        field?: string | null,
+        hot_map?: string | null
+      } | null,
+      target_mean_encoding?: {
+        default_value?: number | null,
+        feature_name?: string | null,
+        field?: string | null,
+        target_map?: Record<string, {
+        }> | null
+      } | null
+    }[] | null,
+    gamma?: number | null,
+    lambda?: number | null,
+    max_optimization_rounds_per_hyperparameter?: number | null,
+    max_trees?: number | null,
+    num_top_feature_importance_values?: number | null,
+    prediction_field_name?: string | null,
+    randomize_seed?: number | null,
+    soft_tree_depth_limit?: number | null,
+    soft_tree_depth_tolerance?: number | null,
+    training_percent?: string | number | null
+  }& {
+    loss_function?: string | null,
+    loss_function_parameter?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analyzed_fields full type">
+
+```text
+{
+  includes?: string[] | null,
+  excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dest full type">
+
+```text
+{
+  index?: string | null,
+  results_field?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  index?: string | string[] | null,
+  query?: any | null,
+  runtime_mappings?: any | null,
+  _source?: {
+    includes?: string[] | null,
+    excludes?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`mlDataFrame.delete`
+
+Delete a data frame analytics job.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.mlDataFrame.delete({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `force` | `boolean` | No | If `true`, it deletes a job that is not stopped; this method is quicker than stopping and deleting the job. |
+| `timeout` | `string \| -1 \| 0` | No | The time to wait for the job to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## evaluate
+
+`mlDataFrame.evaluate`
+
+Evaluate data frame analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.mlDataFrame.evaluate({
+	evaluation: {},
+	index: 'checkout-events',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluation` | `object` | Yes | Defines the type of evaluation you want to perform. |
+| `index` | `string` | Yes | Defines the `index` in which the evaluation will be performed. |
+| `query` | `any` | No | A query clause that retrieves a subset of data from the source index. |
+
+<AccordionGroup>
+<Accordion title="evaluation full type">
+
+```text
+{
+  classification?: {
+    actual_field: string,
+    predicted_field?: string,
+    top_classes_field?: string,
+    metrics?: {
+      auc_roc?: {
+        class_name?: string,
+        include_curve?: boolean
+      },
+      precision?: Record<string, {
+      }>,
+      recall?: Record<string, {
+      }>
+    }& {
+      accuracy?: Record<string, {
+      }>,
+      multiclass_confusion_matrix?: Record<string, {
+      }>
+    }
+  },
+  outlier_detection?: {
+    actual_field: string,
+    predicted_probability_field: string,
+    metrics?: {
+      auc_roc?: {
+        class_name?: string,
+        include_curve?: boolean
+      },
+      precision?: Record<string, {
+      }>,
+      recall?: Record<string, {
+      }>
+    }& {
+      confusion_matrix?: Record<string, {
+      }>
+    }
+  },
+  regression?: {
+    actual_field: string,
+    predicted_field: string,
+    metrics?: {
+      mse?: Record<string, {
+      }>,
+      msle?: {
+        offset?: number
+      },
+      huber?: {
+        delta?: number
+      },
+      r_squared?: Record<string, {
+      }>
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `classification` | `object \| null` | No | Evaluation results for a classification analysis. It outputs a prediction that identifies to which of the classes each document belongs. |
+| `outlier_detection` | `object \| null` | No | Evaluation results for an outlier detection analysis. It outputs the probability that each document is an outlier. |
+| `regression` | `object \| null` | No | Evaluation results for a regression analysis which outputs a prediction of values. |
+
+<AccordionGroup>
+<Accordion title="classification full type">
+
+```text
+{
+  auc_roc?: {
+    value?: number | null
+  }& {
+    curve?: {
+      tpr?: number | null,
+      fpr?: number | null,
+      threshold?: number | null
+    }[] | null
+  } | null,
+  accuracy?: {
+    classes?: (
+      {
+        value?: number | null
+      }& {
+        class_name?: string | null
+      }
+    )[] | null,
+    overall_accuracy?: number | null
+  } | null,
+  multiclass_confusion_matrix?: {
+    confusion_matrix?: {
+      actual_class?: string | null,
+      actual_class_doc_count?: number | null,
+      predicted_classes?: {
+        predicted_class?: string | null,
+        count?: number | null
+      }[] | null,
+      other_predicted_class_doc_count?: number | null
+    }[] | null,
+    other_actual_class_count?: number | null
+  } | null,
+  precision?: {
+    classes?: (
+      {
+        value?: number | null
+      }& {
+        class_name?: string | null
+      }
+    )[] | null,
+    avg_precision?: number | null
+  } | null,
+  recall?: {
+    classes?: (
+      {
+        value?: number | null
+      }& {
+        class_name?: string | null
+      }
+    )[] | null,
+    avg_recall?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="outlier_detection full type">
+
+```text
+{
+  auc_roc?: {
+    value?: number | null
+  }& {
+    curve?: {
+      tpr?: number | null,
+      fpr?: number | null,
+      threshold?: number | null
+    }[] | null
+  } | null,
+  precision?: Record<string, number> | null,
+  recall?: Record<string, number> | null,
+  confusion_matrix?: Record<string, {
+    tp?: number | null,
+    fp?: number | null,
+    tn?: number | null,
+    fn?: number | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regression full type">
+
+```text
+{
+  huber?: {
+    value?: number | null
+  } | null,
+  mse?: {
+    value?: number | null
+  } | null,
+  msle?: {
+    value?: number | null
+  } | null,
+  r_squared?: {
+    value?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## explain
+
+`mlDataFrame.explain`
+
+Explain data frame analytics config.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.mlDataFrame.explain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `object` | No | The configuration of how to source the analysis data. It requires an index. Optionally, query and _source may be specified. |
+| `dest` | `object` | No | The destination configuration, consisting of index and optionally results_field (ml by default). |
+| `analysis` | `object` | No | The analysis configuration, which contains the information necessary to perform one of the following types of analysis: classification, outlier detection, or regression. |
+| `description` | `string` | No | A description of the job. |
+| `model_memory_limit` | `string` | No | The approximate maximum amount of memory resources that are permitted for analytical processing. If your `elasticsearch.yml` file contains an `xpack.ml.max_model_memory_limit` setting, an error occurs when you try to create data frame analytics jobs that have `model_memory_limit` values greater than that setting. |
+| `max_num_threads` | `number` | No | The maximum number of threads to be used by the analysis. Using more threads may decrease the time necessary to complete the analysis at the cost of using more CPU. Note that the process may use additional threads for operational functionality other than the analysis itself. |
+| `analyzed_fields` | `object` | No | Specify includes and/or excludes patterns to select which fields will be included in the analysis. The patterns specified in excludes are applied last, therefore excludes takes precedence. In other words, if the same field is specified in both includes and excludes, then the field will not be included in the analysis. |
+| `allow_lazy_start` | `boolean` | No | Specifies whether this job can start when there is insufficient machine learning node capacity for it to be immediately assigned to a node. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  index: string | string[],
+  query?: any,
+  runtime_mappings?: any,
+  _source?: {
+    includes?: string[],
+    excludes?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="dest full type">
+
+```text
+{
+  index: string,
+  results_field?: string
+}
+```
+</Accordion>
+
+<Accordion title="analysis full type">
+
+```text
+{
+  classification?: {
+    alpha?: number,
+    dependent_variable: string,
+    downsample_factor?: number,
+    early_stopping_enabled?: boolean,
+    eta?: number,
+    eta_growth_rate_per_tree?: number,
+    feature_bag_fraction?: number,
+    feature_processors?: {
+      frequency_encoding?: {
+        feature_name: string,
+        field: string,
+        frequency_map: Record<string, number>
+      },
+      multi_encoding?: {
+        processors: number[]
+      },
+      n_gram_encoding?: {
+        feature_prefix?: string,
+        field: string,
+        length?: number,
+        n_grams: number[],
+        start?: number,
+        custom?: boolean
+      },
+      one_hot_encoding?: {
+        field: string,
+        hot_map: string
+      },
+      target_mean_encoding?: {
+        default_value: number,
+        feature_name: string,
+        field: string,
+        target_map: Record<string, {
+        }>
+      }
+    }[],
+    gamma?: number,
+    lambda?: number,
+    max_optimization_rounds_per_hyperparameter?: number,
+    max_trees?: number,
+    num_top_feature_importance_values?: number,
+    prediction_field_name?: string,
+    randomize_seed?: number,
+    soft_tree_depth_limit?: number,
+    soft_tree_depth_tolerance?: number,
+    training_percent?: string | number
+  }& {
+    class_assignment_objective?: string,
+    num_top_classes?: number
+  },
+  outlier_detection?: {
+    compute_feature_influence?: boolean,
+    feature_influence_threshold?: number,
+    method?: string,
+    n_neighbors?: number,
+    outlier_fraction?: number,
+    standardization_enabled?: boolean
+  },
+  regression?: {
+    alpha?: number,
+    dependent_variable: string,
+    downsample_factor?: number,
+    early_stopping_enabled?: boolean,
+    eta?: number,
+    eta_growth_rate_per_tree?: number,
+    feature_bag_fraction?: number,
+    feature_processors?: {
+      frequency_encoding?: {
+        feature_name: string,
+        field: string,
+        frequency_map: Record<string, number>
+      },
+      multi_encoding?: {
+        processors: number[]
+      },
+      n_gram_encoding?: {
+        feature_prefix?: string,
+        field: string,
+        length?: number,
+        n_grams: number[],
+        start?: number,
+        custom?: boolean
+      },
+      one_hot_encoding?: {
+        field: string,
+        hot_map: string
+      },
+      target_mean_encoding?: {
+        default_value: number,
+        feature_name: string,
+        field: string,
+        target_map: Record<string, {
+        }>
+      }
+    }[],
+    gamma?: number,
+    lambda?: number,
+    max_optimization_rounds_per_hyperparameter?: number,
+    max_trees?: number,
+    num_top_feature_importance_values?: number,
+    prediction_field_name?: string,
+    randomize_seed?: number,
+    soft_tree_depth_limit?: number,
+    soft_tree_depth_tolerance?: number,
+    training_percent?: string | number
+  }& {
+    loss_function?: string,
+    loss_function_parameter?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="analyzed_fields full type">
+
+```text
+{
+  includes?: string[],
+  excludes?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_selection` | `object[] \| null` | No | An array of objects that explain selection for each field, sorted by the field names. |
+| `memory_estimation` | `object \| null` | No | An array of objects that explain selection for each field, sorted by the field names. |
+
+<AccordionGroup>
+<Accordion title="field_selection full type">
+
+```text
+{
+  is_included?: boolean | null,
+  is_required?: boolean | null,
+  feature_type?: string | null,
+  mapping_types?: string[] | null,
+  name?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="memory_estimation full type">
+
+```text
+{
+  expected_memory_with_disk?: string | null,
+  expected_memory_without_disk?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`mlDataFrame.get`
+
+Get data frame analytics job configuration info.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.mlDataFrame.get({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `allow_no_match` | `boolean` | No | Specifies what to do when the request: 1. Contains wildcard expressions and there are no data frame analytics jobs that match. 2. Contains the `_all` string or no identifiers and there are no matches. 3. Contains wildcard expressions and there are only partial matches. The default value returns an empty data_frame_analytics array when there are no matches and the subset of results when there are partial matches. If this parameter is `false`, the request returns a 404 status code when there are no matches or only partial matches. |
+| `from` | `number` | No | Skips the specified number of data frame analytics jobs. |
+| `size` | `number` | No | Specifies the maximum number of data frame analytics jobs to obtain. |
+| `exclude_generated` | `boolean` | No | Indicates if certain fields should be removed from the configuration on retrieval. This allows the configuration to be in an acceptable format to be retrieved and then added to another cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `data_frame_analytics` | `object[] \| null` | No | An array of data frame analytics job resources, which are sorted by the id value in ascending order. |
+
+<AccordionGroup>
+<Accordion title="data_frame_analytics full type">
+
+```text
+{
+  allow_lazy_start?: boolean | null,
+  analysis?: {
+    classification?: {
+      alpha?: number | null,
+      dependent_variable?: string | null,
+      downsample_factor?: number | null,
+      early_stopping_enabled?: boolean | null,
+      eta?: number | null,
+      eta_growth_rate_per_tree?: number | null,
+      feature_bag_fraction?: number | null,
+      feature_processors?: {
+        frequency_encoding?: {
+          feature_name?: string | null,
+          field?: string | null,
+          frequency_map?: Record<string, number> | null
+        } | null,
+        multi_encoding?: {
+          processors?: number[] | null
+        } | null,
+        n_gram_encoding?: {
+          feature_prefix?: string | null,
+          field?: string | null,
+          length?: number | null,
+          n_grams?: number[] | null,
+          start?: number | null,
+          custom?: boolean | null
+        } | null,
+        one_hot_encoding?: {
+          field?: string | null,
+          hot_map?: string | null
+        } | null,
+        target_mean_encoding?: {
+          default_value?: number | null,
+          feature_name?: string | null,
+          field?: string | null,
+          target_map?: Record<string, {
+          }> | null
+        } | null
+      }[] | null,
+      gamma?: number | null,
+      lambda?: number | null,
+      max_optimization_rounds_per_hyperparameter?: number | null,
+      max_trees?: number | null,
+      num_top_feature_importance_values?: number | null,
+      prediction_field_name?: string | null,
+      randomize_seed?: number | null,
+      soft_tree_depth_limit?: number | null,
+      soft_tree_depth_tolerance?: number | null,
+      training_percent?: string | number | null
+    }& {
+      class_assignment_objective?: string | null,
+      num_top_classes?: number | null
+    } | null,
+    outlier_detection?: {
+      compute_feature_influence?: boolean | null,
+      feature_influence_threshold?: number | null,
+      method?: string | null,
+      n_neighbors?: number | null,
+      outlier_fraction?: number | null,
+      standardization_enabled?: boolean | null
+    } | null,
+    regression?: {
+      alpha?: number | null,
+      dependent_variable?: string | null,
+      downsample_factor?: number | null,
+      early_stopping_enabled?: boolean | null,
+      eta?: number | null,
+      eta_growth_rate_per_tree?: number | null,
+      feature_bag_fraction?: number | null,
+      feature_processors?: {
+        frequency_encoding?: {
+          feature_name?: string | null,
+          field?: string | null,
+          frequency_map?: Record<string, number> | null
+        } | null,
+        multi_encoding?: {
+          processors?: number[] | null
+        } | null,
+        n_gram_encoding?: {
+          feature_prefix?: string | null,
+          field?: string | null,
+          length?: number | null,
+          n_grams?: number[] | null,
+          start?: number | null,
+          custom?: boolean | null
+        } | null,
+        one_hot_encoding?: {
+          field?: string | null,
+          hot_map?: string | null
+        } | null,
+        target_mean_encoding?: {
+          default_value?: number | null,
+          feature_name?: string | null,
+          field?: string | null,
+          target_map?: Record<string, {
+          }> | null
+        } | null
+      }[] | null,
+      gamma?: number | null,
+      lambda?: number | null,
+      max_optimization_rounds_per_hyperparameter?: number | null,
+      max_trees?: number | null,
+      num_top_feature_importance_values?: number | null,
+      prediction_field_name?: string | null,
+      randomize_seed?: number | null,
+      soft_tree_depth_limit?: number | null,
+      soft_tree_depth_tolerance?: number | null,
+      training_percent?: string | number | null
+    }& {
+      loss_function?: string | null,
+      loss_function_parameter?: number | null
+    } | null
+  } | null,
+  analyzed_fields?: {
+    includes?: string[] | null,
+    excludes?: string[] | null
+  } | null,
+  authorization?: {
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    roles?: string[] | null,
+    service_account?: string | null
+  } | null,
+  create_time?: number | null,
+  description?: string | null,
+  dest?: {
+    index?: string | null,
+    results_field?: string | null
+  } | null,
+  id?: string | null,
+  max_num_threads?: number | null,
+  model_memory_limit?: string | null,
+  source?: {
+    index?: string | string[] | null,
+    query?: any | null,
+    runtime_mappings?: any | null,
+    _source?: {
+      includes?: string[] | null,
+      excludes?: string[] | null
+    } | null
+  } | null,
+  version?: string | null,
+  _meta?: Record<string, {
+  }> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStats
+
+`mlDataFrame.listStats`
+
+Get data frame analytics job stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.mlDataFrame.listStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_no_match` | `boolean` | No | Specifies what to do when the request: 1. Contains wildcard expressions and there are no data frame analytics jobs that match. 2. Contains the `_all` string or no identifiers and there are no matches. 3. Contains wildcard expressions and there are only partial matches. The default value returns an empty data_frame_analytics array when there are no matches and the subset of results when there are partial matches. If this parameter is `false`, the request returns a 404 status code when there are no matches or only partial matches. |
+| `from` | `number` | No | Skips the specified number of data frame analytics jobs. |
+| `size` | `number` | No | Specifies the maximum number of data frame analytics jobs to obtain. |
+| `verbose` | `boolean` | No | Defines whether the stats response should be verbose. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `data_frame_analytics` | `object[] \| null` | No | An array of objects that contain usage information for data frame analytics jobs, which are sorted by the id value in ascending order. |
+
+<AccordionGroup>
+<Accordion title="data_frame_analytics full type">
+
+```text
+{
+  analysis_stats?: {
+    classification_stats?: {
+      hyperparameters?: {
+        alpha?: number | null,
+        lambda?: number | null,
+        gamma?: number | null,
+        eta?: number | null,
+        eta_growth_rate_per_tree?: number | null,
+        feature_bag_fraction?: number | null,
+        downsample_factor?: number | null,
+        max_attempts_to_add_tree?: number | null,
+        max_optimization_rounds_per_hyperparameter?: number | null,
+        max_trees?: number | null,
+        num_folds?: number | null,
+        num_splits_per_feature?: number | null,
+        soft_tree_depth_limit?: number | null,
+        soft_tree_depth_tolerance?: number | null
+      } | null,
+      iteration?: number | null,
+      timestamp?: number | null,
+      timing_stats?: {
+        elapsed_time?: number | null,
+        iteration_time?: number | null
+      } | null,
+      validation_loss?: {
+        fold_values?: string[] | null,
+        loss_type?: string | null
+      } | null
+    } | null,
+    outlier_detection_stats?: {
+      parameters?: {
+        compute_feature_influence?: boolean | null,
+        feature_influence_threshold?: number | null,
+        method?: string | null,
+        n_neighbors?: number | null,
+        outlier_fraction?: number | null,
+        standardization_enabled?: boolean | null
+      } | null,
+      timestamp?: number | null,
+      timing_stats?: {
+        elapsed_time?: number | null,
+        iteration_time?: number | null
+      } | null
+    } | null,
+    regression_stats?: {
+      hyperparameters?: {
+        alpha?: number | null,
+        lambda?: number | null,
+        gamma?: number | null,
+        eta?: number | null,
+        eta_growth_rate_per_tree?: number | null,
+        feature_bag_fraction?: number | null,
+        downsample_factor?: number | null,
+        max_attempts_to_add_tree?: number | null,
+        max_optimization_rounds_per_hyperparameter?: number | null,
+        max_trees?: number | null,
+        num_folds?: number | null,
+        num_splits_per_feature?: number | null,
+        soft_tree_depth_limit?: number | null,
+        soft_tree_depth_tolerance?: number | null
+      } | null,
+      iteration?: number | null,
+      timestamp?: number | null,
+      timing_stats?: {
+        elapsed_time?: number | null,
+        iteration_time?: number | null
+      } | null,
+      validation_loss?: {
+        fold_values?: string[] | null,
+        loss_type?: string | null
+      } | null
+    } | null
+  } | null,
+  assignment_explanation?: string | null,
+  data_counts?: {
+    skipped_docs_count?: number | null,
+    test_docs_count?: number | null,
+    training_docs_count?: number | null
+  } | null,
+  id?: string | null,
+  memory_usage?: {
+    memory_reestimate_bytes?: number | null,
+    peak_usage_bytes?: number | null,
+    status?: string | null,
+    timestamp?: number | null
+  } | null,
+  node?: {
+    attributes?: Record<string, string> | null,
+    ephemeral_id?: string | null,
+    id?: string | null,
+    name?: string | null,
+    transport_address?: string | null
+  } | null,
+  progress?: {
+    phase?: string | null,
+    progress_percent?: number | null
+  }[] | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`mlDataFrame.preview`
+
+Preview features used by data frame analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.mlDataFrame.preview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object` | No | A data frame analytics config as described in create data frame analytics jobs. Note that `id` and `dest` don’t need to be provided in the context of this API. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  source: {
+    index: string | string[],
+    query?: any,
+    runtime_mappings?: any,
+    _source?: {
+      includes?: string[],
+      excludes?: string[]
+    }
+  },
+  analysis: {
+    classification?: {
+      alpha?: number,
+      dependent_variable: string,
+      downsample_factor?: number,
+      early_stopping_enabled?: boolean,
+      eta?: number,
+      eta_growth_rate_per_tree?: number,
+      feature_bag_fraction?: number,
+      feature_processors?: {
+        frequency_encoding?: {
+          feature_name: string,
+          field: string,
+          frequency_map: Record<string, number>
+        },
+        multi_encoding?: {
+          processors: number[]
+        },
+        n_gram_encoding?: {
+          feature_prefix?: string,
+          field: string,
+          length?: number,
+          n_grams: number[],
+          start?: number,
+          custom?: boolean
+        },
+        one_hot_encoding?: {
+          field: string,
+          hot_map: string
+        },
+        target_mean_encoding?: {
+          default_value: number,
+          feature_name: string,
+          field: string,
+          target_map: Record<string, {
+          }>
+        }
+      }[],
+      gamma?: number,
+      lambda?: number,
+      max_optimization_rounds_per_hyperparameter?: number,
+      max_trees?: number,
+      num_top_feature_importance_values?: number,
+      prediction_field_name?: string,
+      randomize_seed?: number,
+      soft_tree_depth_limit?: number,
+      soft_tree_depth_tolerance?: number,
+      training_percent?: string | number
+    }& {
+      class_assignment_objective?: string,
+      num_top_classes?: number
+    },
+    outlier_detection?: {
+      compute_feature_influence?: boolean,
+      feature_influence_threshold?: number,
+      method?: string,
+      n_neighbors?: number,
+      outlier_fraction?: number,
+      standardization_enabled?: boolean
+    },
+    regression?: {
+      alpha?: number,
+      dependent_variable: string,
+      downsample_factor?: number,
+      early_stopping_enabled?: boolean,
+      eta?: number,
+      eta_growth_rate_per_tree?: number,
+      feature_bag_fraction?: number,
+      feature_processors?: {
+        frequency_encoding?: {
+          feature_name: string,
+          field: string,
+          frequency_map: Record<string, number>
+        },
+        multi_encoding?: {
+          processors: number[]
+        },
+        n_gram_encoding?: {
+          feature_prefix?: string,
+          field: string,
+          length?: number,
+          n_grams: number[],
+          start?: number,
+          custom?: boolean
+        },
+        one_hot_encoding?: {
+          field: string,
+          hot_map: string
+        },
+        target_mean_encoding?: {
+          default_value: number,
+          feature_name: string,
+          field: string,
+          target_map: Record<string, {
+          }>
+        }
+      }[],
+      gamma?: number,
+      lambda?: number,
+      max_optimization_rounds_per_hyperparameter?: number,
+      max_trees?: number,
+      num_top_feature_importance_values?: number,
+      prediction_field_name?: string,
+      randomize_seed?: number,
+      soft_tree_depth_limit?: number,
+      soft_tree_depth_tolerance?: number,
+      training_percent?: string | number
+    }& {
+      loss_function?: string,
+      loss_function_parameter?: number
+    }
+  },
+  model_memory_limit?: string,
+  max_num_threads?: number,
+  analyzed_fields?: {
+    includes?: string[],
+    excludes?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature_values` | `Record<string, string>[] \| null` | No | An array of objects that contain feature name and value pairs. The features have been processed and indicate what will be sent to the model for training. |
+
+
+
+---
+
+## start
+
+`mlDataFrame.start`
+
+Start a data frame analytics job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.mlDataFrame.start({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Controls the amount of time to wait until the data frame analytics job starts. |
+| `bodyTimeout` | `string \| -1 \| 0` | No | Controls the amount of time to wait until the data frame analytics job starts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | — |
+| `node` | `string \| null` | No | The ID of the node that the job was started on. If the job is allowed to open lazily and has not yet been assigned to a node, this value is an empty string. The node ID of the node the job has been assigned to, or an empty string if it hasn't been assigned to a node. In serverless if the job has been assigned to run then the node ID will be "serverless". |
+
+
+
+---
+
+## stop
+
+`mlDataFrame.stop`
+
+Stop data frame analytics jobs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.mlDataFrame.stop({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `allow_no_match` | `boolean` | No | Specifies what to do when the request: 1. Contains wildcard expressions and there are no data frame analytics jobs that match. 2. Contains the _all string or no identifiers and there are no matches. 3. Contains wildcard expressions and there are only partial matches. The default value is true, which returns an empty data_frame_analytics array when there are no matches and the subset of results when there are partial matches. If this parameter is false, the request returns a 404 status code when there are no matches or only partial matches. |
+| `force` | `boolean` | No | If true, the data frame analytics job is stopped forcefully. |
+| `timeout` | `string \| -1 \| 0` | No | Controls the amount of time to wait until the data frame analytics job stops. Defaults to 20 seconds. |
+| `bodyAllow_no_match` | `boolean` | No | Specifies what to do when the request: 1. Contains wildcard expressions and there are no data frame analytics jobs that match. 2. Contains the _all string or no identifiers and there are no matches. 3. Contains wildcard expressions and there are only partial matches. The default value is true, which returns an empty data_frame_analytics array when there are no matches and the subset of results when there are partial matches. If this parameter is false, the request returns a 404 status code when there are no matches or only partial matches. |
+| `bodyForce` | `boolean` | No | If true, the data frame analytics job is stopped forcefully. |
+| `bodyTimeout` | `string \| -1 \| 0` | No | Controls the amount of time to wait until the data frame analytics job stops. Defaults to 20 seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stopped` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`mlDataFrame.update`
+
+Update a data frame analytics job.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.mlDataFrame.update({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `description` | `string` | No | A description of the job. |
+| `model_memory_limit` | `string` | No | The approximate maximum amount of memory resources that are permitted for analytical processing. If your `elasticsearch.yml` file contains an `xpack.ml.max_model_memory_limit` setting, an error occurs when you try to create data frame analytics jobs that have `model_memory_limit` values greater than that setting. |
+| `max_num_threads` | `number` | No | The maximum number of threads to be used by the analysis. Using more threads may decrease the time necessary to complete the analysis at the cost of using more CPU. Note that the process may use additional threads for operational functionality other than the analysis itself. |
+| `allow_lazy_start` | `boolean` | No | Specifies whether this job can start when there is insufficient machine learning node capacity for it to be immediately assigned to a node. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorization` | `object \| null` | No | — |
+| `allow_lazy_start` | `boolean \| null` | No | — |
+| `analysis` | `object \| null` | No | — |
+| `analyzed_fields` | `object \| null` | No | — |
+| `create_time` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `dest` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `max_num_threads` | `number \| null` | No | — |
+| `model_memory_limit` | `string \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  api_key?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  roles?: string[] | null,
+  service_account?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analysis full type">
+
+```text
+{
+  classification?: {
+    alpha?: number | null,
+    dependent_variable?: string | null,
+    downsample_factor?: number | null,
+    early_stopping_enabled?: boolean | null,
+    eta?: number | null,
+    eta_growth_rate_per_tree?: number | null,
+    feature_bag_fraction?: number | null,
+    feature_processors?: {
+      frequency_encoding?: {
+        feature_name?: string | null,
+        field?: string | null,
+        frequency_map?: Record<string, number> | null
+      } | null,
+      multi_encoding?: {
+        processors?: number[] | null
+      } | null,
+      n_gram_encoding?: {
+        feature_prefix?: string | null,
+        field?: string | null,
+        length?: number | null,
+        n_grams?: number[] | null,
+        start?: number | null,
+        custom?: boolean | null
+      } | null,
+      one_hot_encoding?: {
+        field?: string | null,
+        hot_map?: string | null
+      } | null,
+      target_mean_encoding?: {
+        default_value?: number | null,
+        feature_name?: string | null,
+        field?: string | null,
+        target_map?: Record<string, {
+        }> | null
+      } | null
+    }[] | null,
+    gamma?: number | null,
+    lambda?: number | null,
+    max_optimization_rounds_per_hyperparameter?: number | null,
+    max_trees?: number | null,
+    num_top_feature_importance_values?: number | null,
+    prediction_field_name?: string | null,
+    randomize_seed?: number | null,
+    soft_tree_depth_limit?: number | null,
+    soft_tree_depth_tolerance?: number | null,
+    training_percent?: string | number | null
+  }& {
+    class_assignment_objective?: string | null,
+    num_top_classes?: number | null
+  } | null,
+  outlier_detection?: {
+    compute_feature_influence?: boolean | null,
+    feature_influence_threshold?: number | null,
+    method?: string | null,
+    n_neighbors?: number | null,
+    outlier_fraction?: number | null,
+    standardization_enabled?: boolean | null
+  } | null,
+  regression?: {
+    alpha?: number | null,
+    dependent_variable?: string | null,
+    downsample_factor?: number | null,
+    early_stopping_enabled?: boolean | null,
+    eta?: number | null,
+    eta_growth_rate_per_tree?: number | null,
+    feature_bag_fraction?: number | null,
+    feature_processors?: {
+      frequency_encoding?: {
+        feature_name?: string | null,
+        field?: string | null,
+        frequency_map?: Record<string, number> | null
+      } | null,
+      multi_encoding?: {
+        processors?: number[] | null
+      } | null,
+      n_gram_encoding?: {
+        feature_prefix?: string | null,
+        field?: string | null,
+        length?: number | null,
+        n_grams?: number[] | null,
+        start?: number | null,
+        custom?: boolean | null
+      } | null,
+      one_hot_encoding?: {
+        field?: string | null,
+        hot_map?: string | null
+      } | null,
+      target_mean_encoding?: {
+        default_value?: number | null,
+        feature_name?: string | null,
+        field?: string | null,
+        target_map?: Record<string, {
+        }> | null
+      } | null
+    }[] | null,
+    gamma?: number | null,
+    lambda?: number | null,
+    max_optimization_rounds_per_hyperparameter?: number | null,
+    max_trees?: number | null,
+    num_top_feature_importance_values?: number | null,
+    prediction_field_name?: string | null,
+    randomize_seed?: number | null,
+    soft_tree_depth_limit?: number | null,
+    soft_tree_depth_tolerance?: number | null,
+    training_percent?: string | number | null
+  }& {
+    loss_function?: string | null,
+    loss_function_parameter?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analyzed_fields full type">
+
+```text
+{
+  includes?: string[] | null,
+  excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dest full type">
+
+```text
+{
+  index?: string | null,
+  results_field?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  index?: string | string[] | null,
+  query?: any | null,
+  runtime_mappings?: any | null,
+  _source?: {
+    includes?: string[] | null,
+    excludes?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,161 @@
+---
+title: "Microsoft Fabric plugin"
+sidebarTitle: "Overview"
+description: "Manage Microsoft Fabric workspaces and their items (lakehouses, warehouses, notebooks, pipelines, semantic models, reports, eventstreams and 50 more types), item definitions, jobs and schedules, Git integration, deployment pipelines, connections, gateways, capacities, OneLake shortcuts and data access roles, and the Fabric admin APIs (892 operations)."
+---
+
+Use **Microsoft Fabric** through Corsair: one client, typed API calls.
+
+The plugin covers the Fabric REST API (`https://api.fabric.microsoft.com/v1`, admin routes under `/v1/admin`) as Microsoft publishes it in github.com/microsoft/fabric-rest-api-specs: core workspace, item, folder, job, Git, deployment pipeline, connection, gateway, capacity, domain, tag, OneLake and external data sharing routes, every item type's own routes, and the admin APIs.
+
+Sign-in is through Microsoft Entra ID, in one of two ways:
+
+- **Service principal** (`api_key`, the default): register an app in Microsoft Entra ID and create a client secret. Store the secret as `api_key`, the app's `client_id`, and your Entra tenant id as `directory_id`. A Fabric administrator must allow service principals to call Fabric's public APIs in the tenant settings (and the admin APIs, for the admin operations), and the service principal needs a role on each workspace it uses. The plugin requests tokens with the client credentials grant (scope `https://api.fabric.microsoft.com/.default`) and keeps each until five minutes before it expires. Operations marked "user sign-in only" refuse service principals.
+- **Delegated** (`oauth_2`): a user signs in with Fabric's delegated scopes. The plugin asks for the generic workspace and item scopes (`Workspace.ReadWrite.All`, `Item.ReadWrite.All`, `Item.Execute.All` and the like, which Fabric accepts in place of each item type's own scope). The admin operations need `Tenant.ReadWrite.All`, which needs a Fabric administrator's consent; the plugin asks for it only with the `adminScopes: true` option, so people in a tenant without that consent can still sign in for workspace work.
+
+Long-running operations: many writes (creating items with a definition, reading or updating definitions, deployments, Git operations) can answer 202 Accepted and finish in the background. The plugin then returns `{ status: "Running", operationId, location, retryAfterSeconds }`; wait `retryAfterSeconds`, then read progress with operations.getState and the result with operations.getResult. Job runs and cancels (`runOnDemand…`, jobs.run, jobs.cancelInstance) and items.assignIdentity return `{ status: "Running", jobInstanceId, location }`; read the job with jobs.getInstance. A 200 or 201 from the same routes is the finished result and comes back as it is.
+
+Paths and versions: a shortcut path, an Apache Airflow file path or a playbook section path spans segments (`Files/folder/name`, `dags/example_dag.py`); each segment is encoded and the `/` kept, as Microsoft's samples send it, and a `.`, `..` or empty segment is refused. Routes that answer with an `ETag` (data access roles, workspace network and Git outbound policies, data agent topics) return it as `etag`, for their `If-Match` input.
+
+Answers never carry vendor-issued credentials: an eventstream connection's Event Hubs keys and connection strings (`accessKeys`, `*ConnectionString`, Kafka's `saslJaasConfig`), any secret-named value, and secret headers (`Authorization`, `*-key`, `*token*`) of an HTTP source come back as `[REDACTED]`. A write Fabric answered with 2xx is never reported as an error: when the answer isn't the documented shape (no body, HTML, another shape) the plugin returns `{ success: true, status, note, body }`.
+
+Lists page with `continuationToken`: pass the `continuationToken` of the previous answer to read the next page. Operations marked "preview" are Fabric beta APIs; the plugin sends the `beta=true` they need. An item created with a definition takes at most 128 MB of definition parts in one request.
+
+Approval: deletes, role assignments on workspaces, connections, gateways, deployment pipelines and domains, running or scheduling jobs, deploying, Git commits, updates and connection changes, updating item definitions (they replace the item's content), connections (they carry credentials), network, firewall, encryption and identity settings, OneLake settings and lifecycle policies, surge protection, external data shares and every admin write need approval, and so do shortcut creates (they can overwrite a shortcut), share creates (a definition can name outside recipients), turning off monitoring data collection, binding a semantic model to a connection's credentials, domain assignment, Git branch-change roles, gateway and gateway member changes, managed private endpoints, SQL database compute resizes and Activator (reflex) creates, whose rules can start acting at once.
+
+Rate limits: Fabric throttles per user or service principal and per API (most core APIs allow 50 to 500 calls a minute). A 429 carries `Retry-After` in seconds and Fabric's `isRetriable` flag; the plugin waits and tries again up to three times while the waits add up to a minute or less, and otherwise returns the 429 with its `retryAfter` at once. A 5xx is retried twice for GET only. Errors keep Fabric's `errorCode`, message, `moreDetails`, related resource and `requestId`.
+
+Fabric sends no webhooks of its own (workspace and item events go through Fabric's Real-Time hub and Azure Event Grid), so the plugin has none.
+
+**What you get:**
+
+- 892 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/microsoftfabric better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/microsoftfabric better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/microsoftfabric better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/microsoftfabric better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { microsoftfabric } from '@corsair-dev/microsoftfabric';
+
+export const corsair = createCorsair({
+	plugins: [
+		microsoftfabric(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Microsoft Fabric API key before the first call: `pnpm corsair setup --plugin=microsoftfabric --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+microsoftfabric()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Microsoft Fabric OAuth app.
+
+```ts
+microsoftfabric({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'microsoftfabric',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the items in a workspace**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.microsoftfabric.api.items.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', type: 'Lakehouse' });
+```
+
+
+**Create a lakehouse**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.microsoftfabric.api.lakehouses.create({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', displayName: 'Lakehouse_1', description: 'A lakehouse description' });
+```
+
+
+See the full list on the [API](/plugins/microsoftfabric/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/microsoftfabric/api">
+    Every `microsoftfabric.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

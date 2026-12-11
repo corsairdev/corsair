@@ -1,0 +1,288 @@
+---
+title: "Boat API: Snapshots"
+sidebarTitle: "Snapshots"
+description: "Boat API reference for Snapshots: 5 `boat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Boat API reference](/plugins/boat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`snapshots.delete`
+
+Permanently delete snapshot data. Accept irreversible deletion of an unpinned snapshot owned by the authenticated account. Any such snapshot is accepted: it disappears from lists, restores and forks immediately, and its stored data is purged in the background once nothing still reads it (see the operation's stage). Pass the snapshotId again as confirm. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.boat.api.snapshots.delete({ snapshotId: 'snap_0123456789', confirm: 'snap_0123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshotId` | `string` | Yes | Snapshot id returned by the snapshot list/latest calls. |
+| `confirm` | `string` | Yes | Must exactly equal the target `sandboxId` or `snapshotId`. A missing or mismatched value returns `409` without accepting deletion. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `operation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  targetId?: string | null,
+  reason?: string | null,
+  status?: string | null,
+  stage?: string | null,
+  expectedBy?: string | null | null,
+  attemptCount?: number | null,
+  requestedAt?: string | null,
+  completedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDownload
+
+`snapshots.getDownload`
+
+Get snapshot download. Return time-limited signed URLs for every chunk needed to reconstruct the sandbox filesystem at this snapshot (the full chain, base through this generation), plus the inventory. Download the chunks and reassemble them as described by reconstruct.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.snapshots.getDownload({ snapshotId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshotId` | `string` | Yes | Snapshot id returned by the snapshot list/latest calls. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `snapshotId` | `string \| null` | No | — |
+| `sandboxId` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `generation` | `number \| null` | No | — |
+| `expiresInSeconds` | `number \| null` | No | Lifetime of every `signedUrl` in this response. |
+| `reconstruct` | `string \| null` | No | Human-readable note on how to reassemble the chunks into a filesystem. |
+| `inventory` | `object \| null` | No | — |
+| `chunks` | `object[] \| null` | No | Every chunk across the chain (all generations up to and including this snapshot), ordered by `(generation, chunkIndex)`. |
+
+<AccordionGroup>
+<Accordion title="inventory full type">
+
+```text
+{
+  r2Key?: string | null,
+  signedUrl?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="chunks full type">
+
+```text
+{
+  snapshotId?: string | null,
+  generation?: number | null,
+  chunkIndex?: number | null,
+  r2Key?: string | null,
+  sizeBytes?: number | null | null,
+  sha256?: string | null | null,
+  signedUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFile
+
+`snapshots.getFile`
+
+Download a file or folder from a snapshot. Stream a single file's bytes, or a folder subtree as a tar archive, directly out of a snapshot, the sandbox can be stopped or archived; the machine is never contacted. Use GET /snapshots/&#123;snapshotId&#125;/tree to list paths, then pass one here.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.snapshots.getFile({ snapshotId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshotId` | `string` | Yes | Snapshot id returned by the snapshot list/latest calls. |
+| `path` | `string` | No | File or folder path inside the snapshot. Empty for the whole snapshot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getTree
+
+`snapshots.getTree`
+
+Get snapshot file tree. List the files and folders captured in a snapshot, with sizes. Returns a flat list of entries you can render as a tree.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.snapshots.getTree({ snapshotId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshotId` | `string` | Yes | Snapshot id returned by the snapshot list/latest calls. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `snapshotId` | `string \| null` | No | — |
+| `sandboxId` | `string \| null` | No | — |
+| `generation` | `number \| null` | No | — |
+| `treeAvailable` | `boolean \| null` | No | `false` for legacy snapshots or inventories too large to expand; see `reason`. |
+| `truncated` | `boolean \| null` | No | `true` when the file list was capped; not every entry is returned. |
+| `fileCount` | `number \| null` | No | Number of your files in this snapshot (base-image system files excluded). |
+| `totalSizeBytes` | `number \| null` | No | Total bytes of your data in this snapshot (base-image system files excluded). |
+| `entries` | `object[] \| null` | No | Exactly the files/dirs a resume or download returns, your data only; base-image system entries are not listed. |
+| `reason` | `string \| null` | No | Why the tree is unavailable, when `treeAvailable` is `false`. |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  path?: string | null,
+  kind?: string | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`snapshots.list`
+
+List snapshots. List visible completed snapshots across all of your sandboxes using immutable ownership attribution. Pinned, deletion-scheduled, and privacy-fenced sandbox snapshots are omitted. Follow nextCursor through the complete history; there is no hidden 500-snapshot cap.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.snapshots.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum items to return. |
+| `cursor` | `string \| null` | No | Opaque pagination cursor returned as `pageInfo.nextCursor`. |
+| `sort` | `asc \| desc` | No | Sort direction for cursor pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `snapshots` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+{
+  id?: string | null,
+  sandboxId?: string | null,
+  status?: string | null,
+  kind?: string | null | null,
+  generation?: number | null | null,
+  chainId?: string | null | null,
+  createdAt?: string | null,
+  completedAt?: string | null | null,
+  sizeBytes?: number | null | null,
+  fileCount?: number | null | null,
+  contentSizeBytes?: number | null | null,
+  contentFileCount?: number | null | null,
+  origin?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

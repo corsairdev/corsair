@@ -1,0 +1,348 @@
+---
+title: "Egnyte API: Etmf"
+sidebarTitle: "Etmf"
+description: "Egnyte API reference for Etmf: 5 `egnyte.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## studies.list
+
+`etmf.studies.list`
+
+List Studies (GET /pubapi/v1/etmf/studies).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.etmf.studies.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="studies full type">
+
+```text
+{
+  systemId?: string | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## studiesArtifacts.list
+
+`etmf.studiesArtifacts.list`
+
+List Artifacts and Milestones.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.etmf.studiesArtifacts.list({ studyId: '328caaff-08d6-4461-bd52-bb2fbd556420', filingLevel: 'trial', filingLevelId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studyId` | `string` | Yes | The system ID of the study. |
+| `filingLevel` | `trial \| country \| site` | Yes | The type of filing level (trial, country or site). |
+| `filingLevelId` | `string` | Yes | The system ID of the filing level. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `artifacts` | `object[] \| null` | No | — |
+| `milestones` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="artifacts full type">
+
+```text
+{
+  referenceModelArtifactId?: string | null,
+  number?: string | null,
+  name?: string | null,
+  isUnblinded?: boolean | null,
+  milestoneNumber?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="milestones full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  number?: number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## studiesDocuments.create
+
+`etmf.studiesDocuments.create`
+
+Add Documents (POST /pubapi/v1/etmf/studies/&#123;studyId&#125;/documents).
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.etmf.studiesDocuments.create({
+	studyId: '328caaff-08d6-4461-bd52-bb2fbd556420',
+	'filingLevel.type': 'TRIAL',
+	'filingLevel.systemId': '328caaff-08d6-4461-bd52-bb2fbd556420',
+	filingLevel: { type: 'TRIAL', systemId: 'eee92526-53ce-45be-bdce-7263567c9e78' },
+	sourceFile: { groupId: '328caaff-08d6-4461-bd52-bb2fbd556420' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studyId` | `string` | Yes | The system ID of the study. |
+| `filingLevel.type` | `TRIAL \| COUNTRY \| SITE` | Yes | The type of filing level (TRIAL, COUNTRY or SITE). |
+| `filingLevel.systemId` | `string` | Yes | The system ID of the filing level the document should be added to. |
+| `filingLevel` | `object` | Yes | — |
+| `classification` | `object` | No | — |
+| `sourceFile` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filingLevel full type">
+
+```text
+{
+  type: TRIAL | COUNTRY | SITE,
+  systemId: string
+}
+```
+</Accordion>
+
+<Accordion title="classification full type">
+
+```text
+{
+  referenceModelArtifactId?: string,
+  milestoneId?: string,
+  unblinded?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="sourceFile full type">
+
+```text
+{
+  groupId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | System ID of the newly created document |
+| `file` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  groupId?: string | null,
+  entryId?: string | null,
+  path?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## studiesDocumentsListing.create
+
+`etmf.studiesDocumentsListing.create`
+
+List Documents (POST /pubapi/v1/etmf/studies/&#123;studyId&#125;/documents/listing).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.etmf.studiesDocumentsListing.create({
+	studyId: '328caaff-08d6-4461-bd52-bb2fbd556420',
+	bodyFilingLevel: { type: 'TRIAL', systemId: 'eee92526-53ce-45be-bdce-7263567c9e78' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studyId` | `string` | Yes | The system ID of the study. |
+| `filingLevel` | `TRIAL \| COUNTRY \| SITE` | No | The type of filing level (TRIAL, COUNTRY or SITE). Deprecated as a query parameter — use the request body `filingLevel.type` field instead. If both are provided, the request body value takes precedence. |
+| `filingLevelId` | `string` | No | The system ID of the filing level. Deprecated as a query parameter — use the request body `filingLevel.systemId` field instead. If both are provided, the request body value takes precedence. |
+| `zone` | `string` | No | Filter by zone number and name (e.g., `02 Central Trial Documents`). If also provided in the request body, the request body value takes precedence. |
+| `artifact` | `string` | No | Filter by artifact number and name (e.g., `02.01.01 Investigator's Brochure`). If also provided in the request body, the request body value takes precedence. |
+| `status` | `DRAFT \| IN_QC \| APPROVED \| REJECTED` | No | Filter by document status. If also provided in the request body, the request body value takes precedence. |
+| `limit` | `number` | No | Maximum number of documents returned (default 20, max 200). If also provided in the request body, the request body value takes precedence. |
+| `offset` | `number` | No | Zero-based index of the first document returned. If also provided in the request body, the request body value takes precedence. |
+| `bodyFilingLevel` | `object` | Yes | — |
+| `bodyZone` | `string` | No | Filter by zone (format — &#123;number&#125; &#123;name&#125;) |
+| `bodyArtifact` | `string` | No | Filter by artifact (format — &#123;number&#125; &#123;name&#125;) |
+| `bodyStatus` | `DRAFT \| IN_QC \| APPROVED \| REJECTED` | No | Filter by document status |
+| `bodyLimit` | `number` | No | Maximum number of documents to return (1-200). Default 20. |
+| `bodyOffset` | `number` | No | Zero-based index for pagination. Default 0. |
+
+<AccordionGroup>
+<Accordion title="bodyFilingLevel full type">
+
+```text
+{
+  type: TRIAL | COUNTRY | SITE,
+  systemId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | Current offset value |
+| `hasMore` | `boolean \| null` | No | Whether more results are available |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  studyId?: string | null,
+  id?: string | null,
+  artifact?: {
+    artifactNumber?: string | null,
+    artifactName?: string | null,
+    sectionNumber?: string | null,
+    sectionName?: string | null,
+    zoneNumber?: string | null,
+    zone?: string | null,
+    referenceModelArtifactId?: string | null,
+    isUnblinded?: boolean | null
+  } | null,
+  milestone?: {
+    name?: string | null,
+    number?: number | null,
+    id?: string | null
+  } | null,
+  filingLevel?: {
+    type?: string | null
+  } | null,
+  file?: {
+    name?: string | null,
+    entryId?: string | null,
+    groupId?: string | null
+  } | null,
+  qualityControl?: {
+    dueOn?: string | null,
+    status?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## studiesFilingLevels.list
+
+`etmf.studiesFilingLevels.list`
+
+List Filing Levels (GET /pubapi/v1/etmf/studies/&#123;studyId&#125;/filing-levels).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.etmf.studiesFilingLevels.list({ studyId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studyId` | `string` | Yes | The system ID of the study. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trial` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trial full type">
+
+```text
+{
+  systemId?: string | null,
+  status?: string | null,
+  countries?: {
+    systemId?: string | null,
+    code?: string | null,
+    status?: string | null,
+    sites?: {
+      systemId?: string | null,
+      id?: string | null,
+      status?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

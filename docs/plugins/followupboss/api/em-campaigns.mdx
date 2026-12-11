@@ -1,0 +1,152 @@
+---
+title: "Follow Up Boss API: Em Campaigns"
+sidebarTitle: "Em Campaigns"
+description: "Follow Up Boss API reference for Em Campaigns: 3 `followupboss.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Follow Up Boss API reference](/plugins/followupboss/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`emCampaigns.create`
+
+Create an email marketing campaign with subject and HTML body
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.emCampaigns.create({ name: 'Spring newsletter', subject: 'New listings this spring', bodyHtml: '<p>Hi {{first_name}}</p>', origin: 'custom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origin` | `string` | No | Name of the email marketing system where this campaign originated from. |
+| `originId` | `string` | No | Internal ID of the new campaign or email in the origin system. |
+| `name` | `string` | No | Name of the email campaign or template. |
+| `subject` | `string` | No | Email subject line. |
+| `bodyHtml` | `string` | No | Email body in HTML. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `originId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `bodyHtml` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`emCampaigns.list`
+
+List the email marketing campaigns, filtered by origin
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.emCampaigns.list({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | Keyset cursor from the _metadata.next field; FUB enforces it for deep pagination. |
+| `limit` | `number` | No | Number of results to return, 1-100; FUB defaults to 10. |
+| `offset` | `number` | No | Number of rows to skip before returning results. |
+| `origin` | `string` | No | Search for campaigns from a specific origin. |
+| `originId` | `string` | No | Search for campaigns with a specific ID from the originating system. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emCampaigns` | `object[]` | Yes | — |
+| `_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emCampaigns full type">
+
+```text
+{
+  id?: number | null,
+  origin?: string | null,
+  originId?: string | null,
+  name?: string | null,
+  subject?: string | null,
+  bodyHtml?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null,
+  next?: string | null,
+  nextLink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`emCampaigns.update`
+
+Update an email marketing campaign's name, subject or body
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.emCampaigns.update({ id: 8, subject: 'New listings this April' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The Follow Up Boss ID of the email campaign. |
+| `name` | `string` | No | Name of the email campaign or template. |
+| `subject` | `string` | No | Email subject line. |
+| `bodyHtml` | `string` | No | Email body in HTML. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `originId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `bodyHtml` | `string \| null` | No | — |
+
+
+
+---
+

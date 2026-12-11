@@ -1,0 +1,436 @@
+---
+title: "Fish Audio API: Phone Numbers"
+sidebarTitle: "Phone Numbers"
+description: "Fish Audio API reference for Phone Numbers: 6 `fishaudio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fish Audio API reference](/plugins/fishaudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`phoneNumbers.create`
+
+Purchase or Import Phone Number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.phoneNumbers.create({ provider: 'twilio', phone_number: '+14155550100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `twilio \| sip` | Yes | `twilio` buys from the managed inventory (supports call transfer); `sip` imports a number you already own at your carrier; see the `sip` request variant. |
+| `phone_number` | `string \| string` | Yes | — |
+| `label` | `string` | No | — |
+| `agent_id` | `string \| null \| string \| null` | No | — |
+| `inbound_auth_username` | `string` | No | — |
+| `inbound_auth_password` | `string` | No | — |
+| `inbound_allowed_addresses` | `string[]` | No | — |
+| `termination_uri` | `string` | No | — |
+| `termination_transport` | `auto \| udp \| tcp \| tls` | No | — |
+| `termination_auth_username` | `string` | No | — |
+| `termination_auth_password` | `string` | No | — |
+| `termination_headers` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | E.164, e.g. +14155550123. |
+| `provider` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `agent_id` | `string \| null \| null` | No | Inbound calls route to this agent; unbound numbers ring busy. |
+| `transfer_caller_id` | `string \| null \| null` | No | Managed `twilio` numbers: the caller ID a transfer target sees, on cold and warm transfers alike. `agent_number` shows this number, `original_caller` shows the caller's own number (a warm transfer falls back to this number when the caller withholds theirs). `null` for imported `sip` numbers, whose carrier decides. |
+| `cold_transfer_use_original_caller` | `boolean \| null \| null` | No | Deprecated, read `transfer_caller_id`. True when it is `original_caller`. |
+| `cold_transfer_use_original_caller_effective` | `boolean \| null \| null` | No | Deprecated, read `caller_id_sync_status`. Whether the carrier has confirmed the original caller policy for cold transfers, `null` while unknown. |
+| `caller_id_sync_status` | `string \| null` | No | `synced` once the carrier confirmed the policy, `pending` while it is being applied, `error` when the last attempt failed (send `retry_caller_id_sync`), `carrier_managed` for imported `sip` numbers. |
+| `caller_id_sync_error` | `string \| null` | No | Why the last synchronization failed; empty otherwise. |
+| `status` | `string \| null` | No | — |
+| `status_reason` | `string \| null \| null` | No | Why the number is in `error`, `null` in every other status. `out_of_credit` means the API credit balance could not pay the number's daily fee, so the number is suspended and refuses calls. Top up API credit and it resumes by itself. A number left unpaid for 30 days is released. `provisioning_failed` means buying or importing the number did not finish and it cannot take calls. Release it, then buy or import the number again. `released_by_carrier` means the carrier took the number back, so it can no longer place or take calls, and its daily fee has stopped. Release it and buy another number. More values may be added, so treat an unknown one as a generic error. |
+| `status_detail` | `string \| null` | No | What failed when status is `error`; empty otherwise. |
+| `supports_outbound` | `boolean \| null` | No | Whether the number can place calls (outbound and warm-transfer consult legs): managed `twilio` always, imported `sip` only when a termination was configured. |
+| `termination_uri` | `string \| null \| null` | No | Imported `sip` numbers: the customer trunk's termination host. |
+| `inbound_auth_username` | `string \| null \| null` | No | Imported `sip` numbers: the inbound digest username. Passwords are never echoed. |
+| `inbound_allowed_addresses` | `string[] \| null` | No | Imported `sip` numbers: allowed source IPs/CIDRs. |
+| `termination_transport` | `string \| null \| null` | No | Imported `sip` numbers: termination transport. |
+| `termination_auth_username` | `string \| null \| null` | No | Imported `sip` numbers: the termination digest username. Passwords are never echoed. |
+| `termination_headers` | `Record<string, string> \| null` | No | Imported `sip` numbers: custom SIP headers added to every outbound INVITE through the termination. |
+| `whatsapp_phone_number_id` | `string \| null \| null` | No | `whatsapp` numbers: the phone number id at Meta (the one in the Meta app's WhatsApp settings). `null` for every other provider. |
+| `whatsapp_account_id` | `string \| null \| null` | No | `whatsapp` numbers: id of the WhatsApp account (WABA connection) this number belongs to. `null` for every other provider. |
+| `whatsapp_settings` | `object \| null` | No | `whatsapp` numbers: the four switches, all keys always present (a key never set reads as its default: calling, messaging and typing indicator on, audio reply off). Change them with `PATCH /v1/agent/phone-numbers/{phone_number_id}`. `null` for every other provider. |
+| `sip_origination_uri` | `string \| null \| null` | No | Imported `sip` numbers: point your trunk's origination (inbound calls) at this address. `null` for other numbers. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="whatsapp_settings full type">
+
+```text
+{
+  calling_enabled?: boolean | null,
+  messaging_enabled?: boolean | null,
+  audio_reply_enabled?: boolean | null,
+  typing_indicator_enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`phoneNumbers.delete`
+
+Release Phone Number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.phoneNumbers.delete({ phone_number_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fishaudio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`phoneNumbers.get`
+
+Get Phone Number on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.phoneNumbers.get({ phone_number_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | E.164, e.g. +14155550123. |
+| `provider` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `agent_id` | `string \| null \| null` | No | Inbound calls route to this agent; unbound numbers ring busy. |
+| `transfer_caller_id` | `string \| null \| null` | No | Managed `twilio` numbers: the caller ID a transfer target sees, on cold and warm transfers alike. `agent_number` shows this number, `original_caller` shows the caller's own number (a warm transfer falls back to this number when the caller withholds theirs). `null` for imported `sip` numbers, whose carrier decides. |
+| `cold_transfer_use_original_caller` | `boolean \| null \| null` | No | Deprecated, read `transfer_caller_id`. True when it is `original_caller`. |
+| `cold_transfer_use_original_caller_effective` | `boolean \| null \| null` | No | Deprecated, read `caller_id_sync_status`. Whether the carrier has confirmed the original caller policy for cold transfers, `null` while unknown. |
+| `caller_id_sync_status` | `string \| null` | No | `synced` once the carrier confirmed the policy, `pending` while it is being applied, `error` when the last attempt failed (send `retry_caller_id_sync`), `carrier_managed` for imported `sip` numbers. |
+| `caller_id_sync_error` | `string \| null` | No | Why the last synchronization failed; empty otherwise. |
+| `status` | `string \| null` | No | — |
+| `status_reason` | `string \| null \| null` | No | Why the number is in `error`, `null` in every other status. `out_of_credit` means the API credit balance could not pay the number's daily fee, so the number is suspended and refuses calls. Top up API credit and it resumes by itself. A number left unpaid for 30 days is released. `provisioning_failed` means buying or importing the number did not finish and it cannot take calls. Release it, then buy or import the number again. `released_by_carrier` means the carrier took the number back, so it can no longer place or take calls, and its daily fee has stopped. Release it and buy another number. More values may be added, so treat an unknown one as a generic error. |
+| `status_detail` | `string \| null` | No | What failed when status is `error`; empty otherwise. |
+| `supports_outbound` | `boolean \| null` | No | Whether the number can place calls (outbound and warm-transfer consult legs): managed `twilio` always, imported `sip` only when a termination was configured. |
+| `termination_uri` | `string \| null \| null` | No | Imported `sip` numbers: the customer trunk's termination host. |
+| `inbound_auth_username` | `string \| null \| null` | No | Imported `sip` numbers: the inbound digest username. Passwords are never echoed. |
+| `inbound_allowed_addresses` | `string[] \| null` | No | Imported `sip` numbers: allowed source IPs/CIDRs. |
+| `termination_transport` | `string \| null \| null` | No | Imported `sip` numbers: termination transport. |
+| `termination_auth_username` | `string \| null \| null` | No | Imported `sip` numbers: the termination digest username. Passwords are never echoed. |
+| `termination_headers` | `Record<string, string> \| null` | No | Imported `sip` numbers: custom SIP headers added to every outbound INVITE through the termination. |
+| `whatsapp_phone_number_id` | `string \| null \| null` | No | `whatsapp` numbers: the phone number id at Meta (the one in the Meta app's WhatsApp settings). `null` for every other provider. |
+| `whatsapp_account_id` | `string \| null \| null` | No | `whatsapp` numbers: id of the WhatsApp account (WABA connection) this number belongs to. `null` for every other provider. |
+| `whatsapp_settings` | `object \| null` | No | `whatsapp` numbers: the four switches, all keys always present (a key never set reads as its default: calling, messaging and typing indicator on, audio reply off). Change them with `PATCH /v1/agent/phone-numbers/{phone_number_id}`. `null` for every other provider. |
+| `sip_origination_uri` | `string \| null \| null` | No | Imported `sip` numbers: point your trunk's origination (inbound calls) at this address. `null` for other numbers. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="whatsapp_settings full type">
+
+```text
+{
+  calling_enabled?: boolean | null,
+  messaging_enabled?: boolean | null,
+  audio_reply_enabled?: boolean | null,
+  typing_indicator_enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`phoneNumbers.list`
+
+List Phone Numbers on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.phoneNumbers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string \| null` | No | Exact E.164 match, e.g. +14155550123. |
+| `agent_id` | `string \| null` | No | Only numbers bound to this agent. |
+| `cursor` | `string \| null` | No | — |
+| `page` | `number \| null` | No | 1-based page number; mutually exclusive with cursor. |
+| `include_total` | `boolean` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_numbers` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `total` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  phone_number_id?: string | null,
+  workspace_id?: string | null,
+  phone_number?: string | null,
+  provider?: string | null,
+  label?: string | null,
+  agent_id?: string | null | null,
+  transfer_caller_id?: string | null | null,
+  caller_id_sync_status?: string | null,
+  caller_id_sync_error?: string | null,
+  status?: string | null,
+  status_reason?: string | null | null,
+  status_detail?: string | null,
+  supports_outbound?: boolean | null,
+  termination_uri?: string | null | null,
+  inbound_auth_username?: string | null | null,
+  inbound_allowed_addresses?: string[] | null,
+  termination_transport?: string | null | null,
+  termination_auth_username?: string | null | null,
+  termination_headers?: Record<string, string> | null,
+  whatsapp_phone_number_id?: string | null | null,
+  whatsapp_account_id?: string | null | null,
+  whatsapp_settings?: {
+    calling_enabled?: boolean | null,
+    messaging_enabled?: boolean | null,
+    audio_reply_enabled?: boolean | null,
+    typing_indicator_enabled?: boolean | null
+  } | null | null,
+  sip_origination_uri?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`phoneNumbers.update`
+
+Update Phone Number on the Fish Audio account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.phoneNumbers.update({ phone_number_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `label` | `string \| null` | No | — |
+| `agent_id` | `string \| null` | No | Agent that answers this number's inbound calls. Explicit null unbinds; omit the field to keep the current binding. |
+| `transfer_caller_id` | `agent_number \| original_caller \| null` | No | Managed `twilio` numbers only: the caller ID a transfer target sees, `agent_number` (this number) or `original_caller` (the caller's own number). Applies to cold and warm transfers. It is a number setting, not agent config: no publish is needed and agent rollbacks leave it alone. Warm transfers follow it from the next call, cold transfers once `caller_id_sync_status` is `synced`. The deprecated boolean `cold_transfer_use_original_caller` is still accepted in its place. |
+| `retry_caller_id_sync` | `boolean` | No | Re-apply the current caller ID policy after a failed synchronization. |
+| `whatsapp_settings` | `object \| null` | No | `whatsapp` numbers only: a partial object of switches (`calling_enabled`, `messaging_enabled`, `audio_reply_enabled`, `typing_indicator_enabled`). Keys you send change, keys you omit or send as `null` stay. Turning calling on or off is also applied at Meta. The field itself cannot be `null`; omit it to change no switch. |
+
+<AccordionGroup>
+<Accordion title="whatsapp_settings full type">
+
+```text
+{
+  calling_enabled?: boolean | null,
+  messaging_enabled?: boolean | null,
+  audio_reply_enabled?: boolean | null,
+  typing_indicator_enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | E.164, e.g. +14155550123. |
+| `provider` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `agent_id` | `string \| null \| null` | No | Inbound calls route to this agent; unbound numbers ring busy. |
+| `transfer_caller_id` | `string \| null \| null` | No | Managed `twilio` numbers: the caller ID a transfer target sees, on cold and warm transfers alike. `agent_number` shows this number, `original_caller` shows the caller's own number (a warm transfer falls back to this number when the caller withholds theirs). `null` for imported `sip` numbers, whose carrier decides. |
+| `cold_transfer_use_original_caller` | `boolean \| null \| null` | No | Deprecated, read `transfer_caller_id`. True when it is `original_caller`. |
+| `cold_transfer_use_original_caller_effective` | `boolean \| null \| null` | No | Deprecated, read `caller_id_sync_status`. Whether the carrier has confirmed the original caller policy for cold transfers, `null` while unknown. |
+| `caller_id_sync_status` | `string \| null` | No | `synced` once the carrier confirmed the policy, `pending` while it is being applied, `error` when the last attempt failed (send `retry_caller_id_sync`), `carrier_managed` for imported `sip` numbers. |
+| `caller_id_sync_error` | `string \| null` | No | Why the last synchronization failed; empty otherwise. |
+| `status` | `string \| null` | No | — |
+| `status_reason` | `string \| null \| null` | No | Why the number is in `error`, `null` in every other status. `out_of_credit` means the API credit balance could not pay the number's daily fee, so the number is suspended and refuses calls. Top up API credit and it resumes by itself. A number left unpaid for 30 days is released. `provisioning_failed` means buying or importing the number did not finish and it cannot take calls. Release it, then buy or import the number again. `released_by_carrier` means the carrier took the number back, so it can no longer place or take calls, and its daily fee has stopped. Release it and buy another number. More values may be added, so treat an unknown one as a generic error. |
+| `status_detail` | `string \| null` | No | What failed when status is `error`; empty otherwise. |
+| `supports_outbound` | `boolean \| null` | No | Whether the number can place calls (outbound and warm-transfer consult legs): managed `twilio` always, imported `sip` only when a termination was configured. |
+| `termination_uri` | `string \| null \| null` | No | Imported `sip` numbers: the customer trunk's termination host. |
+| `inbound_auth_username` | `string \| null \| null` | No | Imported `sip` numbers: the inbound digest username. Passwords are never echoed. |
+| `inbound_allowed_addresses` | `string[] \| null` | No | Imported `sip` numbers: allowed source IPs/CIDRs. |
+| `termination_transport` | `string \| null \| null` | No | Imported `sip` numbers: termination transport. |
+| `termination_auth_username` | `string \| null \| null` | No | Imported `sip` numbers: the termination digest username. Passwords are never echoed. |
+| `termination_headers` | `Record<string, string> \| null` | No | Imported `sip` numbers: custom SIP headers added to every outbound INVITE through the termination. |
+| `whatsapp_phone_number_id` | `string \| null \| null` | No | `whatsapp` numbers: the phone number id at Meta (the one in the Meta app's WhatsApp settings). `null` for every other provider. |
+| `whatsapp_account_id` | `string \| null \| null` | No | `whatsapp` numbers: id of the WhatsApp account (WABA connection) this number belongs to. `null` for every other provider. |
+| `whatsapp_settings` | `object \| null` | No | `whatsapp` numbers: the four switches, all keys always present (a key never set reads as its default: calling, messaging and typing indicator on, audio reply off). Change them with `PATCH /v1/agent/phone-numbers/{phone_number_id}`. `null` for every other provider. |
+| `sip_origination_uri` | `string \| null \| null` | No | Imported `sip` numbers: point your trunk's origination (inbound calls) at this address. `null` for other numbers. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="whatsapp_settings full type">
+
+```text
+{
+  calling_enabled?: boolean | null,
+  messaging_enabled?: boolean | null,
+  audio_reply_enabled?: boolean | null,
+  typing_indicator_enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSip
+
+`phoneNumbers.updateSip`
+
+Update SIP Number Config.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.phoneNumbers.updateSip({ phone_number_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `inbound_auth_username` | `string` | No | — |
+| `inbound_auth_password` | `string` | No | — |
+| `inbound_allowed_addresses` | `string[]` | No | — |
+| `termination_uri` | `string` | No | — |
+| `termination_transport` | `auto \| udp \| tcp \| tls` | No | — |
+| `termination_auth_username` | `string` | No | — |
+| `termination_auth_password` | `string` | No | — |
+| `termination_headers` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | E.164, e.g. +14155550123. |
+| `provider` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `agent_id` | `string \| null \| null` | No | Inbound calls route to this agent; unbound numbers ring busy. |
+| `transfer_caller_id` | `string \| null \| null` | No | Managed `twilio` numbers: the caller ID a transfer target sees, on cold and warm transfers alike. `agent_number` shows this number, `original_caller` shows the caller's own number (a warm transfer falls back to this number when the caller withholds theirs). `null` for imported `sip` numbers, whose carrier decides. |
+| `cold_transfer_use_original_caller` | `boolean \| null \| null` | No | Deprecated, read `transfer_caller_id`. True when it is `original_caller`. |
+| `cold_transfer_use_original_caller_effective` | `boolean \| null \| null` | No | Deprecated, read `caller_id_sync_status`. Whether the carrier has confirmed the original caller policy for cold transfers, `null` while unknown. |
+| `caller_id_sync_status` | `string \| null` | No | `synced` once the carrier confirmed the policy, `pending` while it is being applied, `error` when the last attempt failed (send `retry_caller_id_sync`), `carrier_managed` for imported `sip` numbers. |
+| `caller_id_sync_error` | `string \| null` | No | Why the last synchronization failed; empty otherwise. |
+| `status` | `string \| null` | No | — |
+| `status_reason` | `string \| null \| null` | No | Why the number is in `error`, `null` in every other status. `out_of_credit` means the API credit balance could not pay the number's daily fee, so the number is suspended and refuses calls. Top up API credit and it resumes by itself. A number left unpaid for 30 days is released. `provisioning_failed` means buying or importing the number did not finish and it cannot take calls. Release it, then buy or import the number again. `released_by_carrier` means the carrier took the number back, so it can no longer place or take calls, and its daily fee has stopped. Release it and buy another number. More values may be added, so treat an unknown one as a generic error. |
+| `status_detail` | `string \| null` | No | What failed when status is `error`; empty otherwise. |
+| `supports_outbound` | `boolean \| null` | No | Whether the number can place calls (outbound and warm-transfer consult legs): managed `twilio` always, imported `sip` only when a termination was configured. |
+| `termination_uri` | `string \| null \| null` | No | Imported `sip` numbers: the customer trunk's termination host. |
+| `inbound_auth_username` | `string \| null \| null` | No | Imported `sip` numbers: the inbound digest username. Passwords are never echoed. |
+| `inbound_allowed_addresses` | `string[] \| null` | No | Imported `sip` numbers: allowed source IPs/CIDRs. |
+| `termination_transport` | `string \| null \| null` | No | Imported `sip` numbers: termination transport. |
+| `termination_auth_username` | `string \| null \| null` | No | Imported `sip` numbers: the termination digest username. Passwords are never echoed. |
+| `termination_headers` | `Record<string, string> \| null` | No | Imported `sip` numbers: custom SIP headers added to every outbound INVITE through the termination. |
+| `whatsapp_phone_number_id` | `string \| null \| null` | No | `whatsapp` numbers: the phone number id at Meta (the one in the Meta app's WhatsApp settings). `null` for every other provider. |
+| `whatsapp_account_id` | `string \| null \| null` | No | `whatsapp` numbers: id of the WhatsApp account (WABA connection) this number belongs to. `null` for every other provider. |
+| `whatsapp_settings` | `object \| null` | No | `whatsapp` numbers: the four switches, all keys always present (a key never set reads as its default: calling, messaging and typing indicator on, audio reply off). Change them with `PATCH /v1/agent/phone-numbers/{phone_number_id}`. `null` for every other provider. |
+| `sip_origination_uri` | `string \| null \| null` | No | Imported `sip` numbers: point your trunk's origination (inbound calls) at this address. `null` for other numbers. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="whatsapp_settings full type">
+
+```text
+{
+  calling_enabled?: boolean | null,
+  messaging_enabled?: boolean | null,
+  audio_reply_enabled?: boolean | null,
+  typing_indicator_enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

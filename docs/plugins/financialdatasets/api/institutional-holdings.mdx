@@ -1,0 +1,170 @@
+---
+title: "Financial Datasets API: Institutional Holdings"
+sidebarTitle: "Institutional Holdings"
+description: "Financial Datasets API reference for Institutional Holdings: 3 `financialdatasets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Financial Datasets API reference](/plugins/financialdatasets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`institutionalHoldings.list`
+
+Get 13F institutional holdings.
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.institutionalHoldings.list({});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  filer_cik?: string,
+  ticker?: string,
+  limit?: number,
+  report_period?: string,
+  report_period_gte?: string,
+  report_period_lte?: string,
+  report_period_gt?: string,
+  report_period_lt?: string,
+  cursor?: string
+} | {
+  filer_cik?: string,
+  ticker?: string,
+  limit?: number,
+  report_period?: string,
+  report_period_gte?: string,
+  report_period_lte?: string,
+  report_period_gt?: string,
+  report_period_lt?: string,
+  cursor: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string \| null` | No | Echoed back when the request used `?ticker=...` mode. |
+| `filer_cik` | `string \| null` | No | Echoed back when the request used `?filer_cik=...` mode. |
+| `institutional_holdings` | `object[] \| null` | No | — |
+| `next_page_url` | `string \| null` | No | Absolute URL of the next page of results. Present only when more results remain; request it as-is to continue. Each page holds up to 10 records. |
+
+<AccordionGroup>
+<Accordion title="institutional_holdings full type">
+
+```text
+{
+  ticker?: string | null,
+  name_of_issuer?: string | null,
+  report_period?: string | null,
+  filing_date?: string | null,
+  form_type?: string | null,
+  accession_number?: string | null,
+  title_of_class?: string | null,
+  put_call?: string | null | null,
+  shares?: number | null,
+  value_usd?: number | null,
+  reported_price?: number | null | null,
+  filer_cik?: string | null,
+  filer_name?: string | null,
+  subsidiaries?: {
+    row_num?: number | null,
+    shares?: number | null,
+    value_usd?: number | null,
+    shares_principal_amount_type?: string | null,
+    investment_discretion?: string | null,
+    voting_authority_sole?: number | null,
+    voting_authority_shared?: number | null,
+    voting_authority_none?: number | null,
+    other_managers?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvestors
+
+`institutionalHoldings.listInvestors`
+
+Find an investor's CIK by name (discovery).
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.institutionalHoldings.listInvestors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Optional case-insensitive prefix to filter filer names (e.g., `BERK`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | — |
+| `investors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="investors full type">
+
+```text
+{
+  cik?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTickers
+
+`institutionalHoldings.listTickers`
+
+List tickers currently held by any 13F filer (discovery).
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.institutionalHoldings.listTickers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | — |
+| `tickers` | `string[] \| null` | No | — |
+
+
+
+---
+

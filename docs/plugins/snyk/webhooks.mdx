@@ -1,0 +1,272 @@
+---
+title: "Snyk webhooks"
+sidebarTitle: "Webhooks"
+description: "Snyk incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Snyk plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/snyk/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `projects`
+  - `snapshotCreated` (`projects.snapshotCreated`)
+- `webhooks`
+  - `pinged` (`webhooks.pinged`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Projects
+
+### Snapshot Created
+
+`projects.snapshotCreated`
+
+project_snapshot: an existing project was tested and a new snapshot was taken, with the issues it added and removed (sent on every test, not when a project is imported).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object` | Yes | — |
+| `org` | `object` | Yes | — |
+| `group` | `object \| null` | No | — |
+| `newIssues` | `object[]` | Yes | — |
+| `removedIssues` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id: string,
+  name: string,
+  created?: string | null,
+  origin?: string | null,
+  type?: string | null,
+  readOnly?: boolean,
+  testFrequency?: string | null,
+  totalDependencies?: number | null,
+  issueCountsBySeverity?: Record<string, number>,
+  imageId?: string | null,
+  imageTag?: string | null,
+  imageBaseImage?: string | null,
+  imagePlatform?: string | null,
+  imageCluster?: string | null,
+  hostname?: string | null,
+  remoteRepoUrl?: string | null,
+  lastTestedDate?: string | null,
+  browseUrl?: string | null,
+  importingUser?: {
+    id: string,
+    name?: string | null,
+    username?: string | null,
+    email?: string | null
+  } | null,
+  isMonitored?: boolean,
+  branch?: string | null,
+  targetReference?: string | null,
+  tags?: {
+    key: string,
+    value: string
+  }[],
+  attributes?: Record<string, string[]>
+}
+```
+</Accordion>
+
+<Accordion title="org full type">
+
+```text
+{
+  id: string,
+  name: string,
+  slug?: string | null,
+  url?: string | null,
+  created?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id: string,
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="newIssues full type">
+
+```text
+{
+  id: string,
+  issueType?: string | null,
+  pkgName?: string | null,
+  pkgVersions?: string[],
+  issueData?: {
+    id: string,
+    title?: string | null,
+    severity?: string | null,
+    url?: string | null,
+    description?: string | null,
+    identifiers?: Record<string, string[]>,
+    exploitMaturity?: string | null,
+    CVSSv3?: string | null,
+    cvssScore?: number | null,
+    language?: string | null,
+    publicationTime?: string | null,
+    disclosureTime?: string | null
+  },
+  isPatched?: boolean,
+  isIgnored?: boolean,
+  fixInfo?: {
+    isUpgradable?: boolean,
+    isPinnable?: boolean,
+    isPatchable?: boolean,
+    nearestFixedInVersion?: string | null
+  },
+  priority?: {
+    score?: number,
+    factors?: {
+      name: string,
+      description?: string | null
+    }[]
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="removedIssues full type">
+
+```text
+{
+  id: string,
+  issueType?: string | null,
+  pkgName?: string | null,
+  pkgVersions?: string[],
+  issueData?: {
+    id: string,
+    title?: string | null,
+    severity?: string | null,
+    url?: string | null,
+    description?: string | null,
+    identifiers?: Record<string, string[]>,
+    exploitMaturity?: string | null,
+    CVSSv3?: string | null,
+    cvssScore?: number | null,
+    language?: string | null,
+    publicationTime?: string | null,
+    disclosureTime?: string | null
+  },
+  isPatched?: boolean,
+  isIgnored?: boolean,
+  fixInfo?: {
+    isUpgradable?: boolean,
+    isPinnable?: boolean,
+    isPatchable?: boolean,
+    nearestFixedInVersion?: string | null
+  },
+  priority?: {
+    score?: number,
+    factors?: {
+      name: string,
+      description?: string | null
+    }[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+snyk({
+    webhookHooks: {
+        projects: {
+            snapshotCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Webhooks
+
+### Pinged
+
+`webhooks.pinged`
+
+ping: sent when a webhook is created, and by webhooks.ping to test an endpoint.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+snyk({
+    webhookHooks: {
+        webhooks: {
+            pinged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

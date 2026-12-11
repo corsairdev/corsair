@@ -1,0 +1,125 @@
+---
+title: "Meshy API: Relief"
+sidebarTitle: "Relief"
+description: "Meshy API reference for Relief: 1 `meshy.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Meshy API reference](/plugins/meshy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`relief.create`
+
+Turns one photo into a bas-relief model (by default a GLB in meters; `target_formats` picks the formats, and `color_mapping` colors the GLB, OBJ, FBX, and USDZ with the photo) and a 16-bit grayscale depth map (PNG), for 3D printing, laser engraving and CNC carving. With `should_generate_model` `false`, the task makes the depth map only. Returns `202` with the task object (`type` `relief`). A Relief task can't be canceled, and endpoints that take a model as input (Remesh, Convert, Auto Split and others) refuse its ID with `403`. Read the result with tasks.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meshy.api.relief.create({ image_url: 'https://docs.meshy.ai/images/api/quick-start/source-photo.webp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `string` | No | Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records. |
+| `image_url` | `string` | Yes | The photo to turn into a relief, as a public http(s) URL or a data URI (`data:image/png;base64,...`). JPG, JPEG, PNG, or WebP, up to 20 MB and at least 32 x 32 pixels, with the longer side at most about 16 times the shorter side; any other image returns `400`. Transparent areas are filled with black. |
+| `variant` | `high \| low` | No | The relief style; it shapes the depth map and sets the default `carving_depth_mm`. `high`: deeper carving, for 3D-printed pieces. `low`: shallow carving, for laser engraving, CNC carving and thin plaques. Any other non-empty value returns `400`. |
+| `should_generate_model` | `boolean` | No | Whether to build the relief model. `false` makes the depth map only, with `model_urls` `{}` and `thumbnail_url` `null`. The geometry parameters are still checked, but unused. It doesn't change the credit cost. |
+| `size_mm` | `number` | No | The length of the photo's longer side on the model, measured flat before any bend, in millimeters. With `remove_base`, the model can be smaller. |
+| `carving_mode` | `emboss \| engrave` | No | `emboss`: the nearer parts of the photo stand out. `engrave`: the depth is inverted, so the nearer parts are cut in. The depth map is the same in both modes. |
+| `carving_depth_mm` | `number` | No | How deep the relief is carved, in millimeters. Defaults to `6` for `high` and `3` for `low`. With `remove_base` `true`, `0` leaves an empty model; the task still succeeds and is charged. |
+| `remove_base` | `boolean` | No | Whether to cut away the background below `removal_threshold` and build no base plate. |
+| `removal_threshold` | `number` | No | The depth below which `remove_base` cuts the background away, where the depth map runs from `0` to `1`. Only used when `remove_base` is `true`, but checked even when it is `false`. A high value can cut away the whole relief and leave an empty model; the task still succeeds and is charged. |
+| `base_thickness_mm` | `number` | No | The thickness of the base plate, from `0.1` to `10` millimeters. Defaults to `1`, or `0` with `remove_base` `true`. With `remove_base` `true`, leave it out or send `0`; any other value returns `400`. |
+| `bend_mode` | `off \| convex \| concave` | No | Whether to bend the relief. `off`: flat. `convex`: the front bulges outward. `concave`: the front curves inward. |
+| `bend_axis` | `xz \| yz` | No | Which edges the bend curls. `xz`: the left and right edges. `yz`: the top and bottom edges. Only used when `bend_mode` isn't `off`, but checked even when it is `off`. |
+| `bend_angle` | `number` | No | The arc the bend spans, in degrees. Below `1`, the relief stays flat. Only used when `bend_mode` isn't `off`, but checked even when it is `off`. |
+| `mesh_resolution` | `number` | No | The number of mesh points along the photo's longer side. A higher value keeps finer detail and makes larger files. At the default `1024`, the GLB file is about 40 to 50 MB and the STL file about 80 to 105 MB, and a square photo gives the larger sizes; at `2048`, about 150 MB and 300 MB. A bend makes them larger, and the STL file can reach about 800 MB at `2048`. |
+| `target_formats` | `(glb \| obj \| fbx \| stl \| usdz \| 3mf)[]` | No | The file formats to generate and return in `model_urls`; listing fewer can shorten the task. An `obj` comes with an `mtl`. STL and 3MF files keep the relief's real size. |
+| `color_mapping` | `boolean` | No | Whether to color the model with the photo. The GLB, OBJ, FBX, and USDZ files carry color. STL and 3MF files stay white. The texture is returned in `output.texture_urls`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The task ID. |
+| `type` | `string & string \| null` | No | — |
+| `status` | `string \| null` | No | Where the task is. `SUCCEEDED`, `FAILED` and `CANCELED` are final and never change. No v2 task type uses `CANCELED` today, but treat it as final. |
+| `progress` | `number \| null` | No | How much of the work is done, from 0 to 100. `100` once the task succeeds. |
+| `created_at` | `number \| null` | No | When the task was created, in Unix milliseconds. |
+| `started_at` | `number \| null \| null` | No | When a worker started the task, in Unix milliseconds. `null` until then. |
+| `finished_at` | `number \| null \| null` | No | When the task reached a final status, in Unix milliseconds. `null` until then. |
+| `expires_at` | `number \| null \| null` | No | When the links in `output` stop working, in Unix milliseconds: 3 days after `finished_at`. `null` until the task succeeds. Always `null` for the three Text to 3D types, and for Enterprise plans, which keep files indefinitely. |
+| `preceding_tasks` | `number \| null` | No | While the task is `PENDING`, its position in the queue: `1` means it starts next. `0` once it has left the queue, and always `0` in list results. |
+| `consumed_credits` | `number \| null \| null` | No | Credits charged for the task, after any refund. `0` for a failed task. `null` if the charge couldn't be read; get the task again. |
+| `task_error` | `object \| null` | No | Why the task failed. `null` unless `status` is `FAILED`. |
+| `input` | `object \| null` | No | The echo of the create request: the parameters you sent, as you sent them. Defaults you left out aren't filled in, and keys the endpoint doesn't accept are left out. An image or model sent as a data URI comes back as a short-lived link to Meshy's stored copy, or shortened to `data:...;base64,[omitted ~N]` when there is no copy; credentials are removed from presigned URLs. A task created on v1 keeps its v1 parameter names. `null` when Meshy has no saved copy of the request: for a moment right after the task is created (the create response always has it), and for some older tasks. |
+| `output` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null | null,
+  message?: string | null,
+  doc_url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+(
+  {
+  } | null
+)& (
+  {
+    model_urls?: {
+      glb?: string | null,
+      fbx?: string | null,
+      gltf?: string | null,
+      usdz?: string | null,
+      obj?: string | null,
+      mtl?: string | null,
+      vox?: string | null,
+      blend?: string | null,
+      stl?: string | null,
+      3mf?: string | null,
+      pre_remeshed_glb?: string | null
+    } | null,
+    depth_map_url?: string | null | null,
+    thumbnail_url?: string | null | null,
+    texture_urls?: {
+      base_color?: string | null | null,
+      metallic?: string | null | null,
+      roughness?: string | null | null,
+      normal?: string | null | null,
+      metallic_roughness?: string | null | null,
+      emission?: string | null | null
+    }[] | null
+  } | null
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

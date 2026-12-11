@@ -1,0 +1,965 @@
+---
+title: "PayPal API: Partner Referrals"
+sidebarTitle: "Partner Referrals"
+description: "PayPal API reference for Partner Referrals: 2 `paypal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PayPal API reference](/plugins/paypal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`partnerReferrals.create`
+
+Create partner referral
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.partnerReferrals.create({
+	operations: [{ operation: 'API_INTEGRATION' }],
+	legal_consents: [{ type: 'SHARE_DATA_CONSENT', granted: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `individual_owners` | `object[]` | No | List of owners in the account. There should be only one primary account owner which is mentioned in their role_type. |
+| `business_entity` | `object` | No | — |
+| `email` | `string` | No | The internationalized email address.Note: Up to 64 characters are allowed before and 255 characters are allowed after the @ sign. However, the generally accepted maximum length for an email address is 254 characters. The pattern verifies that an unquoted @ sign exists. |
+| `preferred_language_code` | `string` | No | The [language tag](https://tools.ietf.org/html/bcp47#section-2) for the language in which to localize the error-related strings, such as messages, issues, and suggested actions. The tag is made up of the [ISO 639-2 language code](https://www.loc.gov/standards/iso639-2/php/code_list.php), the optional [ISO-15924 script tag](https://www.unicode.org/iso15924/codelists.html), and the [ISO-3166 alpha-2 country code](/docs/integration/direct/rest/country-codes/). |
+| `tracking_id` | `string` | No | The partner's unique identifier for this customer in their system which can be used to track user in PayPal. |
+| `partner_config_override` | `object` | No | The preference to customize the web experience of the customer by overriding that is set at the Partner's Account. |
+| `financial_instruments` | `object` | No | Financial instruments attached to this account. |
+| `operations` | `object[]` | Yes | An array of operations to perform for the customer while they share their data. |
+| `products` | `(ALIPAY \| BANCONTACT \| BLIK \| EPS \| PPCP \| EXPRESS_CHECKOUT \| PAYMENT_METHODS \| ADVANCED_VAULTING \| IDEAL \| MB_WAY \| MULTIBANCO \| PAYPAL_COMMERCE_PLATFORM_BUSINESS \| PPPLUS \| PRZELEWY24 \| SATISPAY \| TRUSTLY \| WECHAT_PAY \| WEBSITE_PAYMENT_PRO \| ZETTLE \| HYPERWALLET_PAYOUTS)[]` | No | An array of PayPal products to which the partner wants to onboard the customer. |
+| `capabilities` | `(PAYPAL_WALLET_VAULTING_ADVANCED \| PAY_UPON_INVOICE \| APPLE_PAY \| GOOGLE_PAY)[]` | No | An array of capabilities which the partner wants to enable for the selected products. Supported only when products are specified. |
+| `outside_process_dependencies` | `any[]` | No | An array of dependent processes. |
+| `legal_consents` | `object[]` | Yes | An array of all consents that the partner has received from this seller. If `SHARE_DATA_CONSENT` is not granted, PayPal does not store customer data. |
+| `payout_attributes` | `object` | No | Payout specific attributes. |
+| `legal_country_code` | `string` | No | The [two-character ISO 3166-1 code](/docs/api/reference/country-codes/) that identifies the country or region.Note: The country code for Great Britain is GB and not UK as used in the top-level domain names for that country. Use the `C2` country code for China worldwide for comparable uncontrolled price (CUP) method, bank card, and cross-border transactions. |
+
+<AccordionGroup>
+<Accordion title="individual_owners full type">
+
+```text
+((
+  {
+    names?: {
+      prefix?: string,
+      given_name?: string,
+      surname?: string,
+      middle_name?: string,
+      suffix?: string,
+      full_name?: string,
+      type: LEGAL
+    }[],
+    citizenship?: string,
+    addresses?: {
+      address_line_1?: string,
+      address_line_2?: string,
+      address_line_3?: string,
+      admin_area_4?: string,
+      admin_area_3?: string,
+      admin_area_2?: string,
+      admin_area_1?: string,
+      postal_code?: string,
+      country_code: string,
+      address_details?: {
+        street_number?: string,
+        street_name?: string,
+        street_type?: string,
+        delivery_service?: string,
+        building_name?: string,
+        sub_building?: string
+      },
+      type: HOME
+    }[],
+    phones?: {
+      country_code: string,
+      national_number: string,
+      extension_number?: string,
+      type: FAX | HOME | MOBILE | OTHER | PAGER
+    }[],
+    birth_details?: {
+      date_of_birth: string
+    },
+    documents?: ((
+      {
+        labels?: string[],
+        name?: string,
+        identification_number?: string,
+        issue_date?: string,
+        expiry_date?: string,
+        issuing_country_code?: string,
+        files?: {
+          id?: string,
+          reference_url?: string,
+          content_type?: string,
+          create_time?: string,
+          size?: string
+        }[],
+        links?: {
+          href: string,
+          rel: string,
+          method?: GET | POST | PUT | DELETE | HEAD | CONNECT | OPTIONS | PATCH
+        }[]
+      }& {
+        type?: SOCIAL_SECURITY_NUMBER | EMPLOYMENT_IDENTIFICATION_NUMBER | TAX_IDENTIFICATION_NUMBER | PASSPORT_NUMBER | PENSION_FUND_ID | MEDICAL_INSURANCE_ID | CNPJ | CPF | PAN | NATIONAL_ID_CARD
+      }
+    )& any)[]
+  }& {
+    type?: PRIMARY
+  }
+)& any)[]
+```
+</Accordion>
+
+<Accordion title="business_entity full type">
+
+```text
+((
+  {
+    business_type?: {
+      type?: ANY_OTHER_BUSINESS_ENTITY | ASSOCIATION | CORPORATION | GENERAL_PARTNERSHIP | GOVERNMENT | INDIVIDUAL | LIMITED_LIABILITY_PARTNERSHIP | LIMITED_LIABILITY_PROPRIETORS | LIMITED_LIABILITY_PRIVATE_CORPORATION | LIMITED_PARTNERSHIP | LIMITED_PARTNERSHIP_PRIVATE_CORPORATION | NONPROFIT | ONLY_BUY_OR_SEND_MONEY | OTHER_CORPORATE_BODY | PARTNERSHIP | PRIVATE_PARTNERSHIP | PROPRIETORSHIP | PROPRIETORSHIP_CRAFTSMAN | PROPRIETORY_COMPANY | PRIVATE_CORPORATION | PUBLIC_COMPANY | PUBLIC_CORPORATION | PUBLIC_PARTNERSHIP | REGISTERED_COOPERATIVE,
+      subtype?: ASSO_TYPE_INCORPORATED | ASSO_TYPE_NON_INCORPORATED | GOVT_TYPE_ENTITY | GOVT_TYPE_EMANATION | GOVT_TYPE_ESTD_COMM | GOVT_TYPE_ESTD_FC | GOVT_TYPE_ESTD_ST_TR
+    },
+    business_industry?: {
+      category: string,
+      mcc_code: string,
+      subcategory: string
+    },
+    business_incorporation?: {
+      incorporation_country_code?: string,
+      incorporation_date?: string
+    },
+    names?: {
+      business_name?: string,
+      type: DOING_BUSINESS_AS | LEGAL_NAME
+    }[],
+    emails?: {
+      type: CUSTOMER_SERVICE,
+      email: string
+    }[],
+    website?: string,
+    addresses?: {
+      address_line_1?: string,
+      address_line_2?: string,
+      address_line_3?: string,
+      admin_area_4?: string,
+      admin_area_3?: string,
+      admin_area_2?: string,
+      admin_area_1?: string,
+      postal_code?: string,
+      country_code: string,
+      address_details?: {
+        street_number?: string,
+        street_name?: string,
+        street_type?: string,
+        delivery_service?: string,
+        building_name?: string,
+        sub_building?: string
+      },
+      type: WORK
+    }[],
+    phones?: {
+      country_code: string,
+      national_number: string,
+      extension_number?: string,
+      type: CUSTOMER_SERVICE | BUSINESS
+    }[],
+    documents?: ((
+      {
+        labels?: string[],
+        name?: string,
+        identification_number?: string,
+        issue_date?: string,
+        expiry_date?: string,
+        issuing_country_code?: string,
+        files?: {
+          id?: string,
+          reference_url?: string,
+          content_type?: string,
+          create_time?: string,
+          size?: string
+        }[],
+        links?: {
+          href: string,
+          rel: string,
+          method?: GET | POST | PUT | DELETE | HEAD | CONNECT | OPTIONS | PATCH
+        }[]
+      }& {
+        type?: SOCIAL_SECURITY_NUMBER | EMPLOYMENT_IDENTIFICATION_NUMBER | TAX_IDENTIFICATION_NUMBER | PASSPORT_NUMBER | PENSION_FUND_ID | MEDICAL_INSURANCE_ID | CNPJ | CPF | PAN | BUSINESS_REGISTRATION
+      }
+    )& any)[]
+  }& any
+)& {
+  beneficial_owners?: {
+    individual_beneficial_owners?: ((
+      {
+        names?: {
+          prefix?: string,
+          given_name?: string,
+          surname?: string,
+          middle_name?: string,
+          suffix?: string,
+          full_name?: string,
+          type: LEGAL
+        }[],
+        citizenship?: string,
+        addresses?: {
+          address_line_1?: string,
+          address_line_2?: string,
+          address_line_3?: string,
+          admin_area_4?: string,
+          admin_area_3?: string,
+          admin_area_2?: string,
+          admin_area_1?: string,
+          postal_code?: string,
+          country_code: string,
+          address_details?: {
+            street_number?: string,
+            street_name?: string,
+            street_type?: string,
+            delivery_service?: string,
+            building_name?: string,
+            sub_building?: string
+          },
+          type: HOME
+        }[],
+        phones?: {
+          country_code: string,
+          national_number: string,
+          extension_number?: string,
+          type: FAX | HOME | MOBILE | OTHER | PAGER
+        }[],
+        birth_details?: {
+          date_of_birth: string
+        },
+        documents?: ((
+          {
+            labels?: string[],
+            name?: string,
+            identification_number?: string,
+            issue_date?: string,
+            expiry_date?: string,
+            issuing_country_code?: string,
+            files?: {
+              id?: string,
+              reference_url?: string,
+              content_type?: string,
+              create_time?: string,
+              size?: string
+            }[],
+            links?: {
+              href: string,
+              rel: string,
+              method?: GET | POST | PUT | DELETE | HEAD | CONNECT | OPTIONS | PATCH
+            }[]
+          }& {
+            type?: SOCIAL_SECURITY_NUMBER | EMPLOYMENT_IDENTIFICATION_NUMBER | TAX_IDENTIFICATION_NUMBER | PASSPORT_NUMBER | PENSION_FUND_ID | MEDICAL_INSURANCE_ID | CNPJ | CPF | PAN | NATIONAL_ID_CARD
+          }
+        )& any)[]
+      }& {
+        percentage_of_ownership?: string
+      }
+    )& any)[],
+    business_beneficial_owners?: ((
+      {
+        business_type?: {
+          type?: ANY_OTHER_BUSINESS_ENTITY | ASSOCIATION | CORPORATION | GENERAL_PARTNERSHIP | GOVERNMENT | INDIVIDUAL | LIMITED_LIABILITY_PARTNERSHIP | LIMITED_LIABILITY_PROPRIETORS | LIMITED_LIABILITY_PRIVATE_CORPORATION | LIMITED_PARTNERSHIP | LIMITED_PARTNERSHIP_PRIVATE_CORPORATION | NONPROFIT | ONLY_BUY_OR_SEND_MONEY | OTHER_CORPORATE_BODY | PARTNERSHIP | PRIVATE_PARTNERSHIP | PROPRIETORSHIP | PROPRIETORSHIP_CRAFTSMAN | PROPRIETORY_COMPANY | PRIVATE_CORPORATION | PUBLIC_COMPANY | PUBLIC_CORPORATION | PUBLIC_PARTNERSHIP | REGISTERED_COOPERATIVE,
+          subtype?: ASSO_TYPE_INCORPORATED | ASSO_TYPE_NON_INCORPORATED | GOVT_TYPE_ENTITY | GOVT_TYPE_EMANATION | GOVT_TYPE_ESTD_COMM | GOVT_TYPE_ESTD_FC | GOVT_TYPE_ESTD_ST_TR
+        },
+        business_industry?: {
+          category: string,
+          mcc_code: string,
+          subcategory: string
+        },
+        business_incorporation?: {
+          incorporation_country_code?: string,
+          incorporation_date?: string
+        },
+        names?: {
+          business_name?: string,
+          type: DOING_BUSINESS_AS | LEGAL_NAME
+        }[],
+        emails?: {
+          type: CUSTOMER_SERVICE,
+          email: string
+        }[],
+        website?: string,
+        addresses?: {
+          address_line_1?: string,
+          address_line_2?: string,
+          address_line_3?: string,
+          admin_area_4?: string,
+          admin_area_3?: string,
+          admin_area_2?: string,
+          admin_area_1?: string,
+          postal_code?: string,
+          country_code: string,
+          address_details?: {
+            street_number?: string,
+            street_name?: string,
+            street_type?: string,
+            delivery_service?: string,
+            building_name?: string,
+            sub_building?: string
+          },
+          type: WORK
+        }[],
+        phones?: {
+          country_code: string,
+          national_number: string,
+          extension_number?: string,
+          type: CUSTOMER_SERVICE | BUSINESS
+        }[],
+        documents?: ((
+          {
+            labels?: string[],
+            name?: string,
+            identification_number?: string,
+            issue_date?: string,
+            expiry_date?: string,
+            issuing_country_code?: string,
+            files?: {
+              id?: string,
+              reference_url?: string,
+              content_type?: string,
+              create_time?: string,
+              size?: string
+            }[],
+            links?: {
+              href: string,
+              rel: string,
+              method?: GET | POST | PUT | DELETE | HEAD | CONNECT | OPTIONS | PATCH
+            }[]
+          }& {
+            type?: SOCIAL_SECURITY_NUMBER | EMPLOYMENT_IDENTIFICATION_NUMBER | TAX_IDENTIFICATION_NUMBER | PASSPORT_NUMBER | PENSION_FUND_ID | MEDICAL_INSURANCE_ID | CNPJ | CPF | PAN | BUSINESS_REGISTRATION
+          }
+        )& any)[]
+      }& {
+        percentage_of_ownership?: string
+      }
+    )& any)[]
+  },
+  annual_sales_volume_range?: {
+    minimum_amount?: {
+      currency_code: string,
+      value: string
+    },
+    maximum_amount?: {
+      currency_code: string,
+      value: string
+    }
+  },
+  average_monthly_volume_range?: {
+    minimum_amount?: {
+      currency_code: string,
+      value: string
+    },
+    maximum_amount?: {
+      currency_code: string,
+      value: string
+    }
+  },
+  purpose_code?: any,
+  business_description?: string
+})& any
+```
+</Accordion>
+
+<Accordion title="partner_config_override full type">
+
+```text
+{
+  return_url?: string,
+  return_url_description?: string,
+  show_add_credit_card?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="financial_instruments full type">
+
+```text
+{
+  banks?: {
+    nick_name?: string,
+    account_number: string,
+    account_type: CHECKING | SAVINGS,
+    currency_code?: string,
+    identifiers?: {
+      type?: BANK_CODE | BI_CODE | BRANCH_CODE | ROUTING_NUMBER_1 | ROUTING_NUMBER_2 | ROUTING_NUMBER_3 | SWIFT_CODE | INTERMEDIARY_SWIFT_CODE | BBAN | BBAN_ENCRYPTED | BBAN_HMAC | AGGREGATOR_YODLEE,
+      value?: string
+    }[],
+    branch_location?: {
+      address_line_1?: string,
+      address_line_2?: string,
+      admin_area_2?: string,
+      admin_area_1?: string,
+      postal_code?: string,
+      country_code: string
+    },
+    mandate?: {
+      accepted: boolean
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+{
+  operation: API_INTEGRATION | BANK_ADDITION | BILLING_AGREEMENT | CONTEXTUAL_MARKETING_CONSENT | OFFLINE_ONBOARDING | SALESFORCE_REFERRAL,
+  api_integration_preference?: {
+    classic_api_integration?: {
+    },
+    rest_api_integration?: {
+      integration_method?: BRAINTREE | PAYPAL | SDK,
+      integration_type: FIRST_PARTY | THIRD_PARTY,
+      first_party_details?: {
+        features: (PAYOUTS | PAYMENT | REFUND | FUTURE_PAYMENT | DIRECT_PAYMENT | PARTNER_FEE | DELAY_FUNDS_DISBURSEMENT | READ_SELLER_DISPUTE | UPDATE_SELLER_DISPUTE | ADVANCED_TRANSACTIONS_SEARCH | SWEEP_FUNDS_EXTERNAL_SINK | ACCESS_MERCHANT_INFORMATION | TRACKING_SHIPMENT_READWRITE | INVOICE_READ_WRITE | DISPUTE_READ_BUYER | UPDATE_CUSTOMER_DISPUTES | VAULT | BILLING_AGREEMENT | WITHDRAWALS | LINKED_FINANCIAL_INSTRUMENTS | USER_PROFILE | TRANSACTION_RISK_DATA | PAYPAL_BALANCE | EXCHANGE_CURRENCY)[],
+        seller_nonce: string
+      },
+      third_party_details?: {
+        features?: (PAYOUTS | PAYMENT | REFUND | FUTURE_PAYMENT | DIRECT_PAYMENT | PARTNER_FEE | DELAY_FUNDS_DISBURSEMENT | READ_SELLER_DISPUTE | UPDATE_SELLER_DISPUTE | ADVANCED_TRANSACTIONS_SEARCH | SWEEP_FUNDS_EXTERNAL_SINK | ACCESS_MERCHANT_INFORMATION | TRACKING_SHIPMENT_READWRITE | INVOICE_READ_WRITE | DISPUTE_READ_BUYER | UPDATE_CUSTOMER_DISPUTES | VAULT | BILLING_AGREEMENT | WITHDRAWALS | LINKED_FINANCIAL_INSTRUMENTS | USER_PROFILE | TRANSACTION_RISK_DATA | PAYPAL_BALANCE | EXCHANGE_CURRENCY)[],
+        signup_mode?: VERIFY_WITH_PAYPAL,
+        organization?: string
+      }
+    }
+  },
+  offline_onboarding_preference?: {
+  },
+  billing_agreement?: {
+    description?: string,
+    billing_experience_preference?: {
+      experience_id?: string,
+      billing_context_set?: boolean
+    },
+    merchant_custom_data?: string,
+    approval_url?: string,
+    ec_token?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="legal_consents full type">
+
+```text
+{
+  type: SHARE_DATA_CONSENT,
+  granted: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="payout_attributes full type">
+
+```text
+{
+  marketplace?: boolean,
+  kyc_required?: boolean,
+  country_transfer_method_currency_selection?: {
+    country?: string,
+    transfer_methods?: {
+      transfer_method_type?: BANK_ACCOUNT | PAYPAL | VENMO | WIRE_ACCOUNT,
+      currencies?: string[]
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/overview/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`partnerReferrals.get`
+
+Show referral data
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.partnerReferrals.get({ partner_referral_id: 'ZjcyODU4ZWYtYTA1OC00ODIwLTk2M2EtOTZkZWQ4NmQwYzI3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partner_referral_id` | `string` | Yes | The ID of the partner-referrals data for which to show details. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partner_referral_id` | `string \| null` | No | The ID to access the customer's data shared by the partner with PayPal. |
+| `submitter_payer_id` | `string \| null` | No | The payer ID of the partner who shared the referral data. |
+| `submitter_client_id` | `string \| null` | No | The client ID of the partner who shared the referral data. This cliend ID will be returned only when the caller is determined as an internal partner, which means the scope of the caller's security context only have "https://uri.paypal.com/services/customer/partner-referrals", For more information, see Api Actor type in Typhoon service. |
+| `referral_data` | `object \| null` | No | The customer's referral data that partners share with PayPal. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/overview/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="referral_data full type">
+
+```text
+{
+  individual_owners?: ((
+    {
+      id?: string | null,
+      names?: {
+        prefix?: string | null,
+        given_name?: string | null,
+        surname?: string | null,
+        middle_name?: string | null,
+        suffix?: string | null,
+        full_name?: string | null,
+        type?: string | null
+      }[] | null,
+      citizenship?: string | null,
+      addresses?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        admin_area_4?: string | null,
+        admin_area_3?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        address_details?: {
+          street_number?: string | null,
+          street_name?: string | null,
+          street_type?: string | null,
+          delivery_service?: string | null,
+          building_name?: string | null,
+          sub_building?: string | null
+        } | null,
+        type?: string | null
+      }[] | null,
+      phones?: {
+        country_code?: string | null,
+        national_number?: string | null,
+        extension_number?: string | null,
+        type?: string | null
+      }[] | null,
+      birth_details?: {
+        date_of_birth?: string | null
+      } | null,
+      documents?: ((
+        {
+          id?: string | null,
+          labels?: string[] | null,
+          name?: string | null,
+          identification_number?: string | null,
+          issue_date?: string | null,
+          expiry_date?: string | null,
+          issuing_country_code?: string | null,
+          files?: {
+            id?: string | null,
+            reference_url?: string | null,
+            content_type?: string | null,
+            create_time?: string | null,
+            size?: string | null
+          }[] | null,
+          links?: {
+            href?: string | null,
+            rel?: string | null,
+            method?: string | null
+          }[] | null
+        }& {
+          type?: string | null
+        }
+      )& any)[] | null
+    }& {
+      type?: string | null
+    }
+  )& any)[] | null,
+  business_entity?: ((
+    {
+      business_type?: {
+        type?: string | null,
+        subtype?: string | null
+      } | null,
+      business_industry?: {
+        category?: string | null,
+        mcc_code?: string | null,
+        subcategory?: string | null
+      } | null,
+      business_incorporation?: {
+        incorporation_country_code?: string | null,
+        incorporation_date?: string | null
+      } | null,
+      names?: {
+        business_name?: string | null,
+        type?: string | null
+      }[] | null,
+      emails?: {
+        type?: string | null,
+        email?: string | null
+      }[] | null,
+      website?: string | null,
+      addresses?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        admin_area_4?: string | null,
+        admin_area_3?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        address_details?: {
+          street_number?: string | null,
+          street_name?: string | null,
+          street_type?: string | null,
+          delivery_service?: string | null,
+          building_name?: string | null,
+          sub_building?: string | null
+        } | null,
+        type?: string | null
+      }[] | null,
+      phones?: {
+        country_code?: string | null,
+        national_number?: string | null,
+        extension_number?: string | null,
+        type?: string | null
+      }[] | null,
+      documents?: ((
+        {
+          id?: string | null,
+          labels?: string[] | null,
+          name?: string | null,
+          identification_number?: string | null,
+          issue_date?: string | null,
+          expiry_date?: string | null,
+          issuing_country_code?: string | null,
+          files?: {
+            id?: string | null,
+            reference_url?: string | null,
+            content_type?: string | null,
+            create_time?: string | null,
+            size?: string | null
+          }[] | null,
+          links?: {
+            href?: string | null,
+            rel?: string | null,
+            method?: string | null
+          }[] | null
+        }& {
+          type?: string | null
+        }
+      )& any)[] | null
+    }& any
+  )& {
+    beneficial_owners?: {
+      individual_beneficial_owners?: ((
+        {
+          id?: string | null,
+          names?: {
+            prefix?: string | null,
+            given_name?: string | null,
+            surname?: string | null,
+            middle_name?: string | null,
+            suffix?: string | null,
+            full_name?: string | null,
+            type?: string | null
+          }[] | null,
+          citizenship?: string | null,
+          addresses?: {
+            address_line_1?: string | null,
+            address_line_2?: string | null,
+            address_line_3?: string | null,
+            admin_area_4?: string | null,
+            admin_area_3?: string | null,
+            admin_area_2?: string | null,
+            admin_area_1?: string | null,
+            postal_code?: string | null,
+            country_code?: string | null,
+            address_details?: {
+              street_number?: string | null,
+              street_name?: string | null,
+              street_type?: string | null,
+              delivery_service?: string | null,
+              building_name?: string | null,
+              sub_building?: string | null
+            } | null,
+            type?: string | null
+          }[] | null,
+          phones?: {
+            country_code?: string | null,
+            national_number?: string | null,
+            extension_number?: string | null,
+            type?: string | null
+          }[] | null,
+          birth_details?: {
+            date_of_birth?: string | null
+          } | null,
+          documents?: ((
+            {
+              id?: string | null,
+              labels?: string[] | null,
+              name?: string | null,
+              identification_number?: string | null,
+              issue_date?: string | null,
+              expiry_date?: string | null,
+              issuing_country_code?: string | null,
+              files?: {
+                id?: string | null,
+                reference_url?: string | null,
+                content_type?: string | null,
+                create_time?: string | null,
+                size?: string | null
+              }[] | null,
+              links?: {
+                href?: string | null,
+                rel?: string | null,
+                method?: string | null
+              }[] | null
+            }& {
+              type?: string | null
+            }
+          )& any)[] | null
+        }& {
+          percentage_of_ownership?: string | null
+        }
+      )& any)[] | null,
+      business_beneficial_owners?: ((
+        {
+          business_type?: {
+            type?: string | null,
+            subtype?: string | null
+          } | null,
+          business_industry?: {
+            category?: string | null,
+            mcc_code?: string | null,
+            subcategory?: string | null
+          } | null,
+          business_incorporation?: {
+            incorporation_country_code?: string | null,
+            incorporation_date?: string | null
+          } | null,
+          names?: {
+            business_name?: string | null,
+            type?: string | null
+          }[] | null,
+          emails?: {
+            type?: string | null,
+            email?: string | null
+          }[] | null,
+          website?: string | null,
+          addresses?: {
+            address_line_1?: string | null,
+            address_line_2?: string | null,
+            address_line_3?: string | null,
+            admin_area_4?: string | null,
+            admin_area_3?: string | null,
+            admin_area_2?: string | null,
+            admin_area_1?: string | null,
+            postal_code?: string | null,
+            country_code?: string | null,
+            address_details?: {
+              street_number?: string | null,
+              street_name?: string | null,
+              street_type?: string | null,
+              delivery_service?: string | null,
+              building_name?: string | null,
+              sub_building?: string | null
+            } | null,
+            type?: string | null
+          }[] | null,
+          phones?: {
+            country_code?: string | null,
+            national_number?: string | null,
+            extension_number?: string | null,
+            type?: string | null
+          }[] | null,
+          documents?: ((
+            {
+              id?: string | null,
+              labels?: string[] | null,
+              name?: string | null,
+              identification_number?: string | null,
+              issue_date?: string | null,
+              expiry_date?: string | null,
+              issuing_country_code?: string | null,
+              files?: {
+                id?: string | null,
+                reference_url?: string | null,
+                content_type?: string | null,
+                create_time?: string | null,
+                size?: string | null
+              }[] | null,
+              links?: {
+                href?: string | null,
+                rel?: string | null,
+                method?: string | null
+              }[] | null
+            }& {
+              type?: string | null
+            }
+          )& any)[] | null
+        }& {
+          percentage_of_ownership?: string | null
+        }
+      )& any)[] | null
+    } | null,
+    annual_sales_volume_range?: {
+      minimum_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      maximum_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    average_monthly_volume_range?: {
+      minimum_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      maximum_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    purpose_code?: any | null,
+    business_description?: string | null
+  })& any | null,
+  email?: string | null,
+  preferred_language_code?: string | null,
+  tracking_id?: string | null,
+  partner_config_override?: {
+    return_url?: string | null,
+    return_url_description?: string | null,
+    show_add_credit_card?: boolean | null
+  } | null,
+  financial_instruments?: {
+    banks?: {
+      nick_name?: string | null,
+      account_number?: string | null,
+      account_type?: string | null,
+      currency_code?: string | null,
+      identifiers?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null,
+      branch_location?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null
+      } | null,
+      mandate?: {
+        accepted?: boolean | null
+      } | null
+    }[] | null
+  } | null,
+  operations?: {
+    operation?: string | null,
+    api_integration_preference?: {
+      classic_api_integration?: {
+      } | null,
+      rest_api_integration?: {
+        integration_method?: string | null,
+        integration_type?: string | null,
+        first_party_details?: {
+          features?: string[] | null,
+          seller_nonce?: string | null
+        } | null,
+        third_party_details?: {
+          features?: string[] | null,
+          signup_mode?: string | null,
+          organization?: string | null
+        } | null
+      } | null
+    } | null,
+    offline_onboarding_preference?: {
+    } | null,
+    billing_agreement?: {
+      description?: string | null,
+      billing_experience_preference?: {
+        experience_id?: string | null,
+        billing_context_set?: boolean | null
+      } | null,
+      merchant_custom_data?: string | null,
+      approval_url?: string | null,
+      ec_token?: string | null
+    } | null
+  }[] | null,
+  products?: string[] | null,
+  capabilities?: string[] | null,
+  outside_process_dependencies?: any[] | null,
+  legal_consents?: {
+    type?: string | null,
+    granted?: boolean | null
+  }[] | null,
+  payout_attributes?: {
+    marketplace?: boolean | null,
+    kyc_required?: boolean | null,
+    country_transfer_method_currency_selection?: {
+      country?: string | null,
+      transfer_methods?: {
+        transfer_method_type?: string | null,
+        currencies?: string[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  legal_country_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

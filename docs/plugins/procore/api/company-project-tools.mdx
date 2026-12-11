@@ -1,0 +1,77 @@
+---
+title: "Procore API: Company Project Tools"
+sidebarTitle: "Company Project Tools"
+description: "Procore API reference for Company Project Tools: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`companyProjectTools.list`
+
+List project tools. Returns projects under a company that have a project-scoped tool for the given `engine_name`, with each project's active state and whether the tool is active on that project. Without filters all projects are returned regardless of status. Use `filters[tool_active]` and `filters[project_active]` to narrow results, or `filters[name]` to search by project name. A tool is considered active when both `is_active` and `is_available` are true, matching the criteria used by `Project#has_active_tool?`. `name` is the project's display name: it's prefixed with the project number (e.g. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyProjectTools.list({ company_id: '8', engine_name: '129492' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `engine_name` | `string` | Yes | Engine name of the project tool to list (e.g. `assets`, `rfi`). |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `string` | No | Comma-separated list of fields to sort by, applied in order. Prefix a field with `-` to sort it descending. For example, `sort=-project_active,name` returns active projects first, then inactive ones, alphabetically by name within each group. Defaults to ascending project id when omitted. Supported fields: `name`, `project_active`, `tool_active`. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  tool_active?: boolean,
+  project_active?: boolean,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    project_active?: boolean | null,
+    tool_active?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

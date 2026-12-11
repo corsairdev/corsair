@@ -1,0 +1,539 @@
+---
+title: "Voiceflow API: Functions"
+sidebarTitle: "Functions"
+description: "Voiceflow API reference for Functions: 9 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`functions.check`
+
+Run a function's saved code on test cases and compare the results.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.functions.check({
+	functionID: '6745c1a9e3b0f2a1d4c8e908',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	cases: [{
+		name: 'Shipped order',
+		inputs: { orderId: '4821' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionID` | `string` | Yes | — |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `cases` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cases full type">
+
+```text
+{
+  name: string,
+  inputs: Record<string, string>,
+  expectPath?: string,
+  expectOutputs?: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  checked?: boolean | null,
+  reason?: string | null
+} | {
+  checked?: boolean | null,
+  functionID?: string | null,
+  summary?: string | null,
+  cases?: {
+    name?: string | null,
+    ran?: boolean | null,
+    success?: boolean | null,
+    path?: string | null | null,
+    outputs?: Record<string, any> | null,
+    error?: string | null | null,
+    matched?: boolean | null,
+    mismatches?: string[] | null,
+    uncompared?: string[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`functions.create`
+
+Adds a function to the environment, custom JavaScript that runs in Voiceflow’s sandbox and returns through a named path. The response carries the ID that later calls address it by.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.functions.create({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	name: 'Check order status',
+	code: 'export default async function main(args) { return { next: { path: \'success\' } }; }',
+	description: 'Looks up an order by number and returns its status.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `name` | `string` | Yes | — |
+| `code` | `string` | Yes | The JavaScript source code executed when the function runs. |
+| `settings` | `object \| null` | No | — |
+| `description` | `string \| null` | No | A human-readable description of what the function does. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  timeoutMs?: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `function` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="function full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null,
+  image?: string | null | null,
+  settings?: {
+    timeoutMs?: number | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  pathOrder?: string[] | null,
+  description?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`functions.createMany`
+
+Adds several functions to the environment in one request, each taking the fields the single-create call takes. The response carries the created functions in the same shape the list call returns.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.functions.createMany({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	functions: [{ name: 'Check order status', code: 'export default async function main(args) { return { next: { path: \'success\' } }; }' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `functions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="functions full type">
+
+```text
+{
+  name: string,
+  code: string,
+  settings?: {
+    timeoutMs?: number
+  } | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="functions full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null,
+  image?: string | null | null,
+  settings?: {
+    timeoutMs?: number | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  pathOrder?: string[] | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`functions.delete`
+
+Deletes a single function by ID. A function is custom JavaScript that runs in Voiceflow’s sandbox and returns through a named path. The response carries only a confirmation message, so refetch the functions to see what is left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.functions.delete({ functionID: '6745c1a9e3b0f2a1d4c8e908', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionID` | `string` | Yes | The ID of the function to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## execute
+
+`functions.execute`
+
+Runs the saved draft of a function once with the inputs in the body, without compiling the agent or starting a conversation. The run stops at the function's timeout or 18 seconds, whichever is shorter, and nothing is saved.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.functions.execute({
+	functionID: '6745c1a9e3b0f2a1d4c8e908',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	inputs: { orderId: '4821' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionID` | `string` | Yes | The ID of the function to execute. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `inputs` | `Record<string, string>` | No | A value for each of the function's input variables, keyed by input name. Every declared input needs a value, and a name the function does not declare is refused. List them with get_schema. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the tool ran and reported no error. |
+| `latencyMs` | `number \| null` | No | How long the run took, in milliseconds, measured by this API around the call. |
+| `error` | `string \| null \| null` | No | Why the run failed when `success` is false, otherwise null. Secret values read `[secret]`. |
+| `truncated` | `boolean \| null` | No | Whether a returned payload was over 64 KB and was cut to its first 64 KB of JSON text, which then arrives as a string. |
+| `output` | `object \| null` | No | What the function returned, on failure too. Null only when general-runtime did not answer in time. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  outputVars?: Record<string, any> | null,
+  path?: string | null | null,
+  traces?: {
+    type?: string | null,
+    payload?: any | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`functions.get`
+
+Returns a single function by ID, with the fields that define it. A function is custom JavaScript that runs in Voiceflow’s sandbox and returns through a named path.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.functions.get({ functionID: '6745c1a9e3b0f2a1d4c8e908', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionID` | `string` | Yes | The ID of the function to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `function` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="function full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null,
+  image?: string | null | null,
+  settings?: {
+    timeoutMs?: number | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  pathOrder?: string[] | null,
+  description?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSchema
+
+`functions.getSchema`
+
+Returns what a function takes and gives back: its input variables, its output variables, and its exit paths, read from the environment's draft. Call it before executing to learn the input names.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.functions.getSchema({ functionID: '6745c1a9e3b0f2a1d4c8e908', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionID` | `string` | Yes | The ID of the function whose schema to read. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputs` | `object[] \| null` | No | The inputs execute takes, one per input variable, sorted by name. Every one is a required string. |
+| `outputs` | `object[] \| null` | No | The output variables the function may return, sorted by name. |
+| `paths` | `string[] \| null` | No | The exit path names the function may return with `next: { path }`, in path order. |
+
+<AccordionGroup>
+<Accordion title="inputs full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="outputs full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`functions.list`
+
+Returns every function in the environment. A function is custom JavaScript that runs in Voiceflow’s sandbox and returns through a named path. The call takes no paging parameters, so one request yields the whole set.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.functions.list({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="functions full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null,
+  image?: string | null | null,
+  settings?: {
+    timeoutMs?: number | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  pathOrder?: string[] | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`functions.update`
+
+Changes an existing function in place. The response carries only a confirmation message, so refetch the function to read its new values.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.functions.update({
+	functionID: '6745c1a9e3b0f2a1d4c8e908',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	code: 'export default async function main(args) { return { next: { path: args.inputVars.orderId ? \'success\' : \'not_found\' } }; }',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `functionID` | `string` | Yes | The ID of the function to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `name` | `string` | No | — |
+| `code` | `string` | No | The JavaScript source code executed when the function runs. |
+| `settings` | `object \| null` | No | — |
+| `pathOrder` | `string[]` | No | An ordered list of path IDs controlling the display order of the function's exit paths. |
+| `description` | `string \| null` | No | A human-readable description of what the function does. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  timeoutMs?: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+

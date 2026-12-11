@@ -1,0 +1,258 @@
+---
+title: "Rebrandly API: Link Rotator"
+sidebarTitle: "Link Rotator"
+description: "Rebrandly API reference for Link Rotator: 6 `rebrandly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rebrandly API reference](/plugins/rebrandly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`linkRotator.create`
+
+Create a new rotator rule for traffic distribution. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Link Type: Rotator links only. Sends a share of the live link's visitors to the rule's destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.linkRotator.create({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9', destination: 'https://www.contoso.com/spring-sale-b', weight: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+| `destination` | `string` | Yes | Target destination URL |
+| `weight` | `number` | No | Traffic weight percentage (0-100) |
+| `rank` | `number` | No | Rule priority/rank |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Rule public ID |
+| `rank` | `number \| null` | No | Rule priority/rank |
+| `destination` | `string \| null` | No | Target destination URL |
+| `weight` | `number \| null` | No | Traffic weight percentage (0-100) |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteAll
+
+`linkRotator.deleteAll`
+
+Delete all rotator rules for the link. Blocked by: Link deleted (status=3); Revoked workspace. Removes every rotator rule of the link.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rebrandly.api.linkRotator.deleteAll({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`linkRotator.get`
+
+Get details of a specific rotator rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.linkRotator.get({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9', rule_id: 'e75d3e3fab4b4c8dafa1ab9c4d5e6f7a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+| `rule_id` | `string` | Yes | Rotator rule public ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Rule public ID |
+| `rank` | `number \| null` | No | Rule priority/rank |
+| `destination` | `string \| null` | No | Target destination URL |
+| `weight` | `number \| null` | No | Traffic weight percentage (0-100) |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`linkRotator.list`
+
+List all rotator rules for a link. Rotator rules distribute traffic across multiple destinations based on weight or round-robin. Blocked by: Link deleted (status=3). Link Type: Rotator links only.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.linkRotator.list({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  rank?: number | null,
+  destination?: string | null,
+  weight?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceAll
+
+`linkRotator.replaceAll`
+
+Replace all rotator rules for the link with a new set. Blocked by: Link deleted (status=3); Revoked workspace. Replaces every rotator rule of the link with `rules`: a rule left out is removed (read them first with linkRotator.list), which changes where its visitors go.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.linkRotator.replaceAll({
+	link_id: 'a1ec86bf91bfe763ad02f602259ea0a9',
+	rules: [{ destination: 'https://www.contoso.com/spring-sale-a', weight: 50 }, { destination: 'https://www.contoso.com/spring-sale-b', weight: 50 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+| `rules` | `object[]` | Yes | Complete list of rotator rules |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  destination: string,
+  weight?: number,
+  rank?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  rank?: number | null,
+  destination?: string | null,
+  weight?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`linkRotator.update`
+
+Update a single rotator rule. Blocked by: Link deleted (status=3); Revoked workspace. Changes where a share of the live link's visitors go.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.linkRotator.update({
+	link_id: 'a1ec86bf91bfe763ad02f602259ea0a9',
+	rule_id: 'e75d3e3fab4b4c8dafa1ab9c4d5e6f7a',
+	destination: 'https://www.contoso.com/spring-sale-b',
+	weight: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+| `rule_id` | `string` | Yes | Rotator rule public ID |
+| `destination` | `string` | Yes | Target destination URL |
+| `weight` | `number` | No | Traffic weight percentage (0-100) |
+| `rank` | `number` | No | Rule priority/rank |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Rule public ID |
+| `rank` | `number \| null` | No | Rule priority/rank |
+| `destination` | `string \| null` | No | Target destination URL |
+| `weight` | `number \| null` | No | Traffic weight percentage (0-100) |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+

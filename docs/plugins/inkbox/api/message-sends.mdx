@@ -1,0 +1,48 @@
+---
+title: "Inkbox API: Message Sends"
+sidebarTitle: "Message Sends"
+description: "Inkbox API reference for Message Sends: 1 `inkbox.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## lookup
+
+`messageSends.lookup`
+
+Recovers the message ID of an earlier send (email, SMS, iMessage or WhatsApp) from its idempotency key, `sender_kind`, `sender_id` and `operation`. Read-only; sends nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.messageSends.lookup({
+	sender_kind: 'mailbox',
+	sender_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	operation: 'mail.send',
+	idempotencyKey: 'send-2026-11-23-001',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sender_kind` | `mailbox \| phone_number \| imessage_identity \| whatsapp_identity` | Yes | — |
+| `sender_id` | `string` | Yes | — |
+| `operation` | `mail.send \| mail.reply \| mail.reply_all \| mail.forward \| text.send \| imessage.send \| whatsapp.send` | Yes | — |
+| `idempotencyKey` | `string` | Yes | The Idempotency-Key the earlier request was sent with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | — |
+
+
+
+---
+

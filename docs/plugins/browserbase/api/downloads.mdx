@@ -1,0 +1,134 @@
+---
+title: "Browserbase API: Downloads"
+sidebarTitle: "Downloads"
+description: "Browserbase API reference for Downloads: 3 `browserbase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Browserbase API reference](/plugins/browserbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`downloads.delete`
+
+Delete a Download. Delete a download file from storage and mark as deleted. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.browserbase.api.downloads.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The download ID to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Browserbase accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`downloads.get`
+
+Get a Download. Get download metadata (Accept: application/json) or file content (Accept: application/octet-stream).
+
+**Risk:** `read`
+
+```ts
+await corsair.browserbase.api.downloads.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The download ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the download. |
+| `sessionId` | `string \| null` | No | The Session ID this download belongs to. |
+| `filename` | `string \| null` | No | The filename of the downloaded file. |
+| `mimeType` | `string \| null` | No | The MIME type of the file. |
+| `size` | `number \| null` | No | File size in bytes. |
+| `checksum` | `string \| null` | No | SHA256 checksum of the file. |
+| `createdAt` | `string \| null` | No | Timestamp when the file was downloaded. |
+
+
+
+---
+
+## list
+
+`downloads.list`
+
+List Downloads. List all downloads for a session with optional filtering and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.browserbase.api.downloads.list({ sessionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | Filter downloads by session ID (required). |
+| `filename` | `string` | No | Filter by exact filename match. |
+| `mimeType` | `string` | No | Filter by MIME type. |
+| `minSize` | `number` | No | Minimum file size in bytes. |
+| `maxSize` | `number` | No | Maximum file size in bytes. |
+| `createdAfter` | `string` | No | Filter downloads created on or after this timestamp. |
+| `createdBefore` | `string` | No | Filter downloads created on or before this timestamp. |
+| `limit` | `number` | No | Maximum number of results to return. |
+| `offset` | `number` | No | Number of results to skip for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downloads` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Total count of matching downloads. |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="downloads full type">
+
+```text
+{
+  id?: string | null,
+  sessionId?: string | null,
+  filename?: string | null,
+  mimeType?: string | null,
+  size?: number | null,
+  checksum?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

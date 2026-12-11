@@ -1,0 +1,125 @@
+---
+title: "Maritime API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Maritime API reference for Api Keys: 3 `maritime.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maritime API reference](/plugins/maritime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Create a new API key
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.apiKeys.create({ name: 'build-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Human-readable name for this key |
+| `scopes` | `string[]` | No | Scopes: provision (create), deploy (lifecycle/chat), secrets (env vars), manage (delete + everything, wildcard). fleet grants the automatically bound fleet; nova is legacy and exclusive. Defaults to full access; pass a narrower set to restrict a key. |
+| `expires_in_days` | `number \| null` | No | Key expiry in days from now. Null = never expires |
+| `project_id` | `string \| null` | No | Restrict this key to one project (plan 22 §3). Scoped keys only work on the /api/v1 partner surface (front door, usage) for that project; every other endpoint rejects them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `key_prefix` | `string \| null` | No | — |
+| `scopes` | `string[] \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `project_id` | `string \| null \| null` | No | — |
+| `fleet_id` | `string \| null \| null` | No | — |
+| `last_used_at` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `computer_sessions_30d` | `number \| null` | No | — |
+| `raw_key` | `string \| null` | No | Full API key. Store securely, shown only once |
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+List the account's API keys with their scopes (no secrets)
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.apiKeys.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  key_prefix?: string | null,
+  scopes?: string[] | null,
+  is_active?: boolean | null,
+  project_id?: string | null | null,
+  fleet_id?: string | null | null,
+  last_used_at?: string | null | null,
+  expires_at?: string | null | null,
+  created_at?: string | null,
+  computer_sessions_30d?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## revoke
+
+`apiKeys.revoke`
+
+Revoke an account API key; it stops working at once
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.apiKeys.revoke({ key_id: 'key_1m9x4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,104 @@
+---
+title: "Scrapfly API: Extraction"
+sidebarTitle: "Extraction"
+description: "Scrapfly API reference for Extraction: 1 `scrapfly.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Scrapfly API reference](/plugins/scrapfly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## extract
+
+`extraction.extract`
+
+Extract structured data from a document you send, with a template, an LLM prompt or an AI model.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.extraction.extract({
+	content_type: 'text/html',
+	extraction_model: 'product',
+	url: 'https://web-scraping.dev/product/1',
+	body: '<html><body><h1>Box of Chocolate Candy</h1><span class="price">$9.99</span></body></html>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type` | `string` | Yes | Content type of document in body. Use this parameter or `content-type` header. Parameter takes priority over header. Examples: `text/html`, `text/markdown`, `text/plain`. |
+| `extraction_template` | `string` | No | Define an extraction template for structured data. Use ephemeral (on-the-fly) or stored template by name. Examples: `ephemeral:base64(json_template)`. |
+| `extraction_prompt` | `string` | No | LLM instruction to extract data or ask questions. Examples: `Summarize this document`. |
+| `extraction_model` | `string` | No | AI auto-extraction for structured data using predefined models. Examples: `product`, `article`, `review_list`. |
+| `url` | `string` | No | Base URL to transform relative URLs to absolute. Examples: `https://example.com/page`. |
+| `charset` | `string` | No | Document charset. Use `auto` for detection. Bad charset causes display issues (accents, special chars). Default: auto. Examples: `utf-8`, `ascii`, `auto`. |
+| `timeout` | `number` | No | Maximum time in seconds for extraction processing. Useful for complex extractions on large documents. Default: 60. Examples: `60`, `120`, `155`. |
+| `webhook_name` | `string` | No | Queue request and send response to webhook endpoint. Create webhooks in your dashboard. Examples: `my-webhook-name`. |
+| `body` | `string` | Yes | The document to extract from (HTML, Markdown, text, JSON, ...), in the content_type you give. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `data_quality` | `object \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  currency?: any | null,
+  price?: any | null,
+  aggregate_rating?: any | null,
+  bidding?: any | null,
+  brand?: any | null,
+  breadcrumbs?: any | null,
+  canonical_url?: any | null,
+  color?: any | null,
+  delivery?: any | null,
+  description?: any | null,
+  description_markdown?: any | null,
+  identifiers?: any | null,
+  images?: any | null,
+  main_category?: any | null,
+  main_image?: any | null,
+  name?: any | null,
+  offers?: any[] | null,
+  related_products?: any | null,
+  reviews?: any | null,
+  secondary_category?: any | null,
+  size?: any | null,
+  sizes?: any | null,
+  specifications?: any | null,
+  style?: any | null,
+  url?: any | null,
+  variants?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data_quality full type">
+
+```text
+{
+  errors?: any | null,
+  fulfilled?: any | null,
+  fulfillment_percent?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

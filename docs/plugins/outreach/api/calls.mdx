@@ -1,0 +1,801 @@
+---
+title: "Outreach API: Calls"
+sidebarTitle: "Calls"
+description: "Outreach API reference for Calls: 5 `outreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Outreach API reference](/plugins/outreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calls.create`
+
+Create a New Call. A log of an inbound or outbound call made with a prospect. With `relationships.task.meta.complete: true` it completes the call task, and a `sequenceAction` (Advance, Finish, Finish - No Reply, Finish - Replied) moves or ends the prospect's sequence: completing a sequence task advances the sequence, which can send the next email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outreach.api.calls.create({
+	attributes: { direction: 'outbound', note: 'Meeting Booked!', outcome: 'completed' },
+	relationships: {
+		prospect: {
+			data: { type: 'prospect', id: 1 },
+		},
+		task: {
+			data: { type: 'task', id: 1 },
+			meta: { complete: true },
+		},
+		user: {
+			data: { type: 'user', id: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object` | No | — |
+| `relationships` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  answeredAt?: string | null,
+  completedAt?: string | null,
+  dialedAt?: string | null,
+  direction?: inbound | outbound | null,
+  externalVendor?: string | null,
+  from?: string | null,
+  note?: string | null,
+  outcome?: string | null,
+  recordingUrl?: string | null,
+  returnedAt?: string | null,
+  sequenceAction?: Advance | Finish | Finish - No Reply | Finish - Replied | null,
+  shouldRecordCall?: boolean | null,
+  tags?: string[] | null,
+  to?: string | null,
+  userCallType?: bridge | voip | null,
+  vendorCallId?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  callDisposition?: {
+    data: {
+      id?: number,
+      type?: callDisposition
+    } | null
+  },
+  callPurpose?: {
+    data: {
+      id?: number,
+      type?: callPurpose
+    } | null
+  },
+  opportunity?: {
+    data: {
+      id?: number,
+      type?: opportunity
+    } | null
+  },
+  phoneNumber?: {
+    data: {
+      id?: number,
+      type?: phoneNumber
+    } | null
+  },
+  prospect?: {
+    data: {
+      id?: number,
+      type?: prospect
+    } | null
+  },
+  sequence?: {
+    data: {
+      id?: number,
+      type?: sequence
+    } | null
+  },
+  sequenceState?: {
+    data: {
+      id?: number,
+      type?: sequenceState
+    } | null
+  },
+  sequenceStep?: {
+    data: {
+      id?: number,
+      type?: sequenceStep
+    } | null
+  },
+  task?: {
+    data: {
+      id?: number,
+      type?: task
+    } | null,
+    meta?: {
+      complete?: boolean
+    }
+  },
+  user?: {
+    data: {
+      id?: number,
+      type?: user
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A log of an inbound or outbound call made with a prospect. |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+    answeredAt?: string | null | null,
+    completedAt?: string | null | null,
+    createdAt?: string | null | null,
+    dialedAt?: string | null | null,
+    direction?: string | null | null,
+    externalVendor?: string | null | null,
+    from?: string | null | null,
+    note?: string | null | null,
+    outcome?: string | null | null,
+    returnedAt?: string | null | null,
+    sequenceAction?: string | null | null,
+    shouldRecordCall?: boolean | null | null,
+    state?: string | null | null,
+    stateChangedAt?: string | null | null,
+    tags?: string[] | null | null,
+    to?: string | null | null,
+    uid?: string | null | null,
+    updatedAt?: string | null | null,
+    userCallType?: string | null | null,
+    vendorCallId?: string | null | null
+  } | null,
+  relationships?: {
+    associatedId?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    callDisposition?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    callPurpose?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    opportunity?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    phoneNumber?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    prospect?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    sequence?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    sequenceState?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    sequenceStep?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    task?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    user?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  meta?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`calls.delete`
+
+Delete an Existing Call by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.outreach.api.calls.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`calls.get`
+
+Get a Call by ID. A log of an inbound or outbound call made with a prospect.
+
+**Risk:** `read`
+
+```ts
+await corsair.outreach.api.calls.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `include` | `string` | No | Comma-separated relationships to return in `included` (e.g. `account,owner`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (e.g. `{"prospect": "firstName,lastName"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A log of an inbound or outbound call made with a prospect. |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+    answeredAt?: string | null | null,
+    completedAt?: string | null | null,
+    createdAt?: string | null | null,
+    dialedAt?: string | null | null,
+    direction?: string | null | null,
+    externalVendor?: string | null | null,
+    from?: string | null | null,
+    note?: string | null | null,
+    outcome?: string | null | null,
+    returnedAt?: string | null | null,
+    sequenceAction?: string | null | null,
+    shouldRecordCall?: boolean | null | null,
+    state?: string | null | null,
+    stateChangedAt?: string | null | null,
+    tags?: string[] | null | null,
+    to?: string | null | null,
+    uid?: string | null | null,
+    updatedAt?: string | null | null,
+    userCallType?: string | null | null,
+    vendorCallId?: string | null | null
+  } | null,
+  relationships?: {
+    associatedId?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    callDisposition?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    callPurpose?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    opportunity?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    phoneNumber?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    prospect?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    sequence?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    sequenceState?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    sequenceStep?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    task?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    user?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  meta?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecordingLinks
+
+`calls.getRecordingLinks`
+
+Get a call's recording and voicemail recording links (call audio); `calls.get` leaves them out. Answers links to the call audio that work for anyone holding them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outreach.api.calls.getRecordingLinks({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+    recordingUrl?: string | null | null,
+    voicemailRecordingUrl?: string | null | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`calls.list`
+
+Get a Collection of Calls. A log of an inbound or outbound call made with a prospect.
+
+**Risk:** `read`
+
+```ts
+await corsair.outreach.api.calls.list({ pageSize: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[] \| Record<string, string \| number \| boolean \| (string \| number)[]>>` | No | Filters as `filter[<attribute>]=<value>`. A value can be exact (`"Sally"`), a comma list (`"1,2,3"`), a range (`"5..10"`, `"2017-01-01..inf"`, `"neginf..2017-01-01"`), `"__null__"` or `"__notnull__"`; a list (`["Sally", "Katie"]`) or `{gte, lte}` object switches the request to the new filter syntax (`newFilterSyntax=true`). Filterable attributes: createdAt, from, outcome, recordingUrl, state, to, updatedAt, userCallType. Relationships that filter: callDisposition, callPurpose, opportunity, phoneNumber, prospect, sequence, sequenceState, sequenceStep, task, user (e.g. `{"callDisposition": {"id": 1}}`). |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (e.g. `-updatedAt`). Sortable: createdAt, from, outcome, recordingUrl, state, to, updatedAt, userCallType. |
+| `include` | `string` | No | Comma-separated relationships to return in `included` (e.g. `account,owner`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (e.g. `{"prospect": "firstName,lastName"}`). |
+| `pageSize` | `number` | No | Page size, 1 to 1000 (Outreach answers 50 by default). |
+| `pageAfter` | `string` | No | The cursor from the `page[after]` value of `links.next` of the previous page. |
+| `pageBefore` | `string` | No | The cursor from the `page[before]` value of `links.prev`. |
+| `count` | `boolean` | No | true adds `meta.count` (the total matching records; stops at 2,000,000). false is faster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | Cursor links: pass the `page[after]` value of `next` as `pageAfter` to read the next page. |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+    answeredAt?: string | null | null,
+    completedAt?: string | null | null,
+    createdAt?: string | null | null,
+    dialedAt?: string | null | null,
+    direction?: string | null | null,
+    externalVendor?: string | null | null,
+    from?: string | null | null,
+    note?: string | null | null,
+    outcome?: string | null | null,
+    returnedAt?: string | null | null,
+    sequenceAction?: string | null | null,
+    shouldRecordCall?: boolean | null | null,
+    state?: string | null | null,
+    stateChangedAt?: string | null | null,
+    tags?: string[] | null | null,
+    to?: string | null | null,
+    uid?: string | null | null,
+    updatedAt?: string | null | null,
+    userCallType?: string | null | null,
+    vendorCallId?: string | null | null
+  } | null,
+  relationships?: {
+    associatedId?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    callDisposition?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    callPurpose?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    opportunity?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    phoneNumber?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    prospect?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    sequence?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    sequenceState?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    sequenceStep?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    task?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    user?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  meta?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null,
+  last?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  count_truncated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

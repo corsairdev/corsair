@@ -1,0 +1,433 @@
+---
+title: "Wistia API: Custom Metadata Field Definitions"
+sidebarTitle: "Custom Metadata Field Definitions"
+description: "Wistia API reference for Custom Metadata Field Definitions: 6 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`customMetadataFieldDefinitions.archive`
+
+Archive Custom Metadata Field Definition.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.customMetadataFieldDefinitions.archive({ key: 'material' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The field's immutable key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Wistia accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`customMetadataFieldDefinitions.create`
+
+Create Custom Metadata Field Definition.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.customMetadataFieldDefinitions.create({ key: 'material', label: 'northwind-label', field_type: 'text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The field's immutable identifier, unique within the account. Lowercase letters, numbers, underscores, and hyphens only; cannot start with an underscore or be a reserved name. |
+| `label` | `string` | Yes | The field's display name. Must be unique per account among active fields (case-insensitive). |
+| `field_type` | `text \| number \| date \| boolean \| single_select \| short_text \| time \| datetime \| multi_select` | Yes | The field's data type. Immutable after creation. |
+| `default_value` | `string \| null` | No | An optional default value for the field, matching the field_type's format. |
+| `position` | `number \| null` | No | The field's display order within the account, ascending from 0. |
+| `config` | `object` | No | Type-specific configuration. Only valid for field types that have any; currently the select options for a single_select or multi_select field. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  options: {
+    key?: string,
+    label: string,
+    position?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | The field's immutable identifier, unique within the account. Use this (not the label) to address the field. |
+| `label` | `string \| null` | No | The field's editable display name. |
+| `field_type` | `string \| null` | No | The field's data type. Immutable after creation. |
+| `position` | `number \| null \| null` | No | The field's display order within the account, ascending from 0. May be null. |
+| `archived_at` | `string \| null \| null` | No | When the field was archived, or null if it is active. |
+| `config` | `object \| null` | No | Type-specific configuration. Present only for field types that have any: an object with `options` for single_select and multi_select fields, an object with `used_currencies` for money fields, and an object with `allows_group_refs` for contact_ref and contact_multi_ref fields. |
+| `created_at` | `string \| null` | No | The date that the field was originally created. |
+| `updated_at` | `string \| null` | No | The date that the field was last updated. |
+| `last_write` | `object \| null` | No | The most recent recorded write to this field definition (created, updated, archived, or restored), with who made it and through which surface. Null when no write has been recorded; system-initiated writes are not recorded. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  options?: {
+    key?: string | null,
+    label?: string | null,
+    position?: number | null | null
+  }[] | null
+} | {
+  used_currencies?: string[] | null
+} | {
+  allows_group_refs?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_write full type">
+
+```text
+{
+  at?: string | null,
+  source?: string | null,
+  actor?: {
+    type?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`customMetadataFieldDefinitions.get`
+
+Show Custom Metadata Field Definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.customMetadataFieldDefinitions.get({ key: 'material' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The field's immutable key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | The field's immutable identifier, unique within the account. Use this (not the label) to address the field. |
+| `label` | `string \| null` | No | The field's editable display name. |
+| `field_type` | `string \| null` | No | The field's data type. Immutable after creation. |
+| `position` | `number \| null \| null` | No | The field's display order within the account, ascending from 0. May be null. |
+| `archived_at` | `string \| null \| null` | No | When the field was archived, or null if it is active. |
+| `config` | `object \| null` | No | Type-specific configuration. Present only for field types that have any: an object with `options` for single_select and multi_select fields, an object with `used_currencies` for money fields, and an object with `allows_group_refs` for contact_ref and contact_multi_ref fields. |
+| `created_at` | `string \| null` | No | The date that the field was originally created. |
+| `updated_at` | `string \| null` | No | The date that the field was last updated. |
+| `last_write` | `object \| null` | No | The most recent recorded write to this field definition (created, updated, archived, or restored), with who made it and through which surface. Null when no write has been recorded; system-initiated writes are not recorded. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  options?: {
+    key?: string | null,
+    label?: string | null,
+    position?: number | null | null
+  }[] | null
+} | {
+  used_currencies?: string[] | null
+} | {
+  allows_group_refs?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_write full type">
+
+```text
+{
+  at?: string | null,
+  source?: string | null,
+  actor?: {
+    type?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customMetadataFieldDefinitions.list`
+
+List Custom Metadata Field Definitions.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.customMetadataFieldDefinitions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_archived` | `boolean` | No | Include archived fields in the response |
+| `page` | `number` | No | The page number to retrieve. This cannot be combined with `cursor`, pagination. |
+| `per_page` | `number` | No | The number of medias per page. Use this for both offset pagination and cursor pagination. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  label?: string | null,
+  field_type?: string | null,
+  position?: number | null | null,
+  archived_at?: string | null | null,
+  config?: {
+    options?: {
+      key?: string | null,
+      label?: string | null,
+      position?: number | null | null
+    }[] | null
+  } | {
+    used_currencies?: string[] | null
+  } | {
+    allows_group_refs?: boolean | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_write?: {
+    at?: string | null,
+    source?: string | null,
+    actor?: {
+      type?: string | null,
+      id?: string | null,
+      name?: string | null
+    } | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`customMetadataFieldDefinitions.restore`
+
+Restore Custom Metadata Field Definition.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.customMetadataFieldDefinitions.restore({ key: 'material' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The field's immutable key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | The field's immutable identifier, unique within the account. Use this (not the label) to address the field. |
+| `label` | `string \| null` | No | The field's editable display name. |
+| `field_type` | `string \| null` | No | The field's data type. Immutable after creation. |
+| `position` | `number \| null \| null` | No | The field's display order within the account, ascending from 0. May be null. |
+| `archived_at` | `string \| null \| null` | No | When the field was archived, or null if it is active. |
+| `config` | `object \| null` | No | Type-specific configuration. Present only for field types that have any: an object with `options` for single_select and multi_select fields, an object with `used_currencies` for money fields, and an object with `allows_group_refs` for contact_ref and contact_multi_ref fields. |
+| `created_at` | `string \| null` | No | The date that the field was originally created. |
+| `updated_at` | `string \| null` | No | The date that the field was last updated. |
+| `last_write` | `object \| null` | No | The most recent recorded write to this field definition (created, updated, archived, or restored), with who made it and through which surface. Null when no write has been recorded; system-initiated writes are not recorded. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  options?: {
+    key?: string | null,
+    label?: string | null,
+    position?: number | null | null
+  }[] | null
+} | {
+  used_currencies?: string[] | null
+} | {
+  allows_group_refs?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_write full type">
+
+```text
+{
+  at?: string | null,
+  source?: string | null,
+  actor?: {
+    type?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customMetadataFieldDefinitions.update`
+
+Update Custom Metadata Field Definition.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.customMetadataFieldDefinitions.update({ key: 'material' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The field's immutable key |
+| `label` | `string` | No | The field's display name. Must be unique per account among active fields (case-insensitive). |
+| `default_value` | `string \| null` | No | A default value for the field, matching the field_type's format. |
+| `position` | `number \| null` | No | The field's display order within the account, ascending from 0. |
+| `config` | `object` | No | Type-specific configuration changes. Only valid for field types that have any; currently option add, edit, or remove operations for a single_select or multi_select field. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  options: {
+    key?: string,
+    label?: string,
+    position?: number | null,
+    destroy?: boolean,
+    force?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | The field's immutable identifier, unique within the account. Use this (not the label) to address the field. |
+| `label` | `string \| null` | No | The field's editable display name. |
+| `field_type` | `string \| null` | No | The field's data type. Immutable after creation. |
+| `position` | `number \| null \| null` | No | The field's display order within the account, ascending from 0. May be null. |
+| `archived_at` | `string \| null \| null` | No | When the field was archived, or null if it is active. |
+| `config` | `object \| null` | No | Type-specific configuration. Present only for field types that have any: an object with `options` for single_select and multi_select fields, an object with `used_currencies` for money fields, and an object with `allows_group_refs` for contact_ref and contact_multi_ref fields. |
+| `created_at` | `string \| null` | No | The date that the field was originally created. |
+| `updated_at` | `string \| null` | No | The date that the field was last updated. |
+| `last_write` | `object \| null` | No | The most recent recorded write to this field definition (created, updated, archived, or restored), with who made it and through which surface. Null when no write has been recorded; system-initiated writes are not recorded. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  options?: {
+    key?: string | null,
+    label?: string | null,
+    position?: number | null | null
+  }[] | null
+} | {
+  used_currencies?: string[] | null
+} | {
+  allows_group_refs?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_write full type">
+
+```text
+{
+  at?: string | null,
+  source?: string | null,
+  actor?: {
+    type?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

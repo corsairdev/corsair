@@ -1,0 +1,261 @@
+---
+title: "BambooHR API: Hours"
+sidebarTitle: "Hours"
+description: "BambooHR API reference for Hours: 5 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`hours.create`
+
+Adds a single hour record. Use this endpoint when creating one record at a time. For bulk imports, use create-or-update-time-tracking-hour-records. OAuth Scopes: time_tracking.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.hours.create({
+	dateHoursWorked: '2025-01-10',
+	employeeId: 1,
+	hoursWorked: 1,
+	rateType: 'Hourly',
+	timeTrackingId: '3852',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeTrackingId` | `string` | Yes | A unique identifier for the record. Use this ID to adjust or delete these hours. It can be any ID you use to track the record up to 36 characters in length. (i.e. UUID). |
+| `employeeId` | `number` | Yes | The ID of the employee. |
+| `divisionId` | `number` | No | [Optional] The ID of the division for the employee. |
+| `departmentId` | `number` | No | [Optional] The ID of the department for the employee. |
+| `jobTitleId` | `number` | No | [Optional] The ID of the job title for the employee. |
+| `payCode` | `string` | No | [Optional] Only necessary if the payroll provider requires a pay code |
+| `dateHoursWorked` | `string` | Yes | The date the hours were worked. Please use the ISO-8601 date format YYYY-MM-DD. |
+| `payRate` | `number` | No | [Optional] The rate of pay. e.g. $15.00/hour should use 15.00 here. Only necessary if the payroll provider requires a pay rate. |
+| `rateType` | `string` | Yes | The type of hours - regular or overtime. Please use either "REG", "OT", or "DT" here. |
+| `hoursWorked` | `number` | Yes | The number of hours worked. |
+| `jobCode` | `number` | No | [Optional] A job code. |
+| `jobData` | `string` | No | [Optional] A list of up to four 20 characters max job numbers in comma delimited format with no spaces. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the time tracking record |
+
+
+
+---
+
+## delete
+
+`hours.delete`
+
+Deletes an hour record by `timeTrackingId` (`id` path parameter). This removes all stored revisions associated with that logical time tracking record. Not-found and invalid-id cases are currently returned as a 400 invalid-argument response for backward compatibility. OAuth Scopes: time_tracking.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.hours.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The time tracking id is the id that was used to track the record up to 36 characters in length. (i.e. UUID). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the delete operation |
+| `message` | `string \| null` | No | Response message indicating the result of the operation |
+
+
+
+---
+
+## get
+
+`hours.get`
+
+Retrieves a single time tracking hour record by its ID. Returns the full record details including hours, date, employee, project, task, and shift differential information. The `project` and `shiftDifferential` fields are null when not applicable. For historical compatibility, missing records may surface as an empty/null payload rather than a strict not-found response. OAuth Scopes: time_tracking
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.hours.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The time tracking record ID used to originally create the record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeTrackingId` | `string \| null` | No | Unique identifier for the time tracking record |
+| `employeeId` | `string \| null` | No | ID of the employee associated with this time tracking record |
+| `divisionId` | `string \| null \| null` | No | ID of the division associated with this time tracking record |
+| `departmentId` | `string \| null \| null` | No | ID of the department associated with this time tracking record |
+| `jobTitleId` | `string \| null \| null` | No | ID of the job title associated with this time tracking record |
+| `payCode` | `string \| null \| null` | No | Pay code for this time tracking record |
+| `dateHoursWorked` | `string \| null` | No | Date the hours were worked |
+| `type` | `string \| null` | No | Type of time tracking record |
+| `payRate` | `string \| null` | No | Pay rate for this time tracking record |
+| `rateType` | `string \| null` | No | Rate type for this time tracking record |
+| `hoursWorked` | `string \| null` | No | Number of hours worked |
+| `adjustedHours` | `string \| null` | No | Number of adjusted hours |
+| `dateAdjusted` | `string \| null` | No | Date and time when the hours were adjusted |
+| `jobCode` | `string \| null \| null` | No | Job code associated with this time tracking record |
+| `jobData` | `string \| null \| null` | No | Additional job data for this time tracking record |
+| `projectId` | `string \| null \| null` | No | ID of the project associated with this time tracking record |
+| `taskId` | `string \| null \| null` | No | ID of the task associated with this time tracking record |
+| `shiftDifferentialId` | `string \| null \| null` | No | ID of the shift differential associated with this time tracking record |
+| `holidayId` | `string \| null \| null` | No | ID of the holiday associated with this time tracking record |
+| `project` | `object \| null` | No | Project information associated with this time tracking record |
+| `shiftDifferential` | `object \| null` | No | Shift differential information associated with this time tracking record |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shiftDifferential full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`hours.update`
+
+Edits an existing hour record by `timeTrackingId`. OAuth Scopes: time_tracking.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.hours.update({ timeTrackingId: '3852', hoursWorked: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeTrackingId` | `string` | Yes | The time tracking id is the id that was used to track the record up to 36 characters in length. (i.e. UUID). |
+| `hoursWorked` | `number` | Yes | The updated number of hours worked. e.g. if Employee A worked 8.0 hours originally and decided they only worked 6.0, please send 6.0 here not -2.0. |
+| `projectId` | `number \| null` | No | ID of the project associated with this time tracking record |
+| `taskId` | `number \| null` | No | ID of the task associated with this time tracking record |
+| `shiftDifferentialId` | `number \| null` | No | ID of the shift differential associated with this time tracking record |
+| `holidayId` | `number \| null` | No | ID of the holiday associated with this time tracking record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the time tracking record |
+
+
+
+---
+
+## upsertMany
+
+`hours.upsertMany`
+
+Bulk add/edit hour records. The endpoint can return HTTP 201 even when individual items fail validation; inspect each item's `success` flag and per-item `response.message` for partial failures. OAuth Scopes: time_tracking.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.hours.upsertMany({
+	body: [{
+		dateHoursWorked: '2025-01-10',
+		employeeId: 1,
+		hoursWorked: 1,
+		rateType: 'Hourly',
+		timeTrackingId: '3852',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  timeTrackingId: string,
+  employeeId: number,
+  divisionId?: number,
+  departmentId?: number,
+  jobTitleId?: number,
+  payCode?: string,
+  dateHoursWorked: string,
+  payRate?: number,
+  rateType: string,
+  hoursWorked: number,
+  jobCode?: number,
+  jobData?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  response?: {
+    id?: string | null,
+    message?: string | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

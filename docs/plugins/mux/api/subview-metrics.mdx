@@ -1,0 +1,381 @@
+---
+title: "Mux API: Subview Metrics"
+sidebarTitle: "Subview Metrics"
+description: "Mux API reference for Subview Metrics: 6 `mux.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mux API reference](/plugins/mux/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listSubviewBreakdownTimeseries
+
+`subviewMetrics.listSubviewBreakdownTimeseries`
+
+Get Subview Breakdown Timeseries.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.subviewMetrics.listSubviewBreakdownTimeseries({ METRIC_ID: 'playing_time', SUBVIEW_TYPE: 'rendition' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `METRIC_ID` | `playing_time` | Yes | ID of the metric to compute over subviews. Additional metrics may be added over time. |
+| `SUBVIEW_TYPE` | `rendition \| playback_mode` | Yes | The subview type to query. |
+| `timeframe[]` | `string[]` | No | Timeframe window to limit results by. Must be provided as an array query string parameter (e.g. timeframe[]=). Accepted formats are... * array of epoch timestamps e.g. `timeframe[]=1498867200&timeframe[]=1498953600` * duration string e.g. `timeframe[]=24:hours or timeframe[]=7:days` |
+| `filters[]` | `string[]` | No | Filter results using key:value pairs. Must be provided as an array query string parameter. The set of filterable dimensions is distinct from the main Data API's dimensions, and depends on the subview type — see the List Subview Dimensions endpoint for the valid names. * `filters[]=dimension:value` - Include rows where dimension equals value * `filters[]=!dimension:value` - Exclude rows where dimension equals value * `filters[]=dimension:__empty__` - Include rows where the dimension has no value Example: `filters[]=country:US` |
+| `group_by[]` | `(video_source_bitrate \| video_source_width \| video_source_height \| video_source_fps \| video_source_codec \| video_source_rendition_name)[]` | No | Subview attributes to group the results by. Must be provided as an array query string parameter. Currently only supported for the `rendition` subview type, as any combination of the 6 enum values below. If omitted, defaults to grouping by every attribute available for the subview type. |
+| `time_granularity` | `hour \| day` | No | Time bucket size for the timeseries. |
+| `breakdown_value_limit` | `number` | No | Number of breakdown rows to include per selected dimension value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `total_row_count` | `number \| null` | No | Number of time buckets in `data`. |
+| `timeframe` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  status?: string | null,
+  values?: {
+    breakdown_value?: string | null,
+    metric_value?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  subview_type?: string | null,
+  metric?: string | null,
+  unit?: string | null,
+  group_by?: string[] | null,
+  time_granularity?: string | null,
+  complete_through?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubviewBreakdownValues
+
+`subviewMetrics.listSubviewBreakdownValues`
+
+List Subview Breakdown Values.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.subviewMetrics.listSubviewBreakdownValues({ METRIC_ID: 'playing_time', SUBVIEW_TYPE: 'rendition' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `METRIC_ID` | `playing_time` | Yes | ID of the metric to compute over subviews. Additional metrics may be added over time. |
+| `SUBVIEW_TYPE` | `rendition \| playback_mode` | Yes | The subview type to query. |
+| `timeframe[]` | `string[]` | No | Timeframe window to limit results by. Must be provided as an array query string parameter (e.g. timeframe[]=). Accepted formats are... * array of epoch timestamps e.g. `timeframe[]=1498867200&timeframe[]=1498953600` * duration string e.g. `timeframe[]=24:hours or timeframe[]=7:days` |
+| `filters[]` | `string[]` | No | Filter results using key:value pairs. Must be provided as an array query string parameter. The set of filterable dimensions is distinct from the main Data API's dimensions, and depends on the subview type — see the List Subview Dimensions endpoint for the valid names. * `filters[]=dimension:value` - Include rows where dimension equals value * `filters[]=!dimension:value` - Exclude rows where dimension equals value * `filters[]=dimension:__empty__` - Include rows where the dimension has no value Example: `filters[]=country:US` |
+| `group_by[]` | `(video_source_bitrate \| video_source_width \| video_source_height \| video_source_fps \| video_source_codec \| video_source_rendition_name)[]` | No | Subview attributes to group the results by. Must be provided as an array query string parameter. Currently only supported for the `rendition` subview type, as any combination of the 6 enum values below. If omitted, defaults to grouping by every attribute available for the subview type. |
+| `limit` | `number` | No | Number of breakdown rows to include in the response. |
+| `page` | `number` | No | Offset by this many pages, of the size of `limit` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `total_row_count` | `number \| null` | No | — |
+| `timeframe` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  breakdown_value?: string | null,
+  metric_value?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  subview_type?: string | null,
+  metric?: string | null,
+  unit?: string | null,
+  group_by?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubviewComparisonValues
+
+`subviewMetrics.listSubviewComparisonValues`
+
+List Subview Comparison Values.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.subviewMetrics.listSubviewComparisonValues({
+	METRIC_ID: 'playing_time',
+	SUBVIEW_TYPE: 'rendition',
+	dimension: 'video_source_height',
+	'values[]': ['720'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `METRIC_ID` | `playing_time` | Yes | ID of the metric to compute over subviews. Additional metrics may be added over time. |
+| `SUBVIEW_TYPE` | `rendition \| playback_mode` | Yes | The subview type to query. |
+| `dimension` | `string` | Yes | Name of the dimension to compare across. See the List Subview Dimensions endpoint for the valid values for a given subview type. |
+| `timeframe[]` | `string[]` | No | Timeframe window to limit results by. Must be provided as an array query string parameter (e.g. timeframe[]=). Accepted formats are... * array of epoch timestamps e.g. `timeframe[]=1498867200&timeframe[]=1498953600` * duration string e.g. `timeframe[]=24:hours or timeframe[]=7:days` |
+| `filters[]` | `string[]` | No | Filter results using key:value pairs. Must be provided as an array query string parameter. The set of filterable dimensions is distinct from the main Data API's dimensions, and depends on the subview type — see the List Subview Dimensions endpoint for the valid names. * `filters[]=dimension:value` - Include rows where dimension equals value * `filters[]=!dimension:value` - Exclude rows where dimension equals value * `filters[]=dimension:__empty__` - Include rows where the dimension has no value Example: `filters[]=country:US` |
+| `values[]` | `string[]` | Yes | The dimension values to compare, up to 4. Must be provided as an array query string parameter. Use `__empty__` to select subviews where the dimension has no value. Example: `values[]=US&values[]=FR` |
+| `group_by[]` | `(video_source_bitrate \| video_source_width \| video_source_height \| video_source_fps \| video_source_codec \| video_source_rendition_name)[]` | No | Subview attributes to group the results by. Must be provided as an array query string parameter. Currently only supported for the `rendition` subview type, as any combination of the 6 enum values below. If omitted, defaults to grouping by every attribute available for the subview type. |
+| `breakdown_value_limit` | `number` | No | Number of breakdown rows to include per selected dimension value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `total_row_count` | `number \| null` | No | Number of dimension-value groups in `data`. |
+| `timeframe` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dimension_value?: string | null,
+  values?: {
+    breakdown_value?: string | null,
+    metric_value?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  subview_type?: string | null,
+  metric?: string | null,
+  unit?: string | null,
+  dimension?: string | null,
+  group_by?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubviewDimensions
+
+`subviewMetrics.listSubviewDimensions`
+
+List Subview Dimensions.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.subviewMetrics.listSubviewDimensions({ SUBVIEW_TYPE: 'rendition' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SUBVIEW_TYPE` | `rendition \| playback_mode` | Yes | The subview type to query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `total_row_count` | `number \| null \| null` | No | Always `null` for this endpoint, matching `GET /data/v1/dimensions`, which also never computes a row count. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  view?: string[] | null,
+  subview?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubviewDimensionValues
+
+`subviewMetrics.listSubviewDimensionValues`
+
+List Subview Dimension Values.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.subviewMetrics.listSubviewDimensionValues({ SUBVIEW_TYPE: 'rendition', DIMENSION_NAME: 'video_source_height' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SUBVIEW_TYPE` | `rendition \| playback_mode` | Yes | The subview type to query. |
+| `DIMENSION_NAME` | `string` | Yes | Name of the dimension. See the List Subview Dimensions endpoint for the valid values for a given subview type. |
+| `timeframe[]` | `string[]` | No | Timeframe window to limit results by. Must be provided as an array query string parameter (e.g. timeframe[]=). Accepted formats are... * array of epoch timestamps e.g. `timeframe[]=1498867200&timeframe[]=1498953600` * duration string e.g. `timeframe[]=24:hours or timeframe[]=7:days` |
+| `filters[]` | `string[]` | No | Filter results using key:value pairs. Must be provided as an array query string parameter. The set of filterable dimensions is distinct from the main Data API's dimensions, and depends on the subview type — see the List Subview Dimensions endpoint for the valid names. * `filters[]=dimension:value` - Include rows where dimension equals value * `filters[]=!dimension:value` - Exclude rows where dimension equals value * `filters[]=dimension:__empty__` - Include rows where the dimension has no value Example: `filters[]=country:US` |
+| `limit` | `number` | No | Number of items to include in the response. |
+| `page` | `number` | No | Offset by this many pages, of the size of `limit` |
+| `order_by` | `playing_time \| value` | No | Value to order the results by. |
+| `order_direction` | `asc \| desc` | No | Sort order. |
+| `query` | `string` | No | Only return dimension values containing this substring. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `total_row_count` | `number \| null` | No | — |
+| `timeframe` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  value?: string | null,
+  playing_time?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  subview_type?: string | null,
+  metric?: string | null,
+  unit?: string | null,
+  dimension_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubviewOverallValues
+
+`subviewMetrics.listSubviewOverallValues`
+
+Get Subview Overall Values.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.subviewMetrics.listSubviewOverallValues({ METRIC_ID: 'playing_time', SUBVIEW_TYPE: 'rendition' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `METRIC_ID` | `playing_time` | Yes | ID of the metric to compute over subviews. Additional metrics may be added over time. |
+| `SUBVIEW_TYPE` | `rendition \| playback_mode` | Yes | The subview type to query. |
+| `timeframe[]` | `string[]` | No | Timeframe window to limit results by. Must be provided as an array query string parameter (e.g. timeframe[]=). Accepted formats are... * array of epoch timestamps e.g. `timeframe[]=1498867200&timeframe[]=1498953600` * duration string e.g. `timeframe[]=24:hours or timeframe[]=7:days` |
+| `filters[]` | `string[]` | No | Filter results using key:value pairs. Must be provided as an array query string parameter. The set of filterable dimensions is distinct from the main Data API's dimensions, and depends on the subview type — see the List Subview Dimensions endpoint for the valid names. * `filters[]=dimension:value` - Include rows where dimension equals value * `filters[]=!dimension:value` - Exclude rows where dimension equals value * `filters[]=dimension:__empty__` - Include rows where the dimension has no value Example: `filters[]=country:US` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `total_row_count` | `number \| null \| null` | No | Always `null` for this endpoint — a single aggregate value has no row count. |
+| `timeframe` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  metric_value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  subview_type?: string | null,
+  metric?: string | null,
+  unit?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

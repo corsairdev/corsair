@@ -1,0 +1,69 @@
+---
+title: "Procore API: Preprocess Company File"
+sidebarTitle: "Preprocess Company File"
+description: "Procore API reference for Preprocess Company File: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTriggerPreProcessingForScope
+
+`preprocessCompanyFile.createTriggerPreProcessingForScope`
+
+Trigger pre-processing for a file (company scope, v2). Company-level pre-process trigger without project_id in the path. Tools that require a project may return 400 from the service layer. Needs approval: its action (trigger) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.preprocessCompanyFile.createTriggerPreProcessingForScope({ company_id: '8', item_type: '509422', item_id: '706429' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `item_type` | `string` | Yes | Item type discriminator (e.g. document_revision, FileVersion) |
+| `item_id` | `string` | Yes | Unique identifier of the item to pre-process |
+| `replace_existing` | `boolean` | No | When true, replace any existing pre-processed artifacts |
+| `attachment_id` | `string` | No | Optional Prostore attachment identifier |
+| `optimize` | `boolean` | No | When true, request optimization passes where supported |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getPreProcessedMetadataScopeV2
+
+`preprocessCompanyFile.getPreProcessedMetadataScopeV2`
+
+Retrieve pre-processed file metadata (company scope, v2). Company-level GET without project_id. Includes allowed_actions. Brotli compression is applied when requested via Accept-Encoding.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.preprocessCompanyFile.getPreProcessedMetadataScopeV2({ company_id: '8', item_type: '509422', item_id: '706429' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `item_type` | `string` | Yes | Item type discriminator |
+| `item_id` | `string` | Yes | Unique identifier of the item |
+| `attachment_id` | `string` | No | Optional Prostore attachment identifier |
+| `no_previews` | `boolean` | No | When true, omit image previews in the response |
+
+
+
+**Output:** _empty object_
+
+
+---
+

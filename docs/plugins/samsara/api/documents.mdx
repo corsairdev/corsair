@@ -1,0 +1,592 @@
+---
+title: "Samsara API: Documents"
+sidebarTitle: "Documents"
+description: "Samsara API reference for Documents: 7 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`documents.create`
+
+Create document. Creates a single document. The legacy version of this endpoint can be found at samsara.com/api-legacy (https://www.samsara.com/api-legacy#operation/createDriverDocument). Rate limit: 100 requests/min. Token scope: Write Documents (Driver Workflow).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.documents.create({ documentTypeId: '9814a1fa-f0c6-408b-bf85-51dc3bc71ac7', driverId: '45646' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentTypeId` | `string` | Yes | ID for the document type. |
+| `driverId` | `string` | Yes | ID of the driver. Can be either unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the driver. |
+| `fields` | `object[]` | No | The fields associated with this document. |
+| `name` | `string` | No | Name of the document. |
+| `notes` | `string` | No | Notes on the document. |
+| `routeStopId` | `string` | No | ID of the route stop. Can be either unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the route stop. |
+| `state` | `submitted \| required` | No | The condition of the document created for the driver. Can be either `required` or `submitted`, if no value is specified, `state` defaults to `required`. `required` documents are pre-populated documents for the Driver to fill out in the Driver App. Valid values: `submitted`, `required` |
+| `vehicleId` | `string` | No | ID of the vehicle. Can be either unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the vehicle. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  label: string,
+  type: photo | string | number | multipleChoice | signature | dateTime | scannedDocument | barcode,
+  value?: {
+    barcodeValue?: {
+      barcodeType?: string,
+      barcodeValue?: string
+    }[],
+    dateTimeValue?: {
+      dateTime?: string
+    },
+    multipleChoiceValue?: {
+      selected?: boolean,
+      value?: string
+    }[],
+    numberValue?: number,
+    photoValue?: {
+      id?: string,
+      url?: string
+    }[],
+    scannedDocumentValue?: {
+      id?: string,
+      url?: string
+    }[],
+    signatureValue?: {
+      id?: string,
+      name?: string,
+      signedAtTime?: string,
+      url?: string
+    },
+    stringValue?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A single document. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conditionalFieldSections?: {
+    conditionalFieldFirstIndex?: number | string | null,
+    conditionalFieldLastIndex?: number | string | null,
+    triggeringFieldIndex?: number | string | null,
+    triggeringFieldValue?: string | number | null
+  }[] | null,
+  createdAtTime?: string | number | null,
+  documentType?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  driver?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  fields?: {
+    label?: string | number | null,
+    type?: string | null,
+    value?: {
+      barcodeValue?: {
+        barcodeType?: string | number | null,
+        barcodeValue?: string | number | null
+      }[] | null,
+      dateTimeValue?: {
+        dateTime?: string | number | null
+      } | null,
+      multipleChoiceValue?: {
+        selected?: boolean | null,
+        value?: string | number | null
+      }[] | null,
+      numberValue?: number | string | null,
+      photoValue?: {
+        id?: string | number | null,
+        url?: string | number | null
+      }[] | null,
+      scannedDocumentValue?: {
+        id?: string | number | null,
+        url?: string | number | null
+      }[] | null,
+      signatureValue?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        signedAtTime?: string | number | null,
+        url?: string | number | null
+      } | null,
+      stringValue?: string | number | null
+    } | null
+  }[] | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  route?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  routeStop?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  state?: string | null,
+  updatedAtTime?: string | number | null,
+  vehicle?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Delete document. Deletes a single document. The legacy version of this endpoint can be found at samsara.com/api-legacy (https://www.samsara.com/api-legacy#operation/deleteDriverDocumentByIdAndDriverId). Rate limit: 100 requests/min. Token scope: Write Documents (Driver Workflow).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.documents.delete({ id: '496429' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the document to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## generatePdf
+
+`documents.generatePdf`
+
+Create a document PDF. Request creation of a document PDF. Token scope: Write Documents (Driver Workflow).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.documents.generatePdf({ documentId: '6c8c0c01-206a-41a4-9d21-15b9978d04cb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | ID of the document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  documentId?: string | number | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`documents.get`
+
+Fetch document. Returns a single document. The legacy version of this endpoint can be found at samsara.com/api-legacy (https://www.samsara.com/api-legacy#operation/getDriverDocumentByIdAndDriverId). Rate limit: 25 requests/sec. Token scope: Read Documents (Driver Workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.documents.get({ id: '496429' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A single document. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conditionalFieldSections?: {
+    conditionalFieldFirstIndex?: number | string | null,
+    conditionalFieldLastIndex?: number | string | null,
+    triggeringFieldIndex?: number | string | null,
+    triggeringFieldValue?: string | number | null
+  }[] | null,
+  createdAtTime?: string | number | null,
+  documentType?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  driver?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  fields?: {
+    label?: string | number | null,
+    type?: string | null,
+    value?: {
+      barcodeValue?: {
+        barcodeType?: string | number | null,
+        barcodeValue?: string | number | null
+      }[] | null,
+      dateTimeValue?: {
+        dateTime?: string | number | null
+      } | null,
+      multipleChoiceValue?: {
+        selected?: boolean | null,
+        value?: string | number | null
+      }[] | null,
+      numberValue?: number | string | null,
+      photoValue?: {
+        id?: string | number | null,
+        url?: string | number | null
+      }[] | null,
+      scannedDocumentValue?: {
+        id?: string | number | null,
+        url?: string | number | null
+      }[] | null,
+      signatureValue?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        signedAtTime?: string | number | null,
+        url?: string | number | null
+      } | null,
+      stringValue?: string | number | null
+    } | null
+  }[] | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  route?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  routeStop?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  state?: string | null,
+  updatedAtTime?: string | number | null,
+  vehicle?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPdf
+
+`documents.getPdf`
+
+Query a document PDF. Returns generation job status and download URL for a PDF. Token scope: Read Documents (Driver Workflow). Needs approval: its answer carries a presigned link Samsara documents as temporary (anyone holding it can open or upload the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.documents.getPdf({ id: '496429' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the pdf. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  completedAtTime?: string | number | null,
+  documentId?: string | number | null,
+  downloadDocumentPdfUrl?: string | number | null,
+  id?: string | number | null,
+  jobStatus?: string | null,
+  requestedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`documents.list`
+
+Fetch all documents. Get all documents for the given time range. The legacy version of this endpoint can be found at samsara.com/api-legacy (https://www.samsara.com/api-legacy#operation/getDriverDocumentsByOrgId). Rate limit: 5 requests/sec. Token scope: Read Documents (Driver Workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.documents.list({ startTime: 'Document startTime', endTime: 'Document endTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | Yes | An end time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `documentTypeId` | `string` | No | ID of the document template type. |
+| `queryBy` | `string` | No | Query by document creation time (`created`) or updated time (`updated`). Defaults to `created`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Multiple documents. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conditionalFieldSections?: {
+    conditionalFieldFirstIndex?: number | string | null,
+    conditionalFieldLastIndex?: number | string | null,
+    triggeringFieldIndex?: number | string | null,
+    triggeringFieldValue?: string | number | null
+  }[] | null,
+  createdAtTime?: string | number | null,
+  documentType?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  driver?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  fields?: {
+    label?: string | number | null,
+    type?: string | null,
+    value?: {
+      barcodeValue?: {
+        barcodeType?: string | number | null,
+        barcodeValue?: string | number | null
+      }[] | null,
+      dateTimeValue?: {
+        dateTime?: string | number | null
+      } | null,
+      multipleChoiceValue?: {
+        selected?: boolean | null,
+        value?: string | number | null
+      }[] | null,
+      numberValue?: number | string | null,
+      photoValue?: {
+        id?: string | number | null,
+        url?: string | number | null
+      }[] | null,
+      scannedDocumentValue?: {
+        id?: string | number | null,
+        url?: string | number | null
+      }[] | null,
+      signatureValue?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        signedAtTime?: string | number | null,
+        url?: string | number | null
+      } | null,
+      stringValue?: string | number | null
+    } | null
+  }[] | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  route?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  routeStop?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  state?: string | null,
+  updatedAtTime?: string | number | null,
+  vehicle?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`documents.listTypes`
+
+Fetch document types. Returns a list of the organization document types. The legacy version of this endpoint can be found at samsara.com/api-legacy (https://www.samsara.com/api-legacy#operation/getDriverDocumentTypesByOrgId). Rate limit: 5 requests/sec. Token scope: Read Documents (Driver Workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.documents.listTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of all document types for the organization |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conditionalFieldSections?: {
+    conditionalFieldFirstIndex?: number | string | null,
+    conditionalFieldLastIndex?: number | string | null,
+    triggeringFieldIndex?: number | string | null,
+    triggeringFieldValue?: string | number | null
+  }[] | null,
+  fieldTypes?: {
+    fieldType?: string | null,
+    label?: string | number | null,
+    multipleChoiceFieldTypeMetaData?: {
+      label?: string | number | null
+    }[] | null,
+    numberFieldTypeMetaData?: {
+      numberOfDecimalPlaces?: number | string | null
+    } | null,
+    requiredField?: boolean | null,
+    signatureFieldTypeMetaData?: {
+      legalText?: string | number | null
+    } | null
+  }[] | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  orgId?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

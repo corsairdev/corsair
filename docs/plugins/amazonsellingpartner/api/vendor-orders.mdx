@@ -1,0 +1,685 @@
+---
+title: "Amazon Selling Partner API: Vendor Orders"
+sidebarTitle: "Vendor Orders"
+description: "Amazon Selling Partner API reference for Vendor Orders: 4 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPurchaseOrder
+
+`vendorOrders.getPurchaseOrder`
+
+Returns a purchase order based on the `purchaseOrderNumber` value that you specify. Amazon allows getPurchaseOrder 10 calls a second (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorOrders.getPurchaseOrder({ purchaseOrderNumber: '2JK3S9VC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderNumber` | `string` | Yes | The purchase order identifier for the order that you want. Formatting Notes: 8-character alpha-numeric code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The details of the requested order |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  purchaseOrderNumber?: string | null,
+  purchaseOrderState?: string | null,
+  orderDetails?: {
+    purchaseOrderDate?: string | null,
+    purchaseOrderChangedDate?: string | null,
+    purchaseOrderStateChangedDate?: string | null,
+    purchaseOrderType?: string | null,
+    importDetails?: {
+      methodOfPayment?: string | null,
+      internationalCommercialTerms?: string | null,
+      portOfDelivery?: string | null,
+      importContainers?: string | null,
+      shippingInstructions?: string | null
+    } | null,
+    dealCode?: string | null,
+    paymentMethod?: string | null,
+    buyingParty?: {
+      partyId?: string | null,
+      address?: {
+        name?: string | null,
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        addressLine3?: string | null,
+        city?: string | null,
+        county?: string | null,
+        district?: string | null,
+        stateOrRegion?: string | null,
+        postalCode?: string | null,
+        countryCode?: string | null,
+        phone?: string | null
+      } | null,
+      taxInfo?: {
+        taxRegistrationType?: string | null,
+        taxRegistrationNumber?: string | null
+      } | null
+    } | null,
+    sellingParty?: {
+      partyId?: string | null,
+      address?: {
+        name?: string | null,
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        addressLine3?: string | null,
+        city?: string | null,
+        county?: string | null,
+        district?: string | null,
+        stateOrRegion?: string | null,
+        postalCode?: string | null,
+        countryCode?: string | null,
+        phone?: string | null
+      } | null,
+      taxInfo?: {
+        taxRegistrationType?: string | null,
+        taxRegistrationNumber?: string | null
+      } | null
+    } | null,
+    shipToParty?: {
+      partyId?: string | null,
+      address?: {
+        name?: string | null,
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        addressLine3?: string | null,
+        city?: string | null,
+        county?: string | null,
+        district?: string | null,
+        stateOrRegion?: string | null,
+        postalCode?: string | null,
+        countryCode?: string | null,
+        phone?: string | null
+      } | null,
+      taxInfo?: {
+        taxRegistrationType?: string | null,
+        taxRegistrationNumber?: string | null
+      } | null
+    } | null,
+    billToParty?: {
+      partyId?: string | null,
+      address?: {
+        name?: string | null,
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        addressLine3?: string | null,
+        city?: string | null,
+        county?: string | null,
+        district?: string | null,
+        stateOrRegion?: string | null,
+        postalCode?: string | null,
+        countryCode?: string | null,
+        phone?: string | null
+      } | null,
+      taxInfo?: {
+        taxRegistrationType?: string | null,
+        taxRegistrationNumber?: string | null
+      } | null
+    } | null,
+    shipWindow?: string | null,
+    deliveryWindow?: string | null,
+    items?: {
+      itemSequenceNumber?: string | null,
+      amazonProductIdentifier?: string | null,
+      vendorProductIdentifier?: string | null,
+      orderedQuantity?: {
+        amount?: number | null,
+        unitOfMeasure?: string | null,
+        unitSize?: number | null
+      } | null,
+      isBackOrderAllowed?: boolean | null,
+      netCost?: {
+        currencyCode?: string | null,
+        amount?: string | null,
+        unitOfMeasure?: string | null
+      } | null,
+      listPrice?: {
+        currencyCode?: string | null,
+        amount?: string | null,
+        unitOfMeasure?: string | null
+      } | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPurchaseOrders
+
+`vendorOrders.getPurchaseOrders`
+
+Returns a list of purchase orders created or changed during the time frame that you specify. You define the time frame using the `createdAfter`, `createdBefore`, `changedAfter` and `changedBefore` parameters. The date range must not exceed 7 days and is available to pull data from the past 6 months. You can choose to get only the purchase order numbers by setting `includeDetails` to false. You can then use the `getPurchaseOrder` operation to receive details for a specific purchase order. Query: limit, createdAfter, createdBefore, sortOrder, nextToken, includeDetails, changedAfter, changedBefore, poItemState, isPOChanged, and more. Amazon allows getPurchaseOrders 10 calls a second (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorOrders.getPurchaseOrders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The limit to the number of records returned. Default value is 100 records. |
+| `createdAfter` | `string` | No | Purchase orders that became available after this time will be included in the result. Must be in ISO-8601 date/time format. |
+| `createdBefore` | `string` | No | Purchase orders that became available before this time will be included in the result. Must be in ISO-8601 date/time format. |
+| `sortOrder` | `ASC \| DESC` | No | Sort in ascending or descending order by purchase order creation date. |
+| `nextToken` | `string` | No | Used for pagination when there is more purchase orders than the specified result size limit. The token value is returned in the previous API call |
+| `includeDetails` | `string` | No | When true, returns purchase orders with complete details. Otherwise, only purchase order numbers are returned. Default value is true. |
+| `changedAfter` | `string` | No | Purchase orders that changed after this timestamp will be included in the result. Must be in ISO-8601 date/time format. |
+| `changedBefore` | `string` | No | Purchase orders that changed before this timestamp will be included in the result. Must be in ISO-8601 date/time format. |
+| `poItemState` | `Cancelled` | No | Current state of the purchase order item. If this value is Cancelled, this API will return purchase orders which have one or more items cancelled by Amazon with updated item quantity as zero. |
+| `isPOChanged` | `string` | No | When true, returns purchase orders which were modified after the order was placed. Vendors are required to pull the changed purchase order and fulfill the updated purchase order and not the original one. Default value is false. |
+| `purchaseOrderState` | `New \| Acknowledged \| Closed` | No | Filters purchase orders based on the purchase order state. |
+| `orderingVendorCode` | `string` | No | Filters purchase orders based on the specified ordering vendor code. This value should be same as 'sellingParty.partyId' in the purchase order. If not included in the filter, all purchase orders for all of the vendor codes that exist in the vendor group used to authorize the API client application are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | A list of orders. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  pagination?: {
+    nextToken?: string | null
+  } | null,
+  orders?: {
+    purchaseOrderNumber?: string | null,
+    purchaseOrderState?: string | null,
+    orderDetails?: {
+      purchaseOrderDate?: string | null,
+      purchaseOrderChangedDate?: string | null,
+      purchaseOrderStateChangedDate?: string | null,
+      purchaseOrderType?: string | null,
+      importDetails?: {
+        methodOfPayment?: string | null,
+        internationalCommercialTerms?: string | null,
+        portOfDelivery?: string | null,
+        importContainers?: string | null,
+        shippingInstructions?: string | null
+      } | null,
+      dealCode?: string | null,
+      paymentMethod?: string | null,
+      buyingParty?: {
+        partyId?: string | null,
+        address?: {
+          name?: string | null,
+          addressLine1?: string | null,
+          addressLine2?: string | null,
+          addressLine3?: string | null,
+          city?: string | null,
+          county?: string | null,
+          district?: string | null,
+          stateOrRegion?: string | null,
+          postalCode?: string | null,
+          countryCode?: string | null,
+          phone?: string | null
+        } | null,
+        taxInfo?: {
+          taxRegistrationType?: string | null,
+          taxRegistrationNumber?: string | null
+        } | null
+      } | null,
+      sellingParty?: {
+        partyId?: string | null,
+        address?: {
+          name?: string | null,
+          addressLine1?: string | null,
+          addressLine2?: string | null,
+          addressLine3?: string | null,
+          city?: string | null,
+          county?: string | null,
+          district?: string | null,
+          stateOrRegion?: string | null,
+          postalCode?: string | null,
+          countryCode?: string | null,
+          phone?: string | null
+        } | null,
+        taxInfo?: {
+          taxRegistrationType?: string | null,
+          taxRegistrationNumber?: string | null
+        } | null
+      } | null,
+      shipToParty?: {
+        partyId?: string | null,
+        address?: {
+          name?: string | null,
+          addressLine1?: string | null,
+          addressLine2?: string | null,
+          addressLine3?: string | null,
+          city?: string | null,
+          county?: string | null,
+          district?: string | null,
+          stateOrRegion?: string | null,
+          postalCode?: string | null,
+          countryCode?: string | null,
+          phone?: string | null
+        } | null,
+        taxInfo?: {
+          taxRegistrationType?: string | null,
+          taxRegistrationNumber?: string | null
+        } | null
+      } | null,
+      billToParty?: {
+        partyId?: string | null,
+        address?: {
+          name?: string | null,
+          addressLine1?: string | null,
+          addressLine2?: string | null,
+          addressLine3?: string | null,
+          city?: string | null,
+          county?: string | null,
+          district?: string | null,
+          stateOrRegion?: string | null,
+          postalCode?: string | null,
+          countryCode?: string | null,
+          phone?: string | null
+        } | null,
+        taxInfo?: {
+          taxRegistrationType?: string | null,
+          taxRegistrationNumber?: string | null
+        } | null
+      } | null,
+      shipWindow?: string | null,
+      deliveryWindow?: string | null,
+      items?: {
+        itemSequenceNumber?: string | null,
+        amazonProductIdentifier?: string | null,
+        vendorProductIdentifier?: string | null,
+        orderedQuantity?: {
+          amount?: number | null,
+          unitOfMeasure?: string | null,
+          unitSize?: number | null
+        } | null,
+        isBackOrderAllowed?: boolean | null,
+        netCost?: {
+          currencyCode?: string | null,
+          amount?: string | null,
+          unitOfMeasure?: string | null
+        } | null,
+        listPrice?: {
+          currencyCode?: string | null,
+          amount?: string | null,
+          unitOfMeasure?: string | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPurchaseOrdersStatus
+
+`vendorOrders.getPurchaseOrdersStatus`
+
+Returns purchase order statuses based on the filters that you specify. Date range to search must not be more than 7 days. You can return a list of purchase order statuses using the available filters, or a single purchase order status by providing the purchase order number. Query: limit, sortOrder, nextToken, createdAfter, createdBefore, updatedAfter, updatedBefore, purchaseOrderNumber, purchaseOrderStatus, itemConfirmationStatus, and more. Amazon allows getPurchaseOrdersStatus 10 calls a second (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorOrders.getPurchaseOrdersStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The limit to the number of records returned. Default value is 100 records. |
+| `sortOrder` | `ASC \| DESC` | No | Sort in ascending or descending order by purchase order creation date. |
+| `nextToken` | `string` | No | Used for pagination when there are more purchase orders than the specified result size limit. |
+| `createdAfter` | `string` | No | Purchase orders that became available after this timestamp will be included in the result. Must be in ISO-8601 date/time format. |
+| `createdBefore` | `string` | No | Purchase orders that became available before this timestamp will be included in the result. Must be in ISO-8601 date/time format. |
+| `updatedAfter` | `string` | No | Purchase orders for which the last purchase order update happened after this timestamp will be included in the result. Must be in ISO-8601 date/time format. |
+| `updatedBefore` | `string` | No | Purchase orders for which the last purchase order update happened before this timestamp will be included in the result. Must be in ISO-8601 date/time format. |
+| `purchaseOrderNumber` | `string` | No | Provides purchase order status for the specified purchase order number. |
+| `purchaseOrderStatus` | `OPEN \| CLOSED` | No | Filters purchase orders based on the specified purchase order status. If not included in filter, this will return purchase orders for all statuses. |
+| `itemConfirmationStatus` | `ACCEPTED \| PARTIALLY_ACCEPTED \| REJECTED \| UNCONFIRMED` | No | Filters purchase orders based on their item confirmation status. If the item confirmation status is not included in the filter, purchase orders for all confirmation statuses are included. |
+| `itemReceiveStatus` | `NOT_RECEIVED \| PARTIALLY_RECEIVED \| RECEIVED` | No | Filters purchase orders based on the purchase order's item receive status. If the item receive status is not included in the filter, purchase orders for all receive statuses are included. |
+| `orderingVendorCode` | `string` | No | Filters purchase orders based on the specified ordering vendor code. This value should be same as 'sellingParty.partyId' in the purchase order. If not included in filter, all purchase orders for all the vendor codes that exist in the vendor group used to authorize API client application are returned. |
+| `shipToPartyId` | `string` | No | Filters purchase orders for a specific buyer's Fulfillment Center/warehouse by providing ship to location id here. This value should be same as 'shipToParty.partyId' in the purchase order. If not included in filter, this will return purchase orders for all the buyer's warehouses used for vendor group purchase orders. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | Current status of list of purchase orders. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  pagination?: {
+    nextToken?: string | null
+  } | null,
+  ordersStatus?: {
+    purchaseOrderNumber?: string | null,
+    purchaseOrderStatus?: string | null,
+    purchaseOrderDate?: string | null,
+    lastUpdatedDate?: string | null,
+    sellingParty?: {
+      partyId?: string | null,
+      address?: {
+        name?: string | null,
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        addressLine3?: string | null,
+        city?: string | null,
+        county?: string | null,
+        district?: string | null,
+        stateOrRegion?: string | null,
+        postalCode?: string | null,
+        countryCode?: string | null,
+        phone?: string | null
+      } | null,
+      taxInfo?: {
+        taxRegistrationType?: string | null,
+        taxRegistrationNumber?: string | null
+      } | null
+    } | null,
+    shipToParty?: {
+      partyId?: string | null,
+      address?: {
+        name?: string | null,
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        addressLine3?: string | null,
+        city?: string | null,
+        county?: string | null,
+        district?: string | null,
+        stateOrRegion?: string | null,
+        postalCode?: string | null,
+        countryCode?: string | null,
+        phone?: string | null
+      } | null,
+      taxInfo?: {
+        taxRegistrationType?: string | null,
+        taxRegistrationNumber?: string | null
+      } | null
+    } | null,
+    itemStatus?: {
+      itemSequenceNumber?: string | null,
+      buyerProductIdentifier?: string | null,
+      vendorProductIdentifier?: string | null,
+      netCost?: {
+        currencyCode?: string | null,
+        amount?: string | null,
+        unitOfMeasure?: string | null
+      } | null,
+      listPrice?: {
+        currencyCode?: string | null,
+        amount?: string | null,
+        unitOfMeasure?: string | null
+      } | null,
+      orderedQuantity?: {
+        orderedQuantity?: {
+          amount?: number | null,
+          unitOfMeasure?: string | null,
+          unitSize?: number | null
+        } | null,
+        orderedQuantityDetails?: {
+          updatedDate?: string | null,
+          orderedQuantity?: {
+            amount?: number | null,
+            unitOfMeasure?: string | null,
+            unitSize?: number | null
+          } | null,
+          cancelledQuantity?: {
+            amount?: number | null,
+            unitOfMeasure?: string | null,
+            unitSize?: number | null
+          } | null
+        }[] | null
+      } | null,
+      acknowledgementStatus?: {
+        confirmationStatus?: string | null,
+        acceptedQuantity?: {
+          amount?: number | null,
+          unitOfMeasure?: string | null,
+          unitSize?: number | null
+        } | null,
+        rejectedQuantity?: {
+          amount?: number | null,
+          unitOfMeasure?: string | null,
+          unitSize?: number | null
+        } | null,
+        acknowledgementStatusDetails?: {
+          acknowledgementDate?: string | null,
+          acceptedQuantity?: {
+            amount?: number | null,
+            unitOfMeasure?: string | null,
+            unitSize?: number | null
+          } | null,
+          rejectedQuantity?: {
+            amount?: number | null,
+            unitOfMeasure?: string | null,
+            unitSize?: number | null
+          } | null
+        }[] | null
+      } | null,
+      receivingStatus?: {
+        receiveStatus?: string | null,
+        receivedQuantity?: {
+          amount?: number | null,
+          unitOfMeasure?: string | null,
+          unitSize?: number | null
+        } | null,
+        lastReceiveDate?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitAcknowledgement
+
+`vendorOrders.submitAcknowledgement`
+
+Submits acknowledgements for one or more purchase orders. Body: acknowledgements. Accepts or rejects the purchase orders and their quantities; Amazon plans on the accepted ones. Amazon allows submitAcknowledgement 10 calls a second (burst 10).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorOrders.submitAcknowledgement({
+	acknowledgements: [{
+		purchaseOrderNumber: 'TestOrder202',
+		sellingParty: { partyId: 'API01' },
+		acknowledgementDate: '2021-03-12T17:35:26.308Z',
+		items: [{
+			vendorProductIdentifier: '028877454078',
+			orderedQuantity: { amount: 10 },
+			netCost: { amount: '10.2' },
+			itemAcknowledgements: [{
+				acknowledgementCode: 'Accepted',
+				acknowledgedQuantity: { amount: 10 },
+			}],
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledgements` | `object[]` | No | An array of order acknowledgements to be submitted. |
+
+<AccordionGroup>
+<Accordion title="acknowledgements full type">
+
+```text
+{
+  purchaseOrderNumber: string,
+  sellingParty: {
+    partyId: string,
+    address?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city?: string,
+      county?: string,
+      district?: string,
+      stateOrRegion?: string,
+      postalCode?: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxInfo?: {
+      taxRegistrationType: VAT | GST,
+      taxRegistrationNumber: string
+    }
+  },
+  acknowledgementDate: string,
+  items: {
+    itemSequenceNumber?: string,
+    amazonProductIdentifier?: string,
+    vendorProductIdentifier?: string,
+    orderedQuantity: {
+      amount?: number,
+      unitOfMeasure?: Cases | Eaches,
+      unitSize?: number
+    },
+    netCost?: {
+      currencyCode?: string,
+      amount?: string,
+      unitOfMeasure?: POUNDS | OUNCES | GRAMS | KILOGRAMS
+    },
+    listPrice?: {
+      currencyCode?: string,
+      amount?: string,
+      unitOfMeasure?: POUNDS | OUNCES | GRAMS | KILOGRAMS
+    },
+    discountMultiplier?: string,
+    itemAcknowledgements: {
+      acknowledgementCode: Accepted | Backordered | Rejected,
+      acknowledgedQuantity: {
+        amount?: number,
+        unitOfMeasure?: Cases | Eaches,
+        unitSize?: number
+      },
+      scheduledShipDate?: string,
+      scheduledDeliveryDate?: string,
+      rejectionReason?: TemporarilyUnavailable | InvalidProductIdentifier | ObsoleteProduct
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the submitAcknowledgement operation. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  transactionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

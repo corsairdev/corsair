@@ -1,0 +1,72 @@
+---
+title: "Slack API: Reminders"
+sidebarTitle: "Reminders"
+description: "Slack API reference for Reminders: 1 `slack.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Slack API reference](/plugins/slack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`reminders.add`
+
+Creates a reminder. Creates the reminder for the person (it shows in their Later tab). time takes a Unix time, seconds from now, or natural language such as 'in 15 minutes' or 'every Thursday'. Slack retired reading, completing and deleting reminders through the API in 2023, so it can't be listed or undone here. Needs the person's own Slack sign-in (a user token).
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.reminders.add({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The content of the reminder Example: eat a banana. |
+| `time` | `string \| number` | Yes | Can also take a type of integer. When this reminder should happen: the Unix timestamp (up to five years from now), the number of seconds until the reminder (if within 24 hours), or a natural language description (Ex. "in 15 minutes," or "every Thursday") Example: 1602288000. |
+| `user` | `string` | No | No longer supported - reminders cannot be set for other users. Previously, was the user who would receive the reminder. Example: U18888888. |
+| `team_id` | `string` | No | Encoded team id, required if org token is used |
+| `recurrence` | `object \| string` | No | Specify the repeating behavior of a reminder. Available options: `daily`, `weekly`, `monthly`, or `yearly`. If `weekly`, may further specify the days of the week. |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `reminder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reminder full type">
+
+```text
+{
+  id?: string | number | null,
+  creator?: string | number | null,
+  user?: string | number | null,
+  text?: string | number | null,
+  recurring?: boolean | null,
+  time?: string | number | null,
+  complete_ts?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

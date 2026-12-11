@@ -1,0 +1,684 @@
+---
+title: "Mistral AI API: Classifiers"
+sidebarTitle: "Classifiers"
+description: "Mistral AI API reference for Classifiers: 4 `mistralai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mistral AI API reference](/plugins/mistralai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## classify
+
+`classifiers.classify`
+
+Classify texts with a fine-tuned classifier model; spends Mistral credits
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mistralai.api.classifiers.classify({ model: '<fine-tuned classifier id>', input: ['I want a refund for my order'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | A moderation or classifier model, for example mistral-moderation-latest. |
+| `input` | `string \| string[]` | Yes | One text or a list of texts. |
+| `metadata` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+Record<string, {
+  scores: Record<string, number>
+}>[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## classifyChat
+
+`classifiers.classifyChat`
+
+Classify conversations with a fine-tuned classifier model; spends Mistral credits
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mistralai.api.classifiers.classifyChat({ model: '<fine-tuned classifier id>', input: { messages: [{ role: 'user', content: 'I want a refund' }] } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | A fine-tuned classifier model id. |
+| `input` | `object \| object[]` | Yes | &#123; messages &#125; or a list of them. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  messages: (
+    {
+      role: system,
+      content: string | (
+        {
+          type: text,
+          text: string
+        } | {
+          type: image_url,
+          image_url: string | {
+            url: string,
+            detail?: string
+          }
+        } | {
+          type: document_url,
+          document_url: string,
+          document_name?: string
+        } | {
+          type: file,
+          file_id: string
+        } | {
+          type: input_audio,
+          input_audio: string
+        } | {
+          type: string
+        }
+      )[]
+    } | {
+      role: user,
+      content: string | (
+        {
+          type: text,
+          text: string
+        } | {
+          type: image_url,
+          image_url: string | {
+            url: string,
+            detail?: string
+          }
+        } | {
+          type: document_url,
+          document_url: string,
+          document_name?: string
+        } | {
+          type: file,
+          file_id: string
+        } | {
+          type: input_audio,
+          input_audio: string
+        } | {
+          type: string
+        }
+      )[] | null
+    } | {
+      role: assistant,
+      content?: string | (
+        {
+          type: text,
+          text: string
+        } | {
+          type: image_url,
+          image_url: string | {
+            url: string,
+            detail?: string
+          }
+        } | {
+          type: document_url,
+          document_url: string,
+          document_name?: string
+        } | {
+          type: file,
+          file_id: string
+        } | {
+          type: input_audio,
+          input_audio: string
+        } | {
+          type: string
+        }
+      )[] | null,
+      tool_calls?: {
+        id?: string,
+        type?: function,
+        function: {
+          name: string,
+          arguments: string | Record<string, any>
+        },
+        index?: number
+      }[] | null,
+      prefix?: boolean | null
+    } | {
+      role: tool,
+      content: string | (
+        {
+          type: text,
+          text: string
+        } | {
+          type: image_url,
+          image_url: string | {
+            url: string,
+            detail?: string
+          }
+        } | {
+          type: document_url,
+          document_url: string,
+          document_name?: string
+        } | {
+          type: file,
+          file_id: string
+        } | {
+          type: input_audio,
+          input_audio: string
+        } | {
+          type: string
+        }
+      )[] | null,
+      tool_call_id?: string | null,
+      name?: string | null
+    }
+  )[]
+} | {
+  messages: (
+    {
+      role: system,
+      content: string | (
+        {
+          type: text,
+          text: string
+        } | {
+          type: image_url,
+          image_url: string | {
+            url: string,
+            detail?: string
+          }
+        } | {
+          type: document_url,
+          document_url: string,
+          document_name?: string
+        } | {
+          type: file,
+          file_id: string
+        } | {
+          type: input_audio,
+          input_audio: string
+        } | {
+          type: string
+        }
+      )[]
+    } | {
+      role: user,
+      content: string | (
+        {
+          type: text,
+          text: string
+        } | {
+          type: image_url,
+          image_url: string | {
+            url: string,
+            detail?: string
+          }
+        } | {
+          type: document_url,
+          document_url: string,
+          document_name?: string
+        } | {
+          type: file,
+          file_id: string
+        } | {
+          type: input_audio,
+          input_audio: string
+        } | {
+          type: string
+        }
+      )[] | null
+    } | {
+      role: assistant,
+      content?: string | (
+        {
+          type: text,
+          text: string
+        } | {
+          type: image_url,
+          image_url: string | {
+            url: string,
+            detail?: string
+          }
+        } | {
+          type: document_url,
+          document_url: string,
+          document_name?: string
+        } | {
+          type: file,
+          file_id: string
+        } | {
+          type: input_audio,
+          input_audio: string
+        } | {
+          type: string
+        }
+      )[] | null,
+      tool_calls?: {
+        id?: string,
+        type?: function,
+        function: {
+          name: string,
+          arguments: string | Record<string, any>
+        },
+        index?: number
+      }[] | null,
+      prefix?: boolean | null
+    } | {
+      role: tool,
+      content: string | (
+        {
+          type: text,
+          text: string
+        } | {
+          type: image_url,
+          image_url: string | {
+            url: string,
+            detail?: string
+          }
+        } | {
+          type: document_url,
+          document_url: string,
+          document_name?: string
+        } | {
+          type: file,
+          file_id: string
+        } | {
+          type: input_audio,
+          input_audio: string
+        } | {
+          type: string
+        }
+      )[] | null,
+      tool_call_id?: string | null,
+      name?: string | null
+    }
+  )[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+Record<string, {
+  scores: Record<string, number>
+}>[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moderate
+
+`classifiers.moderate`
+
+Score texts against moderation categories (sexual, hate, violence, self-harm…); spends Mistral credits
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mistralai.api.classifiers.moderate({ model: 'mistral-moderation-latest', input: ['Text to check'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | A moderation or classifier model, for example mistral-moderation-latest. |
+| `input` | `string \| string[]` | Yes | One text or a list of texts. |
+| `metadata` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  categories?: Record<string, boolean> | null,
+  category_scores?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moderateChat
+
+`classifiers.moderateChat`
+
+Score a conversation against moderation categories; spends Mistral credits
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mistralai.api.classifiers.moderateChat({ model: 'mistral-moderation-latest', input: [{ role: 'user', content: 'Message to check' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | A moderation model, for example mistral-moderation-latest. |
+| `input` | `object[]` | Yes | One conversation, or a list of conversations. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+(
+  {
+    role: system,
+    content: string | (
+      {
+        type: text,
+        text: string
+      } | {
+        type: image_url,
+        image_url: string | {
+          url: string,
+          detail?: string
+        }
+      } | {
+        type: document_url,
+        document_url: string,
+        document_name?: string
+      } | {
+        type: file,
+        file_id: string
+      } | {
+        type: input_audio,
+        input_audio: string
+      } | {
+        type: string
+      }
+    )[]
+  } | {
+    role: user,
+    content: string | (
+      {
+        type: text,
+        text: string
+      } | {
+        type: image_url,
+        image_url: string | {
+          url: string,
+          detail?: string
+        }
+      } | {
+        type: document_url,
+        document_url: string,
+        document_name?: string
+      } | {
+        type: file,
+        file_id: string
+      } | {
+        type: input_audio,
+        input_audio: string
+      } | {
+        type: string
+      }
+    )[] | null
+  } | {
+    role: assistant,
+    content?: string | (
+      {
+        type: text,
+        text: string
+      } | {
+        type: image_url,
+        image_url: string | {
+          url: string,
+          detail?: string
+        }
+      } | {
+        type: document_url,
+        document_url: string,
+        document_name?: string
+      } | {
+        type: file,
+        file_id: string
+      } | {
+        type: input_audio,
+        input_audio: string
+      } | {
+        type: string
+      }
+    )[] | null,
+    tool_calls?: {
+      id?: string,
+      type?: function,
+      function: {
+        name: string,
+        arguments: string | Record<string, any>
+      },
+      index?: number
+    }[] | null,
+    prefix?: boolean | null
+  } | {
+    role: tool,
+    content: string | (
+      {
+        type: text,
+        text: string
+      } | {
+        type: image_url,
+        image_url: string | {
+          url: string,
+          detail?: string
+        }
+      } | {
+        type: document_url,
+        document_url: string,
+        document_name?: string
+      } | {
+        type: file,
+        file_id: string
+      } | {
+        type: input_audio,
+        input_audio: string
+      } | {
+        type: string
+      }
+    )[] | null,
+    tool_call_id?: string | null,
+    name?: string | null
+  }
+)[] | (
+  {
+    role: system,
+    content: string | (
+      {
+        type: text,
+        text: string
+      } | {
+        type: image_url,
+        image_url: string | {
+          url: string,
+          detail?: string
+        }
+      } | {
+        type: document_url,
+        document_url: string,
+        document_name?: string
+      } | {
+        type: file,
+        file_id: string
+      } | {
+        type: input_audio,
+        input_audio: string
+      } | {
+        type: string
+      }
+    )[]
+  } | {
+    role: user,
+    content: string | (
+      {
+        type: text,
+        text: string
+      } | {
+        type: image_url,
+        image_url: string | {
+          url: string,
+          detail?: string
+        }
+      } | {
+        type: document_url,
+        document_url: string,
+        document_name?: string
+      } | {
+        type: file,
+        file_id: string
+      } | {
+        type: input_audio,
+        input_audio: string
+      } | {
+        type: string
+      }
+    )[] | null
+  } | {
+    role: assistant,
+    content?: string | (
+      {
+        type: text,
+        text: string
+      } | {
+        type: image_url,
+        image_url: string | {
+          url: string,
+          detail?: string
+        }
+      } | {
+        type: document_url,
+        document_url: string,
+        document_name?: string
+      } | {
+        type: file,
+        file_id: string
+      } | {
+        type: input_audio,
+        input_audio: string
+      } | {
+        type: string
+      }
+    )[] | null,
+    tool_calls?: {
+      id?: string,
+      type?: function,
+      function: {
+        name: string,
+        arguments: string | Record<string, any>
+      },
+      index?: number
+    }[] | null,
+    prefix?: boolean | null
+  } | {
+    role: tool,
+    content: string | (
+      {
+        type: text,
+        text: string
+      } | {
+        type: image_url,
+        image_url: string | {
+          url: string,
+          detail?: string
+        }
+      } | {
+        type: document_url,
+        document_url: string,
+        document_name?: string
+      } | {
+        type: file,
+        file_id: string
+      } | {
+        type: input_audio,
+        input_audio: string
+      } | {
+        type: string
+      }
+    )[] | null,
+    tool_call_id?: string | null,
+    name?: string | null
+  }
+)[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  categories?: Record<string, boolean> | null,
+  category_scores?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

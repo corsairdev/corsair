@@ -1,0 +1,105 @@
+---
+title: "NocoDB API: Permission Set"
+sidebarTitle: "Permission Set"
+description: "NocoDB API reference for Permission Set: 1 `nocodb.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [NocoDB API reference](/plugins/nocodb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## permissionSet
+
+`permissionSet`
+
+Set permission. Note: Table and field permissions are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments. Listing grants works on every plan, so a downgraded workspace can still see the grants in place.
+
+**Risk:** `write`
+
+```ts
+await corsair.nocodb.api.permissionSet({
+	path: { baseId: 'sample-baseId' },
+	body: {
+		entity: 'table',
+		entity_id: 'sample',
+		permission: 'TABLE_VISIBILITY',
+		granted_type: 'role',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+Note: Table and field permissions are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments. Listing grants works on every plan, so a downgraded workspace can still see the grants in place.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  baseId: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  entity: table | field,
+  entity_id: string,
+  permission: TABLE_VISIBILITY | TABLE_RECORD_ADD | TABLE_RECORD_DELETE | TABLE_DATA_DOWNLOAD | RECORD_FIELD_EDIT,
+  granted_type: role | user | nobody,
+  granted_role?: creator | editor,
+  subjects?: {
+    type: user | team,
+    id?: string,
+    email?: string,
+    hierarchy_scope?: self_only | self_and_descendants
+  }[],
+  enforce_for_automation?: boolean,
+  enforce_for_form?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `entity` | `table \| field` | No | — |
+| `entity_id` | `string` | No | — |
+| `permission` | `TABLE_VISIBILITY \| TABLE_RECORD_ADD \| TABLE_RECORD_DELETE \| TABLE_DATA_DOWNLOAD \| RECORD_FIELD_EDIT` | No | — |
+| `granted_type` | `role \| user \| nobody` | No | — |
+| `granted_role` | `string \| null` | No | — |
+| `subjects` | `object[]` | No | — |
+| `enforce_for_automation` | `boolean` | No | — |
+| `enforce_for_form` | `boolean` | No | — |
+| `created_by` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="subjects full type">
+
+```text
+{
+  type?: user | team | appTeam | agent,
+  id?: string,
+  hierarchy_scope?: self_only | self_and_descendants
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

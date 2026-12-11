@@ -1,0 +1,111 @@
+---
+title: "Lodgify API: Messages"
+sidebarTitle: "Messages"
+description: "Lodgify API reference for Messages: 2 `lodgify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lodgify API reference](/plugins/lodgify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`messages.list`
+
+List guest messaging threads or messages
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.messages.list({ threadGuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadGuid` | `string` | Yes | — |
+
+Retrieves a single v2 messaging thread by UUID. The provider does not document a `/v2/messages` collection route.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  thread_uid?: string,
+  guest_name?: string | null,
+  guest_email?: string | null,
+  last_message_date?: string,
+  is_read?: boolean,
+  messages?: {
+    id?: number,
+    subject?: string | null,
+    message?: string | null,
+    type?: string | null,
+    date_created?: string,
+    attachments?: {
+      file_name?: string | null,
+      content_length?: string | null,
+      content_type?: string | null,
+      file_url?: string | null
+    }[] | null,
+    message_status?: string | null,
+    is_read?: boolean,
+    route?: Email | Airbnb | BookingCom | Vrbo | Sms,
+    is_imported?: boolean | null,
+    message_id?: string | null
+  }[] | null,
+  is_closed?: boolean,
+  error_message?: string | null,
+  error_title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`messages.send`
+
+Send a message to a guest or thread
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.messages.send({
+	inboxType: 'booking',
+	id: 501,
+	message: 'Welcome to your stay!',
+	type: 'Owner',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboxType` | `booking \| enquiry` | Yes | — |
+| `id` | `number` | Yes | — |
+| `message` | `string` | Yes | — |
+| `type` | `Owner \| Comment \| Renter` | Yes | — |
+| `subject` | `string \| null` | No | — |
+| `send_notification` | `boolean` | No | — |
+| `message_id` | `string` | No | — |
+
+Sends one v1 message to either a booking or an enquiry. The required `inboxType` selects the documented path; the request body is a one-element array. The API documents a 200 response without a body.
+
+
+
+**Output:** `undefined`
+
+
+---
+

@@ -1,0 +1,313 @@
+---
+title: "Zoho Projects API: Record Comments"
+sidebarTitle: "Record Comments"
+description: "Zoho Projects API reference for Record Comments: 6 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAComment
+
+`recordComments.addAComment`
+
+Add a comment to a record.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.recordComments.addAComment({
+	portal_id: '123456789',
+	module_id: '3888833000000114027',
+	entity_id: '123456789',
+	content: 'Quarterly inventory report',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Identifier of an entity. Obtained from the [Get Entities API](custom_module_records#custom_module_records-get_entities_list) - the "id" field in the response corresponds to entity_id. |
+| `content` | `string` | Yes | Enter the comment. |
+| `attachments` | `object[]` | No | Enter the attachment details. |
+| `thirdparty_id` | `string[]` | No | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. To retrieve the resource ID, refer to the ([WorkDrive Upload Large File API](https://workdrive.zoho.com/apidocs/v1/filesfolders/uploadlargefile)). Users without upload permission to the folder or team folder can upload files up to 20 MB only. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  add?: {
+    attachment_id?: string
+  }[],
+  remove?: {
+    attachment_id?: string
+  }[],
+  attachment_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## delete
+
+`recordComments.delete`
+
+Remove a comment from a record.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.recordComments.delete({
+	portal_id: '123456789',
+	module_id: '3888833000000114027',
+	entity_id: '123456789',
+	comment_id: '123456789',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Identifier of an entity. Obtained from the [Get Entities API](custom_module_records#custom_module_records-get_entities_list) - the "id" field in the response corresponds to entity_id. |
+| `comment_id` | `string` | Yes | Unique, immutable identifier of the comment within the specified record. You can obtain it from the [Get All Comments API](custom_module_records/record_comments#custom_module_records-record_comments-get_all_comments) (the "id" field in the response). |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`recordComments.get`
+
+Retrieve the details of a specific comment from a record.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.recordComments.get({
+	portal_id: '123456789',
+	module_id: '3888833000000114027',
+	entity_id: '123456789',
+	comment_id: '123456789',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Identifier of an entity. Obtained from the [Get Entities API](custom_module_records#custom_module_records-get_entities_list) - the "id" field in the response corresponds to entity_id. |
+| `comment_id` | `string` | Yes | Unique, immutable identifier of the comment within the specified record. You can obtain it from the [Get All Comments API](custom_module_records/record_comments#custom_module_records-record_comments-get_all_comments) (the "id" field in the response). |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getCommentsCount
+
+`recordComments.getCommentsCount`
+
+Retrieve the total number of comments for a record.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.recordComments.getCommentsCount({ portal_id: '123456789', module_id: '3888833000000114027', entity_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Identifier of an entity. Obtained from the [Get Entities API](custom_module_records#custom_module_records-get_entities_list) - the "id" field in the response corresponds to entity_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comments_count` | `string \| null` | No | Total number of comments on the record. |
+
+
+
+---
+
+## list
+
+`recordComments.list`
+
+Retrieve all comments for a record.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.recordComments.list({ portal_id: '123456789', module_id: '3888833000000114027', entity_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Identifier of an entity. Obtained from the [Get Entities API](custom_module_records#custom_module_records-get_entities_list) - the "id" field in the response corresponds to entity_id. |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `sort_by` | `string` | No | Specify the sort criteria. Accepted values: ASC(field_name) or DESC(field_name) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comments` | `object[] \| null` | No | Comments on the record. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  created_by?: {
+    id?: string | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    is_client_user?: boolean | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    business_hours_id?: string | null
+  } | null,
+  attachments?: {
+  }[] | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    is_client_user?: boolean | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    business_hours_id?: string | null
+  } | null,
+  deletedTime?: string | null,
+  commentId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  per_page?: string | null,
+  has_next_page?: boolean | null,
+  count?: string | null,
+  page?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`recordComments.update`
+
+Modify details of an existing comment in a record.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.recordComments.update({
+	portal_id: '123456789',
+	module_id: '3888833000000114027',
+	entity_id: '123456789',
+	comment_id: '123456789',
+	content: 'Quarterly inventory report',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Identifier of an entity. Obtained from the [Get Entities API](custom_module_records#custom_module_records-get_entities_list) - the "id" field in the response corresponds to entity_id. |
+| `comment_id` | `string` | Yes | Unique, immutable identifier of the comment within the specified record. You can obtain it from the [Get All Comments API](custom_module_records/record_comments#custom_module_records-record_comments-get_all_comments) (the "id" field in the response). |
+| `content` | `string` | Yes | Enter the comment. |
+| `attachments` | `object[]` | No | Enter the attachment details. |
+| `thirdparty_id` | `string[]` | No | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. To retrieve the resource ID, refer to the ([WorkDrive Upload Large File API](https://workdrive.zoho.com/apidocs/v1/filesfolders/uploadlargefile)). Users without upload permission to the folder or team folder can upload files up to 20 MB only. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  add?: {
+    attachment_id?: string
+  }[],
+  remove?: {
+    attachment_id?: string
+  }[],
+  attachment_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+

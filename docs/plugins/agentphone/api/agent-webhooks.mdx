@@ -1,0 +1,203 @@
+---
+title: "AgentPhone API: Agent Webhooks"
+sidebarTitle: "Agent Webhooks"
+description: "AgentPhone API reference for Agent Webhooks: 5 `agentphone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AgentPhone API reference](/plugins/agentphone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`agentWebhooks.delete`
+
+Remove the webhook for a specific agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.agentWebhooks.delete({ agentId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`agentWebhooks.get`
+
+Get the webhook configuration for a specific agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.agentWebhooks.get({ agentId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `secret` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `contextLimit` | `number \| null` | No | — |
+| `timeout` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+
+## listDeliveries
+
+`agentWebhooks.listDeliveries`
+
+Get recent webhook delivery attempts for a specific agent's webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.agentWebhooks.listDeliveries({ agentId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  messageId?: string | null | null,
+  eventType?: string | null | null,
+  channel?: string | null | null,
+  status?: string | null,
+  httpStatus?: number | null | null,
+  errorMessage?: string | null | null,
+  responseBody?: string | null | null,
+  attemptCount?: number | null,
+  lastAttemptAt?: string | null | null,
+  nextRetryAt?: string | null | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## test
+
+`agentWebhooks.test`
+
+Send a test webhook to the agent's webhook endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.agentWebhooks.test({ agentId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+| `payload` | `object \| null` | No | Optional overrides for the synthetic agent.message a test delivery carries. Everything is optional and defaults to the historical sample values, so a bare POST behaves exactly as before. Overrides let a handler that routes on `to` / `from` (one webhook serving many sub-accounts) exercise its real path without buying a number first. The event only ever goes to the calling account's own configured webhook, so `to` is just a string here. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  message?: string | null,
+  channel?: sms | imessage | mms | whatsapp | rcs | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## upsert
+
+`agentWebhooks.upsert`
+
+Save the webhook for one agent. Store the signing secret returned by AgentPhone.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentphone.api.agentWebhooks.upsert({ agentId: '123e4567-e89b-42d3-a456-426614174000', url: 'https://example.com/hooks/agentphone' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+| `url` | `string` | Yes | — |
+| `contextLimit` | `number \| null` | No | — |
+| `timeout` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `secret` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `contextLimit` | `number \| null` | No | — |
+| `timeout` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+

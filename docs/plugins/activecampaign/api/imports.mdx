@@ -1,0 +1,164 @@
+---
+title: "ActiveCampaign API: Imports"
+sidebarTitle: "Imports"
+description: "ActiveCampaign API reference for Imports: 4 `activecampaign.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ActiveCampaign API reference](/plugins/activecampaign/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBulk
+
+`imports.createBulk`
+
+Queue up to 250 contacts per call (payload under 400 KB) for asynchronous import
+
+**Risk:** `write`
+
+```ts
+await corsair.activecampaign.api.imports.createBulk({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+| `exclude_automations` | `boolean` | No | — |
+| `callback` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  email: string,
+  first_name?: string,
+  last_name?: string,
+  phone?: string,
+  customer_acct_name?: string,
+  tags?: string[],
+  fields?: {
+    id: number,
+    value: string
+  }[],
+  subscribe?: {
+    listid: number
+  }[],
+  unsubscribe?: {
+    listid: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="callback full type">
+
+```text
+{
+  url: string,
+  requestType?: GET | POST | PUT | PATCH,
+  detailed_results?: boolean | true | false,
+  params?: Record<string, any>,
+  headers?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Success` | `string \| number \| null` | No | — |
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `batchId` | `string \| null` | No | — |
+| `queued_contacts` | `number \| null` | No | — |
+| `queuedContacts` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## getStatus
+
+`imports.getStatus`
+
+Retrieve the progress of a single import batch by its ID
+
+**Risk:** `read`
+
+```ts
+await corsair.activecampaign.api.imports.getStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `any` | No | — |
+| `success` | `any` | No | — |
+| `failure` | `any` | No | — |
+
+
+
+---
+
+## list
+
+`imports.list`
+
+List outstanding and recently completed import batches
+
+**Risk:** `read`
+
+```ts
+await corsair.activecampaign.api.imports.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outstanding` | `any[]` | No | — |
+| `recentlyCompleted` | `any[]` | No | — |
+
+
+
+---
+
+## listAggregate
+
+`imports.listAggregate`
+
+Retrieve aggregate progress across all bulk import batches
+
+**Risk:** `read`
+
+```ts
+await corsair.activecampaign.api.imports.listAggregate({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+

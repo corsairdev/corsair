@@ -1,0 +1,528 @@
+---
+title: "Mercury API: Invoices"
+sidebarTitle: "Invoices"
+description: "Mercury API reference for Invoices: 8 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`invoices.cancel`
+
+Cancel an invoice. Mercury POST /api/v1/ar/invoices/&#123;invoiceId&#125;/cancel.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.invoices.cancel({ invoiceId: '6b802ba0-7d34-50a0-a198-cb1aa3482939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | ID for the invoice. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## create
+
+`invoices.create`
+
+Create an invoice. Mercury POST /api/v1/ar/invoices.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.invoices.create({
+	achDebitEnabled: true,
+	ccEmails: ['ada@example.com'],
+	creditCardEnabled: true,
+	customerId: '1bbeb310-f442-5ba2-8bfa-8096a2af62a5',
+	destinationAccountId: 'af729a55-42e8-5548-8e37-98ee4a3a4a19',
+	dueDate: '2026-05-01',
+	invoiceDate: '2026-04-01',
+	lineItems: [{ name: 'Northwind Labs', unitPrice: 1, quantity: 1 }],
+	useRealAccountNumber: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `achDebitEnabled` | `boolean` | Yes | Whether or not the invoice can be paid via ACH debit. |
+| `ccEmails` | `string[]` | Yes | Emails to be CCed on invoice notifications/reminders. |
+| `creditCardEnabled` | `boolean` | Yes | Whether or not the invoice can be paid via credit card. Requires Stripe to be setup for the Mercury account. |
+| `currencyCode` | `string \| null` | No | — |
+| `customerId` | `string` | Yes | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
+| `destinationAccountId` | `string` | Yes | ID for a Mercury account. |
+| `dueDate` | `string` | Yes | — |
+| `internalNote` | `string \| null` | No | Internal note for the invoice, visible by users in the organization but not visible to payers. |
+| `invoiceDate` | `string` | Yes | — |
+| `invoiceNumber` | `string \| null` | No | The payer facing invoice number/identifier. |
+| `lineItems` | `object[]` | Yes | The line items for the invoice |
+| `payerMemo` | `string \| null` | No | Memo for the payer of the invoice. |
+| `poNumber` | `string \| null` | No | Purchase order number for the invoice, if applicable. |
+| `sendEmailOption` | `DontSend \| SendNow \| null` | No | — |
+| `servicePeriodEndDate` | `string \| null` | No | — |
+| `servicePeriodStartDate` | `string \| null` | No | — |
+| `useRealAccountNumber` | `boolean` | Yes | Whether or not the invoice payment instructions will show the real account and routing number for the destination account or use virtual account numbers instead. Virtual accounts are safer and are preferred in most cases. |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  name: string,
+  productId?: string | null,
+  quantity: number,
+  salesTaxRate?: number | null,
+  unitPrice: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `achDebitEnabled` | `boolean \| null` | No | Whether or not the invoice can be paid via ach debit. |
+| `amount` | `number \| null` | No | The total amount of the invoice line items plus taxes. |
+| `canceledAt` | `string \| null \| null` | No | — |
+| `ccEmails` | `string[] \| null` | No | Emails to be CCed on invoice notifications/reminders. |
+| `createdAt` | `string \| null` | No | — |
+| `creditCardEnabled` | `boolean \| null` | No | Whether or not the invoice can be paid via credit card. Requires stripe to be setup for the Mercury account. |
+| `currencyCode` | `string \| null` | No | — |
+| `customerId` | `string \| null` | No | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
+| `destinationAccountId` | `string \| null` | No | ID for a Mercury account. |
+| `dueDate` | `string \| null` | No | — |
+| `id` | `string \| null` | No | ID for the invoice. |
+| `internalNote` | `string \| null \| null` | No | Internal note for the invoice, visible by users in the mercury organization but not visible to payers. |
+| `invoiceDate` | `string \| null` | No | — |
+| `invoiceNumber` | `string \| null` | No | The payer facing invoice number/identifier. |
+| `lineItems` | `object[] \| null` | No | The line items for the invoice. |
+| `payerMemo` | `string \| null \| null` | No | Memo for the payer of the invoice. |
+| `poNumber` | `string \| null \| null` | No | Purchase order number for the invoice if applicable. |
+| `servicePeriodEndDate` | `string \| null \| null` | No | — |
+| `servicePeriodStartDate` | `string \| null \| null` | No | — |
+| `slug` | `string \| null` | No | Public slug for an invoice. Used to construct the pay page URL as well as the URL to retrieve the PDF of the invoice. |
+| `status` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `useRealAccountNumber` | `boolean \| null` | No | Whether or not the invoice payment instructions will show the real account and routing number for the destination account or use virtual account numbers instead. |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  name?: string | null,
+  productId?: string | null | null,
+  quantity?: number | null,
+  salesTaxRate?: number | null | null,
+  unitPrice?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadPdf
+
+`invoices.downloadPdf`
+
+Download invoice PDF. Mercury GET /api/v1/ar/invoices/&#123;invoiceId&#125;/pdf.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.invoices.downloadPdf({ invoiceId: '6b802ba0-7d34-50a0-a198-cb1aa3482939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | ID for the invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Get an invoice. Mercury GET /api/v1/ar/invoices/&#123;invoiceId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.invoices.get({ invoiceId: '6b802ba0-7d34-50a0-a198-cb1aa3482939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | ID for the invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `achDebitEnabled` | `boolean \| null` | No | Whether or not the invoice can be paid via ach debit. |
+| `amount` | `number \| null` | No | The total amount of the invoice line items plus taxes. |
+| `canceledAt` | `string \| null \| null` | No | — |
+| `ccEmails` | `string[] \| null` | No | Emails to be CCed on invoice notifications/reminders. |
+| `createdAt` | `string \| null` | No | — |
+| `creditCardEnabled` | `boolean \| null` | No | Whether or not the invoice can be paid via credit card. Requires stripe to be setup for the Mercury account. |
+| `currencyCode` | `string \| null` | No | — |
+| `customerId` | `string \| null` | No | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
+| `destinationAccountId` | `string \| null` | No | ID for a Mercury account. |
+| `dueDate` | `string \| null` | No | — |
+| `id` | `string \| null` | No | ID for the invoice. |
+| `internalNote` | `string \| null \| null` | No | Internal note for the invoice, visible by users in the mercury organization but not visible to payers. |
+| `invoiceDate` | `string \| null` | No | — |
+| `invoiceNumber` | `string \| null` | No | The payer facing invoice number/identifier. |
+| `lineItems` | `object[] \| null` | No | The line items for the invoice. |
+| `payerMemo` | `string \| null \| null` | No | Memo for the payer of the invoice. |
+| `poNumber` | `string \| null \| null` | No | Purchase order number for the invoice if applicable. |
+| `servicePeriodEndDate` | `string \| null \| null` | No | — |
+| `servicePeriodStartDate` | `string \| null \| null` | No | — |
+| `slug` | `string \| null` | No | Public slug for an invoice. Used to construct the pay page URL as well as the URL to retrieve the PDF of the invoice. |
+| `status` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `useRealAccountNumber` | `boolean \| null` | No | Whether or not the invoice payment instructions will show the real account and routing number for the destination account or use virtual account numbers instead. |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  name?: string | null,
+  productId?: string | null | null,
+  quantity?: number | null,
+  salesTaxRate?: number | null | null,
+  unitPrice?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List all invoices. Mercury GET /api/v1/ar/invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+| `start_after` | `string` | No | The ID of the invoice to start the page after (exclusive). When provided, results will begin with the invoice immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the invoice to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | List of invoices in the current page |
+| `page` | `object \| null` | No | Pagination information including cursors for navigating to next/previous pages |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  achDebitEnabled?: boolean | null,
+  amount?: number | null,
+  canceledAt?: string | null | null,
+  ccEmails?: string[] | null,
+  createdAt?: string | null,
+  creditCardEnabled?: boolean | null,
+  currencyCode?: string | null,
+  customerId?: string | null,
+  destinationAccountId?: string | null,
+  dueDate?: string | null,
+  id?: string | null,
+  internalNote?: string | null | null,
+  invoiceDate?: string | null,
+  invoiceNumber?: string | null,
+  payerMemo?: string | null | null,
+  poNumber?: string | null | null,
+  slug?: string | null,
+  status?: string | null,
+  updatedAt?: string | null,
+  useRealAccountNumber?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachments
+
+`invoices.listAttachments`
+
+List invoice attachments. Mercury GET /api/v1/ar/invoices/&#123;invoiceId&#125;/attachments.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.invoices.listAttachments({ invoiceId: '6b802ba0-7d34-50a0-a198-cb1aa3482939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | ID for the invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[] \| null` | No | The list of attachments |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  fileName?: string | null,
+  id?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayments
+
+`invoices.listPayments`
+
+List invoice payments. Mercury GET /api/v1/ar/invoices/&#123;invoiceId&#125;/payments.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.invoices.listPayments({ invoiceId: '6b802ba0-7d34-50a0-a198-cb1aa3482939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | ID for the invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object[] \| null` | No | The payments applied to the invoice. |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  amount?: number | null,
+  appliedDate?: string | null,
+  cardCharge?: {
+    brand?: string | null,
+    last4?: string | null
+  } | null | null,
+  createdAt?: string | null,
+  currencyCode?: string | null,
+  id?: string | null,
+  manual?: {
+    method?: string | null
+  } | null | null,
+  transaction?: {
+    counterpartyName?: string | null,
+    id?: string | null,
+    kind?: string | null,
+    matchedBy?: string | null,
+    status?: string | null
+  } | null | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Update an invoice. Mercury POST /api/v1/ar/invoices/&#123;invoiceId&#125;.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mercury.api.invoices.update({
+	invoiceId: '6b802ba0-7d34-50a0-a198-cb1aa3482939',
+	achDebitEnabled: true,
+	ccEmails: ['ada@example.com'],
+	creditCardEnabled: true,
+	dueDate: '2026-05-01',
+	invoiceDate: '2026-04-01',
+	invoiceNumber: 'INV-1042',
+	lineItems: [{ name: 'Northwind Labs', unitPrice: 1, quantity: 1 }],
+	useRealAccountNumber: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | ID for the invoice. |
+| `achDebitEnabled` | `boolean` | Yes | Whether or not the invoice can be paid via ACH debit. |
+| `ccEmails` | `string[]` | Yes | List of emails to be CCed on notifications/reminders. |
+| `creditCardEnabled` | `boolean` | Yes | Whether or not the invoice can be paid via credit card. Requires Stripe to be setup for the Mercury account. |
+| `dueDate` | `string` | Yes | — |
+| `internalNote` | `string \| null` | No | Internal note for the invoice, visible by users in the organization but not visible to payers. |
+| `invoiceDate` | `string` | Yes | — |
+| `invoiceNumber` | `string` | Yes | The invoice number. |
+| `lineItems` | `object[]` | Yes | The line items for the invoice |
+| `payerMemo` | `string \| null` | No | Memo for the payer of the invoice. |
+| `poNumber` | `string \| null` | No | The purchase order number for the invoice if applicable. |
+| `servicePeriodEndDate` | `string \| null` | No | — |
+| `servicePeriodStartDate` | `string \| null` | No | — |
+| `useRealAccountNumber` | `boolean` | Yes | Whether or not the invoice payment instructions will show the real account and routing number for the destination account or use virtual account numbers instead. |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  name: string,
+  productId?: string | null,
+  quantity: number,
+  salesTaxRate?: number | null,
+  unitPrice: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `achDebitEnabled` | `boolean \| null` | No | Whether or not the invoice can be paid via ach debit. |
+| `amount` | `number \| null` | No | The total amount of the invoice line items plus taxes. |
+| `canceledAt` | `string \| null \| null` | No | — |
+| `ccEmails` | `string[] \| null` | No | Emails to be CCed on invoice notifications/reminders. |
+| `createdAt` | `string \| null` | No | — |
+| `creditCardEnabled` | `boolean \| null` | No | Whether or not the invoice can be paid via credit card. Requires stripe to be setup for the Mercury account. |
+| `currencyCode` | `string \| null` | No | — |
+| `customerId` | `string \| null` | No | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
+| `destinationAccountId` | `string \| null` | No | ID for a Mercury account. |
+| `dueDate` | `string \| null` | No | — |
+| `id` | `string \| null` | No | ID for the invoice. |
+| `internalNote` | `string \| null \| null` | No | Internal note for the invoice, visible by users in the mercury organization but not visible to payers. |
+| `invoiceDate` | `string \| null` | No | — |
+| `invoiceNumber` | `string \| null` | No | The payer facing invoice number/identifier. |
+| `lineItems` | `object[] \| null` | No | The line items for the invoice. |
+| `payerMemo` | `string \| null \| null` | No | Memo for the payer of the invoice. |
+| `poNumber` | `string \| null \| null` | No | Purchase order number for the invoice if applicable. |
+| `servicePeriodEndDate` | `string \| null \| null` | No | — |
+| `servicePeriodStartDate` | `string \| null \| null` | No | — |
+| `slug` | `string \| null` | No | Public slug for an invoice. Used to construct the pay page URL as well as the URL to retrieve the PDF of the invoice. |
+| `status` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `useRealAccountNumber` | `boolean \| null` | No | Whether or not the invoice payment instructions will show the real account and routing number for the destination account or use virtual account numbers instead. |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  name?: string | null,
+  productId?: string | null | null,
+  quantity?: number | null,
+  salesTaxRate?: number | null | null,
+  unitPrice?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

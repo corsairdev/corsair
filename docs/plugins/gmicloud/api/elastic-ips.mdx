@@ -1,0 +1,265 @@
+---
+title: "GMI Cloud API: Elastic Ips"
+sidebarTitle: "Elastic Ips"
+description: "GMI Cloud API reference for Elastic Ips: 7 `gmicloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GMI Cloud API reference](/plugins/gmicloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## allocate
+
+`elasticIps.allocate`
+
+Allocate a static public IPv4 address for the organization
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.elasticIps.allocate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `idc` | `string` | Yes | — |
+| `name` | `string` | Yes | Name of the elastic IP |
+| `product` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## associate
+
+`elasticIps.associate`
+
+Attach an elastic IP to a bare-metal server or container
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.elasticIps.associate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `instanceID` | `string \| null` | No | set instanceID and instanceType to associate the elastic IP to the instance, set to null to disassociate the elastic IP from the instance |
+| `instanceType` | `baremetal \| container \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+
+
+
+---
+
+## disassociate
+
+`elasticIps.disassociate`
+
+Detach an elastic IP from its instance
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.elasticIps.disassociate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`elasticIps.get`
+
+Get an elastic IP by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.elasticIps.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `orgId` | `string` | Yes | if nil, it means the elastic IP is not associated with any instance |
+| `status` | `released \| associated \| disassociated` | Yes | — |
+| `internetConnectionType` | `BGP \| Dual-Homed` | Yes | — |
+| `maxBandwidth` | `string` | Yes | — |
+| `name` | `string` | Yes | Name of the elastic IP |
+| `idc` | `string` | Yes | — |
+| `ipAddress` | `string` | Yes | IP address of the elastic IP. |
+| `product` | `string` | Yes | — |
+| `instanceID` | `string \| null` | No | set instanceID and instanceType to associate the elastic IP to the instance, set to null to disassociate the elastic IP from the instance |
+| `instanceType` | `baremetal \| container \| null` | No | — |
+
+
+
+---
+
+## list
+
+`elasticIps.list`
+
+List elastic IPs allocated to the organization
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.elasticIps.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  orgId: string,
+  status: released | associated | disassociated,
+  internetConnectionType: BGP | Dual-Homed,
+  maxBandwidth: string,
+  name: string,
+  idc: string,
+  ipAddress: string,
+  product: string,
+  instanceID?: string | null,
+  instanceType?: baremetal | container | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProducts
+
+`elasticIps.listProducts`
+
+List elastic IP products in a data center
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.elasticIps.listProducts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idc` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  gpuModel?: string,
+  idc: string,
+  name: string,
+  price: number,
+  productLine?: string,
+  spec: Record<string, any>,
+  type: Container | BareMetal | Storage | EIP,
+  valid: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## release
+
+`elasticIps.release`
+
+Release an elastic IP; the address cannot be reclaimed
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gmicloud.api.elasticIps.release({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,959 @@
+---
+title: "Moneybird API: Assets"
+sidebarTitle: "Assets"
+description: "Moneybird API reference for Assets: 17 `moneybird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Moneybird API reference](/plugins/moneybird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`assets.create`
+
+Create a new asset (scope: documents)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.assets.create({
+	asset: {
+		name: 'Website Relaunch',
+		ledger_account_id: '458026356994737217',
+		purchase_date: '2026-04-09',
+		purchase_value: '100.00',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `asset` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  name: string,
+  ledger_account_id: string | number,
+  purchase_date: string,
+  purchase_value: string | number | null,
+  value_change_plan_attributes?: {
+    lifespan_in_years: string | number | null,
+    residual_value?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `ledger_account_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `name` | `string \| null` | No | — |
+| `purchase_date` | `string \| null` | No | — |
+| `purchase_value` | `string \| number \| null \| null` | No | — |
+| `calculated_purchase_value` | `string \| number \| null \| null` | No | — |
+| `current_value` | `string \| number \| null \| null` | No | — |
+| `value_change_plan` | `object \| null` | No | — |
+| `disposal` | `object \| null` | No | — |
+| `value_changes` | `object[] \| null` | No | — |
+| `sources` | `object[] \| null` | No | — |
+| `reinvestment_reserve_purchase` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value_change_plan full type">
+
+```text
+{
+  lifespan_in_years?: number | null,
+  residual_value?: string | number | null | null,
+  active?: boolean | null,
+  monthly_depreciation?: string | number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="disposal full type">
+
+```text
+{
+  date?: string | null,
+  reason?: string | null,
+  externally_booked?: boolean | null,
+  asset_id?: string | number | null,
+  reinvestment_reserve_sale?: {
+    id?: string | number | null,
+    amount?: string | number | null | null,
+    date?: string | null,
+    disposal_id?: string | number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="value_changes full type">
+
+```text
+{
+  type?: string | null,
+  date?: string | null,
+  amount?: string | number | null | null,
+  description?: string | null | null,
+  externally_booked?: boolean | null,
+  asset_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  id?: string | number | null,
+  asset_id?: string | number | null,
+  detail_id?: string | number | null,
+  general_journal_document_entry_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reinvestment_reserve_purchase full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: string | number | null | null,
+  date?: string | null,
+  asset_id?: string | number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`assets.delete`
+
+Delete an asset (scope: documents)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moneybird.api.assets.delete({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## disposals.create
+
+`assets.disposals.create`
+
+Create a disposal (scope: documents)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.assets.disposals.create({ id: '458026356994737217', date: '2026-04-09', reason: 'out_of_use' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `date` | `string` | Yes | Has to be after the purchase date of the asset, and cannot be in the future or in the locked period of the administration. |
+| `reason` | `out_of_use \| sold \| private_withdrawal \| divested` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `externally_booked` | `boolean \| null` | No | — |
+| `asset_id` | `string \| number \| null` | No | A unique record identifier |
+| `reinvestment_reserve_sale` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reinvestment_reserve_sale full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: string | number | null | null,
+  date?: string | null,
+  disposal_id?: string | number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`assets.get`
+
+Get an asset by ID (scope: documents)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.assets.get({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `ledger_account_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `name` | `string \| null` | No | — |
+| `purchase_date` | `string \| null` | No | — |
+| `purchase_value` | `string \| number \| null \| null` | No | — |
+| `calculated_purchase_value` | `string \| number \| null \| null` | No | — |
+| `current_value` | `string \| number \| null \| null` | No | — |
+| `value_change_plan` | `object \| null` | No | — |
+| `disposal` | `object \| null` | No | — |
+| `value_changes` | `object[] \| null` | No | — |
+| `sources` | `object[] \| null` | No | — |
+| `reinvestment_reserve_purchase` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value_change_plan full type">
+
+```text
+{
+  lifespan_in_years?: number | null,
+  residual_value?: string | number | null | null,
+  active?: boolean | null,
+  monthly_depreciation?: string | number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="disposal full type">
+
+```text
+{
+  date?: string | null,
+  reason?: string | null,
+  externally_booked?: boolean | null,
+  asset_id?: string | number | null,
+  reinvestment_reserve_sale?: {
+    id?: string | number | null,
+    amount?: string | number | null | null,
+    date?: string | null,
+    disposal_id?: string | number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="value_changes full type">
+
+```text
+{
+  type?: string | null,
+  date?: string | null,
+  amount?: string | number | null | null,
+  description?: string | null | null,
+  externally_booked?: boolean | null,
+  asset_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  id?: string | number | null,
+  asset_id?: string | number | null,
+  detail_id?: string | number | null,
+  general_journal_document_entry_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reinvestment_reserve_purchase full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: string | number | null | null,
+  date?: string | null,
+  asset_id?: string | number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`assets.list`
+
+List all assets, one page at a time (scope: documents)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.assets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `ledger_account_id` | `string \| number` | No | A unique record identifier |
+| `active` | `boolean \| string` | No | Whether to include only active assets |
+| `per_page` | `number \| string` | No | — |
+| `page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page; 100 when left out), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null | null,
+  ledger_account_id?: string | number | null | null,
+  name?: string | null,
+  purchase_date?: string | null,
+  purchase_value?: string | number | null | null,
+  calculated_purchase_value?: string | number | null | null,
+  current_value?: string | number | null | null,
+  value_change_plan?: {
+    lifespan_in_years?: number | null,
+    residual_value?: string | number | null | null,
+    active?: boolean | null,
+    monthly_depreciation?: string | number | null | null
+  } | null | null,
+  disposal?: {
+    date?: string | null,
+    reason?: string | null,
+    externally_booked?: boolean | null,
+    asset_id?: string | number | null,
+    reinvestment_reserve_sale?: {
+      id?: string | number | null,
+      amount?: string | number | null | null,
+      date?: string | null,
+      disposal_id?: string | number | null
+    } | null | null
+  } | null | null,
+  value_changes?: {
+    type?: string | null,
+    date?: string | null,
+    amount?: string | number | null | null,
+    description?: string | null | null,
+    externally_booked?: boolean | null,
+    asset_id?: string | number | null
+  }[] | null,
+  sources?: {
+    id?: string | number | null,
+    asset_id?: string | number | null,
+    detail_id?: string | number | null,
+    general_journal_document_entry_id?: string | number | null
+  }[] | null,
+  reinvestment_reserve_purchase?: {
+    id?: string | number | null,
+    amount?: string | number | null | null,
+    date?: string | null,
+    asset_id?: string | number | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reinvestmentReservePurchase.create
+
+`assets.reinvestmentReservePurchase.create`
+
+Create a reinvestment reserve purchase: records that part of the asset's purchase value is funded from the reinvestment reserve ("herinvesteringsreserve") (scope: documents)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.assets.reinvestmentReservePurchase.create({ id: '458026356994737217', amount: '121.00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `amount` | `string \| number \| null` | Yes | An amount of money. Both a decimal and a string '10,95' are accepted. A string is bound to the same range as a number, -1,000,000,000 &lt;= *n* &lt;= 1,000,000,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `amount` | `string \| number \| null \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `asset_id` | `string \| number \| null` | No | A unique record identifier |
+
+
+
+---
+
+## reinvestmentReservePurchase.delete
+
+`assets.reinvestmentReservePurchase.delete`
+
+Delete a reinvestment reserve purchase: removes the reinvestment reserve purchase from the asset (scope: documents)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moneybird.api.assets.reinvestmentReservePurchase.delete({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## reinvestmentReserveSale.create
+
+`assets.reinvestmentReserveSale.create`
+
+Create a reinvestment reserve sale: books the book result of the asset's disposal to the reinvestment reserve ("herinvesteringsreserve") (scope: documents)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.assets.reinvestmentReserveSale.create({ id: '458026356994737217', amount: '121.00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `amount` | `string \| number \| null` | Yes | An amount of money. Both a decimal and a string '10,95' are accepted. A string is bound to the same range as a number, -1,000,000,000 &lt;= *n* &lt;= 1,000,000,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `amount` | `string \| number \| null \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `disposal_id` | `string \| number \| null` | No | A unique record identifier |
+
+
+
+---
+
+## reinvestmentReserveSale.delete
+
+`assets.reinvestmentReserveSale.delete`
+
+Delete a reinvestment reserve sale: removes the reinvestment reserve sale from the asset's disposal (scope: documents)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moneybird.api.assets.reinvestmentReserveSale.delete({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## sources.create
+
+`assets.sources.create`
+
+Add a source to an asset: adds a detail or general journal document entry as a source to an asset (scope: documents)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.assets.sources.create({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `asset_id` | `string \| number \| null` | No | A unique record identifier |
+| `detail_id` | `string \| number \| null` | No | A unique record identifier |
+| `general_journal_document_entry_id` | `string \| number \| null` | No | A unique record identifier |
+
+
+
+---
+
+## sources.delete
+
+`assets.sources.delete`
+
+Delete a source (scope: documents)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moneybird.api.assets.sources.delete({ id: '458026356994737217', source_id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `source_id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`assets.update`
+
+Update an asset (scope: documents)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.assets.update({
+	id: '458026356994737217',
+	asset: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `asset` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  name?: string,
+  ledger_account_id?: string | number,
+  purchase_date?: string,
+  purchase_value?: string | number | null,
+  value_change_plan_attributes?: {
+    lifespan_in_years?: string | number | null,
+    residual_value?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `ledger_account_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `name` | `string \| null` | No | — |
+| `purchase_date` | `string \| null` | No | — |
+| `purchase_value` | `string \| number \| null \| null` | No | — |
+| `calculated_purchase_value` | `string \| number \| null \| null` | No | — |
+| `current_value` | `string \| number \| null \| null` | No | — |
+| `value_change_plan` | `object \| null` | No | — |
+| `disposal` | `object \| null` | No | — |
+| `value_changes` | `object[] \| null` | No | — |
+| `sources` | `object[] \| null` | No | — |
+| `reinvestment_reserve_purchase` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value_change_plan full type">
+
+```text
+{
+  lifespan_in_years?: number | null,
+  residual_value?: string | number | null | null,
+  active?: boolean | null,
+  monthly_depreciation?: string | number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="disposal full type">
+
+```text
+{
+  date?: string | null,
+  reason?: string | null,
+  externally_booked?: boolean | null,
+  asset_id?: string | number | null,
+  reinvestment_reserve_sale?: {
+    id?: string | number | null,
+    amount?: string | number | null | null,
+    date?: string | null,
+    disposal_id?: string | number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="value_changes full type">
+
+```text
+{
+  type?: string | null,
+  date?: string | null,
+  amount?: string | number | null | null,
+  description?: string | null | null,
+  externally_booked?: boolean | null,
+  asset_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  id?: string | number | null,
+  asset_id?: string | number | null,
+  detail_id?: string | number | null,
+  general_journal_document_entry_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reinvestment_reserve_purchase full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: string | number | null | null,
+  date?: string | null,
+  asset_id?: string | number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## valueChanges.createArbitrary
+
+`assets.valueChanges.createArbitrary`
+
+Create an arbitrary value change (scope: documents)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.assets.valueChanges.createArbitrary({
+	id: '458026356994737217',
+	date: '2026-04-09',
+	amount: '121.00',
+	description: 'Consulting April',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `date` | `string` | Yes | Has to be after the purchase date of the asset, and cannot be in the future or in the locked period of the administration. |
+| `amount` | `string \| number \| null` | Yes | An amount of money. Both a decimal and a string '10,95' are accepted. A string is bound to the same range as a number, -1,000,000,000 &lt;= *n* &lt;= 1,000,000,000. |
+| `description` | `string` | Yes | — |
+| `externally_booked` | `boolean` | No | Set to true if the value change is already externally booked and doesn't need to be booked by Moneybird. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `amount` | `string \| number \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `externally_booked` | `boolean \| null` | No | — |
+| `asset_id` | `string \| number \| null` | No | A unique record identifier |
+
+
+
+---
+
+## valueChanges.createDivestment
+
+`assets.valueChanges.createDivestment`
+
+Create a divestment value change (scope: documents)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.assets.valueChanges.createDivestment({ id: '458026356994737217', date: '2026-04-09' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `date` | `string` | Yes | Has to be after the purchase date of the asset, and cannot be in the future or in the locked period of the administration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `amount` | `string \| number \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `externally_booked` | `boolean \| null` | No | — |
+| `asset_id` | `string \| number \| null` | No | A unique record identifier |
+
+
+
+---
+
+## valueChanges.createFullDepreciation
+
+`assets.valueChanges.createFullDepreciation`
+
+Create a full depreciation value change (scope: documents)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.assets.valueChanges.createFullDepreciation({ id: '458026356994737217', date: '2026-04-09', description: 'Consulting April' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `date` | `string` | Yes | Has to be after the purchase date of the asset, and cannot be in the future or in the locked period of the administration. |
+| `description` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `amount` | `string \| number \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `externally_booked` | `boolean \| null` | No | — |
+| `asset_id` | `string \| number \| null` | No | A unique record identifier |
+
+
+
+---
+
+## valueChanges.createManual
+
+`assets.valueChanges.createManual`
+
+Create a manual value change (scope: documents)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.assets.valueChanges.createManual({
+	id: '458026356994737217',
+	date: '2026-04-09',
+	amount: '121.00',
+	description: 'Consulting April',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `date` | `string` | Yes | Has to be after the purchase date of the asset, and cannot be in the future or in the locked period of the administration. |
+| `amount` | `string \| number \| null` | Yes | An amount of money. Both a decimal and a string '10,95' are accepted. A string is bound to the same range as a number, -1,000,000,000 &lt;= *n* &lt;= 1,000,000,000. |
+| `description` | `string` | Yes | — |
+| `externally_booked` | `boolean` | No | Set to true if the value change is already externally booked and doesn't need to be booked by Moneybird. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `amount` | `string \| number \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `externally_booked` | `boolean \| null` | No | — |
+| `asset_id` | `string \| number \| null` | No | A unique record identifier |
+
+
+
+---
+
+## valueChanges.createRetroactiveLinear
+
+`assets.valueChanges.createRetroactiveLinear`
+
+Create linear value changes retroactively (scope: documents)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.assets.valueChanges.createRetroactiveLinear({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+

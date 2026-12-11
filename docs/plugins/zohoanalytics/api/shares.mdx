@@ -1,0 +1,566 @@
+---
+title: "Zoho Analytics API: Shares"
+sidebarTitle: "Shares"
+description: "Zoho Analytics API reference for Shares: 6 `zohoanalytics.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Analytics API reference](/plugins/zohoanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`shares.delete`
+
+Remove Share in Zoho Analytics.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoanalytics.api.shares.delete({
+	workspace_id: '35130000001055707',
+	CONFIG: {},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `CONFIG` | `object` | Yes | Config parameter that identifies the users or groups whose sharing has to be removed, and the views to remove it from. Specify either `viewIds` to remove the sharing of particular views, or set `removeAllViews` to true to remove every view shared with the specified users. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  emailIds?: string[],
+  viewIds?: string[],
+  removeAllViews?: true | false,
+  domainName?: string,
+  groupIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## getSharedDetailsForViews
+
+`shares.getSharedDetailsForViews`
+
+Get Shared Details For Views.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.shares.getSharedDetailsForViews({
+	workspace_id: '35130000001055707',
+	CONFIG: {
+		viewIds: ['3888833000000114027'],
+	},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `CONFIG` | `object` | Yes | Config parameter that specifies the views whose shared details have to be fetched. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  viewIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the API request. |
+| `summary` | `string \| null` | No | Short summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the shared details of the requested views. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sharedDetails?: {
+    viewId?: string | null,
+    shareInfo?: {
+      sharedTo?: string | null,
+      sharedBy?: string | null,
+      sharedToZuId?: string | null,
+      permissionString?: string | null,
+      permissions?: {
+        read?: boolean | null,
+        export?: boolean | null,
+        vud?: boolean | null,
+        addRow?: boolean | null,
+        updateRow?: boolean | null,
+        deleteRow?: boolean | null,
+        deleteAllRows?: boolean | null,
+        importAppend?: boolean | null,
+        importAddOrUpdate?: boolean | null,
+        importDeleteAllAdd?: boolean | null,
+        importDeleteUpdateAdd?: boolean | null,
+        drillDown?: boolean | null,
+        share?: boolean | null,
+        discussion?: boolean | null,
+        insight?: boolean | null,
+        drillThrough?: boolean | null,
+        accessAdminPresets?: boolean | null,
+        createPreset?: boolean | null
+      } | null,
+      criteria?: string | null,
+      inheritParentFilterCriteria?: string | null,
+      isInvalidCriteria?: boolean | null,
+      sharedColumns?: string[] | null,
+      vudColumns?: string[] | null,
+      drillColumns?: string[] | null,
+      isGroupShare?: boolean | null,
+      publicPermLevel?: number | null,
+      isROUser?: boolean | null,
+      sharedToGroupId?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUserPermissions
+
+`shares.getUserPermissions`
+
+Get User Permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.shares.getUserPermissions({ workspace_id: '35130000001055707', view_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the API request. |
+| `summary` | `string \| null` | No | Short summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the permissions of the requesting user on the specified view. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permissions?: {
+    read?: boolean | null,
+    export?: boolean | null,
+    vud?: boolean | null,
+    addRow?: boolean | null,
+    updateRow?: boolean | null,
+    deleteRow?: boolean | null,
+    deleteAllRows?: boolean | null,
+    importAppend?: boolean | null,
+    importAddOrUpdate?: boolean | null,
+    importDeleteAllAdd?: boolean | null,
+    importDeleteUpdateAdd?: boolean | null,
+    drillDown?: boolean | null,
+    share?: boolean | null,
+    discussion?: boolean | null,
+    insight?: boolean | null,
+    drillThrough?: boolean | null,
+    accessAdminPresets?: boolean | null,
+    createPreset?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorkspaceSharedDetails
+
+`shares.getWorkspaceSharedDetails`
+
+Get Workspace Shared Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.shares.getWorkspaceSharedDetails({ workspace_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the API request. |
+| `summary` | `string \| null` | No | Short summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the sharing details of the workspace, grouped by the way the views are shared. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userShareInfo?: {
+    emailId?: string | null,
+    views?: {
+      viewId?: string | null,
+      viewName?: string | null,
+      sharedBy?: string | null,
+      permissions?: {
+        read?: boolean | null,
+        export?: boolean | null,
+        vud?: boolean | null,
+        addRow?: boolean | null,
+        updateRow?: boolean | null,
+        deleteRow?: boolean | null,
+        deleteAllRows?: boolean | null,
+        importAppend?: boolean | null,
+        importAddOrUpdate?: boolean | null,
+        importDeleteAllAdd?: boolean | null,
+        importDeleteUpdateAdd?: boolean | null,
+        drillDown?: boolean | null,
+        share?: boolean | null,
+        discussion?: boolean | null,
+        insight?: boolean | null,
+        drillThrough?: boolean | null,
+        accessAdminPresets?: boolean | null,
+        createPreset?: boolean | null
+      } | null
+    }[] | null
+  }[] | null,
+  groupShareInfo?: {
+    groupId?: string | null,
+    groupName?: string | null,
+    groupDesc?: string | null,
+    groupMembers?: string[] | null,
+    views?: {
+      viewId?: string | null,
+      viewName?: string | null,
+      sharedBy?: string | null,
+      permissions?: {
+        read?: boolean | null,
+        export?: boolean | null,
+        vud?: boolean | null,
+        addRow?: boolean | null,
+        updateRow?: boolean | null,
+        deleteRow?: boolean | null,
+        deleteAllRows?: boolean | null,
+        importAppend?: boolean | null,
+        importAddOrUpdate?: boolean | null,
+        importDeleteAllAdd?: boolean | null,
+        importDeleteUpdateAdd?: boolean | null,
+        drillDown?: boolean | null,
+        share?: boolean | null,
+        discussion?: boolean | null,
+        insight?: boolean | null,
+        drillThrough?: boolean | null,
+        accessAdminPresets?: boolean | null,
+        createPreset?: boolean | null
+      } | null
+    }[] | null
+  }[] | null,
+  publicShareInfo?: {
+    emailId?: string | null,
+    views?: {
+      viewId?: string | null,
+      viewName?: string | null,
+      sharedBy?: string | null,
+      permissions?: {
+        read?: boolean | null,
+        export?: boolean | null,
+        vud?: boolean | null,
+        addRow?: boolean | null,
+        updateRow?: boolean | null,
+        deleteRow?: boolean | null,
+        deleteAllRows?: boolean | null,
+        importAppend?: boolean | null,
+        importAddOrUpdate?: boolean | null,
+        importDeleteAllAdd?: boolean | null,
+        importDeleteUpdateAdd?: boolean | null,
+        drillDown?: boolean | null,
+        share?: boolean | null,
+        discussion?: boolean | null,
+        insight?: boolean | null,
+        drillThrough?: boolean | null,
+        accessAdminPresets?: boolean | null,
+        createPreset?: boolean | null
+      } | null
+    }[] | null
+  } | null,
+  privateLinkShareInfo?: {
+    emailId?: string | null,
+    views?: {
+      viewId?: string | null,
+      viewName?: string | null,
+      sharedBy?: string | null,
+      permissions?: {
+        read?: boolean | null,
+        export?: boolean | null,
+        vud?: boolean | null,
+        addRow?: boolean | null,
+        updateRow?: boolean | null,
+        deleteRow?: boolean | null,
+        deleteAllRows?: boolean | null,
+        importAppend?: boolean | null,
+        importAddOrUpdate?: boolean | null,
+        importDeleteAllAdd?: boolean | null,
+        importDeleteUpdateAdd?: boolean | null,
+        drillDown?: boolean | null,
+        share?: boolean | null,
+        discussion?: boolean | null,
+        insight?: boolean | null,
+        drillThrough?: boolean | null,
+        accessAdminPresets?: boolean | null,
+        createPreset?: boolean | null
+      } | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shareViews
+
+`shares.shareViews`
+
+Share Views in Zoho Analytics.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoanalytics.api.shares.shareViews({
+	workspace_id: '35130000001055707',
+	CONFIG: {
+		viewIds: ['3888833000000114027'],
+	},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `CONFIG` | `object` | Yes | Config parameter that controls how the views are shared, whom they are shared with, and the permissions granted on them. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  emailIds?: string[],
+  viewIds: string[],
+  groupIds?: string[],
+  permissions?: {
+    read: true | false,
+    export?: true | false,
+    vud?: true | false,
+    drillDown?: true | false,
+    addRow?: true | false,
+    updateRow?: true | false,
+    deleteRow?: true | false,
+    deleteAllRows?: true | false,
+    importAppend?: true | false,
+    importAddOrUpdate?: true | false,
+    importDeleteAllAdd?: true | false,
+    share?: true | false,
+    discussion?: true | false,
+    importDeleteUpdateAdd?: true | false,
+    insight?: true | false,
+    vudSelectedColumns?: boolean,
+    drillThrough?: boolean,
+    drillActions?: boolean,
+    accessAdminPresets?: boolean,
+    createPreset?: boolean
+  },
+  criteria?: string,
+  inheritParentFilterCriteria?: true | false,
+  inviteMail?: true | false,
+  inviteMailCCMe?: true | false,
+  mailSubject?: string,
+  mailMessage?: string,
+  domainName?: string,
+  columns?: {
+    tableName?: string,
+    columnNames?: string[]
+  }[],
+  vudColumns?: {
+    tableName?: string,
+    columnNames?: string[]
+  }[],
+  drillColumns?: {
+    tableName?: string,
+    columnNames?: string[]
+  }[],
+  includeAllColsForVUD?: true | false,
+  validateSystemTags?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateSharedDetailsForView
+
+`shares.updateSharedDetailsForView`
+
+Update Shared Details For View.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoanalytics.api.shares.updateSharedDetailsForView({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	CONFIG: {},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `CONFIG` | `object` | Yes | Config parameter that carries the updated sharing configuration for the view specified in the request URI. At least one of `emailIds` or `groupIds` must be specified, to identify the users or the groups whose sharing configuration has to be updated. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  emailIds?: string[],
+  groupIds?: string[],
+  columns?: {
+    tableName?: string,
+    columnNames?: string[]
+  }[],
+  permissions?: {
+    read: true | false,
+    export?: true | false,
+    vud?: true | false,
+    drillDown?: true | false,
+    addRow?: true | false,
+    updateRow?: true | false,
+    deleteRow?: true | false,
+    deleteAllRows?: true | false,
+    importAppend?: true | false,
+    importAddOrUpdate?: true | false,
+    importDeleteAllAdd?: true | false,
+    share?: true | false,
+    discussion?: true | false,
+    importDeleteUpdateAdd?: true | false,
+    insight?: true | false,
+    vudSelectedColumns?: boolean,
+    drillThrough?: boolean,
+    drillActions?: boolean,
+    accessAdminPresets?: boolean,
+    createPreset?: boolean
+  },
+  criteria?: string,
+  inheritParentFilterCriteria?: true | false,
+  domainName?: string,
+  vudColumns?: {
+    tableName?: string,
+    columnNames?: string[]
+  }[],
+  drillColumns?: {
+    tableName?: string,
+    columnNames?: string[]
+  }[],
+  includeAllColsForVUD?: true | false,
+  validateSystemTags?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+

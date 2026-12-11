@@ -1,0 +1,308 @@
+---
+title: "Fish Audio API: Knowledge Sources"
+sidebarTitle: "Knowledge Sources"
+description: "Fish Audio API reference for Knowledge Sources: 6 `fishaudio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fish Audio API reference](/plugins/fishaudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`knowledgeSources.create`
+
+Create Knowledge Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.fishaudio.api.knowledgeSources.create({
+	source: { base64: 'IyBTdXBwb3J0IGhvdXJzCgpTdXBwb3J0IGlzIGF2YWlsYWJsZSA5IGFtIHRvIDUgcG0gb24gd2Vla2RheXMuCg==', filename: 'support-hours.md', contentType: 'text/markdown' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `name` | `string \| null` | No | — |
+| `description` | `string` | No | — |
+| `folder_id` | `string \| null` | No | Put the source in this knowledge folder, which must be in the workspace the source is created in (your default workspace). Omit it, or send `root` (or an empty value), to create it outside any folder. 404 if the folder does not exist there. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_source_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `folder_id` | `string \| null \| null` | No | The knowledge folder this source is in; null at the root. Folders are managed with `/v1/agent/knowledge-folders`. |
+| `file_name` | `string \| null` | No | — |
+| `size_bytes` | `number \| null` | No | — |
+| `chunk_count` | `number \| null` | No | — |
+| `revision_number` | `number \| null` | No | Increments every time the content is replaced. Drafts always use the newest revision; published versions pin the revision current at publish time. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `content` | `string \| null` | No | The full current text content. |
+
+
+
+---
+
+## delete
+
+`knowledgeSources.delete`
+
+Delete Knowledge Source.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.knowledgeSources.delete({ source_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fishaudio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`knowledgeSources.get`
+
+Get Knowledge Source.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.knowledgeSources.get({ source_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_source_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `folder_id` | `string \| null \| null` | No | The knowledge folder this source is in; null at the root. Folders are managed with `/v1/agent/knowledge-folders`. |
+| `file_name` | `string \| null` | No | — |
+| `size_bytes` | `number \| null` | No | — |
+| `chunk_count` | `number \| null` | No | — |
+| `revision_number` | `number \| null` | No | Increments every time the content is replaced. Drafts always use the newest revision; published versions pin the revision current at publish time. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `content` | `string \| null` | No | The full current text content. |
+
+
+
+---
+
+## list
+
+`knowledgeSources.list`
+
+List Knowledge Sources.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.knowledgeSources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string \| null` | No | Case-insensitive match on name and file name. |
+| `folder_id` | `string \| null` | No | Only sources in this knowledge folder. Omit it, or pass `root` (an empty value counts as omitted), to list every source across all workspaces, in a folder or not; sources outside any folder have a null `folder_id`. An unknown or deleted folder id gives an empty list. Combines with `search`. |
+| `cursor` | `string \| null` | No | — |
+| `page` | `number \| null` | No | 1-based page number; mutually exclusive with cursor. |
+| `include_total` | `boolean` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_sources` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `total` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="knowledge_sources full type">
+
+```text
+{
+  knowledge_source_id?: string | null,
+  workspace_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  folder_id?: string | null | null,
+  file_name?: string | null,
+  size_bytes?: number | null,
+  chunk_count?: number | null,
+  revision_number?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAgents
+
+`knowledgeSources.listAgents`
+
+List Agents Using Knowledge Source.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.knowledgeSources.listAgents({ source_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | Agents that reference this resource in their configuration. |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  agent_id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`knowledgeSources.update`
+
+Update Knowledge Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.fishaudio.api.knowledgeSources.update({ source_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+| `source` | `string \| object \| custom \| null` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `folder_id` | `string \| null` | No | Move the source into this knowledge folder, which must be in the source's own workspace. `root` (or an empty value) takes it out of its folder; omit to leave it where it is. Moving never creates a new revision. 404 if the folder does not exist there. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_source_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `folder_id` | `string \| null \| null` | No | The knowledge folder this source is in; null at the root. Folders are managed with `/v1/agent/knowledge-folders`. |
+| `file_name` | `string \| null` | No | — |
+| `size_bytes` | `number \| null` | No | — |
+| `chunk_count` | `number \| null` | No | — |
+| `revision_number` | `number \| null` | No | Increments every time the content is replaced. Drafts always use the newest revision; published versions pin the revision current at publish time. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `content` | `string \| null` | No | The full current text content. |
+
+
+
+---
+

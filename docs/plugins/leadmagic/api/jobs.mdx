@@ -1,0 +1,861 @@
+---
+title: "LeadMagic API: Jobs"
+sidebarTitle: "Jobs"
+description: "LeadMagic API reference for Jobs: 19 `leadmagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LeadMagic API reference](/plugins/leadmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exportSearch
+
+`jobs.exportSearch`
+
+Bulk export of job postings using the full Job Search filter vocabulary. Returns up to 5,000 jobs per request with descriptions included by default. Credit-metered on all plans.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.exportSearch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `titles` | `object` | No | Same title filters as Job Search, including include/exclude and vector. |
+| `companies` | `object` | No | — |
+| `location` | `object` | No | — |
+| `tags` | `object` | No | — |
+| `occupationTaxonomy` | `object` | No | — |
+| `salary` | `object` | No | — |
+| `workModes` | `number[]` | No | — |
+| `postedWithin` | `number` | No | Days back, max 365. |
+| `includeDescription` | `boolean` | No | — |
+| `includeCompany` | `boolean` | No | — |
+| `limit` | `number` | No | Maximum jobs to export. Cursor pagination is not supported on export; narrow filters instead. |
+
+<AccordionGroup>
+<Accordion title="titles full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="companies full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="occupationTaxonomy full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="salary full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## findByCompany
+
+`jobs.findByCompany`
+
+LeadMagic's Jobs Finder.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.findByCompany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_name` | `string` | No | Provide the Company Name. (Optional) |
+| `company_website` | `string` | No | Provide the Company Website. (Optional) |
+| `job_title` | `string` | No | Provide the Job Title. |
+| `location` | `string` | No | Location of the job |
+| `experience_level` | `string` | No | Indicates the required experience level for the job. Choose "entry" for Entry Level, "mid" for Mid Level, "senior" for Senior Level, or "executive" for Executive Level. If not specified, jobs from all experience levels will be included. |
+| `job_description` | `string` | No | Filters jobs based on specific keywords or phrases found in the job description. |
+| `city_name` | `string` | No | Filter jobs by city name. Pair with `country_id` to disambiguate cities that share a name. |
+| `country_id` | `string` | No | Filter jobs by country code, such as US or GB. Use the country helper for supported values. |
+| `region_id` | `number` | No | Filter jobs by region ID. |
+| `job_type_id` | `number` | No | Filter jobs by job type ID. |
+| `company_type_id` | `number` | No | Filter jobs by company type ID. |
+| `company_industry_id` | `number` | No | Filter jobs by company industry ID. |
+| `min_employees` | `number` | No | Minimum number of employees |
+| `max_employees` | `number` | No | Maximum number of employees |
+| `has_remote` | `boolean` | No | Determines whether the jobs offer remote work options. Set to true to include remote-only listings, or false to include non-remote listings. |
+| `posted_within` | `number` | No | Specify the number of days within which the job was posted. |
+| `posted_after` | `string` | No | Filters jobs posted on or after a specific date. Use the format YYYY-MM-DD. |
+| `posted_before` | `string` | No | Filters jobs posted on or before a specific date. Use the format YYYY-MM-DD. |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Provide number of results needed per page. (Maximum per_page can be 50) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  company?: {
+    name?: string | null,
+    website_url?: string | null,
+    b2b_profile_url?: string | null | null,
+    twitter_handle?: string | null | null,
+    github_url?: string | null | null
+  } | null,
+  title?: string | null,
+  location?: string | null,
+  types?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  cities?: {
+    geonameid?: number | null,
+    asciiname?: string | null,
+    name?: string | null
+  }[] | null,
+  country?: {
+  } | null,
+  timezone?: string | null,
+  latitude?: string | null,
+  longitude?: string | null,
+  countries?: {
+    code?: string | null,
+    name?: string | null
+  }[] | null,
+  region?: {
+  } | null,
+  regions?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  has_remote?: boolean | null,
+  published?: string | null,
+  description?: string | null,
+  application_url?: string | null,
+  language?: string | null | null,
+  clearance_required?: boolean | null,
+  salary_min?: string | null | null,
+  salary_max?: string | null | null,
+  salary_currency?: string | null | null,
+  experience_level?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBoardStats
+
+`jobs.getBoardStats`
+
+Alias of Job Search Dataset Stats for job-board integrations. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.getBoardStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## getCatalogs
+
+`jobs.getCatalogs`
+
+Filter catalogs for countries, regions, job types, industries, company types, seniority, and public-safe Jobs Search stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.getCatalogs({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## getCompanies
+
+`jobs.getCompanies`
+
+Job Search Companies Helper.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.getCompanies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getCountry
+
+`jobs.getCountry`
+
+Use this API to retrieve the country ID, which can then be used in the Jobs Finder API to filter jobs by country.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.getCountry({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getIndustry
+
+`jobs.getIndustry`
+
+Use this API to retrieve the Industry ID, which can then be used in the Jobs Finder API to filter jobs by Industry.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.getIndustry({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLocations
+
+`jobs.getLocations`
+
+Job Search Locations Helper.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.getLocations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `type` | `country \| region \| state \| city` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getOccupationTaxonomy
+
+`jobs.getOccupationTaxonomy`
+
+Job Search Occupation Taxonomy Helper.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.getOccupationTaxonomy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `level` | `level1 \| level2 \| level3` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getRegions
+
+`jobs.getRegions`
+
+Use this API to retrieve the region ID, which can then be used in the Jobs Finder API to filter jobs by region.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.getRegions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRoles
+
+`jobs.getRoles`
+
+Job Search Roles Helper.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.getRoles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getSearchStats
+
+`jobs.getSearchStats`
+
+Job Search Dataset Stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.getSearchStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## getSearchStatsForFilters
+
+`jobs.getSearchStatsForFilters`
+
+Free helper endpoint that returns cached high-level coverage, capabilities, and top dimensions for Jobs, Company, and People Search.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.getSearchStatsForFilters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `(jobs \| company \| people)[]` | No | Search products to include — jobs, company, and/or people stats. |
+| `sections` | `(coverage \| top \| capabilities)[]` | No | Stat sections to return — coverage counts, top dimensions, and/or filter capabilities. |
+| `limit` | `number` | No | Max top values per dimension. Defaults to 3. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getTags
+
+`jobs.getTags`
+
+Job Search Tags Helper.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.getTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `tag_type` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getTitles
+
+`jobs.getTitles`
+
+Job Search Titles Helper.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.getTitles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listCompanyTypes
+
+`jobs.listCompanyTypes`
+
+Use this API to retrieve the Company Type ID, which can then be used in the Jobs Finder API to filter jobs by Company Type.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.listCompanyTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTypes
+
+`jobs.listTypes`
+
+Use this API to retrieve the Job Type ID, which can then be used in the Jobs Finder API to filter jobs by Job Type.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resolve
+
+`jobs.resolve`
+
+Resolve Job Search filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.resolve({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companies` | `object` | No | — |
+| `tags` | `object` | No | — |
+| `occupationTaxonomy` | `object` | No | — |
+| `location` | `object` | No | — |
+| `titles` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[],
+  ids?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  include?: (string | number)[],
+  exclude?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="occupationTaxonomy full type">
+
+```text
+{
+  level1?: (string | number)[],
+  level2?: (string | number)[],
+  level3?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  countries?: (string | number)[],
+  regions?: (string | number)[],
+  states?: (string | number)[],
+  cities?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="titles full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## search
+
+`jobs.search`
+
+Search jobs with title, occupation taxonomy, company, location, tag, salary, seniority, and date filters. The endpoint resolves friendly values into normalized filter IDs before searching. Company objects do not include logo fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.jobs.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `titles` | `object` | No | — |
+| `occupationTaxonomy` | `object` | No | — |
+| `companies` | `object` | No | — |
+| `location` | `object` | No | — |
+| `tags` | `object` | No | — |
+| `salary` | `object` | No | — |
+| `seniority` | `string[]` | No | — |
+| `postedAfter` | `string` | No | — |
+| `postedBefore` | `string` | No | — |
+| `postedWithin` | `number` | No | Include jobs posted within the last N days. |
+| `languages` | `string[]` | No | — |
+| `hasRemote` | `boolean` | No | — |
+| `jobTypeIds` | `number[]` | No | — |
+| `industryIds` | `number[]` | No | — |
+| `companyTypeIds` | `number[]` | No | — |
+| `companySizeCodes` | `number[]` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | Opaque cursor from pagination.next_cursor. Send unchanged with the same filters and limit. |
+| `includeDescription` | `boolean` | No | Include job description text. Enabling descriptions may increase response time. |
+| `includeFacets` | `boolean` | No | Include facet metadata. Enabling facets may increase response time. |
+| `totalMode` | `none \| capped \| exact` | No | — |
+| `mode` | `fast \| deep` | No | fast returns paginated browsing results when descriptions and facets are omitted; deep enables broader text matching. |
+| `autoResolve` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="titles full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[],
+  vector?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="occupationTaxonomy full type">
+
+```text
+{
+  level1?: (string | number)[],
+  level2?: (string | number)[],
+  level3?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="companies full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[],
+  ids?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  countries?: (string | number)[],
+  regions?: (string | number)[],
+  states?: (string | number)[],
+  cities?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  include?: (string | number)[],
+  exclude?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="salary full type">
+
+```text
+{
+  min_usd?: number,
+  max_usd?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signals` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `totalMode` | `string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `resolved` | `object \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signals full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  returned?: number | null,
+  has_more?: boolean | null,
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resolved full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

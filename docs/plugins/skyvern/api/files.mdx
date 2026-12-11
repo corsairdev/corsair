@@ -1,0 +1,93 @@
+---
+title: "Skyvern API: Files"
+sidebarTitle: "Files"
+description: "Skyvern API reference for Files: 2 `skyvern.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Skyvern API reference](/plugins/skyvern/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`files.delete`
+
+Delete a previously uploaded file. A file that does not exist, was already deleted, or belongs to another organization all answer 404 alike — the endpoint must not tell a caller whether someone else's file id exists.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.files.delete({ file_id: 'file_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Skyvern accepted the call; it answered with no body. |
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload a file to Skyvern storage so runs can reference it as an input. Returns the file id, its storage URI, a presigned download URL, and the expiry implied by the requested retention period.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.files.upload({
+	file: { base64: 'SW52b2ljZSBqdW5l', filename: 'invoice.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retention_days` | `number \| null` | No | Number of days to keep the file before it is deleted automatically. Omit to keep the file until the organization's data retention policy removes it. |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `s3_uri` | `string \| null` | No | S3 URI where the file was uploaded |
+| `presigned_url` | `string \| null` | No | Presigned URL to access the uploaded file |
+| `file_id` | `string \| null \| null` | No | Identifier for this upload. Pass it to DELETE /v1/files/&#123;file_id&#125; to delete the file. |
+| `expires_at` | `string \| null \| null` | No | When the file will be deleted, if a retention_days was supplied. Null means the file has no expiry of its own and follows the organization's data retention policy. |
+
+
+
+---
+

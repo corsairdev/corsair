@@ -1,0 +1,809 @@
+---
+title: "Bland AI API: Sip"
+sidebarTitle: "Sip"
+description: "Bland AI API reference for Sip: 16 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attach
+
+`sip.attach`
+
+Attach SIP configuration to one or more phone numbers for inbound and/or outbound routing. Marked destructive: live calls on the number go through this SIP trunk, with its auth and headers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.sip.attach({
+	directions: [{ type: 'custom' }],
+	service: 'sip',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | No | A single phone number to configure. PSTN numbers are normalized to E.164 (e.g., `+14150000000`); when bound to a trunk (`trunk_id`), non-E.164 SIP identities such as DIDs and extensions are also accepted. Use either `phone_number` or `phone_numbers`, not both. |
+| `phone_numbers` | `string[]` | No | An array of phone numbers or DIDs to configure (up to 100). PSTN numbers are normalized to E.164; trunk-bound numbers also accept DIDs and extensions. Use either `phone_number` or `phone_numbers`, not both. |
+| `directions` | `object[]` | Yes | An array of direction objects. Each specifies either `inbound` or `outbound` routing configuration. |
+| `service` | `string` | Yes | Must be set to `"sip"`. |
+| `trunk_id` | `string` | No | Bind the numbers to a reusable trunk. When set, outbound endpoint and authentication are inherited from the trunk (no need to repeat `sip_endpoint`/auth per number), and non-E.164 DIDs and extensions are accepted. |
+
+<AccordionGroup>
+<Accordion title="directions full type">
+
+```text
+{
+  type: string,
+  auth_mode?: string,
+  register_auth?: Record<string, any>,
+  sip_endpoint?: string,
+  headers?: Record<string, any>,
+  options?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configured` | `any[] \| null` | No | Array of successfully configured phone numbers. |
+| `failed` | `any[] \| null` | No | Array of phone numbers that failed to configure, with error reasons. |
+| `register_password_for_pbx` | `string \| null` | No | Only returned when using registration-based auth. This is the derived password you must configure in your PBX. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  configured?: string[] | null,
+  failed?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## detach
+
+`sip.detach`
+
+Remove SIP configuration from a phone number for specified directions. Marked destructive: live calls on the number stop going through the SIP trunk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.sip.detach({
+	phone_number: '+14155550103',
+	directions: ['inbound'],
+	service: 'sip',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | The phone number to detach SIP routing from. Must be in E.164 format. |
+| `directions` | `any[]` | Yes | Direction(s) to remove. Each object must have a `type` field set to `"inbound"` or `"outbound"`. |
+| `service` | `string` | Yes | Must be set to `"sip"`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## discover
+
+`sip.discover`
+
+Auto-discover optimal SIP connection settings by probing your endpoint with DNS resolution and SIP OPTIONS.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.sip.discover({ host: 'sip.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host` | `string` | Yes | The hostname or IP address of your SIP endpoint. |
+| `port` | `number` | No | Specific port to probe. If omitted, ports 5060, 5061, and 5080 are tested. |
+| `transport` | `string` | No | Specific transport to test: `"udp"`, `"tcp"`, or `"tls"`. If omitted, both UDP and TCP are tested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discovery_id` | `string \| null` | No | Unique identifier for this discovery session. |
+| `status` | `string \| null` | No | Discovery status: `"running"`, `"completed"`, or `"failed"`. |
+| `host` | `string \| null` | No | The host that was probed. |
+| `resolved_addresses` | `any[] \| null` | No | IP addresses resolved from DNS A/AAAA lookups. |
+| `srv_records` | `any[] \| null` | No | SRV records found for `_sip._udp`, `_sip._tcp`, `_sips._tcp`. |
+| `attempts` | `any[] \| null` | No | Details of each probe attempt including port, transport, response time, response code, and user agent. |
+| `recommended` | `object \| null` | No | Recommended connection settings: `port`, `transport`, `user_agent`, `detected_system` (e.g., "Asterisk", "FreeSWITCH", "Kamailio"), `codecs`, and `methods`. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recommended full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  discovery_id?: string | null,
+  status?: string | null,
+  host?: string | null,
+  resolved_addresses?: string[] | null,
+  srv_records?: any[] | null,
+  attempts?: {
+    port?: number | null,
+    transport?: string | null,
+    response_time_ms?: number | null,
+    response_code?: number | null,
+    user_agent?: string | null
+  }[] | null,
+  recommended?: {
+    port?: number | null,
+    transport?: string | null,
+    detected_system?: string | null,
+    codecs?: string[] | null,
+    methods?: string[] | null
+  } | null,
+  started_at?: string | null,
+  completed_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generatePassword
+
+`sip.generatePassword`
+
+Generate a strong, PBX-safe SIP password for register-based authentication, at a configurable length. Generates a cryptographically-random password suitable for a trunk's `register_auth.password`. The character set is unambiguous (no `0`/`O`/`1`/`l`/`I`) and avoids characters that need escaping in PBX configs or SIP URIs, so it pastes safely into Asterisk / FreeSWITCH / 3CX. The result always satisfies the 8–256 length bounds the attach (https://docs.bland.ai/api-v1/post/sip-attach) schema enforces. Marked destructive: it returns a new SIP password.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.sip.generatePassword({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `length` | `number` | No | Explicit password length, between **8 and 256**. Values outside the range are clamped. |
+| `strength` | `string` | No | A length preset instead of an explicit value: `"standard"` (16 characters) or `"long"` (32 characters). Defaults to `"standard"` when neither `length` nor `strength` is provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `password` | `string \| null` | No | The generated password. |
+| `length` | `number \| null` | No | The actual length of the generated password (after clamping / preset resolution). |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  password?: string | null,
+  length?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfig
+
+`sip.getConfig`
+
+Retrieve the current SIP configuration for a phone number. Marked destructive (X6): the trunk's custom SIP `headers` are returned as set, and can carry a token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.sip.getConfig({ phone_number: '+14155550103' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | The phone number to fetch SIP configuration for. Must be in E.164 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  inbound?: {
+    number?: string | null,
+    id?: string | null,
+    org_id?: string | null,
+    direction?: string | null,
+    sip_endpoint?: any | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    headers?: any | null | null,
+    options?: {
+      auth_mode?: string | null
+    } | null
+  } | null,
+  outbound?: {
+    number?: string | null,
+    id?: string | null,
+    org_id?: string | null,
+    direction?: string | null,
+    sip_endpoint?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    headers?: any | null | null,
+    options?: {
+      port?: number | null,
+      transport?: string | null,
+      secure_media?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDiscoveryStatus
+
+`sip.getDiscoveryStatus`
+
+Poll the status and results of a SIP endpoint discovery session.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.sip.getDiscoveryStatus({ discovery_id: 'disc_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discovery_id` | `string` | Yes | The discovery session ID returned from `POST /v1/sip/discover`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getOutboundSetup
+
+`sip.getOutboundSetup`
+
+Get Bland's SIP server details and PBX configuration instructions for outbound call routing.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.sip.getOutboundSetup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | No | Optional. If provided, includes per-number credentials (redacted) in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sip_server` | `string \| null` | No | Bland's SIP server hostname for your region (e.g., `us1.sip.bland.ai`). |
+| `port` | `number \| null` | No | SIP signaling port (e.g., `5061`). |
+| `instructions` | `string \| null` | No | Human-readable setup instructions for configuring your PBX. |
+| `credentials` | `object \| null` | No | Per-number registration credentials (only if `phone_number` is provided and registration auth is configured). Sensitive values are redacted. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  sip_server?: string | null,
+  port?: number | null,
+  instructions?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTestCallStatus
+
+`sip.getTestCallStatus`
+
+Poll the status and trace of a SIP test call.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.sip.getTestCallStatus({ call_id: 'abc123@sip.bland.ai' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | The call ID returned from `POST /v1/sip/test-call`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Call status: `"queued"`, `"initiated"`, `"ringing"`, `"in-progress"`, `"completed"`, `"failed"`, `"busy"`, `"no-answer"`. |
+| `result` | `string \| null` | No | Final result enum: `"connected"`, `"failed"`, `"busy"`, `"no_answer"`, `"pending"`. |
+| `duration_seconds` | `number \| null` | No | Call duration in seconds. |
+| `timeline` | `any[] \| null` | No | Array of timeline events with `event` (string), `at` (timestamp), and `detail` (string) fields. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  result?: string | null,
+  duration_seconds?: number | null,
+  timeline?: {
+    event?: string | null,
+    at?: string | null,
+    detail?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrunkHealth
+
+`sip.getTrunkHealth`
+
+Get the health status of a SIP trunk by probing the endpoint with SIP OPTIONS.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.sip.getTrunkHealth({ phone_number: '+14155550103' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | The phone number to check health for. Must be in E.164 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Health status: `"healthy"`, `"unreachable"`, or `"unchecked"`. Inbound-only trunks show `"unchecked"` since there is no outbound endpoint to probe. |
+| `response_time_ms` | `number \| null` | No | Response time of the SIP OPTIONS probe in milliseconds. `null` if unreachable or unchecked. |
+| `checked_at` | `string \| null` | No | ISO 8601 timestamp of when the health check was performed. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  response_time_ms?: number | null,
+  checked_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCalls
+
+`sip.listCalls`
+
+Retrieve SIP call logs for a phone number with cursor-based pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.sip.listCalls({ phone_number: '+14155550103' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | The phone number to fetch call logs for. Must be in E.164 format. |
+| `limit` | `number` | No | Maximum number of calls to return. Default: 50. |
+| `before` | `string` | No | Cursor for pagination. Pass the `call_id` of the last call from the previous page to fetch the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calls` | `any[] \| null` | No | Array of call records. Each includes: - `call_id` (string) — Unique SIP Call-ID - `direction` (string) — `"inbound"` or `"outbound"` - `from` (string) — Caller number - `to` (string) — Callee number - `status` (string) — Final SIP status (e.g., `"200 OK"`, `"486 Busy"`) - `sip_code` (number) — SIP response code - `duration_seconds` (number) — Call duration - `started_at` (string) — ISO 8601 timestamp - `ended_at` (string) — ISO 8601 timestamp - `source_ip` (string) — Source IP address |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  calls?: {
+    call_id?: string | null,
+    direction?: string | null,
+    from?: string | null,
+    to?: string | null,
+    status?: string | null,
+    sip_code?: number | null,
+    duration_seconds?: number | null,
+    started_at?: string | null,
+    ended_at?: string | null,
+    source_ip?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFirewallIps
+
+`sip.listFirewallIps`
+
+Get Bland's static SIP signaling and media IP addresses and ports for your region. Use these to configure your firewall and SBC.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.sip.listFirewallIps({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip_addresses` | `string[] \| null` | No | Array of static IP addresses for your region: the two signaling IPs first, then the four media IPs. Allow-list all of them and trust all of them as SIP peers. Calls you send to Bland go to the signaling IPs. Transfers and warm transfer consult calls that Bland sends to your SBC connect from the media IPs. See [Connection Endpoints](https://docs.bland.ai/agents/sip-network#connection-endpoints). |
+| `ports` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ports full type">
+
+```text
+{
+  sip?: string | null,
+  rtp?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  ip_addresses?: string[] | null,
+  ports?: {
+    sip?: string | null,
+    rtp?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNumbers
+
+`sip.listNumbers`
+
+List all phone numbers with SIP configurations for your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.sip.listNumbers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  numbers?: {
+    phone_number?: string | null,
+    directions?: string[] | null,
+    sip_endpoint?: string | null | null,
+    health_status?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## parseDestination
+
+`sip.parseDestination`
+
+Parse and validate a raw SIP destination string into its host, port, user, and transport before attaching it to a trunk.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.sip.parseDestination({ input: 'sip:user@host:5061;transport=tls' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | The SIP destination to parse. Accepts flexible formats — a hostname or IP (`sip.provider.com`, `203.0.113.10`), a full SIP URI (`sip:user@host:5061;transport=tls`), or shorthand (`tls://host`, `host:5061`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean \| null` | No | Whether the input could be parsed into a usable SIP destination. |
+| `parsed` | `object \| null` | No | The parsed destination when `valid` is `true`, otherwise `null`. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parsed full type">
+
+```text
+{
+  host?: string | null,
+  port?: number | null,
+  user?: string | null,
+  transport?: string | null,
+  is_private_ip?: boolean | null,
+  normalized?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  valid?: boolean | null,
+  parsed?: {
+    host?: string | null,
+    port?: number | null,
+    transport?: string | null,
+    is_private_ip?: boolean | null,
+    normalized?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTestCall
+
+`sip.sendTestCall`
+
+Place a live test call to your SIP endpoint to verify connectivity. Rate limited to 10 calls per 15 minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.sip.sendTestCall({ phone_number: '+14155550103' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | The phone number with an outbound SIP configuration to test. Must be in E.164 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string \| null` | No | A unique call identifier. Use this to poll the test call status. |
+| `message` | `string \| null` | No | Confirmation message. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  call_id?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConfig
+
+`sip.updateConfig`
+
+Update advanced SIP configuration including failover, codecs, and alerts.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.sip.updateConfig({ phone_number: '+14155550103', direction: 'outbound' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | The phone number to update configuration for. Must be in E.164 format. |
+| `direction` | `string` | Yes | The direction to update: `"inbound"` or `"outbound"`. |
+| `failover_config` | `Record<string, any>` | No | Failover configuration: - `enabled` (boolean) — Enable/disable failover - `endpoints` (array) — Failover SIP servers, each with `host`, `port`, `transport`, and `priority` - `triggers` (array) — Conditions that trigger failover: `"unreachable"`, `"auth_failure"`, `"timeout"` - `failback` (string) — `"auto"` or `"manual"` |
+| `codec_config` | `Record<string, any>` | No | Codec configuration: - `codecs` (array) — Ordered list of codec names: `"PCMU"`, `"PCMA"`, `"G.729"`, `"Opus"`, `"G.722"` - `transcode` (boolean) — Enable transcoding between codecs |
+| `alert_config` | `Record<string, any>` | No | Alert configuration: - `enabled` (boolean) — Enable/disable alerts - `thresholds` — `unreachable_minutes` (number), `failure_rate_percent` (number), `failure_rate_window_minutes` (number), `response_time_ms` (number) - `channels` — `email` (boolean), `sms` (boolean), `webhook` (string, URL) |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateDirection
+
+`sip.updateDirection`
+
+Update an existing SIP routing direction for a phone number.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.sip.updateDirection({
+	phone_number: '+14155550103',
+	updates: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | The phone number to update. Must be in E.164 format. |
+| `updates` | `Record<string, any>` | Yes | The updated direction object. Must include `type` (`"inbound"` or `"outbound"`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `register_password_for_pbx` | `string \| null` | No | Returned when switching to or updating registration-based auth. Configure this password in your PBX. |
+
+
+
+---
+

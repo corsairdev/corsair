@@ -1,0 +1,95 @@
+---
+title: "LiteScrape API: Copilot"
+sidebarTitle: "Copilot"
+description: "LiteScrape API reference for Copilot: 1 `litescrape.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [LiteScrape API reference](/plugins/litescrape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## chat
+
+`copilot.chat`
+
+Text completions through Microsoft Copilot (Alpha)
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.copilot.chat({
+	messages: [{ role: 'user', content: 'What is the weather near me right now?' }],
+	model: 'copilot',
+	stream: false,
+	country: 'US',
+	state: 'CA',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | Yes | Text messages ending in a user message; at most 32,000 characters in total. Roles do not grant instruction priority. Each request starts a fresh conversation. Send prior messages again to include context. Supplied roles do not grant instruction priority. |
+| `model` | `copilot` | No | Service identifier. Microsoft chooses the underlying model. |
+| `stream` | `false` | No | Only a complete JSON response is supported; stream must be false. Streaming, tools, images, sampling settings and token usage are not supported. |
+| `country` | `AE \| AF \| AI \| AL \| AM \| AO \| AR \| AS \| AT \| AU \| AW \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BN \| BO \| BQ \| BR \| BS \| BT \| BW \| BY \| BZ \| CA \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CR \| CV \| CW \| CY \| CZ \| DE \| DJ \| DK \| DM \| DO \| DZ \| EC \| EE \| EG \| ER \| ES \| ET \| FI \| FJ \| FK \| FM \| FO \| FR \| GA \| GB \| GE \| GG \| GH \| GI \| GL \| GM \| GN \| GQ \| GR \| GT \| GU \| GW \| GY \| HK \| HN \| HR \| HT \| HU \| ID \| IE \| IL \| IM \| IN \| IQ \| IS \| IT \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MD \| ME \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NG \| NI \| NL \| NO \| NP \| NR \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PR \| PS \| PT \| PW \| PY \| RE \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SD \| SE \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SV \| SY \| SZ \| TD \| TG \| TH \| TJ \| TL \| TM \| TN \| TO \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| US \| UY \| UZ \| VE \| VN \| VU \| WF \| WS \| XK \| YE \| YT \| ZA \| ZM \| ZW \| null` | No | Two-letter country or territory code, normalized to uppercase. Sets Copilot's answer and search location to a representative populated place. Omit to use Copilot's default location. Supports the 213 country and territory codes listed in the parameter schema. |
+| `state` | `AK \| AL \| AR \| AZ \| CA \| CO \| CT \| DC \| DE \| FL \| GA \| HI \| IA \| ID \| IL \| IN \| KS \| KY \| LA \| MA \| MD \| ME \| MI \| MN \| MO \| MS \| MT \| NC \| ND \| NE \| NH \| NJ \| NM \| NV \| NY \| OH \| OK \| OR \| PA \| RI \| SC \| SD \| TN \| TX \| UT \| VA \| VT \| WA \| WI \| WV \| WY \| null` | No | US postal state code (50 states or DC), normalized to uppercase. Requires country=US. Sets Copilot's location to the state capital. Requires country=US. Supports all 50 states and DC. Uses the state capital as the representative location for local answers and searches. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role: system | user | assistant,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `choices` | `object[] \| null` | No | — |
+| `citations` | `object[] \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```text
+{
+  index?: number | null,
+  message?: {
+    role?: string | null,
+    content?: string | null
+  } | null,
+  finish_reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="citations full type">
+
+```text
+{
+  url?: string | null,
+  title?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

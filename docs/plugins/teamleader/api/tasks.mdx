@@ -1,0 +1,581 @@
+---
+title: "Teamleader Focus API: Tasks"
+sidebarTitle: "Tasks"
+description: "Teamleader Focus API reference for Tasks: 8 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`tasks.complete`
+
+Mark a task as complete. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.tasks.complete({ id: '46156648-87c6-478d-8aa7-1dc3a00dacab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`tasks.create`
+
+Create a new task. Needs `title`, `due_on`, `work_type_id`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.tasks.create({
+	title: 'Office supplies',
+	due_on: '2016-02-04',
+	work_type_id: '32665afd-1818-0ed3-9e18-a603a3a21b95',
+	description: 'Monthly office supplies',
+	milestone_id: '32665afd-1818-0ed3-9e18-a603a3a21b95',
+	project_id: '0185aa33-603c-7fd5-bf0d-5bd83d503b96',
+	deal_id: '32665afd-1818-0ed3-9e18-a603a3a21b95',
+	ticket_id: '8607faa8-3d2e-0a66-a71e-e69f447a2ed1',
+	estimated_duration: { unit: 'min', value: 60 },
+	assignee: { type: 'user', id: '66abace2-62af-0836-a927-fe3f44b9b47b' },
+	customer: { type: 'contact', id: 'f29abf48-337d-44b4-aad4-585f5277a456' },
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `due_on` | `string` | Yes | — |
+| `work_type_id` | `string` | Yes | — |
+| `milestone_id` | `string` | No | Only available for users that have access to the old projects module |
+| `project_id` | `string` | No | Only available for users that have access to the new projects module |
+| `deal_id` | `string` | No | — |
+| `ticket_id` | `string` | No | — |
+| `estimated_duration` | `object` | No | — |
+| `assignee` | `object \| null` | No | Use null if the task is unassigned |
+| `customer` | `object` | No | — |
+| `custom_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="estimated_duration full type">
+
+```text
+{
+  unit?: min,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  type?: string & (team | user),
+  id?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  type: contact | company,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete a task. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.tasks.delete({ id: '5f0afd8a-8a40-48a4-bbe6-7d0e9c61bb6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get information about a task. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.tasks.get({ id: '6fac0bf0-e803-424e-af67-76863a3d7d16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    title?: string | null,
+    description?: string | null,
+    completed?: boolean | null,
+    completed_at?: string | null | null,
+    due_on?: string | null,
+    estimated_duration?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    work_type?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    assignee?: {
+      type?: string & string | null,
+      id?: string | null
+    } | null | null,
+    customer?: {
+      type?: string | null,
+      id?: string | null
+    } | null | null,
+    milestone?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    deal?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    project?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    ticket?: {
+      id?: string | null,
+      type?: string & any | null
+    } | null | null,
+    nextgen_task?: {
+      id?: string | null,
+      type?: string & any | null
+    } | null | null,
+    custom_fields?: {
+      definition?: {
+        type?: string | null,
+        id?: string | null
+      } | null,
+      value?: string | number | string[] | boolean | {
+        id?: string | null,
+        type?: string & string | null
+      } | null
+    }[] | null,
+    priority?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`tasks.list`
+
+Get a list of tasks. Takes `filter`, `page`, `sort`. Filters: `ids`, `user_id`, `milestone_id`, `completed`, `scheduled`, `due_by`, `due_from`, `term` and more. Paged with `page.size` (20 by default) and `page.number`. Sorts with `sort: [{ field, order }]`, field one of `created_at`, `due_on`, order `asc` or `desc`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.tasks.list({
+	filter: {
+		ids: ['6fac0bf0-e803-424e-af67-76863a3d7d16', '0193a1c4-5d2e-7b8f-9a01-3c4d5e6f7a8b'],
+		user_id: 'f29abf48-337d-44b4-aad4-585f5277a456',
+		milestone_id: '32665afd-1818-0ed3-9e18-a603a3a21b95',
+		completed: true,
+		scheduled: true,
+		due_by: '2019-02-04',
+		due_from: '2019-10-20',
+		term: 'website design',
+		customer: { type: 'contact', id: 'f29abf48-337d-44b4-aad4-585f5277a456' },
+	},
+	page: { size: 20, number: 1 },
+	sort: [{ field: 'due_on', order: 'asc' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+| `sort` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[],
+  user_id?: string | null,
+  milestone_id?: string,
+  completed?: boolean,
+  scheduled?: boolean,
+  due_by?: string,
+  due_from?: string,
+  term?: string,
+  customer?: {
+    type: contact | company,
+    id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: string & (created_at | due_on),
+  order?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    title?: string | null,
+    description?: string | null,
+    completed?: boolean | null,
+    completed_at?: string | null | null,
+    due_on?: string | null,
+    added_at?: string | null | null,
+    estimated_duration?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    work_type?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    assignee?: {
+      type?: string & string | null,
+      id?: string | null
+    } | null | null,
+    customer?: {
+      type?: string | null,
+      id?: string | null
+    } | null | null,
+    milestone?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    deal?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    project?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    ticket?: {
+      id?: string | null,
+      type?: string & any | null
+    } | null | null,
+    priority?: string | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reopen
+
+`tasks.reopen`
+
+Reopen a task that had been marked as complete. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.tasks.reopen({ id: '46156648-87c6-478d-8aa7-1dc3a00dacab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## schedule
+
+`tasks.schedule`
+
+Schedule a task in a user's calendar. Without `assignee_id`, the task is scheduled in your own calendar. Needs `id`, `starts_at`, `ends_at`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.tasks.schedule({
+	id: '7c70c54e-6e50-4e6a-b5fd-80234eb535cf',
+	starts_at: '2016-02-04T16:00:00+00:00',
+	ends_at: '2016-02-04T18:00:00+00:00',
+	assignee_id: '98b2863e-7b01-4232-82f5-ede1f0b9db22',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `starts_at` | `string` | Yes | — |
+| `ends_at` | `string` | Yes | — |
+| `assignee_id` | `string` | No | ID of the user in whose calendar the task is scheduled. Defaults to the authenticated user. Requires access to that user's calendar. This does not change the task's assignee. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tasks.update`
+
+Update a task. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.tasks.update({
+	id: '00ed6266-a5bd-4aac-a292-2582017b6400',
+	title: 'Office supplies',
+	description: 'Monthly office supplies',
+	due_on: '2016-02-04',
+	work_type_id: '32665afd-1818-0ed3-9e18-a603a3a21b95',
+	milestone_id: '32665afd-1818-0ed3-9e18-a603a3a21b95',
+	project_id: '0185aa33-603c-7fd5-bf0d-5bd83d503b96',
+	deal_id: '32665afd-1818-0ed3-9e18-a603a3a21b95',
+	ticket_id: '8607faa8-3d2e-0a66-a71e-e69f447a2ed1',
+	estimated_duration: { unit: 'min', value: 60 },
+	assignee: { type: 'user', id: '66abace2-62af-0836-a927-fe3f44b9b47b' },
+	customer: { type: 'contact', id: 'f29abf48-337d-44b4-aad4-585f5277a456' },
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `due_on` | `string` | No | — |
+| `work_type_id` | `string` | No | — |
+| `milestone_id` | `string \| null` | No | Only available for users that have access to the old projects module |
+| `project_id` | `string \| null` | No | Only available for users that have access to the new projects module |
+| `deal_id` | `string \| null` | No | — |
+| `ticket_id` | `string \| null` | No | — |
+| `estimated_duration` | `object` | No | — |
+| `assignee` | `object \| null` | No | Use null if the task is unassigned |
+| `customer` | `object` | No | — |
+| `custom_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="estimated_duration full type">
+
+```text
+{
+  unit?: min,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  type?: string & (team | user),
+  id?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  type: contact | company,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

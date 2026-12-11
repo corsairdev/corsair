@@ -1,0 +1,115 @@
+---
+title: "Teamleader Focus API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Teamleader Focus API reference for Webhooks: 3 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`webhooks.list`
+
+List registered webhooks ordered by URL. Takes no fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  types?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## register
+
+`webhooks.register`
+
+Register a new webhook. Teamleader then posts every event of the given types to the URL, with no signature (the register body takes only `url` and `types`). Needs `url`, `types`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.webhooks.register({
+	url: 'https://example.com',
+	types: ['account.deactivated'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Your webhook URL |
+| `types` | `(account.deactivated \| account.deleted \| call.added \| call.completed \| call.deleted \| call.updated \| company.added \| company.deleted \| company.updated \| contact.added \| contact.deleted \| contact.linkedToCompany \| contact.unlinkedFromCompany \| contact.updatedLinkToCompany \| contact.updated \| creditNote.booked \| creditNote.deleted \| creditNote.peppolSubmissionFailed \| creditNote.peppolSubmissionSucceeded \| creditNote.sent \| creditNote.updated \| deal.created \| deal.deleted \| deal.lost \| deal.moved \| deal.updated \| deal.won \| incomingCreditNote.added \| incomingCreditNote.approved \| incomingCreditNote.bookkeepingSubmissionFailed \| incomingCreditNote.bookkeepingSubmissionSucceeded \| incomingCreditNote.deleted \| incomingCreditNote.refused \| incomingCreditNote.updated \| incomingInvoice.added \| incomingInvoice.approved \| incomingInvoice.bookkeepingSubmissionFailed \| incomingInvoice.bookkeepingSubmissionSucceeded \| incomingInvoice.deleted \| incomingInvoice.refused \| incomingInvoice.updated \| invoice.booked \| invoice.deleted \| invoice.drafted \| invoice.paymentRegistered \| invoice.paymentRemoved \| invoice.peppolSubmissionFailed \| invoice.peppolSubmissionSucceeded \| invoice.sent \| invoice.updated \| meeting.created \| meeting.completed \| meeting.deleted \| meeting.updated \| milestone.created \| milestone.updated \| nextgenProject.created \| nextgenProject.updated \| nextgenProject.closed \| nextgenProject.deleted \| nextgenTask.completed \| nextgenTask.created \| nextgenTask.deleted \| nextgenTask.updated \| product.added \| product.updated \| product.deleted \| project.created \| project.deleted \| project.updated \| receipt.added \| receipt.approved \| receipt.bookkeepingSubmissionFailed \| receipt.bookkeepingSubmissionSucceeded \| receipt.deleted \| receipt.refused \| receipt.updated \| subscription.added \| subscription.deactivated \| subscription.deleted \| subscription.updated \| task.completed \| task.created \| task.deleted \| task.updated \| ticket.closed \| ticket.created \| ticket.deleted \| ticket.reopened \| ticket.updated \| ticketMessage.added \| timeTracking.added \| timeTracking.deleted \| timeTracking.updated \| user.deactivated)[]` | Yes | Array of event types that fire the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## unregister
+
+`webhooks.unregister`
+
+Unregister a webhook. Stops the deliveries for these event types to that URL. Needs `url`, `types`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.webhooks.unregister({
+	url: 'https://example.com',
+	types: ['account.deactivated'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Your webhook URL |
+| `types` | `(account.deactivated \| account.deleted \| call.added \| call.completed \| call.deleted \| call.updated \| company.added \| company.deleted \| company.updated \| contact.added \| contact.deleted \| contact.linkedToCompany \| contact.unlinkedFromCompany \| contact.updatedLinkToCompany \| contact.updated \| creditNote.booked \| creditNote.deleted \| creditNote.peppolSubmissionFailed \| creditNote.peppolSubmissionSucceeded \| creditNote.sent \| creditNote.updated \| deal.created \| deal.deleted \| deal.lost \| deal.moved \| deal.updated \| deal.won \| incomingCreditNote.added \| incomingCreditNote.approved \| incomingCreditNote.bookkeepingSubmissionFailed \| incomingCreditNote.bookkeepingSubmissionSucceeded \| incomingCreditNote.deleted \| incomingCreditNote.refused \| incomingCreditNote.updated \| incomingInvoice.added \| incomingInvoice.approved \| incomingInvoice.bookkeepingSubmissionFailed \| incomingInvoice.bookkeepingSubmissionSucceeded \| incomingInvoice.deleted \| incomingInvoice.refused \| incomingInvoice.updated \| invoice.booked \| invoice.deleted \| invoice.drafted \| invoice.paymentRegistered \| invoice.paymentRemoved \| invoice.peppolSubmissionFailed \| invoice.peppolSubmissionSucceeded \| invoice.sent \| invoice.updated \| meeting.created \| meeting.completed \| meeting.deleted \| meeting.updated \| milestone.created \| milestone.updated \| nextgenProject.created \| nextgenProject.updated \| nextgenProject.closed \| nextgenProject.deleted \| nextgenTask.completed \| nextgenTask.created \| nextgenTask.deleted \| nextgenTask.updated \| product.added \| product.updated \| product.deleted \| project.created \| project.deleted \| project.updated \| receipt.added \| receipt.approved \| receipt.bookkeepingSubmissionFailed \| receipt.bookkeepingSubmissionSucceeded \| receipt.deleted \| receipt.refused \| receipt.updated \| subscription.added \| subscription.deactivated \| subscription.deleted \| subscription.updated \| task.completed \| task.created \| task.deleted \| task.updated \| ticket.closed \| ticket.created \| ticket.deleted \| ticket.reopened \| ticket.updated \| ticketMessage.added \| timeTracking.added \| timeTracking.deleted \| timeTracking.updated \| user.deactivated)[]` | Yes | Array of event types that fire the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,628 @@
+---
+title: "Zoho CRM API: Field Updates"
+sidebarTitle: "Field Updates"
+description: "Zoho CRM API reference for Field Updates: 6 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fieldUpdates.create`
+
+Create Field Update. Creates a field update action that assigns a static value to a field, triggered by a workflow rule. For single-value fields, use a string for value. For multi-select and multi-user field types, use an array for value (for example, ['Call', 'Advertisement']).
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.fieldUpdates.create({
+	field_updates: [{
+		name: 'example',
+		module: { api_name: 'example' },
+		field: { id: '4876876000000333001', api_name: 'example' },
+		value: 'example',
+		type: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_updates` | `object[]` | Yes | Array containing one field update configuration object. Exactly one item is allowed per request. |
+
+<AccordionGroup>
+<Accordion title="field_updates full type">
+
+```text
+{
+  name: string,
+  module: {
+    singular_label?: string,
+    moduleName?: string,
+    id?: string,
+    plural_label?: string,
+    api_name: string
+  },
+  field: {
+    ui_type?: number | string,
+    id: string,
+    api_name: string,
+    field_label?: string,
+    data_type?: string
+  },
+  value: string | string[] | {
+    id: string,
+    name?: string
+  } | boolean | number | null,
+  type: string,
+  feature_type?: workflow | approval_process | blueprint_transition | blueprint_state | assignment_rules | kiosk | commandcenter_service | connected_workflows,
+  notify?: boolean,
+  update_type?: overwrite | append | null,
+  apply_assignment_threshold?: boolean,
+  dependent_fields?: {
+    field: {
+      ui_type?: number | string,
+      id: string,
+      api_name: string,
+      field_label?: string,
+      data_type?: string
+    },
+    dependent_fields?: {
+      field: {
+        ui_type?: number | string,
+        id: string,
+        api_name: string,
+        field_label?: string,
+        data_type?: string
+      },
+      dependent_fields?: {
+        field: {
+          ui_type?: number | string,
+          id: string,
+          api_name: string,
+          field_label?: string,
+          data_type?: string
+        },
+        value: string
+      }[],
+      value: string
+    }[],
+    value: string
+  }[] | null,
+  related_records?: {
+    api_name: Events | Calls | Tasks | Contacts | Deals,
+    id?: string
+  }[] | null,
+  related_module?: {
+    api_name?: string,
+    id?: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_updates` | `object[] \| null` | No | Array containing the result of the create operation. Always contains exactly one item since only one field update can be created per request. |
+
+<AccordionGroup>
+<Accordion title="field_updates full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`fieldUpdates.delete`
+
+Delete Field Update. Deletes a single field update action identified by the path ID. Use the Get Field Updates API to retrieve the field update ID. Actions associated with active automation rules return a NOT_ALLOWED error, and read-only actions cannot be deleted. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.fieldUpdates.delete({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the field update action. Use the [Get Field Updates API](field_updates.yaml#$.paths./settings/automation/field_updates.get) to retrieve the field update IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_updates` | `object[] \| null` | No | Array containing the deleted field update action. Contains exactly one item. |
+
+<AccordionGroup>
+<Accordion title="field_updates full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`fieldUpdates.deleteMany`
+
+To delete multiple field update actions. Deletes multiple Field Update actions specified by their IDs. Specify the action IDs as a comma-separated list using the ids query parameter. You can delete a maximum of 10 actions in a single request. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.fieldUpdates.deleteMany({ ids: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | The unique field update IDs you want to delete. Use the [Get Field Updates API](field_updates.yaml#$.paths./settings/automation/field_updates.get) to retrieve the IDs. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  field_updates?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  field_updates?: (
+    {
+      code?: string | null,
+      details?: {
+        id?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        id?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`fieldUpdates.get`
+
+Get Field Update By Id. Retrieves the details of the specified Field Update action, including its field configuration, module details, configured value, dependent fields, and audit information. Specify the Field Update ID in the path parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.fieldUpdates.get({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the field update action. Use the [Get Field Updates API](field_updates.yaml#$.paths./settings/automation/field_updates.get) to retrieve the field update IDs. |
+| `include_inner_details` | `field_label \| enable_colour_code \| pick_list_values.colour_code \| data_type \| display_value` | No | Include optional field metadata in the response. `field_label`: UI label, `enable_colour_code`: picklist color-coding flag, `pick_list_values.colour_code`: HEX color per picklist option, `data_type`: field data type, `display_value`: UI-friendly rendered value. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  field_updates?: {
+    created_time?: string | null,
+    update_type?: string | null | null,
+    lock_status?: {
+      locked?: boolean | null
+    } | null,
+    apply_assignment_threshold?: boolean | null,
+    editable?: boolean | null,
+    module?: {
+      singular_label?: string | null,
+      moduleName?: string | null,
+      id?: string | null,
+      plural_label?: string | null,
+      api_name?: string | null
+    } | null,
+    related_module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null | null,
+    deletable?: boolean | null,
+    source?: string | null,
+    type?: string | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    notify?: boolean | null,
+    feature_type?: string | null,
+    modified_time?: string | null,
+    field?: {
+      ui_type?: number | null,
+      id?: string | null,
+      api_name?: string | null,
+      field_label?: string | null,
+      data_type?: string | null
+    } | null,
+    dependent_fields?: {
+      field?: {
+        ui_type?: number | null,
+        id?: string | null,
+        api_name?: string | null,
+        field_label?: string | null,
+        data_type?: string | null
+      } | null,
+      dependent_fields?: {
+        field?: {
+          ui_type?: number | null,
+          id?: string | null,
+          api_name?: string | null,
+          field_label?: string | null,
+          data_type?: string | null
+        } | null,
+        dependent_fields?: {
+          field?: {
+            ui_type?: number | null,
+            id?: string | null,
+            api_name?: string | null,
+            field_label?: string | null,
+            data_type?: string | null
+          } | null,
+          value?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null,
+      value?: string | null
+    }[] | null | null,
+    associated?: boolean | null,
+    related_records?: {
+      api_name?: string | null,
+      id?: string | null
+    }[] | null | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    id?: string | null,
+    value?: string | string[] | {
+    } | boolean | number | null | null,
+    parent_module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`fieldUpdates.list`
+
+Get Field Updates. Retrieves a paginated list of field update actions. OPTIONAL FILTERS: module (string — filter by module API name), related_module (string — filter by related module API name), feature_type ('workflow'), sort_by, sort_order, page, per_page.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.fieldUpdates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Advanced filter criteria (JSON-encoded string). Supported only: **field.api_name='name'** and **comparator='contains'**. The value field is dynamic. |
+| `module` | `string` | No | Filter by CRM module API name. Use module API names from the Zoho CRM Modules API (for example: Leads, Contacts, Deals). Use the [Modules metadata API](modules.yaml#$.paths./settings/modules/.get) to get module API names and IDs. |
+| `related_module` | `string` | No | Filter by related module API name. Use related module API names from the Zoho CRM Modules API (for example: Notes). Use the [Modules metadata API](modules.yaml#$.paths./settings/modules.get) to get module API names. |
+| `feature_type` | `workflow \| approval_process \| blueprint \| blueprint_transition \| blueprint_state \| review_process \| orchestration \| assignment_rules \| kiosk \| pathfinder \| connected_workflows \| commandcenter_service` | No | Filter field updates by automation feature type. |
+| `sort_order` | `desc \| asc` | No | Sort order for the results based on sort_by. Allowed values: desc, asc. |
+| `sort_by` | `string` | No | Sort field for list response. Default sorting is by created_time; currently supported explicit value is modified_time. |
+| `include_inner_details` | `field_label \| enable_colour_code \| pick_list_values.colour_code \| data_type \| display_value` | No | Include optional field metadata in the response. `field_label`: UI label, `enable_colour_code`: picklist color-coding flag, `pick_list_values.colour_code`: HEX color per picklist option, `data_type`: field data type, `display_value`: UI-friendly rendered value. |
+| `page` | `number \| string` | No | Page number (1-based). |
+| `per_page` | `number \| string` | No | Indicates records per page. Maximum 200. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  field_updates?: {
+    created_time?: string | null,
+    update_type?: string | null | null,
+    lock_status?: {
+      locked?: boolean | null
+    } | null,
+    apply_assignment_threshold?: boolean | null,
+    editable?: boolean | null,
+    module?: {
+      singular_label?: string | null,
+      moduleName?: string | null,
+      id?: string | null,
+      plural_label?: string | null,
+      api_name?: string | null
+    } | null,
+    related_module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null | null,
+    deletable?: boolean | null,
+    source?: string | null,
+    type?: string | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    notify?: boolean | null,
+    feature_type?: string | null,
+    modified_time?: string | null,
+    field?: {
+      ui_type?: number | null,
+      id?: string | null,
+      api_name?: string | null,
+      field_label?: string | null,
+      data_type?: string | null
+    } | null,
+    dependent_fields?: {
+      field?: {
+        ui_type?: number | null,
+        id?: string | null,
+        api_name?: string | null,
+        field_label?: string | null,
+        data_type?: string | null
+      } | null,
+      dependent_fields?: {
+        field?: {
+          ui_type?: number | null,
+          id?: string | null,
+          api_name?: string | null,
+          field_label?: string | null,
+          data_type?: string | null
+        } | null,
+        dependent_fields?: {
+          field?: {
+            ui_type?: number | null,
+            id?: string | null,
+            api_name?: string | null,
+            field_label?: string | null,
+            data_type?: string | null
+          } | null,
+          value?: string | null
+        }[] | null,
+        value?: string | null
+      }[] | null,
+      value?: string | null
+    }[] | null | null,
+    associated?: boolean | null,
+    related_records?: {
+      api_name?: string | null,
+      id?: string | null
+    }[] | null | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    id?: string | null,
+    value?: string | string[] | {
+    } | boolean | number | null | null,
+    parent_module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`fieldUpdates.update`
+
+Update Field Update. Updates an existing field update action identified by the path ID. Use the Get Field Updates API to find the field update ID. Locked actions require the appropriate privilege, and read-only actions cannot be modified. For single-value fields, use a string for value.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.fieldUpdates.update({
+	id: '4876876000000333001',
+	field_updates: [{
+		name: 'example',
+		module: { api_name: 'example' },
+		field: { id: '4876876000000333001', api_name: 'example' },
+		value: 'example',
+		type: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the field update action. Use the [Get Field Updates API](field_updates.yaml#$.paths./settings/automation/field_updates.get) to retrieve the field update IDs. |
+| `field_updates` | `object[]` | Yes | Array containing one field update configuration object. Exactly one item is allowed per request. |
+
+<AccordionGroup>
+<Accordion title="field_updates full type">
+
+```text
+{
+  name: string,
+  module: {
+    singular_label?: string,
+    moduleName?: string,
+    id?: string,
+    plural_label?: string,
+    api_name: string
+  },
+  field: {
+    ui_type?: number | string,
+    id: string,
+    api_name: string,
+    field_label?: string,
+    data_type?: string
+  },
+  value: string | string[] | {
+    id: string,
+    name?: string
+  } | boolean | number | null,
+  type: string,
+  feature_type?: workflow | approval_process | blueprint_transition | blueprint_state | assignment_rules | kiosk | commandcenter_service | connected_workflows,
+  notify?: boolean,
+  update_type?: overwrite | append | null,
+  apply_assignment_threshold?: boolean,
+  dependent_fields?: {
+    field: {
+      ui_type?: number | string,
+      id: string,
+      api_name: string,
+      field_label?: string,
+      data_type?: string
+    },
+    dependent_fields?: {
+      field: {
+        ui_type?: number | string,
+        id: string,
+        api_name: string,
+        field_label?: string,
+        data_type?: string
+      },
+      dependent_fields?: {
+        field: {
+          ui_type?: number | string,
+          id: string,
+          api_name: string,
+          field_label?: string,
+          data_type?: string
+        },
+        value: string
+      }[],
+      value: string
+    }[],
+    value: string
+  }[] | null,
+  related_records?: {
+    api_name: Events | Calls | Tasks | Contacts | Deals,
+    id?: string
+  }[] | null,
+  related_module?: {
+    api_name?: string,
+    id?: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_updates` | `object[] \| null` | No | Array containing the updated field update action. Contains exactly one item. |
+
+<AccordionGroup>
+<Accordion title="field_updates full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

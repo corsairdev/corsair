@@ -1,0 +1,168 @@
+---
+title: "Podio API: Importer"
+sidebarTitle: "Importer"
+description: "Podio API reference for Importer: 4 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getInfo
+
+`importer.getInfo`
+
+Get info. Returns the import information about the given file.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.importer.getInfo({ file_id: 1638029911 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## importItems
+
+`importer.importItems`
+
+Import app items. Imports the file into the given app. It creates (or updates) an item for every row of the file. Rate limit: Limit A (250 calls an hour).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.importer.importItems({ file_id: 1638029911, app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `number` | Yes | — |
+| `app_id` | `number` | Yes | — |
+| `mappings` | `object[]` | No | The mappings between fields and columns |
+| `tags_column_id` | `number` | No | The id of the column to read tags from, if any |
+| `app_item_id_column_id` | `number` | No | The id of the column to read the app item id from, if any |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+  field_id?: number,
+  unique?: boolean,
+  value?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## importSpaceContacts
+
+`importer.importSpaceContacts`
+
+Import space contacts. Imports the given file into the space contacts on the given space. It creates a space contact for every row of the file. Rate limit: Limit A (250 calls an hour).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.importer.importSpaceContacts({ file_id: 1638029911, space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `number` | Yes | — |
+| `space_id` | `number` | Yes | — |
+| `mappings` | `object[]` | No | The mappings of the fields on the contact |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## preview
+
+`importer.preview`
+
+Get preview. Returns a preview for the given row.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.importer.preview({ file_id: 1638029911, row: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `number` | Yes | — |
+| `row` | `number` | Yes | — |
+| `app_id` | `number` | No | The id of the app the values should be imported into |
+| `mappings` | `object[]` | No | The mappings between fields and columns |
+| `tags_column_id` | `number` | No | The id of the column to read tags from, if any |
+| `app_item_id_column_id` | `number` | No | The id of the column to read the app item id from, if any |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+  field_id?: number,
+  unique?: boolean,
+  value?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

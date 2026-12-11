@@ -1,0 +1,646 @@
+---
+title: "Linear API: Users"
+sidebarTitle: "Users"
+description: "Linear API reference for Users: 13 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeRole
+
+`users.changeRole`
+
+Changes the workspace role of a user. The requesting user must have a role equal to or higher than the target role. Requires workspace admin permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linear.api.users.changeRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the user |
+| `role` | `admin \| app \| guest \| owner \| user` | Yes | The new role for the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## disconnectExternalUser
+
+`users.disconnectExternalUser`
+
+Disconnects the external user from this Linear account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linear.api.users.disconnectExternalUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `string` | Yes | The external service to disconnect. |
+| `workspaceIntegrationId` | `string \| null` | No | The workspace Jira integration whose account mapping to remove. If omitted, removes all Jira mappings without a personal connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `user` | `object \| null` | No | The user that was created or updated. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  active?: boolean | null,
+  admin?: boolean | null,
+  app?: boolean | null,
+  archivedAt?: string | null,
+  avatarBackgroundColor?: string | null,
+  avatarUrl?: string | null,
+  calendarHash?: string | null,
+  canAccessAnyPublicTeam?: boolean | null,
+  createdAt?: string | null,
+  createdIssueCount?: number | null,
+  description?: string | null,
+  disableReason?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  gitHubUserId?: string | null,
+  guest?: boolean | null,
+  id?: string | null,
+  initials?: string | null,
+  isAssignable?: boolean | null,
+  isMe?: boolean | null,
+  isMentionable?: boolean | null,
+  lastSeen?: string | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  owner?: boolean | null,
+  statusEmoji?: string | null,
+  statusLabel?: string | null,
+  statusUntilAt?: string | null,
+  supportsAgentSessions?: boolean | null,
+  timezone?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get a specific user
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.users.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `email` | `string \| null` | No | — |
+| `displayName` | `string` | Yes | — |
+| `avatarUrl` | `string \| null` | No | — |
+| `active` | `boolean` | Yes | — |
+| `admin` | `boolean` | Yes | — |
+| `createdAt` | `Date \| null` | No | — |
+| `updatedAt` | `Date \| null` | No | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+List users in the workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  name: string,
+  email?: string | null,
+  displayName: string,
+  avatarUrl?: string | null,
+  active: boolean,
+  admin: boolean,
+  createdAt?: Date | null,
+  updatedAt?: Date | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage: boolean,
+  hasPreviousPage: boolean,
+  startCursor?: string | null,
+  endCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMySessions
+
+`users.listMySessions`
+
+Lists active browser, desktop, and mobile sign-in sessions for the authenticated account. isCurrentSession identifies the session making this request. Use a returned session ID with logoutSession to revoke a specific session.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.users.listMySessions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  browserType?: string | null,
+  client?: string | null,
+  countryCodes?: string[] | null,
+  createdAt?: string | null,
+  detailedName?: string | null,
+  id?: string | null,
+  ip?: string | null,
+  isCurrentSession?: boolean | null,
+  lastActiveAt?: string | null,
+  location?: string | null,
+  locationCity?: string | null,
+  locationCountry?: string | null,
+  locationCountryCode?: string | null,
+  locationRegionCode?: string | null,
+  name?: string | null,
+  operatingSystem?: string | null,
+  service?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  userAgent?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSessions
+
+`users.listSessions`
+
+Lists all active authentication sessions for a user. Can only be called by a workspace admin or owner.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.users.listSessions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the user to list sessions of. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  browserType?: string | null,
+  client?: string | null,
+  countryCodes?: string[] | null,
+  createdAt?: string | null,
+  detailedName?: string | null,
+  id?: string | null,
+  ip?: string | null,
+  isCurrentSession?: boolean | null,
+  lastActiveAt?: string | null,
+  location?: string | null,
+  locationCity?: string | null,
+  locationCountry?: string | null,
+  locationCountryCode?: string | null,
+  locationRegionCode?: string | null,
+  name?: string | null,
+  operatingSystem?: string | null,
+  service?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  userAgent?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## me
+
+`users.me`
+
+The user the API key or OAuth token belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.users.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Whether the account is currently active in the workspace. False for suspended or otherwise disabled accounts; disableReason explains the recorded reason. Inactive user records can still appear on historical work. |
+| `admin` | `boolean \| null` | No | Whether the user is a workspace administrator. On Free plans, all members are treated as admins. |
+| `app` | `boolean \| null` | No | Whether this account represents an installed application rather than a person. |
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `avatarBackgroundColor` | `string \| null` | No | The background color of the avatar for users without set avatar. |
+| `avatarUrl` | `string \| null` | No | The avatar image URL. Null if no avatar has been set. |
+| `calendarHash` | `string \| null` | No | [DEPRECATED] Hash for the user to be used in calendar URLs. |
+| `canAccessAnyPublicTeam` | `boolean \| null` | No | Whether this user can access any public team in the workspace. True for non-guest members and app users with public team access. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `createdIssueCount` | `number \| null` | No | Number of issues created. |
+| `description` | `string \| null` | No | A short description of the user, such as their title or a brief bio. |
+| `disableReason` | `string \| null` | No | The reason why the user account is disabled. Null if the user is active. Possible values include admin suspension, downgrade, voluntary departure, or pending invite. |
+| `displayName` | `string \| null` | No | The user's display (nick) name. Must be unique within the workspace. |
+| `email` | `string \| null` | No | The user's email address. |
+| `gitHubUserId` | `string \| null` | No | The user's GitHub user ID. |
+| `guest` | `boolean \| null` | No | Whether the user is a guest in the workspace and limited to accessing a subset of teams. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `initials` | `string \| null` | No | The initials of the user. |
+| `isAssignable` | `boolean \| null` | No | Whether the user can be assigned to issues. Active app users require the assignments capability. The Linear agent also requires coding sessions to be enabled. |
+| `isMe` | `boolean \| null` | No | Whether the user is the currently authenticated user. |
+| `isMentionable` | `boolean \| null` | No | Whether the user can be mentioned. Active app users require the mentions capability. |
+| `lastSeen` | `string \| null` | No | The last time the user was seen online. Updated based on user activity. Null if the user has never been seen. |
+| `name` | `string \| null` | No | The user's full name. |
+| `organization` | `object \| null` | No | The workspace that the user belongs to. |
+| `owner` | `boolean \| null` | No | Whether the user is a workspace owner, which is the highest permission level. |
+| `statusEmoji` | `string \| null` | No | The emoji representing the user's current status. Null if no status is set. |
+| `statusLabel` | `string \| null` | No | The text label of the user's current status. Null if no status is set. |
+| `statusUntilAt` | `string \| null` | No | The time at which the current status is cleared. Null if the status has no expiration. |
+| `supportsAgentSessions` | `boolean \| null` | No | Whether this agent user supports agent sessions. |
+| `timezone` | `string \| null` | No | The user’s IANA time zone, such as Europe/Helsinki. This is used for user-specific schedules and reminders. Null if no time zone has been recorded. |
+| `title` | `string \| null` | No | The user's job title. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+| `url` | `string \| null` | No | User's profile URL. |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokeAllSessions
+
+`users.revokeAllSessions`
+
+Revokes all active sessions for a user, forcing them to re-authenticate. Can only be called by a workspace admin or owner.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.users.revokeAllSessions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the user to logout all sessions of. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## revokeSession
+
+`users.revokeSession`
+
+Revokes a specific authentication session for a user. The admin cannot revoke their own sessions with this mutation. Can only be called by a workspace admin or owner.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.users.revokeSession({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the user whose session to revoke. |
+| `sessionId` | `string` | Yes | The identifier of the session to revoke. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## suspend
+
+`users.suspend`
+
+Suspends a user, deactivating their account and revoking access to the workspace. The suspended user's sessions are invalidated. Can only be called by a workspace admin or owner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linear.api.users.suspend({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forceBypassScimRestrictions` | `boolean \| null` | No | [INTERNAL] Whether to bypass SCIM restrictions when suspending. Use with caution — this overrides identity provider management. |
+| `id` | `string` | Yes | The identifier of the user to suspend. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## unlinkFromIdentityProvider
+
+`users.unlinkFromIdentityProvider`
+
+Unlinks a guest user from their identity provider. Can only be called by an admin when SCIM is enabled.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.users.unlinkFromIdentityProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the guest user to unlink from their identity provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## unsuspend
+
+`users.unsuspend`
+
+Re-activates a suspended user, restoring their access to the workspace. Can only be called by a workspace admin or owner.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.users.unsuspend({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forceBypassScimRestrictions` | `boolean \| null` | No | [INTERNAL] Whether to bypass SCIM restrictions when unsuspending. Use with caution — this overrides identity provider management. |
+| `id` | `string` | Yes | The identifier of the user to unsuspend. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## update
+
+`users.update`
+
+Updates a user’s profile. Use the user UUID or me for your own account. Updating another user requires member-management permission; identity-provider rules may block name changes, and application accounts only accept name and displayName.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.users.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the user to update. Use `me` to reference currently authenticated user. |
+| `input` | `object` | Yes | A partial user object to update the user with. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  avatarUrl?: string | null,
+  description?: string | null,
+  displayName?: string | null,
+  name?: string | null,
+  statusEmoji?: string | null,
+  statusLabel?: string | null,
+  statusUntilAt?: string | null,
+  timezone?: string | null,
+  title?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `user` | `object \| null` | No | The user that was created or updated. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  active?: boolean | null,
+  admin?: boolean | null,
+  app?: boolean | null,
+  archivedAt?: string | null,
+  avatarBackgroundColor?: string | null,
+  avatarUrl?: string | null,
+  calendarHash?: string | null,
+  canAccessAnyPublicTeam?: boolean | null,
+  createdAt?: string | null,
+  createdIssueCount?: number | null,
+  description?: string | null,
+  disableReason?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  gitHubUserId?: string | null,
+  guest?: boolean | null,
+  id?: string | null,
+  initials?: string | null,
+  isAssignable?: boolean | null,
+  isMe?: boolean | null,
+  isMentionable?: boolean | null,
+  lastSeen?: string | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  owner?: boolean | null,
+  statusEmoji?: string | null,
+  statusLabel?: string | null,
+  statusUntilAt?: string | null,
+  supportsAgentSessions?: boolean | null,
+  timezone?: string | null,
+  title?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

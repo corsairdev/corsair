@@ -1,0 +1,268 @@
+---
+title: "Sender API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Sender API reference for Webhooks: 5 `sender.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sender API reference](/plugins/sender/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a webhook: Sender POSTs the topic's events to the URL, signed with the account's signing secret. Add ?topic=&lt;topic&gt; to the URL so the plugin can tell subscriber topics apart.
+
+**Risk:** `write`
+
+```ts
+await corsair.sender.api.webhooks.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Where Sender sends the events. |
+| `topic` | `subscribers/new \| subscribers/updated \| subscribers/unsubscribed \| groups/new-subscriber \| groups/unsubscribed \| groups/new \| campaigns/new \| bounces/new` | Yes | The event topic. |
+| `relation_id` | `string` | No | Group id; required for groups/new-subscriber and groups/unsubscribed. |
+
+POST /v2/account/webhooks
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  account_id?: string | number | null,
+  url?: string | null,
+  topic?: string | null,
+  group?: string | number | null,
+  total_deliveries?: number | null,
+  total_failures?: number | null,
+  response_time?: number | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sender.api.webhooks.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook id. |
+
+DELETE /v2/account/webhooks/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| any[] \| Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get a webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.sender.api.webhooks.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook id. |
+
+GET /v2/account/webhooks/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `account_id` | `string \| number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `topic` | `string \| null` | No | — |
+| `group` | `string \| number \| null` | No | — |
+| `total_deliveries` | `number \| null` | No | — |
+| `total_failures` | `number \| null` | No | — |
+| `response_time` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the account's webhooks with delivery counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.sender.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `limit` | `number` | No | Items per page. |
+| `order` | `string` | No | Field to sort by, any key of the returned records. |
+| `direction` | `asc \| desc` | No | Sort direction (default desc). |
+
+GET /v2/account/webhooks
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| object` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `has_more_resources` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  account_id?: string | number | null,
+  url?: string | null,
+  topic?: string | null,
+  group?: string | number | null,
+  total_deliveries?: number | null,
+  total_failures?: number | null,
+  response_time?: number | null,
+  status?: string | null
+}[] | {
+  id: string | number,
+  account_id?: string | number | null,
+  url?: string | null,
+  topic?: string | null,
+  group?: string | number | null,
+  total_deliveries?: number | null,
+  total_failures?: number | null,
+  response_time?: number | null,
+  status?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  path?: string | null,
+  per_page?: number | string | null,
+  to?: number | null,
+  total?: number | null,
+  links?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a webhook's URL, topic or group, or pause/resume it.
+
+**Risk:** `write`
+
+```ts
+await corsair.sender.api.webhooks.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook id. |
+| `url` | `string` | No | New URL. |
+| `topic` | `subscribers/new \| subscribers/updated \| subscribers/unsubscribed \| groups/new-subscriber \| groups/unsubscribed \| groups/new \| campaigns/new \| bounces/new` | No | New topic. |
+| `relation_id` | `string` | No | Group id for groups/* topics. |
+| `status` | `ACTIVE \| PAUSED` | No | Pause or resume deliveries. |
+
+POST /v2/account/webhooks/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| any[] \| Record<string, any> \| null` | No | — |
+
+
+
+---
+

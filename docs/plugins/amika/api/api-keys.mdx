@@ -1,0 +1,139 @@
+---
+title: "Amika API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Amika API reference for Api Keys: 3 `amika.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amika API reference](/plugins/amika/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Creates an Amika API key (user or organization scope). The value is returned once.
+
+**Risk:** `write`
+
+```ts
+await corsair.amika.api.apiKeys.create({ name: 'ci', scope: 'organization' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Human-readable name for the API key. |
+| `scope` | `organization \| user` | No | Scope of the key to create. Defaults to `organization`; pass `user` to mint a key owned by the calling user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | Whether the key is scoped to the caller's organization or to the individual user who owns it. |
+| `obfuscatedValue` | `string \| null` | No | — |
+| `lastUsedAt` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`apiKeys.delete`
+
+Deletes an Amika API key; anything using it stops working. scope defaults to organization: pass scope user to delete a user key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amika.api.apiKeys.delete({ id: 'api_key_01M8284RF56T8511SMWAY2SBME' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | WorkOS API key id. |
+| `scope` | `organization \| user` | No | Scope of the key to delete. Defaults to `organization`; pass `user` to revoke a user-scoped key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amika accepted the call; it answers with no body. |
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+Lists the caller's Amika API keys (names, scopes, last use; values obfuscated).
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.apiKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `organization \| user` | No | Restrict the listing to a single scope. Omit to list both organization- and user-scoped keys merged together. |
+| `after` | `string` | No | Pagination cursor returned by a previous list call. |
+| `limit` | `number` | No | Maximum number of API keys to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  scope?: string | null,
+  obfuscatedValue?: string | null,
+  lastUsedAt?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  after?: string | null | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

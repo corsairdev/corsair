@@ -1,0 +1,428 @@
+---
+title: "MongoDB Atlas API: Collection Level Metrics"
+sidebarTitle: "Collection Level Metrics"
+description: "MongoDB Atlas API reference for Collection Level Metrics: 9 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getClusterNamespaces
+
+`collectionLevelMetrics.getClusterNamespaces`
+
+Return Ranked Namespaces from One Cluster: return the subset of namespaces from the given cluster sorted by highest total execution time (descending) within the given time window
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.collectionLevelMetrics.getClusterNamespaces({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', clusterView: 'PRIMARY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster to pin namespaces to. |
+| `clusterView` | `PRIMARY \| SECONDARY \| INDIVIDUAL_PROCESS` | Yes | Human-readable label that identifies the cluster topology to retrieve metrics for. |
+| `start` | `string` | No | Date and time when MongoDB Cloud begins reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `end` | `string` | No | Date and time when MongoDB Cloud stops reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `period` | `string` | No | Duration over which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. Include this parameter when you do not set **start** and **end**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the request project. |
+| `identifierId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the request process. |
+| `rankedNamespaces` | `string[] \| null` | No | Ordered list of the hottest namespaces, highest value first. |
+
+
+
+---
+
+## getProcessNamespaces
+
+`collectionLevelMetrics.getProcessNamespaces`
+
+Return Ranked Namespaces from One Host: return the subset of namespaces from the given process ranked by highest total execution time (descending) within the given time window
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.collectionLevelMetrics.getProcessNamespaces({ groupId: '5f43e7f0a1b2c3d4e5f60718', processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `processId` | `string` | Yes | Combination of hostname and IANA port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (mongod or mongos). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `start` | `string` | No | Date and time when MongoDB Cloud begins reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `end` | `string` | No | Date and time when MongoDB Cloud stops reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `period` | `string` | No | Duration over which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. Include this parameter when you do not set **start** and **end**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the request project. |
+| `identifierId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the request process. |
+| `rankedNamespaces` | `string[] \| null` | No | Ordered list of the hottest namespaces, highest value first. |
+
+
+
+---
+
+## listCollStatMeasurements
+
+`collectionLevelMetrics.listCollStatMeasurements`
+
+Return Cluster-Level Query Latency: get a list of the Coll Stats Latency cluster-level measurements for the given namespace
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.collectionLevelMetrics.listCollStatMeasurements({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	clusterView: 'PRIMARY',
+	databaseName: 'sample_mflix',
+	collectionName: 'movies',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster to retrieve metrics for. |
+| `clusterView` | `PRIMARY \| SECONDARY \| INDIVIDUAL_PROCESS` | Yes | Human-readable label that identifies the cluster topology to retrieve metrics for. |
+| `databaseName` | `string` | Yes | Human-readable label that identifies the database. |
+| `collectionName` | `string` | Yes | Human-readable label that identifies the collection. |
+| `metrics` | `(READS_OPS \| READS_LATENCY \| AVERAGE_READS_LATENCY \| READS_P50_VALUE \| READS_P95_VALUE \| READS_P99_VALUE \| WRITES_OPS \| WRITES_LATENCY \| AVERAGE_WRITES_LATENCY \| WRITES_P50_VALUE \| WRITES_P95_VALUE \| WRITES_P99_VALUE \| COMMANDS_OPS \| COMMANDS_LATENCY \| AVERAGE_COMMANDS_LATENCY \| COMMANDS_P50_VALUE \| COMMANDS_P95_VALUE \| COMMANDS_P99_VALUE \| TOTAL_OPS \| TOTAL_LATENCY \| AVERAGE_TOTAL_OPS_LATENCY \| TOTAL_OPS_P50_VALUE \| TOTAL_OPS_P95_VALUE \| TOTAL_OPS_P99_VALUE)[]` | No | List that contains the metrics that you want to retrieve for the associated data series. If you don't set this parameter, this resource returns data series for all Coll Stats Latency metrics. |
+| `start` | `string` | No | Date and time when MongoDB Cloud begins reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `end` | `string` | No | Date and time when MongoDB Cloud stops reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `period` | `string` | No | Duration over which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. Include this parameter when you do not set **start** and **end**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| null` | No | Unique identifier for Clusters. |
+| `clusterView` | `string \| null` | No | Cluster topology view. |
+| `collectionName` | `string \| null` | No | Human-readable label that identifies the collection. |
+| `databaseName` | `string \| null` | No | Human-readable label that identifies the database that the specified MongoDB process serves. |
+| `end` | `string \| null` | No | Date and time that specifies when to stop retrieving measurements. If you set **end**, you must set **start**. You can't set this parameter and **period** in the same request. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `granularity` | `string \| null` | No | Duration that specifies the interval between measurement data points. The parameter expresses its value in ISO 8601 timestamp format in UTC. If you set this parameter, you must set either **period** or **start** and **end**. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project. The project contains MongoDB processes that you want to return. The MongoDB process can be either the `mongod` or `mongos`. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `measurements` | `object[] \| null` | No | List that contains measurements and their data points. |
+| `processId` | `string \| null` | No | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `start` | `string \| null` | No | Date and time that specifies when to start retrieving measurements. If you set **start**, you must set **end**. You can't set this parameter and **period** in the same request. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="measurements full type">
+
+```text
+{
+  dataPoints?: {
+    timestamp?: string | null,
+    value?: number | null
+  }[] | null,
+  name?: string | null,
+  units?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCollStatMetrics
+
+`collectionLevelMetrics.listCollStatMetrics`
+
+Return All Metric Names: returns all available Coll Stats Latency metric names and their respective units for the specified project at the time of request
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.collectionLevelMetrics.listCollStatMetrics({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `metrics` | `object[] \| null` | No | List of Coll Stats Latency metric names and their respective units. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  metricName?: string | null | null,
+  units?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPinnedNamespaces
+
+`collectionLevelMetrics.listPinnedNamespaces`
+
+Return Pinned Namespaces: returns a list of given cluster's pinned namespaces, a set of namespaces manually selected by users to collect query latency metrics on
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.collectionLevelMetrics.listPinnedNamespaces({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster to retrieve pinned namespaces for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the request cluster. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the request project. |
+| `pinnedNamespaces` | `string[] \| null` | No | List of all pinned namespaces. |
+
+
+
+---
+
+## listProcessMeasurements
+
+`collectionLevelMetrics.listProcessMeasurements`
+
+Return Host-Level Query Latency: get a list of the Coll Stats Latency process-level measurements for the given namespace
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.collectionLevelMetrics.listProcessMeasurements({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017',
+	databaseName: 'sample_mflix',
+	collectionName: 'movies',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `processId` | `string` | Yes | Combination of hostname and IANA port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (mongod or mongos). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `databaseName` | `string` | Yes | Human-readable label that identifies the database. |
+| `collectionName` | `string` | Yes | Human-readable label that identifies the collection. |
+| `metrics` | `(READS_OPS \| READS_LATENCY \| AVERAGE_READS_LATENCY \| READS_P50_VALUE \| READS_P95_VALUE \| READS_P99_VALUE \| WRITES_OPS \| WRITES_LATENCY \| AVERAGE_WRITES_LATENCY \| WRITES_P50_VALUE \| WRITES_P95_VALUE \| WRITES_P99_VALUE \| COMMANDS_OPS \| COMMANDS_LATENCY \| AVERAGE_COMMANDS_LATENCY \| COMMANDS_P50_VALUE \| COMMANDS_P95_VALUE \| COMMANDS_P99_VALUE \| TOTAL_OPS \| TOTAL_LATENCY \| AVERAGE_TOTAL_OPS_LATENCY \| TOTAL_OPS_P50_VALUE \| TOTAL_OPS_P95_VALUE \| TOTAL_OPS_P99_VALUE)[]` | No | List that contains the metrics that you want to retrieve for the associated data series. If you don't set this parameter, this resource returns data series for all Coll Stats Latency metrics. |
+| `start` | `string` | No | Date and time when MongoDB Cloud begins reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `end` | `string` | No | Date and time when MongoDB Cloud stops reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `period` | `string` | No | Duration over which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. Include this parameter when you do not set **start** and **end**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| null` | No | Human-readable label that identifies the collection. |
+| `databaseName` | `string \| null` | No | Human-readable label that identifies the database that the specified MongoDB process serves. |
+| `end` | `string \| null` | No | Date and time that specifies when to stop retrieving measurements. If you set **end**, you must set **start**. You can't set this parameter and **period** in the same request. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `granularity` | `string \| null` | No | Duration that specifies the interval between measurement data points. The parameter expresses its value in ISO 8601 timestamp format in UTC. If you set this parameter, you must set either **period** or **start** and **end**. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project. The project contains MongoDB processes that you want to return. The MongoDB process can be either the `mongod` or `mongos`. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `measurements` | `object[] \| null` | No | List that contains measurements and their data points. |
+| `processId` | `string \| null` | No | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `start` | `string \| null` | No | Date and time that specifies when to start retrieving measurements. If you set **start**, you must set **end**. You can't set this parameter and **period** in the same request. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="measurements full type">
+
+```text
+{
+  dataPoints?: {
+    timestamp?: string | null,
+    value?: number | null
+  }[] | null,
+  name?: string | null,
+  units?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pinNamespaces
+
+`collectionLevelMetrics.pinNamespaces`
+
+Pin Namespaces: pin provided list of namespaces for collection-level latency metrics collection for the given Group and Cluster
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.collectionLevelMetrics.pinNamespaces({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster to pin namespaces to. |
+| `namespaces` | `string[]` | No | List of namespace strings (combination of database and collection) on the specified host or cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the request cluster. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the request project. |
+| `pinnedNamespaces` | `string[] \| null` | No | List of all pinned namespaces. |
+
+
+
+---
+
+## unpinNamespaces
+
+`collectionLevelMetrics.unpinNamespaces`
+
+Unpin Namespaces: unpin provided list of namespaces for collection-level latency metrics collection for the given Group and Cluster
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.collectionLevelMetrics.unpinNamespaces({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster to unpin namespaces from. |
+| `namespaces` | `string[]` | No | List of namespace strings (combination of database and collection) on the specified host or cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the request cluster. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the request project. |
+| `pinnedNamespaces` | `string[] \| null` | No | List of all pinned namespaces. |
+
+
+
+---
+
+## updatePinnedNamespaces
+
+`collectionLevelMetrics.updatePinnedNamespaces`
+
+Add Pinned Namespaces: add provided list of namespaces to existing pinned namespaces list for collection-level latency metrics collection for the given Group and Cluster
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.collectionLevelMetrics.updatePinnedNamespaces({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster to pin namespaces to. |
+| `namespaces` | `string[]` | No | List of namespace strings (combination of database and collection) on the specified host or cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clusterId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the request cluster. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the request project. |
+| `pinnedNamespaces` | `string[] \| null` | No | List of all pinned namespaces. |
+
+
+
+---
+

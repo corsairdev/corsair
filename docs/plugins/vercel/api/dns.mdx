@@ -1,0 +1,312 @@
+---
+title: "Vercel API: Dns"
+sidebarTitle: "Dns"
+description: "Vercel API reference for Dns: 4 `vercel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vercel API reference](/plugins/vercel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createRecord
+
+`dns.createRecord`
+
+Add a DNS record to a domain whose DNS is on Vercel. Fields depend on type: A, AAAA, ALIAS, CAA, CNAME, TXT and NS take value; MX takes value and mxPriority; SRV takes srv; HTTPS takes https. Takes effect on live traffic and email.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.dns.createRecord({});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  teamId?: string,
+  domain: string,
+  name: string,
+  ttl?: number,
+  comment?: string,
+  type: A,
+  value: string
+} | {
+  teamId?: string,
+  domain: string,
+  name: string,
+  ttl?: number,
+  comment?: string,
+  type: AAAA,
+  value: string
+} | {
+  teamId?: string,
+  domain: string,
+  name: string,
+  ttl?: number,
+  comment?: string,
+  type: ALIAS,
+  value: string
+} | {
+  teamId?: string,
+  domain: string,
+  name: string,
+  ttl?: number,
+  comment?: string,
+  type: CAA,
+  value: string
+} | {
+  teamId?: string,
+  domain: string,
+  name: string,
+  ttl?: number,
+  comment?: string,
+  type: CNAME,
+  value: string
+} | {
+  teamId?: string,
+  domain: string,
+  name: string,
+  ttl?: number,
+  comment?: string,
+  type: MX,
+  value: string,
+  mxPriority: number
+} | {
+  teamId?: string,
+  domain: string,
+  name: string,
+  ttl?: number,
+  comment?: string,
+  type: SRV,
+  srv: {
+    priority: number | null,
+    weight: number | null,
+    port: number | null,
+    target: string
+  }
+} | {
+  teamId?: string,
+  domain: string,
+  name: string,
+  ttl?: number,
+  comment?: string,
+  type: TXT,
+  value: string
+} | {
+  teamId?: string,
+  domain: string,
+  name: string,
+  ttl?: number,
+  comment?: string,
+  type: NS,
+  value: string
+} | {
+  teamId?: string,
+  domain: string,
+  name: string,
+  ttl?: number,
+  comment?: string,
+  type: HTTPS,
+  https: {
+    priority: number | null,
+    target: string,
+    params?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string \| null` | No | — |
+| `updated` | `number \| null` | No | — |
+
+
+
+---
+
+## deleteRecord
+
+`dns.deleteRecord`
+
+Delete a DNS record from a domain. Takes effect on live traffic and email, and the record cannot be restored, only recreated with a new id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vercel.api.dns.deleteRecord({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `domain` | `string` | Yes | Domain whose DNS zone is on Vercel, e.g. example.com. |
+| `recordId` | `string` | Yes | DNS record id (rec_…). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `recordId` | `string` | Yes | — |
+
+
+
+---
+
+## getRecords
+
+`dns.getRecords`
+
+List the DNS records in a domain's Vercel DNS zone, 20 per page by default. Empty when the domain's DNS is hosted elsewhere (check serviceType with domains.getDomain). For the next page pass pagination.next as until.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.dns.getRecords({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `domain` | `string` | Yes | Domain whose DNS zone is on Vercel, e.g. example.com. |
+| `limit` | `number` | No | Maximum number of results to return. |
+| `since` | `number` | No | Only results created after this timestamp (ms). |
+| `until` | `number` | No | Only results created before this timestamp (ms). Pass the previous page’s pagination.next to get the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  type?: string | null,
+  value?: string | null,
+  ttl?: number | null,
+  mxPriority?: number | null,
+  priority?: number | null,
+  slug?: string | null,
+  creator?: string | null,
+  comment?: string | null,
+  created?: number | null,
+  createdAt?: number | null,
+  updated?: number | null,
+  updatedAt?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number,
+  next?: number | null,
+  prev?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRecord
+
+`dns.updateRecord`
+
+Change an existing DNS record by id (from getRecords): name, value, type, TTL, MX priority, SRV or HTTPS data, comment. Takes effect on live traffic and email; read the record first to be able to restore it.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.dns.updateRecord({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `recordId` | `string` | Yes | DNS record id (rec_…). |
+| `name` | `string \| null` | No | New subdomain. |
+| `value` | `string \| null` | No | New value. |
+| `type` | `A \| AAAA \| ALIAS \| CAA \| CNAME \| HTTPS \| MX \| SRV \| TXT \| NS \| null` | No | New record type. |
+| `ttl` | `number \| null` | No | Time to live in seconds, 60 or more. Vercel defaults to 60. |
+| `mxPriority` | `number \| null` | No | New MX priority. |
+| `srv` | `object \| null` | No | New SRV data (all four fields). |
+| `https` | `object \| null` | No | New HTTPS record data. |
+| `comment` | `string` | No | Note on what the record is for. |
+
+<AccordionGroup>
+<Accordion title="srv full type">
+
+```text
+{
+  target: string | null,
+  weight: number | null,
+  port: number | null,
+  priority: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="https full type">
+
+```text
+{
+  priority: number | null,
+  target: string | null,
+  params?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `recordType` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `ttl` | `number \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+
+
+
+---
+
