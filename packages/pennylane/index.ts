@@ -149,32 +149,47 @@ export function pennylane<const T extends PennylanePluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: PennylaneKeyBuilderContext, source) => {
+			const useOptions = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
 				const stored = await tryGetStoredKey(() =>
-					ctx.keys.get_webhook_signature(),
+					ctx.keys?.get_webhook_signature?.(),
 				);
 				const integration = await tryGetStoredKey(async () =>
-					'get_integration_credentials' in ctx.keys
+					ctx.keys && 'get_integration_credentials' in ctx.keys
 						? (await ctx.keys.get_integration_credentials()).webhook_secret
 						: undefined,
 				);
-				const secret = integration ?? options.webhookSecret;
-				return JSON.stringify([stored, secret].filter(Boolean));
+				const secrets = [stored, integration].filter(Boolean);
+				if (secrets.length === 0 && useOptions && options.webhookSecret)
+					secrets.push(options.webhookSecret);
+				return JSON.stringify(secrets);
 			}
-			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
-				return options.key;
 			if (ctx.authType === 'oauth_2') {
-				return getOAuthAccessToken(ctx, {
-					plugin: 'pennylane',
-					tokenUrl: 'https://app.pennylane.com/oauth/token',
-					tokenAuthMethod: 'body',
-				});
+				const storedToken = await tryGetStoredKey(() =>
+					ctx.keys?.get_access_token?.(),
+				);
+				const refreshToken = await tryGetStoredKey(() =>
+					ctx.keys?.get_refresh_token?.(),
+				);
+				if (refreshToken) {
+					return getOAuthAccessToken(ctx, {
+						plugin: 'pennylane',
+						tokenUrl: 'https://app.pennylane.com/oauth/token',
+						tokenAuthMethod: 'body',
+					});
+				}
+				const key = storedToken || (useOptions ? options.key : undefined);
+				if (key) return key;
+				throw new AuthMissingError('pennylane', 'oauth_2');
 			}
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('pennylane', 'api_key');
-			return storedKey;
+			const storedKey = await tryGetStoredKey(async () =>
+				ctx.keys && 'get_api_key' in ctx.keys
+					? ctx.keys.get_api_key()
+					: undefined,
+			);
+			const key = storedKey || (useOptions ? options.key : undefined);
+			if (!key) throw new AuthMissingError('pennylane', 'api_key');
+			return key;
 		},
 	} satisfies InternalPennylanePlugin;
 }
