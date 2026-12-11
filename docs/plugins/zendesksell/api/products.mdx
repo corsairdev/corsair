@@ -1,0 +1,369 @@
+---
+title: "Zendesk Sell API: Products"
+sidebarTitle: "Products"
+description: "Zendesk Sell API reference for Products: 5 `zendesksell.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zendesk Sell API reference](/plugins/zendesksell/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Create a new product. Products can be created only by an account administrator.
+
+**Risk:** `write`
+
+```ts
+await corsair.zendesksell.api.products.create({
+	data: {
+		name: 'Enterprise Plan',
+		sku: 'enterprise-plan',
+		description: 'Includes more storage options',
+		active: true,
+		prices: [{ amount: '1599.99', currency: 'USD' }, { amount: '3599.99', currency: 'PLN' }],
+		cost: '1599.99',
+		cost_currency: 'USD',
+		max_discount: 15,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  sku?: string,
+  description?: string,
+  active?: boolean,
+  cost?: number | string,
+  cost_currency?: string,
+  max_discount?: number,
+  max_markup?: number,
+  prices: {
+    amount: number | string,
+    currency: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean | null,
+  cost?: string | null,
+  cost_currency?: string | null,
+  created_at?: string | null,
+  description?: string | null,
+  id?: number | null,
+  max_discount?: number | null,
+  max_markup?: any | null,
+  name?: string | null,
+  prices?: {
+    amount?: string | null,
+    currency?: string | null
+  }[] | null,
+  sku?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete an existing product from the catalog. Existing orders and line items are not affected. If the specified product does not exist, the request will return an error. This operation cannot be undone. Products can be removed only by an account administrator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.products.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the product. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`products.get`
+
+Returns a single product, according to the unique product ID provided. If the specified product does not exist, the request will return an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.products.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the product. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean | null,
+  cost?: string | null,
+  cost_currency?: string | null,
+  created_at?: string | null,
+  description?: string | null,
+  id?: number | null,
+  max_discount?: number | null,
+  max_markup?: any | null,
+  name?: string | null,
+  prices?: {
+    amount?: string | null,
+    currency?: string | null
+  }[] | null,
+  sku?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+Returns all products from the catalog according to the parameters provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number to start from. Page numbering starts at 1, and omitting the `page` parameter will return the first page. |
+| `per_page` | `number` | No | Number of records to return per page. Maximum is `500`. Defaults to `25`. |
+| `sort_by` | `string` | No | A field to sort by. **Default** ordering is **ascending**. If you want to change the sort ordering to descending, append `:desc` to the field e.g. `sort_by=value:desc`. Possible values: `id`, `updated_at`, `created_at` |
+| `ids` | `string` | No | Comma-separated list of product IDs to be returned in a request. |
+| `name` | `string` | No | Name of the product. |
+| `sku` | `string` | No | SKU of the product. |
+| `active` | `boolean` | No | Indicator of whether or not the product is active. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  data?: {
+    active?: boolean | null,
+    cost?: string | null,
+    cost_currency?: string | null,
+    created_at?: string | null,
+    description?: string | null,
+    id?: number | null,
+    max_discount?: number | null,
+    max_markup?: any | null,
+    name?: string | null,
+    prices?: {
+      amount?: string | null,
+      currency?: string | null
+    }[] | null,
+    sku?: string | null,
+    updated_at?: string | null
+  } | null,
+  meta?: {
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  links?: {
+    self?: string | null,
+    next?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Parameters in the connected Sell account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.products.update({
+	id: 1,
+	data: { active: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the product. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  sku?: string,
+  active?: boolean,
+  max_discount?: number,
+  max_markup?: number,
+  cost?: number | string,
+  cost_currency?: string,
+  prices?: {
+    amount: number | string,
+    currency: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean | null,
+  cost?: string | null,
+  cost_currency?: string | null,
+  created_at?: string | null,
+  description?: string | null,
+  id?: number | null,
+  max_discount?: number | null,
+  max_markup?: any | null,
+  name?: string | null,
+  prices?: {
+    amount?: string | null,
+    currency?: string | null
+  }[] | null,
+  sku?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

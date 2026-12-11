@@ -1,0 +1,141 @@
+---
+title: "Hubstaff API: Time Edit Logs"
+sidebarTitle: "Time Edit Logs"
+description: "Hubstaff API reference for Time Edit Logs: 2 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`timeEditLogs.list`
+
+Returns a collection of time edit logs (manual time additions/edits/deletions) for the given organization. Results can be filtered by created[start]/[stop], user_ids[], task_ids[], and project_ids[]. Note: Date range limit is 31 days. Earliest date is 3 years ago . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.timeEditLogs.list({ organization_id: 13, 'created[start]': '2024-01-01T00:00:00Z', 'created[stop]': '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `created[start]` | `string` | Yes | Start time (ISO 8601) |
+| `created[stop]` | `string` | Yes | Stop time (ISO 8601, exclusive) |
+| `user_ids` | `number[]` | No | List of user IDs |
+| `task_ids` | `number[]` | No | List of task IDs |
+| `project_ids` | `number[]` | No | List of project IDs |
+| `include` | `(users \| projects \| tasks)[]` | No | Specify related data to side load. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  time_edit_logs?: {
+    id?: number | null,
+    created_at?: string | null,
+    starts_at?: string | null,
+    stops_at?: string | null,
+    original_starts_at?: string | null,
+    original_stops_at?: string | null,
+    blame_user_id?: number | null,
+    user_id?: number | null,
+    original_project_id?: number | null,
+    original_task_id?: number | null,
+    project_id?: number | null,
+    task_id?: number | null,
+    action?: string | null,
+    added_duration?: number | null,
+    deleted_duration?: number | null,
+    replaced_duration?: number | null,
+    reason?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForProject
+
+`timeEditLogs.listForProject`
+
+Returns a collection of time edit logs (manual time additions/edits/deletions) for the given project. Results can be filtered by created[start]/[stop], user_ids[], task_ids[], and project_ids[]. Note: Date range limit is 31 days. Earliest date is 3 years ago . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.timeEditLogs.listForProject({ project_id: 841201, 'created[start]': '2024-01-01T00:00:00Z', 'created[stop]': '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `created[start]` | `string` | Yes | Start time (ISO 8601) |
+| `created[stop]` | `string` | Yes | Stop time (ISO 8601, exclusive) |
+| `user_ids` | `number[]` | No | List of user IDs |
+| `task_ids` | `number[]` | No | List of task IDs |
+| `include` | `(users \| projects \| tasks)[]` | No | Specify related data to side load. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  time_edit_logs?: {
+    id?: number | null,
+    created_at?: string | null,
+    starts_at?: string | null,
+    stops_at?: string | null,
+    original_starts_at?: string | null,
+    original_stops_at?: string | null,
+    blame_user_id?: number | null,
+    user_id?: number | null,
+    original_project_id?: number | null,
+    original_task_id?: number | null,
+    project_id?: number | null,
+    task_id?: number | null,
+    action?: string | null,
+    added_duration?: number | null,
+    deleted_duration?: number | null,
+    replaced_duration?: number | null,
+    reason?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

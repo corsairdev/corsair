@@ -1,0 +1,529 @@
+---
+title: "Employment Hero API: Workplace Incident"
+sidebarTitle: "Workplace Incident"
+description: "Employment Hero API reference for Workplace Incident: 7 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## close
+
+`workplaceIncident.close`
+
+Close.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.workplaceIncident.close({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', incident_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `incident_id` | `string` | Yes | The ID of the workplace incident to close. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`workplaceIncident.create`
+
+Incidents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.workplaceIncident.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	affected_person_type: 'internal_employee',
+	member_id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+	incident_type: 'Near Miss',
+	date_and_time: '2025-06-15T09:30:00.000Z',
+	location: 'Warehouse A',
+	description: 'Forklift passed within 50 cm of pedestrian walkway without warning.',
+	witnesses: [{ name: 'Alice Witness', contact_details: 'alice@example.com' }],
+	custom_field_answers: [{ custom_field_id: 'cf-001', value: 'Warehouse A' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `affected_person_type` | `internal_employee \| internal_contractor \| external_person` | Yes | Whether the affected person is an internal employee, contractor, or external person. |
+| `member_id` | `string` | No | UUID of the affected member. Required when affected_person_type is internal_employee or internal_contractor. |
+| `name` | `string` | No | Name of the affected person. Required when affected_person_type is external_person. |
+| `date_of_birth` | `string` | No | Date of birth of the affected person (YYYY-MM-DD). |
+| `phone_number` | `string` | No | Phone number of the affected person. |
+| `position` | `string` | No | Job position of the affected person. |
+| `worker_address` | `string` | No | Home address of the affected person. |
+| `manager` | `string` | No | Name of the affected person's manager. |
+| `incident_type` | `Death \| Electrocution \| Fire \| Harassment \| Hazard \| Illness \| Injury \| Near Miss \| Non-conformance \| Property/equipment damage \| Psychosocial hazard \| Sexual harassment` | No | Category of the incident. AU organisations support all values except "Harassment" and "Sexual harassment". UK organisations support all values except "Psychosocial hazard". |
+| `incident_address` | `string` | No | Street address where the incident occurred. |
+| `date_and_time` | `string` | No | Date and time the incident occurred. |
+| `state` | `string` | No | State or territory where the incident occurred. |
+| `location` | `string` | No | Location where the incident occurred. |
+| `description` | `string` | No | Detailed description of the incident. |
+| `injured_body_parts` | `string` | No | Body parts affected by the injury. |
+| `injury_description` | `string` | No | Additional description of the injury. |
+| `has_treatment` | `boolean` | No | Whether the affected person received medical treatment. |
+| `treatment_location` | `string` | No | Location where treatment was received. |
+| `treatment_provider` | `string` | No | Name of the medical treatment provider. |
+| `is_anonymous` | `boolean` | No | Whether to submit the incident anonymously. |
+| `file_ids` | `object[]` | No | UUIDs of files to attach. Returned as short-lived presigned URLs in file_urls. |
+| `witnesses` | `object[]` | No | Witnesses to the incident. |
+| `custom_field_answers` | `object[]` | No | Answers to organisation-defined custom fields. |
+
+<AccordionGroup>
+<Accordion title="file_ids full type">
+
+```text
+{
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="witnesses full type">
+
+```text
+{
+  name?: string,
+  contact_details?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_field_answers full type">
+
+```text
+{
+  custom_field_id: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    incident_type?: string | null | null,
+    date_and_time?: string | null | null,
+    submitter_name?: string | null | null,
+    name?: string | null | null,
+    location?: string | null | null,
+    approval_status?: string | null,
+    last_editor?: string | null | null,
+    last_edited_at?: string | null | null,
+    created_at?: string | null,
+    closed_by?: string | null | null,
+    closed_at?: string | null | null,
+    is_anonymous?: boolean | null,
+    raised_by?: string | null | null,
+    affected_person_type?: string | null,
+    member_id?: string | null | null,
+    member_name?: string | null | null,
+    phone_number?: string | null | null,
+    position?: string | null | null,
+    date_of_birth?: string | null | null,
+    worker_address?: string | null | null,
+    manager?: string | null | null,
+    incident_address?: string | null | null,
+    state?: string | null | null,
+    description?: string | null | null,
+    outcome?: string | null | null,
+    nature_of_injury?: string | null | null,
+    injured_body_parts?: string | null | null,
+    injury_description?: string | null | null,
+    has_treatment?: boolean | null | null,
+    treatment_location?: string | null | null,
+    treatment_provider?: string | null | null,
+    file_urls?: {
+      url?: string | null,
+      file_name?: string | null
+    }[] | null | null,
+    wsa_title?: string | null | null,
+    wsa_first_name?: string | null | null,
+    wsa_last_name?: string | null | null,
+    wsa_position?: string | null | null,
+    wsa_contact_number?: string | null | null,
+    wsa_email?: string | null | null,
+    notifiable_incident?: boolean | null | null,
+    short_term_recurrence_prevention?: string | null | null,
+    long_term_recurrence_prevention?: string | null | null,
+    permissions?: {
+      show_affected_person_details?: boolean | null
+    } | null | null,
+    witnesses?: {
+      name?: string | null | null,
+      contact_details?: string | null | null
+    }[] | null,
+    custom_field_answers?: {
+      custom_field_id?: string | null,
+      custom_field_name?: string | null,
+      value?: string | null,
+      display_value?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`workplaceIncident.delete`
+
+Delete workplace incident.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.workplaceIncident.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', incident_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `incident_id` | `string` | Yes | The ID of the workplace incident to permanently delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`workplaceIncident.get`
+
+Get workplace incident.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.workplaceIncident.get({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', incident_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `incident_id` | `string` | Yes | The ID of the workplace incident. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`workplaceIncident.list`
+
+Incidents. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.workplaceIncident.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `query` | `string` | No | Filter incidents by affected person name, incident type, or submitter name. |
+| `show_closed_reports` | `boolean` | No | Include closed incidents in the results. Defaults to false. |
+| `show_terminated_members` | `boolean` | No | Include incidents for members who have left the organisation. Defaults to false. |
+| `page_index` | `number` | No | Page number (1-based). Defaults to 1. |
+| `item_per_page` | `number` | No | Number of results per page. Defaults to 20, maximum 100. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      incident_type?: string | null | null,
+      date_and_time?: string | null | null,
+      submitter_name?: string | null | null,
+      name?: string | null | null,
+      location?: string | null | null,
+      approval_status?: string | null,
+      last_editor?: string | null | null,
+      last_edited_at?: string | null | null,
+      created_at?: string | null,
+      closed_by?: string | null | null,
+      closed_at?: string | null | null,
+      is_anonymous?: boolean | null,
+      raised_by?: string | null | null
+    }[] | null,
+    page_index?: number | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`workplaceIncident.update`
+
+Update workplace incident.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.workplaceIncident.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	incident_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	description: 'Forklift passed within 50 cm of pedestrian walkway without warning. Updated with additional details.',
+	witnesses: [{ name: 'Alice Witness', contact_details: 'alice@example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `incident_id` | `string` | Yes | The ID of the workplace incident to update. |
+| `affected_person_type` | `internal_employee \| internal_contractor \| external_person` | No | Whether the affected person is an internal employee, contractor, or external person. |
+| `member_id` | `string` | No | UUID of the affected member. Required when affected_person_type is internal_employee or internal_contractor. |
+| `name` | `string` | No | Name of the affected person. |
+| `date_of_birth` | `string` | No | Date of birth of the affected person (YYYY-MM-DD). |
+| `phone_number` | `string` | No | Phone number of the affected person. |
+| `position` | `string` | No | Job position of the affected person. |
+| `worker_address` | `string` | No | Home address of the affected person. |
+| `manager` | `string` | No | Name of the affected person's manager. |
+| `incident_type` | `Death \| Electrocution \| Fire \| Harassment \| Hazard \| Illness \| Injury \| Near Miss \| Non-conformance \| Property/equipment damage \| Psychosocial hazard \| Sexual harassment` | No | Category of the incident. AU organisations support all values except "Harassment" and "Sexual harassment". UK organisations support all values except "Psychosocial hazard". |
+| `incident_address` | `string` | No | Street address where the incident occurred. |
+| `date_and_time` | `string` | No | Date and time the incident occurred. |
+| `state` | `string` | No | State or territory where the incident occurred. |
+| `location` | `string` | No | Location where the incident occurred. |
+| `description` | `string` | No | Detailed description of the incident. |
+| `injured_body_parts` | `string` | No | Body parts affected by the injury. |
+| `injury_description` | `string` | No | Additional description of the injury. |
+| `has_treatment` | `boolean` | No | Whether the affected person received medical treatment. |
+| `treatment_location` | `string` | No | Location where treatment was received. |
+| `treatment_provider` | `string` | No | Name of the medical treatment provider. |
+| `file_urls` | `object[]` | No | External file URLs to attach. Merged with URLs resolved from file_ids. |
+| `file_ids` | `object[]` | No | UUIDs of files to attach. Resolved URLs are merged with file_urls. |
+| `witnesses` | `object[]` | No | Full replacement of all witnesses. Any previously saved witnesses not in this array are permanently removed. |
+| `custom_field_answers` | `object[]` | No | Answers to organisation-defined custom fields. |
+
+<AccordionGroup>
+<Accordion title="file_urls full type">
+
+```text
+{
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="file_ids full type">
+
+```text
+{
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="witnesses full type">
+
+```text
+{
+  name?: string,
+  contact_details?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_field_answers full type">
+
+```text
+{
+  custom_field_id: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateReview
+
+`workplaceIncident.updateReview`
+
+Update Review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.workplaceIncident.updateReview({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	incident_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	notifiable_incident: true,
+	short_term_recurrence_prevention: 'Forklift lanes clearly marked and pedestrian barriers installed.',
+	long_term_recurrence_prevention: 'Install proximity sensors on all forklifts by Q3 2025.',
+	wsa_first_name: 'Robert',
+	wsa_last_name: 'Inspector',
+	wsa_email: 'jane.doe@example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `incident_id` | `string` | Yes | The ID of the workplace incident to review. |
+| `notifiable_incident` | `boolean` | No | Whether the incident is notifiable to the Worksafe Authority. When true, short_term_recurrence_prevention is required. |
+| `short_term_recurrence_prevention` | `string` | No | Short-term actions taken to prevent recurrence. Required when notifiable_incident is true. |
+| `long_term_recurrence_prevention` | `string` | No | Long-term actions planned to prevent recurrence. |
+| `wsa_title` | `string` | No | Title of the Worksafe Authority reviewer. |
+| `wsa_first_name` | `string` | No | First name of the Worksafe Authority reviewer. |
+| `wsa_last_name` | `string` | No | Last name of the Worksafe Authority reviewer. |
+| `wsa_position` | `string` | No | Position of the Worksafe Authority reviewer. |
+| `wsa_contact_number` | `string` | No | Contact number of the Worksafe Authority reviewer. |
+| `wsa_email` | `string` | No | Email address of the Worksafe Authority reviewer. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

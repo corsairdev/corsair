@@ -1,0 +1,283 @@
+---
+title: "Hubstaff API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Hubstaff API reference for Webhooks: 6 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`webhooks.activate`
+
+Activates a webhook after endpoint verification. You must include the `X-Hook-Secret` header with the secret value you received during the verification step. Once activated, the webhook will start receiving events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.webhooks.activate({ webhook_id: '19' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | Webhook ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  events?: string[] | null,
+  target_url?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createForOrganization
+
+`webhooks.createForOrganization`
+
+Creates a new webhook subscription for the organization. After creation, Hubstaff will send a POST request to your `target_url` with an empty body and an `X-Hook-Secret` header. Your endpoint must respond with HTTP 200 and echo the same `X-Hook-Secret` header to verify ownership. Store the secret value - you'll need it to activate the webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.webhooks.createForOrganization({
+	organization_id: 13,
+	events: ['timer.start'],
+	target_url: 'https://example.com/hubstaff/webhook',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `events` | `(activity.create \| activity.delete \| activity.update \| billing.occupied_seats \| client.create \| idle_time.start \| project.create \| schedule.create \| schedule.delete \| schedule.update \| shift.abandoned \| shift.early \| shift.late \| shift.missed \| shift.ontime \| task.assign \| task.create \| task.unassign \| timer.start \| timer.stop \| work_break.create \| *)[]` | Yes | Array of event types to subscribe to. Use ["*"] for all events. |
+| `target_url` | `string` | Yes | The URL that will receive webhook POST requests |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  events?: string[] | null,
+  target_url?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createForProject
+
+`webhooks.createForProject`
+
+Creates a new webhook subscription for the project. After creation, Hubstaff will send a POST request to your `target_url` with an empty body and an `X-Hook-Secret` header. Your endpoint must respond with HTTP 200 and echo the same `X-Hook-Secret` header to verify ownership. Store the secret value - you'll need it to activate the webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.webhooks.createForProject({
+	project_id: 841201,
+	events: ['timer.start'],
+	target_url: 'https://example.com/hubstaff/webhook',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | — |
+| `events` | `(activity.create \| activity.delete \| activity.update \| billing.occupied_seats \| client.create \| idle_time.start \| project.create \| schedule.create \| schedule.delete \| schedule.update \| shift.abandoned \| shift.early \| shift.late \| shift.missed \| shift.ontime \| task.assign \| task.create \| task.unassign \| timer.start \| timer.stop \| work_break.create \| *)[]` | Yes | Array of event types to subscribe to. Use ["*"] for all events. |
+| `target_url` | `string` | Yes | The URL that will receive webhook POST requests |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  events?: string[] | null,
+  target_url?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createForUser
+
+`webhooks.createForUser`
+
+Creates a new webhook subscription for the me. After creation, Hubstaff will send a POST request to your `target_url` with an empty body and an `X-Hook-Secret` header. Your endpoint must respond with HTTP 200 and echo the same `X-Hook-Secret` header to verify ownership. Store the secret value - you'll need it to activate the webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.webhooks.createForUser({
+	events: ['timer.start'],
+	target_url: 'https://example.com/hubstaff/webhook',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `(activity.create \| activity.delete \| activity.update \| billing.occupied_seats \| client.create \| idle_time.start \| project.create \| schedule.create \| schedule.delete \| schedule.update \| shift.abandoned \| shift.early \| shift.late \| shift.missed \| shift.ontime \| task.assign \| task.create \| task.unassign \| timer.start \| timer.stop \| work_break.create \| *)[]` | Yes | Array of event types to subscribe to. Use ["*"] for all events. |
+| `target_url` | `string` | Yes | The URL that will receive webhook POST requests |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  events?: string[] | null,
+  target_url?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Permanently deletes a webhook. The webhook will stop receiving events immediately.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hubstaff.api.webhooks.delete({ webhook_id: '19' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | Webhook ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Returns the details of a specific webhook including its status, events, and target URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.webhooks.get({ webhook_id: '19' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | Webhook ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  events?: string[] | null,
+  target_url?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

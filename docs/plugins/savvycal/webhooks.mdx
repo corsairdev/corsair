@@ -1,0 +1,837 @@
+---
+title: "SavvyCal webhooks"
+sidebarTitle: "Webhooks"
+description: "SavvyCal incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The SavvyCal plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/savvycal/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `approved` (`events.approved`)
+  - `attendeeAdded` (`events.attendeeAdded`)
+  - `attendeeCanceled` (`events.attendeeCanceled`)
+  - `attendeeRescheduled` (`events.attendeeRescheduled`)
+  - `canceled` (`events.canceled`)
+  - `changed` (`events.changed`)
+  - `checkoutCompleted` (`events.checkoutCompleted`)
+  - `checkoutExpired` (`events.checkoutExpired`)
+  - `checkoutPending` (`events.checkoutPending`)
+  - `created` (`events.created`)
+  - `declined` (`events.declined`)
+  - `requested` (`events.requested`)
+  - `rescheduled` (`events.rescheduled`)
+- `polls`
+  - `responseCreated` (`polls.responseCreated`)
+  - `responseUpdated` (`polls.responseUpdated`)
+- `workflows`
+  - `actionTriggered` (`workflows.actionTriggered`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Approved
+
+`events.approved`
+
+Emitted when an event scheduled (with approval required) is approved by the organizer.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `type` | `event.approved` | Yes | — |
+| `version` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+savvycal({
+    webhookHooks: {
+        events: {
+            approved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Attendee Added
+
+`events.attendeeAdded`
+
+Emitted when someone joins an event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `type` | `event.attendee.added` | Yes | — |
+| `version` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+savvycal({
+    webhookHooks: {
+        events: {
+            attendeeAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Attendee Canceled
+
+`events.attendeeCanceled`
+
+Emitted when someone cancels their attendance for an event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `type` | `event.attendee.canceled` | Yes | — |
+| `version` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+savvycal({
+    webhookHooks: {
+        events: {
+            attendeeCanceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Attendee Rescheduled
+
+`events.attendeeRescheduled`
+
+Emitted when someone reschedules their attendance for an event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `type` | `event.attendee.rescheduled` | Yes | — |
+| `version` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+savvycal({
+    webhookHooks: {
+        events: {
+            attendeeRescheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Canceled
+
+`events.canceled`
+
+Emitted when an event is canceled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `type` | `event.canceled` | Yes | — |
+| `version` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+savvycal({
+    webhookHooks: {
+        events: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Changed
+
+`events.changed`
+
+Emitted any time an event is updated, providing details about the change.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `type` | `event.changed` | Yes | — |
+| `version` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+savvycal({
+    webhookHooks: {
+        events: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Checkout Completed
+
+`events.checkoutCompleted`
+
+Emitted when someone books a paid event, after successful checkout.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `type` | `event.checkout.completed` | Yes | — |
+| `version` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+savvycal({
+    webhookHooks: {
+        events: {
+            checkoutCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Checkout Expired
+
+`events.checkoutExpired`
+
+Emitted when someone books a paid event, without paying and checkout expires.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `type` | `event.checkout.expired` | Yes | — |
+| `version` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+savvycal({
+    webhookHooks: {
+        events: {
+            checkoutExpired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Checkout Pending
+
+`events.checkoutPending`
+
+Emitted when someone books a paid event, but is still pending checkout.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `type` | `event.checkout.pending` | Yes | — |
+| `version` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+savvycal({
+    webhookHooks: {
+        events: {
+            checkoutPending: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`events.created`
+
+Emitted when someone schedules a new event (or when approval is granted by the organizer on an event that requires approval).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `type` | `event.created` | Yes | — |
+| `version` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+savvycal({
+    webhookHooks: {
+        events: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Declined
+
+`events.declined`
+
+Emitted when an event scheduled (with approval required) is declined.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `type` | `event.declined` | Yes | — |
+| `version` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+savvycal({
+    webhookHooks: {
+        events: {
+            declined: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Requested
+
+`events.requested`
+
+Emitted when someone requests a new event (with approval required).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `type` | `event.requested` | Yes | — |
+| `version` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+savvycal({
+    webhookHooks: {
+        events: {
+            requested: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rescheduled
+
+`events.rescheduled`
+
+Emitted when an event is rescheduled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `type` | `event.rescheduled` | Yes | — |
+| `version` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+savvycal({
+    webhookHooks: {
+        events: {
+            rescheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Polls
+
+### Response Created
+
+`polls.responseCreated`
+
+Emitted when someone creates a new poll response.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `type` | `poll.response.created` | Yes | — |
+| `version` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+savvycal({
+    webhookHooks: {
+        polls: {
+            responseCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Response Updated
+
+`polls.responseUpdated`
+
+Emitted when someone updates a poll response.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `type` | `poll.response.updated` | Yes | — |
+| `version` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+savvycal({
+    webhookHooks: {
+        polls: {
+            responseUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Workflows
+
+### Action Triggered
+
+`workflows.actionTriggered`
+
+Emitted when a workflow action is triggered.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `payload` | `object` | Yes | — |
+| `type` | `workflow.action.triggered` | Yes | — |
+| `version` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+savvycal({
+    webhookHooks: {
+        workflows: {
+            actionTriggered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

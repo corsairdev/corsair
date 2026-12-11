@@ -1,0 +1,542 @@
+---
+title: "Adobe Acrobat Sign API: Users"
+sidebarTitle: "Users"
+description: "Adobe Acrobat Sign API reference for Users: 9 `adobesign.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe Acrobat Sign API reference](/plugins/adobesign/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Creates a new user in the Acrobat Sign system in Acrobat Sign. OAuth scope options include user_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.users.create({
+	accountType: 'FREE',
+	email: 'reviewer@example.com',
+	id: 'mock-id',
+	isAccountAdmin: true,
+	status: 'ACTIVE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `lastName` | `string` | No | The last name of the user |
+| `passwordExpiration` | `string` | No | The date of password expiration |
+| `initials` | `string` | No | The initials of the user |
+| `accountType` | `FREE \| PRO \| TEAM \| TEAM_TRIAL \| ENTERPRISE \| ENTERPRISE_TRIAL \| GLOBAL \| GLOBAL_TRIAL` | Yes | Type of account to which the user belongs (null if no account). If provided in POST or PUT it will be ignored. |
+| `locale` | `string` | No | The UI locale of the user |
+| `title` | `string` | No | The job title of the user |
+| `accountId` | `string` | No | The account id of the user. This will be ignored as part of PUT calls. |
+| `firstName` | `string` | No | The first name of the user |
+| `areaCode` | `number` | No | The area code of the user's phone number |
+| `isAccountAdmin` | `boolean` | Yes | True if the user is account admin. This will be ignored as part of PUT calls. |
+| `createdDate` | `any` | No | The date the user was created. If provided in POST or PUT it will be ignored |
+| `phone` | `string` | No | The phone number of the user |
+| `primaryGroupId` | `string` | No | Primary group in which the new user should be added. Default is the default group for the account the user is being added to. This will be ignored as part of PUT calls |
+| `company` | `string` | No | The name of company of the user |
+| `id` | `string` | Yes | A unique identifier of the user resource for REST APIs as issued by Acrobat Sign. |
+| `lastPasswordChange` | `string` | No | The date of the user's last password change. Null if the user has never changed their password, or if the user has no password expiration set |
+| `email` | `string` | Yes | The email address of the user |
+| `status` | `ACTIVE \| INACTIVE \| CREATED \| UNVERIFIED` | Yes | Status of the user. If provided in POST it will be ignored. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userStatus?: string | null,
+  userId?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`users.get`
+
+Retrieves detailed information about the user in the caller account in Acrobat Sign. OAuth scope options include user_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.users.get({ userId: 'mock-userId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `userId` | `string` | Yes | The user identifier, as returned by the user creation API or retrieved from the API to fetch users. To get the details for the token owner, UserId can be replaced by "me" without quotes. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  lastName?: string | null,
+  passwordExpiration?: string | null,
+  initials?: string | null,
+  accountType?: string | null,
+  locale?: string | null,
+  title?: string | null,
+  accountId?: string | null,
+  firstName?: string | null,
+  areaCode?: number | null,
+  isAccountAdmin?: boolean | null,
+  createdDate?: any | null,
+  phone?: string | null,
+  primaryGroupId?: string | null,
+  company?: string | null,
+  id?: string | null,
+  lastPasswordChange?: string | null,
+  email?: string | null,
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`users.list`
+
+Retrieves all the users in an account in Acrobat Sign. OAuth scope options include user_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `cursor` | `string` | No | Used to navigate through the pages. If not provided, returns the first page. |
+| `pageSize` | `number` | No | Number of intended items in the response page. If not provided, it is decided by the application settings. |
+| `accountAdminFilter` | `ADMIN_ONLY \| NON_ADMIN_ONLY \| ALL` | No | Used to filter users based on account administrator status. Valid values: ADMIN_ONLY, NON_ADMIN_ONLY, ALL(Default) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userInfoList?: {
+    accountId?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    isAccountAdmin?: boolean | null,
+    company?: string | null,
+    id?: string | null,
+    email?: string | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`users.listEvents`
+
+Retrieves all events for user in Acrobat Sign. OAuth scope options include user_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.users.listEvents({ userId: 'mock-userId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The user identifier, as provided by GET /users or POST /users |
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `cursor` | `string` | No | Used to navigate through the pages. If not provided, returns the first page. |
+| `pageSize` | `number` | No | Number of intended items in the response page. If not provided, it is decided by the application settings. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  page?: {
+    nextCursor?: string | null
+  } | null,
+  userEvents?: {
+    date?: string | null,
+    adminUserId?: string | null,
+    fromGroupId?: string | null,
+    toGroupId?: string | null,
+    event?: string | null,
+    userEventId?: string | null,
+    userId?: string | null,
+    participationId?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGroups
+
+`users.listGroups`
+
+Retrieves the groups of the user in Acrobat Sign. OAuth scope options include user_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.users.listGroups({ userId: 'mock-userId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `userId` | `string` | Yes | The user identifier, as returned by the user creation API or retrieved from the API to fetch users. To get the details for the token owner, UserId can be replaced by "me" without quotes. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  groupInfoList?: {
+    settings?: {
+      sendRestrictedToWorkflowsFromMatchText?: any | null,
+      canUseMulticastWorkflows?: any | null,
+      sendRestrictedToWorkflows?: any | null,
+      libaryDocumentCreationVisible?: any | null,
+      canUseSelfSigningWorkflows?: any | null,
+      userCanSend?: any | null,
+      widgetCreationVisible?: any | null
+    } | null,
+    createdDate?: any | null,
+    isGroupAdmin?: boolean | null,
+    isPrimaryGroup?: boolean | null,
+    name?: string | null,
+    id?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`users.update`
+
+Update an user in Acrobat Sign. OAuth scope options include user_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.users.update({
+	userId: 'mock-userId',
+	accountType: 'FREE',
+	email: 'reviewer@example.com',
+	id: 'mock-id',
+	isAccountAdmin: true,
+	status: 'ACTIVE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The user identifier, as provided by GET /users or POST /users |
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `lastName` | `string` | No | The last name of the user |
+| `passwordExpiration` | `string` | No | The date of password expiration |
+| `initials` | `string` | No | The initials of the user |
+| `accountType` | `FREE \| PRO \| TEAM \| TEAM_TRIAL \| ENTERPRISE \| ENTERPRISE_TRIAL \| GLOBAL \| GLOBAL_TRIAL` | Yes | Type of account to which the user belongs (null if no account). If provided in POST or PUT it will be ignored. |
+| `locale` | `string` | No | The UI locale of the user |
+| `title` | `string` | No | The job title of the user |
+| `accountId` | `string` | No | The account id of the user. This will be ignored as part of PUT calls. |
+| `firstName` | `string` | No | The first name of the user |
+| `areaCode` | `number` | No | The area code of the user's phone number |
+| `isAccountAdmin` | `boolean` | Yes | True if the user is account admin. This will be ignored as part of PUT calls. |
+| `createdDate` | `any` | No | The date the user was created. If provided in POST or PUT it will be ignored |
+| `phone` | `string` | No | The phone number of the user |
+| `primaryGroupId` | `string` | No | Primary group in which the new user should be added. Default is the default group for the account the user is being added to. This will be ignored as part of PUT calls |
+| `company` | `string` | No | The name of company of the user |
+| `id` | `string` | Yes | A unique identifier of the user resource for REST APIs as issued by Acrobat Sign. |
+| `lastPasswordChange` | `string` | No | The date of the user's last password change. Null if the user has never changed their password, or if the user has no password expiration set |
+| `email` | `string` | Yes | The email address of the user |
+| `status` | `ACTIVE \| INACTIVE \| CREATED \| UNVERIFIED` | Yes | Status of the user. If provided in POST it will be ignored. |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateGroups
+
+`users.updateGroups`
+
+Updates the groups of the user in Acrobat Sign. OAuth scope options include user_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.users.updateGroups({
+	userId: 'mock-userId',
+	groupInfoList: [{
+		isGroupAdmin: true,
+		isPrimaryGroup: true,
+		id: 'mock-id',
+		status: 'ACTIVE',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `userId` | `string` | Yes | The user identifier, as returned by the user creation API or retrieved from the API to fetch users. To update the details for the token owner, UserId can be replaced by "me" without quotes. |
+| `groupInfoList` | `object[]` | Yes | The list of groups for given user. |
+
+<AccordionGroup>
+<Accordion title="groupInfoList full type">
+
+```text
+{
+  settings?: {
+    sendRestrictedToWorkflowsFromMatchText?: {
+      inherited?: boolean,
+      value?: boolean
+    },
+    canUseMulticastWorkflows?: {
+      inherited?: boolean,
+      value?: boolean
+    },
+    sendRestrictedToWorkflows?: {
+      inherited?: boolean,
+      value?: boolean
+    },
+    libaryDocumentCreationVisible?: {
+      inherited?: boolean,
+      value?: boolean
+    },
+    canUseSelfSigningWorkflows?: {
+      inherited?: boolean,
+      value?: boolean
+    },
+    userCanSend?: {
+      inherited?: boolean,
+      value?: boolean
+    },
+    widgetCreationVisible?: {
+      inherited?: boolean,
+      value?: boolean
+    }
+  },
+  createdDate?: any,
+  isGroupAdmin: boolean,
+  isPrimaryGroup: boolean,
+  name?: string,
+  id: string,
+  status: ACTIVE | DELETED
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateLocale
+
+`users.updateLocale`
+
+Updates the user locale in Acrobat Sign. OAuth scope options include user_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.users.updateLocale({ userId: 'mock-userId', locale: 'en_US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `userId` | `string` | Yes | The user identifier, as provided by GET /users or POST /users |
+| `locale` | `en_US \| in_ID \| ca_ES \| cs_CZ \| da_DK \| de_DE \| en_GB \| en_US_Echosign \| es_ES \| eu_ES \| fr_FR \| hr_HR \| is_IS \| it_IT \| hu_HU \| ms_MY \| nl_NL \| no_NO \| nb_NO \| nn_NO \| pl_PL \| pt_BR \| pt_PT \| ro_RO \| sk_SK \| sl_SI \| fi_FI \| sv_SE \| vi_VN \| tr_TR \| ru_RU \| uk_UA \| th_TH \| ja_JP \| zh_CN \| zh_TW \| ko_KR \| zz_ZZ` | No | The UI locale of the user |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateState
+
+`users.updateState`
+
+Activate/Deactivate a given user in Acrobat Sign. OAuth scope options include user_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.users.updateState({ userId: 'mock-userId', state: 'ACTIVE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `userId` | `string` | Yes | The user identifier, as returned by the user creation API or retrieved from the API to fetch users. To update the details for the token owner, UserId can be replaced by "me" without quotes. |
+| `comment` | `string` | No | An optional comment describing why you want to activate/deactivate a given user |
+| `state` | `ACTIVE \| INACTIVE` | Yes | The state to which the user is to be updated. The valid states for this variable is currently, ACTIVE and INACTIVE |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  state?: string | null,
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

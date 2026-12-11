@@ -1,0 +1,201 @@
+---
+title: "Wave API: Money Transactions"
+sidebarTitle: "Money Transactions"
+description: "Wave API reference for Money Transactions: 2 `wave.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wave API reference](/plugins/wave/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`moneyTransactions.create`
+
+Create money transaction. Requires `isClassicAccounting` to be `false`. Runs the documented Wave GraphQL mutation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wave.api.moneyTransactions.create({
+	input: {
+		businessId: 'QnVzaW5lc3M6MTIzNDU=',
+		externalId: 'Wave journal entry',
+		date: '2026-03-30',
+		description: 'Monthly bookkeeping services',
+		anchor: { accountId: 'QWNjb3VudDoxMjM0NQ==', amount: '200.00', direction: 'WITHDRAWAL' },
+		lineItems: [{ accountId: 'QWNjb3VudDoxMjM0NQ==', amount: '200.00', balance: 'DEBIT' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  businessId: string,
+  externalId: string,
+  date: string,
+  description: string,
+  notes?: string | null,
+  anchor: {
+    accountId: string,
+    amount: string | number,
+    direction: WITHDRAWAL
+  },
+  lineItems: {
+    accountId: string,
+    amount: string | number,
+    balance: DEBIT | DECREASE | INCREASE,
+    customerId?: string | null,
+    description?: string | null,
+    taxes?: {
+      salesTaxId: string,
+      amount: string | number
+    }[] | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction` | `object \| null` | No | Created transaction. |
+| `didSucceed` | `boolean \| null` | No | Whether or not the transaction was successfully created. |
+| `inputErrors` | `object[] \| null` | No | Mutation validation errors. |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inputErrors full type">
+
+```text
+{
+  path?: string[] | null,
+  message?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`moneyTransactions.createMany`
+
+Bulk create money transactions. Requires `isClassicAccounting` to be `false`. Runs the documented Wave GraphQL mutation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wave.api.moneyTransactions.createMany({
+	input: {
+		businessId: 'QnVzaW5lc3M6MTIzNDU=',
+		transactions: [{
+			externalId: 'Wave journal entry',
+			date: '2026-03-30',
+			description: 'Monthly bookkeeping services',
+			anchor: { accountId: 'QWNjb3VudDoxMjM0NQ==', amount: '200.00', direction: 'WITHDRAWAL' },
+			lineItems: [{ accountId: 'QWNjb3VudDoxMjM0NQ==', amount: '200.00', balance: 'DEBIT' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  businessId: string,
+  transactions: {
+    externalId: string,
+    date: string,
+    description: string,
+    notes?: string | null,
+    anchor: {
+      accountId: string,
+      amount: string | number,
+      direction: WITHDRAWAL
+    },
+    lineItems: {
+      accountId: string,
+      amount: string | number,
+      balance: DEBIT | DECREASE | INCREASE,
+      customerId?: string | null,
+      description?: string | null,
+      taxes?: {
+        salesTaxId: string,
+        amount: string | number
+      }[] | null
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[] \| null` | No | Created transactions. |
+| `didSucceed` | `boolean \| null` | No | Whether or not all transactions were successfully created. |
+| `inputErrors` | `object[] \| null` | No | Mutation validation errors. |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inputErrors full type">
+
+```text
+{
+  path?: string[] | null,
+  message?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

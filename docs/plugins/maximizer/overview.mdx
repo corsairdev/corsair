@@ -1,0 +1,165 @@
+---
+title: "Maximizer plugin"
+sidebarTitle: "Overview"
+description: "Manage Maximizer CRM records, workflow starts, and workspace webhook subscriptions."
+---
+
+Use **Maximizer** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a Maximizer Cloud personal access token, or register an OAuth app and set authType to oauth_2. OAuth requests data.readonly by default. Set oauthScope to data for writes and webhook setup.
+
+For incoming deliveries, store the lowercase WorkspaceId from accounts.session and a distinct secret on the tenant using set_workspace_id and set_webhook_secret. A configured webhook target uses the X-Maximizer-Webhook-Secret header. Set the secret on the tenant before calling webhookTargets.create or webhookTargets.update. Self-hosted deliveries should return HTTP 200 within two seconds. The lead, opportunity and export hooks expose event IDs for deduplication.
+
+**What you get:**
+
+- 23 typed API operations
+- 4 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/maximizer better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/maximizer better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/maximizer better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/maximizer better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { maximizer } from '@corsair-dev/maximizer';
+
+export const corsair = createCorsair({
+	plugins: [
+		maximizer(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Maximizer API key before the first call: `pnpm corsair setup --plugin=maximizer --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+maximizer()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Maximizer OAuth app.
+
+```ts
+maximizer({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'maximizer',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the first address-book entry**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.maximizer.api.objects.read({
+	entity: 'AbEntry',
+	query: {
+		Scope: {
+			Fields: { Key: 1, CompanyName: 1 },
+		},
+		Criteria: { Top: 1 },
+	},
+});
+```
+
+
+**Create a company**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.maximizer.api.objects.create({
+	entity: 'AbEntry',
+	data: { Key: null, Type: 'Company', CompanyName: 'Example Co.' },
+});
+```
+
+
+See the full list on the [API](/plugins/maximizer/api) page.
+
+## Webhooks
+
+This plugin registers **4** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/maximizer/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/maximizer/api">
+    Every `maximizer.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/maximizer/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
