@@ -704,8 +704,7 @@ export type TremendousOperationInputs = {
 		name: string;
 		/** URL of the website of that organization */
 		website: string;
-		/** Default value is `false`. Set to true to also generate an API key associated to the new organization. */
-		with_api_key: boolean;
+
 		/** A list of the settings that you wish to copy over to the new organization. */
 		copy_settings?: {
 			/** Copy over the campaigns from the current organization to the new organization. Defaults to `false`. */

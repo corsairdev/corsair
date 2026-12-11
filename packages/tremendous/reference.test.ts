@@ -2,7 +2,10 @@ import { createCorsair } from 'corsair/core';
 import { downloadPublicFile } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { tremendousEndpointsNested as endpoints } from './endpoints/catalog';
-import { getTremendousOutputSchema } from './endpoints/openapi-schema';
+import {
+	getTremendousInputSchema,
+	getTremendousOutputSchema,
+} from './endpoints/openapi-schema';
 import type { TremendousContext } from './index';
 import { tremendous } from './index';
 
@@ -251,3 +254,11 @@ it.each(Object.entries(examples))(
 			expect(getTremendousOutputSchema(id).safeParse(body).success).toBe(true);
 	},
 );
+
+it('accepts the same external order ID for the approval and rejection routes', () => {
+	for (const id of ['orders.approve', 'orders.reject']) {
+		expect(
+			getTremendousInputSchema(id).safeParse({ id: 'reward-2026-001' }).success,
+		).toBe(true);
+	}
+});

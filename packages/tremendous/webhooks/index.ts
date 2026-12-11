@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
 import type { TremendousContext } from '../index';
-import { protectTremendousOutput } from '../privacy';
+import { protectTremendousWebhookOutput } from '../privacy';
 
 const envelope = z.looseObject({
 	event: z.string(),
@@ -63,7 +63,7 @@ function register(event: string) {
 			}
 			return {
 				success: true,
-				data: payload.parse(protectTremendousOutput(parsed.data)),
+				data: payload.parse(protectTremendousWebhookOutput(parsed.data)),
 			};
 		},
 	};

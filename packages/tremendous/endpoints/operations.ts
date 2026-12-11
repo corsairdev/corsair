@@ -177,7 +177,7 @@ export function createTremendousOperation<Id extends TremendousOperationId>(
 			request,
 		);
 		const sanitized =
-			typeof received === 'string'
+			request.fileType || typeof received === 'string'
 				? undefined
 				: protectTremendousOutput(
 						received,
