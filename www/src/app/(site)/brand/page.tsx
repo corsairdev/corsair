@@ -102,7 +102,7 @@ function Toc() {
 		<aside className="hidden lg:block">
 			<nav
 				aria-label="On this page"
-				className="sticky top-24 flex flex-col gap-7 pt-14 pb-10"
+				className="sticky top-24 flex max-h-[calc(100vh-6rem)] flex-col gap-7 overflow-y-auto pt-14 pb-10"
 			>
 				{TOC.map((g) => (
 					<div key={g.group}>
@@ -192,13 +192,34 @@ function Stage({
 const fileLink =
 	'font-mono text-xs text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground';
 
+/** "mark-white" -> "white mark", "badge-built-with-dark" -> "dark built-with badge". */
+function describe(name: string) {
+	const parts = name.split('-');
+	const colorway = parts.pop();
+	const [form, ...rest] = parts;
+	return rest.length
+		? `${colorway} ${rest.join('-')} ${form}`
+		: `${colorway} ${form}`;
+}
+
 function Downloads({ name }: { name: string }) {
+	const what = describe(name);
 	return (
 		<span className="flex gap-3">
-			<a className={fileLink} href={svg(name)} download>
+			<a
+				className={fileLink}
+				href={svg(name)}
+				download
+				aria-label={`Download ${what}, SVG`}
+			>
 				SVG
 			</a>
-			<a className={fileLink} href={png(name)} download>
+			<a
+				className={fileLink}
+				href={png(name)}
+				download
+				aria-label={`Download ${what}, PNG`}
+			>
 				PNG
 			</a>
 		</span>
@@ -368,12 +389,22 @@ function LogoFiles() {
 						<tr>
 							<td className="px-4 py-3 text-foreground">Avatar, 1024 px</td>
 							<td className="px-4 py-3">
-								<a className={fileLink} href={png('avatar-light')} download>
+								<a
+									className={fileLink}
+									href={png('avatar-light')}
+									download
+									aria-label="Download light avatar, PNG"
+								>
 									PNG
 								</a>
 							</td>
 							<td className="px-4 py-3">
-								<a className={fileLink} href={png('avatar-dark')} download>
+								<a
+									className={fileLink}
+									href={png('avatar-dark')}
+									download
+									aria-label="Download dark avatar, PNG"
+								>
 									PNG
 								</a>
 							</td>
@@ -388,15 +419,16 @@ function LogoFiles() {
 				<a className={fileLink} href={KIT_URL} download>
 					corsair-brand-kit.zip
 				</a>{' '}
-				· {KIT_SIZE}. Transparent backgrounds, cropped to the ink. PNGs are 2048
-				px wide (the mark 1024 px square).
+				· {KIT_SIZE}. Logo files are transparent and cropped to the ink: lockup
+				and wordmark PNGs are 2048 px wide, the mark 1024 px square. Avatars are
+				1024 px squares on their own solid ground.
 			</p>
 
 			<Rules
 				items={[
 					'The mark leads and the wordmark follows on its right, never the other way round.',
 					'Either part may stand alone: the mark for avatars, favicons and app icons; the wordmark where the mark would crowd.',
-					'The face is always rust and the extrusion always ink, falling down and to the left.',
+					'In the full-color files the face is rust and the extrusion ink; in every file the extrusion falls down and to the left. The ink and white files are one color by design.',
 					'Use the supplied files. Never retype the wordmark or redraw the mark.',
 				]}
 			/>
@@ -740,11 +772,11 @@ function Misuse() {
 function PartnerPlaceholder({ color }: { color: string }) {
 	return (
 		<span
-			className="flex items-center gap-2"
+			className="flex shrink-0 items-center gap-1.5 sm:gap-2"
 			style={{ color }}
 			aria-label="Partner logo"
 		>
-			<svg viewBox="0 0 32 32" className="size-9" aria-hidden="true">
+			<svg viewBox="0 0 32 32" className="size-6 sm:size-9" aria-hidden="true">
 				<circle
 					cx="16"
 					cy="16"
@@ -755,7 +787,9 @@ function PartnerPlaceholder({ color }: { color: string }) {
 				/>
 				<circle cx="16" cy="16" r="5" fill="currentColor" />
 			</svg>
-			<span className="text-[26px] font-semibold tracking-tight">Partner</span>
+			<span className="text-[18px] font-semibold tracking-tight sm:text-[26px]">
+				Partner
+			</span>
 		</span>
 	);
 }
@@ -769,26 +803,34 @@ function CoBranding() {
 			lede="For joint launches, integration pages and partner listings. Send the artwork to us before it goes out."
 		>
 			<div className="grid gap-4">
-				<Stage ground={PAPER} className="px-6 py-14">
-					<div className="flex flex-wrap items-center justify-center gap-y-6">
-						<img src={svg('lockup-light')} alt="corsair.dev" className="h-9" />
+				<Stage ground={PAPER} className="px-4 py-14 sm:px-6">
+					<div className="flex items-center justify-center">
+						<img
+							src={svg('lockup-light')}
+							alt="corsair.dev"
+							className="h-6 shrink-0 sm:h-9"
+						/>
 						<span
 							aria-hidden
-							className="mx-[18px] h-12 w-px"
+							className="mx-3 h-8 w-px shrink-0 sm:mx-[18px] sm:h-12"
 							style={{ background: '#c6c1b5' }}
 						/>
 						<PartnerPlaceholder color={INK} />
 					</div>
 				</Stage>
-				<Stage ground={NIGHT} className="px-6 py-14">
-					<div className="flex flex-wrap items-center justify-center gap-y-6">
+				<Stage ground={NIGHT} className="px-4 py-14 sm:px-6">
+					<div className="flex items-center justify-center">
 						<PartnerPlaceholder color={NIGHT_INK} />
 						<span
 							aria-hidden
-							className="mx-[18px] h-12 w-px"
+							className="mx-3 h-8 w-px shrink-0 sm:mx-[18px] sm:h-12"
 							style={{ background: '#3b3833' }}
 						/>
-						<img src={svg('lockup-dark')} alt="corsair.dev" className="h-9" />
+						<img
+							src={svg('lockup-dark')}
+							alt="corsair.dev"
+							className="h-6 shrink-0 sm:h-9"
+						/>
 					</div>
 				</Stage>
 			</div>
@@ -1184,7 +1226,7 @@ const SCALE = [
 	{
 		role: 'Wordmark / hero',
 		spec: '30–80 fluid · +5% · Michroma, lowercase',
-		cls: 'font-display text-[clamp(30px,6vw,64px)] tracking-[0.05em] leading-none',
+		cls: 'font-display text-[clamp(30px,6.4vw,80px)] tracking-[0.05em] leading-none',
 		text: (
 			<>
 				corsair<span className="text-primary">.</span>dev
