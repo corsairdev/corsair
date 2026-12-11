@@ -1,3 +1,8 @@
+import { EventEmitter } from 'node:events';
+import type { IncomingMessage } from 'node:http';
+import https from 'node:https';
+import { Readable } from 'node:stream';
+import { gzipSync } from 'node:zlib';
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { azureblobstorageEndpoints as endpoints } from './endpoints';
@@ -40,6 +45,43 @@ function reply(
 		const body = init?.body;
 		send.mockRestore();
 		return body;
+	};
+}
+
+function replyRaw(
+	route: string,
+	response: Response,
+	expectedHeaders: Record<string, string> = {},
+) {
+	const send = jest.spyOn(https, 'get').mockImplementation(((
+		url: URL,
+		init: https.RequestOptions,
+		receive: (message: IncomingMessage) => void,
+	) => {
+		const stream = response.body
+			? Readable.fromWeb(response.body as never)
+			: Readable.from([]);
+		receive(
+			Object.assign(stream, {
+				statusCode: response.status,
+				headers: Object.fromEntries(response.headers),
+			}) as IncomingMessage,
+		);
+		return new EventEmitter();
+	}) as typeof https.get);
+	return () => {
+		expect(send).toHaveBeenCalledTimes(1);
+		const [target, options] = send.mock.calls[0] as unknown as [
+			URL,
+			https.RequestOptions,
+		];
+		expect(String(target)).toBe(host + route);
+		const headers = new Headers(options.headers as Record<string, string>);
+		expect(headers.get('authorization')).toBe(`Bearer ${token}`);
+		expect(headers.get('x-ms-version')).toBe('2024-08-04');
+		for (const [name, value] of Object.entries(expectedHeaders))
+			expect(headers.get(name)).toBe(value);
+		send.mockRestore();
 	};
 }
 
@@ -279,8 +321,7 @@ it('reads blob properties and range bytes while preserving virtual directory sla
 		contentLength: 11,
 	});
 	check();
-	check = reply(
-		'GET',
+	const checkDownload = replyRaw(
 		'/mycontainer/docs/a%20b.txt',
 		new Response('Hello', {
 			status: 206,
@@ -295,7 +336,7 @@ it('reads blob properties and range bytes while preserving virtual directory sla
 			ifMatch: etag,
 		}),
 	).toMatchObject({ status: 206, base64: 'SGVsbG8=' });
-	check();
+	checkDownload();
 });
 
 it('writes a block blob with the documented type, length and condition headers', async () => {
@@ -432,16 +473,15 @@ it('refuses unknown request fields and a dot segment before sending', async () =
 });
 
 it('withholds large downloads and keeps the retry hint when a 429 exceeds the wait budget', async () => {
-	let check = reply(
-		'GET',
+	const checkDownload = replyRaw(
 		'/mycontainer/myblob',
 		new Response('x', { headers: { 'content-length': '30000000' } }),
 	);
 	await expect(endpoints.blobs.download(ctx, names)).rejects.toThrow(
 		'response exceeds the 26214400 byte limit',
 	);
-	check();
-	check = reply(
+	checkDownload();
+	const check = reply(
 		'HEAD',
 		'/mycontainer/myblob',
 		new Response(
@@ -453,4 +493,33 @@ it('withholds large downloads and keeps the retry hint when a 429 exceeds the wa
 		{ status: 429, retryAfter: 61000 },
 	);
 	check();
+});
+
+it('returns the stored gzip bytes and their matching content length', async () => {
+	const bytes = gzipSync('Hello');
+	const check = replyRaw(
+		'/mycontainer/myblob',
+		new Response(bytes, {
+			headers: {
+				'content-encoding': 'gzip',
+				'content-length': String(bytes.length),
+			},
+		}),
+	);
+	expect(await endpoints.blobs.download(ctx, names)).toMatchObject({
+		contentLength: bytes.length,
+		base64: bytes.toString('base64'),
+	});
+	check();
+});
+
+it('rejects an oversized upload before decoding the base64 buffer', async () => {
+	const file = 'AAAA'.repeat(Math.ceil((25 * 1024 * 1024 + 1) / 3));
+	const send = jest.spyOn(globalThis, 'fetch');
+	const decode = jest.spyOn(Buffer, 'from');
+	await expect(
+		endpoints.blobs.upload(ctx, { ...names, base64: file }),
+	).rejects.toThrow('upload exceeds the 25 MiB limit');
+	expect(decode.mock.calls.some(([input]) => input === file)).toBe(false);
+	expect(send).not.toHaveBeenCalled();
 });

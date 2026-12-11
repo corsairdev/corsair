@@ -298,20 +298,22 @@ export const azureblobstorageEndpoints = {
 		),
 		download: operation(
 			'blobs.download',
-			(input) =>
-				blobOperation('GET', input, selectors(input), {
+			(input) => ({
+				...blobOperation('GET', input, selectors(input), {
 					...conditionHeaders(input),
 					range: input.range,
 				}),
+				rawDownload: true,
+			}),
 			async (response) => ({
 				...properties(response),
 				base64: (await readBounded(response, maxBlobBytes)).toString('base64'),
 			}),
 		),
 		upload: operation('blobs.upload', (input) => {
-			const bytes = Buffer.from(input.base64, 'base64');
-			if (bytes.byteLength > maxBlobBytes)
+			if (Buffer.byteLength(input.base64, 'base64') > maxBlobBytes)
 				throw new Error('Azure Blob Storage upload exceeds the 25 MiB limit');
+			const bytes = Buffer.from(input.base64, 'base64');
 			return blobOperation(
 				'PUT',
 				input,
@@ -323,7 +325,7 @@ export const azureblobstorageEndpoints = {
 					'content-type': input.contentType ?? 'application/octet-stream',
 					'content-length': String(bytes.length),
 				},
-				Uint8Array.from(bytes),
+				bytes,
 			);
 		}),
 		delete: operation('blobs.delete', (input) =>

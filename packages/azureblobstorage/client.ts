@@ -1,3 +1,5 @@
+import https from 'node:https';
+import { Readable } from 'node:stream';
 import { AuthMissingError } from 'corsair/core';
 import type { ApiRequestOptions } from 'corsair/http';
 import { ApiError } from 'corsair/http';
@@ -23,6 +25,7 @@ export type AzureBlobRequest = {
 	query?: Record<string, string | number | undefined>;
 	headers?: Record<string, string | undefined>;
 	body?: string | Uint8Array<ArrayBuffer>;
+	rawDownload?: boolean;
 };
 
 export function parseXml(value: string): unknown {
@@ -170,6 +173,39 @@ export function azureBlobError(
 	);
 }
 
+// Fetch decodes Content-Encoding. Get Blob must return the stored wire bytes
+// so that content length, range and the returned file agree.
+function rawBlobDownload(
+	url: URL,
+	headers: Headers,
+	signal: AbortSignal,
+): Promise<Response> {
+	return new Promise((resolve, reject) => {
+		const request = https.get(
+			url,
+			{ headers: Object.fromEntries(headers), signal },
+			(message) => {
+				const status = message.statusCode ?? 502;
+				const responseHeaders = new Headers();
+				for (const [name, values] of Object.entries(message.headers)) {
+					for (const value of typeof values === 'string'
+						? [values]
+						: (values ?? []))
+						responseHeaders.append(name, value);
+				}
+				if (status === 204 || status === 205 || status === 304) {
+					message.resume();
+					resolve(new Response(null, { status, headers: responseHeaders }));
+					return;
+				}
+				const stream = Readable.toWeb(message) as ReadableStream<Uint8Array>;
+				resolve(new Response(stream, { status, headers: responseHeaders }));
+			},
+		);
+		request.once('error', reject);
+	});
+}
+
 export async function azureBlobRequest(
 	key: string,
 	input: AzureBlobRequest,
@@ -216,13 +252,16 @@ export async function azureBlobRequest(
 	for (let attempt = 0; ; attempt++) {
 		let response: Response;
 		try {
-			response = await fetch(url, {
-				method: input.method,
-				headers,
-				body: input.body,
-				redirect: 'error',
-				signal: AbortSignal.timeout(30_000),
-			});
+			const signal = AbortSignal.timeout(30_000);
+			response = input.rawDownload
+				? await rawBlobDownload(url, headers, signal)
+				: await fetch(url, {
+						method: input.method,
+						headers,
+						body: input.body,
+						redirect: 'error',
+						signal,
+					});
 		} catch {
 			throw new Error('Could not reach Azure Blob Storage');
 		}
