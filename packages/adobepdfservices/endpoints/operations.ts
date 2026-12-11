@@ -169,16 +169,19 @@ export function createAdobePdfServicesOperation<
 			const extension = extensions[contentType];
 			output = toFileOutput(file.bytes, file.contentType, {
 				filename: extension ? `adobe-asset.${extension}` : 'adobe-asset',
+				maxBytes: ADOBEPDFSERVICES_UPLOAD_MAX_BYTES,
 			});
 		} else {
-			if (
-				id === 'htmlToPdf.submit' &&
-				typeof data.job === 'object' &&
-				data.job !== null &&
-				!('input' in data.job) &&
-				Number('assetID' in data.job) + Number('inputUrl' in data.job) !== 1
-			) {
-				throw new Error('Pass exactly one HTML asset ID or URL');
+			if (id === 'htmlToPdf.submit') {
+				const job = data.job as Record<string, unknown>;
+				if (
+					job.input === undefined &&
+					Number(job.assetID !== undefined) +
+						Number(job.inputUrl !== undefined) !==
+						1
+				) {
+					throw new Error('Pass exactly one HTML asset ID or URL');
+				}
 			}
 			const answer = await makeAdobePdfServicesRequest(ctx, {
 				method: operation.method,
@@ -191,8 +194,10 @@ export function createAdobePdfServicesOperation<
 					answer.origin,
 					path,
 				);
-				output = { status: answer.status, ...(jobID ? { jobID } : {}) };
-			} else if (operation.response === 'empty' || answer.body === undefined) {
+				output = jobID
+					? { status: answer.status, jobID }
+					: { status: answer.status, responseUnrecognized: true };
+			} else if (operation.response === 'empty') {
 				output = { success: true };
 			} else {
 				output = sanitizeAdobeResult(answer.body);

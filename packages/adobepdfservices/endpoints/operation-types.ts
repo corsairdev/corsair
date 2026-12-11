@@ -163,7 +163,7 @@ export type AdobePdfServicesCombinePDFExternalInput = {
 	/** The array of inputs with the required PageRanges to include in the output PDF document. */
 	inputs: Array<{
 		/** Params representing input object for combine pdf operation */
-		input?: {
+		input: {
 			/** Input file Download Signed URI. */
 			uri: string;
 			/** Specifies the type of the external storage */
@@ -253,7 +253,9 @@ export type AdobePdfServicesDocumentGenerationExternalInput = {
 		/** Specifies the JSON data to merge into the document template. */
 		jsonDataForMerge: Record<string, AdobePdfServicesJsonValue>;
 		/** Specifies the Fragments JSON object or a JSON array to resolve fragments in the document template. To know more about fragments use-case in document generation and document templates, please see the <a… */
-		fragments?: Record<string, AdobePdfServicesJsonValue>;
+		fragments?:
+			| Record<string, AdobePdfServicesJsonValue>
+			| Array<Record<string, AdobePdfServicesJsonValue>>;
 	};
 	notifiers?: AdobePdfServicesNotifiersInput;
 };
@@ -267,7 +269,9 @@ export type AdobePdfServicesDocumentGenerationInternalInput = {
 	/** Specifies the JSON data to merge into the document template. */
 	jsonDataForMerge: Record<string, AdobePdfServicesJsonValue>;
 	/** Specifies the Fragments JSON object or a JSON array to resolve fragments in the document template. To know more about fragments use-case in document generation and document templates, please see the <a… */
-	fragments?: Record<string, AdobePdfServicesJsonValue>;
+	fragments?:
+		| Record<string, AdobePdfServicesJsonValue>
+		| Array<Record<string, AdobePdfServicesJsonValue>>;
 	notifiers?: AdobePdfServicesNotifiersInput;
 };
 
@@ -1016,8 +1020,6 @@ export type AdobePdfServicesAccessibilityCheckerDoneInternal = {
 		} | null;
 		/** An asset ID identifying an asset that is globally unique and never reused. */
 		assetID?: string | null;
-		/** The URL used to download the Resource directly to the cloud provider. */
-		downloadUri?: string | null;
 	} | null;
 	/** JSON file containing detailed information and findings from the accessibility evaluation. For more details <a href = 'https://developer.adobe.com/document-services/docs/apis/#tag/Assets'> click here </a>. */
 	report?: {
@@ -1030,8 +1032,6 @@ export type AdobePdfServicesAccessibilityCheckerDoneInternal = {
 		} | null;
 		/** An asset ID identifying an asset that is globally unique and never reused. */
 		assetID?: string | null;
-		/** The URL used to download the Resource directly to the cloud provider. */
-		downloadUri?: string | null;
 	} | null;
 };
 
@@ -1084,8 +1084,6 @@ export type AdobePdfServicesAutoTagPDFDoneInternal = {
 		} | null;
 		/** An asset ID identifying an asset that is globally unique and never reused. */
 		assetID?: string | null;
-		/** The URL used to download the Resource directly to the cloud provider. */
-		downloadUri?: string | null;
 	} | null;
 	/** Asset of accessibility auto-tag report. Details of output asset document. For more details <a href = 'https://developer.adobe.com/document-services/docs/apis/#tag/Assets'> click here </a>. */
 	report?: {
@@ -1098,8 +1096,6 @@ export type AdobePdfServicesAutoTagPDFDoneInternal = {
 		} | null;
 		/** An asset ID identifying an asset that is globally unique and never reused. */
 		assetID?: string | null;
-		/** The URL used to download the Resource directly to the cloud provider. */
-		downloadUri?: string | null;
 	} | null;
 };
 
@@ -1190,8 +1186,6 @@ export type AdobePdfServicesExtractPDFDoneInternal = {
 		} | null;
 		/** An asset ID identifying an asset that is globally unique and never reused. */
 		assetID?: string | null;
-		/** The URL used to download the Resource directly to the cloud provider. */
-		downloadUri?: string | null;
 	} | null;
 	/** Asset of zip file containg generated resources from extract operation. For more details <a href = 'https://developer.adobe.com/document-services/docs/apis/#tag/Assets'> click here </a>. */
 	resource?: {
@@ -1204,8 +1198,6 @@ export type AdobePdfServicesExtractPDFDoneInternal = {
 		} | null;
 		/** An asset ID identifying an asset that is globally unique and never reused. */
 		assetID?: string | null;
-		/** The URL used to download the Resource directly to the cloud provider. */
-		downloadUri?: string | null;
 	} | null;
 };
 
@@ -1410,8 +1402,6 @@ export type AdobePdfServicesPDFTOImageDoneInternal = {
 		} | null;
 		/** An asset ID identifying an asset that is globally unique and never reused. */
 		assetID?: string | null;
-		/** The URL used to download the Resource directly to the cloud provider. */
-		downloadUri?: string | null;
 	}> | null;
 };
 
@@ -1551,8 +1541,6 @@ export type AdobePdfServicesSplitpdfdoneInternal = {
 		} | null;
 		/** An asset ID identifying an asset that is globally unique and never reused. */
 		assetID?: string | null;
-		/** The URL used to download the Resource directly to the cloud provider. */
-		downloadUri?: string | null;
 	}> | null;
 };
 
@@ -1779,17 +1767,15 @@ export type AdobePdfServicesOperationInputs = {
 	};
 };
 
+type AdobePdfServicesSubmission =
+	| { jobID: string; status: number; responseUnrecognized?: never }
+	| { status: number; responseUnrecognized: true; jobID?: never };
+
 export type AdobePdfServicesOperationOutputs = {
 	'accessibilityChecker.getStatus': AdobePdfServicesAccessibilityCheckerJobStatus;
-	'accessibilityChecker.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'accessibilityChecker.submit': AdobePdfServicesSubmission;
 	'addWatermark.getStatus': AdobePdfServicesAddWatermarkJobStatus;
-	'addWatermark.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'addWatermark.submit': AdobePdfServicesSubmission;
 	'assets.delete': {
 		/** AdobePdfServices accepted the call; it answered with no body. */
 		success: true;
@@ -1801,103 +1787,43 @@ export type AdobePdfServicesOperationOutputs = {
 		assetID?: string | null;
 	};
 	'autoTag.getStatus': AdobePdfServicesAutoTagPDFJobStatus;
-	'autoTag.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'autoTag.submit': AdobePdfServicesSubmission;
 	'combinePdf.getStatus': AdobePdfServicesCombinePDFJobStatus;
-	'combinePdf.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'combinePdf.submit': AdobePdfServicesSubmission;
 	'compressPdf.getStatus': AdobePdfServicesCompressPDFJobStatus;
-	'compressPdf.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'compressPdf.submit': AdobePdfServicesSubmission;
 	'createPdf.getStatus': AdobePdfServicesCreatePDFJobStatus;
-	'createPdf.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'createPdf.submit': AdobePdfServicesSubmission;
 	'documentGeneration.getStatus': AdobePdfServicesDocumentGenerationJobStatus;
-	'documentGeneration.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'documentGeneration.submit': AdobePdfServicesSubmission;
 	'electronicSeal.getStatus': AdobePdfServicesElectronicSealPDFJobStatus;
-	'electronicSeal.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'electronicSeal.submit': AdobePdfServicesSubmission;
 	'exportFormData.getStatus': AdobePdfServicesGetFormDataJobStatus;
-	'exportFormData.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'exportFormData.submit': AdobePdfServicesSubmission;
 	'exportPdf.getStatus': AdobePdfServicesExportPDFJobStatus;
-	'exportPdf.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'exportPdf.submit': AdobePdfServicesSubmission;
 	'extractPdf.getStatus': AdobePdfServicesExtractPDFJobStatus;
-	'extractPdf.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'extractPdf.submit': AdobePdfServicesSubmission;
 	'htmlToPdf.getStatus': AdobePdfServicesHtmlToPdfJobStatus;
-	'htmlToPdf.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'htmlToPdf.submit': AdobePdfServicesSubmission;
 	'importFormData.getStatus': AdobePdfServicesSetFormDataJobStatus;
-	'importFormData.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'importFormData.submit': AdobePdfServicesSubmission;
 	'linearizePdf.getStatus': AdobePdfServicesLinearizePDFJobStatus;
-	'linearizePdf.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'linearizePdf.submit': AdobePdfServicesSubmission;
 	'ocr.getStatus': AdobePdfServicesOCRJobStatus;
-	'ocr.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'ocr.submit': AdobePdfServicesSubmission;
 	'pageManipulation.getStatus': AdobePdfServicesPageManipulationJobStatus;
-	'pageManipulation.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'pageManipulation.submit': AdobePdfServicesSubmission;
 	'pdfProperties.getStatus': AdobePdfServicesPDFPropertiesJobStatus;
-	'pdfProperties.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'pdfProperties.submit': AdobePdfServicesSubmission;
 	'pdfToImages.getStatus': AdobePdfServicesPDFTOImageJobStatus;
-	'pdfToImages.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'pdfToImages.submit': AdobePdfServicesSubmission;
 	'pdfToMarkdown.getStatus': AdobePdfServicesPDFToMarkdownJobStatus;
-	'pdfToMarkdown.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'pdfToMarkdown.submit': AdobePdfServicesSubmission;
 	'protectPdf.getStatus': AdobePdfServicesProtectPDFJobStatus;
-	'protectPdf.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'protectPdf.submit': AdobePdfServicesSubmission;
 	'removeProtection.getStatus': AdobePdfServicesRemoveProtectionJobStatus;
-	'removeProtection.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'removeProtection.submit': AdobePdfServicesSubmission;
 	'splitPdf.getStatus': AdobePdfServicesSplitPDFJobStatus;
-	'splitPdf.submit': {
-		jobID?: string | null;
-		status?: number | null;
-	};
+	'splitPdf.submit': AdobePdfServicesSubmission;
 };

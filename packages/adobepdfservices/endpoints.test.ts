@@ -23,7 +23,9 @@ const storage =
 const kek = '0123456789abcdef0123456789abcdef';
 afterEach(() => jest.restoreAllMocks());
 
-function fakeAdobe() {
+function fakeAdobe(
+	assetData: ConstructorParameters<typeof Response>[0] = document,
+) {
 	return jest
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async (input, init) => {
@@ -36,7 +38,7 @@ function fakeAdobe() {
 			}
 			if (url.hostname.endsWith('.amazonaws.com')) {
 				if (init?.method === 'PUT') return new Response(null, { status: 200 });
-				return new Response(document, {
+				return new Response(assetData, {
 					headers: { 'Content-Type': 'application/pdf' },
 				});
 			}
@@ -54,7 +56,10 @@ function fakeAdobe() {
 			return Response.json({
 				downloadUri: storage,
 				type: 'application/pdf',
-				size: document.length,
+				size:
+					assetData instanceof Uint8Array
+						? assetData.byteLength
+						: document.length,
 			});
 		});
 }
@@ -144,8 +149,48 @@ it('caches tokens per credentials and region and never follows a foreign job loc
 		corsair.adobepdfservices.api.compressPdf.submit({
 			job: { assetID: asset },
 		}),
-	).resolves.toEqual({ status: 201 });
+	).resolves.toEqual({ status: 201, responseUnrecognized: true });
 	expect(mock).toHaveBeenCalledTimes(4);
+});
+
+it('returns the content of a supported large direct SDK download', async () => {
+	const size = 1024 * 1024;
+	fakeAdobe(new Uint8Array(size));
+	const corsair = createCorsair({ plugins: [adobepdfservices(options)] });
+	const file = await corsair.adobepdfservices.api.assets.download({
+		assetId: asset,
+	});
+	expect(file.byteLength).toBe(size);
+	expect(Buffer.from(file.contentBase64 ?? '', 'base64')).toHaveLength(size);
+});
+
+it('counts the HTML inputs that will be serialized', async () => {
+	const mock = fakeAdobe();
+	const corsair = createCorsair({ plugins: [adobepdfservices(options)] });
+	await expect(
+		corsair.adobepdfservices.api.htmlToPdf.submit({
+			job: { assetID: undefined },
+		}),
+	).rejects.toThrow('exactly one HTML asset ID or URL');
+	expect(mock).not.toHaveBeenCalled();
+	await corsair.adobepdfservices.api.htmlToPdf.submit({
+		job: { assetID: asset, inputUrl: undefined },
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]?.[1]?.body))).toEqual({
+		assetID: asset,
+	});
+});
+
+it('rejects a JSON read containing an empty or malformed body', async () => {
+	const mock = fakeAdobe();
+	const corsair = createCorsair({ plugins: [adobepdfservices(options)] });
+	await corsair.adobepdfservices.api.assets.getMetadata({ assetId: asset });
+	for (const body of ['', '{"type":']) {
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		await expect(
+			corsair.adobepdfservices.api.assets.getMetadata({ assetId: asset }),
+		).rejects.toThrow('response did not match');
+	}
 });
 
 it('prefers the stored client ID and region and falls back to the default secret independently', async () => {

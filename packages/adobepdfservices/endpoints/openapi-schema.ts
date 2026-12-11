@@ -500,15 +500,56 @@ function buildOutputSchema(
 	if (operation.response === 'empty')
 		return AdobePdfServicesEmptyResponseSchema;
 	if (operation.response === 'file') return FileOutputSchema;
+	if (operation.id.endsWith('.submit')) {
+		return z.union([
+			z.strictObject({ jobID: z.string().min(1), status: z.number().int() }),
+			z.strictObject({
+				status: z.number().int(),
+				responseUnrecognized: z
+					.literal(true)
+					.describe(
+						'Adobe accepted the request without a usable job ID. Do not submit it again automatically.',
+					),
+			}),
+		]);
+	}
 	// The top-level response stays non-null: a null or empty body is malformed.
 	const schema = schemaFromOpenApi(
 		operation.output,
 		'response',
 		definitionCache,
 	);
-	return operation.method === 'GET'
-		? z.union([AdobePdfServicesEmptyResponseSchema, schema])
-		: schema;
+	if (!operation.id.endsWith('.getStatus')) return schema;
+	const output = resolve(operation.output);
+	if (!isRecord(output) || !Array.isArray(output.oneOf)) return schema;
+	const byStatus = new Map<string, z.ZodType>(
+		output.oneOf.flatMap((member) => {
+			if (!isRecord(member) || typeof member.$ref !== 'string') return [];
+			const status =
+				member.$ref === 'inprogress'
+					? 'in progress'
+					: member.$ref === 'failed'
+						? 'failed'
+						: 'done';
+			return [
+				[
+					status,
+					schemaFromOpenApi(member, 'response', definitionCache),
+				] as const,
+			];
+		}),
+	);
+	return schema.superRefine((value, ctx) => {
+		if (!isRecord(value) || typeof value.status !== 'string') return;
+		const branch = byStatus.get(value.status);
+		if (branch && !branch.safeParse(value).success) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['status'],
+				message: 'Response fields do not match the Adobe job status',
+			});
+		}
+	});
 }
 
 export function getAdobePdfServicesOutputSchema(id: string): z.ZodType {

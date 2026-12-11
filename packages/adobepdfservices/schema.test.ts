@@ -115,6 +115,7 @@ describe('schemas', () => {
 		const failed: string[] = [];
 		for (const operation of adobepdfservicesOperations) {
 			if (operation.response !== 'json') continue;
+			if (operation.id.endsWith('.submit')) continue;
 			const output = operation.output ?? {};
 			const resolved =
 				typeof output.$ref === 'string'
@@ -132,6 +133,58 @@ describe('schemas', () => {
 		}
 		expect(failed).toEqual([]);
 	});
+
+	it('validates fields in the failed job status branch', () => {
+		const schema = getAdobePdfServicesOutputSchema('compressPdf.getStatus');
+		expect(schema.safeParse({ status: 'failed', error: 42 }).success).toBe(
+			false,
+		);
+		expect(
+			schema.safeParse({
+				status: 'failed',
+				error: { code: 'CORRUPT_DOCUMENT' },
+			}).success,
+		).toBe(true);
+		expect(schema.safeParse({ status: 'queued' }).success).toBe(true);
+	});
+
+	it('requires every external Combine PDF item to have an input', () => {
+		const schema = getAdobePdfServicesInputSchema('combinePdf.submit');
+		expect(schema.safeParse({ job: { inputs: [{}, {}] } }).success).toBe(false);
+		expect(
+			schema.safeParse({
+				job: {
+					inputs: [{ input: { uri: 'https://example.com/example.pdf' } }],
+				},
+			}).success,
+		).toBe(true);
+	});
+
+	it.each([[{}], [[{ section: {} }]]])(
+		'accepts documented fragment forms in both modes',
+		(fragments) => {
+			const schema = getAdobePdfServicesInputSchema(
+				'documentGeneration.submit',
+			);
+			expect(
+				schema.safeParse({
+					job: {
+						assetID: 'urn:aaid:AS:UE1:example',
+						jsonDataForMerge: {},
+						fragments,
+					},
+				}).success,
+			).toBe(true);
+			expect(
+				schema.safeParse({
+					job: {
+						input: { uri: 'https://example.com/template.docx' },
+						params: { jsonDataForMerge: {}, fragments },
+					},
+				}).success,
+			).toBe(true);
+		},
+	);
 });
 
 describe('risk levels (R8)', () => {
