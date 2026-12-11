@@ -48,7 +48,7 @@ pnpm add @corsair-dev/luma
 | `events.cancel` | `luma.api.events.cancel` | `destructive` | Permanently cancel an event, notify guests, and refund paid guests when requested. |
 | `events.create` | `luma.api.events.create` | `write` | Events created with a team calendar or organization API key have no host, so no one hosting the event gets notified about registrations (guests still get their confirmations). |
 | `events.get` | `luma.api.events.get` | `read` | Return details about an event. |
-| `events.update` | `luma.api.events.update` | `write` | Update Event in Luma. |
+| `events.update` | `luma.api.events.update` | `destructive` | Update an event. Changes to the time or location can notify guests. |
 | `eventTags.apply` | `luma.api.eventTags.apply` | `write` | Apply a tag to events on the calendar, including external events. |
 | `eventTags.create` | `luma.api.eventTags.create` | `write` | Create an event tag on the calendar. |
 | `eventTags.delete` | `luma.api.eventTags.delete` | `destructive` | Delete Event Tag in Luma. |

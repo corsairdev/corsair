@@ -14,8 +14,9 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-it('marks invitations and welcome emails destructive', () => {
+it('marks operations that can send event and membership emails destructive', () => {
 	const { endpointMeta } = luma({ key });
+	expect(endpointMeta?.['events.update']?.riskLevel).toBe('destructive');
 	expect(endpointMeta?.['hosts.add']?.riskLevel).toBe('destructive');
 	expect(endpointMeta?.['membershipMembers.add']?.riskLevel).toBe(
 		'destructive',

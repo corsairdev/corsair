@@ -4556,7 +4556,11 @@ export const meta = {
 		description:
 			'Events created with a team calendar or organization API key have no host, so no one hosting the event gets notified about registrations (guests still get their confirmations).',
 	},
-	'events.update': { riskLevel: 'write', description: 'Update Event in Luma.' },
+	'events.update': {
+		riskLevel: 'destructive',
+		description:
+			'Update an event. Changes to the time or location can notify guests.',
+	},
 	'guests.updateStatus': {
 		riskLevel: 'destructive',
 		description: 'Update a guest’s status.',
