@@ -81,8 +81,20 @@ function isAnnotationOnly(value: unknown): value is OpenApiDocument {
 
 function withDescription(schema: z.ZodType, value: OpenApiDocument) {
 	return typeof value.description === 'string'
-		? schema.describe(value.description)
+		? schema.describe(mollieDocLinks(value.description))
 		: schema;
+}
+
+/**
+ * Mollie's spec links its own pages relatively (`[customer](get-customer)`,
+ * `[terminals](ref:terminals-api)`), which break anywhere but docs.mollie.com.
+ * They are pointed at docs.mollie.com/reference.
+ */
+export function mollieDocLinks(text: string): string {
+	return text.replace(
+		/\]\((?!https?:|mailto:|\/|#)(?:ref:)?([A-Za-z0-9][\w-]*(?:#[\w-]+)?)\)/g,
+		'](https://docs.mollie.com/reference/$1)',
+	);
 }
 
 /**
@@ -259,6 +271,28 @@ function taggedUnion(members: unknown[], built: z.ZodType[]): z.ZodType {
 	);
 }
 
+/**
+ * A query parameter Mollie takes as a comma-separated list of enum values
+ * (`x-corsair-csv` in the manifest): one value, or several joined with
+ * commas, each one of the listed values.
+ */
+// `unknown` because the enum members come from the manifest's JSON.
+function csvEnumSchema(members: unknown): z.ZodType | undefined {
+	if (!Array.isArray(members)) return undefined;
+	const allowed = members.filter(
+		(member): member is string => typeof member === 'string',
+	);
+	if (allowed.length === 0) return undefined;
+	const known = new Set(allowed);
+	const list = z
+		.string()
+		.refine((text) => text.split(',').every((part) => known.has(part.trim())), {
+			message: `expected one of ${allowed.join(', ')}, or several joined with commas`,
+		});
+	// A `null` member (dispute-embed) still means "not sent".
+	return members.includes(null) ? list.nullable() : list;
+}
+
 /** References being built right now (conversion is synchronous). */
 const building = new Set<string>();
 
@@ -275,6 +309,31 @@ function schemaFromOpenApi(
 	}
 
 	const reference = value.$ref;
+	if (
+		typeof reference === 'string' &&
+		strict &&
+		value['x-corsair-csv'] === true
+	) {
+		const members = mollieDefinitions[reference]?.enum;
+		const csv = csvEnumSchema(members);
+		if (csv && Array.isArray(members)) {
+			// The values are listed in the description, since the type is a string.
+			const values = members
+				.filter((member) => typeof member === 'string')
+				.map((member) => `\`${member}\``)
+				.join(', ');
+			return withDescription(
+				value.nullable === true ||
+					(Array.isArray(value.type) && value.type.includes('null'))
+					? csv.nullable()
+					: csv,
+				{
+					...value,
+					description: `${typeof value.description === 'string' ? `${value.description} ` : ''}One or more of ${values}, joined with commas.`,
+				},
+			);
+		}
+	}
 	if (typeof reference === 'string') {
 		const cacheKey = `${mode}:${reference}`;
 		let schema = cache.get(cacheKey);

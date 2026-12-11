@@ -12,7 +12,7 @@ Part of the [Mollie API reference](/plugins/mollie/api), which lists every opera
 
 `disputes.createDefense`
 
-Beta: the specification may still change. Submits a defense for a dispute. The API stores the defense before it submits the defense to the payment provider asynchronously. Reuse the same idempotency key when you retry a request. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+Beta: the specification may still change. Submits a defense for a dispute. The API stores the defense before it submits the defense to the payment provider asynchronously. Reuse the same idempotency key when you retry a request. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within 24 hours is not done twice. Mollie keeps a dispute key for 24 hours per organization: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -100,7 +100,7 @@ await corsair.mollie.api.disputes.createDefense({
 
 `disputes.createResolution`
 
-Beta: the specification may still change. Accepting the loss is an available action for a dispute. Accepting the loss means that you have no evidence to submit and acknowledge the dispute as lost. The dispute status changes to `lost`. The payment provider may create a chargeback or confirm an existing chargeback. The API processes this request synchronously. The action is irreversible. Reuse the same idempotency key when you retry a request. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+Beta: the specification may still change. Accepting the loss is an available action for a dispute. Accepting the loss means that you have no evidence to submit and acknowledge the dispute as lost. The dispute status changes to `lost`. The payment provider may create a chargeback or confirm an existing chargeback. The API processes this request synchronously. The action is irreversible. Reuse the same idempotency key when you retry a request. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within 24 hours is not done twice. Mollie keeps a dispute key for 24 hours per organization: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -146,7 +146,7 @@ await corsair.mollie.api.disputes.get({ disputeId: 'dsp_5B8cwPMGnU6qLbRvo7qEZo' 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `disputeId` | `string` | Yes | Provide the ID of the related dispute. |
-| `embed` | `evidence \| resolution \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. Separate values with a comma. |
+| `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. Separate values with a comma. One or more of `evidence`, `resolution`, joined with commas. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 

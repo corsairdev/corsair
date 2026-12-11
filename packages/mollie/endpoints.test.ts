@@ -12,6 +12,7 @@ import { mollieDefinitions, mollieOperations } from './endpoints/manifest';
 import {
 	customerMapKeys,
 	getMollieInputSchema,
+	mollieDocLinks,
 } from './endpoints/openapi-schema';
 import { queryValue } from './endpoints/operations';
 import type { MollieContext } from './index';
@@ -582,5 +583,52 @@ describe('review follow-ups (corsair#3354)', () => {
 				? (profileId.unwrap() as z.ZodType).description
 				: undefined);
 		expect(description).toContain('omit the `profileId` parameter');
+	});
+
+	it('takes comma-separated values Mollie documents, each one checked', () => {
+		const settlements = getMollieInputSchema('settlements.list');
+		expect(settlements.safeParse({ currencies: 'EUR' }).success).toBe(true);
+		expect(settlements.safeParse({ currencies: 'EUR,GBP' }).success).toBe(true);
+		expect(settlements.safeParse({ currencies: 'EUR,XYZ' }).success).toBe(
+			false,
+		);
+		const methods = getMollieInputSchema('methods.list');
+		expect(
+			methods.safeParse({
+				orderLineCategories: 'eco,meal',
+				includeWallets: 'applepay,googlepay',
+			}).success,
+		).toBe(true);
+		const disputes = getMollieInputSchema('disputes.get');
+		expect(
+			disputes.safeParse({
+				disputeId: 'dsp_5B8cwPMGnU6qLbRvo7qEZo',
+				embed: 'evidence,resolution',
+			}).success,
+		).toBe(true);
+		expect(
+			disputes.safeParse({
+				disputeId: 'dsp_5B8cwPMGnU6qLbRvo7qEZo',
+				embed: 'evidence,payments',
+			}).success,
+		).toBe(false);
+	});
+
+	it('sends a comma-separated query value as given', async () => {
+		reply(200, { count: 0, _embedded: { settlements: [] }, _links: {} });
+		await callLanded('settlements.list', { currencies: 'EUR,GBP' });
+		expect(new URL(calls[0]?.url ?? '').searchParams.get('currencies')).toBe(
+			'EUR,GBP',
+		);
+	});
+
+	it("points Mollie's relative doc links at docs.mollie.com", () => {
+		expect(
+			mollieDocLinks(
+				'the [customer](get-customer), [terminals](ref:terminals-api), [office](common-data-types#legal-entity), [site](https://mollie.com) and [here](/plugins/mollie)',
+			),
+		).toBe(
+			'the [customer](https://docs.mollie.com/reference/get-customer), [terminals](https://docs.mollie.com/reference/terminals-api), [office](https://docs.mollie.com/reference/common-data-types#legal-entity), [site](https://mollie.com) and [here](/plugins/mollie)',
+		);
 	});
 });

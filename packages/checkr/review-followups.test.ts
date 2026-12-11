@@ -123,3 +123,12 @@ it('needs approval for reads that hand out candidate document links', () => {
 		expect(checkrEndpointMeta[id].riskLevel).toBe('destructive');
 	}
 });
+
+it('says a landed write had an unreadable body, without the body', async () => {
+	answer(201, '{"id": "c_1", "email": "john.smith@gmail.com"');
+	const result = await createCheckrOperation('candidates.create')(context(), {
+		email: 'john.smith@gmail.com',
+	});
+	expect(result).toMatchObject({ success: true, responseUnreadable: true });
+	expect(JSON.stringify(result)).not.toContain('john.smith');
+});
