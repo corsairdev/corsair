@@ -359,6 +359,7 @@ export const BaseProviders = [
 	'emailable',
 	'emailoctopus',
 	'emelia',
+	'employmenthero',
 	'encodian',
 	'endorsal',
 	'enginemailer',
@@ -1574,6 +1575,7 @@ export const ProviderDisplayNames = {
 	emailable: 'Emailable',
 	emailoctopus: 'EmailOctopus',
 	emelia: 'Emelia',
+	employmenthero: 'Employment Hero',
 	encodian: 'Encodian',
 	endorsal: 'Endorsal',
 	enginemailer: 'Enginemailer',
@@ -2796,6 +2798,7 @@ export type AllProviders =
 	| 'emailable'
 	| 'emailoctopus'
 	| 'emelia'
+	| 'employmenthero'
 	| 'encodian'
 	| 'endorsal'
 	| 'enginemailer'

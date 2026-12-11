@@ -1,0 +1,846 @@
+---
+title: "Employment Hero API: Goal"
+sidebarTitle: "Goal"
+description: "Employment Hero API reference for Goal: 15 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`goal.create`
+
+Goals.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.goal.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Improve customer satisfaction to 90%',
+	goal_type: 'company',
+	owner_id: '724ec1f7-ebe9-4af6-84bf-7f071167007a',
+	due_date: '2026-12-31',
+	description: 'Drive NPS and CSAT scores by improving product quality and support response times.',
+	visibility_type: 'everyone',
+	feed_to_parent: false,
+	attachment_ids: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The UUID of the organisation to create the goal in. |
+| `name` | `string` | Yes | The title of the goal (max 255 characters). |
+| `goal_type` | `string` | Yes | The type of the goal. |
+| `owner_id` | `string` | Yes | The UUID of the employee who owns this goal. |
+| `due_date` | `string` | Yes | The due date of the goal in ISO 8601 format (`YYYY-MM-DD`). Must be a future date. |
+| `description` | `string` | No | A longer description providing context or explanation for the goal. |
+| `parent_id` | `string` | No | The UUID of an existing goal to align this goal to. |
+| `group_id` | `string` | No | The UUID of the group to associate with this goal. Required when `goal_type=group`. |
+| `feed_to_parent` | `boolean` | No | When `true`, this goal's progress rolls up into the parent goal's progress calculation. Ignored if `parent_id` is not set. Default: `false`. |
+| `visibility_type` | `everyone \| participants \| groups` | No | Who can see the goal. - `everyone` — visible to all organisation members - `participants` — visible only to the owner and key result collaborators - `groups` — visible only to members of the associated group (only valid when `goal_type=group`) Default: `participants` |
+| `attachment_ids` | `string[]` | No | An array of file IDs to attach to this goal. IDs are obtained from the [Upload a File](#upload-goal-files) endpoint. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createByKeyResults
+
+`goal.createByKeyResults`
+
+Key Results.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.goal.createByKeyResults({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	goal_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Increase NPS score to 70',
+	unit: 'numerical',
+	start_value: 45,
+	target_value: 70,
+	due_date: '2026-12-31',
+	owner_id: '724ec1f7-ebe9-4af6-84bf-7f071167007a',
+	collaborators: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The UUID of the organisation the goal belongs to. |
+| `goal_id` | `string` | Yes | The UUID of the goal to create the key result under. |
+| `name` | `string` | Yes | The name of the key result. |
+| `description` | `string` | No | A longer description providing context for the key result. |
+| `unit` | `numerical \| percentage \| monetary \| complete` | Yes | The unit type used to measure progress. Determines how `start_value`, `target_value`, and check-in values are interpreted. - `numerical` — a plain number - `percentage` — a percentage from 0-100 - `monetary` — a currency amount; requires `sub_unit` - `complete` — a boolean-style 0/1 completion marker |
+| `sub_unit` | `string` | No | The ISO currency code (e.g. `AUD`, `USD`) used to display the value. Required when `unit` is `monetary`. |
+| `start_value` | `number` | Yes | The starting value of the key result. Must differ from `target_value`. |
+| `target_value` | `number` | Yes | The target value to achieve. Must differ from `start_value`. |
+| `due_date` | `string` | Yes | The due date of the key result in ISO 8601 format (`YYYY-MM-DD`). Must be a future date, and cannot be after the due date of the parent goal. |
+| `owner_id` | `string` | Yes | The UUID of the employee who owns this key result. |
+| `collaborators` | `string[]` | No | The UUIDs of employees collaborating on this key result. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`goal.delete`
+
+Delete goal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.goal.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', goal_id: 'ba967883-a3db-44a0-b807-bfac746599f7', key_result_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The UUID of the organisation the goal belongs to. |
+| `goal_id` | `string` | Yes | The UUID of the goal the key result belongs to. |
+| `key_result_id` | `string` | Yes | The UUID of the key result to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteByGoals
+
+`goal.deleteByGoals`
+
+Delete goal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.goal.deleteByGoals({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', goal_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The UUID of the organisation the goal belongs to. |
+| `goal_id` | `string` | Yes | The UUID of the goal to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`goal.get`
+
+Get goal.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.goal.get({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', goal_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The UUID of the organisation the goal belongs to. |
+| `goal_id` | `string` | Yes | The UUID of the goal to retrieve. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByKeyResults
+
+`goal.getByKeyResults`
+
+Get goal.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.goal.getByKeyResults({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', goal_id: 'ba967883-a3db-44a0-b807-bfac746599f7', key_result_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The UUID of the organisation the goal belongs to. |
+| `goal_id` | `string` | Yes | The UUID of the goal the key result belongs to. |
+| `key_result_id` | `string` | Yes | The UUID of the key result to retrieve. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`goal.list`
+
+Goals. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.goal.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The UUID of the organisation to retrieve goals for. |
+| `goal_type` | `company \| group \| individual` | No | Filter by goal type. |
+| `health_status` | `on_track \| making_progress \| off_track` | No | Filter by health status. |
+| `status` | `active \| archived` | No | Filter goals by status. |
+| `owner_id` | `string` | No | Filter by the UUID of the goal owner. |
+| `group_id` | `string` | No | Filter by the UUID of the group (team) associated with the goal. Only relevant for `goal_type=group`. |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      goal_type?: string | null,
+      description?: string | null | null,
+      owner_id?: string | null | null,
+      owner_name?: string | null | null,
+      creator_id?: string | null | null,
+      creator_name?: string | null | null,
+      due_date?: string | null | null,
+      health_status?: string | null | null,
+      visibility_type?: string | null,
+      parent_id?: string | null | null,
+      parent_name?: string | null | null,
+      feed_to_parent?: boolean | null,
+      repeat_frequency?: string | null,
+      repeated_from_id?: string | null | null,
+      group_id?: string | null | null,
+      group_name?: string | null | null,
+      status?: string | null,
+      progress?: number | null | null,
+      key_results_count?: number | null,
+      children_count?: number | null,
+      attachments?: {
+        id?: number | null,
+        name?: string | null,
+        url?: string | null
+      }[] | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByComments
+
+`goal.listByComments`
+
+Comments. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.goal.listByComments({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', goal_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The UUID of the organisation the goal belongs to. |
+| `goal_id` | `string` | Yes | The UUID of the goal to retrieve comments for. |
+| `page_index` | `any` | No | — |
+| `item_per_page` | `any` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      content?: string | null,
+      creator_id?: string | null | null,
+      creator_name?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      checkin_changes?: {
+        target_type?: string | null,
+        title?: string | null | null,
+        health_status?: {
+          from?: string | null,
+          to?: string | null
+        } | null,
+        metric?: {
+          from?: number | null,
+          to?: number | null,
+          unit_type?: string | null,
+          unit?: string | null
+        } | null
+      } | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: any | null,
+    total_pages?: any | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByKeyResults
+
+`goal.listByKeyResults`
+
+Key Results. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.goal.listByKeyResults({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', goal_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The UUID of the organisation the goal belongs to. |
+| `goal_id` | `string` | Yes | The UUID of the goal to retrieve key results for. |
+| `status` | `string` | No | Filter key results by status. |
+| `health_status` | `string` | No | Filter by health status. |
+| `page_index` | `any` | No | — |
+| `item_per_page` | `any` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      unit_type?: string | null,
+      unit?: string | null,
+      start_value?: number | null,
+      target_value?: number | null,
+      current_value?: number | null,
+      due_date?: string | null,
+      health_status?: string | null,
+      status?: string | null,
+      progress?: number | null,
+      owner_id?: string | null,
+      owner_name?: string | null,
+      creator_id?: string | null,
+      creator_name?: string | null,
+      goal_id?: string | null,
+      goal_name?: string | null,
+      collaborators?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: any | null,
+    total_pages?: any | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`goal.update`
+
+Update goal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.goal.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	goal_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Improve customer satisfaction to 90%',
+	due_date: '2026-12-31',
+	goal_type: 'company',
+	visibility_type: 'everyone',
+	owner_id: '724ec1f7-ebe9-4af6-84bf-7f071167007a',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The UUID of the organisation the goal belongs to. |
+| `goal_id` | `string` | Yes | The UUID of the goal to update. |
+| `name` | `string` | No | The name of the goal. Cannot be blank if provided. |
+| `description` | `string` | No | The description of the goal. |
+| `due_date` | `string` | No | The due date of the goal in ISO 8601 format (`YYYY-MM-DD`). Must not be earlier than the due date of any key result on this goal. |
+| `goal_type` | `string` | No | The type of the goal. |
+| `owner_id` | `string` | No | The UUID of the member to set as the goal owner. Must be a member of the organisation; returns 404 if not found. |
+| `parent_id` | `string` | No | The UUID of the goal to align this goal under. Must be a visible goal within the organisation; returns 404 if not found or not accessible. |
+| `group_id` | `string` | No | The UUID of the group to associate with this goal. Only takes effect when `goal_type` is (or is already) `group`. Returns 404 if the group is not found in the organisation. |
+| `visibility_type` | `everyone \| groups \| participants` | No | Who can see the goal. `everyone` is visible to all organisation members; `participants` is visible only to the owner and key result collaborators; `groups` is visible only to members of the associated group (only valid for `goal_type=group`). |
+| `feed_to_parent` | `boolean` | No | Whether progress on this goal feeds into the parent goal's progress. |
+| `attachment_ids` | `string[]` | No | The complete set of file UUIDs to attach to the goal. **Replaces** the existing attachment set — any attachment not included is removed. Pass an empty array (`[]`) to remove all attachments. Omit this field entirely to leave attachments unchanged. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateByKeyResults
+
+`goal.updateByKeyResults`
+
+Update goal.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.goal.updateByKeyResults({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	goal_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	key_result_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	target_value: 80,
+	due_date: '2026-09-30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The UUID of the organisation the goal belongs to. |
+| `goal_id` | `string` | Yes | The UUID of the goal the key result belongs to. |
+| `key_result_id` | `string` | Yes | The UUID of the key result to update. |
+| `name` | `string` | No | The name of the key result. |
+| `description` | `string` | No | A longer description providing context for the key result. |
+| `unit` | `numerical \| percentage \| monetary \| complete` | No | The unit type used to measure progress. Determines how `start_value`, `target_value`, and check-in values are interpreted. - `numerical` — a plain number - `percentage` — a percentage from 0-100 - `monetary` — a currency amount; requires `sub_unit` - `complete` — a boolean-style 0/1 completion marker |
+| `sub_unit` | `string` | No | The ISO currency code (e.g. `AUD`, `USD`) used to display the value. |
+| `start_value` | `number` | No | The starting value of the key result. Must differ from the effective `target_value`. |
+| `target_value` | `number` | No | The target value to achieve. Must differ from the effective `start_value`. |
+| `due_date` | `string` | No | The due date of the key result in ISO 8601 format (`YYYY-MM-DD`). Must be a future date, and cannot be after the due date of the parent goal. |
+| `owner_id` | `string` | No | The UUID of the employee who owns this key result. |
+| `collaborators` | `string[]` | No | The UUIDs of employees collaborating on this key result. This is a full replacement of the existing collaborators list. |
+| `current_value` | `number` | No | Not updatable via this endpoint — use the check-in flow to record progress. Including this field returns a `422` error. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMany
+
+`goal.updateMany`
+
+Archive Status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.goal.updateMany({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	goal_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	key_result_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	status: 'archived',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The UUID of the organisation the goal belongs to. |
+| `goal_id` | `string` | Yes | The UUID of the goal the key result belongs to. |
+| `key_result_id` | `string` | Yes | The UUID of the key result to archive or unarchive. |
+| `status` | `string` | Yes | The desired archive state of the key result. Use `archived` to archive the key result, or `active` to unarchive it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    success?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateManyByArchiveStatus
+
+`goal.updateManyByArchiveStatus`
+
+Archive Status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.goal.updateManyByArchiveStatus({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	goal_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	status: 'archived',
+	reason: 'Goal superseded by Q3 strategy',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The UUID of the organisation the goal belongs to. |
+| `goal_id` | `string` | Yes | The UUID of the goal to archive or unarchive. |
+| `status` | `string` | Yes | The desired archive state of the goal. Use `archived` to archive the goal, or `active` to unarchive it. |
+| `reason` | `string` | No | An optional reason for archiving the goal. When provided, the reason is recorded as a comment on the goal. Ignored when `status` is `active`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    success?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateManyByStatus
+
+`goal.updateManyByStatus`
+
+Status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.goal.updateManyByStatus({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	goal_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	key_result_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	current_value: 60,
+	health_status: 'on_track',
+	comment: 'Behind schedule due to resource constraints in Q2.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The UUID of the organisation the goal belongs to. |
+| `goal_id` | `string` | Yes | The UUID of the goal the key result belongs to. |
+| `key_result_id` | `string` | Yes | The UUID of the key result to check in on. |
+| `current_value` | `number` | Yes | The new current value for the key result. For key results using the `complete` unit type, only `0` or `1` is accepted. |
+| `health_status` | `string` | Yes | The health status to record for this check-in. Allowed values: `on_track`, `making_progress`, `off_track`. |
+| `comment` | `string` | No | An optional comment to include with the check-in. Maximum 5,000 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateManyByStatusPatch
+
+`goal.updateManyByStatusPatch`
+
+Status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.goal.updateManyByStatusPatch({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	goal_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	health_status: 'on_track',
+	comment: 'Behind schedule due to resource constraints in Q2.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The UUID of the organisation the goal belongs to. |
+| `goal_id` | `string` | Yes | The UUID of the goal to check in on. |
+| `health_status` | `string` | Yes | The health status to record for this check-in. Allowed values: `on_track`, `making_progress`, `off_track`. |
+| `comment` | `string` | No | An optional comment to include with the check-in. Maximum 5,000 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
