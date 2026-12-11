@@ -1,0 +1,843 @@
+---
+title: "Azure Blob Storage API reference"
+sidebarTitle: "API"
+description: "API reference for Azure Blob Storage: every `azureblobstorage.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getInfo
+
+`account.getInfo`
+
+Read the storage account kind, SKU and hierarchical namespace flag.
+
+**Risk:** `read`
+
+```ts
+await corsair.azureblobstorage.api.account.getInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `kind` | `string` | No | — |
+| `sku` | `string` | No | — |
+| `hierarchicalNamespace` | `boolean` | No | — |
+
+
+
+---
+
+## Blobs
+
+### delete
+
+`blobs.delete`
+
+Delete a blob or a specific snapshot or version. The deleteSnapshots option controls whether the base blob or only its snapshots are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.azureblobstorage.api.blobs.delete({ container: 'mycontainer', blob: 'myblob', deleteSnapshots: 'include' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+| `blob` | `string` | Yes | Blob name, including any slash-separated virtual directories |
+| `snapshot` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `ifMatch` | `string` | No | — |
+| `ifNoneMatch` | `string` | No | — |
+| `deleteSnapshots` | `include \| only` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `etag` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+| `contentType` | `string` | No | — |
+| `contentLength` | `number` | No | — |
+| `blobType` | `string` | No | — |
+| `accessTier` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `snapshot` | `string` | No | — |
+| `metadataNames` | `string[]` | Yes | — |
+
+
+
+---
+
+### download
+
+`blobs.download`
+
+Read blob contents as base64. The maximum response is 25 MiB and a byte range can read part of a larger blob.
+
+**Risk:** `read`
+
+```ts
+await corsair.azureblobstorage.api.blobs.download({ container: 'mycontainer', blob: 'myblob' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+| `blob` | `string` | Yes | Blob name, including any slash-separated virtual directories |
+| `snapshot` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `ifMatch` | `string` | No | — |
+| `ifNoneMatch` | `string` | No | — |
+| `range` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `etag` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+| `contentType` | `string` | No | — |
+| `contentLength` | `number` | No | — |
+| `blobType` | `string` | No | — |
+| `accessTier` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `snapshot` | `string` | No | — |
+| `metadataNames` | `string[]` | Yes | — |
+| `base64` | `string` | Yes | — |
+
+
+
+---
+
+### getProperties
+
+`blobs.getProperties`
+
+Read the blob ETag, content properties and allowed metadata names.
+
+**Risk:** `read`
+
+```ts
+await corsair.azureblobstorage.api.blobs.getProperties({ container: 'mycontainer', blob: 'myblob' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+| `blob` | `string` | Yes | Blob name, including any slash-separated virtual directories |
+| `snapshot` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `ifMatch` | `string` | No | — |
+| `ifNoneMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `etag` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+| `contentType` | `string` | No | — |
+| `contentLength` | `number` | No | — |
+| `blobType` | `string` | No | — |
+| `accessTier` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `snapshot` | `string` | No | — |
+| `metadataNames` | `string[]` | Yes | — |
+
+
+
+---
+
+### getTags
+
+`blobs.getTags`
+
+Read the index tags for a blob and omit credential-like keys and signed values.
+
+**Risk:** `read`
+
+```ts
+await corsair.azureblobstorage.api.blobs.getTags({ container: 'mycontainer', blob: 'myblob' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+| `blob` | `string` | Yes | Blob name, including any slash-separated virtual directories |
+| `snapshot` | `string` | No | — |
+| `versionId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`blobs.list`
+
+List blobs by prefix with an optional delimiter. Use nextMarker to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.azureblobstorage.api.blobs.list({ container: 'mycontainer', maxResults: 3, prefix: 'blob' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+| `prefix` | `string` | No | — |
+| `marker` | `string` | No | — |
+| `maxResults` | `number` | No | — |
+| `delimiter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blobs` | `object[]` | Yes | — |
+| `prefixes` | `string[]` | Yes | — |
+| `nextMarker` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="blobs full type">
+
+```text
+{
+  name: string,
+  etag?: string,
+  contentLength?: number,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setMetadata
+
+`blobs.setMetadata`
+
+Replace all metadata on a blob. Pass ifMatch with the current ETag to guard against a concurrent update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.azureblobstorage.api.blobs.setMetadata({
+	container: 'mycontainer',
+	blob: 'myblob',
+	metadata: { docType: 'text' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+| `blob` | `string` | Yes | Blob name, including any slash-separated virtual directories |
+| `metadata` | `Record<string, string>` | Yes | — |
+| `ifMatch` | `string` | No | — |
+| `ifNoneMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `etag` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+| `contentType` | `string` | No | — |
+| `contentLength` | `number` | No | — |
+| `blobType` | `string` | No | — |
+| `accessTier` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `snapshot` | `string` | No | — |
+| `metadataNames` | `string[]` | Yes | — |
+
+
+
+---
+
+### setTags
+
+`blobs.setTags`
+
+Replace all blob index tags. An empty array clears those tags.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.azureblobstorage.api.blobs.setTags({
+	container: 'mycontainer',
+	blob: 'myblob',
+	tags: [{ key: 'Content', value: 'image' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+| `blob` | `string` | Yes | Blob name, including any slash-separated virtual directories |
+| `tags` | `object[]` | Yes | — |
+| `ifTags` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `etag` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+| `contentType` | `string` | No | — |
+| `contentLength` | `number` | No | — |
+| `blobType` | `string` | No | — |
+| `accessTier` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `snapshot` | `string` | No | — |
+| `metadataNames` | `string[]` | Yes | — |
+
+
+
+---
+
+### setTier
+
+`blobs.setTier`
+
+Change a block blob access tier. Archive affects online access and rehydration can incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.azureblobstorage.api.blobs.setTier({ container: 'mycontainer', blob: 'myblob', tier: 'Cool' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+| `blob` | `string` | Yes | Blob name, including any slash-separated virtual directories |
+| `snapshot` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `tier` | `Hot \| Cool \| Cold \| Archive` | Yes | — |
+| `rehydratePriority` | `High \| Standard` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `etag` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+| `contentType` | `string` | No | — |
+| `contentLength` | `number` | No | — |
+| `blobType` | `string` | No | — |
+| `accessTier` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `snapshot` | `string` | No | — |
+| `metadataNames` | `string[]` | Yes | — |
+
+
+
+---
+
+### snapshot
+
+`blobs.snapshot`
+
+Create a read-only snapshot. Storage for retained snapshots can incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.azureblobstorage.api.blobs.snapshot({ container: 'mycontainer', blob: 'myblob' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+| `blob` | `string` | Yes | Blob name, including any slash-separated virtual directories |
+| `metadata` | `Record<string, string>` | No | — |
+| `ifMatch` | `string` | No | — |
+| `ifNoneMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `etag` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+| `contentType` | `string` | No | — |
+| `contentLength` | `number` | No | — |
+| `blobType` | `string` | No | — |
+| `accessTier` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `snapshot` | `string` | No | — |
+| `metadataNames` | `string[]` | Yes | — |
+
+
+
+---
+
+### undelete
+
+`blobs.undelete`
+
+Restore a soft-deleted blob and any soft-deleted snapshots.
+
+**Risk:** `write`
+
+```ts
+await corsair.azureblobstorage.api.blobs.undelete({ container: 'mycontainer', blob: 'myblob' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+| `blob` | `string` | Yes | Blob name, including any slash-separated virtual directories |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `etag` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+| `contentType` | `string` | No | — |
+| `contentLength` | `number` | No | — |
+| `blobType` | `string` | No | — |
+| `accessTier` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `snapshot` | `string` | No | — |
+| `metadataNames` | `string[]` | Yes | — |
+
+
+
+---
+
+### upload
+
+`blobs.upload`
+
+Write or replace a block blob with up to 25 MiB of base64 content. Use ifNoneMatch with * to require a new blob.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.azureblobstorage.api.blobs.upload({
+	container: 'mycontainer',
+	blob: 'myblob',
+	base64: 'SGVsbG8sIFdvcmxkIQ==',
+	contentType: 'text/plain',
+	ifNoneMatch: '*',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+| `blob` | `string` | Yes | Blob name, including any slash-separated virtual directories |
+| `base64` | `string` | Yes | — |
+| `contentType` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `ifMatch` | `string` | No | — |
+| `ifNoneMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `etag` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+| `contentType` | `string` | No | — |
+| `contentLength` | `number` | No | — |
+| `blobType` | `string` | No | — |
+| `accessTier` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `snapshot` | `string` | No | — |
+| `metadataNames` | `string[]` | Yes | — |
+
+
+
+---
+
+## Containers
+
+### create
+
+`containers.create`
+
+Create a private storage container with optional metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.azureblobstorage.api.containers.create({ container: 'mycontainer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+| `metadata` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `etag` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+| `contentType` | `string` | No | — |
+| `contentLength` | `number` | No | — |
+| `blobType` | `string` | No | — |
+| `accessTier` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `snapshot` | `string` | No | — |
+| `metadataNames` | `string[]` | Yes | — |
+
+
+
+---
+
+### delete
+
+`containers.delete`
+
+Delete a container and the blobs it contains.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.azureblobstorage.api.containers.delete({ container: 'mycontainer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+| `ifUnmodifiedSince` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `etag` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+| `contentType` | `string` | No | — |
+| `contentLength` | `number` | No | — |
+| `blobType` | `string` | No | — |
+| `accessTier` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `snapshot` | `string` | No | — |
+| `metadataNames` | `string[]` | Yes | — |
+
+
+
+---
+
+### getMetadata
+
+`containers.getMetadata`
+
+List the metadata names defined on one container.
+
+**Risk:** `read`
+
+```ts
+await corsair.azureblobstorage.api.containers.getMetadata({ container: 'mycontainer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `etag` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+| `contentType` | `string` | No | — |
+| `contentLength` | `number` | No | — |
+| `blobType` | `string` | No | — |
+| `accessTier` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `snapshot` | `string` | No | — |
+| `metadataNames` | `string[]` | Yes | — |
+
+
+
+---
+
+### getProperties
+
+`containers.getProperties`
+
+Read system properties and allowed metadata names for one container.
+
+**Risk:** `read`
+
+```ts
+await corsair.azureblobstorage.api.containers.getProperties({ container: 'mycontainer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `etag` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+| `contentType` | `string` | No | — |
+| `contentLength` | `number` | No | — |
+| `blobType` | `string` | No | — |
+| `accessTier` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `snapshot` | `string` | No | — |
+| `metadataNames` | `string[]` | Yes | — |
+
+
+
+---
+
+### list
+
+`containers.list`
+
+List containers by prefix and use nextMarker to fetch another page.
+
+**Risk:** `read`
+
+```ts
+await corsair.azureblobstorage.api.containers.list({ maxResults: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefix` | `string` | No | — |
+| `marker` | `string` | No | — |
+| `maxResults` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containers` | `object[]` | Yes | — |
+| `nextMarker` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="containers full type">
+
+```text
+{
+  name: string,
+  etag?: string,
+  lastModified?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### restore
+
+`containers.restore`
+
+Restore a soft-deleted container using its deletion version.
+
+**Risk:** `write`
+
+```ts
+await corsair.azureblobstorage.api.containers.restore({ container: 'mycontainer', deletedVersion: '01D58C7B0DF23E00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+| `deletedVersion` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `etag` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+| `contentType` | `string` | No | — |
+| `contentLength` | `number` | No | — |
+| `blobType` | `string` | No | — |
+| `accessTier` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `snapshot` | `string` | No | — |
+| `metadataNames` | `string[]` | Yes | — |
+
+
+
+---
+
+### setMetadata
+
+`containers.setMetadata`
+
+Replace all metadata on a container. An empty object clears it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.azureblobstorage.api.containers.setMetadata({
+	container: 'mycontainer',
+	metadata: { docType: 'text' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container` | `string` | Yes | Azure container name |
+| `metadata` | `Record<string, string>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `etag` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+| `contentType` | `string` | No | — |
+| `contentLength` | `number` | No | — |
+| `blobType` | `string` | No | — |
+| `accessTier` | `string` | No | — |
+| `versionId` | `string` | No | — |
+| `snapshot` | `string` | No | — |
+| `metadataNames` | `string[]` | Yes | — |
+
+
+
+---

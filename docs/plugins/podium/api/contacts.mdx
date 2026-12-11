@@ -1,0 +1,712 @@
+---
+title: "Podium API: Contacts"
+sidebarTitle: "Contacts"
+description: "Podium API reference for Contacts: 8 `podium.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podium API reference](/plugins/podium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Create a contact. If a contact with the same phone number, email, or conversation uid is found it will update the contact. Required scope: `write_contacts`.
+
+**Risk:** `write`
+
+```ts
+await corsair.podium.api.contacts.create({
+	locations: ['11111111-1111-4111-8111-111111111111'],
+	name: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | The address of the resource |
+| `attributes` | `object[]` | No | List of attribute objects |
+| `contactStatus` | `object` | No | A contact status, you need either the name or uid |
+| `email` | `string` | No | The email address of the resource |
+| `locations` | `string[]` | Yes | List of location UIDs |
+| `name` | `string` | Yes | The name of the resource |
+| `phoneNumber` | `string` | No | The phone number of the resource |
+| `tags` | `string[]` | No | List of tag UIDs |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  addressLine1?: string | null,
+  addressLine2?: string | null,
+  city?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  uid: string,
+  value: string | string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="contactStatus full type">
+
+```text
+{
+  name?: string,
+  uid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contact identifier |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact with a conversation uid, email, or phone number. Required scope: `write_contacts`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podium.api.contacts.delete({ identifier: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Conversation uid, phone number, or email to identify the contact. Phone number should be formatted as '+15555555555' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contact identifier |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get a contact with a conversation uid, email, or phone number. Required scope: `read_contacts`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.contacts.get({ identifier: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Conversation uid, phone number, or email to identify the contact. Phone number should be formatted as '+15555555555' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A contact. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: {
+    addressLine1?: string | null | null,
+    addressLine2?: string | null | null,
+    city?: string | null | null,
+    country?: string | null | null,
+    postalCode?: string | null | null,
+    state?: string | null | null
+  } | null | null,
+  attributes?: (
+    {
+      dataType?: string | null | null,
+      label?: string | null,
+      ownerResource?: {
+        type?: string | null | null,
+        uid?: string | null | null
+      } | null,
+      uid?: string | null,
+      value?: string | number | number | boolean | {
+      } | null | null,
+      values?: string[] | null | null
+    } | null
+  )[] | null,
+  channels?: {
+    createdAt?: string | null | null,
+    identifier?: string | null,
+    label?: string | null | null,
+    marketingOptedInLocationUids?: string[] | null,
+    transactionalOptedOutAt?: string | null | null,
+    type?: string | null | null,
+    updatedAt?: string | null | null
+  }[] | null,
+  conversations?: {
+    uid?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  emails?: string[] | null | null,
+  locations?: {
+    uid?: string | null
+  }[] | null,
+  name?: string | null | null,
+  organization?: {
+    uid?: string | null
+  } | null,
+  phoneNumbers?: string[] | null | null,
+  tags?: (
+    {
+      description?: string | null | null,
+      label?: string | null,
+      uid?: string | null
+    } | null
+  )[] | null,
+  uid?: string | null,
+  updatedAt?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List all contacts. Required scope: `read_contacts`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Retrieves the page of items that comes after the `cursor`. |
+| `limit` | `number` | No | Max number of items to return per request. Defaults to `10`. |
+| `updated_at` | `string` | No | Filter contacts by updated_at. It will retrieve contacts updated after the provided date. Format: `YYYY-MM-DDTHH:MM:SSZ` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    address?: {
+      addressLine1?: string | null | null,
+      addressLine2?: string | null | null,
+      city?: string | null | null,
+      country?: string | null | null,
+      postalCode?: string | null | null,
+      state?: string | null | null
+    } | null | null,
+    attributes?: (
+      {
+        dataType?: string | null | null,
+        label?: string | null,
+        ownerResource?: {
+          type?: string | null | null,
+          uid?: string | null | null
+        } | null,
+        uid?: string | null,
+        value?: string | number | number | boolean | {
+        } | null | null,
+        values?: string[] | null | null
+      } | null
+    )[] | null,
+    channels?: {
+      createdAt?: string | null | null,
+      identifier?: string | null,
+      label?: string | null | null,
+      marketingOptedInLocationUids?: string[] | null,
+      transactionalOptedOutAt?: string | null | null,
+      type?: string | null | null,
+      updatedAt?: string | null | null
+    }[] | null,
+    conversations?: {
+      uid?: string | null
+    }[] | null,
+    createdAt?: string | null,
+    emails?: string[] | null | null,
+    locations?: {
+      uid?: string | null
+    }[] | null,
+    name?: string | null | null,
+    organization?: {
+      uid?: string | null
+    } | null,
+    phoneNumbers?: string[] | null | null,
+    tags?: (
+      {
+        description?: string | null | null,
+        label?: string | null,
+        uid?: string | null
+      } | null
+    )[] | null,
+    uid?: string | null,
+    updatedAt?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  nextCursor?: string | null | null,
+  previousCursor?: string | null | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## optInTransactional
+
+`contacts.optInTransactional`
+
+Opt a contact back in to receiving transactional messages, reversing a previous transactional opt out. This is separate from campaign (marketing) consent. Note: this endpoint requires your application to be whitelisted. Please contact our support team to get your application whitelisted. Required scope: write_contacts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podium.api.contacts.optInTransactional({
+	channel: { identifier: '11111111-1111-4111-8111-111111111111', type: 'PHONE' },
+	locationUid: '11111111-1111-4111-8111-111111111111',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `object` | Yes | — |
+| `locationUid` | `string` | Yes | Podium unique identifier for the location the contact belongs to |
+
+<AccordionGroup>
+<Accordion title="channel full type">
+
+```text
+{
+  identifier: string,
+  type: PHONE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contact identifier |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## optOut
+
+`contacts.optOut`
+
+Opt out a contact from receiving campaign messages. Note: this endpoint requires your application to be whitelisted. Please contact our support team to get your application whitelisted. Required scope: write_contacts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podium.api.contacts.optOut({
+	channel: { identifier: '11111111-1111-4111-8111-111111111111', type: 'PHONE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="channel full type">
+
+```text
+{
+  identifier: string,
+  type: PHONE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A contact. |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: {
+    addressLine1?: string | null | null,
+    addressLine2?: string | null | null,
+    city?: string | null | null,
+    country?: string | null | null,
+    postalCode?: string | null | null,
+    state?: string | null | null
+  } | null | null,
+  attributes?: (
+    {
+      dataType?: string | null | null,
+      label?: string | null,
+      ownerResource?: {
+        type?: string | null | null,
+        uid?: string | null | null
+      } | null,
+      uid?: string | null,
+      value?: string | number | number | boolean | {
+      } | null | null,
+      values?: string[] | null | null
+    } | null
+  )[] | null,
+  channels?: {
+    createdAt?: string | null | null,
+    identifier?: string | null,
+    label?: string | null | null,
+    marketingOptedInLocationUids?: string[] | null,
+    transactionalOptedOutAt?: string | null | null,
+    type?: string | null | null,
+    updatedAt?: string | null | null
+  }[] | null,
+  conversations?: {
+    uid?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  emails?: string[] | null | null,
+  locations?: {
+    uid?: string | null
+  }[] | null,
+  name?: string | null | null,
+  organization?: {
+    uid?: string | null
+  } | null,
+  phoneNumbers?: string[] | null | null,
+  tags?: (
+    {
+      description?: string | null | null,
+      label?: string | null,
+      uid?: string | null
+    } | null
+  )[] | null,
+  uid?: string | null,
+  updatedAt?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## optOutTransactional
+
+`contacts.optOutTransactional`
+
+Opt a contact out of receiving transactional messages, the same state a contact reaches by replying STOP. This is separate from campaign (marketing) consent. Opting out a contact who is already opted out succeeds and changes nothing. Note: this endpoint requires your application to be whitelisted. Please contact our support team to get your application whitelisted. Required scope: write_contacts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podium.api.contacts.optOutTransactional({
+	channel: { identifier: '11111111-1111-4111-8111-111111111111', type: 'PHONE' },
+	locationUid: '11111111-1111-4111-8111-111111111111',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `object` | Yes | — |
+| `locationUid` | `string` | Yes | Podium unique identifier for the location the contact belongs to |
+
+<AccordionGroup>
+<Accordion title="channel full type">
+
+```text
+{
+  identifier: string,
+  type: PHONE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contact identifier |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update a contact with using a conversation uid, email, or phone number as an identifier. Required scope: `write_contacts`.
+
+**Risk:** `write`
+
+```ts
+await corsair.podium.api.contacts.update({ identifier: '11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Conversation uid, phone number, or email to identify the contact. Phone number should be formatted as '+15555555555' |
+| `address` | `object \| null` | No | The address of the resource |
+| `contactStatus` | `object` | No | A contact status, you need either the name or uid |
+| `conversationUid` | `string` | No | Podium unique identifier for conversation. |
+| `email` | `string` | No | The email address of the resource |
+| `locations` | `string[]` | No | List of location UIDs |
+| `name` | `string` | No | The name of the resource |
+| `phoneNumber` | `string` | No | The phone number of the resource |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  addressLine1?: string | null,
+  addressLine2?: string | null,
+  city?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contactStatus full type">
+
+```text
+{
+  name?: string,
+  uid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contact identifier |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

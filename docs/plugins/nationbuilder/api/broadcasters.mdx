@@ -1,0 +1,206 @@
+---
+title: "NationBuilder API: Broadcasters"
+sidebarTitle: "Broadcasters"
+description: "NationBuilder API reference for Broadcasters: 2 `nationbuilder.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [NationBuilder API reference](/plugins/nationbuilder/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`broadcasters.get`
+
+Returns the broadcaster that matches the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.broadcasters.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(mailings \| point_person \| signups \| text_point_person \| voicemail_point_person)[]` | No | Comma-delimited list of sideloaded resources to include as part of the broadcaster response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[broadcasters]` | `(call_type_id \| created_at \| email \| emailer_tags \| emailers_need_followup \| is_bcc \| mailings_count \| name \| new_email_sender_marked_as_prospect \| point_person_id \| receive_email \| received_calls_count \| signup_id \| text_blasts_count \| text_needs_followup \| text_point_person_id \| text_tags \| updated_at \| voicemail_needs_followup \| voicemail_point_person_id \| voicemail_tags)[]` | No | Comma-delimited list of broadcaster attributes to only return in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    call_type_id?: string | null | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    emailer_tags?: string | null | null,
+    emailers_need_followup?: boolean | null,
+    is_bcc?: boolean | null | null,
+    mailings_count?: number | null | null,
+    name?: string | null | null,
+    new_email_sender_marked_as_prospect?: boolean | null | null,
+    point_person_id?: string | null | null,
+    receive_email?: boolean | null,
+    received_calls_count?: number | null | null,
+    signup_id?: string | null | null,
+    text_blasts_count?: number | null | null,
+    text_needs_followup?: boolean | null | null,
+    text_point_person_id?: string | null | null,
+    text_tags?: string | null | null,
+    updated_at?: string | null | null,
+    voicemail_needs_followup?: boolean | null | null,
+    voicemail_point_person_id?: string | null | null,
+    voicemail_tags?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`broadcasters.list`
+
+Lists all broadcasters.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.broadcasters.list({ 'page[number]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(mailings \| point_person \| signups \| text_point_person \| voicemail_point_person)[]` | No | Comma-delimited list of sideloaded resources to include as part of the broadcaster index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[broadcasters]` | `(call_type_id \| created_at \| email \| emailer_tags \| emailers_need_followup \| is_bcc \| mailings_count \| name \| new_email_sender_marked_as_prospect \| point_person_id \| receive_email \| received_calls_count \| signup_id \| text_blasts_count \| text_needs_followup \| text_point_person_id \| text_tags \| updated_at \| voicemail_needs_followup \| voicemail_point_person_id \| voicemail_tags)[]` | No | Comma-delimited list of broadcaster attributes to only return in the response |
+| `page[number]` | `string` | No | Page number to list (starting at 1) |
+| `page[size]` | `string` | No | Number of results to display per page (default: 20, max: 100, min: 1) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page of resource objects for this collection; each resource binds its concrete item schema here via allOf composition. |
+| `links` | `object \| null` | No | JSON:API pagination links for the pages of a collection. A key whose page is unavailable, or that the server's pagination strategy does not provide, is omitted or null. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document, such as requested statistics. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    call_type_id?: string | null | null,
+    created_at?: string | null | null,
+    email?: string | null | null,
+    emailer_tags?: string | null | null,
+    emailers_need_followup?: boolean | null,
+    is_bcc?: boolean | null | null,
+    mailings_count?: number | null | null,
+    name?: string | null | null,
+    new_email_sender_marked_as_prospect?: boolean | null | null,
+    point_person_id?: string | null | null,
+    receive_email?: boolean | null,
+    received_calls_count?: number | null | null,
+    signup_id?: string | null | null,
+    text_blasts_count?: number | null | null,
+    text_needs_followup?: boolean | null | null,
+    text_point_person_id?: string | null | null,
+    text_tags?: string | null | null,
+    updated_at?: string | null | null,
+    voicemail_needs_followup?: boolean | null | null,
+    voicemail_point_person_id?: string | null | null,
+    voicemail_tags?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  first?: string | null | null,
+  last?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,103 @@
+---
+title: "Podium API: Feedback"
+sidebarTitle: "Feedback"
+description: "Podium API reference for Feedback: 1 `podium.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Podium API reference](/plugins/podium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`feedback.list`
+
+List of all the feedback surveys that the caller has access to. The surveys are sorted by `createdAt` date, with the most recent appearing first. If the `cursor` parameter is used then all other parameters will be ignored. This is to avoid confusion if passing both a `cursor` and other parameters which would change what data is being returned. Required scope: `read_feedback`.
+
+**Risk:** `read`
+
+```ts
+await corsair.podium.api.feedback.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `object` | No | Filter on the `createdAt` date. |
+| `limit` | `number` | No | Max number of items to return per request. Defaults to `10`. |
+| `cursor` | `string` | No | Retrieves the page of items that comes after the `cursor`. |
+
+<AccordionGroup>
+<Accordion title="createdAt full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Additional response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  adjustedScore?: number | null | null,
+  archived?: boolean | null | null,
+  attributions?: {
+    type?: string | null | null,
+    userName?: string | null | null,
+    userUid?: string | null | null
+  }[] | null,
+  channel?: {
+    identifier?: string | null | null,
+    type?: string | null | null
+  } | null,
+  createdAt?: string | null | null,
+  currentStep?: string | null | null,
+  customerName?: string | null | null,
+  firstResponseReceivedAt?: string | null | null,
+  flowUid?: string | null | null,
+  location?: {
+    organizationUid?: string | null | null,
+    uid?: string | null | null
+  } | null,
+  messages?: string[] | null,
+  score?: number | null | null,
+  uid?: string | null,
+  updatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  previousCursor?: string | null | null,
+  totalItems?: number | null,
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

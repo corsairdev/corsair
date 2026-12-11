@@ -1,0 +1,177 @@
+---
+title: "Revolut Business API: Exchange"
+sidebarTitle: "Exchange"
+description: "Revolut Business API reference for Exchange: 3 `revolutbusiness.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Revolut Business API reference](/plugins/revolutbusiness/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## convert
+
+`exchange.convert`
+
+Exchange money using one of these methods: - Sell currency: You know the amount of currency to sell. For example, you want to exchange 135.5 USD to some EUR. Specify the amount in the `from` object. - Buy currency: You know the amount of currency to buy. For example, you want to exchange some USD to 200 EUR. Specify the amount in the `to` object. You must specify the `amount` field only once, either in the `from` object or in the `to` object. You can check the currencies supported in Production (https://help.revolut.com/business/help/receiving-payments/currency-exchanges/which-currencies-can-i-exchange-and-keep-in-my-account/) in the Revolut Help Centre. Some of these currencies might not be available in Sandbox. For more information, see the guides: Exchange money (https://developer.revolut.com/docs/guides/manage-accounts/exchange-money).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.exchange.convert({
+	from: { account_id: 'af98333c-ea53-482b-93c2-1fa5e4eae671', currency: 'USD', amount: 135.5 },
+	to: { account_id: 'b7ec67d3-5af1-42c8-bece-3d285774894d', currency: 'EUR' },
+	reference: 'exchange',
+	request_id: 'A1pH4num3ric2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `object` | Yes | The details of the currency to exchange from. |
+| `to` | `object` | Yes | The details of the currency to exchange to. |
+| `reference` | `string` | No | The reference for the exchange transaction, provided by you. It helps you to identify the transaction if you want to look it up later. |
+| `request_id` | `string` | Yes | The ID of the request, provided by you. It helps you identify the transaction in your system. :::warning To ensure that an exchange transaction is not processed multiple times if there are network or system errors, the same `request_id` should be used for requests related to the same transaction. ::: |
+| `exchange_reason_code` | `string` | No | The reason code for the exchange. Depending on the country and the amount of funds to be exchanged, you might be required to provide an exchange reason. You can check available reason codes with the [`GET /exchange-reasons` operation](https://developer.revolut.com/docs/api/business#get-exchange-reasons). If an exchange reason is not required, this field is ignored. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  account_id: string,
+  currency: string,
+  amount?: number
+}
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  account_id: string,
+  currency: string,
+  amount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the created transaction. |
+| `type` | `string \| null` | No | The type of the transaction. For money exchange, it is `exchange`. |
+| `reason_code` | `string \| null` | No | The reason why the transaction was failed or declined. Present only when the `state` parameter of the transaction is `declined` or `failed`. |
+| `created_at` | `string \| null` | No | The date and time the transaction was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `completed_at` | `string \| null` | No | The date and time the transaction was completed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `state` | `string \| null` | No | Indicates the transaction state. Possible values: \| Value \| Description \| \| --- \| --- \| \| **`created`** \| The transaction has been created and is either processed asynchronously or scheduled for a later time. \| \| **`pending`** \| The transaction is pending until it's being processed. If the transfer is made between Revolut accounts, this state is skipped and the transaction is executed instantly. \| \| **`completed`** \| The transaction was successful. \| \| **`declined`** \| The transaction was unsuccessful. This can happen for a variety of reasons, for example, insufficient account balance, wrong receiver information, etc. \| \| **`failed`** \| The transaction was unsuccessful. This can happen for a variety of reasons, for example, invalid API calls, blocked payments, etc. \| \| **`reverted`** \| The transaction was reverted. This can happen for a variety of reasons, for example, the receiver being inaccessible. \| |
+
+
+
+---
+
+## getRate
+
+`exchange.getRate`
+
+Get the sell exchange rate between two currencies. You can check the currencies supported in Production (https://help.revolut.com/business/help/receiving-payments/currency-exchanges/which-currencies-can-i-exchange-and-keep-in-my-account/) in the Revolut Help Centre. Some of these currencies might not be available in Sandbox. For more information, see the guides: Exchange money (https://developer.revolut.com/docs/guides/manage-accounts/exchange-money).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.exchange.getRate({ from: 'GBP', to: 'GBP' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case. |
+| `amount` | `number` | No | The amount of the currency to exchange **from**. The default value is `1.00`. |
+| `to` | `string` | Yes | [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `object \| null` | No | — |
+| `to` | `object \| null` | No | — |
+| `rate` | `number \| null` | No | The proposed exchange rate. |
+| `fee` | `object \| null` | No | — |
+| `rate_date` | `string \| null` | No | The date of the proposed exchange rate in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fee full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReasons
+
+`exchange.listReasons`
+
+Depending on the country and the amount of funds to be exchanged, you might be required to provide an exchange reason. With this endpoint, you can retrieve all exchange reasons available to your business account. After you retrieve the results, use the appropriate reason code in the `exchange_reason_code` field when exchanging money (https://developer.revolut.com/docs/api/business#exchange-money) or making a payment (https://developer.revolut.com/docs/api/business#create-payment) that involves foreign currency exchange.
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.exchange.listReasons({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

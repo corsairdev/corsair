@@ -1,0 +1,3235 @@
+---
+title: "Fleetio API: Vehicles"
+sidebarTitle: "Vehicles"
+description: "Fleetio API reference for Vehicles: 16 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`vehicles.archive`
+
+Archive a Vehicle. Returns 422 when the Vehicle cannot be archived, for example when it has active Work Orders.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fleetio.api.vehicles.archive({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Fleetio ID of the relevant Vehicle. You may also look up Vehicles by their VIN, license plate, or other external ID. See the guide on [External Vehicle Ids](/docs/guides/vehicles/external-vehicle-ids) for information on how to set this up. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## create
+
+`vehicles.create`
+
+Creates a new vehicle. If you need to create many vehicles at once, use the Bulk API to avoid Rate Limiting errors.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.vehicles.create({
+	name: 'Unit 42',
+	primary_meter_unit: 'km',
+	vehicle_status_id: 1,
+	vehicle_type_id: 2,
+	year: 2025,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `color` | `string` | No | The color of this Vehicle. |
+| `default_image` | `object` | No | The default image to assign to this Vehicle. |
+| `fuel_type_id` | `number` | No | The ID of the `Fuel Type` associated with this Vehicle. |
+| `fuel_volume_units` | `us_gallons \| uk_gallons \| liters` | No | — |
+| `group_id` | `number` | No | The id of the `Group` for the vehicle |
+| `group_hierarchy` | `string` | No | A pipe delimited group hierarchy. Ex: "Level 1\|Level 2\|Level 3". Where Level 1 is the parent of Level 2, and 2 is the parent of 3. Any missing nodes in the hierarchy will be created. |
+| `label_ids` | `number[]` | No | The `label_id`(s) of any Labels to assign to this Vehicle. If you wish to keep any existing Labels, those IDs must be included in this array as well. |
+| `license_plate` | `string` | No | The license plate number of this Vehicle. |
+| `make` | `string` | No | The name of this Vehicle's manufacturer. |
+| `primary_meter_unit` | `km \| hr \| mi \| null` | Yes | The measurement unit used for the Vehicle's primary, or secondary (if applicable), meter. |
+| `model` | `string` | No | The name of the model of this Vehicle. |
+| `name` | `string` | Yes | A name to assign to this Vehicle. Must be unique. |
+| `ownership` | `owned \| leased \| rented \| customer \| financed \| rent_to_own` | No | — |
+| `registration_expiration_month` | `number` | No | The month in which this Vehicle's registration expires. |
+| `registration_state` | `string` | No | The state, province, or territory in which this Vehicle is registered. |
+| `secondary_meter` | `boolean` | No | Indicates whether or not this Vehicle has a secondary meter. |
+| `secondary_meter_unit` | `km \| hr \| mi \| null` | No | The measurement unit used for the Vehicle's primary, or secondary (if applicable), meter. |
+| `system_of_measurement` | `imperial \| metric` | No | — |
+| `trim` | `string` | No | The trim level of this Vehicle. |
+| `vehicle_status_id` | `number` | Yes | The ID of the `Vehicle Status` for this Vehicle. |
+| `vehicle_type_id` | `number` | Yes | The ID of the `Vehicle Type` for this Vehicle. |
+| `vin` | `string` | No | The Vehicle Identification Number of this Vehicle. Must be unique. |
+| `year` | `number` | No | This Vehicle's model year. |
+| `linked_vehicle_ids` | `number[]` | No | The `vehicle_id`(s) of any Vehicles to link to this Vehicle. |
+| `purchase_detail` | `object` | No | — |
+| `external_ids` | `object` | No | Any [External IDs](/docs/guides/vehicles/external-vehicle-ids) associated with this Vehicle. |
+| `vehicle_status_name` | `string` | No | The name of the `Vehicle Status` associated with this Vehicle. |
+| `vehicle_type_name` | `string` | No | The name of the `Vehicle Type` associated with this Vehicle. |
+| `in_service_date` | `string` | No | The date on which this Vehicle was put into service. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `in_service_meter_value` | `string` | No | The meter value at which this Vehicle was put into service. |
+| `estimated_service_months` | `number` | No | The estimated number of months this Vehicle will be in service. |
+| `estimated_replacement_mileage` | `number` | No | The estimated number of miles before which this Vehicle will be replaced. |
+| `estimated_resale_price` | `number` | No | The estimated resale price of this Vehicle. |
+| `out_of_service_date` | `string` | No | The date on which this Vehicle was or will be retired. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `out_of_service_meter_value` | `string` | No | The meter value at which this Vehicle was or will be retired. |
+| `specs` | `object` | No | — |
+| `custom_fields` | `object \| null` | No | *Full details on working with Custom Fields [here](/docs/overview/custom-fields). |
+
+<AccordionGroup>
+<Accordion title="default_image full type">
+
+```text
+{
+  file_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="purchase_detail full type">
+
+```text
+{
+  comment?: string,
+  date?: string,
+  price?: number,
+  vendor_id?: number,
+  warranty_expiration_date?: string,
+  warranty_expiration_meter_value?: number,
+  meter_entry_attributes.value?: number,
+  meter_entry_attributes.void?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="external_ids full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="specs full type">
+
+```text
+{
+  base_towing_capacity?: number,
+  bed_length?: number,
+  body_subtype?: string,
+  body_type?: string,
+  brake_system?: string,
+  cargo_volume?: number,
+  curb_weight?: number,
+  drive_type?: string,
+  engine_aspiration?: string,
+  engine_block_type?: string,
+  engine_bore?: number,
+  engine_brand?: string,
+  engine_cam_type?: string,
+  engine_compression?: number,
+  engine_cylinders?: number,
+  engine_description?: string,
+  engine_displacement?: number,
+  engine_stroke?: number,
+  engine_valves?: number,
+  epa_city?: number,
+  epa_combined?: number,
+  epa_highway?: number,
+  front_tire_psi?: number,
+  front_tire_type?: string,
+  front_track_width?: number,
+  front_wheel_diameter?: string,
+  fuel_induction?: string,
+  fuel_quality?: string,
+  fuel_tank_capacity?: number,
+  fuel_tank_2_capacity?: number,
+  gross_vehicle_weight_rating?: number,
+  ground_clearance?: number,
+  height?: number,
+  interior_volume?: number,
+  length?: number,
+  max_hp?: number,
+  max_payload?: number,
+  max_torque?: number,
+  msrp?: number,
+  oil_capacity?: number,
+  passenger_volume?: string,
+  rear_axle_type?: string,
+  rear_tire_psi?: number,
+  rear_tire_type?: string,
+  rear_track_width?: number,
+  rear_wheel_diameter?: string,
+  redline_rpm?: string,
+  transmission_brand?: string,
+  transmission_description?: string,
+  transmission_gears?: number,
+  transmission_type?: string,
+  wheelbase?: number,
+  width?: number
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  account_id?: number | null,
+  archived_at?: string | null | null,
+  fuel_type_id?: number | null | null,
+  fuel_type_name?: string | null | null,
+  fuel_volume_units?: string | null,
+  group_id?: number | null | null,
+  group_name?: string | null | null,
+  name?: string | null,
+  ownership?: string | null,
+  current_location_entry_id?: number | null | null,
+  system_of_measurement?: string | null,
+  vehicle_type_id?: number | null,
+  vehicle_type_name?: string | null,
+  is_sample?: boolean | null,
+  vehicle_status_id?: number | null,
+  vehicle_status_name?: string | null,
+  vehicle_status_color?: string | null | null,
+  primary_meter_unit?: string | null | null,
+  primary_meter_value?: string | null | null,
+  primary_meter_date?: string | null | null,
+  primary_meter_usage_per_day?: string | null | null,
+  secondary_meter_unit?: string | null | null,
+  secondary_meter_value?: string | null | null,
+  secondary_meter_date?: string | null | null,
+  secondary_meter_usage_per_day?: string | null | null,
+  in_service_meter_value?: string | null | null,
+  in_service_date?: string | null | null,
+  out_of_service_meter_value?: string | null | null,
+  out_of_service_date?: string | null | null,
+  estimated_service_months?: number | null | null,
+  estimated_replacement_mileage?: string | null | null,
+  estimated_resale_price_cents?: number | null | null,
+  fuel_entries_count?: number | null,
+  service_entries_count?: number | null,
+  service_reminders_count?: number | null,
+  vehicle_renewal_reminders_count?: number | null,
+  comments_count?: number | null,
+  documents_count?: number | null,
+  images_count?: number | null,
+  issues_count?: number | null,
+  work_orders_count?: number | null,
+  labels?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  group_ancestry?: string | null | null,
+  color?: string | null | null,
+  license_plate?: string | null | null,
+  vin?: string | null | null,
+  year?: number | null | null,
+  make?: string | null | null,
+  model?: string | null | null,
+  trim?: string | null | null,
+  registration_expiration_month?: number | null | null,
+  registration_state?: string | null | null,
+  default_image_url_small?: string | null | null,
+  external_ids?: {
+  } | null,
+  ai_enabled?: boolean | null,
+  assetable_type?: string | null,
+  custom_fields?: {
+  } | null | null,
+  axle_config_id?: number | null | null,
+  driver?: {
+    id?: number | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    group_id?: number | null | null,
+    employee?: boolean | null | null,
+    employee_number?: string | null | null,
+    default_image_url?: string | null | null
+  } | null | {
+    id?: number | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    full_name?: string | null | null,
+    employee?: boolean | null | null,
+    employee_number?: string | null | null,
+    default_image_url?: string | null | null
+  } | null,
+  specs?: {
+    id?: number | null,
+    vehicle_id?: number | null,
+    account_id?: number | null,
+    body_type?: string | null | null,
+    body_subtype?: string | null | null,
+    drive_type?: string | null | null,
+    brake_system?: string | null | null,
+    msrp_cents?: number | null | null,
+    fuel_tank_capacity?: number | null | null,
+    fuel_tank_2_capacity?: number | null | null,
+    front_track_width?: number | null | null,
+    ground_clearance?: number | null | null,
+    height?: number | null | null,
+    length?: number | null | null,
+    rear_track_width?: number | null | null,
+    width?: number | null | null,
+    wheelbase?: number | null | null,
+    front_tire_psi?: string | null | null,
+    rear_tire_psi?: string | null | null,
+    base_towing_capacity?: number | null | null,
+    curb_weight?: number | null | null,
+    gross_vehicle_weight_rating?: number | null | null,
+    bed_length?: string | null | null,
+    max_payload?: number | null | null,
+    rear_axle_type?: string | null,
+    front_tire_type?: string | null,
+    front_wheel_diameter?: string | null,
+    rear_tire_type?: string | null,
+    rear_wheel_diameter?: string | null,
+    epa_city?: number | null | null,
+    epa_highway?: number | null | null,
+    epa_combined?: number | null | null,
+    engine_description?: string | null,
+    engine_brand?: string | null,
+    engine_aspiration?: string | null | null,
+    engine_block_type?: string | null | null,
+    engine_bore?: number | null | null,
+    engine_cam_type?: string | null | null,
+    engine_compression?: number | null | null,
+    engine_cylinders?: number | null | null,
+    engine_displacement?: number | null | null,
+    fuel_induction?: string | null | null,
+    fuel_quality?: string | null,
+    max_hp?: number | null | null,
+    max_torque?: number | null | null,
+    oil_capacity?: number | null | null,
+    redline_rpm?: string | null,
+    engine_stroke?: number | null | null,
+    engine_valves?: number | null | null,
+    transmission_description?: string | null,
+    transmission_brand?: string | null,
+    transmission_type?: string | null | null,
+    transmission_gears?: number | null | null,
+    cargo_volume?: number | null | null,
+    interior_volume?: number | null | null,
+    passenger_volume?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    duty_type?: string | null | null,
+    weight_class?: string | null | null,
+    engine_bore_with_units?: string | null | null,
+    wheelbase_with_units?: string | null | null,
+    msrp?: string | null | null
+  } | null,
+  meter_name?: string | null,
+  secondary_meter_name?: string | null,
+  loan_account_number?: string | null | null,
+  loan_ended_at?: string | null | null,
+  loan_interest_rate?: number | null | null,
+  loan_notes?: string | null | null,
+  loan_started_at?: string | null | null,
+  loan_vendor_id?: number | null | null,
+  loan_vendor_name?: string | null | null,
+  job_assignment?: {
+    id?: number | null,
+    started_at?: string | null,
+    ended_at?: string | null | null,
+    job?: {
+      id?: number | null,
+      name?: string | null,
+      number?: string | null
+    } | null | null
+  } | null | null,
+  inspection_schedules_count?: number | null,
+  default_image_url?: string | null | null,
+  default_image_url_medium?: string | null | null,
+  default_image_url_large?: string | null | null,
+  current_location_entry?: {
+    id?: number | null,
+    locatable_type?: string | null,
+    locatable_id?: number | null,
+    date?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    contact_id?: number | null,
+    address?: string | null,
+    is_current?: boolean | null,
+    item_type?: string | null,
+    item_id?: number | null,
+    location?: string | null,
+    address_components?: {
+      street_number?: string | null,
+      street?: string | null,
+      city?: string | null,
+      region?: string | null,
+      region_short?: string | null,
+      country?: string | null,
+      country_short?: string | null,
+      postal_code?: string | null
+    } | null,
+    geolocation?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`vehicles.delete`
+
+Delete a Vehicle. Archived Vehicles can be deleted. Returns 422 when the Vehicle has Auto Integrate repair orders, or is on a warranty claim that is not Pending or Not Claimed (`errors.base` names the claim).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fleetio.api.vehicles.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Fleetio ID of the relevant Vehicle. You may also look up Vehicles by their VIN, license plate, or other external ID. See the guide on [External Vehicle Ids](/docs/guides/vehicles/external-vehicle-ids) for information on how to set this up. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`vehicles.get`
+
+Retrieve the details of an existing Vehicle.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.vehicles.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Fleetio ID of the relevant Vehicle. You may also look up Vehicles by their VIN, license plate, or other external ID. See the guide on [External Vehicle Ids](/docs/guides/vehicles/external-vehicle-ids) for information on how to set this up. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  account_id?: number | null,
+  archived_at?: string | null | null,
+  fuel_type_id?: number | null | null,
+  fuel_type_name?: string | null | null,
+  fuel_volume_units?: string | null,
+  group_id?: number | null | null,
+  group_name?: string | null | null,
+  name?: string | null,
+  ownership?: string | null,
+  current_location_entry_id?: number | null | null,
+  system_of_measurement?: string | null,
+  vehicle_type_id?: number | null,
+  vehicle_type_name?: string | null,
+  is_sample?: boolean | null,
+  vehicle_status_id?: number | null,
+  vehicle_status_name?: string | null,
+  vehicle_status_color?: string | null | null,
+  primary_meter_unit?: string | null | null,
+  primary_meter_value?: string | null | null,
+  primary_meter_date?: string | null | null,
+  primary_meter_usage_per_day?: string | null | null,
+  secondary_meter_unit?: string | null | null,
+  secondary_meter_value?: string | null | null,
+  secondary_meter_date?: string | null | null,
+  secondary_meter_usage_per_day?: string | null | null,
+  in_service_meter_value?: string | null | null,
+  in_service_date?: string | null | null,
+  out_of_service_meter_value?: string | null | null,
+  out_of_service_date?: string | null | null,
+  estimated_service_months?: number | null | null,
+  estimated_replacement_mileage?: string | null | null,
+  estimated_resale_price_cents?: number | null | null,
+  fuel_entries_count?: number | null,
+  service_entries_count?: number | null,
+  service_reminders_count?: number | null,
+  vehicle_renewal_reminders_count?: number | null,
+  comments_count?: number | null,
+  documents_count?: number | null,
+  images_count?: number | null,
+  issues_count?: number | null,
+  work_orders_count?: number | null,
+  labels?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  group_ancestry?: string | null | null,
+  color?: string | null | null,
+  license_plate?: string | null | null,
+  vin?: string | null | null,
+  year?: number | null | null,
+  make?: string | null | null,
+  model?: string | null | null,
+  trim?: string | null | null,
+  registration_expiration_month?: number | null | null,
+  registration_state?: string | null | null,
+  default_image_url_small?: string | null | null,
+  external_ids?: {
+  } | null,
+  ai_enabled?: boolean | null,
+  assetable_type?: string | null,
+  custom_fields?: {
+  } | null | null,
+  axle_config_id?: number | null | null,
+  driver?: {
+    id?: number | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    group_id?: number | null | null,
+    employee?: boolean | null | null,
+    employee_number?: string | null | null,
+    default_image_url?: string | null | null
+  } | null | {
+    id?: number | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    full_name?: string | null | null,
+    employee?: boolean | null | null,
+    employee_number?: string | null | null,
+    default_image_url?: string | null | null
+  } | null,
+  specs?: {
+    id?: number | null,
+    vehicle_id?: number | null,
+    account_id?: number | null,
+    body_type?: string | null | null,
+    body_subtype?: string | null | null,
+    drive_type?: string | null | null,
+    brake_system?: string | null | null,
+    msrp_cents?: number | null | null,
+    fuel_tank_capacity?: number | null | null,
+    fuel_tank_2_capacity?: number | null | null,
+    front_track_width?: number | null | null,
+    ground_clearance?: number | null | null,
+    height?: number | null | null,
+    length?: number | null | null,
+    rear_track_width?: number | null | null,
+    width?: number | null | null,
+    wheelbase?: number | null | null,
+    front_tire_psi?: string | null | null,
+    rear_tire_psi?: string | null | null,
+    base_towing_capacity?: number | null | null,
+    curb_weight?: number | null | null,
+    gross_vehicle_weight_rating?: number | null | null,
+    bed_length?: string | null | null,
+    max_payload?: number | null | null,
+    rear_axle_type?: string | null,
+    front_tire_type?: string | null,
+    front_wheel_diameter?: string | null,
+    rear_tire_type?: string | null,
+    rear_wheel_diameter?: string | null,
+    epa_city?: number | null | null,
+    epa_highway?: number | null | null,
+    epa_combined?: number | null | null,
+    engine_description?: string | null,
+    engine_brand?: string | null,
+    engine_aspiration?: string | null | null,
+    engine_block_type?: string | null | null,
+    engine_bore?: number | null | null,
+    engine_cam_type?: string | null | null,
+    engine_compression?: number | null | null,
+    engine_cylinders?: number | null | null,
+    engine_displacement?: number | null | null,
+    fuel_induction?: string | null | null,
+    fuel_quality?: string | null,
+    max_hp?: number | null | null,
+    max_torque?: number | null | null,
+    oil_capacity?: number | null | null,
+    redline_rpm?: string | null,
+    engine_stroke?: number | null | null,
+    engine_valves?: number | null | null,
+    transmission_description?: string | null,
+    transmission_brand?: string | null,
+    transmission_type?: string | null | null,
+    transmission_gears?: number | null | null,
+    cargo_volume?: number | null | null,
+    interior_volume?: number | null | null,
+    passenger_volume?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    duty_type?: string | null | null,
+    weight_class?: string | null | null,
+    engine_bore_with_units?: string | null | null,
+    wheelbase_with_units?: string | null | null,
+    msrp?: string | null | null
+  } | null,
+  meter_name?: string | null,
+  secondary_meter_name?: string | null,
+  loan_account_number?: string | null | null,
+  loan_ended_at?: string | null | null,
+  loan_interest_rate?: number | null | null,
+  loan_notes?: string | null | null,
+  loan_started_at?: string | null | null,
+  loan_vendor_id?: number | null | null,
+  loan_vendor_name?: string | null | null,
+  job_assignment?: {
+    id?: number | null,
+    started_at?: string | null,
+    ended_at?: string | null | null,
+    job?: {
+      id?: number | null,
+      name?: string | null,
+      number?: string | null
+    } | null | null
+  } | null | null,
+  inspection_schedules_count?: number | null,
+  default_image_url?: string | null | null,
+  default_image_url_medium?: string | null | null,
+  default_image_url_large?: string | null | null,
+  current_location_entry?: {
+    id?: number | null,
+    locatable_type?: string | null,
+    locatable_id?: number | null,
+    date?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    contact_id?: number | null,
+    address?: string | null,
+    is_current?: boolean | null,
+    item_type?: string | null,
+    item_id?: number | null,
+    location?: string | null,
+    address_components?: {
+      street_number?: string | null,
+      street?: string | null,
+      city?: string | null,
+      region?: string | null,
+      region_short?: string | null,
+      country?: string | null,
+      country_short?: string | null,
+      postal_code?: string | null
+    } | null,
+    geolocation?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCurrentAssignment
+
+`vehicles.getCurrentAssignment`
+
+Retrieve the vehicle's current assignment.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.vehicles.getCurrentAssignment({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Fleetio ID of the relevant Vehicle. You may also look up Vehicles by their VIN, license plate, or other external ID. See the guide on [External Vehicle Ids](/docs/guides/vehicles/external-vehicle-ids) for information on how to set this up. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  vehicle_id?: number | null,
+  contact_id?: number | null,
+  started_at?: string | null | null,
+  ended_at?: string | null | null,
+  current?: boolean | null,
+  future?: boolean | null,
+  custom_fields?: {
+  } | null | null,
+  starting_meter_entry_value?: string | null | null,
+  ending_meter_entry_value?: string | null | null,
+  comments_count?: number | null,
+  contact_full_name?: string | null | null,
+  contact_image_url?: string | null | null,
+  attachment_permissions?: {
+    read_photos?: boolean | null,
+    manage_photos?: boolean | null,
+    read_documents?: boolean | null,
+    manage_documents?: boolean | null
+  } | null | null,
+  comments?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    commentable_type?: string | null,
+    commentable_id?: number | null,
+    user_id?: number | null,
+    title?: string | null,
+    comment?: string | null,
+    user_full_name?: string | null,
+    user_image_url?: string | null | null,
+    rich_content?: {
+    } | null | null,
+    html_content?: string | null | null,
+    with_mentions?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPurchaseDetails
+
+`vehicles.getPurchaseDetails`
+
+Retrieve the details of a Vehicle's Purchase Detail.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.vehicles.getPurchaseDetails({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Fleetio ID of the relevant Vehicle. You may also look up Vehicles by their VIN, license plate, or other external ID. See the guide on [External Vehicle Ids](/docs/guides/vehicles/external-vehicle-ids) for information on how to set this up. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  comment?: string | null | null,
+  date?: string | null | null,
+  meter_entry_value?: number | null | null,
+  meter_entry?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    auto_voided_at?: string | null | null,
+    category?: string | null | null,
+    meter_type?: string | null | null,
+    meterable_id?: number | null | null,
+    meterable_type?: string | null | null,
+    value?: string | null,
+    vehicle_id?: number | null | null,
+    void?: boolean | null,
+    type?: string | null | null,
+    date?: string | null
+  } | null | null,
+  vehicle_id?: number | null | null,
+  vehicle_name?: string | null | null,
+  vendor_id?: number | null | null,
+  vendor_name?: string | null | null,
+  warranty_expiration_date?: string | null | null,
+  warranty_expiration_meter_value?: number | null | null,
+  price?: number | null | null,
+  custom_fields?: {
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`vehicles.list`
+
+Returns a list of vehicles excluding archived. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.vehicles.list({
+	per_page: 20,
+	filter: {
+		name: { like: 'Unit' },
+	},
+	sort: { name: 'asc' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | — |
+| `sort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  vin?: {
+    like: string
+  } | {
+    eq: string
+  },
+  license_plate?: {
+    like: string
+  } | {
+    eq: string
+  },
+  external_id?: {
+    like: string
+  },
+  labels?: {
+    include: string | string[]
+  },
+  group_id?: {
+    eq: string
+  },
+  vehicle_status_id?: {
+    eq: string
+  },
+  vehicle_type_id?: {
+    eq: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  name?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc,
+  id?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      name?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      vin?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      license_plate?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      external_id?: {
+        like?: string | null
+      } | null
+    } | {
+      labels?: {
+        include?: string | string[] | null
+      } | null
+    } | {
+      group_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      vehicle_status_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      vehicle_type_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      name?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: (
+    {
+      id?: number | null,
+      account_id?: number | null,
+      archived_at?: string | null | null,
+      fuel_type_id?: number | null | null,
+      fuel_type_name?: string | null | null,
+      fuel_volume_units?: string | null,
+      group_id?: number | null | null,
+      group_name?: string | null | null,
+      name?: string | null,
+      ownership?: string | null,
+      current_location_entry_id?: number | null | null,
+      system_of_measurement?: string | null,
+      vehicle_type_id?: number | null,
+      vehicle_type_name?: string | null,
+      is_sample?: boolean | null,
+      vehicle_status_id?: number | null,
+      vehicle_status_name?: string | null,
+      vehicle_status_color?: string | null | null,
+      primary_meter_unit?: string | null | null,
+      primary_meter_value?: string | null | null,
+      primary_meter_date?: string | null | null,
+      primary_meter_usage_per_day?: string | null | null,
+      secondary_meter_unit?: string | null | null,
+      secondary_meter_value?: string | null | null,
+      secondary_meter_date?: string | null | null,
+      secondary_meter_usage_per_day?: string | null | null,
+      in_service_meter_value?: string | null | null,
+      in_service_date?: string | null | null,
+      out_of_service_meter_value?: string | null | null,
+      out_of_service_date?: string | null | null,
+      estimated_service_months?: number | null | null,
+      estimated_replacement_mileage?: string | null | null,
+      estimated_resale_price_cents?: number | null | null,
+      fuel_entries_count?: number | null,
+      service_entries_count?: number | null,
+      service_reminders_count?: number | null,
+      vehicle_renewal_reminders_count?: number | null,
+      comments_count?: number | null,
+      documents_count?: number | null,
+      images_count?: number | null,
+      issues_count?: number | null,
+      work_orders_count?: number | null,
+      labels?: {
+        id?: number | null,
+        name?: string | null
+      }[] | null,
+      group_ancestry?: string | null | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: number | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      external_ids?: {
+      } | null,
+      ai_enabled?: boolean | null,
+      assetable_type?: string | null,
+      custom_fields?: {
+      } | null | null,
+      axle_config_id?: number | null | null,
+      driver?: {
+        id?: number | null,
+        email?: string | null | null,
+        name?: string | null | null,
+        group_id?: number | null | null,
+        employee?: boolean | null | null,
+        employee_number?: string | null | null,
+        default_image_url?: string | null | null
+      } | null | null,
+      specs?: {
+        id?: number | null,
+        vehicle_id?: number | null,
+        account_id?: number | null,
+        body_type?: string | null | null,
+        body_subtype?: string | null | null,
+        drive_type?: string | null | null,
+        brake_system?: string | null | null,
+        msrp_cents?: number | null | null,
+        fuel_tank_capacity?: number | null | null,
+        fuel_tank_2_capacity?: number | null | null,
+        front_track_width?: number | null | null,
+        ground_clearance?: number | null | null,
+        height?: number | null | null,
+        length?: number | null | null,
+        rear_track_width?: number | null | null,
+        width?: number | null | null,
+        wheelbase?: number | null | null,
+        front_tire_psi?: string | null | null,
+        rear_tire_psi?: string | null | null,
+        base_towing_capacity?: number | null | null,
+        curb_weight?: number | null | null,
+        gross_vehicle_weight_rating?: number | null | null,
+        bed_length?: string | null | null,
+        max_payload?: number | null | null,
+        rear_axle_type?: string | null,
+        front_tire_type?: string | null,
+        front_wheel_diameter?: string | null,
+        rear_tire_type?: string | null,
+        rear_wheel_diameter?: string | null,
+        epa_city?: number | null | null,
+        epa_highway?: number | null | null,
+        epa_combined?: number | null | null,
+        engine_description?: string | null,
+        engine_brand?: string | null,
+        engine_aspiration?: string | null | null,
+        engine_block_type?: string | null | null,
+        engine_bore?: number | null | null,
+        engine_cam_type?: string | null | null,
+        engine_compression?: number | null | null,
+        engine_cylinders?: number | null | null,
+        engine_displacement?: number | null | null,
+        fuel_induction?: string | null | null,
+        fuel_quality?: string | null,
+        max_hp?: number | null | null,
+        max_torque?: number | null | null,
+        oil_capacity?: number | null | null,
+        redline_rpm?: string | null,
+        engine_stroke?: number | null | null,
+        engine_valves?: number | null | null,
+        transmission_description?: string | null,
+        transmission_brand?: string | null,
+        transmission_type?: string | null | null,
+        transmission_gears?: number | null | null,
+        cargo_volume?: number | null | null,
+        interior_volume?: number | null | null,
+        passenger_volume?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        duty_type?: string | null | null,
+        weight_class?: string | null | null,
+        engine_bore_with_units?: string | null | null,
+        wheelbase_with_units?: string | null | null,
+        msrp?: string | null | null
+      } | null
+    } | null
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listArchived
+
+`vehicles.listArchived`
+
+Returns a list of archived vehicles. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.vehicles.listArchived({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return |
+| `filter` | `object` | No | — |
+| `sort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  vin?: {
+    like: string
+  } | {
+    eq: string
+  },
+  license_plate?: {
+    like: string
+  } | {
+    eq: string
+  },
+  external_id?: {
+    like: string
+  },
+  archived_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  archived_at?: asc | desc,
+  id?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      name?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      vin?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      license_plate?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      external_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      archived_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      archived_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: (
+    {
+      id?: number | null,
+      account_id?: number | null,
+      archived_at?: string | null | null,
+      fuel_type_id?: number | null | null,
+      fuel_type_name?: string | null | null,
+      fuel_volume_units?: string | null,
+      group_id?: number | null | null,
+      group_name?: string | null | null,
+      name?: string | null,
+      ownership?: string | null,
+      current_location_entry_id?: number | null | null,
+      system_of_measurement?: string | null,
+      vehicle_type_id?: number | null,
+      vehicle_type_name?: string | null,
+      is_sample?: boolean | null,
+      vehicle_status_id?: number | null,
+      vehicle_status_name?: string | null,
+      vehicle_status_color?: string | null | null,
+      primary_meter_unit?: string | null | null,
+      primary_meter_value?: string | null | null,
+      primary_meter_date?: string | null | null,
+      primary_meter_usage_per_day?: string | null | null,
+      secondary_meter_unit?: string | null | null,
+      secondary_meter_value?: string | null | null,
+      secondary_meter_date?: string | null | null,
+      secondary_meter_usage_per_day?: string | null | null,
+      in_service_meter_value?: string | null | null,
+      in_service_date?: string | null | null,
+      out_of_service_meter_value?: string | null | null,
+      out_of_service_date?: string | null | null,
+      estimated_service_months?: number | null | null,
+      estimated_replacement_mileage?: string | null | null,
+      estimated_resale_price_cents?: number | null | null,
+      fuel_entries_count?: number | null,
+      service_entries_count?: number | null,
+      service_reminders_count?: number | null,
+      vehicle_renewal_reminders_count?: number | null,
+      comments_count?: number | null,
+      documents_count?: number | null,
+      images_count?: number | null,
+      issues_count?: number | null,
+      work_orders_count?: number | null,
+      labels?: {
+        id?: number | null,
+        name?: string | null
+      }[] | null,
+      group_ancestry?: string | null | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: number | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      external_ids?: {
+      } | null,
+      ai_enabled?: boolean | null,
+      assetable_type?: string | null,
+      custom_fields?: {
+      } | null | null,
+      axle_config_id?: number | null | null,
+      driver?: {
+        id?: number | null,
+        email?: string | null | null,
+        name?: string | null | null,
+        group_id?: number | null | null,
+        employee?: boolean | null | null,
+        employee_number?: string | null | null,
+        default_image_url?: string | null | null
+      } | null | null,
+      specs?: {
+        id?: number | null,
+        vehicle_id?: number | null,
+        account_id?: number | null,
+        body_type?: string | null | null,
+        body_subtype?: string | null | null,
+        drive_type?: string | null | null,
+        brake_system?: string | null | null,
+        msrp_cents?: number | null | null,
+        fuel_tank_capacity?: number | null | null,
+        fuel_tank_2_capacity?: number | null | null,
+        front_track_width?: number | null | null,
+        ground_clearance?: number | null | null,
+        height?: number | null | null,
+        length?: number | null | null,
+        rear_track_width?: number | null | null,
+        width?: number | null | null,
+        wheelbase?: number | null | null,
+        front_tire_psi?: string | null | null,
+        rear_tire_psi?: string | null | null,
+        base_towing_capacity?: number | null | null,
+        curb_weight?: number | null | null,
+        gross_vehicle_weight_rating?: number | null | null,
+        bed_length?: string | null | null,
+        max_payload?: number | null | null,
+        rear_axle_type?: string | null,
+        front_tire_type?: string | null,
+        front_wheel_diameter?: string | null,
+        rear_tire_type?: string | null,
+        rear_wheel_diameter?: string | null,
+        epa_city?: number | null | null,
+        epa_highway?: number | null | null,
+        epa_combined?: number | null | null,
+        engine_description?: string | null,
+        engine_brand?: string | null,
+        engine_aspiration?: string | null | null,
+        engine_block_type?: string | null | null,
+        engine_bore?: number | null | null,
+        engine_cam_type?: string | null | null,
+        engine_compression?: number | null | null,
+        engine_cylinders?: number | null | null,
+        engine_displacement?: number | null | null,
+        fuel_induction?: string | null | null,
+        fuel_quality?: string | null,
+        max_hp?: number | null | null,
+        max_torque?: number | null | null,
+        oil_capacity?: number | null | null,
+        redline_rpm?: string | null,
+        engine_stroke?: number | null | null,
+        engine_valves?: number | null | null,
+        transmission_description?: string | null,
+        transmission_brand?: string | null,
+        transmission_type?: string | null | null,
+        transmission_gears?: number | null | null,
+        cargo_volume?: number | null | null,
+        interior_volume?: number | null | null,
+        passenger_volume?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        duty_type?: string | null | null,
+        weight_class?: string | null | null,
+        engine_bore_with_units?: string | null | null,
+        wheelbase_with_units?: string | null | null,
+        msrp?: string | null | null
+      } | null
+    } | null
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLinkedVehicles
+
+`vehicles.listLinkedVehicles`
+
+List the Vehicle's Linked Vehicles. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.vehicles.listLinkedVehicles({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Fleetio ID of the relevant Vehicle. You may also look up Vehicles by their VIN, license plate, or other external ID. See the guide on [External Vehicle Ids](/docs/guides/vehicles/external-vehicle-ids) for information on how to set this up. |
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  vin?: {
+    like: string
+  } | {
+    eq: string
+  },
+  license_plate?: {
+    like: string
+  } | {
+    eq: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  created_at?: asc | desc,
+  updated_at?: asc | desc,
+  id?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      name?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      vin?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      license_plate?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    id?: number | null,
+    name?: string | null,
+    color?: string | null | null,
+    license_plate?: string | null | null,
+    vin?: string | null | null,
+    year?: string | null | null,
+    make?: string | null | null,
+    model?: string | null | null,
+    trim?: string | null | null,
+    registration_expiration_month?: number | null | null,
+    registration_state?: string | null | null,
+    default_image_url_small?: string | null | null,
+    primary_asset_value?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMeterEntries
+
+`vehicles.listMeterEntries`
+
+List a Vehicle's Meter Entries. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.vehicles.listMeterEntries({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Fleetio ID of the relevant Vehicle. You may also look up Vehicles by their VIN, license plate, or other external ID. See the guide on [External Vehicle Ids](/docs/guides/vehicles/external-vehicle-ids) for information on how to set this up. |
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  category?: {
+    include: string | string[]
+  },
+  meterable_type?: {
+    include: string | string[]
+  },
+  meterable_id?: {
+    eq: string
+  },
+  date?: {
+    eq: string
+  } | {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  id?: asc | desc,
+  date?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      category?: {
+        include?: string | string[] | null
+      } | null
+    } | {
+      meterable_type?: {
+        include?: string | string[] | null
+      } | null
+    } | {
+      meterable_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      date?: {
+        eq?: string | null
+      } | {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      date?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    id?: number | null,
+    auto_voided_at?: string | null | null,
+    category?: string | null | null,
+    meter_type?: string | null,
+    meterable_id?: number | null | null,
+    meterable_type?: string | null | null,
+    value?: string | null,
+    vehicle_id?: number | null | null,
+    void?: boolean | null,
+    type?: string | null | null,
+    gps_provider?: {
+    } | null | null,
+    date?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listServiceEntries
+
+`vehicles.listServiceEntries`
+
+List a Vehicle's Service Entries. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.vehicles.listServiceEntries({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Fleetio ID of the relevant Vehicle. You may also look up Vehicles by their VIN, license plate, or other external ID. See the guide on [External Vehicle Ids](/docs/guides/vehicles/external-vehicle-ids) for information on how to set this up. |
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  reference?: {
+    like: string
+  } | {
+    eq: string
+  },
+  status?: {
+    include: string | string[]
+  },
+  labels?: {
+    include: string | string[]
+  },
+  completed_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  id?: asc | desc,
+  completed_at?: asc | desc,
+  updated_at?: asc | desc,
+  created_at?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      reference?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      status?: {
+        include?: string | string[] | null
+      } | null
+    } | {
+      labels?: {
+        include?: string | string[] | null
+      } | null
+    } | {
+      completed_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      completed_at?: string | null
+    } | {
+      updated_at?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    auto_integrate_repair_order_status?: string | null | null,
+    images_count?: number | null,
+    documents_count?: number | null,
+    comments_count?: number | null,
+    id?: number | null,
+    completed_at?: string | null | null,
+    reference?: string | null | null,
+    started_at?: string | null | null,
+    status?: string | null,
+    general_notes?: string | null | null,
+    vehicle_id?: number | null,
+    vendor_id?: number | null | null,
+    work_order_id?: number | null | null,
+    is_sample?: boolean | null,
+    primary_meter_entry?: {
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      auto_voided_at?: string | null | null,
+      category?: string | null | null,
+      meter_type?: string | null | null,
+      meterable_id?: number | null | null,
+      meterable_type?: string | null | null,
+      value?: string | null,
+      vehicle_id?: number | null | null,
+      void?: boolean | null,
+      type?: string | null | null,
+      date?: string | null
+    } | null | null,
+    secondary_meter_entry?: {
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      auto_voided_at?: string | null | null,
+      category?: string | null | null,
+      meter_type?: string | null | null,
+      meterable_id?: number | null | null,
+      meterable_type?: string | null | null,
+      value?: string | null,
+      vehicle_id?: number | null | null,
+      void?: boolean | null,
+      type?: string | null | null,
+      date?: string | null
+    } | null | null,
+    attachment_permissions?: {
+      read_photos?: boolean | null,
+      manage_photos?: boolean | null,
+      read_documents?: boolean | null,
+      manage_documents?: boolean | null
+    } | null | null,
+    labels?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    vendor?: {
+      name?: string | null,
+      phone?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null,
+      external_id?: string | null | null
+    } | null | null,
+    discount_type?: string | null | null,
+    discount_percentage?: string | null | null,
+    tax_1_type?: string | null,
+    tax_1_percentage?: string | null | null,
+    tax_2_type?: string | null | null,
+    tax_2_percentage?: string | null | null,
+    labor_subtotal_cents?: number | null,
+    parts_subtotal_cents?: number | null,
+    fees_cents?: number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_cents?: number | null,
+    tax_2_cents?: number | null,
+    total_amount_cents?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVehicleAssignments
+
+`vehicles.listVehicleAssignments`
+
+List the Vehicle's assignments. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.vehicles.listVehicleAssignments({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Fleetio ID of the relevant Vehicle. You may also look up Vehicles by their VIN, license plate, or other external ID. See the guide on [External Vehicle Ids](/docs/guides/vehicles/external-vehicle-ids) for information on how to set this up. |
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  contact_id?: {
+    eq: string
+  },
+  ended_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  started_at?: asc | desc,
+  ended_at?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc,
+  id?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      contact_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      ended_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      started_at?: string | null
+    } | {
+      ended_at?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    custom_fields?: {
+    } | null | null,
+    id?: number | null,
+    vehicle_id?: number | null,
+    contact_id?: number | null,
+    started_at?: string | null | null,
+    ended_at?: string | null | null,
+    current?: boolean | null,
+    future?: boolean | null,
+    starting_meter_entry_value?: number | null | null,
+    ending_meter_entry_value?: number | null | null,
+    comments_count?: number | null,
+    attachment_permissions?: {
+      read_photos?: boolean | null,
+      manage_photos?: boolean | null,
+      read_documents?: boolean | null,
+      manage_documents?: boolean | null
+    } | null | null,
+    contact?: {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`vehicles.restore`
+
+Restore a Vehicle.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fleetio.api.vehicles.restore({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Fleetio ID of the relevant Vehicle. You may also look up Vehicles by their VIN, license plate, or other external ID. See the guide on [External Vehicle Ids](/docs/guides/vehicles/external-vehicle-ids) for information on how to set this up. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## search
+
+`vehicles.search`
+
+Returns a list of vehicles excluding archived. Matches behavior of `List` action, but accepts parameters including filters in request body. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.vehicles.search({ start_cursor: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `filter` | `object` | No | — |
+| `sort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  vin?: {
+    like: string
+  } | {
+    eq: string
+  },
+  license_plate?: {
+    like: string
+  } | {
+    eq: string
+  },
+  external_id?: {
+    like: string
+  },
+  labels?: {
+    include: string | string[]
+  },
+  group_id?: {
+    eq: string
+  },
+  vehicle_status_id?: {
+    eq: string
+  },
+  vehicle_type_id?: {
+    eq: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  name?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc,
+  id?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      name?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      vin?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      license_plate?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      external_id?: {
+        like?: string | null
+      } | null
+    } | {
+      labels?: {
+        include?: string | string[] | null
+      } | null
+    } | {
+      group_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      vehicle_status_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      vehicle_type_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      name?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: (
+    {
+      id?: number | null,
+      account_id?: number | null,
+      archived_at?: string | null | null,
+      fuel_type_id?: number | null | null,
+      fuel_type_name?: string | null | null,
+      fuel_volume_units?: string | null,
+      group_id?: number | null | null,
+      group_name?: string | null | null,
+      name?: string | null,
+      ownership?: string | null,
+      current_location_entry_id?: number | null | null,
+      system_of_measurement?: string | null,
+      vehicle_type_id?: number | null,
+      vehicle_type_name?: string | null,
+      is_sample?: boolean | null,
+      vehicle_status_id?: number | null,
+      vehicle_status_name?: string | null,
+      vehicle_status_color?: string | null | null,
+      primary_meter_unit?: string | null | null,
+      primary_meter_value?: string | null | null,
+      primary_meter_date?: string | null | null,
+      primary_meter_usage_per_day?: string | null | null,
+      secondary_meter_unit?: string | null | null,
+      secondary_meter_value?: string | null | null,
+      secondary_meter_date?: string | null | null,
+      secondary_meter_usage_per_day?: string | null | null,
+      in_service_meter_value?: string | null | null,
+      in_service_date?: string | null | null,
+      out_of_service_meter_value?: string | null | null,
+      out_of_service_date?: string | null | null,
+      estimated_service_months?: number | null | null,
+      estimated_replacement_mileage?: string | null | null,
+      estimated_resale_price_cents?: number | null | null,
+      fuel_entries_count?: number | null,
+      service_entries_count?: number | null,
+      service_reminders_count?: number | null,
+      vehicle_renewal_reminders_count?: number | null,
+      comments_count?: number | null,
+      documents_count?: number | null,
+      images_count?: number | null,
+      issues_count?: number | null,
+      work_orders_count?: number | null,
+      labels?: {
+        id?: number | null,
+        name?: string | null
+      }[] | null,
+      group_ancestry?: string | null | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: number | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      external_ids?: {
+      } | null,
+      ai_enabled?: boolean | null,
+      assetable_type?: string | null,
+      custom_fields?: {
+      } | null | null,
+      axle_config_id?: number | null | null,
+      driver?: {
+        id?: number | null,
+        email?: string | null | null,
+        name?: string | null | null,
+        group_id?: number | null | null,
+        employee?: boolean | null | null,
+        employee_number?: string | null | null,
+        default_image_url?: string | null | null
+      } | null | null,
+      specs?: {
+        id?: number | null,
+        vehicle_id?: number | null,
+        account_id?: number | null,
+        body_type?: string | null | null,
+        body_subtype?: string | null | null,
+        drive_type?: string | null | null,
+        brake_system?: string | null | null,
+        msrp_cents?: number | null | null,
+        fuel_tank_capacity?: number | null | null,
+        fuel_tank_2_capacity?: number | null | null,
+        front_track_width?: number | null | null,
+        ground_clearance?: number | null | null,
+        height?: number | null | null,
+        length?: number | null | null,
+        rear_track_width?: number | null | null,
+        width?: number | null | null,
+        wheelbase?: number | null | null,
+        front_tire_psi?: string | null | null,
+        rear_tire_psi?: string | null | null,
+        base_towing_capacity?: number | null | null,
+        curb_weight?: number | null | null,
+        gross_vehicle_weight_rating?: number | null | null,
+        bed_length?: string | null | null,
+        max_payload?: number | null | null,
+        rear_axle_type?: string | null,
+        front_tire_type?: string | null,
+        front_wheel_diameter?: string | null,
+        rear_tire_type?: string | null,
+        rear_wheel_diameter?: string | null,
+        epa_city?: number | null | null,
+        epa_highway?: number | null | null,
+        epa_combined?: number | null | null,
+        engine_description?: string | null,
+        engine_brand?: string | null,
+        engine_aspiration?: string | null | null,
+        engine_block_type?: string | null | null,
+        engine_bore?: number | null | null,
+        engine_cam_type?: string | null | null,
+        engine_compression?: number | null | null,
+        engine_cylinders?: number | null | null,
+        engine_displacement?: number | null | null,
+        fuel_induction?: string | null | null,
+        fuel_quality?: string | null,
+        max_hp?: number | null | null,
+        max_torque?: number | null | null,
+        oil_capacity?: number | null | null,
+        redline_rpm?: string | null,
+        engine_stroke?: number | null | null,
+        engine_valves?: number | null | null,
+        transmission_description?: string | null,
+        transmission_brand?: string | null,
+        transmission_type?: string | null | null,
+        transmission_gears?: number | null | null,
+        cargo_volume?: number | null | null,
+        interior_volume?: number | null | null,
+        passenger_volume?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        duty_type?: string | null | null,
+        weight_class?: string | null | null,
+        engine_bore_with_units?: string | null | null,
+        wheelbase_with_units?: string | null | null,
+        msrp?: string | null | null
+      } | null
+    } | null
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchArchived
+
+`vehicles.searchArchived`
+
+Returns a list of archived vehicles. Matches behavior of `Archived` action, but accepts parameters including filters in request body. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.vehicles.searchArchived({ start_cursor: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `filter` | `object` | No | — |
+| `sort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  vin?: {
+    like: string
+  } | {
+    eq: string
+  },
+  license_plate?: {
+    like: string
+  } | {
+    eq: string
+  },
+  external_id?: {
+    like: string
+  },
+  archived_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  archived_at?: asc | desc,
+  id?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      name?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      vin?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      license_plate?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      external_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      archived_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      archived_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: (
+    {
+      id?: number | null,
+      account_id?: number | null,
+      archived_at?: string | null | null,
+      fuel_type_id?: number | null | null,
+      fuel_type_name?: string | null | null,
+      fuel_volume_units?: string | null,
+      group_id?: number | null | null,
+      group_name?: string | null | null,
+      name?: string | null,
+      ownership?: string | null,
+      current_location_entry_id?: number | null | null,
+      system_of_measurement?: string | null,
+      vehicle_type_id?: number | null,
+      vehicle_type_name?: string | null,
+      is_sample?: boolean | null,
+      vehicle_status_id?: number | null,
+      vehicle_status_name?: string | null,
+      vehicle_status_color?: string | null | null,
+      primary_meter_unit?: string | null | null,
+      primary_meter_value?: string | null | null,
+      primary_meter_date?: string | null | null,
+      primary_meter_usage_per_day?: string | null | null,
+      secondary_meter_unit?: string | null | null,
+      secondary_meter_value?: string | null | null,
+      secondary_meter_date?: string | null | null,
+      secondary_meter_usage_per_day?: string | null | null,
+      in_service_meter_value?: string | null | null,
+      in_service_date?: string | null | null,
+      out_of_service_meter_value?: string | null | null,
+      out_of_service_date?: string | null | null,
+      estimated_service_months?: number | null | null,
+      estimated_replacement_mileage?: string | null | null,
+      estimated_resale_price_cents?: number | null | null,
+      fuel_entries_count?: number | null,
+      service_entries_count?: number | null,
+      service_reminders_count?: number | null,
+      vehicle_renewal_reminders_count?: number | null,
+      comments_count?: number | null,
+      documents_count?: number | null,
+      images_count?: number | null,
+      issues_count?: number | null,
+      work_orders_count?: number | null,
+      labels?: {
+        id?: number | null,
+        name?: string | null
+      }[] | null,
+      group_ancestry?: string | null | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: number | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      external_ids?: {
+      } | null,
+      ai_enabled?: boolean | null,
+      assetable_type?: string | null,
+      custom_fields?: {
+      } | null | null,
+      axle_config_id?: number | null | null,
+      driver?: {
+        id?: number | null,
+        email?: string | null | null,
+        name?: string | null | null,
+        group_id?: number | null | null,
+        employee?: boolean | null | null,
+        employee_number?: string | null | null,
+        default_image_url?: string | null | null
+      } | null | null,
+      specs?: {
+        id?: number | null,
+        vehicle_id?: number | null,
+        account_id?: number | null,
+        body_type?: string | null | null,
+        body_subtype?: string | null | null,
+        drive_type?: string | null | null,
+        brake_system?: string | null | null,
+        msrp_cents?: number | null | null,
+        fuel_tank_capacity?: number | null | null,
+        fuel_tank_2_capacity?: number | null | null,
+        front_track_width?: number | null | null,
+        ground_clearance?: number | null | null,
+        height?: number | null | null,
+        length?: number | null | null,
+        rear_track_width?: number | null | null,
+        width?: number | null | null,
+        wheelbase?: number | null | null,
+        front_tire_psi?: string | null | null,
+        rear_tire_psi?: string | null | null,
+        base_towing_capacity?: number | null | null,
+        curb_weight?: number | null | null,
+        gross_vehicle_weight_rating?: number | null | null,
+        bed_length?: string | null | null,
+        max_payload?: number | null | null,
+        rear_axle_type?: string | null,
+        front_tire_type?: string | null,
+        front_wheel_diameter?: string | null,
+        rear_tire_type?: string | null,
+        rear_wheel_diameter?: string | null,
+        epa_city?: number | null | null,
+        epa_highway?: number | null | null,
+        epa_combined?: number | null | null,
+        engine_description?: string | null,
+        engine_brand?: string | null,
+        engine_aspiration?: string | null | null,
+        engine_block_type?: string | null | null,
+        engine_bore?: number | null | null,
+        engine_cam_type?: string | null | null,
+        engine_compression?: number | null | null,
+        engine_cylinders?: number | null | null,
+        engine_displacement?: number | null | null,
+        fuel_induction?: string | null | null,
+        fuel_quality?: string | null,
+        max_hp?: number | null | null,
+        max_torque?: number | null | null,
+        oil_capacity?: number | null | null,
+        redline_rpm?: string | null,
+        engine_stroke?: number | null | null,
+        engine_valves?: number | null | null,
+        transmission_description?: string | null,
+        transmission_brand?: string | null,
+        transmission_type?: string | null | null,
+        transmission_gears?: number | null | null,
+        cargo_volume?: number | null | null,
+        interior_volume?: number | null | null,
+        passenger_volume?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        duty_type?: string | null | null,
+        weight_class?: string | null | null,
+        engine_bore_with_units?: string | null | null,
+        wheelbase_with_units?: string | null | null,
+        msrp?: string | null | null
+      } | null
+    } | null
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`vehicles.update`
+
+Update a Vehicle. If you need to update many Vehicles at once, use the Bulk API to avoid Rate Limiting errors.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.vehicles.update({ id: '42', color: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Fleetio ID of the relevant Vehicle. You may also look up Vehicles by their VIN, license plate, or other external ID. See the guide on [External Vehicle Ids](/docs/guides/vehicles/external-vehicle-ids) for information on how to set this up. |
+| `color` | `string` | No | The color of this Vehicle. |
+| `default_image` | `object` | No | The default image to assign to this Vehicle. |
+| `fuel_type_id` | `number` | No | The ID of the `Fuel Type` associated with this Vehicle. |
+| `fuel_volume_units` | `us_gallons \| uk_gallons \| liters` | No | — |
+| `group_id` | `number` | No | The id of the `Group` for the vehicle |
+| `group_hierarchy` | `string` | No | A pipe delimited group hierarchy. Ex: "Level 1\|Level 2\|Level 3". Where Level 1 is the parent of Level 2, and 2 is the parent of 3. Any missing nodes in the hierarchy will be created. |
+| `label_ids` | `number[]` | No | The `label_id`(s) of any Labels to assign to this Vehicle. If you wish to keep any existing Labels, those IDs must be included in this array as well. |
+| `license_plate` | `string` | No | The license plate number of this Vehicle. |
+| `make` | `string` | No | The name of this Vehicle's manufacturer. |
+| `primary_meter_unit` | `km \| hr \| mi \| null` | No | The measurement unit used for the Vehicle's primary, or secondary (if applicable), meter. |
+| `model` | `string` | No | The name of the model of this Vehicle. |
+| `name` | `string` | No | A name to assign to this Vehicle. Must be unique. |
+| `ownership` | `owned \| leased \| rented \| customer \| financed \| rent_to_own` | No | — |
+| `registration_expiration_month` | `number` | No | The month in which this Vehicle's registration expires. |
+| `registration_state` | `string` | No | The state, province, or territory in which this Vehicle is registered. |
+| `secondary_meter` | `boolean` | No | Indicates whether or not this Vehicle has a secondary meter. |
+| `secondary_meter_unit` | `km \| hr \| mi \| null` | No | The measurement unit used for the Vehicle's primary, or secondary (if applicable), meter. |
+| `system_of_measurement` | `imperial \| metric` | No | — |
+| `trim` | `string` | No | The trim level of this Vehicle. |
+| `vehicle_status_id` | `number` | No | The ID of the `Vehicle Status` for this Vehicle. |
+| `vehicle_type_id` | `number` | No | The ID of the `Vehicle Type` for this Vehicle. |
+| `vin` | `string` | No | The Vehicle Identification Number of this Vehicle. Must be unique. |
+| `year` | `number` | No | This Vehicle's model year. |
+| `linked_vehicle_ids` | `number[]` | No | The `vehicle_id`(s) of any Vehicles to link to this Vehicle. |
+| `purchase_detail` | `object` | No | — |
+| `external_ids` | `object` | No | Any [External IDs](/docs/guides/vehicles/external-vehicle-ids) associated with this Vehicle. |
+| `vehicle_status_name` | `string` | No | The name of the `Vehicle Status` associated with this Vehicle. |
+| `vehicle_type_name` | `string` | No | The name of the `Vehicle Type` associated with this Vehicle. |
+| `in_service_date` | `string` | No | The date on which this Vehicle was put into service. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `in_service_meter_value` | `string` | No | The meter value at which this Vehicle was put into service. |
+| `estimated_service_months` | `number` | No | The estimated number of months this Vehicle will be in service. |
+| `estimated_replacement_mileage` | `number` | No | The estimated number of miles before which this Vehicle will be replaced. |
+| `estimated_resale_price` | `number` | No | The estimated resale price of this Vehicle. |
+| `out_of_service_date` | `string` | No | The date on which this Vehicle was or will be retired. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `out_of_service_meter_value` | `string` | No | The meter value at which this Vehicle was or will be retired. |
+| `specs` | `object` | No | — |
+| `custom_fields` | `object \| null` | No | *Full details on working with Custom Fields [here](/docs/overview/custom-fields). |
+
+<AccordionGroup>
+<Accordion title="default_image full type">
+
+```text
+{
+  file_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="purchase_detail full type">
+
+```text
+{
+  comment?: string,
+  date?: string,
+  price?: number,
+  vendor_id?: number,
+  warranty_expiration_date?: string,
+  warranty_expiration_meter_value?: number,
+  meter_entry_attributes.value?: number,
+  meter_entry_attributes.void?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="external_ids full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="specs full type">
+
+```text
+{
+  base_towing_capacity?: number,
+  bed_length?: number,
+  body_subtype?: string,
+  body_type?: string,
+  brake_system?: string,
+  cargo_volume?: number,
+  curb_weight?: number,
+  drive_type?: string,
+  engine_aspiration?: string,
+  engine_block_type?: string,
+  engine_bore?: number,
+  engine_brand?: string,
+  engine_cam_type?: string,
+  engine_compression?: number,
+  engine_cylinders?: number,
+  engine_description?: string,
+  engine_displacement?: number,
+  engine_stroke?: number,
+  engine_valves?: number,
+  epa_city?: number,
+  epa_combined?: number,
+  epa_highway?: number,
+  front_tire_psi?: number,
+  front_tire_type?: string,
+  front_track_width?: number,
+  front_wheel_diameter?: string,
+  fuel_induction?: string,
+  fuel_quality?: string,
+  fuel_tank_capacity?: number,
+  fuel_tank_2_capacity?: number,
+  gross_vehicle_weight_rating?: number,
+  ground_clearance?: number,
+  height?: number,
+  interior_volume?: number,
+  length?: number,
+  max_hp?: number,
+  max_payload?: number,
+  max_torque?: number,
+  msrp?: number,
+  oil_capacity?: number,
+  passenger_volume?: string,
+  rear_axle_type?: string,
+  rear_tire_psi?: number,
+  rear_tire_type?: string,
+  rear_track_width?: number,
+  rear_wheel_diameter?: string,
+  redline_rpm?: string,
+  transmission_brand?: string,
+  transmission_description?: string,
+  transmission_gears?: number,
+  transmission_type?: string,
+  wheelbase?: number,
+  width?: number
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  account_id?: number | null,
+  archived_at?: string | null | null,
+  fuel_type_id?: number | null | null,
+  fuel_type_name?: string | null | null,
+  fuel_volume_units?: string | null,
+  group_id?: number | null | null,
+  group_name?: string | null | null,
+  name?: string | null,
+  ownership?: string | null,
+  current_location_entry_id?: number | null | null,
+  system_of_measurement?: string | null,
+  vehicle_type_id?: number | null,
+  vehicle_type_name?: string | null,
+  is_sample?: boolean | null,
+  vehicle_status_id?: number | null,
+  vehicle_status_name?: string | null,
+  vehicle_status_color?: string | null | null,
+  primary_meter_unit?: string | null | null,
+  primary_meter_value?: string | null | null,
+  primary_meter_date?: string | null | null,
+  primary_meter_usage_per_day?: string | null | null,
+  secondary_meter_unit?: string | null | null,
+  secondary_meter_value?: string | null | null,
+  secondary_meter_date?: string | null | null,
+  secondary_meter_usage_per_day?: string | null | null,
+  in_service_meter_value?: string | null | null,
+  in_service_date?: string | null | null,
+  out_of_service_meter_value?: string | null | null,
+  out_of_service_date?: string | null | null,
+  estimated_service_months?: number | null | null,
+  estimated_replacement_mileage?: string | null | null,
+  estimated_resale_price_cents?: number | null | null,
+  fuel_entries_count?: number | null,
+  service_entries_count?: number | null,
+  service_reminders_count?: number | null,
+  vehicle_renewal_reminders_count?: number | null,
+  comments_count?: number | null,
+  documents_count?: number | null,
+  images_count?: number | null,
+  issues_count?: number | null,
+  work_orders_count?: number | null,
+  labels?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  group_ancestry?: string | null | null,
+  color?: string | null | null,
+  license_plate?: string | null | null,
+  vin?: string | null | null,
+  year?: number | null | null,
+  make?: string | null | null,
+  model?: string | null | null,
+  trim?: string | null | null,
+  registration_expiration_month?: number | null | null,
+  registration_state?: string | null | null,
+  default_image_url_small?: string | null | null,
+  external_ids?: {
+  } | null,
+  ai_enabled?: boolean | null,
+  assetable_type?: string | null,
+  custom_fields?: {
+  } | null | null,
+  axle_config_id?: number | null | null,
+  driver?: {
+    id?: number | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    group_id?: number | null | null,
+    employee?: boolean | null | null,
+    employee_number?: string | null | null,
+    default_image_url?: string | null | null
+  } | null | {
+    id?: number | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    full_name?: string | null | null,
+    employee?: boolean | null | null,
+    employee_number?: string | null | null,
+    default_image_url?: string | null | null
+  } | null,
+  specs?: {
+    id?: number | null,
+    vehicle_id?: number | null,
+    account_id?: number | null,
+    body_type?: string | null | null,
+    body_subtype?: string | null | null,
+    drive_type?: string | null | null,
+    brake_system?: string | null | null,
+    msrp_cents?: number | null | null,
+    fuel_tank_capacity?: number | null | null,
+    fuel_tank_2_capacity?: number | null | null,
+    front_track_width?: number | null | null,
+    ground_clearance?: number | null | null,
+    height?: number | null | null,
+    length?: number | null | null,
+    rear_track_width?: number | null | null,
+    width?: number | null | null,
+    wheelbase?: number | null | null,
+    front_tire_psi?: string | null | null,
+    rear_tire_psi?: string | null | null,
+    base_towing_capacity?: number | null | null,
+    curb_weight?: number | null | null,
+    gross_vehicle_weight_rating?: number | null | null,
+    bed_length?: string | null | null,
+    max_payload?: number | null | null,
+    rear_axle_type?: string | null,
+    front_tire_type?: string | null,
+    front_wheel_diameter?: string | null,
+    rear_tire_type?: string | null,
+    rear_wheel_diameter?: string | null,
+    epa_city?: number | null | null,
+    epa_highway?: number | null | null,
+    epa_combined?: number | null | null,
+    engine_description?: string | null,
+    engine_brand?: string | null,
+    engine_aspiration?: string | null | null,
+    engine_block_type?: string | null | null,
+    engine_bore?: number | null | null,
+    engine_cam_type?: string | null | null,
+    engine_compression?: number | null | null,
+    engine_cylinders?: number | null | null,
+    engine_displacement?: number | null | null,
+    fuel_induction?: string | null | null,
+    fuel_quality?: string | null,
+    max_hp?: number | null | null,
+    max_torque?: number | null | null,
+    oil_capacity?: number | null | null,
+    redline_rpm?: string | null,
+    engine_stroke?: number | null | null,
+    engine_valves?: number | null | null,
+    transmission_description?: string | null,
+    transmission_brand?: string | null,
+    transmission_type?: string | null | null,
+    transmission_gears?: number | null | null,
+    cargo_volume?: number | null | null,
+    interior_volume?: number | null | null,
+    passenger_volume?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    duty_type?: string | null | null,
+    weight_class?: string | null | null,
+    engine_bore_with_units?: string | null | null,
+    wheelbase_with_units?: string | null | null,
+    msrp?: string | null | null
+  } | null,
+  meter_name?: string | null,
+  secondary_meter_name?: string | null,
+  loan_account_number?: string | null | null,
+  loan_ended_at?: string | null | null,
+  loan_interest_rate?: number | null | null,
+  loan_notes?: string | null | null,
+  loan_started_at?: string | null | null,
+  loan_vendor_id?: number | null | null,
+  loan_vendor_name?: string | null | null,
+  job_assignment?: {
+    id?: number | null,
+    started_at?: string | null,
+    ended_at?: string | null | null,
+    job?: {
+      id?: number | null,
+      name?: string | null,
+      number?: string | null
+    } | null | null
+  } | null | null,
+  inspection_schedules_count?: number | null,
+  default_image_url?: string | null | null,
+  default_image_url_medium?: string | null | null,
+  default_image_url_large?: string | null | null,
+  current_location_entry?: {
+    id?: number | null,
+    locatable_type?: string | null,
+    locatable_id?: number | null,
+    date?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    contact_id?: number | null,
+    address?: string | null,
+    is_current?: boolean | null,
+    item_type?: string | null,
+    item_id?: number | null,
+    location?: string | null,
+    address_components?: {
+      street_number?: string | null,
+      street?: string | null,
+      city?: string | null,
+      region?: string | null,
+      region_short?: string | null,
+      country?: string | null,
+      country_short?: string | null,
+      postal_code?: string | null
+    } | null,
+    geolocation?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
