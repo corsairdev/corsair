@@ -411,6 +411,7 @@ export const BaseProviders = [
 	'fishaudio',
 	'fitbit',
 	'fixer',
+	'fleetio',
 	'flexisign',
 	'float',
 	'floo',
@@ -1628,6 +1629,7 @@ export const ProviderDisplayNames = {
 	fishaudio: 'Fish Audio',
 	fitbit: 'Fitbit',
 	fixer: 'Fixer',
+	fleetio: 'Fleetio',
 	flexisign: 'Flexisign',
 	float: 'Float',
 	floo: 'Floo',
@@ -2852,6 +2854,7 @@ export type AllProviders =
 	| 'fishaudio'
 	| 'fitbit'
 	| 'fixer'
+	| 'fleetio'
 	| 'flexisign'
 	| 'float'
 	| 'floo'
