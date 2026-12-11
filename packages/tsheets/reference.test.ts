@@ -395,3 +395,28 @@ it.each(['empty', 'unreadable'])(
 		expect(fetch).toHaveBeenCalledTimes(1);
 	},
 );
+
+it('uses the configured fallback for an expired access token without a refresh token', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'tsheets');
+		const corsair = createCorsair({
+			plugins: [tsheets({ authType: 'oauth_2', key: TOKEN })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		await corsair.tsheets.keys.issue_new_dek();
+		await corsair.tsheets.keys.set_access_token('mock-expired-token');
+		await corsair.tsheets.keys.set_expires_at('1');
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({}));
+		await corsair.tsheets.api.currentUser.get({});
+		expect(fetch).toHaveBeenCalledTimes(1);
+		expect(
+			new Headers(fetch.mock.calls[0]?.[1]?.headers).get('Authorization'),
+		).toBe(`Bearer ${TOKEN}`);
+	} finally {
+		db.cleanup();
+	}
+});
