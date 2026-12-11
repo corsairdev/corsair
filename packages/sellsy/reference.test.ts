@@ -116,6 +116,31 @@ it('rejects an SDK acknowledgment returned in place of the scopes list', async (
 	await expect(api().scopes.list({})).rejects.toThrow(/documented schema/);
 });
 
+it('rejects malformed replies from read-only POST searches', async () => {
+	const client = api();
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(token())
+		.mockResolvedValueOnce(new Response('<html>Proxy reply</html>'))
+		.mockResolvedValueOnce(Response.json([]))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	const input = { filters: {} };
+	await expect(client.companies.searchCompanies(input)).rejects.toThrow(
+		/not JSON/,
+	);
+	await expect(client.companies.searchCompanies(input)).rejects.toThrow(
+		/documented schema/,
+	);
+	await expect(client.companies.searchCompanies(input)).resolves.toEqual({
+		success: true,
+	});
+	expect(fetch.mock.calls.slice(1).map(([, init]) => init?.method)).toEqual([
+		'POST',
+		'POST',
+		'POST',
+	]);
+});
+
 it.each(['', ' '])(
 	'keeps the provider reason when the company name is %j',
 	async (name) => {

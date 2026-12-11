@@ -4,6 +4,7 @@ import type { SellsyRequest } from '../client';
 import { makeSellsyRequest } from '../client';
 import type { SellsyContext } from '../index';
 import { maskSellsyOutput } from '../privacy';
+import { sellsyEndpointMeta } from './catalog';
 import {
 	getSellsyInputSchema,
 	getSellsyWireOutputSchema,
@@ -202,7 +203,8 @@ export function createSellsyOperation<Id extends SellsyOperationId>(
 			request.body = operation.bodyField ? rawBody : body;
 		}
 
-		const read = operation.method === 'GET';
+		const read =
+			operation.method === 'GET' || sellsyEndpointMeta[id].riskLevel === 'read';
 		let response: unknown;
 		const binary = await makeSellsyRequest(ctx, request);
 		try {
