@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 
@@ -71,16 +71,17 @@ export function rejectSellsyToken(
 export function createTokenProvider(options: object) {
 	const cache = new Map<string, Awaited<ReturnType<typeof exchange>>>();
 	const pending = new Map<string, ReturnType<typeof exchange>>();
+	// This ephemeral key prevents a cache address from exposing an unkeyed credential digest.
+	const cacheKeySecret = randomBytes(32);
 	rejectByOptions.set(options, (token) => {
 		for (const [key, entry] of cache)
 			if (entry.token === token) cache.delete(key);
 	});
 	return async (tenant: string, credentials: Credentials) => {
-		const key = createHash('sha256')
+		const key = createHmac('sha256', cacheKeySecret)
 			.update(
 				JSON.stringify([
 					tenant,
-
 					credentials.clientId,
 					credentials.clientSecret,
 				]),
