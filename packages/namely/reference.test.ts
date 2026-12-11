@@ -194,20 +194,18 @@ it('filters payroll identifiers and tenant-defined attributes in profile reads',
 });
 
 it('filters credentials from a successful write with an unexpected response shape', async () => {
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json(
-				[
-					{
-						api_key: token,
-						corporateCardMember: 'synthetic-card',
-						status: 'updated',
-					},
-				],
-				{ status: 201 },
-			),
-		);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			[
+				{
+					api_key: token,
+					corporateCardMember: 'synthetic-card',
+					status: 'updated',
+				},
+			],
+			{ status: 201 },
+		),
+	);
 	expect(
 		await api().folders.create({ folders: [{ title: 'Company Resources' }] }),
 	).toEqual({
