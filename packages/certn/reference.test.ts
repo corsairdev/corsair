@@ -141,22 +141,20 @@ it('blocks a quickscreen without consent and sends documented claims when presen
 });
 
 it('redacts a short full name from a user update diagnostic', async () => {
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json(
-				{
-					errors: [
-						{
-							attr: 'full_name',
-							code: 'invalid',
-							detail: 'Name Li is invalid',
-						},
-					],
-				},
-				{ status: 400 },
-			),
-		);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				errors: [
+					{
+						attr: 'full_name',
+						code: 'invalid',
+						detail: 'Name Li is invalid',
+					},
+				],
+			},
+			{ status: 400 },
+		),
+	);
 	await expect(
 		api().users.update({ id: fixtureId, full_name: 'Li' }),
 	).rejects.toThrow('full_name: invalid: Name [REDACTED] is invalid');
