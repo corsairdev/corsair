@@ -2645,6 +2645,25 @@ export type FortnoxFortnoxUnitSingleItemWrap = {
 	Unit?: FortnoxFortnoxUnitSingleItem | null;
 };
 
+type BundlePriceCalculation = {
+	Rows: Array<{
+		Price: number;
+		Quantity?: number;
+		Discount?: number;
+		Bundle: {
+			SubRows: Array<{
+				Price?: number;
+				Quantity?: number;
+				BundleSubItem: {
+					AmountInBundle?: number;
+					SalesPriceInBundle?: number;
+					PriceAdjustment?: boolean;
+				};
+			}>;
+		};
+	}>;
+};
+
 export type FortnoxOperationInputs = {
 	'accounts.create': {
 		/** financial year to create account against */
@@ -2679,20 +2698,22 @@ export type FortnoxOperationInputs = {
 		Account?: FortnoxFortnoxBfAccountSinglePayloadItemInput;
 	};
 	'articles.calculateBundlePrices': {
-		Article?: FortnoxFortnoxArticleV2SinglePayloadItemInput;
+		BundlePriceCalculation: BundlePriceCalculation;
 	};
 	'articles.create': {
 		Article?: FortnoxFortnoxArticleV2SinglePayloadItemInput;
 	};
 	'articles.delete': {
 		/** identifies the article */
-		ArticleNumber: number;
+		ArticleNumber: string | number;
 	};
 	'articles.get': {
 		/** identifies the article */
-		ArticleNumber: number;
+		ArticleNumber: string | number;
 	};
 	'articles.list': {
+		page?: number;
+		limit?: number;
 		/** possibility to filter supplier invoices */
 		filter?: 'active' | 'inactive';
 		/** field to sort returned list */
@@ -2720,7 +2741,7 @@ export type FortnoxOperationInputs = {
 	};
 	'articles.update': {
 		/** identifies the article */
-		ArticleNumber: number;
+		ArticleNumber: string | number;
 		Article?: FortnoxFortnoxArticleV2SinglePayloadItemInput;
 	};
 	'companyInformation.get': Record<string, never>;
@@ -2802,7 +2823,9 @@ export type FortnoxOperationInputs = {
 	'customers.update': {
 		/** Customer number of customer to update */
 		CustomerNumber: string;
-		Customer?: FortnoxFortnoxKfCustomerSinglePayloadItemInput;
+		Customer?: Omit<FortnoxFortnoxKfCustomerSinglePayloadItemInput, 'Name'> & {
+			Name?: string;
+		};
 	};
 	'financialYears.create': {
 		FinancialYear: FortnoxFortnoxBfFinancialYearSinglePayloadItemInput;
@@ -2871,6 +2894,8 @@ export type FortnoxOperationInputs = {
 		DocumentNumber: string;
 	};
 	'invoices.list': {
+		page?: number;
+		limit?: number;
 		/** Tofinalpaydate of invoices to list */
 		tofinalpaydate?: string;
 		/** Fromfinalpaydate of invoices to list */
@@ -3350,7 +3375,9 @@ export type FortnoxOperationOutputs = {
 	'accounts.get': FortnoxFortnoxBfAccountSingleItemWrap;
 	'accounts.list': FortnoxFortnoxBfAccountListItemWrap;
 	'accounts.update': FortnoxFortnoxBfAccountSingleItemWrap;
-	'articles.calculateBundlePrices': FortnoxFortnoxArticleV2SingleItemWrap;
+	'articles.calculateBundlePrices': {
+		BundlePriceCalculation: BundlePriceCalculation;
+	};
 	'articles.create': FortnoxFortnoxArticleV2SingleItemWrap;
 	'articles.delete': {
 		/** Fortnox accepted the call; it answered with no body. */

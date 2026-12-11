@@ -179,7 +179,7 @@ export function createFortnoxOperation<Id extends FortnoxOperationId>(
 			};
 		}
 		if (!parsed.success || response === undefined) {
-			if (response === undefined || operation.method !== 'GET') {
+			if (operation.method !== 'GET') {
 				return {
 					success: true,
 					status: result.status,

@@ -158,13 +158,147 @@
       "input": {
         "type": "object",
         "properties": {
-          "Article": {
-            "$ref": "fortnox_ArticleV2SinglePayloadItem"
+          "BundlePriceCalculation": {
+            "type": "object",
+            "properties": {
+              "Rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "Price": {
+                      "type": "number"
+                    },
+                    "Quantity": {
+                      "type": "number"
+                    },
+                    "Discount": {
+                      "type": "number"
+                    },
+                    "Bundle": {
+                      "type": "object",
+                      "properties": {
+                        "SubRows": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "Quantity": {
+                                "type": "number"
+                              },
+                              "Price": {
+                                "type": "number"
+                              },
+                              "BundleSubItem": {
+                                "type": "object",
+                                "properties": {
+                                  "AmountInBundle": {
+                                    "type": "number"
+                                  },
+                                  "SalesPriceInBundle": {
+                                    "type": "number"
+                                  },
+                                  "PriceAdjustment": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": ["BundleSubItem"],
+                            "additionalProperties": false
+                          },
+                          "minItems": 1
+                        }
+                      },
+                      "required": ["SubRows"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["Price", "Bundle"],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": ["Rows"],
+            "additionalProperties": false
           }
-        }
+        },
+        "required": ["BundlePriceCalculation"],
+        "additionalProperties": false
       },
       "output": {
-        "$ref": "fortnox_ArticleV2SingleItem_Wrap"
+        "type": "object",
+        "properties": {
+          "BundlePriceCalculation": {
+            "type": "object",
+            "properties": {
+              "Rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "Price": {
+                      "type": "number"
+                    },
+                    "Quantity": {
+                      "type": "number"
+                    },
+                    "Discount": {
+                      "type": "number"
+                    },
+                    "Bundle": {
+                      "type": "object",
+                      "properties": {
+                        "SubRows": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "Quantity": {
+                                "type": "number"
+                              },
+                              "Price": {
+                                "type": "number"
+                              },
+                              "BundleSubItem": {
+                                "type": "object",
+                                "properties": {
+                                  "AmountInBundle": {
+                                    "type": "number"
+                                  },
+                                  "SalesPriceInBundle": {
+                                    "type": "number"
+                                  },
+                                  "PriceAdjustment": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": ["BundleSubItem"],
+                            "additionalProperties": false
+                          },
+                          "minItems": 1
+                        }
+                      },
+                      "required": ["SubRows"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["Price", "Bundle"],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": ["Rows"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["BundlePriceCalculation"]
       }
     },
     {
@@ -199,9 +333,16 @@
         "type": "object",
         "properties": {
           "ArticleNumber": {
-            "type": "integer",
             "description": "identifies the article",
-            "x-corsair-in": "path"
+            "x-corsair-in": "path",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
           }
         },
         "required": ["ArticleNumber"]
@@ -219,9 +360,16 @@
         "type": "object",
         "properties": {
           "ArticleNumber": {
-            "type": "integer",
             "description": "identifies the article",
-            "x-corsair-in": "path"
+            "x-corsair-in": "path",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
           }
         },
         "required": ["ArticleNumber"]
@@ -297,6 +445,19 @@
             "type": "string",
             "description": "filter by lastmodified",
             "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query",
+            "description": "Page number to retrieve."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "x-corsair-in": "query",
+            "description": "Maximum records per page."
           }
         }
       },
@@ -316,9 +477,16 @@
         "type": "object",
         "properties": {
           "ArticleNumber": {
-            "type": "integer",
             "description": "identifies the article",
-            "x-corsair-in": "path"
+            "x-corsair-in": "path",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
           },
           "Article": {
             "$ref": "fortnox_ArticleV2SinglePayloadItem"
@@ -729,7 +897,261 @@
             "x-corsair-in": "path"
           },
           "Customer": {
-            "$ref": "fortnox_Kf_CustomerSinglePayloadItem"
+            "properties": {
+              "Active": {
+                "type": "boolean"
+              },
+              "Address1": {
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              },
+              "Address2": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "City": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "Comments": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "CostCenter": {
+                "type": "string"
+              },
+              "Country": {
+                "type": "string"
+              },
+              "CountryCode": {
+                "maxLength": 2,
+                "minLength": 2,
+                "type": "string"
+              },
+              "Currency": {
+                "maxLength": 3,
+                "minLength": 3,
+                "type": "string"
+              },
+              "CustomerNumber": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "DefaultDeliveryTypes": {
+                "$ref": "fortnox_DefaultDeliveryTypesSinglePayloadItem"
+              },
+              "DefaultTemplates": {
+                "$ref": "fortnox_DefaultTemplatesSinglePayloadItem"
+              },
+              "DeliveryAddress1": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "DeliveryAddress2": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "DeliveryCity": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "DeliveryCountry": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "DeliveryCountryCode": {
+                "maxLength": 2,
+                "minLength": 2,
+                "type": "string"
+              },
+              "DeliveryFax": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "DeliveryName": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "DeliveryPhone1": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "DeliveryPhone2": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "DeliveryZipCode": {
+                "maxLength": 10,
+                "type": "string"
+              },
+              "Email": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "EmailInvoice": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "EmailInvoiceBCC": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "EmailInvoiceCC": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "EmailOffer": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "EmailOfferBCC": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "EmailOfferCC": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "EmailOrder": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "EmailOrderBCC": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "EmailOrderCC": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "ExternalReference": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "Fax": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "GLN": {
+                "maxLength": 13,
+                "minLength": 13,
+                "type": "string"
+              },
+              "GLNDelivery": {
+                "maxLength": 13,
+                "minLength": 13,
+                "type": "string"
+              },
+              "InvoiceAdministrationFee": {
+                "type": "string"
+              },
+              "InvoiceDiscount": {
+                "type": "number"
+              },
+              "InvoiceFreight": {
+                "type": "string"
+              },
+              "InvoiceRemark": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "Name": {
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              },
+              "OrganisationNumber": {
+                "type": "string"
+              },
+              "OurReference": {
+                "maxLength": 50,
+                "type": "string"
+              },
+              "Phone1": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "Phone2": {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              "PriceList": {
+                "type": "string"
+              },
+              "Project": {
+                "type": "string"
+              },
+              "SalesAccount": {
+                "maxLength": 4,
+                "minLength": 4,
+                "type": "string"
+              },
+              "ShowPriceVATIncluded": {
+                "type": "boolean"
+              },
+              "TermsOfDelivery": {
+                "type": "string"
+              },
+              "TermsOfPayment": {
+                "type": "string"
+              },
+              "Type": {
+                "enum": ["PRIVATE", "COMPANY"],
+                "type": "string"
+              },
+              "VATNumber": {
+                "type": "string"
+              },
+              "VATType": {
+                "enum": [
+                  "SEVAT",
+                  "SEREVERSEDVAT",
+                  "EUREVERSEDVAT",
+                  "EUVAT",
+                  "EXPORT"
+                ],
+                "type": "string"
+              },
+              "VisitingAddress": {
+                "maxLength": 128,
+                "type": "string"
+              },
+              "VisitingCity": {
+                "maxLength": 128,
+                "type": "string"
+              },
+              "VisitingCountry": {
+                "maxLength": 128,
+                "type": "string"
+              },
+              "VisitingCountryCode": {
+                "maxLength": 2,
+                "minLength": 2,
+                "type": "string"
+              },
+              "VisitingZipCode": {
+                "maxLength": 10,
+                "type": "string"
+              },
+              "WWW": {
+                "maxLength": 128,
+                "type": "string"
+              },
+              "WayOfDelivery": {
+                "type": "string"
+              },
+              "YourReference": {
+                "maxLength": 50,
+                "type": "string"
+              },
+              "ZipCode": {
+                "maxLength": 10,
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
           }
         },
         "required": ["CustomerNumber"]
@@ -1253,6 +1675,19 @@
             "type": "string",
             "description": "Credit of invoices to list",
             "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query",
+            "description": "Page number to retrieve."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "x-corsair-in": "query",
+            "description": "Maximum records per page."
           }
         }
       },
@@ -2176,9 +2611,8 @@
             "x-corsair-in": "query"
           },
           "lastmodified": {
-            "format": "date",
             "type": "string",
-            "description": "Filter payments by last modified date",
+            "description": "Records modified since the supplied date or date and time.",
             "x-corsair-in": "query"
           },
           "page": {
@@ -2473,9 +2907,8 @@
             "x-corsair-in": "query"
           },
           "lastmodified": {
-            "format": "date",
             "type": "string",
-            "description": "Filter supplier invoices by last modified date",
+            "description": "Records modified since the supplied date or date and time.",
             "x-corsair-in": "query"
           },
           "suppliernumber": {
@@ -2693,9 +3126,8 @@
             "x-corsair-in": "query"
           },
           "lastmodified": {
-            "format": "date",
             "type": "string",
-            "description": "filter on last modified date",
+            "description": "Records modified since the supplied date or date and time.",
             "x-corsair-in": "query"
           },
           "page": {
@@ -2896,9 +3328,8 @@
             "x-corsair-in": "query"
           },
           "lastmodified": {
-            "format": "date",
             "type": "string",
-            "description": "filter on last modified date",
+            "description": "Records modified since the supplied date or date and time.",
             "x-corsair-in": "query"
           },
           "fromdate": {
@@ -2955,9 +3386,8 @@
             "x-corsair-in": "query"
           },
           "lastmodified": {
-            "format": "date",
             "type": "string",
-            "description": "filter on last modified date",
+            "description": "Records modified since the supplied date or date and time.",
             "x-corsair-in": "query"
           },
           "fromdate": {

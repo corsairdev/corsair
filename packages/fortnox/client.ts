@@ -128,8 +128,8 @@ export async function makeFortnoxRequest(
 					if (!response.ok) content = plain;
 				}
 			}
-		} catch (error) {
-			if (!response.ok) throw error;
+		} catch {
+			// Preserve the known status even when the response stream fails.
 		}
 		if (response.ok) {
 			const location = safeLocation(response.headers.get('Location'));
@@ -305,7 +305,12 @@ const PHONE =
 export function scrubContacts(value: unknown, depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		return withoutEmailAddresses(value).replace(PHONE, REDACTED);
+		return withoutEmailAddresses(value)
+			.replace(PHONE, REDACTED)
+			.replace(
+				/(?<![\w\d])0(?:7[02369]|8|[1-6]\d)[ -]?(?:\d[ -]?){6,8}(?![\w\d])/g,
+				REDACTED,
+			);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubContacts(item, depth + 1));
@@ -483,7 +488,7 @@ const WHOLE_WORD_BELOW = 6;
  * length counts.
  */
 const SECRET_KEY =
-	/(?:^|_)(?:password|secret|token|credential|otp|pin|phone|email|address|iban|bic|account_no|sort_code|id|idempotency_key)(?:_|$)/i;
+	/(?:^|_)(?:password|secret|token|credential|otp|pin|phone|email|address|name|first_?name|last_?name|display_?name|company_?name|iban|bic|account_no|sort_code|id|idempotency_key)(?:_|$)/i;
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -634,12 +639,17 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' ? child : scrubSent(child, sent, depth + 1),
-			]),
-		);
+		const result: Record<string, unknown> = Object.create(null);
+		let renamed = 0;
+		for (const [field, child] of Object.entries(value)) {
+			const masked = scrubSent(field, sent, depth + 1);
+			const name =
+				masked === field
+					? field
+					: replacementKey(result, value, () => renamed++);
+			result[name] = scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }

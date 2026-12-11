@@ -1,5 +1,5 @@
 const hidden =
-	/(?:password|secret|access.?token|refresh.?token|api.?key|bankaccount(number)?|bankgiro|plusgiro|iban|bic|swift|personal(identification|identity)?number|organizationnumber|socialsecuritynumber|taxregistrationnumber|vatnumber)$/i;
+	/(?:password|secret|access.?token|refresh.?token|api.?key|bankaccount(number)?|bankgiro|plusgiro|iban|bic|swift|personal(identification|identity)?number|organi[sz]ationnumber|socialsecuritynumber|taxregistrationnumber|vatnumber)$/i;
 
 export function protectFortnoxOutput(value: unknown): unknown {
 	if (typeof value === 'string' && /^https?:/i.test(value)) {
