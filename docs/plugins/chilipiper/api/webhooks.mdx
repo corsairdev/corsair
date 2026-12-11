@@ -1,0 +1,146 @@
+---
+title: "Chili Piper API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Chili Piper API reference for Webhooks: 4 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+[operation: webhook-create] MUTATING — has external side effects Subscribe a URL to a meeting-lifecycle event with signed POST delivery. Subscribes a url to a meeting lifecycle event (MeetingCreated | MeetingUpdated | MeetingDeleted); each firing delivers a signed POST to that absolute https url. The (triggerType, url) pair is the webhook's identity, so creating a duplicate is rejected. Set enabled=false to create it paused (no deliveries until a later update enables it). → the created &#123;triggerType, url, enabled&#125; see: webhook-list (see existing webhooks), webhook-update, webhook-delete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.webhooks.create({ triggerType: 'MeetingCreated', url: 'https://example.com/chilipiper/webhook', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerType` | `MeetingCreated \| MeetingUpdated \| MeetingDeleted` | Yes | — |
+| `url` | `string` | Yes | Destination URL the event payload is POSTed to. |
+| `enabled` | `boolean` | Yes | Whether the subscription is active; a disabled webhook does not fire. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerType` | `string \| null` | No | — |
+| `url` | `string \| null` | No | Destination URL the event payload is POSTed to. |
+| `enabled` | `boolean \| null` | No | Whether the subscription is active; a disabled webhook does not fire. |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+[operation: webhook-delete] MUTATING — DESTRUCTIVE Unsubscribe a webhook so its deliveries stop immediately. Unsubscribes a webhook, matched by its (triggerType, url) identity; deliveries for that subscription stop immediately. → &#123;&#125; ⚠ irreversible — re-create with webhook-create to restore see: webhook-list (verify before and after).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.webhooks.delete({ triggerType: 'MeetingCreated', url: 'https://example.com/chilipiper/webhook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerType` | `MeetingCreated \| MeetingUpdated \| MeetingDeleted` | Yes | — |
+| `url` | `string` | Yes | Destination URL of the webhook to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+[operation: webhook-list] READ-ONLY List all webhooks configured for the tenant. Returns all webhooks configured for the tenant. A webhook delivers a signed POST to its url whenever the meeting lifecycle event fires. → &#123;webhooks: [&#123;triggerType, url, enabled&#125;]&#125; see: webhook-create (add one), webhook-update (toggle/edit), webhook-delete (remove one).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[] \| null` | No | All webhook subscriptions configured for the tenant. |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  triggerType?: string | null,
+  url?: string | null,
+  enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+[operation: webhook-update] MUTATING — DESTRUCTIVE, IDEMPOTENT, has external side effects Toggle a webhook's enabled state (pause or resume deliveries). Toggles a webhook's enabled state (pause or resume deliveries), matched by its (triggerType, url) identity. That pair is immutable here — to change the url or event, delete and re-create. Fails if no matching webhook exists. → the updated &#123;triggerType, url, enabled&#125; see: webhook-list (find the webhook), webhook-create, webhook-delete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.webhooks.update({ triggerType: 'MeetingCreated', url: 'https://example.com/chilipiper/webhook', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerType` | `MeetingCreated \| MeetingUpdated \| MeetingDeleted` | Yes | — |
+| `url` | `string` | Yes | Destination URL the event payload is POSTed to. |
+| `enabled` | `boolean` | Yes | Whether the subscription is active; a disabled webhook does not fire. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggerType` | `string \| null` | No | — |
+| `url` | `string \| null` | No | Destination URL the event payload is POSTed to. |
+| `enabled` | `boolean \| null` | No | Whether the subscription is active; a disabled webhook does not fire. |
+
+
+
+---

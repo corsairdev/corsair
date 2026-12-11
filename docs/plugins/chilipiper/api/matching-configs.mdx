@@ -1,0 +1,2712 @@
+---
+title: "Chili Piper API: Matching Configs"
+sidebarTitle: "Matching Configs"
+description: "Chili Piper API reference for Matching Configs: 7 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`matchingConfigs.create`
+
+[operation: matching-config-create] MUTATING Create a Matching Hub config (the workspace default when configId is omitted); live immediately. Creates a Matching Hub config. It is live immediately for routers that use this config type. - type (req): config family (source → matched record), one of: leadToAccount | deanonToAccount | leadToDuplicateLead | contactToDuplicateLead | contactToDuplicateContact leadToDuplicateContact prospectToLead | prospectToContact | leadToCase | contactToCase | leadToOpportunity | contactToOpportunity leadToRelatedLead | child Note: deanonToAccount = match a website visitor's de-anonymized company/person to an Account; prospect = a person that is not yet a CRM record (e.g. a form submitter); child = match from a record to one of its child records (e.g. Account → Opportunities) via a relatedChildObjectRef ending in __rc. - workspaceId (req): the workspace. - configId (opt): id of an additional (non-default) config; omit to create the workspace default config. Required for child (the relatedChildObjectRef, e.g. "LatestOpp__rc"). - body (req): &#123;label?, enabled?, matching?, filters?, tiebreaks, leadDomainFilters?, child-only fields&#125; - matching (opt): toggles; ONLY these apply per type (others → 400): leadToAccount, deanonToAccount: websiteDomainMatchEnabled, contactEmailDomainMatchingEnabled, salesforceDuplicateMatchEnabled, salesforceDuplicateRules, useSosl, templatedQueryMatchEnabled, queryTemplate &#123;queryType, query&#125;, emailEncrypted, queryContactsAndWebsiteTogether duplicate lead/contact + prospect types: exactEmailMatchEnabled, salesforceDuplicateMatchEnabled, salesforceDuplicateRules leadToRelatedLead: strictDomainMatch, emailEncrypted case, opportunity, child: none Note: salesforceDuplicateRules = developerName values from salesforce-duplicate-rule-list. - filters (opt): condition tree on the candidate record; every node has a "type": &#123;type: "ConditionGroup", operator: "and"|"or", conditions: [...]&#125; &#123;type: "StaticValueCondition", dataReference: &#123;source: "SF", object: "Account", field: "Type"&#125;, operator, value&#125; &#123;type: "SingleParameterCondition", dataReference, operator: "empty"|"notEmpty"&#125; &#123;type: "EvaluableCondition", dataReference, operator, evaluable: &#123;type: "RelativeDay", offset, length&#125;&#125; &#123;type: "SourceFieldCondition", sourceField: "Country", operator, dataReference&#125; &#123;type: "DeanonymizedFieldCondition", source: "company"|"person", sourceField, operator, dataReference&#125; Note: SourceFieldCondition compares with a field of the source lead/contact/prospect; not for child or deanonToAccount. DeanonymizedFieldCondition compares with a de-anonymized company/person field; only inside deanonToAccount Advanced tiebreaks. - tiebreaks: ordered list, each one of: &#123;type: "Field", object: "Account", field: "LastModifiedDate", action: "pickMax"|"pickMin", nullsLast?&#125; &#123;type: "Field", object: "Account", smartField: "NumberOfContacts", action&#125; &#123;type: "Advanced", description?, conditions: , action&#125; - leadDomainFilters (opt, leadToAccount/deanonToAccount/leadToRelatedLead): &#123;mode: "chiliDefaultsPlus"|"onlyUserSpecified", domains&#125; - doNotMatchWhenInconclusiveAfterFilters (opt, default false): no match when filters leave several tied candidates - child only: sourceObject, targetObjectRelation, targetObject (required on create) → &#123;id, type, isDefault, label, enabled, revision, matching?, filters?, tiebreaks: [...], leadDomainFilters?, sourceObject?, targetObjectRelation?, targetObject?, doNotMatchWhenInconclusiveAfterFilters?, createdAt, updatedAt&#125; ⚠ leadToAccount and deanonToAccount need a Field tiebreak on CreatedDate or LastModifiedDate see: matching-config-get (copy an existing config), salesforce-duplicate-rule-list.
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.matchingConfigs.create({
+	type: 'leadToAccount',
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	tiebreaks: [{
+		object: 'Account',
+		field: 'NumberOfEmployees',
+		action: 'pickMax',
+		type: 'Field',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `leadToAccount \| deanonToAccount \| leadToDuplicateLead \| contactToDuplicateLead \| contactToDuplicateContact \| leadToDuplicateContact \| prospectToLead \| prospectToContact \| leadToCase \| contactToCase \| leadToOpportunity \| contactToOpportunity \| leadToRelatedLead \| child` | Yes | — |
+| `workspaceId` | `string` | Yes | The workspace that owns the matching config. |
+| `configId` | `string` | No | Config id; omit for the workspace default config of the type. Required for child. |
+| `label` | `string` | No | Human-readable name; required for child configs. |
+| `enabled` | `boolean` | No | Whether matching runs for this config. Default true. |
+| `matching` | `object` | No | — |
+| `filters` | `object` | No | — |
+| `tiebreaks` | `object[]` | Yes | Ordered tiebreaks (at least one). leadToAccount and deanonToAccount must include a Field tiebreak on CreatedDate or LastModifiedDate. |
+| `leadDomainFilters` | `object` | No | — |
+| `sourceObject` | `string` | No | child only (required): Salesforce object the match starts from. |
+| `targetObjectRelation` | `string` | No | child only (required): child relationship name on sourceObject, e.g. Opportunities. |
+| `targetObject` | `string` | No | child only (required): Salesforce object of the matched children. |
+| `doNotMatchWhenInconclusiveAfterFilters` | `boolean` | No | Return no match when filters leave several candidates and tiebreaks tie. Default false. |
+
+<AccordionGroup>
+<Accordion title="matching full type">
+
+```text
+{
+  websiteDomainMatchEnabled?: boolean,
+  contactEmailDomainMatchingEnabled?: boolean,
+  exactEmailMatchEnabled?: boolean,
+  salesforceDuplicateMatchEnabled?: boolean,
+  salesforceDuplicateRules?: string[],
+  useSosl?: boolean,
+  templatedQueryMatchEnabled?: boolean,
+  queryTemplate?: {
+    queryType: SOQL | SOSL,
+    query: string,
+    templatingEngine?: Pebble | Handlebars
+  },
+  emailEncrypted?: boolean,
+  strictDomainMatch?: boolean,
+  queryContactsAndWebsiteTogether?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  operator: and | or,
+  conditions: (
+    {
+      id?: string,
+      name?: string,
+      operator: and | or,
+      conditions: (recursive)[],
+      type: ConditionGroup
+    } | {
+      conditionId?: string,
+      source: company | person,
+      sourceField: string,
+      operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      type: DeanonymizedFieldCondition
+    } | {
+      conditionId?: string,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+      evaluable: {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeDay
+      } | {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeMonth
+      } | {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeQuarter
+      } | {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeWeek
+      } | {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeYear
+      },
+      type: EvaluableCondition
+    } | {
+      conditionId?: string,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      operator: notEmpty | empty,
+      type: SingleParameterCondition
+    } | {
+      conditionId?: string,
+      sourceField: string,
+      operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      type: SourceFieldCondition
+    } | {
+      conditionId?: string,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+      value: any,
+      type: StaticValueCondition
+    }
+  )[],
+  type: ConditionGroup
+} | {
+  conditionId?: string,
+  source: company | person,
+  sourceField: string,
+  operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+  dataReference: {
+    source: SF | DF | CP | HS | MK | AT,
+    object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+    field: string
+  },
+  type: DeanonymizedFieldCondition
+} | {
+  conditionId?: string,
+  dataReference: {
+    source: SF | DF | CP | HS | MK | AT,
+    object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+    field: string
+  },
+  operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+  evaluable: {
+    offset?: number,
+    length?: number,
+    timeZone?: string,
+    type: RelativeDay
+  } | {
+    offset?: number,
+    length?: number,
+    timeZone?: string,
+    type: RelativeMonth
+  } | {
+    offset?: number,
+    length?: number,
+    timeZone?: string,
+    type: RelativeQuarter
+  } | {
+    offset?: number,
+    length?: number,
+    timeZone?: string,
+    type: RelativeWeek
+  } | {
+    offset?: number,
+    length?: number,
+    timeZone?: string,
+    type: RelativeYear
+  },
+  type: EvaluableCondition
+} | {
+  conditionId?: string,
+  dataReference: {
+    source: SF | DF | CP | HS | MK | AT,
+    object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+    field: string
+  },
+  operator: notEmpty | empty,
+  type: SingleParameterCondition
+} | {
+  conditionId?: string,
+  sourceField: string,
+  operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+  dataReference: {
+    source: SF | DF | CP | HS | MK | AT,
+    object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+    field: string
+  },
+  type: SourceFieldCondition
+} | {
+  conditionId?: string,
+  dataReference: {
+    source: SF | DF | CP | HS | MK | AT,
+    object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+    field: string
+  },
+  operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+  value: any,
+  type: StaticValueCondition
+}
+```
+</Accordion>
+
+<Accordion title="tiebreaks full type">
+
+```text
+(
+  {
+    description?: string,
+    conditions: {
+      id?: string,
+      name?: string,
+      operator: and | or,
+      conditions: (
+        {
+          id?: string,
+          name?: string,
+          operator: and | or,
+          conditions: (recursive)[],
+          type: ConditionGroup
+        } | {
+          conditionId?: string,
+          source: company | person,
+          sourceField: string,
+          operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+          dataReference: {
+            source: SF | DF | CP | HS | MK | AT,
+            object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+            field: string
+          },
+          type: DeanonymizedFieldCondition
+        } | {
+          conditionId?: string,
+          dataReference: {
+            source: SF | DF | CP | HS | MK | AT,
+            object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+            field: string
+          },
+          operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+          evaluable: {
+            offset?: number,
+            length?: number,
+            timeZone?: string,
+            type: RelativeDay
+          } | {
+            offset?: number,
+            length?: number,
+            timeZone?: string,
+            type: RelativeMonth
+          } | {
+            offset?: number,
+            length?: number,
+            timeZone?: string,
+            type: RelativeQuarter
+          } | {
+            offset?: number,
+            length?: number,
+            timeZone?: string,
+            type: RelativeWeek
+          } | {
+            offset?: number,
+            length?: number,
+            timeZone?: string,
+            type: RelativeYear
+          },
+          type: EvaluableCondition
+        } | {
+          conditionId?: string,
+          dataReference: {
+            source: SF | DF | CP | HS | MK | AT,
+            object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+            field: string
+          },
+          operator: notEmpty | empty,
+          type: SingleParameterCondition
+        } | {
+          conditionId?: string,
+          sourceField: string,
+          operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+          dataReference: {
+            source: SF | DF | CP | HS | MK | AT,
+            object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+            field: string
+          },
+          type: SourceFieldCondition
+        } | {
+          conditionId?: string,
+          dataReference: {
+            source: SF | DF | CP | HS | MK | AT,
+            object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+            field: string
+          },
+          operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+          value: any,
+          type: StaticValueCondition
+        }
+      )[],
+      type: ConditionGroup
+    } | {
+      conditionId?: string,
+      source: company | person,
+      sourceField: string,
+      operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      type: DeanonymizedFieldCondition
+    } | {
+      conditionId?: string,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+      evaluable: {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeDay
+      } | {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeMonth
+      } | {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeQuarter
+      } | {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeWeek
+      } | {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeYear
+      },
+      type: EvaluableCondition
+    } | {
+      conditionId?: string,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      operator: notEmpty | empty,
+      type: SingleParameterCondition
+    } | {
+      conditionId?: string,
+      sourceField: string,
+      operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      type: SourceFieldCondition
+    } | {
+      conditionId?: string,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+      value: any,
+      type: StaticValueCondition
+    },
+    action?: pickMax | pickMin,
+    nullsLast?: boolean,
+    type: Advanced
+  } | {
+    object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+    field?: string,
+    smartField?: NumberOfContacts | NumberOfMatchingContacts | NumberOfChildren | NumberOfOpportunities | MatchedByDefaultAlgorithm | MatchedBySalesforceRule | MatchedByWebsiteDomain | MatchedByContactsDomain | MatchedByCustomQuery | HighestIndexOfMatchedSalesforceRule | LowestIndexOfMatchedSalesforceRule | HighestSalesforceRuleMatchingScore,
+    action: pickMax | pickMin,
+    nullsLast?: boolean,
+    type: Field
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="leadDomainFilters full type">
+
+```text
+{
+  mode: chiliDefaultsPlus | onlyUserSpecified,
+  domains?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Config id; pass as configId. For child configs this is the relatedChildObjectRef. |
+| `type` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | True for the workspace default config of this type. |
+| `label` | `string \| null` | No | Human-readable name shown in Matching Hub. |
+| `enabled` | `boolean \| null` | No | Whether matching runs for this config. |
+| `revision` | `number \| null` | No | Current revision; pass it to update/delete for optimistic concurrency. |
+| `matching` | `object \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+| `tiebreaks` | `object[] \| null` | No | Ordered tiebreaks that pick one record when several match. |
+| `leadDomainFilters` | `object \| null` | No | — |
+| `sourceObject` | `string \| null` | No | child only: Salesforce object the match starts from, e.g. Account. |
+| `targetObjectRelation` | `string \| null` | No | child only: child relationship name on sourceObject, e.g. Opportunities. |
+| `targetObject` | `string \| null` | No | child only: Salesforce object of the matched children. |
+| `doNotMatchWhenInconclusiveAfterFilters` | `boolean \| null` | No | Return no match when filters leave several candidates and tiebreaks tie. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="matching full type">
+
+```text
+{
+  websiteDomainMatchEnabled?: boolean | null,
+  contactEmailDomainMatchingEnabled?: boolean | null,
+  exactEmailMatchEnabled?: boolean | null,
+  salesforceDuplicateMatchEnabled?: boolean | null,
+  salesforceDuplicateRules?: string[] | null,
+  useSosl?: boolean | null,
+  templatedQueryMatchEnabled?: boolean | null,
+  queryTemplate?: {
+    queryType?: string | null,
+    query?: string | null,
+    templatingEngine?: string | null
+  } | null,
+  emailEncrypted?: boolean | null,
+  strictDomainMatch?: boolean | null,
+  queryContactsAndWebsiteTogether?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  operator?: string | null,
+  conditions?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      conditions?: (recursive)[] | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      source?: string | null,
+      sourceField?: string | null,
+      operator?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      evaluable?: {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      sourceField?: string | null,
+      operator?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      value?: any | null,
+      type?: string | null
+    }
+  )[] | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  source?: string | null,
+  sourceField?: string | null,
+  operator?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  operator?: string | null,
+  evaluable?: {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  operator?: string | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  sourceField?: string | null,
+  operator?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  operator?: string | null,
+  value?: any | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tiebreaks full type">
+
+```text
+(
+  {
+    description?: string | null,
+    conditions?: {
+      id?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      conditions?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          operator?: string | null,
+          conditions?: (recursive)[] | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          source?: string | null,
+          sourceField?: string | null,
+          operator?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          evaluable?: {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          sourceField?: string | null,
+          operator?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          value?: any | null,
+          type?: string | null
+        }
+      )[] | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      source?: string | null,
+      sourceField?: string | null,
+      operator?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      evaluable?: {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      sourceField?: string | null,
+      operator?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      value?: any | null,
+      type?: string | null
+    } | null,
+    action?: string | null,
+    nullsLast?: boolean | null,
+    type?: string | null
+  } | {
+    object?: string | string | string | string | string | null,
+    field?: string | null,
+    smartField?: string | null,
+    action?: string | null,
+    nullsLast?: boolean | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="leadDomainFilters full type">
+
+```text
+{
+  mode?: string | null,
+  domains?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`matchingConfigs.delete`
+
+[operation: matching-config-delete] MUTATING — DESTRUCTIVE Delete a Matching Hub config; matching falls back to the default. Deletes a Matching Hub config. Deleting the workspace default reverts the type to the built-in default. - type (req): config family (source → matched record), one of: leadToAccount | deanonToAccount | leadToDuplicateLead | contactToDuplicateLead | contactToDuplicateContact leadToDuplicateContact prospectToLead | prospectToContact | leadToCase | contactToCase | leadToOpportunity | contactToOpportunity leadToRelatedLead | child Note: deanonToAccount = match a website visitor's de-anonymized company/person to an Account; prospect = a person that is not yet a CRM record (e.g. a form submitter); child = match from a record to one of its child records (e.g. Account → Opportunities) via a relatedChildObjectRef ending in __rc. - workspaceId (req): the workspace. - configId (opt): omit for the workspace default config of the type. Required for child. - revision (opt): expected current revision; omit to use the latest revision. → the deleted config &#123;id, type, isDefault, label, enabled, revision, matching?, filters?, tiebreaks: [...], leadDomainFilters?, sourceObject?, targetObjectRelation?, targetObject?, doNotMatchWhenInconclusiveAfterFilters?, createdAt, updatedAt&#125; ⚠ routers that reference a deleted non-default config stop matching with it see: matching-config-list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.matchingConfigs.delete({ type: 'leadToAccount', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `leadToAccount \| deanonToAccount \| leadToDuplicateLead \| contactToDuplicateLead \| contactToDuplicateContact \| leadToDuplicateContact \| prospectToLead \| prospectToContact \| leadToCase \| contactToCase \| leadToOpportunity \| contactToOpportunity \| leadToRelatedLead \| child` | Yes | — |
+| `workspaceId` | `string` | Yes | The workspace that owns the matching config. |
+| `configId` | `string` | No | Config id; omit for the workspace default config of the type. Required for child. |
+| `revision` | `number` | No | Expected current revision (optimistic concurrency); omit to use the latest. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Config id; pass as configId. For child configs this is the relatedChildObjectRef. |
+| `type` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | True for the workspace default config of this type. |
+| `label` | `string \| null` | No | Human-readable name shown in Matching Hub. |
+| `enabled` | `boolean \| null` | No | Whether matching runs for this config. |
+| `revision` | `number \| null` | No | Current revision; pass it to update/delete for optimistic concurrency. |
+| `matching` | `object \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+| `tiebreaks` | `object[] \| null` | No | Ordered tiebreaks that pick one record when several match. |
+| `leadDomainFilters` | `object \| null` | No | — |
+| `sourceObject` | `string \| null` | No | child only: Salesforce object the match starts from, e.g. Account. |
+| `targetObjectRelation` | `string \| null` | No | child only: child relationship name on sourceObject, e.g. Opportunities. |
+| `targetObject` | `string \| null` | No | child only: Salesforce object of the matched children. |
+| `doNotMatchWhenInconclusiveAfterFilters` | `boolean \| null` | No | Return no match when filters leave several candidates and tiebreaks tie. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="matching full type">
+
+```text
+{
+  websiteDomainMatchEnabled?: boolean | null,
+  contactEmailDomainMatchingEnabled?: boolean | null,
+  exactEmailMatchEnabled?: boolean | null,
+  salesforceDuplicateMatchEnabled?: boolean | null,
+  salesforceDuplicateRules?: string[] | null,
+  useSosl?: boolean | null,
+  templatedQueryMatchEnabled?: boolean | null,
+  queryTemplate?: {
+    queryType?: string | null,
+    query?: string | null,
+    templatingEngine?: string | null
+  } | null,
+  emailEncrypted?: boolean | null,
+  strictDomainMatch?: boolean | null,
+  queryContactsAndWebsiteTogether?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  operator?: string | null,
+  conditions?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      conditions?: (recursive)[] | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      source?: string | null,
+      sourceField?: string | null,
+      operator?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      evaluable?: {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      sourceField?: string | null,
+      operator?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      value?: any | null,
+      type?: string | null
+    }
+  )[] | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  source?: string | null,
+  sourceField?: string | null,
+  operator?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  operator?: string | null,
+  evaluable?: {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  operator?: string | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  sourceField?: string | null,
+  operator?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  operator?: string | null,
+  value?: any | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tiebreaks full type">
+
+```text
+(
+  {
+    description?: string | null,
+    conditions?: {
+      id?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      conditions?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          operator?: string | null,
+          conditions?: (recursive)[] | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          source?: string | null,
+          sourceField?: string | null,
+          operator?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          evaluable?: {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          sourceField?: string | null,
+          operator?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          value?: any | null,
+          type?: string | null
+        }
+      )[] | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      source?: string | null,
+      sourceField?: string | null,
+      operator?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      evaluable?: {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      sourceField?: string | null,
+      operator?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      value?: any | null,
+      type?: string | null
+    } | null,
+    action?: string | null,
+    nullsLast?: boolean | null,
+    type?: string | null
+  } | {
+    object?: string | string | string | string | string | null,
+    field?: string | null,
+    smartField?: string | null,
+    action?: string | null,
+    nullsLast?: boolean | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="leadDomainFilters full type">
+
+```text
+{
+  mode?: string | null,
+  domains?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`matchingConfigs.get`
+
+[operation: matching-config-get] READ-ONLY Fetch one Matching Hub config; omit configId for the workspace default. Fetches one Matching Hub config with its matching toggles, filters and tiebreaks. - type (req): config family (source → matched record), one of: leadToAccount | deanonToAccount | leadToDuplicateLead | contactToDuplicateLead | contactToDuplicateContact leadToDuplicateContact prospectToLead | prospectToContact | leadToCase | contactToCase | leadToOpportunity | contactToOpportunity leadToRelatedLead | child Note: deanonToAccount = match a website visitor's de-anonymized company/person to an Account; prospect = a person that is not yet a CRM record (e.g. a form submitter); child = match from a record to one of its child records (e.g. Account → Opportunities) via a relatedChildObjectRef ending in __rc. - workspaceId (req): the workspace. - configId (opt): config id from matching-config-list; omit for the workspace default config of the type (the built-in default when none is stored). Required for child. → &#123;id, type, isDefault, label, enabled, revision, matching?, filters?, tiebreaks: [...], leadDomainFilters?, sourceObject?, targetObjectRelation?, targetObject?, doNotMatchWhenInconclusiveAfterFilters?, createdAt, updatedAt&#125; see: matching-config-list, matching-config-update.
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.matchingConfigs.get({ type: 'leadToAccount', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `leadToAccount \| deanonToAccount \| leadToDuplicateLead \| contactToDuplicateLead \| contactToDuplicateContact \| leadToDuplicateContact \| prospectToLead \| prospectToContact \| leadToCase \| contactToCase \| leadToOpportunity \| contactToOpportunity \| leadToRelatedLead \| child` | Yes | — |
+| `workspaceId` | `string` | Yes | The workspace that owns the matching config. |
+| `configId` | `string` | No | Config id; omit for the workspace default config of the type. Required for child. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Config id; pass as configId. For child configs this is the relatedChildObjectRef. |
+| `type` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | True for the workspace default config of this type. |
+| `label` | `string \| null` | No | Human-readable name shown in Matching Hub. |
+| `enabled` | `boolean \| null` | No | Whether matching runs for this config. |
+| `revision` | `number \| null` | No | Current revision; pass it to update/delete for optimistic concurrency. |
+| `matching` | `object \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+| `tiebreaks` | `object[] \| null` | No | Ordered tiebreaks that pick one record when several match. |
+| `leadDomainFilters` | `object \| null` | No | — |
+| `sourceObject` | `string \| null` | No | child only: Salesforce object the match starts from, e.g. Account. |
+| `targetObjectRelation` | `string \| null` | No | child only: child relationship name on sourceObject, e.g. Opportunities. |
+| `targetObject` | `string \| null` | No | child only: Salesforce object of the matched children. |
+| `doNotMatchWhenInconclusiveAfterFilters` | `boolean \| null` | No | Return no match when filters leave several candidates and tiebreaks tie. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="matching full type">
+
+```text
+{
+  websiteDomainMatchEnabled?: boolean | null,
+  contactEmailDomainMatchingEnabled?: boolean | null,
+  exactEmailMatchEnabled?: boolean | null,
+  salesforceDuplicateMatchEnabled?: boolean | null,
+  salesforceDuplicateRules?: string[] | null,
+  useSosl?: boolean | null,
+  templatedQueryMatchEnabled?: boolean | null,
+  queryTemplate?: {
+    queryType?: string | null,
+    query?: string | null,
+    templatingEngine?: string | null
+  } | null,
+  emailEncrypted?: boolean | null,
+  strictDomainMatch?: boolean | null,
+  queryContactsAndWebsiteTogether?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  operator?: string | null,
+  conditions?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      conditions?: (recursive)[] | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      source?: string | null,
+      sourceField?: string | null,
+      operator?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      evaluable?: {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      sourceField?: string | null,
+      operator?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      value?: any | null,
+      type?: string | null
+    }
+  )[] | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  source?: string | null,
+  sourceField?: string | null,
+  operator?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  operator?: string | null,
+  evaluable?: {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  operator?: string | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  sourceField?: string | null,
+  operator?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  operator?: string | null,
+  value?: any | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tiebreaks full type">
+
+```text
+(
+  {
+    description?: string | null,
+    conditions?: {
+      id?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      conditions?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          operator?: string | null,
+          conditions?: (recursive)[] | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          source?: string | null,
+          sourceField?: string | null,
+          operator?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          evaluable?: {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          sourceField?: string | null,
+          operator?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          value?: any | null,
+          type?: string | null
+        }
+      )[] | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      source?: string | null,
+      sourceField?: string | null,
+      operator?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      evaluable?: {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      sourceField?: string | null,
+      operator?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      value?: any | null,
+      type?: string | null
+    } | null,
+    action?: string | null,
+    nullsLast?: boolean | null,
+    type?: string | null
+  } | {
+    object?: string | string | string | string | string | null,
+    field?: string | null,
+    smartField?: string | null,
+    action?: string | null,
+    nullsLast?: boolean | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="leadDomainFilters full type">
+
+```text
+{
+  mode?: string | null,
+  domains?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOverrides
+
+`matchingConfigs.getOverrides`
+
+[operation: matching-overrides-get] READ-ONLY Read the tenant-wide Matching Hub overrides. Reads the tenant-wide matching overrides. A non-null override wins over the value in every workspace's configs. → &#123;useSoslInLeadToAccount, contactEmailDomainMatchingEnabledInLeadToAccount, emailEncrypted, leadToAccountEnabled, prospectToLeadMatchingEnabled, prospectToContactMatchingEnabled, revision, updatedAt&#125; see: matching-overrides-update.
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.matchingConfigs.getOverrides({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `useSoslInLeadToAccount` | `boolean \| null` | No | Force useSosl in every leadToAccount config. |
+| `contactEmailDomainMatchingEnabledInLeadToAccount` | `boolean \| null` | No | Force contactEmailDomainMatchingEnabled in every leadToAccount config. |
+| `emailEncrypted` | `boolean \| null` | No | Force emailEncrypted in every config that supports it. |
+| `leadToAccountEnabled` | `boolean \| null` | No | Turn lead-to-account matching on or off tenant-wide. |
+| `prospectToLeadMatchingEnabled` | `boolean \| null` | No | Turn prospect-to-lead matching on or off. |
+| `prospectToContactMatchingEnabled` | `boolean \| null` | No | Turn prospect-to-contact matching on or off. |
+| `revision` | `number \| null` | No | Current revision of the tenant matching settings. |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`matchingConfigs.list`
+
+[operation: matching-config-list] READ-ONLY List a workspace's Matching Hub configs (all types, or one type). Lists the Matching Hub configs of a workspace so you can find config ids before get/update/delete. Paging defaults to page 0 / pageSize 50. - workspaceId (req): the workspace. - type (opt): only configs of this type (see matching-config-get for the values). - label (opt): fuzzy filter on the config label. → &#123;results: [&#123;id, type, isDefault, label, sourceObject, targetObject, enabled, revision, updatedAt&#125;], total, page, pageSize&#125; Note: a type with no stored config still has a built-in default — matching-config-get without configId returns it. see: matching-config-get (full config).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.matchingConfigs.list({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace that owns the matching config. |
+| `type` | `leadToAccount \| deanonToAccount \| leadToDuplicateLead \| contactToDuplicateLead \| contactToDuplicateContact \| leadToDuplicateContact \| prospectToLead \| prospectToContact \| leadToCase \| contactToCase \| leadToOpportunity \| contactToOpportunity \| leadToRelatedLead \| child` | No | — |
+| `label` | `string` | No | Fuzzy filter on the config label. |
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  isDefault?: boolean | null,
+  label?: string | null,
+  sourceObject?: string | null,
+  targetObject?: string | null,
+  enabled?: boolean | null,
+  revision?: number | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`matchingConfigs.update`
+
+[operation: matching-config-update] MUTATING — DESTRUCTIVE, IDEMPOTENT Partially update a Matching Hub config; omitted fields keep their value. Partially updates a Matching Hub config: Edge reads the current config, applies the given fields and saves it. Only given fields change; `matching` toggles merge one by one; `tiebreaks` replaces the whole list; set removeFilters=true to drop all filters. Live immediately. - type (req): config family (source → matched record), one of: leadToAccount | deanonToAccount | leadToDuplicateLead | contactToDuplicateLead | contactToDuplicateContact leadToDuplicateContact prospectToLead | prospectToContact | leadToCase | contactToCase | leadToOpportunity | contactToOpportunity leadToRelatedLead | child Note: deanonToAccount = match a website visitor's de-anonymized company/person to an Account; prospect = a person that is not yet a CRM record (e.g. a form submitter); child = match from a record to one of its child records (e.g. Account → Opportunities) via a relatedChildObjectRef ending in __rc. - workspaceId (req): the workspace. - configId (opt): omit for the workspace default config of the type. Required for child. - revision (opt): expected current revision; the save fails on a mismatch. Omit to use the latest revision. - body (req): any subset of &#123;label, enabled, matching, filters, removeFilters, tiebreaks, leadDomainFilters, child-only fields&#125;; same field rules as matching-config-create. → &#123;id, type, isDefault, label, enabled, revision, matching?, filters?, tiebreaks: [...], leadDomainFilters?, sourceObject?, targetObjectRelation?, targetObject?, doNotMatchWhenInconclusiveAfterFilters?, createdAt, updatedAt&#125; see: matching-config-get, salesforce-duplicate-rule-list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.matchingConfigs.update({ type: 'leadToAccount', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `leadToAccount \| deanonToAccount \| leadToDuplicateLead \| contactToDuplicateLead \| contactToDuplicateContact \| leadToDuplicateContact \| prospectToLead \| prospectToContact \| leadToCase \| contactToCase \| leadToOpportunity \| contactToOpportunity \| leadToRelatedLead \| child` | Yes | — |
+| `workspaceId` | `string` | Yes | The workspace that owns the matching config. |
+| `configId` | `string` | No | Config id; omit for the workspace default config of the type. Required for child. |
+| `revision` | `number` | No | Expected current revision (optimistic concurrency); omit to use the latest. |
+| `label` | `string` | No | New name; omit to keep. |
+| `enabled` | `boolean` | No | Enable or disable the config; omit to keep. |
+| `matching` | `object` | No | — |
+| `filters` | `object` | No | — |
+| `removeFilters` | `boolean` | No | Set true to remove all filters. Default false. |
+| `tiebreaks` | `object[]` | No | Replacement tiebreak list (whole list); omit to keep. |
+| `leadDomainFilters` | `object` | No | — |
+| `sourceObject` | `string` | No | child only: new source object; omit to keep. |
+| `targetObjectRelation` | `string` | No | child only: new child relationship name; omit to keep. |
+| `targetObject` | `string` | No | child only: new target object; omit to keep. |
+| `doNotMatchWhenInconclusiveAfterFilters` | `boolean` | No | Omit to keep. |
+
+<AccordionGroup>
+<Accordion title="matching full type">
+
+```text
+{
+  websiteDomainMatchEnabled?: boolean,
+  contactEmailDomainMatchingEnabled?: boolean,
+  exactEmailMatchEnabled?: boolean,
+  salesforceDuplicateMatchEnabled?: boolean,
+  salesforceDuplicateRules?: string[],
+  useSosl?: boolean,
+  templatedQueryMatchEnabled?: boolean,
+  queryTemplate?: {
+    queryType: SOQL | SOSL,
+    query: string,
+    templatingEngine?: Pebble | Handlebars
+  },
+  emailEncrypted?: boolean,
+  strictDomainMatch?: boolean,
+  queryContactsAndWebsiteTogether?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  operator: and | or,
+  conditions: (
+    {
+      id?: string,
+      name?: string,
+      operator: and | or,
+      conditions: (recursive)[],
+      type: ConditionGroup
+    } | {
+      conditionId?: string,
+      source: company | person,
+      sourceField: string,
+      operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      type: DeanonymizedFieldCondition
+    } | {
+      conditionId?: string,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+      evaluable: {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeDay
+      } | {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeMonth
+      } | {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeQuarter
+      } | {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeWeek
+      } | {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeYear
+      },
+      type: EvaluableCondition
+    } | {
+      conditionId?: string,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      operator: notEmpty | empty,
+      type: SingleParameterCondition
+    } | {
+      conditionId?: string,
+      sourceField: string,
+      operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      type: SourceFieldCondition
+    } | {
+      conditionId?: string,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+      value: any,
+      type: StaticValueCondition
+    }
+  )[],
+  type: ConditionGroup
+} | {
+  conditionId?: string,
+  source: company | person,
+  sourceField: string,
+  operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+  dataReference: {
+    source: SF | DF | CP | HS | MK | AT,
+    object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+    field: string
+  },
+  type: DeanonymizedFieldCondition
+} | {
+  conditionId?: string,
+  dataReference: {
+    source: SF | DF | CP | HS | MK | AT,
+    object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+    field: string
+  },
+  operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+  evaluable: {
+    offset?: number,
+    length?: number,
+    timeZone?: string,
+    type: RelativeDay
+  } | {
+    offset?: number,
+    length?: number,
+    timeZone?: string,
+    type: RelativeMonth
+  } | {
+    offset?: number,
+    length?: number,
+    timeZone?: string,
+    type: RelativeQuarter
+  } | {
+    offset?: number,
+    length?: number,
+    timeZone?: string,
+    type: RelativeWeek
+  } | {
+    offset?: number,
+    length?: number,
+    timeZone?: string,
+    type: RelativeYear
+  },
+  type: EvaluableCondition
+} | {
+  conditionId?: string,
+  dataReference: {
+    source: SF | DF | CP | HS | MK | AT,
+    object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+    field: string
+  },
+  operator: notEmpty | empty,
+  type: SingleParameterCondition
+} | {
+  conditionId?: string,
+  sourceField: string,
+  operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+  dataReference: {
+    source: SF | DF | CP | HS | MK | AT,
+    object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+    field: string
+  },
+  type: SourceFieldCondition
+} | {
+  conditionId?: string,
+  dataReference: {
+    source: SF | DF | CP | HS | MK | AT,
+    object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+    field: string
+  },
+  operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+  value: any,
+  type: StaticValueCondition
+}
+```
+</Accordion>
+
+<Accordion title="tiebreaks full type">
+
+```text
+(
+  {
+    description?: string,
+    conditions: {
+      id?: string,
+      name?: string,
+      operator: and | or,
+      conditions: (
+        {
+          id?: string,
+          name?: string,
+          operator: and | or,
+          conditions: (recursive)[],
+          type: ConditionGroup
+        } | {
+          conditionId?: string,
+          source: company | person,
+          sourceField: string,
+          operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+          dataReference: {
+            source: SF | DF | CP | HS | MK | AT,
+            object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+            field: string
+          },
+          type: DeanonymizedFieldCondition
+        } | {
+          conditionId?: string,
+          dataReference: {
+            source: SF | DF | CP | HS | MK | AT,
+            object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+            field: string
+          },
+          operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+          evaluable: {
+            offset?: number,
+            length?: number,
+            timeZone?: string,
+            type: RelativeDay
+          } | {
+            offset?: number,
+            length?: number,
+            timeZone?: string,
+            type: RelativeMonth
+          } | {
+            offset?: number,
+            length?: number,
+            timeZone?: string,
+            type: RelativeQuarter
+          } | {
+            offset?: number,
+            length?: number,
+            timeZone?: string,
+            type: RelativeWeek
+          } | {
+            offset?: number,
+            length?: number,
+            timeZone?: string,
+            type: RelativeYear
+          },
+          type: EvaluableCondition
+        } | {
+          conditionId?: string,
+          dataReference: {
+            source: SF | DF | CP | HS | MK | AT,
+            object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+            field: string
+          },
+          operator: notEmpty | empty,
+          type: SingleParameterCondition
+        } | {
+          conditionId?: string,
+          sourceField: string,
+          operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+          dataReference: {
+            source: SF | DF | CP | HS | MK | AT,
+            object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+            field: string
+          },
+          type: SourceFieldCondition
+        } | {
+          conditionId?: string,
+          dataReference: {
+            source: SF | DF | CP | HS | MK | AT,
+            object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+            field: string
+          },
+          operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+          value: any,
+          type: StaticValueCondition
+        }
+      )[],
+      type: ConditionGroup
+    } | {
+      conditionId?: string,
+      source: company | person,
+      sourceField: string,
+      operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      type: DeanonymizedFieldCondition
+    } | {
+      conditionId?: string,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+      evaluable: {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeDay
+      } | {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeMonth
+      } | {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeQuarter
+      } | {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeWeek
+      } | {
+        offset?: number,
+        length?: number,
+        timeZone?: string,
+        type: RelativeYear
+      },
+      type: EvaluableCondition
+    } | {
+      conditionId?: string,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      operator: notEmpty | empty,
+      type: SingleParameterCondition
+    } | {
+      conditionId?: string,
+      sourceField: string,
+      operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      type: SourceFieldCondition
+    } | {
+      conditionId?: string,
+      dataReference: {
+        source: SF | DF | CP | HS | MK | AT,
+        object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+        field: string
+      },
+      operator: < |> | <= |>= | startsWithAnyOf | endsWithAnyOf | isAnyOf | isNotAnyOf | equal | notEqual | contains | doesNotContain | containsAnyOf | containsNoneOf | startsWith | endsWith,
+      value: any,
+      type: StaticValueCondition
+    },
+    action?: pickMax | pickMin,
+    nullsLast?: boolean,
+    type: Advanced
+  } | {
+    object: string | MatchedAccount | MatchedCase | MatchedOpportunity | RelatedLead | DuplicateLead | DuplicateContact | MatchedLead | MatchedContact | PrimaryOwner | MatchedCompany | MatchedDeal | MatchedTicket | MatchedDeanonymizedAccount | MatchedDeanonymizedCompany | string | string | string,
+    field?: string,
+    smartField?: NumberOfContacts | NumberOfMatchingContacts | NumberOfChildren | NumberOfOpportunities | MatchedByDefaultAlgorithm | MatchedBySalesforceRule | MatchedByWebsiteDomain | MatchedByContactsDomain | MatchedByCustomQuery | HighestIndexOfMatchedSalesforceRule | LowestIndexOfMatchedSalesforceRule | HighestSalesforceRuleMatchingScore,
+    action: pickMax | pickMin,
+    nullsLast?: boolean,
+    type: Field
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="leadDomainFilters full type">
+
+```text
+{
+  mode: chiliDefaultsPlus | onlyUserSpecified,
+  domains?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Config id; pass as configId. For child configs this is the relatedChildObjectRef. |
+| `type` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | True for the workspace default config of this type. |
+| `label` | `string \| null` | No | Human-readable name shown in Matching Hub. |
+| `enabled` | `boolean \| null` | No | Whether matching runs for this config. |
+| `revision` | `number \| null` | No | Current revision; pass it to update/delete for optimistic concurrency. |
+| `matching` | `object \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+| `tiebreaks` | `object[] \| null` | No | Ordered tiebreaks that pick one record when several match. |
+| `leadDomainFilters` | `object \| null` | No | — |
+| `sourceObject` | `string \| null` | No | child only: Salesforce object the match starts from, e.g. Account. |
+| `targetObjectRelation` | `string \| null` | No | child only: child relationship name on sourceObject, e.g. Opportunities. |
+| `targetObject` | `string \| null` | No | child only: Salesforce object of the matched children. |
+| `doNotMatchWhenInconclusiveAfterFilters` | `boolean \| null` | No | Return no match when filters leave several candidates and tiebreaks tie. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="matching full type">
+
+```text
+{
+  websiteDomainMatchEnabled?: boolean | null,
+  contactEmailDomainMatchingEnabled?: boolean | null,
+  exactEmailMatchEnabled?: boolean | null,
+  salesforceDuplicateMatchEnabled?: boolean | null,
+  salesforceDuplicateRules?: string[] | null,
+  useSosl?: boolean | null,
+  templatedQueryMatchEnabled?: boolean | null,
+  queryTemplate?: {
+    queryType?: string | null,
+    query?: string | null,
+    templatingEngine?: string | null
+  } | null,
+  emailEncrypted?: boolean | null,
+  strictDomainMatch?: boolean | null,
+  queryContactsAndWebsiteTogether?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  operator?: string | null,
+  conditions?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      conditions?: (recursive)[] | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      source?: string | null,
+      sourceField?: string | null,
+      operator?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      evaluable?: {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      sourceField?: string | null,
+      operator?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      value?: any | null,
+      type?: string | null
+    }
+  )[] | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  source?: string | null,
+  sourceField?: string | null,
+  operator?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  operator?: string | null,
+  evaluable?: {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    offset?: number | null,
+    length?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  operator?: string | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  sourceField?: string | null,
+  operator?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  type?: string | null
+} | {
+  conditionId?: string | null,
+  dataReference?: {
+    source?: string | null,
+    object?: string | string | string | string | string | null,
+    field?: string | null
+  } | null,
+  operator?: string | null,
+  value?: any | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tiebreaks full type">
+
+```text
+(
+  {
+    description?: string | null,
+    conditions?: {
+      id?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      conditions?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          operator?: string | null,
+          conditions?: (recursive)[] | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          source?: string | null,
+          sourceField?: string | null,
+          operator?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          evaluable?: {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          sourceField?: string | null,
+          operator?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          value?: any | null,
+          type?: string | null
+        }
+      )[] | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      source?: string | null,
+      sourceField?: string | null,
+      operator?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      evaluable?: {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      sourceField?: string | null,
+      operator?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      value?: any | null,
+      type?: string | null
+    } | null,
+    action?: string | null,
+    nullsLast?: boolean | null,
+    type?: string | null
+  } | {
+    object?: string | string | string | string | string | null,
+    field?: string | null,
+    smartField?: string | null,
+    action?: string | null,
+    nullsLast?: boolean | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="leadDomainFilters full type">
+
+```text
+{
+  mode?: string | null,
+  domains?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOverrides
+
+`matchingConfigs.updateOverrides`
+
+[operation: matching-overrides-update] MUTATING — DESTRUCTIVE, IDEMPOTENT Partially update the tenant-wide Matching Hub overrides. Partially updates the tenant-wide matching overrides; omitted fields keep their current value. Affects every workspace immediately. - revision (opt): expected current revision; omit to use the latest revision. - body (req): any subset of &#123;useSoslInLeadToAccount, contactEmailDomainMatchingEnabledInLeadToAccount, emailEncrypted, leadToAccountEnabled, prospectToLeadMatchingEnabled, prospectToContactMatchingEnabled&#125; (booleans) → the updated overrides ⚠ tenant-wide: e.g. leadToAccountEnabled=false turns lead-to-account matching off in all workspaces see: matching-overrides-get.
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.matchingConfigs.updateOverrides({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revision` | `number` | No | Expected current revision (optimistic concurrency); omit to use the latest. |
+| `useSoslInLeadToAccount` | `boolean` | No | Force useSosl in every leadToAccount config. |
+| `contactEmailDomainMatchingEnabledInLeadToAccount` | `boolean` | No | Force contactEmailDomainMatchingEnabled in every leadToAccount config. |
+| `emailEncrypted` | `boolean` | No | Force emailEncrypted in every config that supports it. |
+| `leadToAccountEnabled` | `boolean` | No | Turn lead-to-account matching on or off tenant-wide. |
+| `prospectToLeadMatchingEnabled` | `boolean` | No | Turn prospect-to-lead matching on or off. |
+| `prospectToContactMatchingEnabled` | `boolean` | No | Turn prospect-to-contact matching on or off. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `useSoslInLeadToAccount` | `boolean \| null` | No | Force useSosl in every leadToAccount config. |
+| `contactEmailDomainMatchingEnabledInLeadToAccount` | `boolean \| null` | No | Force contactEmailDomainMatchingEnabled in every leadToAccount config. |
+| `emailEncrypted` | `boolean \| null` | No | Force emailEncrypted in every config that supports it. |
+| `leadToAccountEnabled` | `boolean \| null` | No | Turn lead-to-account matching on or off tenant-wide. |
+| `prospectToLeadMatchingEnabled` | `boolean \| null` | No | Turn prospect-to-lead matching on or off. |
+| `prospectToContactMatchingEnabled` | `boolean \| null` | No | Turn prospect-to-contact matching on or off. |
+| `revision` | `number \| null` | No | Current revision of the tenant matching settings. |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---

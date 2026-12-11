@@ -1,0 +1,360 @@
+---
+title: "Chili Piper API: Meeting Prep Briefs"
+sidebarTitle: "Meeting Prep Briefs"
+description: "Chili Piper API reference for Meeting Prep Briefs: 5 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`meetingPrepBriefs.delete`
+
+[operation: meeting-prep-brief-delete] MUTATING — DESTRUCTIVE Delete a Meeting Prep brief; its meeting types stop getting briefs. Deletes a brief. All its meeting types stop getting Meeting Prep briefs. To disable Meeting Prep for only some meeting types, remove them from `meetingTypeIds` with meeting-prep-brief-upsert instead. → &#123;&#125; Note: an unknown brief id (or one in another workspace) returns a 404. ⚠ irreversible via API see: meeting-prep-brief-list (confirm the briefId and workspaceId before deleting).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.meetingPrepBriefs.delete({ briefId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `briefId` | `string` | Yes | — |
+| `workspaceId` | `string` | Yes | The workspace the brief belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`meetingPrepBriefs.get`
+
+[operation: meeting-prep-brief-get] READ-ONLY Fetch one Meeting Prep brief by id. Fetches one Meeting Prep brief by id. → &#123;id, workspaceId, name, description?, inviteTitle?, prompt, meetingTypeIds: [id], webSearch: bool, crm: &#123;type: "NoCrm"&#125; | &#123;type: "Salesforce", lead, contact, account, relatedOpportunities, relatedCases&#125; | &#123;type: "Hubspot", contact, company, relatedDeals, relatedTickets&#125;, enrichmentProviders: ["LeadIQ"|"Apollo"|"ZoomInfo"|"Lusha"], clayTables: [&#123;id, description&#125;], guestDataScope: "PrimaryOnly"|"AllExternalGuests", recipients: "AllInternalAttendees"|"AssigneeIfPresentElseHost", deliveryChannels: ["CalendarEvent"|"Slack"], generationTiming: "WhenBooked"|"BeforeMeeting", generationLeadTime?, updatedAt&#125; Note: an unknown brief id (or one in another workspace) returns a 404. see: meeting-prep-brief-list (find the briefId and workspaceId).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.meetingPrepBriefs.get({ briefId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `briefId` | `string` | Yes | — |
+| `workspaceId` | `string` | Yes | The workspace the brief belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Brief name shown in the Meeting Prep admin UI. |
+| `description` | `string \| null` | No | Optional admin-facing description of the brief. |
+| `inviteTitle` | `string \| null` | No | Title of the calendar event that carries the brief. |
+| `prompt` | `string \| null` | No | Instructions the AI follows to write the brief. |
+| `meetingTypeIds` | `string[] \| null` | No | Meeting types this brief runs for. A meeting type can be in at most one brief. |
+| `webSearch` | `boolean \| null` | No | Whether the brief may search the web. |
+| `crm` | `object \| null` | No | — |
+| `enrichmentProviders` | `string[] \| null` | No | Enrichment providers the brief may query. |
+| `clayTables` | `object[] \| null` | No | Clay tables the brief may query; empty disables Clay. |
+| `guestDataScope` | `string \| null` | No | — |
+| `recipients` | `string \| null` | No | — |
+| `deliveryChannels` | `string[] \| null` | No | Where the brief is delivered; at least one. |
+| `generationTiming` | `string \| null` | No | — |
+| `generationLeadTime` | `string \| null` | No | How long before the meeting generation starts; present only for BeforeMeeting timing. |
+| `updatedAt` | `string \| null` | No | Last modification time. |
+
+<AccordionGroup>
+<Accordion title="crm full type">
+
+```text
+{
+  contact?: boolean | null,
+  company?: boolean | null,
+  relatedDeals?: boolean | null,
+  relatedTickets?: boolean | null,
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  lead?: boolean | null,
+  contact?: boolean | null,
+  account?: boolean | null,
+  relatedOpportunities?: boolean | null,
+  relatedCases?: boolean | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clayTables full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`meetingPrepBriefs.list`
+
+[operation: meeting-prep-brief-list] READ-ONLY List Meeting Prep briefs and the meeting types each one runs for. Lists Meeting Prep briefs. A brief is an AI prompt that writes a pre-meeting summary for the meeting types in its `meetingTypeIds`. Omit workspaceId to list across every workspace; pass `name` to filter by name. → &#123;id, workspaceId, name, description?, inviteTitle?, prompt, meetingTypeIds: [id], webSearch: bool, crm: &#123;type: "NoCrm"&#125; | &#123;type: "Salesforce", lead, contact, account, relatedOpportunities, relatedCases&#125; | &#123;type: "Hubspot", contact, company, relatedDeals, relatedTickets&#125;, enrichmentProviders: ["LeadIQ"|"Apollo"|"ZoomInfo"|"Lusha"], clayTables: [&#123;id, description&#125;], guestDataScope: "PrimaryOnly"|"AllExternalGuests", recipients: "AllInternalAttendees"|"AssigneeIfPresentElseHost", deliveryChannels: ["CalendarEvent"|"Slack"], generationTiming: "WhenBooked"|"BeforeMeeting", generationLeadTime?, updatedAt&#125; see: meeting-prep-brief-meeting-type-usages (which meeting types have Meeting Prep enabled), meeting-prep-brief-upsert (create or change a brief).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.meetingPrepBriefs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace to read. Omit to read across all of the tenant's workspaces. |
+| `name` | `string` | No | Case-insensitive brief name filter. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  inviteTitle?: string | null,
+  prompt?: string | null,
+  meetingTypeIds?: string[] | null,
+  webSearch?: boolean | null,
+  crm?: {
+    contact?: boolean | null,
+    company?: boolean | null,
+    relatedDeals?: boolean | null,
+    relatedTickets?: boolean | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    lead?: boolean | null,
+    contact?: boolean | null,
+    account?: boolean | null,
+    relatedOpportunities?: boolean | null,
+    relatedCases?: boolean | null,
+    type?: string | null
+  } | null,
+  enrichmentProviders?: string[] | null,
+  clayTables?: {
+    id?: string | null,
+    description?: string | null
+  }[] | null,
+  guestDataScope?: string | null,
+  recipients?: string | null,
+  deliveryChannels?: string[] | null,
+  generationTiming?: string | null,
+  generationLeadTime?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMeetingTypeUsages
+
+`meetingPrepBriefs.listMeetingTypeUsages`
+
+[operation: meeting-prep-brief-meeting-type-usages] READ-ONLY List the meeting types that have Meeting Prep enabled, with their brief. Lists every meeting type that has Meeting Prep enabled and the brief that serves it. A meeting type that is not in this list has Meeting Prep disabled. Omit workspaceId to list across every workspace. → [&#123;workspaceId, meetingTypeId, briefId, briefName&#125;] see: meeting-prep-brief-upsert (enable or disable Meeting Prep for a meeting type), meeting-type-list (all meeting types).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.meetingPrepBriefs.listMeetingTypeUsages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace to read. Omit to read across all of the tenant's workspaces. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workspaceId?: string | null,
+  meetingTypeId?: string | null,
+  briefId?: string | null,
+  briefName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsert
+
+`meetingPrepBriefs.upsert`
+
+[operation: meeting-prep-brief-upsert] MUTATING — DESTRUCTIVE, IDEMPOTENT Create a Meeting Prep brief, or change one (incl. enable/disable it for meeting types). Creates a brief (omit `briefId`) or updates one (pass `briefId`). On update, send only the fields to change; omitted fields keep their value. On create, `name` and `prompt` are required; defaults: no meeting types, webSearch true, crm NoCrm, no enrichment, no Clay, guestDataScope PrimaryOnly, recipients AssigneeIfPresentElseHost, deliveryChannels [CalendarEvent], generationTiming WhenBooked. - Enable Meeting Prep for a meeting type: add its id to `meetingTypeIds` (send the full list; it replaces the current one). Disable it: remove the id. A meeting type can be in at most one brief; remove it from the other brief first, else 400. - `generationTiming` "BeforeMeeting" needs `generationLeadTime` (e.g. "2 hours"); "WhenBooked" ignores it. - `description` / `inviteTitle`: an empty string clears the value. → &#123;id, workspaceId, name, description?, inviteTitle?, prompt, meetingTypeIds: [id], webSearch: bool, crm: &#123;type: "NoCrm"&#125; | &#123;type: "Salesforce", lead, contact, account, relatedOpportunities, relatedCases&#125; | &#123;type: "Hubspot", contact, company, relatedDeals, relatedTickets&#125;, enrichmentProviders: ["LeadIQ"|"Apollo"|"ZoomInfo"|"Lusha"], clayTables: [&#123;id, description&#125;], guestDataScope: "PrimaryOnly"|"AllExternalGuests", recipients: "AllInternalAttendees"|"AssigneeIfPresentElseHost", deliveryChannels: ["CalendarEvent"|"Slack"], generationTiming: "WhenBooked"|"BeforeMeeting", generationLeadTime?, updatedAt&#125; Note: meeting types must belong to the brief's workspace. Briefs run the AI per booked meeting, which uses Meeting Prep credits. ⚠ takes effect for new bookings immediately see: meeting-prep-brief-get (read before editing), meeting-prep-brief-meeting-type-usages (check which brief has a meeting type), meeting-type-list (find meeting type ids).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.meetingPrepBriefs.upsert({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `briefId` | `string` | No | Brief to update; omit to create a new brief. |
+| `name` | `string` | No | Brief name; required on create. |
+| `description` | `string` | No | Admin-facing description; an empty string clears it. |
+| `inviteTitle` | `string` | No | Calendar event title for the brief; an empty string clears it. |
+| `prompt` | `string` | No | Instructions the AI follows to write the brief; required on create. |
+| `meetingTypeIds` | `string[]` | No | Full list of meeting types the brief runs for (replaces the current list). Add an id to enable Meeting Prep for that meeting type, remove it to disable. Default on create: none. |
+| `webSearch` | `boolean` | No | Allow web search. Default on create: true. |
+| `crm` | `object` | No | — |
+| `enrichmentProviders` | `(LeadIQ \| Apollo \| ZoomInfo \| Lusha)[]` | No | Enrichment providers to query. Default on create: none. |
+| `clayTables` | `object[]` | No | Clay tables to query; empty disables Clay. Default on create: none. |
+| `guestDataScope` | `PrimaryOnly \| AllExternalGuests` | No | — |
+| `recipients` | `AllInternalAttendees \| AssigneeIfPresentElseHost` | No | — |
+| `deliveryChannels` | `(CalendarEvent \| Slack)[]` | No | Where to deliver the brief; at least one. Default on create: [CalendarEvent]. |
+| `generationTiming` | `WhenBooked \| BeforeMeeting` | No | — |
+| `generationLeadTime` | `string` | No | Lead time before the meeting (e.g. "2 hours"); required when generationTiming is BeforeMeeting. |
+
+<AccordionGroup>
+<Accordion title="crm full type">
+
+```text
+{
+  contact: boolean,
+  company: boolean,
+  relatedDeals: boolean,
+  relatedTickets?: boolean,
+  type: Hubspot
+} | {
+  type: NoCrm
+} | {
+  lead: boolean,
+  contact: boolean,
+  account: boolean,
+  relatedOpportunities: boolean,
+  relatedCases?: boolean,
+  type: Salesforce
+}
+```
+</Accordion>
+
+<Accordion title="clayTables full type">
+
+```text
+{
+  id: string,
+  description: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Brief name shown in the Meeting Prep admin UI. |
+| `description` | `string \| null` | No | Optional admin-facing description of the brief. |
+| `inviteTitle` | `string \| null` | No | Title of the calendar event that carries the brief. |
+| `prompt` | `string \| null` | No | Instructions the AI follows to write the brief. |
+| `meetingTypeIds` | `string[] \| null` | No | Meeting types this brief runs for. A meeting type can be in at most one brief. |
+| `webSearch` | `boolean \| null` | No | Whether the brief may search the web. |
+| `crm` | `object \| null` | No | — |
+| `enrichmentProviders` | `string[] \| null` | No | Enrichment providers the brief may query. |
+| `clayTables` | `object[] \| null` | No | Clay tables the brief may query; empty disables Clay. |
+| `guestDataScope` | `string \| null` | No | — |
+| `recipients` | `string \| null` | No | — |
+| `deliveryChannels` | `string[] \| null` | No | Where the brief is delivered; at least one. |
+| `generationTiming` | `string \| null` | No | — |
+| `generationLeadTime` | `string \| null` | No | How long before the meeting generation starts; present only for BeforeMeeting timing. |
+| `updatedAt` | `string \| null` | No | Last modification time. |
+
+<AccordionGroup>
+<Accordion title="crm full type">
+
+```text
+{
+  contact?: boolean | null,
+  company?: boolean | null,
+  relatedDeals?: boolean | null,
+  relatedTickets?: boolean | null,
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  lead?: boolean | null,
+  contact?: boolean | null,
+  account?: boolean | null,
+  relatedOpportunities?: boolean | null,
+  relatedCases?: boolean | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clayTables full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

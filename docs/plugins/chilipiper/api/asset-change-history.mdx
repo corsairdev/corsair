@@ -1,0 +1,1032 @@
+---
+title: "Chili Piper API: Asset Change History"
+sidebarTitle: "Asset Change History"
+description: "Chili Piper API reference for Asset Change History: 1 `chilipiper.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`assetChangeHistory.list`
+
+[operation: asset-change-history-list] READ-ONLY List asset change history — who changed a team, rule or distribution, when, and what changed. The configuration change history for a workspace: an actor-attributed audit trail of create/update/delete changes to teams, rules and distributions — the same data shown in the in-product "History" tab. Use it to answer "who changed this asset, and when", e.g. who last edited a rule's conditions or changed a round-robin's weights. Coverage is teams, rules and distributions only. This is NOT the same as `distribution-history-list`, which is the per-assignment routing trail (who a lead was routed to / booked with); this tool is the config change log. Each entry is a flat record: `eventType` (e.g. `RuleConditionsChanged`, `DistributionWeightChanged`, `TeamNameChanged`), `eventGroup` (`TeamEvents`/`RuleEvents`/ `DistributionEvents`), `actor` (who made the change, as a caller ref such as `user/ `, `apikey/…` or `job/…`), `entryTime`, the affected entity ids (`teamId`/`ruleId`/`distributionId`/`userId`), `chiliProduct`, and `changes` (per-change detail keyed by argument name, e.g. `teamName`, `revision`). Filter with `workspace` (required) and the required `since` / optional `until` time window, plus optional `eventGroup`, `eventTypes`, `distribution`, `rule`, `team`, `user`, `actor`, and `page` / `pageSize`. `actor` accepts a bare user id or a caller ref. An unknown `eventGroup` or `eventTypes` value is rejected with 400 and the list of valid values. Set `includeRuleRevisions` to see what a rule change did. Each rule update entry (`RuleConditionsChanged`, `RuleNameChanged`, `OwnershipRuleTeamChanged`) then also carries `ruleBefore` and `ruleAfter`: the full rule (name, conditions) at revision N-1 and N, where N is `changes.revision`. A side is omitted when that revision cannot be shown (e.g. a legacy Default-builder rule). → [&#123;entryId, entryTime, eventType, eventGroup, actor, workspaceId, teamId, ruleId, distributionId, userId, chiliProduct, changes, ruleBefore?, ruleAfter?&#125;] Note: entries are kept for 90 days by default. ⚠ `includeRuleRevisions` returns full rules, so an API key also needs `rule.read`; without it the call fails with 403 edge.asset-change-history-rule-revisions-not-permitted. see: rule-get with `revision` (one rule at one revision).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.assetChangeHistory.list({ workspace: '123e4567-e89b-12d3-a456-426614174000', since: '2026-04-14T00:00:00Z', page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | Yes | Workspace to query. |
+| `since` | `string` | Yes | Start of the time window (inclusive), ISO-8601. |
+| `until` | `string` | No | End of the time window (inclusive), ISO-8601. Defaults to now. |
+| `eventGroup` | `string` | No | Filter to one asset family: `TeamEvents`, `RuleEvents` or `DistributionEvents`. |
+| `eventTypes` | `string[]` | No | Filter by event type(s), e.g. `DistributionWeightChanged` (repeatable). |
+| `distribution` | `string` | No | Filter to a single distribution. |
+| `rule` | `string` | No | Filter to a single rule. |
+| `team` | `string` | No | Filter to a single team. |
+| `user` | `string` | No | Filter to changes concerning a single user. |
+| `actor` | `string` | No | Filter to changes made by a single actor: a user id, or a caller ref as returned in `actor` (e.g. `user/<id>`). |
+| `page` | `number` | No | 0-based page number (0 or greater). Defaults to the first page. |
+| `pageSize` | `number` | No | Entries per page (1 or greater). Defaults to the backend default. |
+| `includeRuleRevisions` | `boolean` | No | When true, each rule update entry also carries `ruleBefore` and `ruleAfter`: the rule before and after the change. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entryId?: number | null,
+  entryTime?: string | null,
+  eventType?: string | null,
+  eventGroup?: string | null,
+  actor?: string | null,
+  workspaceId?: string | null,
+  teamId?: string | null,
+  ruleId?: string | null,
+  distributionId?: string | null,
+  userId?: string | null,
+  chiliProduct?: string | null,
+  changes?: Record<string, string> | null,
+  ruleBefore?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    name?: string | null,
+    assignmentTableId?: string | null,
+    conditions?: {
+      id?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      conditions?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          operator?: string | null,
+          conditions?: (recursive)[] | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          evaluable?: {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          reference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null
+          } | null,
+          exists?: boolean | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          value?: any | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          lhsReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          rhsReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          type?: string | null
+        }
+      )[] | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      evaluable?: {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      reference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null
+      } | null,
+      exists?: boolean | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      value?: any | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      lhsReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      rhsReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | null,
+    ruleBuilderVersion?: string | null,
+    product?: string | null,
+    metadata?: {
+      createdAt?: string | null,
+      createdBy?: string | null,
+      updatedAt?: string | null,
+      updatedBy?: string | null,
+      revision?: number | null
+    } | null,
+    type?: string | null
+  } | {
+    id?: string | null,
+    workspaceId?: string | null,
+    name?: string | null,
+    conditions?: {
+      id?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      conditions?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          operator?: string | null,
+          conditions?: (recursive)[] | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          evaluable?: {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          reference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null
+          } | null,
+          exists?: boolean | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          value?: any | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          lhsReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          rhsReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          type?: string | null
+        }
+      )[] | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      evaluable?: {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      reference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null
+      } | null,
+      exists?: boolean | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      value?: any | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      lhsReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      rhsReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | null,
+    ruleBuilderVersion?: string | null,
+    product?: string | null,
+    metadata?: {
+      createdAt?: string | null,
+      createdBy?: string | null,
+      updatedAt?: string | null,
+      updatedBy?: string | null,
+      revision?: number | null
+    } | null,
+    type?: string | null
+  } | {
+    id?: string | null,
+    workspaceId?: string | null,
+    teamId?: string | null,
+    name?: string | null,
+    conditions?: {
+      id?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      conditions?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          operator?: string | null,
+          conditions?: (recursive)[] | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          evaluable?: {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          reference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null
+          } | null,
+          exists?: boolean | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          ownership?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          teamId?: string | null,
+          searchOwnershipBy?: string | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          value?: any | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          lhsReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          rhsReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          type?: string | null
+        }
+      )[] | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      evaluable?: {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      reference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null
+      } | null,
+      exists?: boolean | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      ownership?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      teamId?: string | null,
+      searchOwnershipBy?: string | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      value?: any | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      lhsReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      rhsReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | null,
+    ruleBuilderVersion?: string | null,
+    product?: string | null,
+    metadata?: {
+      createdAt?: string | null,
+      createdBy?: string | null,
+      updatedAt?: string | null,
+      updatedBy?: string | null,
+      revision?: number | null
+    } | null,
+    type?: string | null
+  } | null,
+  ruleAfter?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    name?: string | null,
+    assignmentTableId?: string | null,
+    conditions?: {
+      id?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      conditions?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          operator?: string | null,
+          conditions?: (recursive)[] | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          evaluable?: {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          reference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null
+          } | null,
+          exists?: boolean | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          value?: any | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          lhsReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          rhsReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          type?: string | null
+        }
+      )[] | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      evaluable?: {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      reference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null
+      } | null,
+      exists?: boolean | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      value?: any | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      lhsReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      rhsReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | null,
+    ruleBuilderVersion?: string | null,
+    product?: string | null,
+    metadata?: {
+      createdAt?: string | null,
+      createdBy?: string | null,
+      updatedAt?: string | null,
+      updatedBy?: string | null,
+      revision?: number | null
+    } | null,
+    type?: string | null
+  } | {
+    id?: string | null,
+    workspaceId?: string | null,
+    name?: string | null,
+    conditions?: {
+      id?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      conditions?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          operator?: string | null,
+          conditions?: (recursive)[] | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          evaluable?: {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          reference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null
+          } | null,
+          exists?: boolean | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          value?: any | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          lhsReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          rhsReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          type?: string | null
+        }
+      )[] | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      evaluable?: {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | {
+        offset?: number | null,
+        length?: number | null,
+        timeZone?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      reference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null
+      } | null,
+      exists?: boolean | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      dataReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      value?: any | null,
+      type?: string | null
+    } | {
+      conditionId?: string | null,
+      lhsReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      operator?: string | null,
+      rhsReference?: {
+        source?: string | null,
+        object?: string | string | string | string | string | null,
+        field?: string | null
+      } | null,
+      type?: string | null
+    } | null,
+    ruleBuilderVersion?: string | null,
+    product?: string | null,
+    metadata?: {
+      createdAt?: string | null,
+      createdBy?: string | null,
+      updatedAt?: string | null,
+      updatedBy?: string | null,
+      revision?: number | null
+    } | null,
+    type?: string | null
+  } | {
+    id?: string | null,
+    workspaceId?: string | null,
+    teamId?: string | null,
+    name?: string | null,
+    conditions?: {
+      id?: string | null,
+      name?: string | null,
+      operator?: string | null,
+      conditions?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          operator?: string | null,
+          conditions?: (recursive)[] | null,
+          type?: string | null
+        } | {
+          conditionId?: string | null,
+          dataReference?: {
+            source?: string | null,
+            object?: string | string | string | string | string | null,
+            field?: string | null
+          } | null,
+          operator?: string | null,
+          evaluable?: {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            offset?: number | null,
+            length?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+… 169 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

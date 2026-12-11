@@ -1,0 +1,222 @@
+---
+title: "Chili Piper API: Concierge Folders"
+sidebarTitle: "Concierge Folders"
+description: "Chili Piper API reference for Concierge Folders: 6 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`conciergeFolders.create`
+
+[operation: concierge-folder-create] MUTATING Create a concierge router folder in a workspace. Creates a concierge router folder (asset group) in the workspace. The folder starts empty; assign concierge router items to it with concierge-folder-move / concierge-folder-move-bulk. → &#123;id, name, displayOrder, itemCount: 0, revision&#125; see: concierge-folder-move (assign a concierge router to the new folder), concierge-folder-list (list folders).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.conciergeFolders.create({ workspaceId: '123e4567-e89b-12d3-a456-426614174000', name: 'Inbound routing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `name` | `string` | Yes | Display name for the new folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the folder (asset group). |
+| `name` | `string \| null` | No | Display name of the folder. |
+| `displayOrder` | `number \| null` | No | Position of the folder within the workspace's ordered folder list (ascending). |
+| `itemCount` | `number \| null` | No | Number of assets currently assigned to this folder. |
+| `revision` | `number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`conciergeFolders.delete`
+
+[operation: concierge-folder-delete] MUTATING — DESTRUCTIVE Delete a concierge router folder; its members become ungrouped. Deletes a concierge router folder. Member concierge router items are not deleted — they are detached (moved to ungrouped). Uses optimistic concurrency: the supplied revision must equal the current one (re-fetch it via concierge-folder-list right before calling). → &#123;&#125; Note: HTTP returns an empty body; the CLI and the MCP tool print &#123;&#125;. ⚠ revision conflict = re-fetch via concierge-folder-list and retry see: concierge-folder-list (get a fresh folderId+revision immediately before calling).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.conciergeFolders.delete({ workspaceId: '123e4567-e89b-12d3-a456-426614174000', folderId: '123e4567-e89b-12d3-a456-426614174000', revision: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `folderId` | `string` | Yes | Identifier of the folder to delete. |
+| `revision` | `number` | Yes | Expected current revision of the folder; the delete is rejected if it no longer matches (optimistic concurrency). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`conciergeFolders.list`
+
+[operation: concierge-folder-list] READ-ONLY List the concierge router folders in a workspace. Lists the concierge router folders (asset groups) in a workspace, ordered by display order. Use this to discover folderIds and grab a fresh revision before renaming or deleting a folder. → [&#123;id, name, displayOrder, itemCount, revision&#125;] Note: HTTP and CLI return the bare array; the MCP tool wraps it as &#123;items: [...]&#125;. ⚠ call immediately before concierge-folder-rename / concierge-folder-delete to get a fresh revision — a stale revision causes a conflict error see: concierge-folder-create (add a folder), concierge-folder-move (assign a concierge router to a folder).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.conciergeFolders.list({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Workspace whose folders to list. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  displayOrder?: number | null,
+  itemCount?: number | null,
+  revision?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## moveMove
+
+`conciergeFolders.moveMove`
+
+[operation: concierge-folder-move] MUTATING — DESTRUCTIVE Assign one concierge router to a folder, or clear its folder membership. Assigns one concierge router to a folder, or clears its folder membership when folderId is omitted (null) — last-write-wins. → &#123;&#125; Note: HTTP returns an empty body; the CLI and the MCP tool print &#123;&#125;. see: concierge-folder-list (find a folderId), concierge-folder-move-bulk (assign many concierge router items at once).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.conciergeFolders.moveMove({ workspaceId: '123e4567-e89b-12d3-a456-426614174000', routerId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `routerId` | `string` | Yes | — |
+| `folderId` | `string` | No | Target folder id; omit (null) to clear the router's folder membership (move to ungrouped). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## rename
+
+`conciergeFolders.rename`
+
+[operation: concierge-folder-rename] MUTATING — DESTRUCTIVE Rename a concierge router folder. Renames a concierge router folder. Uses optimistic concurrency: the supplied revision must equal the current one (re-fetch it via concierge-folder-list right before calling). → &#123;id, name, displayOrder, itemCount, revision&#125; ⚠ revision conflict = re-fetch via concierge-folder-list and retry see: concierge-folder-list (get a fresh folderId+revision immediately before calling).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.conciergeFolders.rename({
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	folderId: '123e4567-e89b-12d3-a456-426614174000',
+	revision: 1,
+	name: 'Inbound routing',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `folderId` | `string` | Yes | Identifier of the folder to rename. |
+| `revision` | `number` | Yes | Expected current revision of the folder; the rename is rejected if it no longer matches (optimistic concurrency). |
+| `name` | `string` | Yes | New display name for the folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the folder (asset group). |
+| `name` | `string \| null` | No | Display name of the folder. |
+| `displayOrder` | `number \| null` | No | Position of the folder within the workspace's ordered folder list (ascending). |
+| `itemCount` | `number \| null` | No | Number of assets currently assigned to this folder. |
+| `revision` | `number \| null` | No | — |
+
+
+
+---
+
+## updateMoveBulk
+
+`conciergeFolders.updateMoveBulk`
+
+[operation: concierge-folder-move-bulk] MUTATING — DESTRUCTIVE Assign many concierge router items to a folder in one request. Assigns multiple concierge router items to a folder, or clears their folder membership when folderId is omitted (null), in one request — last-write-wins. → &#123;&#125; Note: HTTP returns an empty body; the CLI and the MCP tool print &#123;&#125;. see: concierge-folder-list (find a folderId), concierge-folder-move (assign a single concierge router).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.conciergeFolders.updateMoveBulk({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `routerIds` | `string[]` | No | — |
+| `folderId` | `string` | No | Target folder id; omit (null) to clear the routers' folder membership (move to ungrouped). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---

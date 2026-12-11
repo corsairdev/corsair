@@ -1,0 +1,574 @@
+---
+title: "Chili Piper API: Web Experience Settings"
+sidebarTitle: "Web Experience Settings"
+description: "Chili Piper API reference for Web Experience Settings: 7 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCustomTriggers
+
+`webExperienceSettings.createCustomTriggers`
+
+[operation: web-experience-custom-trigger-create] MUTATING — has external side effects Add a custom click trigger that starts a Chat Web Experience. Adds a custom click trigger: a click on the page element with the HTML id elementId, or inside it, starts the Chat Web Experience journeyId. journeyId must be a published Chat Web Experience of the same workspace (web-experience-list: widgetType "Chat" with a state). active=true (the default) makes the trigger live at once; active=false saves it as a Draft. The website script ignores a leading `#` in elementId. Returns 400 when journeyId is not a published Chat experience of the workspace. To change a trigger, create the new one, then delete the old one. → &#123;id, elementId, journeyId, status: "Active"|"Draft", updatedAt&#125; ⚠ an Active trigger takes effect immediately on the customer's website ⚠ returns 409 edge.web-experience-appearance-unreadable when the stored appearance cannot be read (web-experience-appearance-get: source unreadable); save it once in the app, then retry see: web-experience-list (find a journeyId), web-experience-custom-trigger-list (existing triggers).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.webExperienceSettings.createCustomTriggers({ workspaceId: '123e4567-e89b-12d3-a456-426614174000', elementId: '123e4567-e89b-12d3-a456-426614174000', journeyId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace that owns the settings. |
+| `elementId` | `string` | Yes | HTML id of the page element (without `#`), e.g. `book-demo-button`. Must not be blank; spaces around it are removed. |
+| `journeyId` | `string` | Yes | Id of a published Chat Web Experience in the same workspace. |
+| `active` | `boolean` | No | true = Active (live on the website at once); false = Draft (saved, not live). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Custom trigger id. |
+| `elementId` | `string \| null` | No | HTML id of the page element; a click on it or inside it starts the journey. |
+| `journeyId` | `string \| null` | No | Id of the Chat Web Experience that starts on click. |
+| `status` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | Last change, ISO-8601. |
+
+
+
+---
+
+## deleteCustomTriggers
+
+`webExperienceSettings.deleteCustomTriggers`
+
+[operation: web-experience-custom-trigger-delete] MUTATING — DESTRUCTIVE, has external side effects Delete a custom click trigger (Draft or Active). Deletes a custom trigger, Draft or Active, by id. Returns 404 when the workspace has no trigger with that id. → &#123;&#125; ⚠ an Active trigger stops firing on the customer's website at once ⚠ returns 409 edge.web-experience-appearance-unreadable when the stored appearance cannot be read; save it once in the app, then retry see: web-experience-custom-trigger-list (find id).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.webExperienceSettings.deleteCustomTriggers({ customTriggerId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customTriggerId` | `string` | Yes | The custom trigger's id. |
+| `workspaceId` | `string` | Yes | The workspace that owns the settings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## listAppearance
+
+`webExperienceSettings.listAppearance`
+
+[operation: web-experience-appearance-get] READ-ONLY Read the chat widget appearance of a workspace. Reads the chat widget appearance of a workspace. It applies to every Chat Web Experience of the workspace: company name, action color, header color (absent when none is saved, the widget then uses its own header look), background color (themeMode), background styling (showHeaderGradient, showAiTypingAnimation, embedSidebarAmbientLayout), launcher position and spacing, the opened/minimized start state, the consent footer and the visibility of data fields in the chat. The values are the effective ones: stored values over the app's defaults. source: stored = the workspace's saved appearance; missing = nothing saved, the values are the app's defaults; unreadable = the saved appearance cannot be read, the values are the defaults, and it must be saved once in the app (chat appearance settings) before the API can change it. → &#123;workspaceId, source: "stored"|"missing"|"unreadable", companyName?, actionColor, headerColor?, themeMode: "light"|"dark", launcherPosition: "left"|"right", sideSpacing, bottomSpacing, defaultStateDesktop: "opened"|"minimized", defaultStateMobile: "opened"|"minimized", showHeaderGradient, showAiTypingAnimation, embedSidebarAmbientLayout?, consentFooter: &#123;text, links: [&#123;text, url&#125;]&#125;, dataFieldsVisibility: &#123;dataFieldId: boolean&#125;&#125; Note: the company logo is not part of these settings; it is the workspace branding logo, see web-experience-company-logo-get / -update / -delete. see: web-experience-appearance-update (change it), web-experience-custom-trigger-list (click triggers), workspace-list (find workspaceId).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.webExperienceSettings.listAppearance({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace that owns the settings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | Company name shown in the chat header; absent when not set. |
+| `actionColor` | `string \| null` | No | Color of buttons and the launcher, e.g. `#543DFF` or `rgb(84, 61, 255)` (the app default). |
+| `headerColor` | `string \| null` | No | Color of the chat header; absent when not set, the widget then uses its own look. |
+| `themeMode` | `string \| null` | No | — |
+| `launcherPosition` | `string \| null` | No | — |
+| `sideSpacing` | `number \| null` | No | Distance of the widget from the page side, in pixels (0-32). |
+| `bottomSpacing` | `number \| null` | No | Distance of the widget from the page bottom, in pixels (0-32). |
+| `defaultStateDesktop` | `string \| null` | No | — |
+| `defaultStateMobile` | `string \| null` | No | — |
+| `showHeaderGradient` | `boolean \| null` | No | Background styling: show a gradient in the chat header. |
+| `showAiTypingAnimation` | `boolean \| null` | No | Background styling: animate the background while the AI is typing. |
+| `embedSidebarAmbientLayout` | `boolean \| null` | No | Background styling of the embedded sidebar layout; absent when not set. |
+| `consentFooter` | `object \| null` | No | — |
+| `dataFieldsVisibility` | `Record<string, boolean> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="consentFooter full type">
+
+```text
+{
+  text?: string | null,
+  links?: {
+    text?: string | null,
+    url?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomTriggers
+
+`webExperienceSettings.listCustomTriggers`
+
+[operation: web-experience-custom-trigger-list] READ-ONLY List the custom click triggers of a workspace's chat widget. Lists the custom click triggers of a workspace. A custom trigger starts a Chat Web Experience (journeyId) when a site visitor clicks the page element with the HTML id elementId, or anything inside it. Only Active triggers fire on the website; Draft triggers are saved but not live. The page must have the Chili Piper chat script installed. → &#123;workspaceId, customTriggers: [&#123;id, elementId, journeyId, status: "Active"|"Draft", updatedAt&#125;]&#125; see: web-experience-custom-trigger-create (add one), web-experience-custom-trigger-delete (remove one), web-experience-get (resolve journeyId).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.webExperienceSettings.listCustomTriggers({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace that owns the settings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string \| null` | No | — |
+| `customTriggers` | `object[] \| null` | No | The workspace's custom triggers, Draft and Active. |
+
+<AccordionGroup>
+<Accordion title="customTriggers full type">
+
+```text
+{
+  id?: string | null,
+  elementId?: string | null,
+  journeyId?: string | null,
+  status?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkingHours
+
+`webExperienceSettings.listWorkingHours`
+
+[operation: web-experience-working-hours-get] READ-ONLY Read the working hours of a workspace (used by Web Experience triggers). Reads the working hours of a workspace: the weekly schedule, in one time zone, when the team is available for chat. Web Experience triggers use them: a trigger with time DuringWorkingHours shows the experience only inside these hours, DuringNonWorkingHours only outside them. When the workspace has nothing stored, the result is the default (Monday to Friday 09:00-17:00 UTC) with isDefault true. → &#123;workspaceId, isDefault, timeZone, monday: [&#123;start: "HH:mm", end: "HH:mm"&#125;], tuesday: [...], wednesday: [...], thursday: [...], friday: [...], saturday: [...], sunday: [...]&#125; Note: an empty day is closed; end "24:00" is the end of the day. see: web-experience-working-hours-update (change them), web-experience-get (trigger.time of an experience).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.webExperienceSettings.listWorkingHours({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace that owns the settings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | True when the workspace has no stored working hours; the values are then the default, Monday to Friday 09:00-17:00 UTC. |
+| `timeZone` | `string \| null` | No | IANA time zone of the hours, e.g. `Europe/Prague`. |
+| `monday` | `object[] \| null` | No | Working intervals on Monday; empty = closed. |
+| `tuesday` | `object[] \| null` | No | Working intervals on Tuesday; empty = closed. |
+| `wednesday` | `object[] \| null` | No | Working intervals on Wednesday; empty = closed. |
+| `thursday` | `object[] \| null` | No | Working intervals on Thursday; empty = closed. |
+| `friday` | `object[] \| null` | No | Working intervals on Friday; empty = closed. |
+| `saturday` | `object[] \| null` | No | Working intervals on Saturday; empty = closed. |
+| `sunday` | `object[] \| null` | No | Working intervals on Sunday; empty = closed. |
+
+<AccordionGroup>
+<Accordion title="monday full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tuesday full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="wednesday full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="thursday full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="friday full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="saturday full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sunday full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAppearance
+
+`webExperienceSettings.updateAppearance`
+
+[operation: web-experience-appearance-update] MUTATING — DESTRUCTIVE, IDEMPOTENT, has external side effects Change the chat widget appearance of a workspace (merge-patch). Changes the chat widget appearance of a workspace. Send only the fields to change; omitted fields keep their current value. Custom triggers do not change; use the web-experience-custom-trigger tools. When the workspace has nothing saved yet, the app's defaults are saved together with your changes. Rules: actionColor is #RGB, #RRGGBB, rgb(r, g, b) or rgba(r, g, b, a) (e.g. #543DFF); headerColor is #RGB, #RRGGBB, rgb(r, g, b) or rgba(r, g, b, a) with r, g, b 0-255 and a 0-1, spaces only around the commas; headerColor "" removes it and the widget goes back to its own header look; sideSpacing and bottomSpacing are 0-32 pixels (decimals allowed); companyName "" removes the company name; consentFooter replaces the whole footer (text plus links, each with text and url); dataFieldsVisibility changes only the data field ids you send (true = visible). A rejected value returns 400 with the reason. → &#123;workspaceId, source: "stored"|"missing"|"unreadable", companyName?, actionColor, headerColor?, themeMode: "light"|"dark", launcherPosition: "left"|"right", sideSpacing, bottomSpacing, defaultStateDesktop: "opened"|"minimized", defaultStateMobile: "opened"|"minimized", showHeaderGradient, showAiTypingAnimation, embedSidebarAmbientLayout?, consentFooter: &#123;text, links: [&#123;text, url&#125;]&#125;, dataFieldsVisibility: &#123;dataFieldId: boolean&#125;&#125; ⚠ changes take effect immediately on the customer's website, for every Chat Web Experience of the workspace ⚠ returns 409 edge.web-experience-appearance-unreadable when the saved appearance cannot be read (source unreadable); save it once in the app, then retry see: web-experience-appearance-get (current values).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.webExperienceSettings.updateAppearance({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace that owns the settings. |
+| `companyName` | `string` | No | Company name shown in the chat header; send an empty string to remove it. |
+| `actionColor` | `string` | No | Color of buttons and the launcher, as `#RGB`, `#RRGGBB`, `rgb(r, g, b)` or `rgba(r, g, b, a)`; e.g. `#543DFF`. |
+| `headerColor` | `string` | No | Color of the chat header, as `#RGB`, `#RRGGBB`, `rgb(r, g, b)` or `rgba(r, g, b, a)` with r, g, b 0-255 and a 0-1, spaces only around the commas; e.g. `#543DFF`. Send an empty string to remove it; the widget then uses its own look. null is the same as omitting the field: the saved color stays. |
+| `themeMode` | `light \| dark` | No | — |
+| `launcherPosition` | `left \| right` | No | — |
+| `sideSpacing` | `number` | No | Distance of the widget from the page side, in pixels (0-32). |
+| `bottomSpacing` | `number` | No | Distance of the widget from the page bottom, in pixels (0-32). |
+| `defaultStateDesktop` | `opened \| minimized` | No | — |
+| `defaultStateMobile` | `opened \| minimized` | No | — |
+| `showHeaderGradient` | `boolean` | No | Background styling: show a gradient in the chat header. |
+| `showAiTypingAnimation` | `boolean` | No | Background styling: animate the background while the AI is typing. |
+| `embedSidebarAmbientLayout` | `boolean` | No | Background styling of the embedded sidebar layout. |
+| `consentFooter` | `object` | No | — |
+| `dataFieldsVisibility` | `Record<string, boolean>` | No | — |
+
+<AccordionGroup>
+<Accordion title="consentFooter full type">
+
+```text
+{
+  text: string,
+  links?: {
+    text: string,
+    url: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | Company name shown in the chat header; absent when not set. |
+| `actionColor` | `string \| null` | No | Color of buttons and the launcher, e.g. `#543DFF` or `rgb(84, 61, 255)` (the app default). |
+| `headerColor` | `string \| null` | No | Color of the chat header; absent when not set, the widget then uses its own look. |
+| `themeMode` | `string \| null` | No | — |
+| `launcherPosition` | `string \| null` | No | — |
+| `sideSpacing` | `number \| null` | No | Distance of the widget from the page side, in pixels (0-32). |
+| `bottomSpacing` | `number \| null` | No | Distance of the widget from the page bottom, in pixels (0-32). |
+| `defaultStateDesktop` | `string \| null` | No | — |
+| `defaultStateMobile` | `string \| null` | No | — |
+| `showHeaderGradient` | `boolean \| null` | No | Background styling: show a gradient in the chat header. |
+| `showAiTypingAnimation` | `boolean \| null` | No | Background styling: animate the background while the AI is typing. |
+| `embedSidebarAmbientLayout` | `boolean \| null` | No | Background styling of the embedded sidebar layout; absent when not set. |
+| `consentFooter` | `object \| null` | No | — |
+| `dataFieldsVisibility` | `Record<string, boolean> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="consentFooter full type">
+
+```text
+{
+  text?: string | null,
+  links?: {
+    text?: string | null,
+    url?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWorkingHours
+
+`webExperienceSettings.updateWorkingHours`
+
+[operation: web-experience-working-hours-update] MUTATING — DESTRUCTIVE, IDEMPOTENT, has external side effects Change the working hours of a workspace (per day). Changes the working hours of a workspace. Send only what changes: timeZone (IANA, e.g. Europe/Prague) and/or whole days. A sent day replaces the intervals of that day ([] = closed); omitted days keep theirs. Times are HH:mm on a 24-hour clock; end must be later than start, and "24:00" is the end of the day. The intervals of a day must not overlap (touching is allowed). An interval cannot go past midnight; split it over two days. When nothing is stored yet, the patch applies to the default (Monday to Friday 09:00-17:00 UTC). → &#123;workspaceId, isDefault, timeZone, monday: [&#123;start: "HH:mm", end: "HH:mm"&#125;], tuesday: [...], wednesday: [...], thursday: [...], friday: [...], saturday: [...], sunday: [...]&#125; ⚠ changes take effect immediately for every Web Experience whose trigger time is DuringWorkingHours or DuringNonWorkingHours see: web-experience-working-hours-get (current hours).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.webExperienceSettings.updateWorkingHours({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace that owns the settings. |
+| `timeZone` | `string` | No | IANA time zone, e.g. `America/New_York`. |
+| `monday` | `object[]` | No | Working intervals of the day; replaces the current ones, [] = closed. Omit to keep the day. |
+| `tuesday` | `object[]` | No | Working intervals of the day; replaces the current ones, [] = closed. Omit to keep the day. |
+| `wednesday` | `object[]` | No | Working intervals of the day; replaces the current ones, [] = closed. Omit to keep the day. |
+| `thursday` | `object[]` | No | Working intervals of the day; replaces the current ones, [] = closed. Omit to keep the day. |
+| `friday` | `object[]` | No | Working intervals of the day; replaces the current ones, [] = closed. Omit to keep the day. |
+| `saturday` | `object[]` | No | Working intervals of the day; replaces the current ones, [] = closed. Omit to keep the day. |
+| `sunday` | `object[]` | No | Working intervals of the day; replaces the current ones, [] = closed. Omit to keep the day. |
+
+<AccordionGroup>
+<Accordion title="monday full type">
+
+```text
+{
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+
+<Accordion title="tuesday full type">
+
+```text
+{
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+
+<Accordion title="wednesday full type">
+
+```text
+{
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+
+<Accordion title="thursday full type">
+
+```text
+{
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+
+<Accordion title="friday full type">
+
+```text
+{
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+
+<Accordion title="saturday full type">
+
+```text
+{
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+
+<Accordion title="sunday full type">
+
+```text
+{
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | True when the workspace has no stored working hours; the values are then the default, Monday to Friday 09:00-17:00 UTC. |
+| `timeZone` | `string \| null` | No | IANA time zone of the hours, e.g. `Europe/Prague`. |
+| `monday` | `object[] \| null` | No | Working intervals on Monday; empty = closed. |
+| `tuesday` | `object[] \| null` | No | Working intervals on Tuesday; empty = closed. |
+| `wednesday` | `object[] \| null` | No | Working intervals on Wednesday; empty = closed. |
+| `thursday` | `object[] \| null` | No | Working intervals on Thursday; empty = closed. |
+| `friday` | `object[] \| null` | No | Working intervals on Friday; empty = closed. |
+| `saturday` | `object[] \| null` | No | Working intervals on Saturday; empty = closed. |
+| `sunday` | `object[] \| null` | No | Working intervals on Sunday; empty = closed. |
+
+<AccordionGroup>
+<Accordion title="monday full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tuesday full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="wednesday full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="thursday full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="friday full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="saturday full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sunday full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

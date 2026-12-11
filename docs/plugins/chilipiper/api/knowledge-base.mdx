@@ -1,0 +1,186 @@
+---
+title: "Chili Piper API: Knowledge Base"
+sidebarTitle: "Knowledge Base"
+description: "Chili Piper API reference for Knowledge Base: 4 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteEntries
+
+`knowledgeBase.deleteEntries`
+
+[operation: knowledge-base-delete] MUTATING — DESTRUCTIVE, IDEMPOTENT Delete a Chat AI knowledge base entry. Deletes a knowledge base entry and its stored content. Chat AI stops using it immediately. Deleting an entry that does not exist succeeds. → &#123;&#125; see: knowledge-base-list (find id).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.knowledgeBase.deleteEntries({ knowledgeEntryId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeEntryId` | `string` | Yes | The knowledge base entry's id. |
+| `workspaceId` | `string` | Yes | The workspace that owns the knowledge base. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## listEntries
+
+`knowledgeBase.listEntries`
+
+[operation: knowledge-base-list] READ-ONLY List a workspace's Chat AI knowledge base entries. Lists the entries of a workspace's Chat AI knowledge base — the files and web pages Chat AI answers from. Each entry reports its source and processing status; only Ready entries are searchable. Pages start at 0; pageSize defaults to 10. → &#123;results: [&#123;id, title, sourceType, status, failureReason, fileName, mediaType, fileSizeBytes, urls, createdAt, createdBy, updatedAt, updatedBy&#125;], total, page, pageSize&#125; Note: sourceType is one of File | Link | NestedLinks | WorkspaceSummary; status is one of Processing | Ready | Failed see: workspace-list (find workspaceId).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.knowledgeBase.listEntries({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace that owns the knowledge base. |
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  sourceType?: string | null,
+  status?: string | null,
+  failureReason?: string | null,
+  fileName?: string | null,
+  mediaType?: string | null,
+  fileSizeBytes?: number | null,
+  urls?: string[] | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntriesGet
+
+`knowledgeBase.listEntriesGet`
+
+[operation: knowledge-base-get] READ-ONLY Get one Chat AI knowledge base entry. Reads one knowledge base entry. Poll it after knowledge-base-file-upload until status is no longer Processing. → &#123;id, title, sourceType, status, failureReason, fileName, mediaType, fileSizeBytes, urls, createdAt, createdBy, updatedAt, updatedBy&#125; see: knowledge-base-list (find id).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.knowledgeBase.listEntriesGet({ knowledgeEntryId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeEntryId` | `string` | Yes | The knowledge base entry's id. |
+| `workspaceId` | `string` | Yes | The workspace that owns the knowledge base. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Knowledge base entry id. |
+| `title` | `string \| null` | No | — |
+| `sourceType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `failureReason` | `string \| null` | No | Why processing failed; present only when status is Failed. |
+| `fileName` | `string \| null` | No | Uploaded file name; present for File entries. |
+| `mediaType` | `string \| null` | No | Media type of the uploaded file; present for File entries. |
+| `fileSizeBytes` | `number \| null` | No | Uploaded file size in bytes; present for File entries. |
+| `urls` | `string[] \| null` | No | Source URLs; present for Link and NestedLinks entries. |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | User who created the entry; absent when created by a system process. |
+| `updatedAt` | `string \| null` | No | — |
+| `updatedBy` | `string \| null` | No | User who last updated the entry; absent when updated by a system process. |
+
+
+
+---
+
+## uploadsEntriesFile
+
+`knowledgeBase.uploadsEntriesFile`
+
+[operation: knowledge-base-file-upload] MUTATING Add a text file (Markdown, plain text, HTML or CSV) to a workspace's Chat AI knowledge base. Adds a text file to a workspace's Chat AI knowledge base, so Chat AI can answer visitors from it. Send the full file text as content. Accepted formats: Markdown (.md), plain text (.txt), HTML (.html) and CSV (.csv); the format is taken from mediaType, else from the fileName extension. Binary formats (PDF, Word, PowerPoint) are not accepted here — convert them to Markdown first. The whole request must stay under 128 KB (about 120 KB of text); split a larger file into several uploads. Each upload creates a new entry; to replace a file, upload the new version and delete the old entry. Processing is asynchronous: the entry starts as Processing; poll knowledge-base-get until it is Ready or Failed. Note: the entry is attributed to the calling user; with an API key, to the user who created the key, else to a workspace admin. → &#123;id, title, sourceType, status, failureReason, fileName, mediaType, fileSizeBytes, urls, createdAt, createdBy, updatedAt, updatedBy&#125; see: knowledge-base-get (poll status), knowledge-base-list (find duplicates), workspace-list (find workspaceId).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.knowledgeBase.uploadsEntriesFile({ workspaceId: '123e4567-e89b-12d3-a456-426614174000', fileName: 'pricing-faq.md', content: '# Pricing FAQ\nContact your account team for a quote.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace that owns the knowledge base. |
+| `fileName` | `string` | Yes | File name including the extension, e.g. `pricing-faq.md`. It becomes the entry's title. |
+| `content` | `string` | Yes | Full text content of the file (UTF-8). The request must stay under 128 KB; split larger files. |
+| `mediaType` | `text/markdown \| text/plain \| text/html \| text/csv` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Knowledge base entry id. |
+| `title` | `string \| null` | No | — |
+| `sourceType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `failureReason` | `string \| null` | No | Why processing failed; present only when status is Failed. |
+| `fileName` | `string \| null` | No | Uploaded file name; present for File entries. |
+| `mediaType` | `string \| null` | No | Media type of the uploaded file; present for File entries. |
+| `fileSizeBytes` | `number \| null` | No | Uploaded file size in bytes; present for File entries. |
+| `urls` | `string[] \| null` | No | Source URLs; present for Link and NestedLinks entries. |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | User who created the entry; absent when created by a system process. |
+| `updatedAt` | `string \| null` | No | — |
+| `updatedBy` | `string \| null` | No | User who last updated the entry; absent when updated by a system process. |
+
+
+
+---

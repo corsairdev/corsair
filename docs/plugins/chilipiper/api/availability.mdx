@@ -1,0 +1,281 @@
+---
+title: "Chili Piper API: Availability"
+sidebarTitle: "Availability"
+description: "Chili Piper API reference for Availability: 4 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createToggle
+
+`availability.createToggle`
+
+[operation: availability-toggle-set] MUTATING — DESTRUCTIVE, IDEMPOTENT Set a user Available or Away for Concierge Live and Handoff Live. Sets one user's Available/Away (online/offline) toggle. Concierge Live and Handoff Live use this toggle: Away users are not offered for live routing; Available users are. Setting the current value again is a no-op. - userId: the user to update (use user-find first). - status: Available or Away. → &#123;userId, status&#125; see: availability-toggle-get (verify), user-find (resolve userId).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.availability.createToggle({ userId: '123e4567-e89b-12d3-a456-426614174000', status: 'Available' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `status` | `Available \| Away` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## getToggle
+
+`availability.getToggle`
+
+[operation: availability-toggle-get] READ-ONLY Read users' Available/Away toggle for Concierge Live and Handoff Live. Batch, side-effect-free read of each user's Available/Away (online/offline) toggle. Concierge Live and Handoff Live use this toggle: Away users are not offered for live routing. - userIds: non-empty list of the users to read. → [&#123;userId, status&#125;] Note: one entry per distinct requested userId. status is Available, Away, or NotSet (the user never set the toggle). see: availability-toggle-set, user-find (resolve userIds).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.availability.getToggle({
+	userIds: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `string[]` | Yes | Users to read; each is returned once with their toggle status. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userId?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCombinedSlots
+
+`availability.listCombinedSlots`
+
+[operation: availability-slots-v2] READ-ONLY List bookable meeting start times for a meeting type over a window, paginated. Returns bookable start times for a meeting type over a time window, one page at a time, so a wide window never produces a single oversized response. Prefer this over the deprecated availability-slots (which had the same attendee model but no paging); page through wide windows rather than narrowing the interval. - attendees: non-empty list of who joins the meeting, discriminated by `type`: &#123;type: "ManuallyAssigned", userId, required: true|false&#125; &#123;type: "DistributionAssignee", distributionId, required: true|false, userIds (opt): ranked shortlist&#125; &#123;type: "AssignedViaTeam", userId, teamId, required: true|false&#125; &#123;type: "AdditionalAttendee", userId, required: true|false&#125; Note: each attendee's `required` flag is mandatory (omitting it returns 400) and gates the slot — `true` hides slots where that attendee is busy. - expectedHost: &#123;type: "User", userId&#125; or &#123;type: "AssigneeFromDistribution", distributionId&#125;. - meetingTypeOverride (opt): inline duration/buffer overrides; omit or pass null to use meeting-type defaults. - interval: &#123;startsAt: ISO-8601, duration: "7 days"/"P7D"/etc.&#125;. - pagination (opt): &#123;page (0-indexed, default 0), pageSize (default 100, max 500)&#125;. → &#123;results: [&#123;startTime, attendees&#125;], total, page, pageSize&#125; Note: slots are ordered by startTime; keep requesting page+1 until you have collected `total` slots. see: distribution-list, user-find.
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.availability.listCombinedSlots({
+	expectedHost: { distributionId: '123e4567-e89b-12d3-a456-426614174000', type: 'AssigneeFromDistribution' },
+	attendees: [{ userId: '123e4567-e89b-12d3-a456-426614174000', required: true, type: 'AdditionalAttendee' }],
+	meetingTypeRef: { id: '123e4567-e89b-12d3-a456-426614174000', timestamp: '2026-04-14T17:00:00Z' },
+	interval: { startsAt: '2026-04-14T17:00:00Z', duration: '7 days' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expectedHost` | `object` | Yes | — |
+| `attendees` | `object[]` | Yes | Attendees to schedule; availability is the intersection of the required ones. |
+| `meetingTypeRef` | `object` | Yes | — |
+| `meetingTypeOverride` | `object` | No | — |
+| `interval` | `object` | Yes | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="expectedHost full type">
+
+```text
+{
+  distributionId: string,
+  type: AssigneeFromDistribution
+} | {
+  userId: string,
+  type: User
+}
+```
+</Accordion>
+
+<Accordion title="attendees full type">
+
+```text
+(
+  {
+    userId: string,
+    required: boolean,
+    type: AdditionalAttendee
+  } | {
+    userId: string,
+    teamId: string,
+    required: boolean,
+    type: AssignedViaTeam
+  } | {
+    userIds?: string[],
+    distributionId: string,
+    required: boolean,
+    type: DistributionAssignee
+  } | {
+    userId: string,
+    required: boolean,
+    type: ManuallyAssigned
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="meetingTypeRef full type">
+
+```text
+{
+  id: string,
+  timestamp: string
+}
+```
+</Accordion>
+
+<Accordion title="meetingTypeOverride full type">
+
+```text
+{
+  meetingDurationOverride?: string,
+  beforeBufferDurationOverride?: string,
+  afterBufferDurationOverride?: string,
+  availabilityIncrementOverride?: string
+}
+```
+</Accordion>
+
+<Accordion title="interval full type">
+
+```text
+{
+  startsAt: string,
+  duration: string
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number,
+  pageSize?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  startTime?: string | null,
+  attendees?: (
+    {
+      userId?: string | null,
+      required?: boolean | null,
+      type?: string | null
+    } | {
+      userId?: string | null,
+      teamId?: string | null,
+      required?: boolean | null,
+      type?: string | null
+    } | {
+      distributionId?: string | null,
+      userIds?: string[] | null,
+      required?: boolean | null,
+      type?: string | null
+    } | {
+      userId?: string | null,
+      required?: boolean | null,
+      type?: string | null
+    } | {
+      distributionId?: string | null,
+      userId?: string | null,
+      required?: boolean | null,
+      type?: string | null
+    }
+  )[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConfigured
+
+`availability.updateConfigured`
+
+[operation: availability-configured] READ-ONLY Check which users have configured their availability schedule. Batch, side-effect-free check of whether each user has configured their availability. A user is "configured" when they have at least one custom schedule, or their default schedule's working hours / timezone differ from the bootstrap default (9-5, timezone synced from calendar). Users with no persisted schedule (and users not present in the request) are returned as false; reading does not create a default schedule for users that lack one. - userIds: the users to check. → [&#123;userId, availabilityConfigured&#125;] see: user-find (resolve userIds), availability-slots-v2.
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.availability.updateConfigured({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `string[]` | No | Users to check; each is returned with whether they have configured their availability. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userId?: string | null,
+  availabilityConfigured?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,781 @@
+---
+title: "Chili Piper API: Chat Ai"
+sidebarTitle: "Chat Ai"
+description: "Chili Piper API reference for Chat Ai: 16 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAvatars
+
+`chatAi.createAvatars`
+
+[operation: chat-ai-avatar-create] MUTATING Make a custom Chat AI avatar from the workspace portrait. Asks for a custom avatar made from the workspace portrait's close-up. The avatar is made in the background (about 30 s); the answer is the Pending request. - name: the avatar's name, 3 to 50 characters - requestId: optional; send the same id to retry safely, it never makes a second avatar → &#123;id, name, status, avatarId, failureCode, createdAt&#125; Note: status is one of Pending | Created | Failed; avatarId is set once Created Note: the workspace must have a portrait (made in the Chili Piper app); fails with 404 when it has none, 429 when too many avatars are being made Note: the new avatar is not selected; pick it with chat-ai-personality-update see: chat-ai-avatar-request-get (poll the status), chat-ai-avatar-list.
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.chatAi.createAvatars({ workspaceId: '123e4567-e89b-12d3-a456-426614174000', name: 'Inbound routing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace whose Chat AI is configured. |
+| `name` | `string` | Yes | Name of the new avatar, 3 to 50 characters. |
+| `requestId` | `string` | No | Your id for this request, to retry it safely: the same id never makes a second avatar. Omit it to get a new id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Request id; read its status with chat-ai-avatar-request-get. |
+| `name` | `string \| null` | No | Name of the new avatar. |
+| `status` | `string \| null` | No | — |
+| `avatarId` | `string \| null` | No | Id of the new avatar; set once the status is Created. |
+| `failureCode` | `string \| null` | No | Why the request failed; set only when the status is Failed. |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+
+## createGuidances
+
+`chatAi.createGuidances`
+
+[operation: chat-ai-guidance-create] MUTATING Add a guidance (standing instruction) to a workspace's Chat AI. Adds a guidance to a workspace's Chat AI: a standing instruction the bot follows, e.g. "You are a bot for Huntress only, do not focus on Chili Piper". isGeneric defaults to true (applies to every conversation); set it to false to apply the guidance only where an AI node links it. The instruction may use the variable $&#123;companyName&#125;. Note: the guidance is attributed to the calling user; with an API key, to the user who created the key, else to a workspace admin. → &#123;id, version, title, instruction, isGeneric, emoji, createdAt, createdBy, updatedAt, updatedBy&#125; Note: to link the guidance to an AI node (PiperAiStrategyNode), put its id in the node's questionAnswering.overrideGuidance with web-experience-update, then publish the draft with web-experience-publish. see: chat-ai-guidance-list (find duplicates), workspace-list (find workspaceId).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.chatAi.createGuidances({ workspaceId: '123e4567-e89b-12d3-a456-426614174000', title: 'Inbound scheduling', instruction: 'Offer a 30-minute demo.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace whose Chat AI is configured. |
+| `title` | `string` | Yes | Short name shown in the app. |
+| `instruction` | `string` | Yes | The instruction Chat AI follows, e.g. "You are a bot for Huntress only, do not focus on Chili Piper". May use the variable $&#123;companyName&#125;. |
+| `isGeneric` | `boolean` | No | Defaults to true: applies to every conversation. False: applies only where an AI node links it. |
+| `emoji` | `string` | No | Emoji shown next to the guidance in the app. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Guidance id; put it in an AI node's questionAnswering.overrideGuidance. |
+| `version` | `number \| null` | No | Current version; changes on every update. |
+| `title` | `string \| null` | No | — |
+| `instruction` | `string \| null` | No | The instruction Chat AI follows. |
+| `isGeneric` | `boolean \| null` | No | True: applies to every conversation. False: applies only where an AI node links it. |
+| `emoji` | `string \| null` | No | Emoji shown next to the guidance in the app. |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | User who created the guidance; absent when created by a system process. |
+| `updatedAt` | `string \| null` | No | — |
+| `updatedBy` | `string \| null` | No | User who last updated the guidance; absent when updated by a system process. |
+
+
+
+---
+
+## createIntents
+
+`chatAi.createIntents`
+
+[operation: chat-ai-intent-create] MUTATING Add a custom intent (strategy) to a workspace's Chat AI. Adds a custom intent (strategy) to a workspace's Chat AI. description tells Chat AI when the intent applies, in plain language. dataFields are optional: Chat AI fills each from the conversation when the intent triggers. Note: the intent is attributed to the calling user; with an API key, to the user who created the key, else to a workspace admin. → &#123;id, version, kind, title, description, color, dataFields: [&#123;dataField, instruction&#125;], createdAt, createdBy, updatedAt, updatedBy&#125; Note: to let an AI node (PiperAiStrategyNode) of a Web Experience act on an intent, add &#123;intentId: , toolId: , ...&#125; to the node's intentsWithTools with web-experience-update, then publish the draft with web-experience-publish. toolId is chosen by you; there is no tool resource to create. see: chat-ai-intent-list (find duplicates), data-field-list (find data fields), workspace-list (find workspaceId).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.chatAi.createIntents({ workspaceId: '123e4567-e89b-12d3-a456-426614174000', title: 'Inbound scheduling', description: 'Route demo requests by country.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace whose Chat AI is configured. |
+| `title` | `string` | Yes | Short name shown in the app, e.g. "Pricing question". |
+| `description` | `string` | Yes | When Chat AI should trigger the intent, in plain language, e.g. "the visitor asks about price". |
+| `color` | `string` | No | Color shown for the intent in the app, e.g. #FF8800. |
+| `dataFields` | `object[]` | No | Data fields Chat AI fills from the conversation when the intent triggers. |
+
+<AccordionGroup>
+<Accordion title="dataFields full type">
+
+```text
+{
+  dataField: string,
+  instruction: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Intent id; put it in an AI node's intentsWithTools[].intentId. |
+| `version` | `number \| null` | No | Current version; changes on every update. |
+| `kind` | `string \| null` | No | — |
+| `title` | `string \| null` | No | Short name; present for Custom intents. |
+| `description` | `string \| null` | No | When Chat AI should trigger the intent, in plain language; present for Custom intents. |
+| `color` | `string \| null` | No | Color shown for the intent in the app, e.g. #FF8800. |
+| `dataFields` | `object[] \| null` | No | Data fields Chat AI fills from the conversation when the intent triggers. |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | User who created the intent; absent when created by a system process. |
+| `updatedAt` | `string \| null` | No | — |
+| `updatedBy` | `string \| null` | No | User who last updated the intent; absent when updated by a system process. |
+
+<AccordionGroup>
+<Accordion title="dataFields full type">
+
+```text
+{
+  dataField?: string | null,
+  instruction?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteGuidances
+
+`chatAi.deleteGuidances`
+
+[operation: chat-ai-guidance-delete] MUTATING — DESTRUCTIVE, IDEMPOTENT Delete a Chat AI guidance. Deletes a guidance of a workspace's Chat AI. Chat AI stops following it immediately. Deleting a guidance that does not exist succeeds. → &#123;&#125; see: chat-ai-guidance-list (find id).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.chatAi.deleteGuidances({ guidanceId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guidanceId` | `string` | Yes | The guidance's id. |
+| `workspaceId` | `string` | Yes | The workspace whose Chat AI is configured. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteIntents
+
+`chatAi.deleteIntents`
+
+[operation: chat-ai-intent-delete] MUTATING — DESTRUCTIVE Delete a custom Chat AI intent. Deletes a custom intent (strategy) of a workspace's Chat AI. A built-in intent cannot be deleted (400). An intent that an AI node still uses cannot be deleted (409): remove it from the node's intentsWithTools with web-experience-update first. → &#123;&#125; see: chat-ai-intent-list (find id).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.chatAi.deleteIntents({ intentId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `intentId` | `string` | Yes | The intent's id. |
+| `workspaceId` | `string` | Yes | The workspace whose Chat AI is configured. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## listAvatarRequests
+
+`chatAi.listAvatarRequests`
+
+[operation: chat-ai-avatar-request-get] READ-ONLY Get the status of a request to make a custom Chat AI avatar. Reads one request to make a custom avatar, made with chat-ai-avatar-create. → &#123;id, name, status, avatarId, failureCode, createdAt&#125; Note: status is one of Pending | Created | Failed; avatarId is set once Created, failureCode once Failed see: chat-ai-avatar-create, chat-ai-personality-update (pick the new avatar with avatarConfig.avatarId).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.chatAi.listAvatarRequests({ requestId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | The avatar request's id. |
+| `workspaceId` | `string` | Yes | The workspace whose Chat AI is configured. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Request id; read its status with chat-ai-avatar-request-get. |
+| `name` | `string \| null` | No | Name of the new avatar. |
+| `status` | `string \| null` | No | — |
+| `avatarId` | `string \| null` | No | Id of the new avatar; set once the status is Created. |
+| `failureCode` | `string \| null` | No | Why the request failed; set only when the status is Failed. |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+
+## listAvatars
+
+`chatAi.listAvatars`
+
+[operation: chat-ai-avatar-list] READ-ONLY List the avatars a workspace's Chat AI can use. Lists the Anam avatars a workspace's Chat AI can use: the workspace's own (isCustom) first, then the stock avatars. → [&#123;id, name, description, imageUrl, portraitImageUrl, videoUrl, idleVideoUrl, isCustom&#125;] Note: the preview URLs expire after about an hour; use them to preview only, never store them Note: the avatar shows when avatarMode is TextAudioAndVideo see: chat-ai-personality-update (pick one with avatarConfig.avatarId), chat-ai-avatar-create (make a custom avatar).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.chatAi.listAvatars({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace whose Chat AI is configured. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  imageUrl?: string | null,
+  portraitImageUrl?: string | null,
+  videoUrl?: string | null,
+  idleVideoUrl?: string | null,
+  isCustom?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGuidances
+
+`chatAi.listGuidances`
+
+[operation: chat-ai-guidance-list] READ-ONLY List a workspace's Chat AI guidances (standing instructions to the bot). Lists the guidances of a workspace's Chat AI. A guidance is a standing instruction the bot follows, e.g. "You are a bot for Huntress only, do not focus on Chili Piper". A generic guidance (isGeneric=true) applies to every conversation; a non-generic one applies only where an AI node links it. Pages start at 0; pageSize defaults to 10. → &#123;results: [&#123;id, version, title, instruction, isGeneric, emoji, createdAt, createdBy, updatedAt, updatedBy&#125;], total, page, pageSize&#125; Note: to make an AI node (PiperAiStrategyNode) of a Web Experience follow a guidance, put its id in the node's questionAnswering.overrideGuidance with web-experience-update, then publish the draft with web-experience-publish. see: workspace-list (find workspaceId), web-experience-get (AI node settings).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.chatAi.listGuidances({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace whose Chat AI is configured. |
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  title?: string | null,
+  instruction?: string | null,
+  isGeneric?: boolean | null,
+  emoji?: string | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGuidancesGet
+
+`chatAi.listGuidancesGet`
+
+[operation: chat-ai-guidance-get] READ-ONLY Get one Chat AI guidance. Reads one guidance of a workspace's Chat AI. → &#123;id, version, title, instruction, isGeneric, emoji, createdAt, createdBy, updatedAt, updatedBy&#125; see: chat-ai-guidance-list (find id).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.chatAi.listGuidancesGet({ guidanceId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guidanceId` | `string` | Yes | The guidance's id. |
+| `workspaceId` | `string` | Yes | The workspace whose Chat AI is configured. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Guidance id; put it in an AI node's questionAnswering.overrideGuidance. |
+| `version` | `number \| null` | No | Current version; changes on every update. |
+| `title` | `string \| null` | No | — |
+| `instruction` | `string \| null` | No | The instruction Chat AI follows. |
+| `isGeneric` | `boolean \| null` | No | True: applies to every conversation. False: applies only where an AI node links it. |
+| `emoji` | `string \| null` | No | Emoji shown next to the guidance in the app. |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | User who created the guidance; absent when created by a system process. |
+| `updatedAt` | `string \| null` | No | — |
+| `updatedBy` | `string \| null` | No | User who last updated the guidance; absent when updated by a system process. |
+
+
+
+---
+
+## listIntents
+
+`chatAi.listIntents`
+
+[operation: chat-ai-intent-list] READ-ONLY List a workspace's Chat AI intents (strategies). Lists the intents (called strategies in the app) of a workspace's Chat AI. An intent describes a visitor situation Chat AI recognizes, e.g. "the visitor asks about price"; an AI node then decides what happens next. Custom intents only by default; includeBuiltIn=true also lists the built-in ones (kind KbRedirect). Pages start at 0; pageSize defaults to 10. → &#123;results: [&#123;id, version, kind, title, description, color, dataFields, createdAt, createdBy, updatedAt, updatedBy&#125;], total, page, pageSize&#125; Note: to let an AI node (PiperAiStrategyNode) of a Web Experience act on an intent, add &#123;intentId: , toolId: , ...&#125; to the node's intentsWithTools with web-experience-update, then publish the draft with web-experience-publish. toolId is chosen by you; there is no tool resource to create. see: workspace-list (find workspaceId), web-experience-get (AI node settings).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.chatAi.listIntents({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace whose Chat AI is configured. |
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. |
+| `includeBuiltIn` | `boolean` | No | Also list the built-in intents. Default: custom intents only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  kind?: string | null,
+  title?: string | null,
+  description?: string | null,
+  color?: string | null,
+  dataFields?: {
+    dataField?: string | null,
+    instruction?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIntentsGet
+
+`chatAi.listIntentsGet`
+
+[operation: chat-ai-intent-get] READ-ONLY Get one Chat AI intent. Reads one intent (strategy) of a workspace's Chat AI. → &#123;id, version, kind, title, description, color, dataFields: [&#123;dataField, instruction&#125;], createdAt, createdBy, updatedAt, updatedBy&#125; see: chat-ai-intent-list (find id).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.chatAi.listIntentsGet({ intentId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `intentId` | `string` | Yes | The intent's id. |
+| `workspaceId` | `string` | Yes | The workspace whose Chat AI is configured. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Intent id; put it in an AI node's intentsWithTools[].intentId. |
+| `version` | `number \| null` | No | Current version; changes on every update. |
+| `kind` | `string \| null` | No | — |
+| `title` | `string \| null` | No | Short name; present for Custom intents. |
+| `description` | `string \| null` | No | When Chat AI should trigger the intent, in plain language; present for Custom intents. |
+| `color` | `string \| null` | No | Color shown for the intent in the app, e.g. #FF8800. |
+| `dataFields` | `object[] \| null` | No | Data fields Chat AI fills from the conversation when the intent triggers. |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | User who created the intent; absent when created by a system process. |
+| `updatedAt` | `string \| null` | No | — |
+| `updatedBy` | `string \| null` | No | User who last updated the intent; absent when updated by a system process. |
+
+<AccordionGroup>
+<Accordion title="dataFields full type">
+
+```text
+{
+  dataField?: string | null,
+  instruction?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPersonality
+
+`chatAi.listPersonality`
+
+[operation: chat-ai-personality-get] READ-ONLY Get a workspace's Chat AI Personality (bot name, icon, tone, answer length, avatar, voice). Reads the Personality of a workspace's Chat AI: the bot name, its icon, tone of voice, answer length, avatar and voice. A workspace that never changed them returns the defaults. → &#123;botName, toneOfVoice, answerLength, avatarMode, logoType, logoUrl, avatarConfig: &#123;avatarId, voiceId&#125;&#125; Note: toneOfVoice is one of Friendly | Plainspoken | Professional | Playful | Sophisticated; answerLength is one of Concise | Normal; avatarMode is one of TextOnly | TextAndAudio | TextAudioAndVideo; logoType is one of DefaultLogo | BotLogo | CustomLogo (logoUrl is shown only with CustomLogo) Note: with BotLogo the avatar is the company logo of the chat header (web-experience-company-logo-get) Note: avatarConfig is the Anam avatar (shown with avatarMode TextAudioAndVideo) and voice (with TextAndAudio or TextAudioAndVideo); an absent id means the global default see: workspace-list (find workspaceId), web-experience-company-logo-get (the company logo in the chat header), chat-ai-avatar-list, chat-ai-voice-list.
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.chatAi.listPersonality({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace whose Chat AI is configured. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `botName` | `string \| null` | No | Name the bot introduces itself with. |
+| `toneOfVoice` | `string \| null` | No | — |
+| `answerLength` | `string \| null` | No | — |
+| `avatarMode` | `string \| null` | No | — |
+| `logoType` | `string \| null` | No | — |
+| `logoUrl` | `string \| null` | No | URL of the uploaded custom logo; shown only when logoType is CustomLogo. |
+| `avatarConfig` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="avatarConfig full type">
+
+```text
+{
+  avatarId?: string | null,
+  voiceId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVoices
+
+`chatAi.listVoices`
+
+[operation: chat-ai-voice-list] READ-ONLY List the voices a workspace's Chat AI can use. Lists the Anam voices a workspace's Chat AI can speak with: the workspace's own (isCustom) first, then the stock voices. → [&#123;id, name, description, provider, country, gender, sampleUrl, isCustom&#125;] Note: the voice is used when avatarMode is TextAndAudio or TextAudioAndVideo see: chat-ai-personality-update (pick one with avatarConfig.voiceId).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.chatAi.listVoices({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace whose Chat AI is configured. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  provider?: string | null,
+  country?: string | null,
+  gender?: string | null,
+  sampleUrl?: string | null,
+  isCustom?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateGuidances
+
+`chatAi.updateGuidances`
+
+[operation: chat-ai-guidance-update] MUTATING — DESTRUCTIVE, IDEMPOTENT Change a Chat AI guidance. Changes a guidance of a workspace's Chat AI. Every field is optional; omitted fields keep their value. version is optional: send the version you last read to fail with 409 if someone changed the guidance since; omit it to update whatever is current. Chat AI uses the change immediately. → &#123;id, version, title, instruction, isGeneric, emoji, createdAt, createdBy, updatedAt, updatedBy&#125; see: chat-ai-guidance-get (current version).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.chatAi.updateGuidances({ guidanceId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guidanceId` | `string` | Yes | The guidance's id. |
+| `workspaceId` | `string` | Yes | The workspace whose Chat AI is configured. |
+| `version` | `number` | No | The version you last read. When set and the guidance changed since, the update fails with 409. Omit it to update the current version. |
+| `title` | `string` | No | New short name. |
+| `instruction` | `string` | No | New instruction. May use the variable $&#123;companyName&#125;. |
+| `isGeneric` | `boolean` | No | True: applies to every conversation. False: applies only where an AI node links it. |
+| `emoji` | `string` | No | New emoji shown next to the guidance in the app. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Guidance id; put it in an AI node's questionAnswering.overrideGuidance. |
+| `version` | `number \| null` | No | Current version; changes on every update. |
+| `title` | `string \| null` | No | — |
+| `instruction` | `string \| null` | No | The instruction Chat AI follows. |
+| `isGeneric` | `boolean \| null` | No | True: applies to every conversation. False: applies only where an AI node links it. |
+| `emoji` | `string \| null` | No | Emoji shown next to the guidance in the app. |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | User who created the guidance; absent when created by a system process. |
+| `updatedAt` | `string \| null` | No | — |
+| `updatedBy` | `string \| null` | No | User who last updated the guidance; absent when updated by a system process. |
+
+
+
+---
+
+## updateIntents
+
+`chatAi.updateIntents`
+
+[operation: chat-ai-intent-update] MUTATING — DESTRUCTIVE, IDEMPOTENT Change a Chat AI intent. Changes an intent (strategy) of a workspace's Chat AI. Every field is optional; omitted fields keep their value. A built-in intent accepts only color. dataFields replaces the whole list; an empty list removes them. version is optional: send the version you last read to fail with 409 if someone changed the intent since; omit it to update whatever is current. Chat AI uses the change immediately. → &#123;id, version, kind, title, description, color, dataFields: [&#123;dataField, instruction&#125;], createdAt, createdBy, updatedAt, updatedBy&#125; see: chat-ai-intent-get (current version).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.chatAi.updateIntents({ intentId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `intentId` | `string` | Yes | The intent's id. |
+| `workspaceId` | `string` | Yes | The workspace whose Chat AI is configured. |
+| `version` | `number` | No | The version you last read. When set and the intent changed since, the update fails with 409. Omit it to update the current version. |
+| `title` | `string` | No | New short name; Custom intents only. |
+| `description` | `string` | No | New trigger description; Custom intents only. |
+| `color` | `string` | No | New color shown for the intent in the app, e.g. #FF8800. |
+| `dataFields` | `object[]` | No | Replaces the data fields; an empty list removes them. Custom intents only. |
+
+<AccordionGroup>
+<Accordion title="dataFields full type">
+
+```text
+{
+  dataField: string,
+  instruction: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Intent id; put it in an AI node's intentsWithTools[].intentId. |
+| `version` | `number \| null` | No | Current version; changes on every update. |
+| `kind` | `string \| null` | No | — |
+| `title` | `string \| null` | No | Short name; present for Custom intents. |
+| `description` | `string \| null` | No | When Chat AI should trigger the intent, in plain language; present for Custom intents. |
+| `color` | `string \| null` | No | Color shown for the intent in the app, e.g. #FF8800. |
+| `dataFields` | `object[] \| null` | No | Data fields Chat AI fills from the conversation when the intent triggers. |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | User who created the intent; absent when created by a system process. |
+| `updatedAt` | `string \| null` | No | — |
+| `updatedBy` | `string \| null` | No | User who last updated the intent; absent when updated by a system process. |
+
+<AccordionGroup>
+<Accordion title="dataFields full type">
+
+```text
+{
+  dataField?: string | null,
+  instruction?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePersonality
+
+`chatAi.updatePersonality`
+
+[operation: chat-ai-personality-update] MUTATING — DESTRUCTIVE, IDEMPOTENT, has external side effects Change a workspace's Chat AI Personality, including its icon, avatar and voice. Changes the Personality of a workspace's Chat AI: bot name, tone of voice, answer length, avatar mode, icon, avatar and voice. Every field is optional; omitted fields keep their value. The last write wins. Note: avatarConfig &#123;avatarId, voiceId&#125; replaces both: an omitted id resets it to the global default, so &#123;&#125; resets both. To change one, send the other's current id from chat-ai-personality-get. Ids come from chat-ai-avatar-list and chat-ai-voice-list Note: to set a custom icon, send either logoUrl (a public http/https URL; Edge downloads it: PNG, JPEG, GIF or WebP, max 5 MB) or logoContent (base64) with logoMediaType, not both. With an icon and no logoType, logoType becomes CustomLogo so the icon shows. The icon is stored first, then the other fields; if the second step fails, the new icon is stored but logoType is unchanged. → &#123;botName, toneOfVoice, answerLength, avatarMode, logoType, logoUrl, avatarConfig: &#123;avatarId, voiceId&#125;&#125; ⚠ changes show on the customer's website immediately see: chat-ai-personality-get (current values), chat-ai-avatar-list, chat-ai-voice-list, web-experience-company-logo-update (the company logo in the chat header, also the avatar with logoType BotLogo).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.chatAi.updatePersonality({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace whose Chat AI is configured. |
+| `botName` | `string` | No | Name the bot introduces itself with. |
+| `toneOfVoice` | `Friendly \| Plainspoken \| Professional \| Playful \| Sophisticated` | No | — |
+| `answerLength` | `Concise \| Normal` | No | — |
+| `avatarMode` | `TextOnly \| TextAndAudio \| TextAudioAndVideo` | No | — |
+| `logoType` | `DefaultLogo \| BotLogo \| CustomLogo` | No | — |
+| `logoUrl` | `string` | No | Public http(s) URL of a new custom logo; Edge downloads it (PNG, JPEG, GIF or WebP, max 5 MB). Do not combine with logoContent. |
+| `logoContent` | `string` | No | New custom logo as base64; requires logoMediaType. The whole request must stay under 128 KB, so use logoUrl for larger images. |
+| `logoMediaType` | `image/png \| image/jpeg \| image/gif \| image/webp` | No | — |
+| `avatarConfig` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="avatarConfig full type">
+
+```text
+{
+  avatarId?: string,
+  voiceId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `botName` | `string \| null` | No | Name the bot introduces itself with. |
+| `toneOfVoice` | `string \| null` | No | — |
+| `answerLength` | `string \| null` | No | — |
+| `avatarMode` | `string \| null` | No | — |
+| `logoType` | `string \| null` | No | — |
+| `logoUrl` | `string \| null` | No | URL of the uploaded custom logo; shown only when logoType is CustomLogo. |
+| `avatarConfig` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="avatarConfig full type">
+
+```text
+{
+  avatarId?: string | null,
+  voiceId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

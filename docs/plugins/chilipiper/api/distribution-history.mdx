@@ -1,0 +1,74 @@
+---
+title: "Chili Piper API: Distribution History"
+sidebarTitle: "Distribution History"
+description: "Chili Piper API reference for Distribution History: 1 `chilipiper.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`distributionHistory.list`
+
+[operation: distribution-history-list] READ-ONLY List Distribution History — the per-assignment trail of who was next-up, who was assigned, and who booked. The Distribution History assignment trail for a workspace: one entry per routed record or booked meeting, the same data shown in the in-product Distribution History view. Use it to audit round-robin fairness — e.g. how often the next-up rep is skipped when a booker manually picks a different rep. Each entry is a flat record. For skip analysis compare these three: - `distributionUserId` — the rep the distribution/round-robin selected (the "next up" rep). - `hostId` — who actually got the meeting (the host). - `bookerId` — who booked the meeting. A booker picking someone other than the next-up rep is a skip. Other fields: `assignmentType` (Meeting/Record), `origin` (the product feature, e.g. DistroRouting, HandoffRouting, ConciergeRouting, RoundRobinLink — same values the `origin` filter accepts), `status`, `eventTypes`, `routerId`, `teamId`, `distributionId`, `updatedBy` (the caller who made the change), `recordName`/`recordUrl` (records only), `timestamp`. Filter with `workspace` (required), `assignmentType` (Meeting/Record), `product`, `origin`, `router`, `route`, `rule`, `ruleCategory`, `team`, `user`, `distribution`, `notNull`, `eventTypes`, plus the required `since` and optional `until` time window. Results are ordered by timestamp. ⚠ `assignmentType` and `origin` are matched case-insensitively against the known values; an unrecognised value (e.g. a typo) is ignored rather than rejected, which widens the results — check spelling if you get more than you expect. → [&#123;assignmentId, assignmentType, origin, workspaceId, timestamp, status, eventTypes, routerId, teamId, distributionId, distributionUserId, hostId, bookerId, updatedBy, recordName, recordUrl&#125;].
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.distributionHistory.list({ workspace: '123e4567-e89b-12d3-a456-426614174000', since: '2026-04-14T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | Yes | Workspace to query. |
+| `since` | `string` | Yes | Start of the time window (inclusive), ISO-8601. |
+| `until` | `string` | No | End of the time window (inclusive), ISO-8601. Defaults to now. |
+| `assignmentType` | `string` | No | Filter by assignment type: `Meeting` or `Record`. |
+| `product` | `string[]` | No | Filter by product(s), e.g. `Concierge` (repeatable). |
+| `origin` | `string[]` | No | Filter by assignment origin(s), e.g. `DistroRouting` (repeatable). |
+| `router` | `string` | No | Filter to a single router. |
+| `route` | `string` | No | Filter to a single route. |
+| `rule` | `string` | No | Filter to a single rule. |
+| `ruleCategory` | `string` | No | Filter by rule category, e.g. `Normal`, `CatchAll`. |
+| `team` | `string` | No | Filter to a single team. |
+| `user` | `string[]` | No | Filter to specific assigned users (repeatable). |
+| `distribution` | `string` | No | Filter to a single distribution. |
+| `notNull` | `string[]` | No | Require these fields to be present: any of `Distribution`, `User`, `Team` (repeatable). |
+| `eventTypes` | `string[]` | No | Filter by event type(s), e.g. `Created`, `Reassigned` (repeatable). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  assignmentId?: string | null,
+  assignmentType?: string | null,
+  origin?: string | null,
+  workspaceId?: string | null,
+  timestamp?: string | null,
+  status?: string | null,
+  eventTypes?: string[] | null,
+  routerId?: string | null,
+  teamId?: string | null,
+  distributionId?: string | null,
+  distributionUserId?: string | null,
+  hostId?: string | null,
+  bookerId?: string | null,
+  updatedBy?: string | null,
+  recordName?: string | null,
+  recordUrl?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

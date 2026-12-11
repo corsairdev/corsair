@@ -1,0 +1,636 @@
+---
+title: "Chili Piper API: Web Experiences"
+sidebarTitle: "Web Experiences"
+description: "Chili Piper API reference for Web Experiences: 11 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webExperiences.create`
+
+[operation: web-experience-create] MUTATING Create a Web Experience as a draft from full playbook content. Creates a Web Experience in a workspace as a draft, from full playbook content. A draft is not visible to site visitors; web-experience-publish makes it Live. Request body: &#123;name, widgetType: "Chat"|"Scheduling"|"Offer"|"Message", trigger, conversation, passThrough?, languageSettings?&#125; Note: duration fields such as trigger.limits.cooldownAfterDismissal take a " " string, e.g. "1 day", "30 minutes", "0 seconds"; ISO-8601 durations such as "PT0S" are rejected with 400. Note: the server checks the journey rules on every write and rejects a draft that breaks a rule of kind shape or deny. The other kinds are checked on publish. web-experience-check lists every violation of the saved draft. Note: NavigateTo is an in-journey jump: its target is another node id in the same conversation and it has no visible effect. It is not a URL redirect; to send the visitor to a URL, use RedirectTo. Note: trigger.time DuringWorkingHours / DuringNonWorkingHours shows the experience only inside / outside the workspace working hours (web-experience-working-hours-get). → &#123;id, workspaceId, name, widgetType, trigger, conversation, passThrough?, languageSettings?, draftCreator, builderUrl&#125; Note: the response is the new draft. It has no state, version or publisher until it is published. builderUrl opens it in the journey builder of the Chili Piper app. ⚠ returns 403 edge.web-experience-management-disabled when Web Experience management via API is not enabled for the tenant; nothing is changed ⚠ returns 400 edge.web-experience-invalid-content when trigger, conversation or languageSettings is not valid content. The message names the field, the place in it and what is expected there ⚠ returns 400 edge.web-experience-rule-violations when the content breaks a journey rule of kind shape or deny; no draft is created. The message lists every violation with its node id and rule code (HTTP: also in data.violations as &#123;code, kind, nodeId, exit, arguments, message&#125;). Change those nodes and send the request again see: web-experience-check (the journey rules that the draft breaks), web-experience-publish (make the draft Live), web-experience-list (find a workspaceId), chat-ai-guidance-list / chat-ai-intent-list (ids for a PiperAiStrategyNode's questionAnswering.overrideGuidance and intentsWithTools[].intentId).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.webExperiences.create({
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	name: 'Inbound routing',
+	widgetType: 'Chat',
+	trigger: {},
+	conversation: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace to create the Web Experience in. |
+| `name` | `string` | Yes | — |
+| `widgetType` | `Chat \| Scheduling \| Offer \| Message` | Yes | — |
+| `trigger` | `any` | Yes | — |
+| `conversation` | `any` | Yes | — |
+| `passThrough` | `any` | No | — |
+| `languageSettings` | `any` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `widgetType` | `string \| null` | No | — |
+| `trigger` | `any \| null` | No | — |
+| `conversation` | `any \| null` | No | — |
+| `passThrough` | `any \| null` | No | — |
+| `languageSettings` | `any \| null` | No | — |
+| `draftCreator` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `publisher` | `object \| null` | No | — |
+| `enabledCrms` | `string[] \| null` | No | CRMs the web experience is enabled for. |
+| `builderUrl` | `string \| null` | No | Opens the Web Experience in the journey builder of the Chili Piper app. |
+
+<AccordionGroup>
+<Accordion title="draftCreator full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publisher full type">
+
+```text
+{
+  publishedAt?: string | null,
+  publishedBy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webExperiences.delete`
+
+[operation: web-experience-delete] MUTATING — DESTRUCTIVE Delete a Web Experience — draft and every published version. Deletes a Web Experience by id — the draft and every published version. Returns 204 No Content on success. → &#123;&#125; ⚠ irreversible via API; if the experience is Live it disappears from the customer's website ⚠ returns 403 edge.web-experience-management-disabled when Web Experience management via API is not enabled for the tenant; nothing is changed see: web-experience-get (confirm the experience before deleting), web-experience-update (pause instead of deleting).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.webExperiences.delete({ webExperienceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webExperienceId` | `string` | Yes | The Web Experience's id (a UUID). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCompanyLogo
+
+`webExperiences.deleteCompanyLogo`
+
+[operation: web-experience-company-logo-delete] MUTATING — DESTRUCTIVE, IDEMPOTENT Remove the company logo from a workspace's chat widget header. Removes the workspace's own company logo from the header of its chat widget (workspace branding). The header then shows the organization's logo, if there is one. Returns 204 No Content on success. → &#123;&#125; ⚠ irreversible via API: to restore the logo, set it again with web-experience-company-logo-update see: web-experience-company-logo-get (check the logo before deleting).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.webExperiences.deleteCompanyLogo({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace whose chat header logo is read or changed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webExperiences.get`
+
+[operation: web-experience-get] READ-ONLY Fetch one Web Experience by id as a full playbook view. Fetches one Web Experience by id, as a full playbook view (current draft content + latest published state). → &#123;id, workspaceId, name, widgetType: "Chat"|"Scheduling"|"Offer"|"Message", trigger, conversation, passThrough?, languageSettings?, draftCreator, state?: "Enabled"|"Disabled"|"Removed", version?, publisher?, enabledCrms?, builderUrl&#125; Note: an absent state means the experience is still a draft (never published). trigger and conversation are the draft, which can be newer than the published version. builderUrl opens the experience in the journey builder of the Chili Piper app. see: web-experience-list (find ids), web-experience-check (the journey rules that the draft breaks).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.webExperiences.get({ webExperienceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webExperienceId` | `string` | Yes | The Web Experience's id (a UUID). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `widgetType` | `string \| null` | No | — |
+| `trigger` | `any \| null` | No | — |
+| `conversation` | `any \| null` | No | — |
+| `passThrough` | `any \| null` | No | — |
+| `languageSettings` | `any \| null` | No | — |
+| `draftCreator` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `publisher` | `object \| null` | No | — |
+| `enabledCrms` | `string[] \| null` | No | CRMs the web experience is enabled for. |
+| `builderUrl` | `string \| null` | No | Opens the Web Experience in the journey builder of the Chili Piper app. |
+
+<AccordionGroup>
+<Accordion title="draftCreator full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publisher full type">
+
+```text
+{
+  publishedAt?: string | null,
+  publishedBy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webExperiences.list`
+
+[operation: web-experience-list] READ-ONLY List the tenant's Web Experiences as full playbook views. Lists the tenant's Web Experiences (on-site Chat, Scheduling, Offer and Announcement embeds), each as a full playbook view: its current draft content plus its latest published state. Scope to one workspace with workspaceId, or omit it to fan out across all of the tenant's workspaces. → [&#123;id, workspaceId, name, widgetType: "Chat"|"Scheduling"|"Offer"|"Message", trigger, conversation, passThrough?, languageSettings?, draftCreator, state?: "Enabled"|"Disabled"|"Removed", version?, publisher?, enabledCrms?, builderUrl&#125;] Note: widgetType "Message" is the Announcement experience. trigger and conversation are the current draft content. The published-only fields (state, version, publisher, enabledCrms) appear only once the experience has been published; an absent state means it is still a draft — never published and not visible to site visitors. see: web-experience-get (one by id), web-experience-create (add a draft), web-experience-update (change the draft, or enable/disable), web-experience-publish (make the draft Live), web-experience-delete (remove one).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.webExperiences.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Filter Web Experiences by workspace ID. Omit to list across all of the tenant's workspaces. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  widgetType?: string | null,
+  trigger?: any | null,
+  conversation?: any | null,
+  passThrough?: any | null,
+  languageSettings?: any | null,
+  draftCreator?: {
+    createdAt?: string | null,
+    createdBy?: string | null
+  } | null,
+  state?: string | null,
+  version?: number | null,
+  publisher?: {
+    publishedAt?: string | null,
+    publishedBy?: string | null
+  } | null,
+  enabledCrms?: string[] | null,
+  builderUrl?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCheck
+
+`webExperiences.listCheck`
+
+[operation: web-experience-check] READ-ONLY List the journey rules that the draft of a Web Experience breaks. Runs the journey rules on the current draft of a Web Experience, as a publish does (with the workspace's rule types, connected CRMs and knowledge-base intents), and returns every violation. web-experience-publish is rejected while violations is not empty. Nothing is changed. - navigateTo (optional): the node id of a NavigateTo node of the draft. The response then has forbiddenJumpTargets: the nodes that this node must not jump to. → &#123;webExperienceId, analysed, notAnalysedReason?, violations: [&#123;code, kind: "shape"|"deny"|"require"|"completeness"|"environment", nodeId?, exit?, arguments, message?&#125;], rulesNotChecked: [code], forbiddenJumpTargets?: [&#123;nodeId, codes, messages&#125;]&#125; Note: a violation of kind shape or deny also rejects a draft write (web-experience-create, web-experience-update); the other kinds reject only a publish. exit is "only", "yes", "no" or the index of a reply or Chat AI exit, and is set when the violation is about one exit of the node. analysed is false when the draft cannot be read, and notAnalysedReason says why. rulesNotChecked has the codes of the rules that could not be checked; violations says nothing about them. see: web-experience-update (change the listed nodes), web-experience-publish (make the draft Live), web-experience-get (the draft content).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.webExperiences.listCheck({ webExperienceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webExperienceId` | `string` | Yes | The Web Experience's id (a UUID). |
+| `navigateTo` | `number` | No | The node id of a NavigateTo node of the draft. The response then lists the nodes that it must not jump to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webExperienceId` | `string \| null` | No | — |
+| `analysed` | `boolean \| null` | No | False when the draft cannot be read; `notAnalysedReason` says why. |
+| `notAnalysedReason` | `string \| null` | No | Why the draft was not analysed. |
+| `violations` | `object[] \| null` | No | Every rule the draft breaks. A publish is rejected while this is not empty. |
+| `rulesNotChecked` | `string[] \| null` | No | Codes of the rules that could not be checked; `violations` says nothing about them. |
+| `forbiddenJumpTargets` | `object[] \| null` | No | Set only when `navigateTo` was sent: the nodes that Navigate to node must not jump to. |
+
+<AccordionGroup>
+<Accordion title="violations full type">
+
+```text
+{
+  code?: string | null,
+  kind?: string | null,
+  nodeId?: number | null,
+  exit?: string | null,
+  arguments?: Record<string, string> | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="forbiddenJumpTargets full type">
+
+```text
+{
+  nodeId?: number | null,
+  codes?: string[] | null,
+  messages?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanyLogo
+
+`webExperiences.listCompanyLogo`
+
+[operation: web-experience-company-logo-get] READ-ONLY Get the company logo shown in a workspace's chat widget header. Reads the company logo in the header of a workspace's chat widget (workspace branding). This is not the Chat AI bot icon. → &#123;logoUrl?, appliedLogoUrl?, overriddenByOrganization&#125; Note: logoUrl is the workspace's own logo. appliedLogoUrl is the logo the chat header shows: the workspace's logo, else the organization's logo. overriddenByOrganization is true when the organization locks workspace branding, so the header shows the organization's logo instead of the workspace's; the organization branding is changed in the Chili Piper app. Note: the Chat AI avatar is separate and is set with chat-ai-personality-update: logoType CustomLogo shows the Chat AI icon uploaded there, BotLogo shows this company logo, DefaultLogo shows a generic agent icon. see: workspace-list (find workspaceId), web-experience-company-logo-update (set it), chat-ai-personality-get (the Chat AI bot icon).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.webExperiences.listCompanyLogo({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace whose chat header logo is read or changed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logoUrl` | `string \| null` | No | URL of the workspace's own logo; absent when the workspace has none. |
+| `appliedLogoUrl` | `string \| null` | No | URL of the logo the chat header shows: the workspace's logo, else the organization's logo; absent when there is none. |
+| `overriddenByOrganization` | `boolean \| null` | No | True when the workspace has a logo but the header shows another one, because the organization locks workspace branding. Change the organization branding in the Chili Piper app to show it. |
+
+
+
+---
+
+## listLogs
+
+`webExperiences.listLogs`
+
+[operation: web-experience-logs] READ-ONLY Read a workspace's Web Experience session logs over a time window, filterable by flow type. Reads a workspace's Web Experience session logs over a time window — the read-only audit trail across every flow type (Chat, Scheduling, Offer, Announcement) of who engaged, how they were routed, and what got booked. Each row carries the routing outcome, the assignee roster, any meetings booked, plus the resolved CRM id, captured data fields and UTM parameters. The start/end window (ISO-8601) spans at most 30 days. Pass flowType (repeatable) to restrict to specific flows; omit it for all flow types. Pass playbookId (repeatable) to restrict to specific experiences. Narrow to a specific guest with guestEmail (case-insensitive exact match) and/or guestId (exact match). Pages start at 0; pageSize defaults to 10, max 50. → &#123;results: [&#123;guestId, sessionId, playbookId, flowType: "Chat"|"Scheduling"|"Offer"|"Announcement", guestEmail, startedAt, lastGuestInteractionAt, ended, targetedUrl, respondedUrl, routingOutcome, ruleId, ruleName, evaluatedRules: [&#123;ruleId, ruleName, ruleType, matched, evaluatedAt&#125;], assignments: [&#123;assigneeId, method, assignmentType&#125;], conversationAssigneeId, routedAt, meetingBooked, meetings: [&#123;assigneeId, origin, scheduledAt&#125;], crmIds: [&#123;type, objectType, value&#125;], dataFields, utms, chatAiStarted, repJoined, messages: [&#123;role, content, timestamp&#125;]&#125;], total, page, pageSize&#125; Note: routingOutcome is one of Routed | NotRouted | Abandoned; role is one of Bot | Guest; meetings[N].origin is one of Journey | Inbox | NoMeeting. flowType-specific fields that cannot apply to a row are absent, not empty: chatAiStarted, repJoined and messages appear only on Chat rows. see: web-experience-list (find playbookId), workspace-list (find workspaceId).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.webExperiences.listLogs({ workspaceId: '123e4567-e89b-12d3-a456-426614174000', start: '2026-04-14T00:00:00Z', end: '2026-04-14T17:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Id of the workspace |
+| `start` | `string` | Yes | time of start such as 2025-01-08T13:46:18.681Z (ISO8601 format) |
+| `end` | `string` | Yes | time of end such as 2025-01-14T13:46:18.681Z (ISO8601 format) |
+| `flowType` | `(Announcement \| Chat \| Offer \| Scheduling)[]` | No | Optional flow type(s) to restrict the logs to; repeatable (Chat \| Scheduling \| Offer \| Announcement). When omitted, all flow types are considered. |
+| `playbookId` | `string[]` | No | Optional Web Experience (playbook) id(s) to restrict the logs to; repeatable. When omitted, all experiences in the workspace are considered. |
+| `guestEmail` | `string` | No | Optional guest email to filter logs by (case-insensitive exact match). When omitted, all guests are considered. |
+| `guestId` | `string` | No | Optional guest id to filter logs by (exact match). When omitted, all guests are considered. |
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. Maximum is 50 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  guestId?: string | null,
+  sessionId?: number | null,
+  playbookId?: string | null,
+  flowType?: string | null,
+  guestEmail?: string | null,
+  startedAt?: string | null,
+  lastGuestInteractionAt?: string | null,
+  ended?: boolean | null,
+  targetedUrl?: string | null,
+  respondedUrl?: string | null,
+  routingOutcome?: string | null,
+  ruleId?: string | null,
+  ruleName?: string | null,
+  evaluatedRules?: {
+    ruleId?: string | null,
+    ruleName?: string | null,
+    ruleType?: string | null,
+    matched?: boolean | null,
+    evaluatedAt?: string | null
+  }[] | null,
+  assignments?: {
+    assigneeId?: string | null,
+    method?: string | null,
+    assignmentType?: string | null
+  }[] | null,
+  conversationAssigneeId?: string | null,
+  routedAt?: string | null,
+  meetingBooked?: boolean | null,
+  meetings?: {
+    assigneeId?: string | null,
+    origin?: string | null,
+    scheduledAt?: string | null
+  }[] | null,
+  crmIds?: {
+    type?: string | null,
+    objectType?: string | null,
+    value?: string | null
+  }[] | null,
+  dataFields?: Record<string, string> | null,
+  utms?: {
+    campaign?: string | null,
+    source?: string | null,
+    medium?: string | null,
+    term?: string | null,
+    content?: string | null
+  } | null,
+  chatAiStarted?: boolean | null,
+  repJoined?: boolean | null,
+  messages?: {
+    role?: string | null,
+    content?: string | null,
+    timestamp?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publishPublish
+
+`webExperiences.publishPublish`
+
+[operation: web-experience-publish] MUTATING — DESTRUCTIVE, has external side effects Publish the draft of a Web Experience so that site visitors get it. Publishes the current draft of a Web Experience: the draft's content and name become the version that site visitors get. The first publish sets it Live (Enabled); a later publish keeps the current Enabled / Disabled state. The server checks every journey rule before it publishes. → &#123;id, workspaceId, name, widgetType, trigger, conversation, passThrough?, languageSettings?, draftCreator, state: "Enabled"|"Disabled", version, publisher, enabledCrms?, builderUrl&#125; ⚠ when the state is Enabled, the published content is on the customer's website immediately ⚠ returns 400 edge.web-experience-rule-violations when the draft breaks journey rules; nothing is published. The message lists every violation with its node id and rule code (HTTP: also in data.violations as &#123;code, kind, nodeId, exit, arguments, message&#125;). web-experience-check returns the same list ⚠ returns 403 edge.web-experience-management-disabled when Web Experience management via API is not enabled for the tenant; nothing is changed see: web-experience-check (list the violations before you publish), web-experience-update (change the draft, or pause/resume the published version).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.webExperiences.publishPublish({ webExperienceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webExperienceId` | `string` | Yes | The Web Experience's id (a UUID). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `widgetType` | `string \| null` | No | — |
+| `trigger` | `any \| null` | No | — |
+| `conversation` | `any \| null` | No | — |
+| `passThrough` | `any \| null` | No | — |
+| `languageSettings` | `any \| null` | No | — |
+| `draftCreator` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `publisher` | `object \| null` | No | — |
+| `enabledCrms` | `string[] \| null` | No | CRMs the web experience is enabled for. |
+| `builderUrl` | `string \| null` | No | Opens the Web Experience in the journey builder of the Chili Piper app. |
+
+<AccordionGroup>
+<Accordion title="draftCreator full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publisher full type">
+
+```text
+{
+  publishedAt?: string | null,
+  publishedBy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webExperiences.update`
+
+[operation: web-experience-update] MUTATING — DESTRUCTIVE, IDEMPOTENT, has external side effects Edit the draft of a Web Experience (content, name), or pause/resume the published version. Patches a Web Experience. Every field is optional; send only what you want to change and omitted fields keep their current value. name, trigger, conversation, passThrough and languageSettings change the draft only: site visitors keep the published version until web-experience-publish. enabled changes the published version at once: true sets it Live (Enabled), false sets it Paused (Disabled). conversation REPLACES the whole conversation graph: send every node (get the current one with web-experience-get and edit it), never only the changed nodes. passThrough resets to &#123;&#125; when conversation is sent without it. Note: the server checks the journey rules on every write and rejects content that breaks a rule of kind shape or deny; the draft then stays unchanged. The other kinds are checked on publish. web-experience-check lists every violation of the saved draft. Note: duration fields (e.g. trigger.limits.cooldownAfterDismissal) take a " " string such as "1 day", not ISO-8601 "PT0S". NavigateTo jumps to another node, it is not a URL redirect. Note: trigger.time DuringWorkingHours / DuringNonWorkingHours uses the workspace working hours (web-experience-working-hours-get / -update). → &#123;id, workspaceId, name, widgetType, trigger, conversation, passThrough?, languageSettings?, draftCreator, state?, version?, publisher?, enabledCrms?, builderUrl&#125; Note: name, trigger and conversation in the response are the draft; state, version and publisher are of the published version. Renaming can fail with 423 while someone is editing the draft in the app's builder; when the rename fails after a content change, the draft content is restored. ⚠ enabled takes effect immediately on the customer's website ⚠ returns 409 edge.web-experience-not-published when enabled is sent for a Web Experience that was never published. The draft changes of the same request are saved. Publish it with web-experience-publish first ⚠ returns 403 edge.web-experience-management-disabled when Web Experience management via API is not enabled for the tenant; nothing is changed ⚠ returns 400 edge.web-experience-invalid-content when trigger, conversation or languageSettings is not valid content. The message names the field, the place in it and what is expected there ⚠ returns 400 edge.web-experience-rule-violations when the content breaks a journey rule of kind shape or deny. The message lists every violation with its node id and rule code (HTTP: also in data.violations as &#123;code, kind, nodeId, exit, arguments, message&#125;). Change those nodes and send the request again see: web-experience-get (check the current state before patching), web-experience-check (the journey rules that the draft breaks), web-experience-publish (make the draft Live), chat-ai-guidance-list / chat-ai-intent-list (ids for a PiperAiStrategyNode's questionAnswering.overrideGuidance and intentsWithTools[].intentId).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.webExperiences.update({ webExperienceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webExperienceId` | `string` | Yes | The Web Experience's id (a UUID). |
+| `name` | `string` | No | Renames the draft; the live version keeps its name until the next publish. |
+| `enabled` | `boolean` | No | Toggles the published version between Live (true) and Paused (false); requires a prior publish. |
+| `trigger` | `any` | No | — |
+| `conversation` | `any` | No | — |
+| `passThrough` | `any` | No | — |
+| `languageSettings` | `any` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `widgetType` | `string \| null` | No | — |
+| `trigger` | `any \| null` | No | — |
+| `conversation` | `any \| null` | No | — |
+| `passThrough` | `any \| null` | No | — |
+| `languageSettings` | `any \| null` | No | — |
+| `draftCreator` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `publisher` | `object \| null` | No | — |
+| `enabledCrms` | `string[] \| null` | No | CRMs the web experience is enabled for. |
+| `builderUrl` | `string \| null` | No | Opens the Web Experience in the journey builder of the Chili Piper app. |
+
+<AccordionGroup>
+<Accordion title="draftCreator full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publisher full type">
+
+```text
+{
+  publishedAt?: string | null,
+  publishedBy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCompanyLogo
+
+`webExperiences.updateCompanyLogo`
+
+[operation: web-experience-company-logo-update] MUTATING — DESTRUCTIVE, IDEMPOTENT, has external side effects Set the company logo shown in a workspace's chat widget header. Sets the company logo in the header of a workspace's chat widget (workspace branding). It replaces the current logo. This is not the Chat AI bot icon: set that with chat-ai-personality-update. Note: send either logoUrl (a public http/https URL; Edge downloads it) or logoContent (base64) with logoMediaType, not both. Only PNG and JPEG are accepted, max 5 MB; the type is checked again from the image bytes. → &#123;logoUrl?, appliedLogoUrl?, overriddenByOrganization&#125; Note: logoUrl is the workspace's own logo. appliedLogoUrl is the logo the chat header shows: the workspace's logo, else the organization's logo. overriddenByOrganization is true when the organization locks workspace branding, so the header shows the organization's logo instead of the workspace's; the organization branding is changed in the Chili Piper app. Note: the Chat AI avatar is separate and is set with chat-ai-personality-update: logoType CustomLogo shows the Chat AI icon uploaded there, BotLogo shows this company logo, DefaultLogo shows a generic agent icon. ⚠ changes show on the customer's website immediately ⚠ if overriddenByOrganization is true in the response, the new logo is stored but the header still shows the organization's logo see: web-experience-company-logo-get (current logo), web-experience-company-logo-delete (remove it), chat-ai-personality-update (the Chat AI bot icon).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.webExperiences.updateCompanyLogo({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace whose chat header logo is read or changed. |
+| `logoUrl` | `string` | No | Public http(s) URL of the new logo; Edge downloads it (PNG or JPEG only, max 5 MB). Do not combine with logoContent. |
+| `logoContent` | `string` | No | New logo as base64 (PNG or JPEG only, max 5 MB); requires logoMediaType. The whole request must stay under 128 KB, so use logoUrl for larger images. |
+| `logoMediaType` | `image/png \| image/jpeg` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logoUrl` | `string \| null` | No | URL of the workspace's own logo; absent when the workspace has none. |
+| `appliedLogoUrl` | `string \| null` | No | URL of the logo the chat header shows: the workspace's logo, else the organization's logo; absent when there is none. |
+| `overriddenByOrganization` | `boolean \| null` | No | True when the workspace has a logo but the header shows another one, because the organization locks workspace branding. Change the organization branding in the Chili Piper app to show it. |
+
+
+
+---

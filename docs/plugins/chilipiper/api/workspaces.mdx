@@ -1,0 +1,632 @@
+---
+title: "Chili Piper API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Chili Piper API reference for Workspaces: 11 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workspaces.create`
+
+[operation: workspace-create] MUTATING Create a new, empty workspace. Creates a new, empty team workspace. Names need not be unique — check workspace-list first to avoid duplicates. The new workspace has no members, teams or managers. → &#123;id, name, emoji, logo, metadata&#125; Note: id is the new workspaceId. see: workspace-add-users (add members), team-create (add teams), workspace-list (check for an existing workspace first).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.workspaces.create({ name: 'Inbound routing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Workspace name. Need not be unique. |
+| `emoji` | `string` | No | Optional emoji shown as the workspace's icon. |
+| `logo` | `string` | No | Optional URL of the workspace's logo image. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Human-readable workspace name. |
+| `emoji` | `string \| null` | No | Optional emoji shown as the workspace's icon. |
+| `logo` | `string \| null` | No | Optional URL of the workspace's logo image. |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null,
+  revision?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUsersAdd
+
+`workspaces.createUsersAdd`
+
+[operation: workspace-add-users] MUTATING — IDEMPOTENT Grant users access to a workspace. Grants users access to a workspace so they can use its teams, links, and distributions. Already-members are silently skipped. → &#123;&#125; see: workspace-list (find workspaceId), user-find (resolve emails to userIds), workspace-list-users (verify after).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.workspaces.createUsersAdd({
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	userIds: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `userIds` | `string[]` | Yes | User ids to add to the workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## createUsersRemove
+
+`workspaces.createUsersRemove`
+
+[operation: workspace-remove-users] MUTATING — DESTRUCTIVE, IDEMPOTENT Revoke users' access to a single workspace. Revokes users' access to a single workspace; their other workspace and their team memberships are untouched. To clear a user from every workspace at once, use workspace-remove-users-all instead. → &#123;&#125; ⚠ may affect active distributions and routing rules within the workspace see: workspace-list (find workspaceId), workspace-list-users (verify after), workspace-remove-users-all (all workspaces at once), team-remove-users (for team offboarding).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.workspaces.createUsersRemove({
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	userIds: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `userIds` | `string[]` | Yes | User ids to remove from the workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## createUsersRemoveFromAll
+
+`workspaces.createUsersRemoveFromAll`
+
+[operation: workspace-remove-users-all] MUTATING — DESTRUCTIVE, IDEMPOTENT Remove users from every workspace at once, for offboarding. Strips users out of every workspace at once, the workspace half of offboarding. Accounts stay active, team memberships stay intact, and licenses stay assigned — pair with team-remove-users-all and user-update-licenses to fully offboard. → &#123;&#125; ⚠ broad scope — use primarily for offboarding; not atomic (partial failure possible); may disrupt active distributions; use team-remove-users-all and user-update-licenses separately see: user-find (resolve userIds), team-remove-users-all (team offboarding), user-update-licenses (revoke licenses).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.workspaces.createUsersRemoveFromAll({
+	userIds: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `string[]` | Yes | User ids to remove from every workspace they belong to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`workspaces.delete`
+
+[operation: workspace-delete] MUTATING — DESTRUCTIVE Delete a workspace; its members lose access to it. Deletes (soft-deletes) a team workspace. It is never blocked: all members lose access to it and its Workspace Managers lose that role. Delete or reassign its teams, meeting types and routers first if they are still needed. → &#123;id, name, emoji, logo, metadata&#125; Note: returns the deleted workspace. ⚠ destructive — members and Workspace Managers are removed from the workspace; confirm with the user first see: workspace-list-users (check who is affected first), workspace-list (find workspaceId).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.workspaces.delete({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Id of the team workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Human-readable workspace name. |
+| `emoji` | `string \| null` | No | Optional emoji shown as the workspace's icon. |
+| `logo` | `string \| null` | No | Optional URL of the workspace's logo image. |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null,
+  revision?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`workspaces.get`
+
+[operation: workspace-list] READ-ONLY List the workspaces that partition the org and their workspaceIds. Lists the workspaces that partition the org and yields the workspaceId most other calls need to scope their work. Hierarchy: Tenant → Workspaces → Teams → Users. Paginated: HTTP default pageSize 10; MCP returns up to 200 when pagination is omitted. Optionally filter by name (case-insensitive substring) and workspaceIds. Filters apply before pagination, so pages contain only matching workspaces. → [&#123;id, name, emoji, logo, metadata&#125;] Note: id is the workspaceId. HTTP wraps the items as &#123;results, total, page, pageSize&#125;; MCP returns &#123;items&#125; and adds nrOfUsers. see: workspace-get (one workspace by id), workspace-create, workspace-list-users (members), workspace-add/remove-users (manage membership), meeting-list/export (filter by workspaceId), concierge-logs (filter by workspaceId).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.workspaces.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. Maximum is 50 |
+| `name` | `string` | No | Case-insensitive substring match on the workspace name. |
+| `workspaceIds` | `string[]` | No | List of workspace ids. If not provided, all workspaces are considered. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  emoji?: string | null,
+  logo?: string | null,
+  metadata?: {
+    createdAt?: string | null,
+    createdBy?: string | null,
+    updatedAt?: string | null,
+    updatedBy?: string | null,
+    revision?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGet
+
+`workspaces.getGet`
+
+[operation: workspace-get] READ-ONLY Get one workspace by its workspaceId. Reads one team workspace by its workspaceId. Personal workspaces are rejected. → &#123;id, name, emoji, logo, metadata&#125; see: workspace-list (find workspaceId), workspace-update, workspace-list-users (members).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.workspaces.getGet({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Id of the team workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Human-readable workspace name. |
+| `emoji` | `string \| null` | No | Optional emoji shown as the workspace's icon. |
+| `logo` | `string \| null` | No | Optional URL of the workspace's logo image. |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null,
+  revision?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsers
+
+`workspaces.getUsers`
+
+[operation: workspace-list-users] READ-ONLY List a workspace's members; omit workspaceId to list all org users. Lists the members of a workspace; omit workspaceId to list every user in the org. Paginated: HTTP default pageSize 10; MCP returns up to 200 when pagination is omitted. → [&#123;id, name, email, isSuperAdmin, managedWorkspaces, managedTeams, licenses, workspaces, personalWorkspaceId, ...&#125;] Note: HTTP wraps the users as &#123;results, total, page, pageSize&#125;; MCP returns &#123;items&#125;. see: workspace-list (resolve workspaceId), workspace-add/remove-users (manage membership), user-find-by-filter (structured multi-field filtering).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.workspaces.getUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | — |
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. Maximum is 50 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  isSuperAdmin?: boolean | null,
+  managedWorkspaces?: string[] | null,
+  managedTeams?: string[] | null,
+  licenses?: {
+    distro?: boolean | null,
+    chiliCalOrg?: boolean | null,
+    concierge?: boolean | null,
+    conciergeLive?: boolean | null,
+    chat?: boolean | null,
+    handoff?: boolean | null,
+    tier?: string | null
+  } | null,
+  salesforce?: {
+    email?: string | null,
+    id?: string | null,
+    name?: string | null,
+    active?: boolean | null
+  } | null,
+  hubspot?: {
+    email?: string | null,
+    id?: number | null
+  } | null,
+  slug?: string | null,
+  workspaces?: string[] | null,
+  personalWorkspaceId?: string | null,
+  personalDetails?: {
+    email?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    jobTitle?: string | null,
+    conferenceDetails?: string | null,
+    location?: string | null,
+    phoneNumber?: string | null,
+    imageUrl?: string | null,
+    customCompanyLogoUrl?: string | null
+  } | null,
+  workingHours?: {
+    monday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    tuesday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    wednesday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    thursday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    friday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    saturday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null,
+    sunday?: {
+      start?: string | null,
+      end?: string | null
+    }[] | null
+  } | null,
+  timezone?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBranding
+
+`workspaces.listBranding`
+
+[operation: workspace-branding-get] READ-ONLY Get the branding style of a workspace. Reads the styling of a team workspace (Branding & Language, General tab): the "Follow brand styling set by the Organization admin" toggle, the primary color and the colors of the calendar, confirmation and form screens. → &#123;workspaceId, followOrganizationBranding, lockedByOrganization, workspaceStyle?, appliedStyle?&#125; style: &#123;primaryColor, personalPagesMode, calendarBackgroundColor, calendarHeaderTextColor, confirmationBackgroundColor, confirmationBarColor, confirmationTextColor, formBackgroundColor, customCss?&#125; Note: workspaceStyle is the workspace's own style; it is absent when the workspace follows the organization's style or uses the Chili Piper default. appliedStyle is the style the booking pages show; it is absent when that is the Chili Piper default. Colors are #RRGGBB. see: workspace-list (find workspaceId), workspace-branding-update (change it), web-experience-company-logo-get (the logo).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.workspaces.listBranding({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Id of the team workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string \| null` | No | — |
+| `followOrganizationBranding` | `boolean \| null` | No | The "Follow brand styling set by the Organization admin" toggle: true when the workspace has no style of its own and shows the organization's style. |
+| `lockedByOrganization` | `boolean \| null` | No | True when the organization admin locks workspace branding: the booking pages show the organization's style even if the workspace has its own. The organization branding is changed in the Chili Piper app. |
+| `workspaceStyle` | `object \| null` | No | — |
+| `appliedStyle` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspaceStyle full type">
+
+```text
+{
+  primaryColor?: string | null,
+  personalPagesMode?: string | null,
+  calendarBackgroundColor?: string | null,
+  calendarHeaderTextColor?: string | null,
+  confirmationBackgroundColor?: string | null,
+  confirmationBarColor?: string | null,
+  confirmationTextColor?: string | null,
+  formBackgroundColor?: string | null,
+  customCss?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appliedStyle full type">
+
+```text
+{
+  primaryColor?: string | null,
+  personalPagesMode?: string | null,
+  calendarBackgroundColor?: string | null,
+  calendarHeaderTextColor?: string | null,
+  confirmationBackgroundColor?: string | null,
+  confirmationBarColor?: string | null,
+  confirmationTextColor?: string | null,
+  formBackgroundColor?: string | null,
+  customCss?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workspaces.update`
+
+[operation: workspace-update] MUTATING — DESTRUCTIVE, IDEMPOTENT Rename a workspace or change its emoji/logo. Partially updates a team workspace: only the fields you send change. Send null for emoji or logo to clear it; name cannot be cleared. → &#123;id, name, emoji, logo, metadata&#125; see: workspace-get (current values), workspace-list (find workspaceId).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.workspaces.update({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Id of the team workspace. |
+| `name` | `string` | No | New workspace name. Omit to leave unchanged. |
+| `emoji` | `string \| null` | No | Emoji shown as the workspace's icon. Omit to leave unchanged; send null to clear. |
+| `logo` | `string \| null` | No | URL of the workspace's logo image. Omit to leave unchanged; send null to clear. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Human-readable workspace name. |
+| `emoji` | `string \| null` | No | Optional emoji shown as the workspace's icon. |
+| `logo` | `string \| null` | No | Optional URL of the workspace's logo image. |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null,
+  revision?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBranding
+
+`workspaces.updateBranding`
+
+[operation: workspace-branding-update] MUTATING — DESTRUCTIVE, IDEMPOTENT, has external side effects Change the branding style of a workspace. Changes the styling of a team workspace (Branding & Language, General tab). Only the fields you send change; send at least one. - followOrganizationBranding: true turns the "Follow brand styling set by the Organization admin" toggle on: the workspace style is removed and the organization's style shows. Send no style field with it. - any style field (or followOrganizationBranding false) turns the toggle off. A workspace without its own style starts from the style it shows now; if that is the Chili Piper default, send every color and personalPagesMode. - colors are #RRGGBB, e.g. #FF5500; customCss "" removes the custom CSS. → &#123;workspaceId, followOrganizationBranding, lockedByOrganization, workspaceStyle?, appliedStyle?&#125; style: &#123;primaryColor, personalPagesMode, calendarBackgroundColor, calendarHeaderTextColor, confirmationBackgroundColor, confirmationBarColor, confirmationTextColor, formBackgroundColor, customCss?&#125; Note: workspaceStyle is the workspace's own style; it is absent when the workspace follows the organization's style or uses the Chili Piper default. appliedStyle is the style the booking pages show; it is absent when that is the Chili Piper default. Colors are #RRGGBB. ⚠ changes show on the workspace's booking pages immediately ⚠ if lockedByOrganization is true, the workspace style is stored but the pages still show the organization's style see: workspace-branding-get (current values), web-experience-company-logo-update (the logo), web-experience-appearance-update (the chat widget's own action color).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.workspaces.updateBranding({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Id of the team workspace. |
+| `followOrganizationBranding` | `boolean` | No | true: the workspace drops its own style and follows the organization's style (send no style field with it). false: the workspace keeps a style of its own; if it had none, it starts from the style it shows now. |
+| `primaryColor` | `string` | No | Primary brand color as `#RRGGBB`, e.g. `#FF5500`. |
+| `personalPagesMode` | `light \| dark` | No | — |
+| `calendarBackgroundColor` | `string` | No | Calendar screen background color as `#RRGGBB`. |
+| `calendarHeaderTextColor` | `string` | No | Calendar screen header text color as `#RRGGBB`. |
+| `confirmationBackgroundColor` | `string` | No | Meeting confirmation screen background color as `#RRGGBB`. |
+| `confirmationBarColor` | `string` | No | Meeting confirmation screen bar color as `#RRGGBB`. |
+| `confirmationTextColor` | `string` | No | Meeting confirmation screen text color as `#RRGGBB`. |
+| `formBackgroundColor` | `string` | No | Form screen background color as `#RRGGBB`. |
+| `customCss` | `string` | No | Custom CSS added to the booking pages; send an empty string to remove it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string \| null` | No | — |
+| `followOrganizationBranding` | `boolean \| null` | No | The "Follow brand styling set by the Organization admin" toggle: true when the workspace has no style of its own and shows the organization's style. |
+| `lockedByOrganization` | `boolean \| null` | No | True when the organization admin locks workspace branding: the booking pages show the organization's style even if the workspace has its own. The organization branding is changed in the Chili Piper app. |
+| `workspaceStyle` | `object \| null` | No | — |
+| `appliedStyle` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspaceStyle full type">
+
+```text
+{
+  primaryColor?: string | null,
+  personalPagesMode?: string | null,
+  calendarBackgroundColor?: string | null,
+  calendarHeaderTextColor?: string | null,
+  confirmationBackgroundColor?: string | null,
+  confirmationBarColor?: string | null,
+  confirmationTextColor?: string | null,
+  formBackgroundColor?: string | null,
+  customCss?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appliedStyle full type">
+
+```text
+{
+  primaryColor?: string | null,
+  personalPagesMode?: string | null,
+  calendarBackgroundColor?: string | null,
+  calendarHeaderTextColor?: string | null,
+  confirmationBackgroundColor?: string | null,
+  confirmationBarColor?: string | null,
+  confirmationTextColor?: string | null,
+  formBackgroundColor?: string | null,
+  customCss?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

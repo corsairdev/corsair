@@ -1,0 +1,426 @@
+---
+title: "Chili Piper API: Assignment Tables"
+sidebarTitle: "Assignment Tables"
+description: "Chili Piper API reference for Assignment Tables: 6 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`assignmentTables.delete`
+
+[operation: assignment-table-delete] MUTATING — DESTRUCTIVE Delete the rows of an assignment table (optimistic-concurrency). Deletes the rows of an assignment table at the specified revision ONLY (the DEFINITION is left intact — remove it separately via assignment-table-definition-delete). Uses optimistic concurrency: pass the table's current revision (re-fetch via assignment-table-get right before calling). - workspaceId (req): the workspace that owns the table. - assignmentTableId (req): the table's id. - revision (req): the table's current revision. → empty (204) on success ⚠ irreversible via API; a stale revision causes a 409 conflict — re-fetch and retry see: assignment-table-get (get a fresh revision immediately before calling), assignment-table-definition-delete (remove the schema too).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.assignmentTables.delete({ assignmentTableId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000', revision: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignmentTableId` | `string` | Yes | The assignment table's id. |
+| `workspaceId` | `string` | Yes | The workspace that owns the assignment table. |
+| `revision` | `number` | Yes | The table's current revision, for optimistic concurrency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## downloadCsv
+
+`assignmentTables.downloadCsv`
+
+[operation: assignment-table-csv-download] READ-ONLY Download an assignment table's rows as CSV text. Downloads an assignment table's rows as CSV text — a header row plus one row per assignment-table row. If the table has no rows yet, only the header row is returned. Round-trips with assignment-table-csv-upload: download, edit, re-upload. - workspaceId (req): the workspace that owns the table. - assignmentTableId (req): the table's id. → raw CSV text on HTTP and CLI (not a JSON wrapper); the MCP tool returns &#123;csv: " "&#125; see: assignment-table-csv-upload (write rows from CSV), assignment-table-get (fetch rows as JSON).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.assignmentTables.downloadCsv({ assignmentTableId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignmentTableId` | `string` | Yes | The assignment table's id. |
+| `workspaceId` | `string` | Yes | The workspace that owns the assignment table. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`assignmentTables.get`
+
+[operation: assignment-table-get] READ-ONLY Fetch the rows of one assignment table by id. Fetches the rows (data) of a single assignment table by its id. Each row lists &#123;key, value&#125; pairs: input-column keys with their values, and output-column keys with a resolved assignment (a user or a distribution). Read the table's DEFINITION first (assignment-table-definition-get) to learn the column keys. - workspaceId (req): the workspace that owns the table. - assignmentTableId (req): the table's id. → &#123;id, rows: [&#123;name?, inputs: [&#123;key: , value: &#125;], outputs: [&#123;key: , value: &#123;tableOutType, value, humanReadableName?, context?&#125;&#125;]&#125;], metadata: &#123;revision, ...&#125;&#125; see: assignment-table-get-by-ids (fetch several at once), assignment-table-upsert (write rows), assignment-table-definition-get (read the schema).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.assignmentTables.get({ assignmentTableId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignmentTableId` | `string` | Yes | The assignment table's id. |
+| `workspaceId` | `string` | Yes | The workspace that owns the assignment table. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  inputs?: {
+    key?: string | null,
+    value?: any | null
+  }[] | null,
+  outputs?: {
+    key?: string | null,
+    value?: {
+      tableOutType?: string | null,
+      value?: {
+        distributionId?: string | null,
+        type?: string | null
+      } | {
+        userId?: string | null,
+        type?: string | null
+      } | null,
+      humanReadableName?: string | null,
+      context?: string | null
+    } | null
+  }[] | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null,
+  revision?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByIds
+
+`assignmentTables.getByIds`
+
+[operation: assignment-table-get-by-ids] READ-ONLY Fetch the rows of several assignment tables at once by ids. Fetches the rows of several assignment tables in one call. Ids without a stored table are omitted from the response (no error). Useful to hydrate the tables referenced by a set of assignment rules. - workspaceId (req): the workspace that owns the tables. - ids (req): one or more assignmentTableIds. → &#123; : &#123;id, rows, metadata&#125;&#125; Note: ids with no stored table are omitted from the map. see: assignment-table-get (fetch a single table).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.assignmentTables.getByIds({
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	ids: ['Inbound'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace that owns the assignment table. |
+| `ids` | `string[]` | Yes | One or more assignment table ids to fetch. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: string | null,
+  rows?: {
+    inputs?: {
+      key?: string | null,
+      value?: any | null
+    }[] | null,
+    outputs?: {
+      key?: string | null,
+      value?: {
+        tableOutType?: string | null,
+        value?: {
+          distributionId?: string | null,
+          type?: string | null
+        } | {
+          userId?: string | null,
+          type?: string | null
+        } | null,
+        humanReadableName?: string | null,
+        context?: string | null
+      } | null
+    }[] | null,
+    name?: string | null
+  }[] | null,
+  metadata?: {
+    createdAt?: string | null,
+    createdBy?: string | null,
+    updatedAt?: string | null,
+    updatedBy?: string | null,
+    revision?: number | null
+  } | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadCsv
+
+`assignmentTables.uploadCsv`
+
+[operation: assignment-table-csv-upload] MUTATING — DESTRUCTIVE Populate an assignment table's rows from a CSV (full replace, optimistic-concurrency). Uploads a CSV to populate an assignment table's rows, validated against the persisted definition. This is a full replace of the table's rows (same semantics as assignment-table-upsert) driven by a CSV instead of a JSON body — the natural way to migrate a spreadsheet or territory export. The table's DEFINITION must already exist (assignment-table-definition-create); send definitionRevision equal to that definition's current revision so a CSV authored against a stale schema is rejected. Optimistic concurrency on the table itself uses revision: omit it on the first upload, otherwise pass the table's current revision. - workspaceId (req): the workspace that owns the table. - assignmentTableId (req): the table's id. - definitionRevision (req): revision of the definition the CSV was authored against. - revision (opt): the table's current revision; omit on the first upload. - csv (req): raw CSV text — a header row, then one row per assignment-table row. Headers: optional row_name (the row label); one per input column, by column NAME; and two per output column, by column KEY: _type (User|Distribution) and (user id or email, distribution id or name). Easiest: start from assignment-table-csv-download, which emits exactly this header. At least one data row. - columnNameOverrides (opt): map a CSV header that does not match an INPUT column name onto the input column key it targets, e.g. &#123;"Region": "territory"&#125;; omit when the headers already match. Output headers cannot be remapped. → &#123;id, rows, metadata: &#123;revision, ...&#125;&#125; ⚠ full replace of rows; a stale table revision causes a 409 conflict — re-fetch and retry; a stale definitionRevision or rows that fail the definition checks are rejected with 400 see: assignment-table-csv-download (fetch the current CSV), assignment-table-definition-get (get the definitionRevision), assignment-table-upsert (write rows as JSON).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.assignmentTables.uploadCsv({
+	assignmentTableId: '123e4567-e89b-12d3-a456-426614174000',
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	definitionRevision: 1,
+	csv: 'row_name,country\nGermany,DE\n',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignmentTableId` | `string` | Yes | The assignment table's id. |
+| `workspaceId` | `string` | Yes | The workspace that owns the assignment table. |
+| `definitionRevision` | `number` | Yes | Revision of the table's DEFINITION the CSV was authored against. |
+| `revision` | `number` | No | The table's current revision; omit on the first upsert. |
+| `csv` | `string` | Yes | The raw CSV text: a header row (optional `row_name`, input column names, and a `<key>_type` + `<key>` pair per output column key, as emitted by the CSV download) plus one row per assignment-table row. |
+| `columnNameOverrides` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  inputs?: {
+    key?: string | null,
+    value?: any | null
+  }[] | null,
+  outputs?: {
+    key?: string | null,
+    value?: {
+      tableOutType?: string | null,
+      value?: {
+        distributionId?: string | null,
+        type?: string | null
+      } | {
+        userId?: string | null,
+        type?: string | null
+      } | null,
+      humanReadableName?: string | null,
+      context?: string | null
+    } | null
+  }[] | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null,
+  revision?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`assignmentTables.upsert`
+
+[operation: assignment-table-upsert] MUTATING — DESTRUCTIVE Create or replace all rows of an assignment table (optimistic-concurrency). Creates or replaces ALL rows of an assignment table, validating them against the persisted definition. This is a full replace of the table's rows, not an append. The table's DEFINITION must already exist (assignment-table-definition-create) — send definitionRevision equal to that definition's current revision so a write built against a stale schema is rejected. Optimistic concurrency on the table itself uses revision: omit it on the first upsert, otherwise pass the table's current revision. - workspaceId (req): the workspace that owns the table. - assignmentTableId (req): the table's id. - revision (opt): the table's current revision; omit on the first upsert. - table (req): &#123;rows: [&#123;name?, inputs, outputs&#125;]&#125; — at least one row. inputs is a list of [&#123;key: , value: &#125;]; outputs is a list of [&#123;key: , value: &#123;tableOutType: "User"|"Distribution", value: &#123;type: "UserAssignment", userId&#125; | &#123;type: "DistributionAssignment", distributionId&#125;, humanReadableName?, context?&#125;&#125;]. Use the column KEYS from assignment-table-definition-get, not the column names: a column named "Country" usually has key "country". A key the definition does not have is rejected with 400. - definitionRevision (req): revision of the definition the rows were authored against. → &#123;id, rows, metadata: &#123;revision, ...&#125;&#125; ⚠ full replace of rows; a stale table revision causes a 409 conflict — re-fetch and retry; a stale definitionRevision or rows that fail the definition checks are rejected with 400 see: assignment-table-definition-get (get the definitionRevision), assignment-table-get (get the table revision).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.assignmentTables.upsert({
+	assignmentTableId: '123e4567-e89b-12d3-a456-426614174000',
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	table: {
+		rows: [{ name: 'Germany' }],
+	},
+	definitionRevision: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignmentTableId` | `string` | Yes | The assignment table's id. |
+| `workspaceId` | `string` | Yes | The workspace that owns the assignment table. |
+| `revision` | `number` | No | The table's current revision; omit on the first upsert. |
+| `table` | `object` | Yes | — |
+| `definitionRevision` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  rows: {
+    inputs?: {
+      key: string,
+      value: any
+    }[],
+    outputs?: {
+      key: string,
+      value: {
+        tableOutType: User | Distribution,
+        value: {
+          distributionId: string,
+          type: DistributionAssignment
+        } | {
+          userId: string,
+          type: UserAssignment
+        },
+        humanReadableName?: string,
+        context?: Record | Meeting | Conversation
+      }
+    }[],
+    name?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  inputs?: {
+    key?: string | null,
+    value?: any | null
+  }[] | null,
+  outputs?: {
+    key?: string | null,
+    value?: {
+      tableOutType?: string | null,
+      value?: {
+        distributionId?: string | null,
+        type?: string | null
+      } | {
+        userId?: string | null,
+        type?: string | null
+      } | null,
+      humanReadableName?: string | null,
+      context?: string | null
+    } | null
+  }[] | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null,
+  revision?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,174 @@
+---
+title: "Chili Piper API: Orchestrator"
+sidebarTitle: "Orchestrator"
+description: "Chili Piper API reference for Orchestrator: 3 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getFlow
+
+`orchestrator.getFlow`
+
+[operation: orchestrator-flow-get] READ-ONLY Read an Orchestrator flow: its version, whether it is active, and its nodes. Reads the latest saved version of an Orchestrator flow: its name, version, whether it is active, the version that runs, and its nodes in order with how they connect. Node settings are not included: read one node with orchestrator-flow-node-get. Read-only. → &#123;name, version, active, activeVersion?, nodes: [&#123;id, type, parentId?, outputId?, outputs: [&#123;id, label?, type: "success"|"failure"|"neutral", occupiedByNodeId?&#125;]&#125;]&#125; Note: nodes come trigger first, then each branch to its end, in the order of the outputs. A node attaches to output `outputId` of node `parentId`. ⚠ unknown flowId → 404; a flow with a part Edge cannot read yet (e.g. a new node type) → 422 see: orchestrator-flow-node-get (node settings), orchestrator-flow-node-variables-list (variables a node can use).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.orchestrator.getFlow({ flowId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flowId` | `string` | Yes | Id of the Orchestrator flow. |
+| `workspaceId` | `string` | Yes | Id of the workspace |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `version` | `number \| null` | No | The number of the latest saved version. |
+| `active` | `boolean \| null` | No | — |
+| `activeVersion` | `number \| null` | No | The version that runs. It can be older than `version`. Not set: no version runs. |
+| `nodes` | `object[] \| null` | No | The trigger first, then each branch to its end, in the order of the outputs. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  parentId?: string | null,
+  outputId?: string | null,
+  outputs?: {
+    id?: string | null,
+    label?: string | null,
+    type?: string | null,
+    occupiedByNodeId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFlowNode
+
+`orchestrator.getFlowNode`
+
+[operation: orchestrator-flow-node-get] READ-ONLY Read one node of an Orchestrator flow with its settings. Reads one node of the latest saved version of an Orchestrator flow, with its settings. Read-only. → &#123;id, type, parentId?, outputId?, outputs: [&#123;id, label?, type, occupiedByNodeId?&#125;], data: &#123;...&#125;&#125; Note: the fields of `data` depend on the node type. ⚠ unknown flowId or nodeId → 404 see: orchestrator-flow-get (find nodeId), orchestrator-flow-node-variables-list (variables the node can use).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.orchestrator.getFlowNode({ flowId: '123e4567-e89b-12d3-a456-426614174000', nodeId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flowId` | `string` | Yes | Id of the Orchestrator flow. |
+| `nodeId` | `string` | Yes | Id of a node of the flow, as orchestrator-flow-get lists it. |
+| `workspaceId` | `string` | Yes | Id of the workspace |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | The node type, e.g. the trigger or an action. |
+| `parentId` | `string \| null` | No | The node before this one. Not set on the trigger. |
+| `outputId` | `string \| null` | No | The output of the parent that this node is attached to. |
+| `outputs` | `object[] \| null` | No | The branches that leave this node. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="outputs full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  type?: string | null,
+  occupiedByNodeId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFlowNodeVariables
+
+`orchestrator.listFlowNodeVariables`
+
+[operation: orchestrator-flow-node-variables-list] READ-ONLY List the variables a node of an Orchestrator flow can use. Lists the variables a node can use: the outputs of the nodes before it, as the variable picker of the flow editor offers them. Read-only. - token: put it in a text setting of the node as it is. - within: an entry with a `fieldCount` holds fields. Pass its `token` as `within` to list them. - search: keep only the entries whose name contains this text, in any case. → &#123;variables: [&#123;token, name, type, businessType?, nodeId, fieldCount?&#125;], notShown?&#125; Note: at most 50 entries; `notShown` counts the entries left out. Deprecated variables and fields are left out. Records a matching node finds are listed without their fields. ⚠ `within` that is not a token from an earlier answer for this node → 400 see: orchestrator-flow-get (find nodeId), orchestrator-flow-node-get (node settings).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.orchestrator.listFlowNodeVariables({ flowId: '123e4567-e89b-12d3-a456-426614174000', nodeId: '123e4567-e89b-12d3-a456-426614174000', workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flowId` | `string` | Yes | Id of the Orchestrator flow. |
+| `nodeId` | `string` | Yes | Id of a node of the flow, as orchestrator-flow-get lists it. |
+| `workspaceId` | `string` | Yes | Id of the workspace |
+| `within` | `string` | No | A variable's `token` from an earlier answer for this node: list the fields inside it. |
+| `search` | `string` | No | Keep only the entries whose name contains this text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object[] \| null` | No | At most 50 entries. Deprecated variables and fields are left out. |
+| `notShown` | `number \| null` | No | Set when the list was cut: how many entries were left out. Use `search` to narrow it. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  token?: string | null,
+  name?: string | null,
+  type?: string | null | null,
+  businessType?: string | null,
+  nodeId?: string | null,
+  fieldCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
