@@ -1424,7 +1424,7 @@ export type TsheetsOperationInputs = {
 		/** A comma-separated string of jobcode ids. Only time recorded against these jobcodes or one of their children will be returned. */
 		jobcode_ids?: Array<number>;
 		/** A comma-separated string of payroll ids. Only time recorded against users with these payroll ids will be returned. */
-		payroll_ids?: Array<number>;
+		payroll_ids?: Array<string | number>;
 		/** A comma-separated list of user ids. Only timesheets linked to these users will be returned. */
 		user_ids?: Array<number>;
 		/** A comma-separated list of group ids. Only timesheets linked to users from these groups will be returned. */
@@ -4155,7 +4155,7 @@ export type TsheetsOperationOutputs = {
 							exempt?: boolean | null;
 							username?: string | null;
 							email?: string | null;
-							payroll_id?: number | null;
+							payroll_id?: string | number | null;
 							hire_date?: string | null;
 							term_date?: string | null;
 							job_title?: string | null;
@@ -4239,7 +4239,7 @@ export type TsheetsOperationOutputs = {
 							exempt?: boolean | null;
 							username?: string | null;
 							email?: string | null;
-							payroll_id?: number | null;
+							payroll_id?: string | number | null;
 							hire_date?: string | null;
 							term_date?: string | null;
 							job_title?: string | null;
@@ -4324,7 +4324,7 @@ export type TsheetsOperationOutputs = {
 							exempt?: boolean | null;
 							username?: string | null;
 							email?: string | null;
-							payroll_id?: number | null;
+							payroll_id?: string | number | null;
 							hire_date?: string | null;
 							term_date?: string | null;
 							job_title?: string | null;
@@ -4450,7 +4450,7 @@ export type TsheetsOperationOutputs = {
 							exempt?: boolean | null;
 							username?: string | null;
 							email?: string | null;
-							payroll_id?: number | null;
+							payroll_id?: string | number | null;
 							hire_date?: string | null;
 							term_date?: string | null;
 							job_title?: string | null;
@@ -4530,7 +4530,7 @@ export type TsheetsOperationOutputs = {
 							exempt?: boolean | null;
 							username?: string | null;
 							email?: string | null;
-							payroll_id?: number | null;
+							payroll_id?: string | number | null;
 							hire_date?: string | null;
 							term_date?: string | null;
 							job_title?: string | null;

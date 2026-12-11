@@ -420,3 +420,24 @@ it('uses the configured fallback for an expired access token without a refresh t
 		db.cleanup();
 	}
 });
+
+it('passes string payroll IDs through timesheet filters and time-off supplemental users', async () => {
+	const user = { id: 12, payroll_id: 'EMP-42' };
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ results: { timesheets: {} } }))
+		.mockResolvedValueOnce(
+			Response.json({ supplemental_data: { users: { '12': user } } }),
+		);
+	const api = client().tsheets.api;
+	await api.timesheets.list({
+		start_date: '2026-04-15',
+		payroll_ids: ['EMP-42', 17],
+	});
+	expect(
+		new URL(String(fetch.mock.calls[0]?.[0])).searchParams.get('payroll_ids'),
+	).toBe('EMP-42,17');
+	await expect(api.timeOffRequests.list({})).resolves.toMatchObject({
+		supplemental_data: { users: { '12': user } },
+	});
+});
