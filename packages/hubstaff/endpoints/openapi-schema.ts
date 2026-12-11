@@ -463,6 +463,21 @@ function buildInputSchema(operation: HubstaffOperationDefinition): z.ZodType {
 			}),
 		]);
 	}
+	if (
+		operation.id === 'appAndUrlTrackingSettings.update' ||
+		operation.id === 'screenshotSettings.update'
+	) {
+		return schema.refine((input) => {
+			if (!isRecord(input)) return false;
+			const values = input;
+			const members =
+				Array.isArray(values.user_ids) && values.user_ids.length > 0;
+			return (
+				(members && values.apply_to_all_members === undefined) ||
+				(values.user_ids === undefined && values.apply_to_all_members === true)
+			);
+		}, 'Provide either user_ids or apply_to_all_members, but not both');
+	}
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject

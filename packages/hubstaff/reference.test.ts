@@ -328,3 +328,23 @@ it('uses configured credentials with an empty database and prefers saved credent
 		db.cleanup();
 	}
 });
+
+it('requires a specific member selection or an explicit organization-wide settings update', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	const api = client().hubstaff.api;
+	await expect(
+		api.appAndUrlTrackingSettings.update({
+			organization_id: 13,
+			app_and_url_tracking: 'off',
+		}),
+	).rejects.toThrow('Provide either user_ids or apply_to_all_members');
+	await expect(
+		api.screenshotSettings.update({
+			organization_id: 13,
+			screenshot_frequency: 1,
+			user_ids: [12],
+			apply_to_all_members: true,
+		}),
+	).rejects.toThrow('Provide either user_ids or apply_to_all_members');
+	expect(fetch).not.toHaveBeenCalled();
+});
