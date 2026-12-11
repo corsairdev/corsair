@@ -465,7 +465,9 @@ export type JibbleOperationInputs = {
 	};
 	'timeOff.create': {
 		startDate: string;
-		endDate: string;
+		endDate?: string;
+		startTime?: string;
+		endTime?: string;
 		note?: string;
 		personId: string;
 		policyId: string;

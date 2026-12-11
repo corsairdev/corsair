@@ -30,6 +30,44 @@ it('validates the operation manifest and tests every documented operation', () =
 	);
 });
 
+it('sends the automatic clock-out time as a timestamp', async () => {
+	const id = '3bfaa111-12a1-4257-a898-2ba5fe18cd30';
+	const send = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ id }, { status: 201 }));
+	const input = {
+		id,
+		personId: 'fbb1572e-e9fc-46bc-9d28-c28828a61400',
+		clientType: 'Web',
+		autoClockOutTime: '2026-12-11T22:35:45Z',
+	};
+	await createJibbleOperation('timeEntries.clockIn')(ctx, input);
+	expect(JSON.parse(String(send.mock.calls[0]?.[1]?.body))).toEqual({
+		...input,
+		type: 'In',
+	});
+});
+
+it('sends the documented hourly leave interval with its start date', async () => {
+	const send = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}, { status: 201 }));
+	const input = {
+		startDate: '2026-12-11',
+		personId: 'fbb1572e-e9fc-46bc-9d28-c28828a61400',
+		policyId: '3bfaa111-12a1-4257-a898-2ba5fe18cd30',
+		startTime: '2026-12-11T09:00:00.000+00:00',
+	};
+	const create = createJibbleOperation('timeOff.create');
+	await expect(create(ctx, input)).rejects.toThrow(
+		'both startTime and endTime',
+	);
+	expect(send).not.toHaveBeenCalled();
+	const interval = { ...input, endTime: '2026-12-11T13:00:00.000+00:00' };
+	await create(ctx, interval);
+	expect(JSON.parse(String(send.mock.calls[0]?.[1]?.body))).toEqual(interval);
+});
+
 it.each(contracts)(
 	'sends the Postman wire contract for $id',
 	async (contract) => {

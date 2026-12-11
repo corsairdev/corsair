@@ -477,6 +477,15 @@ export function getJibbleInputSchema(
 			// `unknown` because each cached request schema has its own fields.
 			Record<string, unknown>
 		>;
+		if (id === 'timeOff.create') {
+			schema = schema.refine(
+				({ endDate, startTime, endTime }) =>
+					startTime !== undefined || endTime !== undefined
+						? startTime !== undefined && endTime !== undefined
+						: endDate !== undefined,
+				'Provide endDate for full-day leave or both startTime and endTime for hourly leave',
+			);
+		}
 		inputSchemaCache.set(id, schema);
 	}
 	return schema;
