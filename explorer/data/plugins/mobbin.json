@@ -1,0 +1,82 @@
+{
+  "id": "mobbin",
+  "displayName": "Mobbin",
+  "description": "Search Mobbin's library of real iOS and web app screens with plain-language queries.",
+  "npmPackageName": "@corsair-dev/mobbin",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 1,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "design",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "mobbin.api.screens.search",
+      "shortPath": "screens.search",
+      "description": "Search Mobbin for app and web screens matching a plain-language description; returns image URLs, app names and Mobbin links",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "One screen described in plain language: the UI elements on it and how they relate, e.g. \"checkout page with promo code field and Apple Pay button\". Search separate screens separately; avoid negations (\"without ads\"), vague style words (\"modern\") and keyword lists. Name an app to filter to it (\"Spotify now-playing screen\"). Leave the platform out of the query and use `platform`."
+          },
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "ios | web",
+            "description": "Platform to search"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "deep | standard",
+            "description": "\"deep\" (Mobbin's default) interprets intent with AI and keeps only strong matches; each successful deep search uses 5 Mobbin AI credits. \"standard\" returns faster and uses no credits."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of screens to return, 1-100 (default 20)"
+          },
+          {
+            "key": "image_quality",
+            "optional": true,
+            "type": "optimized | high",
+            "description": "\"optimized\" (default) returns images sized for agents; \"high\" returns larger images for detailed inspection"
+          },
+          {
+            "key": "exclude_screen_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Screen ids to leave out, up to 100; pass the ids already seen to get the next set"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "screens",
+            "optional": false,
+            "type": "{ id: string, image: { url: string, width?: number, height?: number, url_expires_at: string }, mobbin_url: string, app_name: string, platform: ios | web }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
