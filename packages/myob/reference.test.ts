@@ -9,14 +9,12 @@ const api = () =>
 	}).myob.api;
 
 function reply(body: unknown, status = 200, headers?: Record<string, string>) {
-	return jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			new Response(body === undefined ? undefined : JSON.stringify(body), {
-				status,
-				headers,
-			}),
-		);
+	return jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(body === undefined ? undefined : JSON.stringify(body), {
+			status,
+			headers,
+		}),
+	);
 }
 
 it('sends the documented version and app headers and follows OData paging', async () => {
