@@ -1,4 +1,5 @@
 import { ApiError } from 'corsair/http';
+import { createJamfTokenResolver } from './auth';
 import { jamfApiError } from './client';
 import { createJamfOperation } from './endpoints';
 import type { JamfOperationId } from './endpoints/operation-types';
@@ -593,4 +594,36 @@ it('keeps the original provider error when a caller string contains a lone surro
 		status: 400,
 		message: 'Jamf Pro 400: Invalid building name',
 	});
+});
+
+it('prefers stored default credentials and falls back when the key manager is empty', async () => {
+	const options = {
+		instanceUrl: origin,
+		clientId: 'option-id',
+		clientSecret: 'option-secret',
+	};
+	const resolve = createJamfTokenResolver().resolve;
+	const keys = {
+		get_instance_url: async () => 'https://stored.jamfcloud.com',
+		get_client_id: async () => 'stored-id',
+		get_client_secret: async () => 'stored-secret',
+	};
+	const send = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json({ access_token: token, expires_in: 3600 }),
+		);
+	await resolve('default', options, keys);
+	expect(
+		new URLSearchParams(String(send.mock.calls[0]?.[1]?.body)).get('client_id'),
+	).toBe('stored-id');
+	const missing = async () => null;
+	await resolve('default', options, {
+		get_instance_url: missing,
+		get_client_id: missing,
+		get_client_secret: missing,
+	});
+	expect(
+		new URLSearchParams(String(send.mock.calls[1]?.[1]?.body)).get('client_id'),
+	).toBe('option-id');
 });

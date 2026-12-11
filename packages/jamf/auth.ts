@@ -112,16 +112,15 @@ export function createJamfTokenResolver() {
 		options: JamfAuthOptions,
 		keys?: Keys,
 	) => {
-		const useOptions =
-			tenant === 'default' &&
-			Boolean(options.instanceUrl || options.clientId || options.clientSecret);
-		const [instanceUrl, clientId, clientSecret] = useOptions
-			? [options.instanceUrl, options.clientId, options.clientSecret]
-			: await Promise.all([
-					stored(keys?.get_instance_url),
-					stored(keys?.get_client_id),
-					stored(keys?.get_client_secret),
-				]);
+		const saved = await Promise.all([
+			stored(keys?.get_instance_url),
+			stored(keys?.get_client_id),
+			stored(keys?.get_client_secret),
+		]);
+		const [instanceUrl, clientId, clientSecret] =
+			tenant === 'default' && !saved.some(Boolean)
+				? [options.instanceUrl, options.clientId, options.clientSecret]
+				: saved;
 		const origin = originFor(instanceUrl);
 		if (!clientId || !clientSecret)
 			throw new AuthMissingError(
