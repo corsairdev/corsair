@@ -1,11 +1,6 @@
 import assert from 'node:assert/strict';
 import { ApiError } from 'corsair/http';
-import {
-	baseUrlOf,
-	DART_API_BASE,
-	dartErrorMessage,
-	withoutRequestData,
-} from './client';
+import { baseUrlOf, DART_API_BASE, dartErrorMessage } from './client';
 import { dartEndpointsNested } from './endpoints/catalog';
 import { dartDefinitions, dartOperations } from './endpoints/manifest';
 import { queryValue } from './endpoints/operations';
