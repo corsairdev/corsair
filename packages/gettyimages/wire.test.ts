@@ -292,10 +292,10 @@ it('redacts credentials echoed in the form encoding used by token exchange', asy
 	);
 });
 
-it('does not fall back to the inline credentials for a selected stored account', async () => {
+it('does not substitute default factory credentials for a named tenant', async () => {
 	const db = createTestDatabase();
 	try {
-		await createIntegrationAndAccount(db.db, 'gettyimages', 'default');
+		await createIntegrationAndAccount(db.db, 'gettyimages', 'other');
 		const c = createCorsair({
 			plugins: [gettyimages({ key, apiSecret })],
 			database: db.db,
@@ -306,7 +306,7 @@ it('does not fall back to the inline credentials for a selected stored account',
 			.selectFrom('corsair_accounts')
 			.select('id')
 			.executeTakeFirstOrThrow();
-		const { api } = c.withTenant('default', {
+		const { api } = c.withTenant('other', {
 			accounts: { gettyimages: account.id },
 		}).gettyimages;
 		await expect(api.images.searchCreative({ phrase: 'bird' })).rejects.toThrow(
@@ -315,5 +315,29 @@ it('does not fall back to the inline credentials for a selected stored account',
 		expect(fetch).not.toHaveBeenCalled();
 	} finally {
 		await db.cleanup();
+	}
+});
+
+it('uses the factory credential when the default database account has no stored key', async () => {
+	const database = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(database.db, 'gettyimages');
+		const corsair = createCorsair({
+			database: database.db,
+			kek: '0123456789abcdef0123456789abcdef',
+			plugins: [gettyimages({ key, apiSecret })],
+		});
+		const { keys, api } = corsair.gettyimages;
+		await keys.issue_new_dek();
+		expect(await keys.get_api_key()).toBeNull();
+		token();
+		reply({ result_count: 0, images: [] });
+		await api.images.searchCreative({ phrase: 'sample' });
+		expect(String(jest.mocked(fetch).mock.calls[0]?.[1]?.body)).toBe(
+			'client_id=mock-getty-app&client_secret=mock-getty-secret&grant_type=client_credentials',
+		);
+		wire('GET', '/v3/search/images/creative?phrase=sample');
+	} finally {
+		await database.cleanup();
 	}
 });

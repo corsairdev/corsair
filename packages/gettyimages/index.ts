@@ -123,7 +123,7 @@ export function gettyimages<const T extends GettyImagesOptions>(
 				return bind(client_id, token);
 			}
 			const tenant = ctx.tenantId ?? 'default';
-			const local = !ctx.keys && tenant === 'default' ? options : undefined;
+			const local = tenant === 'default' ? options : undefined;
 			const [savedKey, savedSecret] = await Promise.all([
 				stored(() => ctx.keys?.get_api_key()),
 				stored(() => ctx.keys?.get_api_secret()),
