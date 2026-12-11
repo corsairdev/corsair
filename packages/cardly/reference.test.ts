@@ -43,6 +43,21 @@ it.each(fixtures)(
 	},
 );
 
+it('passes documented offsets to credit history and media requests', async () => {
+	fetchMock.mockImplementation(async () =>
+		Response.json({ state: { status: 'OK' }, data: { results: [] } }),
+	);
+	const api = client();
+	await api.account.listCreditHistory({ limit: 10, offset: 20 });
+	await api.account.listGiftCreditHistory({ limit: 10, offset: 20 });
+	await api.media.list({ limit: 10, offset: 0 });
+	expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
+		'https://api.card.ly/v2/account/credit-history?limit=10&offset=20',
+		'https://api.card.ly/v2/account/gift-credit-history?limit=10&offset=20',
+		'https://api.card.ly/v2/media?limit=10&offset=0',
+	]);
+});
+
 it('preserves the provider validation error with empty and punctuation values', async () => {
 	for (const name of ['', '-', ' ']) {
 		fetchMock.mockResolvedValueOnce(

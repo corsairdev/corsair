@@ -34,6 +34,7 @@ const operations = {
 			'effectiveTime.gte': z.string().optional(),
 			limit: z.int().positive().optional(),
 			page: z.int().positive().optional(),
+			offset: z.int().nonnegative().optional(),
 		},
 		z.object({
 			data: z
@@ -77,6 +78,7 @@ const operations = {
 				'effectiveTime.gte',
 				'limit',
 				'page',
+				'offset',
 			],
 		},
 	),
@@ -90,6 +92,7 @@ const operations = {
 			'effectiveTime.gte': z.string().optional(),
 			limit: z.int().positive().optional(),
 			page: z.int().positive().optional(),
+			offset: z.int().nonnegative().optional(),
 		},
 		z.object({
 			data: z
@@ -135,6 +138,7 @@ const operations = {
 				'effectiveTime.gte',
 				'limit',
 				'page',
+				'offset',
 			],
 		},
 	),
@@ -1574,6 +1578,7 @@ const operations = {
 			organisationOnly: z.boolean().optional(),
 			limit: z.int().positive().optional(),
 			page: z.int().positive().optional(),
+			offset: z.int().nonnegative().optional(),
 		},
 		z.object({
 			data: z
@@ -1637,7 +1642,7 @@ const operations = {
 				.nullish(),
 			testMode: z.boolean().optional(),
 		}),
-		{ query: ['organisationOnly', 'limit', 'page'] },
+		{ query: ['organisationOnly', 'limit', 'page', 'offset'] },
 	),
 	'orders.list': define(
 		'GET',
