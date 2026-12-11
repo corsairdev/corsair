@@ -20,6 +20,7 @@ export const BaseProviders = [
 	'accrediblecertificates',
 	'accuweather',
 	'activecampaign',
+	'adafruitio',
 	'adobesign',
 	'adtraction',
 	'activetrail',
@@ -1294,6 +1295,7 @@ export const ProviderDisplayNames = {
 	accrediblecertificates: 'Accredible Certificates',
 	accuweather: 'AccuWeather',
 	activecampaign: 'ActiveCampaign',
+	adafruitio: 'Adafruit IO',
 	adobesign: 'Adobe Acrobat Sign',
 	adtraction: 'Adtraction',
 	activetrail: 'Active Trail',
@@ -2575,6 +2577,7 @@ export type AllProviders =
 	| 'accrediblecertificates'
 	| 'accuweather'
 	| 'activecampaign'
+	| 'adafruitio'
 	| 'adobesign'
 	| 'adtraction'
 	| 'activetrail'
