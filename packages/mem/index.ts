@@ -132,7 +132,9 @@ export function mem<const T extends MemPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: MemKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key;
+			// The inline key belongs to the default tenant; a named tenant uses its own stored key.
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key?.trim())
+				return options.key;
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
 			throw new AuthMissingError('mem', 'api_key');

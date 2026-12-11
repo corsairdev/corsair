@@ -20,6 +20,20 @@ beforeEach(() => {
 });
 
 describe('llmwhisperer key builder', () => {
+	it('does not give the inline key to a named tenant', async () => {
+		const plugin = llmwhisperer({ key: 'explicit-key' });
+		await expect(
+			builder(plugin)(
+				{
+					authType: 'api_key',
+					tenantId: 'customer',
+					keys: { get_api_key: async () => 'tenant-key' },
+				} as never,
+				'endpoint',
+			),
+		).resolves.toBe('tenant-key');
+	});
+
 	it('returns an explicit key', async () => {
 		const plugin = llmwhisperer({ key: 'explicit-key' });
 		await expect(

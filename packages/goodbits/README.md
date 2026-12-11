@@ -16,7 +16,7 @@ pnpm add @corsair-dev/goodbits
 | `newsletter.get` | `goodbits.api.newsletter.get` | `read` | Read the newsletter id and name |
 | `subscribers.create` | `goodbits.api.subscribers.create` | `write` | Add a subscriber email |
 | `subscribers.delete` | `goodbits.api.subscribers.delete` | `destructive` | Mark a subscriber deleted |
-| `subscribers.update` | `goodbits.api.subscribers.update` | `write` | Change a subscriber status |
+| `subscribers.update` | `goodbits.api.subscribers.update` | `destructive` | Unsubscribe or delete a subscriber; the API cannot set them active again |
 
 ## Auth
 

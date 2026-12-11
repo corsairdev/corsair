@@ -107,7 +107,9 @@ export function hystruct<const T extends HystructPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: HystructKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key.trim();
+			// The inline key belongs to the default tenant; a named tenant uses its own stored key.
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key?.trim())
+				return options.key.trim();
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
 			throw new AuthMissingError('hystruct', 'api_key');

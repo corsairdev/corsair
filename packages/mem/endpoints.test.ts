@@ -181,6 +181,21 @@ describe('mem endpoints', () => {
 		});
 	});
 
+	it('sends collection search without paging params', async () => {
+		mockRequest.mockResolvedValue({ collections: [] });
+		await api.collections.search(
+			ctx as never,
+			{
+				query: 'acme',
+				limit: 1,
+				offset: 1,
+			} as never,
+		);
+		const sent = mockRequest.mock.calls.at(-1)?.[1];
+		expect(sent).toMatchObject({ body: { query: 'acme' } });
+		expect(sent?.query).toBeUndefined();
+	});
+
 	it('rejects a note id that contains a slash', async () => {
 		await expect(
 			api.notes.get(ctx as never, { note_id: '../other' }),

@@ -39,6 +39,11 @@ export const SearchInput = z.object({
 	snapshot_id: id.optional(),
 });
 
+/** Mem's collection search takes only `query` and returns one bounded, unpaged result set. */
+export const CollectionSearchInput = z.object({
+	query: z.string().min(1),
+});
+
 export const CollectionListInput = page;
 export const CollectionRef = z.object({
 	id: z.string().optional(),
@@ -69,7 +74,7 @@ export const EndpointInputSchemas = {
 	'collections.delete': CollectionIdInput,
 	'collections.get': CollectionIdInput,
 	'collections.list': CollectionListInput,
-	'collections.search': SearchInput,
+	'collections.search': CollectionSearchInput,
 	'notes.create': CreateNoteInput,
 	'notes.delete': NoteIdInput,
 	'notes.get': NoteIdInput,

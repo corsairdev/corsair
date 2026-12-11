@@ -95,9 +95,13 @@ const startWhisper: Endpoint<
 			mode: parsed.mode,
 			output_mode: parsed.output_mode,
 			tag: parsed.tag,
-			webhook_name: parsed.webhook_name
+			use_webhook: parsed.webhook_name
 				? webhookName(parsed.webhook_name)
 				: undefined,
+			add_line_nos:
+				parsed.add_line_nos === undefined
+					? undefined
+					: String(parsed.add_line_nos),
 		},
 		body: documentUrl(parsed.url),
 		mediaType: 'text/plain',

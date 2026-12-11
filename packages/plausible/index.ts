@@ -21,7 +21,7 @@ import { errorHandlers } from './error-handlers';
 import { PlausibleSchema } from './schema';
 
 export type PlausiblePluginOptions = {
-	/** Stats or Sites API key. Plugin capabilities use this same value as a plugin token. */
+	/** Stats or Sites API key. `plugins.capabilities` sends it as a Plugins API token, a separate per-site credential. */
 	key?: string;
 	authType?: PickAuth<'api_key'>;
 	hooks?: InternalPlausiblePlugin['hooks'];
@@ -140,7 +140,9 @@ export function plausible<const T extends PlausiblePluginOptions>(
 		})(),
 		keyBuilder: async (ctx: PlausibleKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key;
+			// The inline key belongs to the default tenant; a named tenant uses its own stored key.
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key?.trim())
+				return options.key;
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
 			throw new AuthMissingError('plausible', 'api_key');

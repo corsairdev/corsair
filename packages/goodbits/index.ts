@@ -123,7 +123,9 @@ export function goodbits<const T extends GoodbitsPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: GoodbitsKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key;
+			// The inline key belongs to the default tenant; a named tenant uses its own stored key.
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key?.trim())
+				return options.key;
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
 			throw new AuthMissingError('goodbits', 'api_key');

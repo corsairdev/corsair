@@ -1,21 +1,8 @@
 import { AuthMissingError } from 'corsair/core';
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
+import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
 export const GOODBITS_BASE = 'https://app.goodbits.io';
-
-const TRANSPORT_RETRY_CONFIG: RateLimitConfig = {
-	enabled: true,
-	maxRetries: 0,
-	initialRetryDelay: 0,
-	backoffMultiplier: 1,
-	headerNames: { retryAfter: 'retry-after' },
-	isRateLimitError: (status) => status === 429,
-};
 
 const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 const STATUSES = new Set(['unsubscribed', 'cleaned', 'pending', 'deleted']);
@@ -74,17 +61,22 @@ export async function goodbitsRequest<T>(args: {
 					mediaType: 'application/json',
 				};
 	try {
-		return await request<T>(config, options, {
-			rateLimitConfig: TRANSPORT_RETRY_CONFIG,
-		});
+		// Core's default policy retries a 429 three times, honouring Retry-After.
+		return await request<T>(config, options);
 	} catch (error) {
 		if (error instanceof ApiError) throw withoutSecrets(error);
 		throw error;
 	}
 }
 
+/** `/subscribers/<email>` carries the subscriber's address. */
+const SUBSCRIBER_SEGMENT = /(\/subscribers\/)[^/]+/;
+
 function withoutSecrets(error: ApiError): ApiError {
-	const url = error.request.url.split('?')[0] ?? '';
+	const url = (error.request.url.split('?')[0] ?? '').replace(
+		SUBSCRIBER_SEGMENT,
+		'$1{email}',
+	);
 	return new ApiError(
 		{ method: error.request.method, url },
 		{

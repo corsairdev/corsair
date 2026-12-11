@@ -9,7 +9,11 @@ const page = z.object({
 
 export const EmptyInput = z.object({});
 export const HealthOutput = z.object({ ok: z.literal(true) });
-export const AcceptedOutput = z.object({ accepted: z.literal(true) });
+export const AcceptedOutput = z.object({
+	accepted: z
+		.boolean()
+		.describe('false when Plausible dropped the event (x-plausible-dropped)'),
+});
 
 export const RealtimeInput = site;
 export const RealtimeOutput = z.object({ visitors: z.number() });
@@ -51,7 +55,23 @@ export const QueryInput = z.object({
 export const QueryOutput = z.object({
 	results: z.array(
 		z.object({
-			metrics: z.array(z.number()).optional(),
+			metrics: z
+				.array(
+					z.union([
+						z.number(),
+						z.null(),
+						z.object({
+							value: z.number().optional(),
+							currency: z.string().optional(),
+							short: z.string().optional(),
+							long: z.string().optional(),
+						}),
+					]),
+				)
+				.optional()
+				.describe(
+					'One value per requested metric, in order; revenue metrics are objects or null',
+				),
 			dimensions: z.array(z.string()).optional(),
 		}),
 	),
@@ -85,6 +105,7 @@ export const TeamListOutput = z.object({
 			api_available: z.boolean().optional(),
 		}),
 	),
+	after: z.string().optional(),
 });
 
 export const GoalListOutput = z.object({
@@ -97,11 +118,13 @@ export const GoalListOutput = z.object({
 			page_path: z.string().optional(),
 		}),
 	),
+	after: z.string().optional(),
 });
 
 export const PropListOutput = z.object({ properties: z.array(z.string()) });
 
 export const GuestListInput = site.merge(page);
+export const GoalListInput = site.merge(page);
 export const GuestListOutput = z.object({
 	guests: z.array(
 		z.object({
@@ -110,6 +133,7 @@ export const GuestListOutput = z.object({
 			status: z.string().optional(),
 		}),
 	),
+	after: z.string().optional(),
 });
 
 export const CapabilitiesOutput = z.object({
@@ -145,7 +169,7 @@ export const EndpointInputSchemas = {
 	'sites.get': SiteInput,
 	'sites.list': SiteListInput,
 	'props.list': SiteInput,
-	'goals.list': SiteInput,
+	'goals.list': GoalListInput,
 	'guests.list': GuestListInput,
 	'teams.list': TeamListInput,
 	'events.record': EventInput,

@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 const appId = z.string().min(1).describe('OneSignal app id');
 const textMap = z.record(z.string(), z.string());
+const englishTextMap = z.object({ en: z.string().min(1) }).catchall(z.string());
 
 export const CreateNotificationInput = z.object({
 	app_id: appId,
@@ -33,7 +34,7 @@ export const NotificationListOutput = z.object({
 			id: z.string().optional(),
 			successful: z.number().optional(),
 			failed: z.number().optional(),
-			queued_at: z.string().optional(),
+			queued_at: z.number().optional(),
 		}),
 	),
 });
@@ -140,7 +141,17 @@ export const UpdateDeviceInput = z.object({
 export const UpdateSubscriptionInput = z.object({
 	app_id: appId,
 	subscription_id: z.string().min(1),
-	enabled: z.boolean().optional(),
+	type: z
+		.string()
+		.min(1)
+		.optional()
+		.describe('Subscription type, e.g. Email, SMS or iOSPush'),
+	token: z
+		.string()
+		.min(1)
+		.optional()
+		.describe('Push token, email address or phone number of the subscription'),
+	enabled: z.boolean().optional().describe('false marks it unsubscribed'),
 });
 
 export const SubscriptionOutput = z.object({
@@ -177,11 +188,15 @@ export const StartActivityInput = z.object({
 	app_id: appId,
 	activity_type: z.string().min(1),
 	activity_id: z.string().min(1),
-	name: z.string().min(1),
-	contents: textMap.optional(),
-	headings: textMap.optional(),
-	event_attributes: z.record(z.string(), z.unknown()).optional(),
-	event_updates: z.record(z.string(), z.unknown()).optional(),
+	name: z.string().min(1).max(128),
+	contents: englishTextMap.describe('Push body; `en` is required'),
+	headings: englishTextMap.describe('Push title; `en` is required'),
+	event_attributes: z
+		.record(z.string(), z.unknown())
+		.describe('Static data that initializes the activity'),
+	event_updates: z
+		.record(z.string(), z.unknown())
+		.describe('Dynamic data the activity displays'),
 	include_subscription_ids: z.array(z.string().min(1)).optional(),
 });
 

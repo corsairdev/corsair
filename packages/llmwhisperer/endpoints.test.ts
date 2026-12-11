@@ -113,6 +113,38 @@ describe('llmwhisperer endpoints', () => {
 		expect(sent().options?.url).toBe('/api/v2/whisper-detail');
 	});
 
+	it('sends the webhook as use_webhook and asks for line numbers', async () => {
+		mockRequest.mockResolvedValue({ whisper_hash: HASH, status: 'processing' });
+		await calls().whisper.start(ctx(), {
+			url: 'https://example.com/invoice.pdf',
+			webhook_name: 'ready',
+			add_line_nos: true,
+		});
+		expect(sent().options?.query).toEqual({
+			url_in_post: 'true',
+			use_webhook: 'ready',
+			add_line_nos: 'true',
+		});
+	});
+
+	it('accepts a v2 hash with a pipe', async () => {
+		mockRequest.mockResolvedValue({ status: 'processed' });
+		const hash = 'XXX37efd|XXXXXXXe92b30823c4ed3da759ef670f';
+		await calls().whisper.status(ctx(), { whisper_hash: hash });
+		expect(sent().options?.query).toEqual({ whisper_hash: hash });
+	});
+
+	it('rejects a key that would break the header without quoting it', async () => {
+		const error = await calls()
+			.whisper.status({ key: 'real-key\nlabel', options: {} } as never, {
+				whisper_hash: HASH,
+			})
+			.catch((e: unknown) => e);
+		expect(String(error)).toMatch(/invalid characters/);
+		expect(String(error)).not.toContain('real-key');
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
 	it('keeps highlight line numbers and drops raw boxes', async () => {
 		mockRequest.mockResolvedValue({
 			'1': { page: 0, base_y: 10, height: 12, raw: [1, 2, 3] },
@@ -121,7 +153,9 @@ describe('llmwhisperer endpoints', () => {
 			whisper_hash: HASH,
 			lines: '1-2',
 		});
-		expect(result).toEqual({ lines: [{ line: '1', page: 0, height: 12 }] });
+		expect(result).toEqual({
+			lines: [{ line: '1', page: 0, base_y: 10, height: 12 }],
+		});
 	});
 
 	it('does not return a webhook auth token', async () => {

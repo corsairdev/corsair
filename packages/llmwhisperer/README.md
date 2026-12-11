@@ -20,9 +20,9 @@ pnpm add @corsair-dev/llmwhisperer
 | `webhooks.register` | `llmwhisperer.api.webhooks.register` | `write` | Register a conversion webhook |
 | `webhooks.update` | `llmwhisperer.api.webhooks.update` | `write` | Update a conversion webhook |
 | `whisper.detail` | `llmwhisperer.api.whisper.detail` | `read` | Read extraction page counts |
-| `whisper.start` | `llmwhisperer.api.whisper.start` | `write` | Start text extraction for a document URL |
+| `whisper.start` | `llmwhisperer.api.whisper.start` | `destructive` | Start text extraction for a document URL; billed per converted page |
 | `whisper.status` | `llmwhisperer.api.whisper.status` | `read` | Read extraction status |
-| `whisper.text` | `llmwhisperer.api.whisper.text` | `read` | Read extracted text once |
+| `whisper.text` | `llmwhisperer.api.whisper.text` | `destructive` | Read extracted text; the cloud API returns it only once, then it is gone |
 
 ## Auth
 

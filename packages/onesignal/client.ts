@@ -1,22 +1,9 @@
 import { AuthMissingError } from 'corsair/core';
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
+import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
 /** OneSignal REST API. https://documentation.onesignal.com/reference/rest-api-overview */
 export const ONESIGNAL_BASE = 'https://api.onesignal.com';
-
-const TRANSPORT_RETRY_CONFIG: RateLimitConfig = {
-	enabled: true,
-	maxRetries: 0,
-	initialRetryDelay: 0,
-	backoffMultiplier: 1,
-	headerNames: { retryAfter: 'retry-after' },
-	isRateLimitError: (status) => status === 429,
-};
 
 export async function onesignalRequest<T>(args: {
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -57,9 +44,8 @@ export async function onesignalRequest<T>(args: {
 						mediaType: 'application/json',
 					};
 	try {
-		return await request<T>(config, options, {
-			rateLimitConfig: TRANSPORT_RETRY_CONFIG,
-		});
+		// Core's default policy retries a 429 three times, honouring Retry-After.
+		return await request<T>(config, options);
 	} catch (error) {
 		if (error instanceof ApiError) throw withoutSecrets(error);
 		throw error;
@@ -77,8 +63,14 @@ function definedQuery(
 	);
 }
 
+/** `/users/by/<label>/<alias id>` carries a customer identifier (often an email). */
+const ALIAS_ID_SEGMENT = /(\/users\/by\/[^/]+\/)[^/]+/;
+
 function withoutSecrets(error: ApiError): ApiError {
-	const url = error.request.url.split('?')[0] ?? '';
+	const url = (error.request.url.split('?')[0] ?? '').replace(
+		ALIAS_ID_SEGMENT,
+		'$1{alias_id}',
+	);
 	return new ApiError(
 		{ method: error.request.method, url },
 		{
@@ -135,6 +127,22 @@ export function pathId(value: string, label: string): string {
 	return encodeURIComponent(value);
 }
 
+/**
+ * Alias values (an External ID can be an email address) are free-form, so they
+ * only need to be one non-traversal path segment; encoding keeps `/` inside it.
+ */
+export function aliasPathValue(value: string, label: string): string {
+	if (
+		value.length === 0 ||
+		value.length > 512 ||
+		value === '.' ||
+		value === '..' ||
+		/[\u0000-\u001f\u007f]/.test(value)
+	)
+		throw new Error(`onesignal: invalid ${label}`);
+	return encodeURIComponent(value);
+}
+
 function str(value: unknown): string | undefined {
 	return typeof value === 'string' && value.length > 0 ? value : undefined;
 }
@@ -171,7 +179,7 @@ export function projectNotificationList(body: unknown): {
 		id?: string;
 		successful?: number;
 		failed?: number;
-		queued_at?: string;
+		queued_at?: number;
 	}[];
 } {
 	const root = record(body) ?? {};
@@ -184,7 +192,7 @@ export function projectNotificationList(body: unknown): {
 						id: str(item.id),
 						successful: num(item.successful),
 						failed: num(item.failed),
-						queued_at: str(item.queued_at),
+						queued_at: num(item.queued_at),
 					},
 				];
 			})

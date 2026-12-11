@@ -155,7 +155,9 @@ export function llmwhisperer<const T extends LlmwhispererPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: LlmwhispererKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key;
+			// The inline key belongs to the default tenant; a named tenant uses its own stored key.
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key?.trim())
+				return options.key;
 			if (ctx.authType === 'managed_pricing') {
 				return resolveManagedPricingApiKey(ctx, {
 					plugin: 'llmwhisperer',
