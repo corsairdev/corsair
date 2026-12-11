@@ -1,0 +1,281 @@
+---
+title: "Walmart Marketplace API: Reports"
+sidebarTitle: "Reports"
+description: "Walmart Marketplace API reference for Reports: 4 `walmart.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`reports.download`
+
+Fetch the generated report bytes using the provider’s temporary download URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.reports.download({ requestId: '2ae33c9d-fdf7-40e3-9123-9a73fec09adb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | System-generated ID that uniquely identifies the report request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Check a report generation request using the provider-issued request ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.reports.get({ requestId: '2ae33c9d-fdf7-40e3-9123-9a73fec09adb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | System-generated ID that uniquely identifies the report request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| null` | No | System-generated ID that uniquely identifies the report request. |
+| `requestStatus` | `string \| null` | No | Filters report requests by status. Valid values are `RECEIVED`, `INPROGRESS`, `READY`, or `ERROR`. |
+| `requestSubmissionDate` | `string \| null` | No | Date and time on which the report request is submitted. |
+| `reportType` | `string \| null` | No | Specifies the report type to return. For example, use `ITEM` to retrieve Item reports. |
+| `reportVersion` | `string \| null` | No | Version of report for which the request is created. Example, v1. |
+| `payload` | `object \| null` | No | Request Payload |
+| `reportGenerationDate` | `string \| null` | No | Date and time on which the report is generated. Attribute is available only if report is generated. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  rowFilters?: (
+    {
+      values?: string[] | null,
+      columnName?: string | null,
+      type?: string | null
+    } | {
+      from?: string | null,
+      to?: string | null,
+      rowFilterType?: string | null,
+      columnName?: string | null
+    } | {
+      values?: string[] | null,
+      columnName?: string | null,
+      type?: string | null
+    }
+  )[] | null,
+  excludeColumns?: string[] | null,
+  dataStartTime?: string | null,
+  dataEndTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+List report requests for the selected report type and optional status and submission time filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.reports.list({ reportType: 'ITEM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportType` | `ITEM \| INVENTORY \| CANCELLATION \| DELIVERY_DEFECT \| ITEM_PERFORMANCE \| PROMO \| RETURN_OVERRIDES \| WALMART_FUNDED_OPTED_OUT_REPORT \| RRF_ELIGIBLE_ENROLLED_REPORT \| INCENTIVES_ELIGIBLE_ENROLLED_REPORT \| SHIPPING_CONFIGURATION \| SHIPPING_PROGRAM \| BUYBOX \| PRICING_INSIGHTS_ISSUES \| PRICING_INSIGHTS_STALE_INVENTORY \| PRICING_INSIGHTS_IMPROVE_BUYBOX_WINS \| PRICING_INSIGHTS_IMPROVE_PCS \| PRICING_INSIGHTS_REPRICER_OPPORTUNITIES \| PRICING_INSIGHTS_UPDATE_REPRICER_PRICE \| PRICING_INSIGHTS_REDUCED_REFERRAL_FEE_OPPORTUNITIES \| ASSORTMENT_RECOMMENDATIONS \| LAGTIME \| SEARCH_INSIGHTS_PERF_REPORT \| SEARCH_INSIGHTS_SQR_REPORT \| INVENTORY_RECOMMENDATIONS \| SEM_PERFORMANCE \| SEM_SEARCH_TERMS \| INVENTORY_RECON \| SETTLEMENT \| WFS_ORDERS \| WFS_CUSTOMER_RETURNS \| CONTENT_QUALITY \| LISTING_QUALITY \| WFS_STORAGE_FEE \| WFS_INVENTORY_HEALTH \| WFS_INVENTORY_LOG` | Yes | Specifies the report type to return. For example, use `ITEM` to retrieve Item reports. |
+| `reportVersion` | `string` | No | Specifies the version of the report. For example, `v1`. |
+| `requestStatus` | `RECEIVED \| INPROGRESS \| READY \| ERROR` | No | Filters report requests by status. Valid values are `RECEIVED`, `INPROGRESS`, `READY`, or `ERROR`. |
+| `src` | `SC \| API \| Scheduler` | No | Filters report requests by their creation source. Valid values are `SC` (Seller Center), `API`, or `Scheduler`. |
+| `requestSubmissionStartDate` | `string` | No | Returns report requests submitted on or after this timestamp. Use ISO 8601 format (`YYYY-MM-DDTHH:mm:ssZ`). |
+| `requestSubmissionEndDate` | `string` | No | Returns report requests submitted on or before this timestamp. Use ISO 8601 format (`YYYY-MM-DDTHH:mm:ssZ`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | Current page |
+| `totalCount` | `number \| null` | No | Number of records fetched. |
+| `limit` | `number \| null` | No | Number of records to be returned. Default is 10. |
+| `nextCursor` | `string \| null` | No | Used for pagination when more than specified limit (or default 10) records are found. Use this param for next API call. Just have to use this value as query param. Need to pass only the cursor value and not the initial API call query params. For e.g. if ['nextCursor'='reportType=ITEM&requestStatus=ERROR&requestSubmissionStartDate=2021-08-20T10:52:59Z&requestSubmissionEndDate=2021-09-14T10:52:59Z&page=2&limit=1'] then subsequent call to will be [marketplace.walmartapis.com/v3/reports/reportRequests?reportType=ITEM&requestStatus=ERROR&requestSubmissionStartDate=2021-08-20T10:52:59Z&requestSubmissionEndDate=2021-09-14T10:52:59Z&page=2&limit=1]. Just have to use nextCursor value instead of query params |
+| `requests` | `object[] \| null` | No | List of requests |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  requestId?: string | null,
+  requestStatus?: string | null,
+  src?: string | null,
+  requestSubmissionDate?: string | null,
+  reportType?: string | null,
+  reportVersion?: string | null,
+  payload?: {
+    rowFilters?: (
+      {
+        values?: string[] | null,
+        columnName?: string | null,
+        type?: string | null
+      } | {
+        from?: string | null,
+        to?: string | null,
+        rowFilterType?: string | null,
+        columnName?: string | null
+      } | {
+        values?: string[] | null,
+        columnName?: string | null,
+        type?: string | null
+      }
+    )[] | null,
+    excludeColumns?: string[] | null,
+    dataStartTime?: string | null,
+    dataEndTime?: string | null
+  } | null,
+  reportGenerationDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## request
+
+`reports.request`
+
+Queue a report of the requested type and keep the returned request ID for polling.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.reports.request({ reportType: 'ITEM', reportVersion: 'v1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportType` | `ITEM \| INVENTORY \| CANCELLATION \| DELIVERY_DEFECT \| ITEM_PERFORMANCE \| PROMO \| RETURN_OVERRIDES \| WALMART_FUNDED_OPTED_OUT_REPORT \| RRF_ELIGIBLE_ENROLLED_REPORT \| INCENTIVES_ELIGIBLE_ENROLLED_REPORT \| SHIPPING_CONFIGURATION \| SHIPPING_PROGRAM \| BUYBOX \| PRICING_INSIGHTS_ISSUES \| PRICING_INSIGHTS_STALE_INVENTORY \| PRICING_INSIGHTS_IMPROVE_BUYBOX_WINS \| PRICING_INSIGHTS_IMPROVE_PCS \| PRICING_INSIGHTS_REPRICER_OPPORTUNITIES \| PRICING_INSIGHTS_UPDATE_REPRICER_PRICE \| PRICING_INSIGHTS_REDUCED_REFERRAL_FEE_OPPORTUNITIES \| ASSORTMENT_RECOMMENDATIONS \| LAGTIME \| API_traffic_report \| SEARCH_INSIGHTS_PERF_REPORT \| SEARCH_INSIGHTS_SQR_REPORT \| INVENTORY_RECOMMENDATIONS \| SEM_PERFORMANCE \| SEM_SEARCH_TERMS \| INVENTORY_RECON \| SETTLEMENT \| WFS_ORDERS \| WFS_CUSTOMER_RETURNS \| CONTENT_QUALITY \| LISTING_QUALITY \| WFS_STORAGE_FEE \| WFS_INVENTORY_HEALTH \| WFS_INVENTORY_LOG` | Yes | Specifies the report type. For example, use `ITEM` for item reports. |
+| `reportVersion` | `string` | Yes | Specifies the version of the report. For `ITEM`, supported values are `v1` through `v6`. For `ITEM_PERFORMANCE`, supported values are `v1` through `v3`. For all other `reportType` values, only `v1` is supported. |
+| `rowFilters` | `object[]` | No | Row-level filters applied to the report output. |
+| `excludeColumns` | `string[]` | No | List of columns to exclude from the report. |
+| `dataStartTime` | `string` | No | Start timestamp for the report data range. Use ISO 8601 format for the date (`YYYY-MM-DDTHH:mm:ssZ`). Required when `reportType=ITEM_PERFORMANCE` and `reportVersion=v3`. The date range from `dataStartTime` to `dataEndTime` must not exceed 2 years (730 days). |
+| `dataEndTime` | `string` | No | End timestamp for the report data range. Use ISO 8601 format for the date (`YYYY-MM-DDTHH:mm:ssZ`). Required when `reportType=ITEM_PERFORMANCE` and `reportVersion=v3`. Must be greater than or equal to `dataStartTime`. |
+| `dateGranularity` | `DAILY \| WEEKLY \| MONTHLY \| QUARTERLY` | No | Specifies the date granularity for aggregating report data. Required when `reportType=ITEM_PERFORMANCE` and `reportVersion=v3`. Valid values are `DAILY`, `WEEKLY`, `MONTHLY`, or `QUARTERLY`. Ignored for all other report types and versions. |
+
+<AccordionGroup>
+<Accordion title="rowFilters full type">
+
+```text
+(
+  {
+    values?: string[],
+    columnName: string,
+    type: rangeFilter | enumFilter | multiValueFilter
+  } | {
+    from?: string,
+    to?: string,
+    rowFilterType: rangeFilter | enumFilter | multiValueFilter,
+    columnName: string
+  } | {
+    values?: string[],
+    columnName: string,
+    type: rangeFilter | enumFilter | multiValueFilter
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| null` | No | System-generated ID that uniquely identifies the report request. |
+| `requestStatus` | `string \| null` | No | Filters report requests by status. Valid values are `RECEIVED`, `INPROGRESS`, `READY`, or `ERROR`. |
+| `requestSubmissionDate` | `string \| null` | No | Date and time on which the report request is submitted. |
+| `reportType` | `string \| null` | No | Specifies the report type to return. For example, use `ITEM` to retrieve Item reports. |
+| `reportVersion` | `string \| null` | No | Version of report for which the request is created. Example, v1. |
+| `payload` | `object \| null` | No | Request Payload |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  rowFilters?: (
+    {
+      values?: string[] | null,
+      columnName?: string | null,
+      type?: string | null
+    } | {
+      from?: string | null,
+      to?: string | null,
+      rowFilterType?: string | null,
+      columnName?: string | null
+    } | {
+      values?: string[] | null,
+      columnName?: string | null,
+      type?: string | null
+    }
+  )[] | null,
+  excludeColumns?: string[] | null,
+  dataStartTime?: string | null,
+  dataEndTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
