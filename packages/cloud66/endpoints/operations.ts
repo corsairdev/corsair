@@ -1,14 +1,14 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { Cloud66Request } from '../client';
-import { makeCloud66Request } from '../client';
+import { makeCloud66Request, scrubContacts } from '../client';
 import type { Cloud66Context } from '../index';
 import { filterCloud66Output } from '../privacy';
 import {
 	cloud66InputFields,
 	cloud66OperationFor,
+	getCloud66DocumentedOutputSchema,
 	getCloud66InputSchema,
-	getCloud66OutputSchema,
 	MASKED_KEY,
 	maskedIssuePath,
 } from './openapi-schema';
@@ -162,21 +162,26 @@ export function createCloud66Operation<Id extends Cloud66OperationId>(
 		}
 
 		const result = await makeCloud66Request(ctx, request);
-		if (result === undefined)
-			return { success: true } as Cloud66OperationOutputs[Id];
-
-		// The output schema is built from the documented response; a body that
-		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getCloud66OutputSchema(id).safeParse(
-			filterCloud66Output(result),
-		);
-		if (!parsedOutput.success) {
-			if (operation.method !== 'GET')
-				return { success: true } as Cloud66OperationOutputs[Id];
+		const response = filterCloud66Output(result.data);
+		const parsedOutput =
+			getCloud66DocumentedOutputSchema(id).safeParse(response);
+		const acknowledge =
+			response === undefined ||
+			(!parsedOutput.success && operation.method !== 'GET');
+		if (!parsedOutput.success && !acknowledge) {
 			throw new Error(
 				`Cloud66 ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
 		}
+		const output = acknowledge
+			? {
+					ok: true,
+					status: result.status,
+					...(response === undefined
+						? {}
+						: { response: scrubContacts(response) }),
+				}
+			: parsedOutput.data;
 
 		// Inputs and results hold deployment and infrastructure metadata: log only which operation ran.
 		await logEventFromContext(
@@ -185,6 +190,6 @@ export function createCloud66Operation<Id extends Cloud66OperationId>(
 			{ operationId: id },
 			'completed',
 		);
-		return parsedOutput.data as Cloud66OperationOutputs[Id];
+		return output as Cloud66OperationOutputs[Id];
 	};
 }

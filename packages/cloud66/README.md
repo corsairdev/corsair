@@ -43,7 +43,7 @@ pnpm add @corsair-dev/cloud66
 | `tags.replace` | `cloud66.api.tags.replace` | `destructive` | Replace all tags on a server or load balancer with the supplied tag list. |
 | `tags.update` | `cloud66.api.tags.update` | `destructive` | Apply tag deletions and additions to one server or load balancer. |
 | `variants.delete` | `cloud66.api.variants.delete` | `destructive` | Delete Preview Variant through the authorised Cloud 66 account. The response carries the resource metadata. |
-| `variants.list` | `cloud66.api.variants.list` | `read` | List Application Variants through the authorised Cloud 66 account. The response carries the resource metadata. |
+| `variants.list` | `cloud66.api.variants.list` | `read` | List active, rollout, and preview application variants. Requires the redeploy scope. |
 
 ## Auth
 

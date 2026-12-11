@@ -236,7 +236,10 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses an object route that answers a list', async () => {
 		const operation = cloud66Operations.find(
-			(o) => o.response === 'json' && resolveSchema(o.output).type === 'object',
+			(o) =>
+				o.method === 'GET' &&
+				o.response === 'json' &&
+				resolveSchema(o.output).type === 'object',
 		);
 		assert.ok(operation);
 		reply(200, [1, 2]);
@@ -285,5 +288,22 @@ describe('errors', () => {
 		expect(cloud66ErrorMessage(502, 'Bad Gateway', '<html></html>')).toBe(
 			'Cloud66 502: Bad Gateway',
 		);
+	});
+});
+
+it('separates malformed reads from an accepted deployment with no usable deployment ID', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response('{', { status: 200 }));
+	await expect(endpointFor('account.verify')(ctx(), {})).rejects.toThrow(
+		/documented schema/,
+	);
+	reply(200, { response: [] });
+	await expect(
+		endpointFor('deployments.start')(ctx(), { stack_id: 'test-stack' }),
+	).resolves.toEqual({
+		ok: true,
+		status: 200,
+		response: { response: [] },
 	});
 });

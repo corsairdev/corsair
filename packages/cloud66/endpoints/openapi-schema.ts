@@ -482,7 +482,7 @@ function buildOutputSchema(operation: Cloud66OperationDefinition): z.ZodType {
 	return schema;
 }
 
-export function getCloud66OutputSchema(id: string): z.ZodType {
+export function getCloud66DocumentedOutputSchema(id: string): z.ZodType {
 	let schema = outputSchemaCache.get(id);
 	if (!schema) {
 		schema = buildOutputSchema(cloud66OperationFor(id));
@@ -504,6 +504,22 @@ export function cloud66SchemaEntry(id: string): {
 			return getCloud66OutputSchema(id);
 		},
 	};
+}
+
+const acknowledgement = z.object({
+	ok: z.literal(true),
+	status: z.number().int(),
+	response: z.json().optional(),
+});
+const acknowledgementSchemas = new Map<string, z.ZodType>();
+export function getCloud66OutputSchema(id: string): z.ZodType {
+	const documented = getCloud66DocumentedOutputSchema(id);
+	let output = acknowledgementSchemas.get(id);
+	if (!output) {
+		output = z.union([acknowledgement, documented]);
+		acknowledgementSchemas.set(id, output);
+	}
+	return output;
 }
 
 function lazyRecord(

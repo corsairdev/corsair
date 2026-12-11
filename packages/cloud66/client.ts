@@ -1,6 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
-import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
-import { ApiError, request } from 'corsair/http';
+import type { ApiRequestOptions } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import { cloud66Definitions, cloud66Operations } from './endpoints/manifest';
 
 /**
@@ -66,66 +66,88 @@ export type Cloud66Request = {
 	timeoutMs?: number;
 };
 
-function configFor(base: string, key: string, timeoutMs?: number) {
-	return {
-		BASE: base,
-		VERSION: '1',
-		WITH_CREDENTIALS: false,
-		CREDENTIALS: 'omit',
-		ENCODE_PATH: encodeCloud66PathValue,
-		TIMEOUT: Math.ceil(timeoutMs ?? CLOUD66_DEFAULT_TIMEOUT_MS),
-		HEADERS: {
-			Accept: 'application/json',
-			Authorization: `Bearer ${key}`,
-		},
-	} satisfies OpenAPIConfig;
+function retryAfter(response: Response): number | undefined {
+	const value = response.headers.get('Retry-After');
+	if (!value) return undefined;
+	const delay = /^\d+$/.test(value)
+		? Number(value) * 1000
+		: Date.parse(value) - Date.now();
+	return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
 }
 
-function mediaTypeFor(options: Cloud66Request): string | undefined {
-	const body = options.body;
-	if (body === undefined) return undefined;
-	return 'application/json';
-}
-
-/**
- * Sends one Cloud66 call through core's transport (a 429 is retried by
- * the vendor quota resets) and raises `ApiError` with the status.
- */
+/** Send credentials only to the configured Cloud66 HTTPS host. */
 export async function makeCloud66Request(
 	ctx: Cloud66CallContext,
 	options: Cloud66Request,
-): Promise<unknown> {
-	if (!ctx.key) {
-		throw new AuthMissingError('cloud66', 'api_key');
+) {
+	if (!ctx.key) throw new AuthMissingError('cloud66', 'api_key');
+	const key = ctx.key;
+	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) =>
+		encodeCloud66PathValue(options.pathParameters?.[name] ?? ''),
+	);
+	const url = new URL(CLOUD66_API_BASE + path);
+	for (const [name, value] of Object.entries(options.query ?? {})) {
+		for (const item of Array.isArray(value) ? value : [value])
+			url.searchParams.append(name, String(item));
 	}
-	const base = CLOUD66_API_BASE;
-	const config = configFor(base, ctx.key, options.timeoutMs);
+	const headers = new Headers(options.headers);
+	headers.set('Accept', 'application/json');
+	headers.set('Authorization', `Bearer ${key}`);
+	const body =
+		options.body === undefined ? undefined : JSON.stringify(options.body);
+	if (body !== undefined) headers.set('Content-Type', 'application/json');
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
 		path: options.pathParameters,
 		query: options.query,
-		headers: options.headers,
 		body: options.body,
-		mediaType: mediaTypeFor(options),
 	};
-	try {
-		// The published quota resets hourly. Retry at the next window.
-		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: {
-				enabled: true,
-				maxRetries: 0,
-				initialRetryDelay: 0,
-				backoffMultiplier: 1,
-				headerNames: { retryAfter: 'Retry-After' },
-			},
-		});
-	} catch (error) {
-		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base);
-		}
-		throw error;
+	const result = await fetch(url.toString(), {
+		method: options.method,
+		headers,
+		body,
+		redirect: 'error',
+		credentials: 'omit',
+		signal: AbortSignal.timeout(
+			options.timeoutMs ?? CLOUD66_DEFAULT_TIMEOUT_MS,
+		),
+	});
+	// Headers already report the write as accepted even if the connection
+	// fails while streaming the response body.
+	const raw = await result.text().catch(() => undefined);
+	if (raw === undefined && result.ok && options.method === 'GET') {
+		throw new Error('Cloud66 response body could not be read');
 	}
+	let data: unknown = raw;
+	if (raw?.trim()) {
+		try {
+			data = JSON.parse(raw);
+		} catch {
+			/* Some routes return plain text. */
+		}
+	} else {
+		data = undefined;
+	}
+	if (!result.ok) {
+		const error = new ApiError(
+			requestOptions,
+			{
+				url: CLOUD66_API_BASE + options.path,
+				status: result.status,
+				statusText: result.statusText,
+				ok: false,
+				body: data,
+			},
+			'Cloud66 request failed',
+			{ retryAfter: retryAfter(result) },
+		);
+		throw withoutRequestData(error, key);
+	}
+	return {
+		data,
+		status: result.status,
+	};
 }
 
 const REDACTED = '[REDACTED]';

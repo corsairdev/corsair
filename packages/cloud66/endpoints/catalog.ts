@@ -264,6 +264,6 @@ export const cloud66EndpointMeta = {
 	'variants.list': {
 		riskLevel: 'read',
 		description:
-			'List Application Variants through the authorised Cloud 66 account. The response carries the resource metadata.',
+			'List active, rollout, and preview application variants. Requires the redeploy scope.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof cloud66EndpointsNested>;

@@ -284,7 +284,7 @@ export type Cloud66OperationInputs = {
 	};
 };
 
-export type Cloud66OperationOutputs = {
+type DocumentedOutputs = {
 	'account.get': {
 		response?: {
 			id?: number | null;
@@ -911,4 +911,16 @@ export type Cloud66OperationOutputs = {
 			percentage?: number | null;
 		}> | null;
 	};
+};
+
+export type Cloud66Acknowledgement = {
+	ok: true;
+	status: number;
+	response?: Cloud66JsonValue;
+};
+
+export type Cloud66OperationOutputs = {
+	[Id in Cloud66OperationId]: DocumentedOutputs[Id] extends { success: true }
+		? DocumentedOutputs[Id]
+		: DocumentedOutputs[Id] | Cloud66Acknowledgement;
 };
