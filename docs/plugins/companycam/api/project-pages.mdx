@@ -1,0 +1,183 @@
+---
+title: "CompanyCam API: Project Pages"
+sidebarTitle: "Project Pages"
+description: "CompanyCam API reference for Project Pages: 2 `companycam.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CompanyCam API reference](/plugins/companycam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectPages.create`
+
+Create project pages in the connected CompanyCam account.
+
+**Risk:** `write`
+
+```ts
+await corsair.companycam.api.projectPages.create({ project_id: 123, title: 'Exterior inspection' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | — |
+| `title` | `string` | Yes | — |
+| `tiptap_content` | `object` | No | — |
+| `draft` | `boolean` | No | — |
+| `folder_id` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tiptap_content full type">
+
+```text
+{
+  type: string,
+  content: {
+    type: string,
+    attrs: {
+      sectionType: string
+    },
+    content: {
+      type: string,
+      attrs?: {
+        level: number
+      } | null,
+      content: {
+        type: string,
+        text?: string | null,
+        attrs?: {
+          photoId: string
+        } | null
+      }[]
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    project_id?: string | null,
+    type?: any | null | null,
+    title?: string | null,
+    draft?: boolean | null,
+    shared?: boolean | null,
+    share_url?: string | null,
+    access_limited?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    creator?: {
+      id?: string | null,
+      name?: string | null,
+      email_address?: string | null
+    } | null,
+    last_edited_by?: {
+      id?: string | null,
+      name?: string | null,
+      email_address?: string | null
+    } | null,
+    folder_id?: string | null | null
+  } | null,
+  errors?: any[] | null,
+  meta?: {
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`projectPages.list`
+
+List project pages available to the connected CompanyCam account.
+
+**Risk:** `read`
+
+```ts
+await corsair.companycam.api.projectPages.list({ limit: 2, project_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `draft` | `string` | No | — |
+| `limit` | `number` | No | Maximum number of records per page. Defaults to 50; values above 100 are clamped to 100. |
+| `project_id` | `number` | Yes | — |
+| `type` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    project_id?: string | null,
+    type?: string | null | null,
+    title?: string | null,
+    draft?: boolean | null,
+    shared?: boolean | null,
+    share_url?: string | null,
+    access_limited?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    creator?: {
+      id?: string | null,
+      name?: string | null,
+      email_address?: string | null
+    } | null,
+    last_edited_by?: {
+      id?: string | null,
+      name?: string | null,
+      email_address?: string | null
+    } | null,
+    folder_id?: string | null | null
+  }[] | null,
+  errors?: any[] | null,
+  meta?: {
+    next_cursor?: string | null | null,
+    prev_cursor?: string | null | null,
+    has_next?: boolean | null,
+    has_prev?: boolean | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

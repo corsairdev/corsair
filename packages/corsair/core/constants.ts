@@ -218,6 +218,7 @@ export const BaseProviders = [
 	'chilipiper',
 	'chmeetings',
 	'cincopa',
+	'circleback',
 	'circleci',
 	'claidai',
 	'clarify',
@@ -263,6 +264,7 @@ export const BaseProviders = [
 	'commcare',
 	'commercelayer',
 	'companieshouse',
+	'companycam',
 	'companyenrich',
 	'composio',
 	'configcat',
@@ -511,6 +513,7 @@ export const BaseProviders = [
 	'googlecontacts',
 	'googledocs',
 	'googledrive',
+	'googlekeep',
 	'googlemaps',
 	'googlemeet',
 	'googleplay',
@@ -920,6 +923,7 @@ export const BaseProviders = [
 	'qualtrics',
 	'quickbooks',
 	'quicknode',
+	'quire',
 	'radar',
 	'ragie',
 	'ragic',
@@ -1257,9 +1261,11 @@ export const BaseProviders = [
 	'youtube',
 	'zendesk',
 	'zendesksell',
+	'zenefits',
 	'zenrows',
 	'zenserp',
 	'zep',
+	'zeplin',
 	'zernio',
 	'zerobounce',
 	'zettle',
@@ -1500,6 +1506,7 @@ export const ProviderDisplayNames = {
 	chilipiper: 'Chili Piper',
 	chmeetings: 'ChMeetings',
 	cincopa: 'Cincopa',
+	circleback: 'Circleback',
 	circleci: 'CircleCI',
 	claidai: 'Claid.ai',
 	clarify: 'Clarify',
@@ -1545,6 +1552,7 @@ export const ProviderDisplayNames = {
 	commcare: 'CommCare',
 	commercelayer: 'Commerce Layer',
 	companieshouse: 'Companies House',
+	companycam: 'CompanyCam',
 	companyenrich: 'CompanyEnrich',
 	composio: 'Composio',
 	configcat: 'ConfigCat',
@@ -1793,6 +1801,7 @@ export const ProviderDisplayNames = {
 	googlecontacts: 'Google Contacts',
 	googledocs: 'Google Docs',
 	googledrive: 'Google Drive',
+	googlekeep: 'Google Keep',
 	googlemaps: 'Google Maps',
 	googlemeet: 'Google Meet',
 	googleplay: 'Google Play',
@@ -2202,6 +2211,7 @@ export const ProviderDisplayNames = {
 	qualtrics: 'Qualtrics',
 	quickbooks: 'QuickBooks',
 	quicknode: 'QuickNode',
+	quire: 'Quire',
 	radar: 'Radar',
 	ragie: 'Ragie',
 	ragic: 'Ragic',
@@ -2539,9 +2549,11 @@ export const ProviderDisplayNames = {
 	youtube: 'YouTube',
 	zendesk: 'Zendesk',
 	zendesksell: 'Zendesk Sell',
+	zenefits: 'TriNet HR Platform',
 	zenrows: 'ZenRows',
 	zenserp: 'Zenserp',
 	zep: 'Zep',
+	zeplin: 'Zeplin',
 	zernio: 'Zernio',
 	zerobounce: 'ZeroBounce',
 	zettle: 'PayPal Point of Sale (Zettle)',
@@ -2789,6 +2801,7 @@ export type AllProviders =
 	| 'chilipiper'
 	| 'chmeetings'
 	| 'cincopa'
+	| 'circleback'
 	| 'circleci'
 	| 'claidai'
 	| 'clarify'
@@ -2834,6 +2847,7 @@ export type AllProviders =
 	| 'commcare'
 	| 'commercelayer'
 	| 'companieshouse'
+	| 'companycam'
 	| 'companyenrich'
 	| 'composio'
 	| 'configcat'
@@ -3082,6 +3096,7 @@ export type AllProviders =
 	| 'googlecontacts'
 	| 'googledocs'
 	| 'googledrive'
+	| 'googlekeep'
 	| 'googlemaps'
 	| 'googlemeet'
 	| 'googleplay'
@@ -3491,6 +3506,7 @@ export type AllProviders =
 	| 'qualtrics'
 	| 'quickbooks'
 	| 'quicknode'
+	| 'quire'
 	| 'radar'
 	| 'ragie'
 	| 'ragic'
@@ -3828,9 +3844,11 @@ export type AllProviders =
 	| 'youtube'
 	| 'zendesk'
 	| 'zendesksell'
+	| 'zenefits'
 	| 'zenrows'
 	| 'zenserp'
 	| 'zep'
+	| 'zeplin'
 	| 'zernio'
 	| 'zerobounce'
 	| 'zettle'

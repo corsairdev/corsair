@@ -1,0 +1,2744 @@
+---
+title: "Quire API: Projects"
+sidebarTitle: "Projects"
+description: "Quire API reference for Projects: 27 `quire.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Quire API reference](/plugins/quire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addApprovalCategory
+
+`projects.addApprovalCategory`
+
+Adds an approval category to the project and returns it. A project always has the default category (`id` `""`); add more to give each its own claimers and approvers. Requires a user who is an admin of the project, and an app authorized with the *Manage profiles* permission; otherwise `403`. Example: `claimers` and `approvers` are lists of user OIDs; omit them or pass `null` for anyone, `[]` for the project's admins only. An `id` already in use in the project returns `409`; a plan without multiple approval categories, `402`.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.projects.addApprovalCategory({
+	oid: 'YxjapXXRCOYxoaiCT4tT3OQm',
+	id: 'legal',
+	name: 'Legal review',
+	approvers: ['iDsPd.QP_qM.hN.Trymukn8b'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Project OID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the category, or `compact` for just `{"id": …}`. Any other value returns `400 Bad Request`. |
+| `claimers` | `string[]` | No | (Optional) Users allowed to request approval in this category. - Omit or `null`: anyone can request. - `[]` (empty list): admins only. - List of user OIDs: those specific users. |
+| `approvers` | `string[]` | No | (Optional) Users allowed to approve, reject, or request changes in this category. - Omit or `null`: anyone can respond. - `[]` (empty list): admins only. - List of user OIDs: those specific users. |
+| `name` | `string` | Yes | Display name. |
+| `id` | `string` | Yes | Category identifier (URL-safe). Must be unique within the project. The identifier `""` is reserved for the implicit default category. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  claimers?: string[] | null,
+  approvers?: string[] | null,
+  claimerRefs?: {
+    id?: string | null,
+    oid?: string | null
+  }[] | null,
+  approverRefs?: {
+    id?: string | null,
+    oid?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addApprovalCategoryById
+
+`projects.addApprovalCategoryById`
+
+Adds an approval category to the project and returns it. A project always has the default category (`id` `""`); add more to give each its own claimers and approvers. Requires a user who is an admin of the project, and an app authorized with the *Manage profiles* permission; otherwise `403`. Example: `claimers` and `approvers` are lists of user OIDs; omit them or pass `null` for anyone, `[]` for the project's admins only. An `id` already in use in the project returns `409`; a plan without multiple approval categories, `402`.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.projects.addApprovalCategoryById({ id: 'my_project', newId: 'legal', name: 'Legal Review' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Project ID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the category, or `compact` for just `{"id": …}`. Any other value returns `400 Bad Request`. |
+| `claimers` | `string[]` | No | (Optional) Users allowed to request approval in this category. - Omit or `null`: anyone can request. - `[]` (empty list): admins only. - List of user OIDs: those specific users. |
+| `approvers` | `string[]` | No | (Optional) Users allowed to approve, reject, or request changes in this category. - Omit or `null`: anyone can respond. - `[]` (empty list): admins only. - List of user OIDs: those specific users. |
+| `name` | `string` | Yes | Display name. |
+| `newId` | `string` | Yes | Category identifier (URL-safe). Must be unique within the project. The identifier `""` is reserved for the implicit default category. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  claimers?: string[] | null,
+  approvers?: string[] | null,
+  claimerRefs?: {
+    id?: string | null,
+    oid?: string | null
+  }[] | null,
+  approverRefs?: {
+    id?: string | null,
+    oid?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addField
+
+`projects.addField`
+
+Adds a custom-field definition to the project and returns it as in `Project.fields`, plus its `name`. Requires a user who is an admin of the project, and an app authorized with the *Manage profiles* permission; otherwise `403`. A project field's `type` is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file` (`lookup` is for insights only). A key that doesn't apply to the `type`, such as `options` on a `number` field, returns `400`. Example — a single-select field with three options; each option is an object, not a plain string: A name already in use returns `409`; a field over the plan's custom-field limit returns `402`.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.projects.addField({
+	oid: 'YxjapXXRCOYxoaiCT4tT3OQm',
+	name: 'Stage',
+	type: 'select',
+	options: [{ name: 'Todo' }, { name: 'Review', color: '13' }, { name: 'Done', color: '42' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Project OID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the field definition, or `compact` for just `{"name": …}`. Any other value returns `400 Bad Request`. |
+| `percent` | `boolean` | No | (Optional, `number` only) Format the value as a percentage. |
+| `currency` | `string` | No | (Optional, `money`/`formula` only) Currency symbol. When omitted on a money field, defaults to `$`. |
+| `private` | `boolean` | No | (Optional) Hide this field and its values from guests and from the visitors of a public project or of a share link. A choice only without `viewMembers`; with it, the field is always hidden from them, so `false` is rejected with `400`. |
+| `options` | `object[]` | No | (Optional, `select` only) Options, each an object with `name` and an optional `color` — not a plain string. Example: `[{"name": "High", "color": "13"}, {"name": "Low"}]`. |
+| `lookup` | `Record<string, number>` | No | (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers. |
+| `multiple` | `boolean` | No | (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`). |
+| `hidden` | `boolean` | No | (Optional) Hide this field from the task detail panel. |
+| `clearOnDup` | `boolean` | No | (Optional) Clear this field when duplicating a task. |
+| `viewMembers` | `string[] \| null` | No | (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows. |
+| `editMembers` | `string[] \| null` | No | (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes. |
+| `locked` | `boolean` | No | (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. |
+| `withTime` | `boolean` | No | (Optional, `date` only) Include time-of-day in addition to the date. |
+| `ndecimal` | `-1 \| 0 \| 1 \| 2 \| 3` | No | (Optional, `number`/`money` only) Number of decimal digits. `-1` means no rounding. |
+| `durationFormat` | `hh:mm:ss \| hh:mm \| 1h1m \| 1h \| 1d1h \| dd:hh:mm:ss \| dd:hh:mm \| dd:hh` | No | (Optional, `duration`/`formula` only) Duration display format. |
+| `formula` | `string` | No | (Optional, `formula` only) Formula expression, at most 5,120 characters. |
+| `resultType` | `text \| number \| money \| date \| duration \| checkbox` | No | (Optional, `formula` only) Expected result type. |
+| `lookupType` | `User \| Task \| Project \| Organization` | No | (Optional, `lookup` only) Source type for lookup keys. Default: `User`. |
+| `conditionFormat` | `object \| <= \| < \| = \| != \| between \| notBetween, first?: number })[]` | No | (Optional) Conditional-format rules. Applicable to `date`, `number`, `money`, `duration`, `lookup`, and `formula` fields whose `resultType` resolves to one of those. |
+| `name` | `string` | Yes | Unique name for this field. Must be a non-empty string of at most 1,280 characters, and must not contain `}`, `"`, or `\\`. |
+| `type` | `text \| number \| money \| date \| duration \| select \| checkbox \| user \| task \| hyperlink \| email \| formula \| file \| lookup` | Yes | Field type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  color?: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="conditionFormat full type">
+
+```text
+(
+  {
+    second?: number,
+    color: string,
+    when?: past | yesterday | today | tomorrow | upcoming | last7d | next7d | lastWeek | thisWeek | nextWeek,
+    op?:
+  >= |
+> | <= | < | = | != | between | notBetween, first?: number})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  percent?: boolean | null,
+  currency?: string | null,
+  private?: boolean | null,
+  options?: {
+    color?: string | null,
+    name?: string | null
+  }[] | null,
+  lookup?: Record<string, number> | null,
+  multiple?: boolean | null,
+  hidden?: boolean | null,
+  clearOnDup?: boolean | null,
+  viewMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  editMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  withTime?: boolean | null,
+  ndecimal?: number | null,
+  durationFormat?: string | null,
+  formula?: string | null,
+  resultType?: string | null,
+  lookupType?: string | null,
+  conditionFormat?: {
+    second?: number | null,
+    color?: string | null,
+    when?: string | null,
+    op?: string | null,
+    first?: number | null
+  }[] | null,
+  editable?: boolean | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addFieldById
+
+`projects.addFieldById`
+
+Adds a custom-field definition to the project and returns it as in `Project.fields`, plus its `name`. Requires a user who is an admin of the project, and an app authorized with the *Manage profiles* permission; otherwise `403`. A project field's `type` is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file` (`lookup` is for insights only). A key that doesn't apply to the `type`, such as `options` on a `number` field, returns `400`. Example — a single-select field with three options; each option is an object, not a plain string: A name already in use returns `409`; a field over the plan's custom-field limit returns `402`.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.projects.addFieldById({
+	id: 'my_project',
+	name: 'Stage',
+	type: 'select',
+	options: [{ name: 'Todo' }, { name: 'Review', color: '13' }, { name: 'Done', color: '42' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Project ID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the field definition, or `compact` for just `{"name": …}`. Any other value returns `400 Bad Request`. |
+| `percent` | `boolean` | No | (Optional, `number` only) Format the value as a percentage. |
+| `currency` | `string` | No | (Optional, `money`/`formula` only) Currency symbol. When omitted on a money field, defaults to `$`. |
+| `private` | `boolean` | No | (Optional) Hide this field and its values from guests and from the visitors of a public project or of a share link. A choice only without `viewMembers`; with it, the field is always hidden from them, so `false` is rejected with `400`. |
+| `options` | `object[]` | No | (Optional, `select` only) Options, each an object with `name` and an optional `color` — not a plain string. Example: `[{"name": "High", "color": "13"}, {"name": "Low"}]`. |
+| `lookup` | `Record<string, number>` | No | (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers. |
+| `multiple` | `boolean` | No | (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`). |
+| `hidden` | `boolean` | No | (Optional) Hide this field from the task detail panel. |
+| `clearOnDup` | `boolean` | No | (Optional) Clear this field when duplicating a task. |
+| `viewMembers` | `string[] \| null` | No | (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows. |
+| `editMembers` | `string[] \| null` | No | (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes. |
+| `locked` | `boolean` | No | (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. |
+| `withTime` | `boolean` | No | (Optional, `date` only) Include time-of-day in addition to the date. |
+| `ndecimal` | `-1 \| 0 \| 1 \| 2 \| 3` | No | (Optional, `number`/`money` only) Number of decimal digits. `-1` means no rounding. |
+| `durationFormat` | `hh:mm:ss \| hh:mm \| 1h1m \| 1h \| 1d1h \| dd:hh:mm:ss \| dd:hh:mm \| dd:hh` | No | (Optional, `duration`/`formula` only) Duration display format. |
+| `formula` | `string` | No | (Optional, `formula` only) Formula expression, at most 5,120 characters. |
+| `resultType` | `text \| number \| money \| date \| duration \| checkbox` | No | (Optional, `formula` only) Expected result type. |
+| `lookupType` | `User \| Task \| Project \| Organization` | No | (Optional, `lookup` only) Source type for lookup keys. Default: `User`. |
+| `conditionFormat` | `object \| <= \| < \| = \| != \| between \| notBetween, first?: number })[]` | No | (Optional) Conditional-format rules. Applicable to `date`, `number`, `money`, `duration`, `lookup`, and `formula` fields whose `resultType` resolves to one of those. |
+| `name` | `string` | Yes | Unique name for this field. Must be a non-empty string of at most 1,280 characters, and must not contain `}`, `"`, or `\\`. |
+| `type` | `text \| number \| money \| date \| duration \| select \| checkbox \| user \| task \| hyperlink \| email \| formula \| file \| lookup` | Yes | Field type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  color?: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="conditionFormat full type">
+
+```text
+(
+  {
+    second?: number,
+    color: string,
+    when?: past | yesterday | today | tomorrow | upcoming | last7d | next7d | lastWeek | thisWeek | nextWeek,
+    op?:
+  >= |
+> | <= | < | = | != | between | notBetween, first?: number})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  percent?: boolean | null,
+  currency?: string | null,
+  private?: boolean | null,
+  options?: {
+    color?: string | null,
+    name?: string | null
+  }[] | null,
+  lookup?: Record<string, number> | null,
+  multiple?: boolean | null,
+  hidden?: boolean | null,
+  clearOnDup?: boolean | null,
+  viewMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  editMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  withTime?: boolean | null,
+  ndecimal?: number | null,
+  durationFormat?: string | null,
+  formula?: string | null,
+  resultType?: string | null,
+  lookupType?: string | null,
+  conditionFormat?: {
+    second?: number | null,
+    color?: string | null,
+    when?: string | null,
+    op?: string | null,
+    first?: number | null
+  }[] | null,
+  editable?: boolean | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportCsv
+
+`projects.exportCsv`
+
+Returns a CSV string containing the project, tasks, and related data. Columns are separated by `,`, or by `;` if the user's locale uses a decimal comma (e.g. `de`, `fr`). Available on the Professional plan and above; on a lower plan it returns `402` (`code` `469`). Guests, and the visitors of a public project, can't export it (`403`). Rate-limit cost: `5 + max(1, ceil(tasks / 100))` units, where `tasks` counts only the tasks matching `?status=`, not the project total — e.g. 6 for 100 tasks, 15 for 1,000. It applies only to an export that runs: one rejected with `402` for the plan costs 1 unit, like any call. See also Rate Limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.projects.exportCsv({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Project OID. |
+| `status` | `string` | No | Task status filter. Use `active` for active tasks, `completed` for completed tasks, or `all` for all tasks. Default: `all`. |
+| `merge` | `boolean` | No | Whether to merge multiple values of the same header into one column (e.g., all tags in a single column). Default: `false`. |
+| `comments` | `boolean` | No | Whether to include task comments, oldest first. Each is the author's name and when it was posted, in the user's locale and time zone, followed by a colon, a line feed and the comment, e.g. `Tom Yeh, Nov 3, 2026 14:30:\\nLooks good`. With `merge`, a task's comments are in one column, separated by a blank line; otherwise, each comment is in a column of its own. Comments without text (e.g., attachments only) are skipped. Default: `false`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportCsvById
+
+`projects.exportCsvById`
+
+Returns a CSV string containing the project, tasks, and related data. Columns are separated by `,`, or by `;` if the user's locale uses a decimal comma (e.g. `de`, `fr`). Available on the Professional plan and above; on a lower plan it returns `402` (`code` `469`). Guests, and the visitors of a public project, can't export it (`403`). Rate-limit cost: `5 + max(1, ceil(tasks / 100))` units, where `tasks` counts only the tasks matching `?status=`, not the project total — e.g. 6 for 100 tasks, 15 for 1,000. It applies only to an export that runs: one rejected with `402` for the plan costs 1 unit, like any call. See also Rate Limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.projects.exportCsvById({ id: 'my_project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Project ID. |
+| `status` | `string` | No | Task status filter. Use `active` for active tasks, `completed` for completed tasks, or `all` for all tasks. Default: `all`. |
+| `merge` | `boolean` | No | Whether to merge multiple values of the same header into one column (e.g., all tags in a single column). Default: `false`. |
+| `comments` | `boolean` | No | Whether to include task comments, oldest first. Each is the author's name and when it was posted, in the user's locale and time zone, followed by a colon, a line feed and the comment, e.g. `Tom Yeh, Nov 3, 2026 14:30:\\nLooks good`. With `merge`, a task's comments are in one column, separated by a blank line; otherwise, each comment is in a column of its own. Comments without text (e.g., attachments only) are skipped. Default: `false`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportJson
+
+`projects.exportJson`
+
+Returns a JSON map containing the project, its tasks, and related data: users, tags, external teams, sublists, documents, chats, insights, dashboards and reminders. Available on the Professional plan and above; on a lower plan it returns `402` (`code` `469`). Guests, and the visitors of a public project, can't export it (`403`). Rate-limit cost: `5 + max(1, ceil(tasks / 100))` units, where `tasks` counts only the tasks matching `?status=`, not the project total — e.g. 6 for 100 tasks, 15 for 1,000. It applies only to an export that runs: one rejected with `402` for the plan costs 1 unit, like any call. See also Rate Limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.projects.exportJson({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Project OID. |
+| `status` | `string` | No | Task status filter. Use `active` for active tasks, `completed` for completed tasks, or `all` for all tasks. Default: `all`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  version?: string | null,
+  partners?: Record<string, {
+  }>[] | null,
+  tasks?: Record<string, {
+  }>[] | null,
+  tags?: Record<string, {
+  }>[] | null,
+  users?: Record<string, {
+  }>[] | null,
+  oid?: string | null,
+  reminders?: Record<string, {
+  }>[] | null,
+  sublists?: Record<string, {
+  }>[] | null,
+  docs?: Record<string, {
+  }>[] | null,
+  chats?: Record<string, {
+  }>[] | null,
+  insights?: Record<string, {
+  }>[] | null,
+  dashboards?: Record<string, {
+  }>[] | null,
+  name?: string | null,
+  id?: string | null,
+  members?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportJsonById
+
+`projects.exportJsonById`
+
+Returns a JSON map containing the project, its tasks, and related data: users, tags, external teams, sublists, documents, chats, insights, dashboards and reminders. Available on the Professional plan and above; on a lower plan it returns `402` (`code` `469`). Guests, and the visitors of a public project, can't export it (`403`). Rate-limit cost: `5 + max(1, ceil(tasks / 100))` units, where `tasks` counts only the tasks matching `?status=`, not the project total — e.g. 6 for 100 tasks, 15 for 1,000. It applies only to an export that runs: one rejected with `402` for the plan costs 1 unit, like any call. See also Rate Limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.projects.exportJsonById({ id: 'my_project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Project ID. |
+| `status` | `string` | No | Task status filter. Use `active` for active tasks, `completed` for completed tasks, or `all` for all tasks. Default: `all`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  version?: string | null,
+  partners?: Record<string, {
+  }>[] | null,
+  tasks?: Record<string, {
+  }>[] | null,
+  tags?: Record<string, {
+  }>[] | null,
+  users?: Record<string, {
+  }>[] | null,
+  oid?: string | null,
+  reminders?: Record<string, {
+  }>[] | null,
+  sublists?: Record<string, {
+  }>[] | null,
+  docs?: Record<string, {
+  }>[] | null,
+  chats?: Record<string, {
+  }>[] | null,
+  insights?: Record<string, {
+  }>[] | null,
+  dashboards?: Record<string, {
+  }>[] | null,
+  name?: string | null,
+  id?: string | null,
+  members?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`projects.get`
+
+Returns the complete project record for the given OID. Use `-` for the user's My Tasks (personal tasks, not in any project).
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.projects.get({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Project OID, or `-` for My Tasks. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activeCount?: number | null,
+  taskCount?: number | null,
+  url?: string | null,
+  organization?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  rootCount?: number | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  subscription?: {
+    due?: string | null,
+    expired?: boolean | null,
+    plan?: string | null
+  } | null,
+  due?: string | null,
+  start?: string | null,
+  editedAt?: string | null,
+  archivedAt?: string | null,
+  publicAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  approvalCategories?: {
+    name?: string | null,
+    id?: string | null,
+    claimers?: string[] | null,
+    approvers?: string[] | null,
+    claimerRefs?: {
+      id?: string | null,
+      oid?: string | null
+    }[] | null,
+    approverRefs?: {
+      id?: string | null,
+      oid?: string | null
+    }[] | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, number> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: number | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: number | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getById
+
+`projects.getById`
+
+Returns the complete project record for the given ID. Use `-` for the user's My Tasks (personal tasks, not in any project).
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.projects.getById({ id: 'my_project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Project ID, or `-` for My Tasks. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activeCount?: number | null,
+  taskCount?: number | null,
+  url?: string | null,
+  organization?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  rootCount?: number | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  subscription?: {
+    due?: string | null,
+    expired?: boolean | null,
+    plan?: string | null
+  } | null,
+  due?: string | null,
+  start?: string | null,
+  editedAt?: string | null,
+  archivedAt?: string | null,
+  publicAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  approvalCategories?: {
+    name?: string | null,
+    id?: string | null,
+    claimers?: string[] | null,
+    approvers?: string[] | null,
+    claimerRefs?: {
+      id?: string | null,
+      oid?: string | null
+    }[] | null,
+    approverRefs?: {
+      id?: string | null,
+      oid?: string | null
+    }[] | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, number> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: number | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: number | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`projects.list`
+
+Returns projects that the current user has authorized for this application. If the user authorized My Tasks (personal tasks, not in any project) too, it is in the list as well.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | No | Whether to include archived projects. By default, archived projects are excluded. If the parameter is present without a value, `true` is assumed. |
+| `add-task` | `boolean` | No | Whether to return only projects to which you can add tasks. Default: `false`. If the parameter is present without a value, `true` is assumed. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activeCount?: number | null,
+  taskCount?: number | null,
+  url?: string | null,
+  organization?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  rootCount?: number | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  due?: string | null,
+  start?: string | null,
+  editedAt?: string | null,
+  archivedAt?: string | null,
+  publicAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  approvalCategories?: {
+    name?: string | null,
+    id?: string | null,
+    claimers?: string[] | null,
+    approvers?: string[] | null,
+    claimerRefs?: {
+      id?: string | null,
+      oid?: string | null
+    }[] | null,
+    approverRefs?: {
+      id?: string | null,
+      oid?: string | null
+    }[] | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, number> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: number | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: number | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByOrganization
+
+`projects.listByOrganization`
+
+Returns projects in the specified organization (by OID) that the current user has authorized.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.projects.listByOrganization({ organizationOid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationOid` | `string` | Yes | Organization OID. |
+| `archived` | `boolean` | No | Whether to include archived projects. By default, archived projects are excluded. If the parameter is present without a value, `true` is assumed. |
+| `add-task` | `boolean` | No | Whether to return only projects to which you can add tasks. Default: `false`. If the parameter is present without a value, `true` is assumed. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activeCount?: number | null,
+  taskCount?: number | null,
+  url?: string | null,
+  organization?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  rootCount?: number | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  due?: string | null,
+  start?: string | null,
+  editedAt?: string | null,
+  archivedAt?: string | null,
+  publicAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  approvalCategories?: {
+    name?: string | null,
+    id?: string | null,
+    claimers?: string[] | null,
+    approvers?: string[] | null,
+    claimerRefs?: {
+      id?: string | null,
+      oid?: string | null
+    }[] | null,
+    approverRefs?: {
+      id?: string | null,
+      oid?: string | null
+    }[] | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, number> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: number | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: number | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByOrganizationById
+
+`projects.listByOrganizationById`
+
+Returns projects in the specified organization (by ID) that the current user has authorized.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.projects.listByOrganizationById({ organizationId: 'my_org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | Organization ID. |
+| `archived` | `boolean` | No | Whether to include archived projects. By default, archived projects are excluded. If the parameter is present without a value, `true` is assumed. |
+| `add-task` | `boolean` | No | Whether to return only projects to which you can add tasks. Default: `false`. If the parameter is present without a value, `true` is assumed. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activeCount?: number | null,
+  taskCount?: number | null,
+  url?: string | null,
+  organization?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  rootCount?: number | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  due?: string | null,
+  start?: string | null,
+  editedAt?: string | null,
+  archivedAt?: string | null,
+  publicAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  approvalCategories?: {
+    name?: string | null,
+    id?: string | null,
+    claimers?: string[] | null,
+    approvers?: string[] | null,
+    claimerRefs?: {
+      id?: string | null,
+      oid?: string | null
+    }[] | null,
+    approverRefs?: {
+      id?: string | null,
+      oid?: string | null
+    }[] | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, number> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: number | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: number | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## moveField
+
+`projects.moveField`
+
+Moves a custom field to just before the `before` field, or to the end if `before` is omitted, and returns it as in `Project.fields`, plus its `name`. Requires a user who is an admin of the project, and an app authorized with the *Manage profiles* permission; otherwise `403`. A missing field, or a missing `before` field, returns `404`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.projects.moveField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', name: 'Stage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Project OID. |
+| `name` | `string` | Yes | Name of the field to move. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `before` | `string` | No | (Optional) Name of the field to insert before. If omitted, the field is moved to the end. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the field definition, or `compact` for just `{"name": …}`. Any other value returns `400 Bad Request`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  percent?: boolean | null,
+  currency?: string | null,
+  private?: boolean | null,
+  options?: {
+    color?: string | null,
+    name?: string | null
+  }[] | null,
+  lookup?: Record<string, number> | null,
+  multiple?: boolean | null,
+  hidden?: boolean | null,
+  clearOnDup?: boolean | null,
+  viewMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  editMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  withTime?: boolean | null,
+  ndecimal?: number | null,
+  durationFormat?: string | null,
+  formula?: string | null,
+  resultType?: string | null,
+  lookupType?: string | null,
+  conditionFormat?: {
+    second?: number | null,
+    color?: string | null,
+    when?: string | null,
+    op?: string | null,
+    first?: number | null
+  }[] | null,
+  editable?: boolean | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## moveFieldById
+
+`projects.moveFieldById`
+
+Moves a custom field to just before the `before` field, or to the end if `before` is omitted, and returns it as in `Project.fields`, plus its `name`. Requires a user who is an admin of the project, and an app authorized with the *Manage profiles* permission; otherwise `403`. A missing field, or a missing `before` field, returns `404`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.projects.moveFieldById({ id: 'my_project', name: 'Stage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Project ID. |
+| `name` | `string` | Yes | Name of the field to move. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `before` | `string` | No | (Optional) Name of the field to insert before. If omitted, the field is moved to the end. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the field definition, or `compact` for just `{"name": …}`. Any other value returns `400 Bad Request`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  percent?: boolean | null,
+  currency?: string | null,
+  private?: boolean | null,
+  options?: {
+    color?: string | null,
+    name?: string | null
+  }[] | null,
+  lookup?: Record<string, number> | null,
+  multiple?: boolean | null,
+  hidden?: boolean | null,
+  clearOnDup?: boolean | null,
+  viewMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  editMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  withTime?: boolean | null,
+  ndecimal?: number | null,
+  durationFormat?: string | null,
+  formula?: string | null,
+  resultType?: string | null,
+  lookupType?: string | null,
+  conditionFormat?: {
+    second?: number | null,
+    color?: string | null,
+    when?: string | null,
+    op?: string | null,
+    first?: number | null
+  }[] | null,
+  editable?: boolean | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeApprovalCategory
+
+`projects.removeApprovalCategory`
+
+Removes the category. Any task whose approval references this category has its approval cleared. Requires a user who is an admin of the project, and an app authorized with the *Manage profiles* permission; otherwise `403`. Returns `204 No Content`, also when the category doesn't exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.projects.removeApprovalCategory({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', catId: 'legal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Project OID. |
+| `catId` | `string` | Yes | Category id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
+
+
+
+---
+
+## removeApprovalCategoryById
+
+`projects.removeApprovalCategoryById`
+
+Removes the category. Any task whose approval references this category has its approval cleared. Requires a user who is an admin of the project, and an app authorized with the *Manage profiles* permission; otherwise `403`. Returns `204 No Content`, also when the category doesn't exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.projects.removeApprovalCategoryById({ id: 'my_project', catId: 'legal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Project ID. |
+| `catId` | `string` | Yes | Category id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
+
+
+
+---
+
+## removeField
+
+`projects.removeField`
+
+Removes the named custom field from the project, and its value from every task (for a `file` field, the files too). This can't be undone. Requires a user who is an admin of the project, and an app authorized with the *Manage profiles* permission; otherwise `403`. Returns `204 No Content`, also when the field doesn't exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.projects.removeField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', name: 'Stage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Project OID. |
+| `name` | `string` | Yes | Name of the field to remove. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
+
+
+
+---
+
+## removeFieldById
+
+`projects.removeFieldById`
+
+Removes the named custom field from the project, and its value from every task (for a `file` field, the files too). This can't be undone. Requires a user who is an admin of the project, and an app authorized with the *Manage profiles* permission; otherwise `403`. Returns `204 No Content`, also when the field doesn't exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.projects.removeFieldById({ id: 'my_project', name: 'Stage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Project ID. |
+| `name` | `string` | Yes | Name of the field to remove. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
+
+
+
+---
+
+## renameField
+
+`projects.renameField`
+
+Renames a custom field and returns it as in `Project.fields`, plus its `name` (the new name). The definition is kept, and task values move to the new name. Requires a user who is an admin of the project, and an app authorized with the *Manage profiles* permission; otherwise `403`. A missing field returns `404`; a `new-name` already in use, `409`; an invalid `new-name`, `400` — it must be non-empty, without `}`, `"` or `\`, and at most 1,280 characters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.projects.renameField({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', name: 'Stage', 'new-name': 'Phase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Project OID. |
+| `name` | `string` | Yes | Current field name. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `new-name` | `string` | Yes | New field name. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the field definition, or `compact` for just `{"name": …}`. Any other value returns `400 Bad Request`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  percent?: boolean | null,
+  currency?: string | null,
+  private?: boolean | null,
+  options?: {
+    color?: string | null,
+    name?: string | null
+  }[] | null,
+  lookup?: Record<string, number> | null,
+  multiple?: boolean | null,
+  hidden?: boolean | null,
+  clearOnDup?: boolean | null,
+  viewMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  editMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  withTime?: boolean | null,
+  ndecimal?: number | null,
+  durationFormat?: string | null,
+  formula?: string | null,
+  resultType?: string | null,
+  lookupType?: string | null,
+  conditionFormat?: {
+    second?: number | null,
+    color?: string | null,
+    when?: string | null,
+    op?: string | null,
+    first?: number | null
+  }[] | null,
+  editable?: boolean | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## renameFieldById
+
+`projects.renameFieldById`
+
+Renames a custom field and returns it as in `Project.fields`, plus its `name` (the new name). The definition is kept, and task values move to the new name. Requires a user who is an admin of the project, and an app authorized with the *Manage profiles* permission; otherwise `403`. A missing field returns `404`; a `new-name` already in use, `409`; an invalid `new-name`, `400` — it must be non-empty, without `}`, `"` or `\`, and at most 1,280 characters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.projects.renameFieldById({ id: 'my_project', name: 'Stage', 'new-name': 'Phase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Project ID. |
+| `name` | `string` | Yes | Current field name. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `new-name` | `string` | Yes | New field name. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the field definition, or `compact` for just `{"name": …}`. Any other value returns `400 Bad Request`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  percent?: boolean | null,
+  currency?: string | null,
+  private?: boolean | null,
+  options?: {
+    color?: string | null,
+    name?: string | null
+  }[] | null,
+  lookup?: Record<string, number> | null,
+  multiple?: boolean | null,
+  hidden?: boolean | null,
+  clearOnDup?: boolean | null,
+  viewMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  editMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  withTime?: boolean | null,
+  ndecimal?: number | null,
+  durationFormat?: string | null,
+  formula?: string | null,
+  resultType?: string | null,
+  lookupType?: string | null,
+  conditionFormat?: {
+    second?: number | null,
+    color?: string | null,
+    when?: string | null,
+    op?: string | null,
+    first?: number | null
+  }[] | null,
+  editable?: boolean | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`projects.update`
+
+Updates an existing project and returns the complete updated record. To archive or unarchive, set `archived: true` or `archived: false` in the body. Who may change what: `name`, `description`, `archived`, `public`, `start` and `due` need a project admin, and an app with the *Manage profiles* permission. Followers need edit access to the project (not as an external team member), and an app with the *Manage tasks* permission, except for following or unfollowing yourself. With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. A body mixing them needs the rights of each; otherwise `403`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.projects.update({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', public: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Project OID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the full record, or `compact` for just `{"oid": …, "id": …}`. Any other value returns `400 Bad Request`. |
+| `public` | `boolean` | No | (Optional) Public toggle. Specify true to make this project public; specify false to make it private. Making it public needs a plan with public projects; otherwise `402` (`code` `469`). |
+| `description` | `string` | No | (Optional) New description for this project (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `due` | `string \| null` | No | (Optional) Target due date for this project: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`. `null` clears it. Needs a project admin. |
+| `start` | `string` | No | (Optional) Target start date for this project: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`. `null` clears it. Needs a project admin. |
+| `followers` | `string[]` | No | (Optional) Followers to replace the current followers of this project (OID, ID, or email). This replaces all existing followers. To modify incrementally, use `addFollowers` or `removeFollowers`. Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` / `"app\|team"` / `"app\|team\|channel"` / `"app\|/path"` (the application). With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. |
+| `addFollowers` | `string[]` | No | (Optional) Followers to add to this project (OID, ID, or email). Special values: - "me": the current user follows the project - "app": the application follows (receives notifications) App follower syntax: - `app\|team` or `app\|team\|channel` - `app\|/path` → appended to the hook URL when invoking the registered hook. Example: hook `https://super.app/hooks/standard` + follower `app\|/soc1/33456/a7` → `https://super.app/hooks/standard/soc1/33456/a7` With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. |
+| `removeFollowers` | `string[]` | No | (Optional) Followers to remove from this project (OID, ID, or email). Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` / `"app\|team"` / `"app\|team\|channel"` / `"app\|/path"` (the application). With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. |
+| `archived` | `boolean` | No | (Optional) Archive toggle. Specify true to archive this project; specify false to unarchive. |
+| `name` | `string` | No | (Optional) New display name for this project (Markdown supported). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activeCount?: number | null,
+  taskCount?: number | null,
+  url?: string | null,
+  organization?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  rootCount?: number | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  due?: string | null,
+  start?: string | null,
+  editedAt?: string | null,
+  archivedAt?: string | null,
+  publicAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  approvalCategories?: {
+    name?: string | null,
+    id?: string | null,
+    claimers?: string[] | null,
+    approvers?: string[] | null,
+    claimerRefs?: {
+      id?: string | null,
+      oid?: string | null
+    }[] | null,
+    approverRefs?: {
+      id?: string | null,
+      oid?: string | null
+    }[] | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, number> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: number | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: number | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateApprovalCategory
+
+`projects.updateApprovalCategory`
+
+Partial update: any of `name`, `claimers`, or `approvers` may be supplied; omitted keys preserve their current values. At least one key must be present, or it returns `400`. `claimers` and `approvers` are lists of user OIDs; omit them or pass `null` for anyone, `[]` for the project's admins only. Requires a user who is an admin of the project, and an app authorized with the *Manage profiles* permission; otherwise `403`. Response body is the updated category, or an empty object if the category no longer exists (e.g. removed concurrently). A plan without approvals returns `402`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.projects.updateApprovalCategory({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm', catId: 'legal', name: 'Legal Review' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Project OID. |
+| `catId` | `string` | Yes | Category id. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the category, or `compact` for just `{"id": …}`. Any other value returns `400 Bad Request`. |
+| `claimers` | `string[]` | No | (Optional) New claimers list — users allowed to request approval in this category. - `null`: anyone can request. - `[]` (empty list): admins only. - List of user OIDs: those specific users. |
+| `approvers` | `string[]` | No | (Optional) New approvers list — users allowed to approve, reject, or request changes in this category. - `null`: anyone can respond. - `[]` (empty list): admins only. - List of user OIDs: those specific users. |
+| `name` | `string` | No | (Optional) New display name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  claimers?: string[] | null,
+  approvers?: string[] | null,
+  claimerRefs?: {
+    id?: string | null,
+    oid?: string | null
+  }[] | null,
+  approverRefs?: {
+    id?: string | null,
+    oid?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateApprovalCategoryById
+
+`projects.updateApprovalCategoryById`
+
+Partial update: any of `name`, `claimers`, or `approvers` may be supplied; omitted keys preserve their current values. At least one key must be present, or it returns `400`. `claimers` and `approvers` are lists of user OIDs; omit them or pass `null` for anyone, `[]` for the project's admins only. Requires a user who is an admin of the project, and an app authorized with the *Manage profiles* permission; otherwise `403`. Response body is the updated category, or an empty object if the category no longer exists (e.g. removed concurrently). A plan without approvals returns `402`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.projects.updateApprovalCategoryById({ id: 'my_project', catId: 'legal', name: 'Legal Review' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Project ID. |
+| `catId` | `string` | Yes | Category id. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the category, or `compact` for just `{"id": …}`. Any other value returns `400 Bad Request`. |
+| `claimers` | `string[]` | No | (Optional) New claimers list — users allowed to request approval in this category. - `null`: anyone can request. - `[]` (empty list): admins only. - List of user OIDs: those specific users. |
+| `approvers` | `string[]` | No | (Optional) New approvers list — users allowed to approve, reject, or request changes in this category. - `null`: anyone can respond. - `[]` (empty list): admins only. - List of user OIDs: those specific users. |
+| `name` | `string` | No | (Optional) New display name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  claimers?: string[] | null,
+  approvers?: string[] | null,
+  claimerRefs?: {
+    id?: string | null,
+    oid?: string | null
+  }[] | null,
+  approverRefs?: {
+    id?: string | null,
+    oid?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateById
+
+`projects.updateById`
+
+Updates an existing project and returns the complete updated record. To archive or unarchive, set `archived: true` or `archived: false` in the body. Who may change what: `name`, `description`, `archived`, `public`, `start` and `due` need a project admin, and an app with the *Manage profiles* permission. Followers need edit access to the project (not as an external team member), and an app with the *Manage tasks* permission, except for following or unfollowing yourself. With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. A body mixing them needs the rights of each; otherwise `403`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.projects.updateById({ id: 'my_project', public: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Project ID. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the full record, or `compact` for just `{"oid": …, "id": …}`. Any other value returns `400 Bad Request`. |
+| `public` | `boolean` | No | (Optional) Public toggle. Specify true to make this project public; specify false to make it private. Making it public needs a plan with public projects; otherwise `402` (`code` `469`). |
+| `description` | `string` | No | (Optional) New description for this project (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `due` | `string \| null` | No | (Optional) Target due date for this project: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`. `null` clears it. Needs a project admin. |
+| `start` | `string` | No | (Optional) Target start date for this project: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`. `null` clears it. Needs a project admin. |
+| `followers` | `string[]` | No | (Optional) Followers to replace the current followers of this project (OID, ID, or email). This replaces all existing followers. To modify incrementally, use `addFollowers` or `removeFollowers`. Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` / `"app\|team"` / `"app\|team\|channel"` / `"app\|/path"` (the application). With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. |
+| `addFollowers` | `string[]` | No | (Optional) Followers to add to this project (OID, ID, or email). Special values: - "me": the current user follows the project - "app": the application follows (receives notifications) App follower syntax: - `app\|team` or `app\|team\|channel` - `app\|/path` → appended to the hook URL when invoking the registered hook. Example: hook `https://super.app/hooks/standard` + follower `app\|/soc1/33456/a7` → `https://super.app/hooks/standard/soc1/33456/a7` With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. |
+| `removeFollowers` | `string[]` | No | (Optional) Followers to remove from this project (OID, ID, or email). Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` / `"app\|team"` / `"app\|team\|channel"` / `"app\|/path"` (the application). With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. |
+| `archived` | `boolean` | No | (Optional) Archive toggle. Specify true to archive this project; specify false to unarchive. |
+| `name` | `string` | No | (Optional) New display name for this project (Markdown supported). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activeCount?: number | null,
+  taskCount?: number | null,
+  url?: string | null,
+  organization?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  rootCount?: number | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  due?: string | null,
+  start?: string | null,
+  editedAt?: string | null,
+  archivedAt?: string | null,
+  publicAt?: string | null,
+  followers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  attachments?: {
+    type?: number | null,
+    url?: string | null,
+    length?: number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  approvalCategories?: {
+    name?: string | null,
+    id?: string | null,
+    claimers?: string[] | null,
+    approvers?: string[] | null,
+    claimerRefs?: {
+      id?: string | null,
+      oid?: string | null
+    }[] | null,
+    approverRefs?: {
+      id?: string | null,
+      oid?: string | null
+    }[] | null,
+    createdAt?: string | null,
+    createdBy?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    } | null
+  }[] | null,
+  fields?: Record<string, {
+    percent?: boolean | null,
+    currency?: string | null,
+    private?: boolean | null,
+    options?: {
+      color?: string | null,
+      name?: string | null
+    }[] | null,
+    lookup?: Record<string, number> | null,
+    multiple?: boolean | null,
+    hidden?: boolean | null,
+    clearOnDup?: boolean | null,
+    viewMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    editMembers?: {
+      url?: string | null,
+      id?: string | null,
+      image?: string | null,
+      iconColor?: string | null,
+      name?: string | null,
+      oid?: string | null
+    }[] | null,
+    locked?: boolean | null,
+    withTime?: boolean | null,
+    ndecimal?: number | null,
+    durationFormat?: string | null,
+    formula?: string | null,
+    resultType?: string | null,
+    lookupType?: string | null,
+    conditionFormat?: {
+      second?: number | null,
+      color?: string | null,
+      when?: string | null,
+      op?: string | null,
+      first?: number | null
+    }[] | null,
+    editable?: boolean | null,
+    type?: string | null
+  }> | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateField
+
+`projects.updateField`
+
+Updates the named custom field's definition and returns it as in `Project.fields`, plus its `name`. `type` is immutable: if supplied, it must match the current type. Omitted keys, flags such as `hidden` and `locked` included, keep their current values. A key that doesn't apply to the field's type returns `400`. `options` and `conditionFormat` replace the whole list, and `[]` removes every entry. To rename a `select` option, give its current name in `from`; tasks set to it get the new name. Example — rename `High` to `Critical` and keep `Low`: Without `from`, nothing is treated as a rename: a current option that no entry names, in `name` or `from`, is removed, and tasks set to it lose that value. An entry without `color` keeps the current color of the option it matches; a new option gets one assigned. A `from` that names no current option, two entries matching the same option (by `name` or `from`), a duplicate `name`, or a `name` over 1,280 characters returns `400`. Requires a user who is an admin of the project, and an app authorized with the *Manage profiles* permission; otherwise `403`. Example — hide the field and lock its values: `{"hidden": true, "locked": true}`. To rename a field, use `PUT /project/rename-field/id/{projectId}?name={fieldName}&new-name={newName}`; to reorder, `PUT /project/move-field/id/{projectId}?name={fieldName}`. A missing field returns `404`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.projects.updateField({
+	oid: 'YxjapXXRCOYxoaiCT4tT3OQm',
+	name: 'Stage',
+	percent: false,
+	options: [{ name: 'Low' }, { name: 'Critical', from: 'High' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | Project OID. |
+| `name` | `string` | Yes | Name of the field to update. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the field definition, or `compact` for just `{"name": …}`. Any other value returns `400 Bad Request`. |
+| `percent` | `boolean` | No | (Optional, `number` only) Format the value as a percentage. |
+| `currency` | `string` | No | (Optional, `money`/`formula` only) Currency symbol. Pass `$` to reset a money field to its default. |
+| `private` | `boolean` | No | (Optional) Hide this field and its values from guests and from the visitors of a public project or of a share link. A choice only without `viewMembers`; with it, the field is always hidden from them, so `false` is rejected with `400`. |
+| `options` | `object[]` | No | (Optional, `select` only) Replacement option list, each an object with `name`, an optional `color`, and an optional `from`. It replaces the entire set; `[]` removes every option. To rename an option, give its current name in `from`, e.g. `{"name": "Critical", "from": "High"}`; tasks set to it get the new name. Without `from`, nothing is treated as a rename: a current option that no entry names, in `name` or `from`, is removed, and tasks set to it lose that value. An entry without `color` keeps the current color of the option it matches (by `from`, else by `name`). |
+| `lookup` | `Record<string, number>` | No | (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity. Replaces the entire map. |
+| `multiple` | `boolean` | No | (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`). |
+| `hidden` | `boolean` | No | (Optional) Hide this field from the task detail panel. |
+| `clearOnDup` | `boolean` | No | (Optional) Clear this field when duplicating a task. |
+| `viewMembers` | `string[] \| null` | No | (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows. |
+| `editMembers` | `string[] \| null` | No | (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes. |
+| `locked` | `boolean` | No | (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. |
+| `withTime` | `boolean` | No | (Optional, `date` only) Include time-of-day in addition to the date. |
+| `ndecimal` | `-1 \| 0 \| 1 \| 2 \| 3` | No | (Optional, `number`/`money` only) Number of decimal digits. `-1` means no rounding. |
+| `durationFormat` | `hh:mm:ss \| hh:mm \| 1h1m \| 1h \| 1d1h \| dd:hh:mm:ss \| dd:hh:mm \| dd:hh` | No | (Optional, `duration`/`formula` only) Duration display format. |
+| `formula` | `string` | No | (Optional, `formula` only) Formula expression, at most 5,120 characters. |
+| `resultType` | `text \| number \| money \| date \| duration \| checkbox` | No | (Optional, `formula` only) Expected result type. |
+| `lookupType` | `User \| Task \| Project \| Organization` | No | (Optional, `lookup` only) Source type for lookup keys. |
+| `conditionFormat` | `object \| <= \| < \| = \| != \| between \| notBetween, first?: number })[]` | No | (Optional) Replacement conditional-format rules. It replaces the entire list; `[]` removes every rule. |
+| `type` | `text \| number \| money \| date \| duration \| select \| checkbox \| user \| task \| hyperlink \| email \| formula \| file \| lookup` | No | (Optional) Field type. Immutable on update — if supplied, must match the existing field's type. Usually omitted; include only to verify the stored type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  from?: string,
+  color?: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="conditionFormat full type">
+
+```text
+(
+  {
+    second?: number,
+    color: string,
+    when?: past | yesterday | today | tomorrow | upcoming | last7d | next7d | lastWeek | thisWeek | nextWeek,
+    op?:
+  >= |
+> | <= | < | = | != | between | notBetween, first?: number})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  percent?: boolean | null,
+  currency?: string | null,
+  private?: boolean | null,
+  options?: {
+    color?: string | null,
+    name?: string | null
+  }[] | null,
+  lookup?: Record<string, number> | null,
+  multiple?: boolean | null,
+  hidden?: boolean | null,
+  clearOnDup?: boolean | null,
+  viewMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  editMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  withTime?: boolean | null,
+  ndecimal?: number | null,
+  durationFormat?: string | null,
+  formula?: string | null,
+  resultType?: string | null,
+  lookupType?: string | null,
+  conditionFormat?: {
+    second?: number | null,
+    color?: string | null,
+    when?: string | null,
+    op?: string | null,
+    first?: number | null
+  }[] | null,
+  editable?: boolean | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateFieldById
+
+`projects.updateFieldById`
+
+Updates the named custom field's definition and returns it as in `Project.fields`, plus its `name`. `type` is immutable: if supplied, it must match the current type. Omitted keys, flags such as `hidden` and `locked` included, keep their current values. A key that doesn't apply to the field's type returns `400`. `options` and `conditionFormat` replace the whole list, and `[]` removes every entry. To rename a `select` option, give its current name in `from`; tasks set to it get the new name. Example — rename `High` to `Critical` and keep `Low`: Without `from`, nothing is treated as a rename: a current option that no entry names, in `name` or `from`, is removed, and tasks set to it lose that value. An entry without `color` keeps the current color of the option it matches; a new option gets one assigned. A `from` that names no current option, two entries matching the same option (by `name` or `from`), a duplicate `name`, or a `name` over 1,280 characters returns `400`. Requires a user who is an admin of the project, and an app authorized with the *Manage profiles* permission; otherwise `403`. Example — hide the field and lock its values: `{"hidden": true, "locked": true}`. To rename a field, use `PUT /project/rename-field/id/{projectId}?name={fieldName}&new-name={newName}`; to reorder, `PUT /project/move-field/id/{projectId}?name={fieldName}`. A missing field returns `404`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.projects.updateFieldById({
+	id: 'my_project',
+	name: 'Stage',
+	percent: false,
+	options: [{ name: 'Low' }, { name: 'Critical', from: 'High' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Project ID. |
+| `name` | `string` | Yes | Name of the field to update. Percent-encode it, e.g. `Billable%20Amount` for `Billable Amount`; a `+` in the name must be `%2B`, since `+` means a space in a query. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) for the field definition, or `compact` for just `{"name": …}`. Any other value returns `400 Bad Request`. |
+| `percent` | `boolean` | No | (Optional, `number` only) Format the value as a percentage. |
+| `currency` | `string` | No | (Optional, `money`/`formula` only) Currency symbol. Pass `$` to reset a money field to its default. |
+| `private` | `boolean` | No | (Optional) Hide this field and its values from guests and from the visitors of a public project or of a share link. A choice only without `viewMembers`; with it, the field is always hidden from them, so `false` is rejected with `400`. |
+| `options` | `object[]` | No | (Optional, `select` only) Replacement option list, each an object with `name`, an optional `color`, and an optional `from`. It replaces the entire set; `[]` removes every option. To rename an option, give its current name in `from`, e.g. `{"name": "Critical", "from": "High"}`; tasks set to it get the new name. Without `from`, nothing is treated as a rename: a current option that no entry names, in `name` or `from`, is removed, and tasks set to it lose that value. An entry without `color` keeps the current color of the option it matches (by `from`, else by `name`). |
+| `lookup` | `Record<string, number>` | No | (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity. Replaces the entire map. |
+| `multiple` | `boolean` | No | (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`). |
+| `hidden` | `boolean` | No | (Optional) Hide this field from the task detail panel. |
+| `clearOnDup` | `boolean` | No | (Optional) Clear this field when duplicating a task. |
+| `viewMembers` | `string[] \| null` | No | (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows. |
+| `editMembers` | `string[] \| null` | No | (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes. |
+| `locked` | `boolean` | No | (Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system. |
+| `withTime` | `boolean` | No | (Optional, `date` only) Include time-of-day in addition to the date. |
+| `ndecimal` | `-1 \| 0 \| 1 \| 2 \| 3` | No | (Optional, `number`/`money` only) Number of decimal digits. `-1` means no rounding. |
+| `durationFormat` | `hh:mm:ss \| hh:mm \| 1h1m \| 1h \| 1d1h \| dd:hh:mm:ss \| dd:hh:mm \| dd:hh` | No | (Optional, `duration`/`formula` only) Duration display format. |
+| `formula` | `string` | No | (Optional, `formula` only) Formula expression, at most 5,120 characters. |
+| `resultType` | `text \| number \| money \| date \| duration \| checkbox` | No | (Optional, `formula` only) Expected result type. |
+| `lookupType` | `User \| Task \| Project \| Organization` | No | (Optional, `lookup` only) Source type for lookup keys. |
+| `conditionFormat` | `object \| <= \| < \| = \| != \| between \| notBetween, first?: number })[]` | No | (Optional) Replacement conditional-format rules. It replaces the entire list; `[]` removes every rule. |
+| `type` | `text \| number \| money \| date \| duration \| select \| checkbox \| user \| task \| hyperlink \| email \| formula \| file \| lookup` | No | (Optional) Field type. Immutable on update — if supplied, must match the existing field's type. Usually omitted; include only to verify the stored type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  from?: string,
+  color?: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="conditionFormat full type">
+
+```text
+(
+  {
+    second?: number,
+    color: string,
+    when?: past | yesterday | today | tomorrow | upcoming | last7d | next7d | lastWeek | thisWeek | nextWeek,
+    op?:
+  >= |
+> | <= | < | = | != | between | notBetween, first?: number})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  percent?: boolean | null,
+  currency?: string | null,
+  private?: boolean | null,
+  options?: {
+    color?: string | null,
+    name?: string | null
+  }[] | null,
+  lookup?: Record<string, number> | null,
+  multiple?: boolean | null,
+  hidden?: boolean | null,
+  clearOnDup?: boolean | null,
+  viewMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  editMembers?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  locked?: boolean | null,
+  withTime?: boolean | null,
+  ndecimal?: number | null,
+  durationFormat?: string | null,
+  formula?: string | null,
+  resultType?: string | null,
+  lookupType?: string | null,
+  conditionFormat?: {
+    second?: number | null,
+    color?: string | null,
+    when?: string | null,
+    op?: string | null,
+    first?: number | null
+  }[] | null,
+  editable?: boolean | null,
+  type?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
