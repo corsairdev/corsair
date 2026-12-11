@@ -137,28 +137,31 @@ it('acknowledges an empty successful inventory read', async () => {
 	});
 });
 
-it('applies a regional option to stored credentials and uses the account secrets', async () => {
-	const scoped = {
-		get_client_id: jest.fn().mockResolvedValue('selected-id'),
-		get_client_secret: jest.fn().mockResolvedValue('selected-secret'),
-	};
-	const fetcher = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json({ access_token: key, expires_in: 3600 }),
+it.each(['default', 'north'])(
+	'applies a regional option to stored credentials for tenant %s',
+	async (tenant) => {
+		const scoped = {
+			get_client_id: jest.fn().mockResolvedValue('selected-id'),
+			get_client_secret: jest.fn().mockResolvedValue('selected-secret'),
+		};
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ access_token: key, expires_in: 3600 }),
+			);
+		await createNinjaOneConnectionResolver().resolve(
+			tenant,
+			{ region: 'eu' },
+			scoped,
 		);
-	await createNinjaOneConnectionResolver().resolve(
-		'default',
-		{ region: 'eu' },
-		scoped,
-	);
-	expect(String(fetcher.mock.calls[0]?.[0])).toBe(host + '/oauth/token');
-	expect(
-		new URLSearchParams(String(fetcher.mock.calls[0]?.[1]?.body)).get(
-			'client_id',
-		),
-	).toBe('selected-id');
-});
+		expect(String(fetcher.mock.calls[0]?.[0])).toBe(host + '/oauth/token');
+		expect(
+			new URLSearchParams(String(fetcher.mock.calls[0]?.[1]?.body)).get(
+				'client_id',
+			),
+		).toBe('selected-id');
+	},
+);
 
 it('does not wait for a replacement exchange when invalidating an old key', async () => {
 	const resolve = createNinjaOneConnectionResolver();
@@ -255,4 +258,21 @@ it('uses factory credentials for an empty default key manager only', async () =>
 			'endpoint',
 		),
 	).rejects.toThrow();
+});
+
+it('requires a stored or configured region when using stored credentials', async () => {
+	const send = jest.spyOn(globalThis, 'fetch');
+	const resolve = createNinjaOneConnectionResolver();
+	await expect(
+		resolve.resolve(
+			'north',
+			{},
+			{
+				get_region: async () => null,
+				get_client_id: async () => 'stored-id',
+				get_client_secret: async () => 'stored-secret',
+			},
+		),
+	).rejects.toThrow('Use the NinjaOne region');
+	expect(send).not.toHaveBeenCalled();
 });

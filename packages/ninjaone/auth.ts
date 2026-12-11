@@ -132,12 +132,13 @@ export function createNinjaOneConnectionResolver() {
 				stored(keys?.get_client_id),
 				stored(keys?.get_client_secret),
 			]);
-			const [clientId, clientSecret] =
-				tenant === 'default' && !storedId && !storedSecret
-					? [options.clientId, options.clientSecret]
-					: [storedId, storedSecret];
+			const useFactoryCredentials =
+				tenant === 'default' && !storedId && !storedSecret;
+			const [clientId, clientSecret] = useFactoryCredentials
+				? [options.clientId, options.clientSecret]
+				: [storedId, storedSecret];
 			const parsedRegion = regionSchema.safeParse(
-				region ?? (tenant === 'default' ? options.region : undefined) ?? 'us',
+				region ?? options.region ?? (useFactoryCredentials ? 'us' : undefined),
 			);
 			if (!parsedRegion.success)
 				throw new AuthMissingError(
