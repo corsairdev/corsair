@@ -380,17 +380,22 @@ it('uses configured credentials with an empty database and prefers saved credent
 		await account.keys.issue_new_dek();
 		await expect(account.keys.get_api_key()).resolves.toBeNull();
 		await account.api.employees.get({ employeeId: EMPLOYEE });
+		await account.keys.set_api_key('   ');
+		await account.keys.set_subscription_key('   ');
+		await account.api.employees.get({ employeeId: EMPLOYEE });
 		await account.keys.set_api_key('mock-stored-credential');
 		await account.keys.set_subscription_key('mock-stored-secondary-credential');
 		await account.api.employees.get({ employeeId: EMPLOYEE });
-		expect(fetch).toHaveBeenCalledTimes(3);
-		const [uninitialized, fallback, saved] = fetch.mock.calls.map(
+		expect(fetch).toHaveBeenCalledTimes(4);
+		const [uninitialized, fallback, blank, saved] = fetch.mock.calls.map(
 			([, init]) => new Headers(init?.headers),
 		);
 		expect(uninitialized?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
 		expect(fallback?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+		expect(blank?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
 		expect(saved?.get('Authorization')).toBe('Bearer mock-stored-credential');
 		expect(fallback?.get('Ocp-Apim-Subscription-Key')).toBe(SUBSCRIPTION);
+		expect(blank?.get('Ocp-Apim-Subscription-Key')).toBe(SUBSCRIPTION);
 		expect(saved?.get('Ocp-Apim-Subscription-Key')).toBe(
 			'mock-stored-secondary-credential',
 		);
