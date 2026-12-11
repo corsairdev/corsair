@@ -1,0 +1,102 @@
+---
+title: "Spendesk API: Accounting"
+sidebarTitle: "Accounting"
+description: "Spendesk API reference for Accounting: 2 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getExportStatus
+
+`accounting.getExportStatus`
+
+Returns entity IDs filtered by export status within the given date range. A maximum date range of 1 year is allowed. Export status data is cached for up to 24 hours. Changes, including those made through the API, can take up to 24 hours to appear. Pass `include=externalIds` to also get the ID each exported entity received in the external system (ERP), such as the ERP document number. It is opt-in and comes from the same lookup, so it shares the cache above. Only entities exported with an ID returned by the external system appear: file-based exports, and entities exported before external IDs were recorded, have none. Some native integrations do not record one either (Xero bank fees, QuickBooks settlements, DATEV settlements and wallet loads), and Xero settlements that were already paid carry the literal ID `unknown`. `source` reads `public_api` only for IDs written with provider `PublicApi`; an ID written through the API under another provider (e.g. pennylane) reads back as `native_integration`.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.accounting.getExportStatus({ entityType: 'payable', status: 'exported' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `payable \| settlementAllocation \| walletLoad \| bankFee` | Yes | — |
+| `from` | `string` | No | Start of the date range (ISO 8601). Defaults to now minus 2 months, or 2 months before `to` if `to` is provided. |
+| `to` | `string` | No | End of the date range (ISO 8601). Defaults to now. |
+| `status` | `exported \| notExported` | Yes | — |
+| `include` | `externalIds[]` | No | Extra data to embed in the response. `externalIds` adds the top-level `externalIds` list; it is opt-in. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entityIds?: string[] | null,
+  entityType?: string | null,
+  externalIds?: {
+    entityId?: string | null,
+    externalId?: string | null,
+    provider?: string | null | null,
+    source?: string | null,
+    timestamp?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refreshSettings
+
+`accounting.refreshSettings`
+
+Allowed Scopes: `experimental:chart-of-accounts:write` Triggers a refresh of the company's accounting integration settings, pulling accounts, tax accounts, analytical fields, suppliers, employees and currencies from the connected accounting software. The refresh runs asynchronously: a 202 means it was accepted, not that the refreshed data is available yet. Refreshes are throttled per company, so a second call made shortly after a successful one returns 429 with a `Retry-After` header. Accounting integrations that have no settings synchronisation return 409.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.accounting.refreshSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  outcome?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

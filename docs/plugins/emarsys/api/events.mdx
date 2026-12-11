@@ -1,0 +1,482 @@
+---
+title: "SAP Emarsys API: Events"
+sidebarTitle: "Events"
+description: "SAP Emarsys API reference for Events: 8 `emarsys.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SAP Emarsys API reference](/plugins/emarsys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Creates an external event with the specified name in order to allow your external program, such as a CMS or CRM to trigger an Emarsys event.
+
+**Risk:** `write`
+
+```ts
+await corsair.emarsys.api.events.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the external event. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`events.delete`
+
+Deletes an external event. Note: Deleting an event has no effect on any programs or email campaigns linked to the event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.events.delete({ eventId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `number` | Yes | The identifier of the external event. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: string | number | {
+    ?: {
+    } | null
+  } | null | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`events.get`
+
+Returns the name of the external event specified by its identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.events.get({ eventId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `number` | Yes | The identifier of the external event. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`events.list`
+
+Lists external event names and identifiers. Use the returned identifiers to trigger emails or programs.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.events.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    name?: string | null,
+    created?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUsesOfExternalEvent
+
+`events.listUsesOfExternalEvent`
+
+Lists the identifiers of the automation programs and emails that the specified external event triggers or is used in. Returns Automation Center and Interactions program identifiers and email identifiers. Note: Emails must be in the *launched* state in order to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.emarsys.api.events.listUsesOfExternalEvent({ eventId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `number` | Yes | The identifier of the external event. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    program_ids?: number[] | null,
+    email_ids?: number[] | null,
+    interactions_program_ids?: string[] | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## trigger
+
+`events.trigger`
+
+Activates a named external event trigger for a specified contact. ### `event_time` parameter If the `event_time` parameter is added to the request, it will be used as the time of event in Interactions. The parameter has to be in one of the following formats: - 2007-03-01T13:00:00Z - 2007-03-01T13:00:00.000Z. If the `event_time` is not provided, we will continue to use the time when the event was processed by Emarsys. If invalid `event_time` is provided (it is set, but not matching the above formats), an error will be provided and the event will not trigger either emails, Automation Center programs, or be used in Interactions. The `event_time` parameter is checked at the same level as `trigger_id`, e.g. in the first level for single contact case and within the contacts array for the batch use case. For more information on the new parameter, please contact Emarsys Support. &gt;Note: The optional field `trigger_id` is used for deduplication that you can define for each trigger. If an event is sent multiple times with the same `trigger_id`, only the first one will be processed. If these IDs differ or are missing, the triggers are considered different and all of them will be processed. From May 15, 2023 on, this change also applies to Automation Center programs starting with the External Event entry point that contains Send email nodes. Please make sure that you use this field appropriately until the mentioned date. Programs using the `trigger_id` field inappropriately might result in unique events being dropped. For further assistance, please contact your Client Success Manager. ### Prerequisites - If you synchronize your contact data using your own unique identifier in your system, a custom contact field `externalId` must exist as the external identifier. To create one, use the Create a field endpoint or go to Admin &gt; Field Editor &gt; New in the Emarsys application. For details on contact identifiers, see Concepts. &gt;Note: Using external field identifiers is the recommended method for identifying contacts. However, you can use other Emasys system fields as well, such as email. For details, see Contact system fields. - The specified contact must exist in the Emarsys database to trigger an event. - The external event has been created using the API endpoint Create an External Event, or in the Emarsys application. See Using External Events for details. - The field identifier is required to create contacts with custom fields. List the field identifiers at the List available fields endpoint or go to Admin &gt; Field Editor in the Emarsys application. Notes - The maximum number of objects per request is 1000. - Do not use the `ems_event_time` key under `data` as this is reserved for internal use. Values sent with this key are ignored. - New to triggered emails? See Triggered Email - Overview for an introduction. - For further information about creating emails with transaction-specific content, see Creating Transactional Emails. - For the list of possible campaign-related placeholders, see Email personalization placeholders. ### Payload Structure &gt;Note: The payload size of external events is limited to 1 MB. You can trigger an event in different ways as a single or batch request, depending on the content of the email. - Global variables are accessible in the entire content of the email, and useful for defining general properties, such the as name of your customer. - The scope of section variables are limited to the defined section group. Each section variable in the group adds a copy of the referenced content. - Emarsys Scripting Language (ESL) variables allow you to define custom content, but not compatible with section groups. The `data` element of the payload contains the variables of the mail, as follows: | Variable Type | Description | Restrictions | | --- | --- | --- | global | Contains variables of global scope of the email. | Applies to all variants. | | &#123;section_group_name&#125; | Contains variables of the named section group. | Can be paired with global variables, but mutually exclusive with ESL variables. | | &#123;twig_variable&#125; | Contains ESL variables. | Can be paired with global variables, but mutually exclusive with section variables. | The payload structure also depends on whether the request is a single or batch call. The following examples show all variants. Note: The definition below and the interactive demo feature illustrates a batch call. ```json { "key_id": 3, "external_id": "test@example.com", "data": { "section_group1": [ { "section_variable1": "some_value", "section_variable2": "another_value" }, { "section_variable1": "yet_another_value", "section_variable2": "one_more_value" } ], "global": { "global_variable1": "global_value", "global_variable2": "another_global_value" } }, "attachment": [ { "filename": "example.pdf", "data": "ZXhhbXBsZQo=" } ] } ``` ```json { "key_id": 3, "external_id": "test@example.com", "data": { "global": { "global_variable1": "global_value", "global_variable2": "another_global_value" }, "twig_variable1": "first_value", "twig_variable2": "another_value" }, "attachment": [ { "filename": "example.pdf", "data": "ZXhhbXBsZQo=" } ] } ``` ```json { "key_id": 3, "contacts": [ { "external_id": "test@example.com", "data": { "section_group1": [ { "section_variable1": "some_value", "section_variable2": "another_value" }, { "section_variable1": "yet_another_value", "section_variable2": "one_more_value" } ], "global": { "global_variable1": "global_value", "global_variable2": "another_global_value" } }, "attachment": [ { "filename": "example.pdf", "data": "ZXhhbXBsZQo=" } ] } ] } ``` ```json { "key_id": 3, "contacts": [ { "external_id": "test@example.com", "data": { "global": { "global_variable1": "global_value", "global_variable2": "another_global_value" }, "twig_variable1": "first_value", "twig_variable2": "another_value" }, "attachment": [ { "filename": "example.pdf", "data": "ZXhhbXBsZQo=" } ] } ] } ``` #### Types of 200 OK messages There are four types of `200 OK` messages we return, depending on whether Interactions advanced features are enabled, and whether the request is a single or a batch call. The four versions differ in what is included in the "data" object. The following table summarizes how the possible `200 OK` versions differ based on the scenario in which they are sent: | | Interactions advanced features not enabled | Interactions advanced features enabled | | ---------------------- | ------------------------ | ------------------------------------ | | Single contact trigger | &#123; &#125; - `200(a)` | &#123; "connectedTo" &#125; - `200(c)` | | Batch contact trigger | &#123; "ids" , "errors" &#125; - `200(b)` | &#123; "ids" , "errors" , "connectedTo" &#125; - `200(d)` | You can find an example for each version (`a`, `b`, `c`, `d`) at the end of this section. For customers who have Interactions advanced features enabled, this endpoint returns a `200 OK` response even if the event is not configured to trigger an automated program or an email campaign launch (e.g. the AC program it was linked to has been deleted). In the response body, it is indicated whether any automated programs (AC or Interactions) or email campaigns are connected to the event. Customers who do not have Interactions advanced features enabled get a `400` error in such scenarios: `No program or campaign is triggered.` If event data is above the limit of 1 MB for the Interactions program, a warning will will inform you of the event not being valid for Interactions under `warnings`. ### Non-executable programs The functionality of this endpoint is status-sensitive with regard to the programs. It performs checks and behaves differently if the triggered external event is connected to a non-executable Automation program (AC or Interactions). To count as executable, the program needs to have one of the following statutses at the time of the event trigger: - Active - Testing - Paused - Failsafe - Error ### Checking Results There are two ways to check if the program was successfully triggered: - In the Emarsys application, go to the Analysis page of the program and verify that the number of sent emails has increased. - Include a test customer in the contact list and check if it receives the relevant email. ### Example Use Case When a customer clicks the *I want to learn more about this product* button in your webshop, call this endpoint to trigger the associated program, which sends out more information about your product. For more use cases, see: Send Batch Emails Personalize Your Email with Placeholders.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.events.trigger({ eventId: 1, key_id: 'email', external_id: 'fixture@example.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `number` | Yes | The identifier of the external event. |
+| `key_id` | `string \| number` | Yes | Identifies the contact by their `id`, `uid`, or the name/integer id of a custom field, such as `email`. When `id` or `uid` is used as identifier, provide value in this parameter and specify the the actual `id` or `uid` in the `external_id` parameter. |
+| `contacts` | `object[]` | No | The contacts to trigger in a batch call. |
+| `external_id` | `string` | No | The external identifier of the field specified in the `key_id` parameter. **Tip:** Get the contact identifier at the [Get Contact Data](/reference/openapi.json/paths/~1v3~1contact~1getdata/post) endpoint. |
+| `trigger_id` | `string` | No | An **optional** unique identifier for each trigger, used for deduplication in Interactions. If an event is sent multiple times with the same `trigger_id` in Interactions, only the first one will be processed. If these IDs differ or are missing, the triggers are considered different, and all of them will be processed. We are adding the same functionality to AC programs, so you need to send different IDs, or not send any. Otherwise some events may not be processed in AC programs because of the identical IDs. Only send the same ID again if a previously failed trigger needs to be retried. `trigger_id` is different from `event_id`. `trigger_id` identifies an individual request **not** the source event. |
+| `data` | `object` | No | The external data used for the trigger. The example payload shows the following scenario. If the email template is prepared properly, the `itemName`and `itemPrice` placeholders is replaced by the values in the email campaign, which is sent to the specified contacts. |
+| `attachment` | `string \| object[]` | No | — |
+| `event_time` | `string` | No | If the format matches one of these: 2007-03-01T13:00:00Z or 2007-03-01T13:00:00.000Z, we will use that as event time in Interactions. If event time is not provided, we will continue to use the time when the event was processed by us. If invalid event time is provided (it is set, but not matching the above formats) an error will be provided and the event won't trigger either email, AC program, or be used in Interactions. Event time is checked at the same level as trigger_id, e.g. in the first level for single contact case and within the contacts array for batch use case. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  external_id: string,
+  trigger_id?: string,
+  data?: {
+  },
+  attachment?: string | {
+    filename: string,
+    data: string
+  }[],
+  event_time?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+string | {
+  filename: string,
+  data: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: string | number | {
+    ?: {
+    } | null
+  } | null | null
+} | {
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    ids?: string[] | null,
+    errors?: {
+    } | null
+  } | null
+} | {
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    connectedTo?: {
+      email?: boolean | null,
+      acProgram?: boolean | null,
+      interactionsProgram?: boolean | null
+    } | null
+  } | null
+} | {
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    ids?: string[] | null,
+    errors?: {
+    } | null,
+    connectedTo?: {
+      email?: boolean | null,
+      acProgram?: boolean | null,
+      interactionsProgram?: boolean | null
+    } | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## triggerWishlistUpdate
+
+`events.triggerWishlistUpdate`
+
+Activates a wishlist update event for the specified contacts. ### Prerequisites - If you synchronize your contact data using your own unique identifier in your system, a custom contact field `externalId` must exist as the external identifier. To create one, use the Create a field endpoint or go to Admin &gt; Field Editor &gt; New in the Emarsys application. For details on contact identifiers, see Concepts. &gt;Note: Using external field identifiers is the recommended method for identifying contacts. However, you can use other Emasys system fields as well, such as email. For details, see Contact system fields. - The specified contact must exist in the Emarsys database to trigger an event. Notes - The maximum number of objects per request is 1000. - The maximum size of a single event is 20kB. - For Emarsys to follow-up changes, it is beneficial to have an initial load: we recommend sending through the current wishlist state for all your contacts with their corresponding event time. From that point on, Emarsys can calculate changes from the states (wishlist contents).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emarsys.api.events.triggerWishlistUpdate({
+	key_id: '3',
+	events: [{
+		external_id: 'jamie@example.com',
+		event_time: '2026-06-19T00:00:00Z',
+		wishlist_content: [{ item_id: 'spring-01' }],
+		event_attributes: { source: 'web' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string \| number` | Yes | Identifies the contact by their `id`, `uid`, or the name/integer id of a custom field, such as `email`. When `id` or `uid` is used as identifier, provide value in this parameter and specify the the actual `id` or `uid` in the `external_id` parameter. |
+| `events` | `object[]` | Yes | The update event(s) in the batch. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  external_id: string | number,
+  trigger_id?: string,
+  event_time: string,
+  wishlist_content: {
+    item_id: string,
+    quantity?: number
+  }[],
+  event_attributes?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+  } | null
+} | {
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    errors?: {
+      jane.doe@example.com?: {
+        1008?: string | null,
+        ?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`events.update`
+
+Updates the name of an external event.
+
+**Risk:** `write`
+
+```ts
+await corsair.emarsys.api.events.update({ eventId: 1, name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `number` | Yes | The identifier of the external event. |
+| `name` | `string` | Yes | The name of the external event. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  replyCode?: number | null,
+  replyText?: string | null,
+  data?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

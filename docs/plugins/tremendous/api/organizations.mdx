@@ -1,0 +1,136 @@
+---
+title: "Tremendous API: Organizations"
+sidebarTitle: "Organizations"
+description: "Tremendous API reference for Organizations: 2 `tremendous.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tremendous API reference](/plugins/tremendous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`organizations.create`
+
+Organizations are a way to separate different parts of your business within the same Tremendous account. You can assign users in your Tremendous team as members to any organization. Users can be members of multiple organizations at once. API keys belong to a single organization. The API key used in a request determines on behalf of which organization the request is carried out. Important note: When creating an organization, you are required to either pass `with_api_key` or `copy_settings[user]` in the request body as `true`. This ensures that your new Organization can either be accessed via the API or the Dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.organizations.create({ name: 'example', website: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the organization |
+| `website` | `string` | Yes | URL of the website of that organization |
+| `copy_settings` | `object` | No | A list of the settings that you wish to copy over to the new organization. |
+| `phone` | `string` | No | Phone number of the organization. For non-US phone numbers, specify the country code (prefixed with +). |
+| `currency_code` | `string` | No | Currency code for the new organization. Defaults to the current organization's currency if not provided. |
+| `timezone` | `string` | No | IANA time zone identifier for the new organization, such as America/New_York or Europe/London. Aliases such as US/Eastern are accepted and converted to their canonical identifier (America/New_York). Defaults to the time zone of the organization associated with the API key used for the request if omitted or blank. If that organization has no time zone, the new organization remains unset. |
+
+<AccordionGroup>
+<Accordion title="copy_settings full type">
+
+```text
+{
+  campaigns?: boolean,
+  custom_fields?: boolean,
+  order_approvals?: boolean,
+  payment_methods?: boolean,
+  security_settings?: boolean,
+  users?: boolean,
+  custom_roles?: boolean,
+  fraud_prevention?: boolean,
+  tax_management?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  organization?: {
+    id?: string | null,
+    name?: string | null,
+    website?: string | null,
+    copy_settings?: {
+      campaigns?: boolean | null,
+      custom_fields?: boolean | null,
+      order_approvals?: boolean | null,
+      payment_methods?: boolean | null,
+      security_settings?: boolean | null,
+      users?: boolean | null,
+      custom_roles?: boolean | null,
+      fraud_prevention?: boolean | null,
+      tax_management?: boolean | null
+    } | null,
+    phone?: string | null | null,
+    currency_code?: string | null,
+    timezone?: string | null | null,
+    created_at?: string | null,
+    api_key?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`organizations.list`
+
+The returned list only includes the organization to which the API key belongs to, that is used for the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.organizations.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  organizations?: {
+    id?: string | null,
+    name?: string | null,
+    website?: string | null,
+    currency_code?: string | null,
+    timezone?: string | null | null,
+    status?: string | null,
+    created_at?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

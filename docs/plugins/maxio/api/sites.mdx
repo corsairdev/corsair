@@ -1,0 +1,177 @@
+---
+title: "Maxio API: Sites"
+sidebarTitle: "Sites"
+description: "Maxio API reference for Sites: 3 `maxio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maxio API reference](/plugins/maxio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clearSite
+
+`sites.clearSite`
+
+Clears all data from a test site asynchronously. This call is asynchronous and there may be a delay before the site data is fully deleted. If you are clearing site data for an automated test, you will need to build in a delay and/or check that there are no products, etc., in the site before proceeding.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.sites.clearSite({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cleanup_scope` | `all \| customers` | No | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maxio accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`sites.get`
+
+Retrieves site data. For more information, see Sites (https://docs.maxio.com/configuration/advanced-billing/sites/sites- overview) in the product documentation. Specifically, the Clearing Site Data (https://docs.maxio. com/configuration/advanced-billing/sites/clearing-site-data) section is relevant to this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.sites.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  site?: {
+    id?: number | null,
+    name?: string | null,
+    subdomain?: string | null,
+    currency?: string | null,
+    seller_id?: number | null,
+    non_primary_currencies?: string[] | null,
+    relationship_invoicing_enabled?: boolean | null,
+    schedule_subscription_cancellation_enabled?: boolean | null,
+    customer_hierarchy_enabled?: boolean | null,
+    whopays_enabled?: boolean | null,
+    whopays_default_payer?: string | null,
+    allocation_settings?: {
+      upgrade_charge?: string | null | null,
+      downgrade_credit?: string | null | null,
+      accrue_charge?: string | null
+    } | null,
+    default_payment_collection_method?: string | null,
+    organization_address?: {
+      street?: string | null | null,
+      line2?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      zip?: string | null | null,
+      country?: string | null | null,
+      name?: string | null | null,
+      phone?: string | null | null
+    } | null,
+    tax_configuration?: {
+      kind?: string | null,
+      destination_address?: string | null,
+      fully_configured?: boolean | null
+    } | null,
+    net_terms?: {
+      default_net_terms?: number | null,
+      automatic_net_terms?: number | null,
+      remittance_net_terms?: number | null,
+      net_terms_on_remittance_signups_enabled?: boolean | null,
+      custom_net_terms_enabled?: boolean | null
+    } | null,
+    multi_frequency_enabled?: boolean | null,
+    auto_renewals_enabled?: boolean | null,
+    list_pricing_enabled?: boolean | null,
+    planless_subscriptions_enabled?: boolean | null,
+    portal_enabled?: boolean | null,
+    test?: boolean | null,
+    entitlements_enabled?: boolean | null,
+    wallets_enabled?: boolean | null,
+    accepted_payment_types?: string[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`sites.list`
+
+Lists public keys used for Maxio.js (formerly Chargify.js).
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.sites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chargify_js_keys?: {
+    public_key?: string | null,
+    requires_security_token?: boolean | null,
+    created_at?: string | null
+  }[] | null,
+  meta?: {
+    total_count?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    per_page?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

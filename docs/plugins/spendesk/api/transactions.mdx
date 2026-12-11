@@ -1,0 +1,147 @@
+---
+title: "Spendesk API: Transactions"
+sidebarTitle: "Transactions"
+description: "Spendesk API reference for Transactions: 2 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listFailed
+
+`transactions.listFailed`
+
+Allowed Scopes: `experimental:transaction:read` Returns declined card transactions for the authenticated company, covering the last 30 days when `startDate` is omitted (even when `endDate` is set — an `endDate` older than 30 days without `startDate` returns nothing) — pass `startDate` to reach further back; there is no hard window. Not paginated: the full matching result set is returned in one call. For settled transactions, use `GET /v1/transactions/successful` instead; for a complete view across both statuses in a period, call both endpoints and merge the results. `merchantName` here is the raw card-network transaction descriptor — it is not directly comparable to `merchantName` on successful transactions, which is derived from the linked supplier instead. `createdAt` reflects when the declined transaction was recorded — unlike on successful transactions, where `createdAt` reflects the settlement date rather than authorization time. CURRENCY WARNING: `amountBilled` is in `currencyBilled`, the currency of the card the payment was attempted on; `amountDeclared` is in `currencyDeclared`, the transaction's own spending currency, which varies per record — avoid summing amounts across records with different currencies.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.transactions.listFailed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | Return transactions on or after this date (YYYY-MM-DD). |
+| `endDate` | `string` | No | Return transactions on or before this date (YYYY-MM-DD), inclusive of the full day. |
+| `userId` | `string` | No | Filter by user ID. |
+| `cardId` | `string` | No | Filter by card ID. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    amountBilled?: number | null,
+    amountDeclared?: number | null,
+    cardBalanceAtTransaction?: number | null | null,
+    cardId?: string | null,
+    createdAt?: string | null,
+    currencyBilled?: string | null,
+    currencyDeclared?: string | null,
+    fxFeeAmount?: number | null,
+    id?: string | null,
+    merchantName?: string | null | null,
+    reason?: string | null,
+    reasonCode?: string | null,
+    remediation?: string | null,
+    requestId?: string | null | null,
+    status?: string | null,
+    supplier?: {
+      name?: string | null,
+      url?: string | null | null
+    } | null | null,
+    user?: {
+      avatar?: string | null | null,
+      fullName?: string | null,
+      id?: string | null
+    } | null
+  }[] | null,
+  meta?: null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSuccessful
+
+`transactions.listSuccessful`
+
+Allowed Scopes: `experimental:transaction:read` Returns successful (settled) card transactions for the authenticated company, with pagination. For declined transactions, use `GET /v1/transactions/failed` instead; for a complete view across both statuses in a period, call both endpoints and merge the results. `merchantName` here is derived from the linked supplier's name, not a raw card-network descriptor — it is not directly comparable to `merchantName` on failed transactions. `createdAt` is the settlement (paid) date, or the payment's creation date when it has no settlement date. `startDate`/`endDate` filter on the settlement date only, so settled payments without a settlement date are excluded from date-filtered results (they are returned only when no date filter is set) — a date-filtered list can undercount a period. CURRENCY WARNING: `amountBilled` and `fxFeeAmount` are in `currencyBilled`, the company's Spendesk account currency — identical on every record, so they can be totalled; `amountDeclared` is in `currencyDeclared`, the merchant's spending currency, which varies per record — avoid summing it across records with different currencies.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.transactions.listSuccessful({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `pageSize` | `number` | No | Page size |
+| `startDate` | `string` | No | Return transactions on or after this date (YYYY-MM-DD). Filters on the payment settlement date (returned as createdAt). |
+| `endDate` | `string` | No | Return transactions on or before this date (YYYY-MM-DD), inclusive of the full day. Filters on the payment settlement date (returned as createdAt). |
+| `userId` | `string` | No | Filter by user ID. |
+| `cardId` | `string` | No | Filter by card ID. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    amountBilled?: number | null,
+    amountDeclared?: number | null,
+    cardId?: string | null | null,
+    createdAt?: string | null,
+    currencyBilled?: string | null,
+    currencyDeclared?: string | null,
+    fxFeeAmount?: number | null,
+    id?: string | null,
+    merchantName?: string | null | null,
+    status?: string | null,
+    supplier?: {
+      name?: string | null,
+      url?: string | null | null
+    } | null | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      page?: number | null,
+      pageSize?: number | null,
+      total?: number | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

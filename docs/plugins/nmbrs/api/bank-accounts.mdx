@@ -1,0 +1,232 @@
+---
+title: "Nmbrs API: Bank Accounts"
+sidebarTitle: "Bank Accounts"
+description: "Nmbrs API reference for Bank Accounts: 4 `nmbrs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bankAccounts.create`
+
+Create a new bank account for a specific employee for the current period.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.bankAccounts.create({ employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2', IBAN: 'April payroll' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `number` | `string` | No | — |
+| `description` | `string` | No | — |
+| `IBAN` | `string` | Yes | — |
+| `city` | `string` | No | — |
+| `name` | `string` | No | — |
+| `bankAccountType` | `bankAccount1 \| bankAccount2 \| bankAccount3 \| bankAccount4 \| bankAccount5 \| salarySavings \| lifecycleSavingSchemes \| standard` | No | List of available bank account types |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  bankAccountId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCompany
+
+`bankAccounts.listCompany`
+
+Get bank accounts history for a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.bankAccounts.listCompany({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  companyId?: string | null,
+  data?: {
+    bankAccountNumber?: string | null,
+    IBAN?: string | null,
+    BIC?: string | null,
+    bankName?: string | null,
+    createdAt?: string | null,
+    period?: {
+      year?: number | null,
+      period?: number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEmployees
+
+`bankAccounts.listEmployees`
+
+Get bank accounts from all employees of a company. For each employee, this call returns the bank account history.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.bankAccounts.listEmployees({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `createdFrom` | `string` | No | Filter for results starting from this createdAt date |
+| `employeeId` | `string` | No | Filter for results for a specific employee |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    employeeId?: string | null,
+    bankAccounts?: {
+      bankAccountId?: string | null,
+      number?: string | null,
+      description?: string | null,
+      IBAN?: string | null,
+      city?: string | null,
+      name?: string | null,
+      bankAccountType?: string | null,
+      createdAt?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`bankAccounts.update`
+
+Update an existing employee bank account. Only the provided fields will be updated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.bankAccounts.update({ employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2', bankAccountId: '5b6a77c7-6abe-4f31-93dc-2692169e3ea4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `bankAccountId` | `string` | Yes | — |
+| `number` | `string` | No | — |
+| `description` | `string` | No | — |
+| `IBAN` | `string` | No | — |
+| `city` | `string` | No | — |
+| `name` | `string` | No | — |
+| `countryCode` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  bankAccountId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,217 @@
+---
+title: "Aimtell API: Welcome Campaigns"
+sidebarTitle: "Welcome Campaigns"
+description: "Aimtell API reference for Welcome Campaigns: 3 `aimtell.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aimtell API reference](/plugins/aimtell/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`welcomeCampaigns.get`
+
+Fetches the Welcome Campaign for a specific website.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimtell.api.welcomeCampaigns.get({ idSite: '20599' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  body?: string | null,
+  link?: string | null,
+  customImage?: string | null,
+  customIcon?: string | null,
+  idSite?: number | null,
+  status?: number | null,
+  conversion_trigger?: {
+    eventCategory?: string | null,
+    eventAction?: string | null,
+    eventLabel?: string | null
+  } | null,
+  actions?: {
+    a01?: {
+      title?: string | null,
+      link?: string | null
+    } | null,
+    a02?: {
+      title?: string | null,
+      link?: string | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  campaign_results?: {
+    sent?: number | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    clicked?: number | null,
+    clicked_a01?: number | null,
+    clicked_a02?: number | null,
+    conversions?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDailyResults
+
+`welcomeCampaigns.getDailyResults`
+
+Fetches Welcome Campaign Results (by Day).
+
+**Risk:** `read`
+
+```ts
+await corsair.aimtell.api.welcomeCampaigns.getDailyResults({ id: '179', startDate: '2017-03-05', endDate: '2017-03-09' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sent?: Record<string, number> | null,
+  delivered?: Record<string, number> | null,
+  bounced?: Record<string, number> | null,
+  clicked?: Record<string, number> | null,
+  conversions?: Record<string, number> | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsert
+
+`welcomeCampaigns.upsert`
+
+Update a Welcome Campaign for a Specific Website.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimtell.api.welcomeCampaigns.upsert({
+	idSite: '179',
+	body: {
+		title: 'Welcome',
+		body: 'Thanks for subscribing.',
+		link: 'https://demo.aimtell.com/',
+		status: '0',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  body: string,
+  link: string | string,
+  status: 0 | 1,
+  customIcon?: string,
+  customImage?: string,
+  conversion_trigger?: {
+    eventCategory?: string,
+    eventAction?: string
+  },
+  actions?: {
+    a01?: {
+      title?: string,
+      link?: string
+    },
+    a02?: {
+      title?: string,
+      link?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: string | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,1753 @@
+---
+title: "Sellsy API: Documents"
+sidebarTitle: "Documents"
+description: "Sellsy API reference for Documents: 9 `sellsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sellsy API reference](/plugins/sellsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## convertModels
+
+`documents.convertModels`
+
+Build the request body expected by document create endpoint with prefilled properties from the document model This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.documents.convertModels({
+	id: 1,
+	doctype: 'estimate',
+	related: [{}],
+	refresh_rows_content: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Document model identifier |
+| `doctype` | `estimate \| invoice \| credit-note \| order` | Yes | Type of document to generate |
+| `related` | `object[]` | Yes | Objects that should be linked to the document to be generated |
+| `refresh_rows_content` | `boolean` | Yes | Update the price of the rows product, service, shipping and packaging |
+
+<AccordionGroup>
+<Accordion title="related full type">
+
+```text
+{
+  type?: company | individual | opportunity,
+  id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  parent?: {
+    type?: string | null,
+    id?: number | null
+  } | null,
+  subject?: string | null,
+  currency?: string | null,
+  discount?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  related?: {
+    id?: number | null,
+    type?: string | null
+  }[] | null,
+  rate_category_id?: number | null,
+  rows?: (
+    {
+      type?: string | null,
+      unit_id?: number | null,
+      purchase_amount?: string | null,
+      unit_amount?: string | null,
+      tax_id?: number | null,
+      quantity?: string | null,
+      reference?: string | null,
+      description?: string | null | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null,
+        total?: string | null
+      } | null | null,
+      tax_rate?: string | null,
+      tax_amount?: string | null,
+      tax_label?: string | null,
+      amount_tax_inc?: string | null,
+      amount_tax_exc?: string | null,
+      accounting_code_id?: number | null,
+      analytic_code?: string | null | null
+    } | {
+      type?: string | null,
+      related?: {
+        id?: number | null,
+        type?: string | null
+      } | null,
+      unit_amount?: string | null,
+      tax_id?: number | null,
+      quantity?: string | null,
+      reference?: string | null,
+      description?: string | null | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null,
+        total?: string | null
+      } | null | null,
+      accounting_code_id?: number | null,
+      analytic_code?: string | null | null,
+      tax_rate?: string | null,
+      tax_amount?: string | null,
+      tax_label?: string | null,
+      amount_tax_inc?: string | null,
+      amount_tax_exc?: string | null
+    } | {
+      type?: string | null,
+      related?: {
+        id?: number | null,
+        type?: string | null
+      } | null,
+      unit_amount?: string | null,
+      eco_tax?: {
+        type?: string | null,
+        value?: string | null
+      } | null | null,
+      purchase_amount?: string | null,
+      unit_id?: number | null,
+      warehouse_id?: number | null | null,
+      sku_id?: number | null | null,
+      tax_id?: number | null,
+      quantity?: string | null,
+      reference?: string | null,
+      description?: string | null | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null,
+        total?: string | null
+      } | null | null,
+      tax_rate?: string | null,
+      tax_amount?: string | null,
+      tax_label?: string | null,
+      amount_tax_inc?: string | null,
+      amount_tax_exc?: string | null,
+      accounting_code_id?: number | null,
+      analytic_code?: string | null | null
+    } | {
+      type?: string | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      amount?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    }
+  )[] | null | null,
+  note?: string | null
+} | {
+  success: true,
+  unconfirmedResponse?: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createModels
+
+`documents.createModels`
+
+Create a document model This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks. Electronic invoicing reform The field rows[x].description will become required in a future update. The field rows[x].tax_id no longer accepts non-compliant taxes.
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.documents.createModels({ number: 'example', rate_category_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verify` | `boolean` | No | Flag to trigger validation only (set to true to validate payload without persisting data) |
+| `number` | `string` | Yes | Name of model |
+| `created` | `string` | No | Created date of model |
+| `subject` | `string` | No | Subject of model &lt;br&gt;&lt;br&gt;&lt;b&gt;Note:&lt;/b&gt; Date variables, called "tag", can be integrated in this property, they will be replaced by the real value when converting the document template to a document &lt;br&gt;&gt; Refer to endpoint's description of list available tags for document model. |
+| `currency` | `string` | No | Currency code of the model |
+| `discount` | `object` | No | Global discount applied on the model |
+| `owner_id` | `number` | No | Invoice's owner (staff id) |
+| `rows` | `object[] \| null` | No | — |
+| `rate_category_id` | `number` | Yes | Rate Category to apply on document |
+| `note` | `string` | No | Notes of the model |
+| `layout_id` | `number` | No | Document layout ID |
+| `lang_id` | `number \| null` | No | Language in which the dynamic elements of the document will be displayed (Descriptions and product names, payment methods, payment terms, etc.). Send null to use the default language. |
+| `use_ecotax` | `boolean` | No | Whether the document uses the eco tax of its catalog rows. Set at creation only (ignored on update). When not provided, inherited from the parent document (document model or converted document), otherwise true. The compute only reads this field: when not provided, it keeps the eco tax of the rows. The eco tax of the rows is only applied when the eco tax is enabled in the company tax settings. |
+| `decimal_number` | `object \| null` | No | Precision for decimal numbers. On create, update and compute, each field is optional: a missing field keeps the current value (the company one on create and compute), and the compute rounds with the resulting precisions. In the response, unit_price and quantity give the precision in use, never null: sending them back as is turns them into custom precisions, send null to follow the main precision. |
+| `number_format` | `object` | No | Display format of the amounts on the document. On create and update, each field is optional and a missing field keeps the current value, but the two separators must be sent together. |
+| `custom_fields` | `object[]` | No | Optional custom field values, saved with the document in the same request (same format as the custom-fields route). They are validated along with the document: on any error, nothing is saved. When this key is sent, every required document custom field must be in it, unless the document already has a value for it. Needs the `custom-fields.write` scope. |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  type?: percent | amount,
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+(
+  {
+    type: single & single,
+    description?: any & (string | null),
+    unit_id?: number,
+    purchase_amount?: string,
+    unit_amount: string,
+    tax_id?: number,
+    quantity: string,
+    reference?: string,
+    discount?: {
+      type?: percent | amount,
+      value?: string
+    } | null,
+    accounting_code_id?: number,
+    analytic_code?: string | null,
+    is_optional?: boolean
+  } | {
+    type: shipping | packaging,
+    related: {
+      id: number,
+      type: shipping | packaging
+    },
+    unit_amount?: string,
+    tax_id?: number,
+    quantity: string,
+    reference?: string,
+    description?: string | null,
+    discount?: {
+      type?: percent | amount,
+      value?: string
+    } | null,
+    accounting_code_id?: number,
+    analytic_code?: string | null,
+    is_optional?: boolean
+  } | {
+    type: catalog & catalog,
+    description?: any & (string | null),
+    related: {
+      id: number,
+      type: product | service,
+      declination_id?: number | null
+    },
+    unit_amount?: string,
+    eco_tax?: {
+      type?: inc | excl,
+      value?: string
+    } | null,
+    purchase_amount?: string,
+    update_item_purchase_amount?: boolean,
+    unit_id?: number,
+    warehouse_id?: number | null,
+    sku_id?: number | null,
+    tax_id?: number,
+    quantity: string,
+    reference?: string,
+    discount?: {
+      type?: percent | amount,
+      value?: string
+    } | null,
+    accounting_code_id?: number,
+    analytic_code?: string | null,
+    is_optional?: boolean
+  } | {
+    type: comment & comment,
+    text?: any & string
+  } | {
+    type: title,
+    text?: string
+  } | {
+    type: sub-total
+  } | {
+    type: break-line
+  } | {
+    type: break-page
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="decimal_number full type">
+
+```text
+{
+  unit_price?: number | null,
+  quantity?: number | null,
+  main?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="number_format full type">
+
+```text
+{
+  currency_position?: both | left | right | none,
+  decimal_separator?: . | ,
+  ,
+  thousands_separator?: | . | ,
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id: number,
+  value: string | null | string | null | string | null | {
+    amount: string | null,
+    currency: string | null
+  } | null | {
+    number: string | null,
+    unit_id: number | null
+  } | null | number | null | number | null | number[] | null | string | null | string | null | string | null | string | null | boolean | null | number[] | null | number[] | null | number[] | null | number[] | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  created?: string | null,
+  subject?: string | null,
+  amounts?: {
+    total_raw_excl_tax?: string | null,
+    total_after_discount_excl_tax?: string | null,
+    total_packaging?: string | null,
+    total_shipping?: string | null,
+    total_excl_tax?: string | null,
+    total_incl_tax?: string | null
+  } | null,
+  currency?: string | null,
+  taxes?: {
+    id?: number | null,
+    label?: string | null,
+    rate?: string | null,
+    amount?: string | null
+  }[] | null,
+  discount?: {
+    percent?: string | null,
+    amount?: string | null,
+    type?: string | null
+  } | null | null,
+  is_taxes_inc?: boolean | null,
+  payment_conditions_acceptance?: {
+    enabled?: boolean | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  pdf_link?: string | null | null,
+  decimal_number?: {
+    unit_price?: number | null | null,
+    quantity?: number | null | null,
+    main?: number | null
+  } | null,
+  use_ecotax?: boolean | null,
+  number_format?: {
+    currency_position?: string | null,
+    decimal_separator?: string | null,
+    thousands_separator?: string | null
+  } | null,
+  rate_category_id?: number | null,
+  assigned_staff_id?: number | null,
+  note?: string | null,
+  layout_id?: number | null,
+  lang_id?: number | null | null,
+  is_einvoicing_compliant?: boolean | null,
+  rows?: (
+    {
+      description?: (string | null)& (string | null) | null,
+      id?: number | null,
+      type?: string | null,
+      unit_id?: number | null,
+      purchase_amount?: string | null,
+      unit_amount?: string | null,
+      tax_id?: number | null,
+      quantity?: string | null,
+      reference?: string | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null,
+        total?: string | null
+      } | null | null,
+      tax_rate?: string | null,
+      tax_amount?: string | null,
+      tax_label?: string | null,
+      amount_tax_inc?: string | null,
+      amount_tax_exc?: string | null,
+      accounting_code_id?: number | null,
+      analytic_code?: string | null | null,
+      is_optional?: boolean | null
+    } | {
+      id?: number | null,
+      type?: string | null,
+      related?: {
+        id?: number | null,
+        type?: string | null
+      } | null,
+      unit_amount?: string | null,
+      tax_id?: number | null,
+      quantity?: string | null,
+      reference?: string | null,
+      description?: string | null | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null,
+        total?: string | null
+      } | null | null,
+      accounting_code_id?: number | null,
+      analytic_code?: string | null | null,
+      tax_rate?: string | null,
+      tax_amount?: string | null,
+      tax_label?: string | null,
+      amount_tax_inc?: string | null,
+      amount_tax_exc?: string | null,
+      is_optional?: boolean | null
+    } | {
+      description?: (string | null)& (string | null) | null,
+      id?: number | null,
+      type?: string | null,
+      related?: {
+        id?: number | null,
+        type?: string | null,
+        declination_id?: number | null | null
+      } | null,
+      unit_amount?: string | null,
+      eco_tax?: {
+        type?: string | null,
+        value?: string | null
+      } | null | null,
+      purchase_amount?: string | null,
+      update_item_purchase_amount?: boolean | null,
+      unit_id?: number | null,
+      warehouse_id?: number | null | null,
+      sku_id?: number | null | null,
+      tax_id?: number | null,
+      quantity?: string | null,
+      reference?: string | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null,
+        total?: string | null
+      } | null | null,
+      tax_rate?: string | null,
+      tax_amount?: string | null,
+      tax_label?: string | null,
+      amount_tax_inc?: string | null,
+      amount_tax_exc?: string | null,
+      accounting_code_id?: number | null,
+      analytic_code?: string | null | null,
+      is_optional?: boolean | null
+    } | {
+      text?: string & string | null,
+      id?: number | null,
+      type?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null,
+      text?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null,
+      amount?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null
+    }
+  )[] | null,
+  _embed?: {
+    payment_method_ids?: {
+      id?: number | null,
+      label?: string | null,
+      code?: string | null | null
+    }[] | null,
+    settings?: {
+      payments?: {
+        payment_modules?: string[] | null,
+        direct_debit_module?: string | null | null
+      } | null,
+      pdf_display?: {
+        show_vat_mention?: boolean | null,
+        show_bank_account?: boolean | null,
+        show_check_label?: boolean | null,
+        show_contact_name?: boolean | null,
+        show_siret?: boolean | null,
+        show_siren?: boolean | null,
+        show_vat_number?: boolean | null,
+        show_company_reference?: boolean | null,
+        show_payment_methods?: boolean | null,
+        show_payment_terms?: boolean | null,
+        show_payment_deadlines?: boolean | null,
+        show_company_phone_number?: boolean | null,
+        show_delivery_address?: boolean | null,
+        show_barcode_values?: boolean | null,
+        show_barcode_images?: boolean | null,
+        show_reference_column?: boolean | null,
+        show_quantity_column?: boolean | null,
+        show_image_column?: boolean | null,
+        show_unit_cost_column?: boolean | null,
+        show_amount_column?: boolean | null,
+        show_taxes_column?: boolean | null,
+        show_discount_column?: boolean | null,
+        show_vat_law_text?: boolean | null,
+        show_late_penalty_warning_text?: boolean | null,
+        show_early_payment_discount_mention?: boolean | null,
+        show_sale_type?: boolean | null,
+        show_terms_and_conditions_text?: boolean | null
+      } | null,
+      shipping?: {
+        parcel_count?: number | null,
+        tracking_url?: string | null | null,
+        tracking_number?: string | null | null
+      } | null,
+      assigned_staff_label_id?: number | null
+    } | null,
+    rate_category?: any | null | null,
+    share?: {
+      staff_ids?: number[] | null,
+      group_ids?: number[] | null
+    } | null
+  } | null
+} | {
+  success: true,
+  unconfirmedResponse?: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteModels
+
+`documents.deleteModels`
+
+Delete a document model This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.documents.deleteModels({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Model identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sellsy accepted the call; it answered with no body. |
+| `unconfirmedResponse` | `true` | No | — |
+| `rawResponse` | `any` | No | — |
+
+
+
+---
+
+## getModel
+
+`documents.getModel`
+
+Get a document model This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.documents.getModel({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Model identifier |
+| `embed` | `(share \| payment_method_ids \| settings \| rate_category)[]` | No | Additional objects included in the result |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  created?: string | null,
+  subject?: string | null,
+  amounts?: {
+    total_raw_excl_tax?: string | null,
+    total_after_discount_excl_tax?: string | null,
+    total_packaging?: string | null,
+    total_shipping?: string | null,
+    total_excl_tax?: string | null,
+    total_incl_tax?: string | null
+  } | null,
+  currency?: string | null,
+  taxes?: {
+    id?: number | null,
+    label?: string | null,
+    rate?: string | null,
+    amount?: string | null
+  }[] | null,
+  discount?: {
+    percent?: string | null,
+    amount?: string | null,
+    type?: string | null
+  } | null | null,
+  is_taxes_inc?: boolean | null,
+  payment_conditions_acceptance?: {
+    enabled?: boolean | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  pdf_link?: string | null | null,
+  decimal_number?: {
+    unit_price?: number | null | null,
+    quantity?: number | null | null,
+    main?: number | null
+  } | null,
+  use_ecotax?: boolean | null,
+  number_format?: {
+    currency_position?: string | null,
+    decimal_separator?: string | null,
+    thousands_separator?: string | null
+  } | null,
+  rate_category_id?: number | null,
+  assigned_staff_id?: number | null,
+  note?: string | null,
+  layout_id?: number | null,
+  lang_id?: number | null | null,
+  is_einvoicing_compliant?: boolean | null,
+  rows?: (
+    {
+      description?: (string | null)& (string | null) | null,
+      id?: number | null,
+      type?: string | null,
+      unit_id?: number | null,
+      purchase_amount?: string | null,
+      unit_amount?: string | null,
+      tax_id?: number | null,
+      quantity?: string | null,
+      reference?: string | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null,
+        total?: string | null
+      } | null | null,
+      tax_rate?: string | null,
+      tax_amount?: string | null,
+      tax_label?: string | null,
+      amount_tax_inc?: string | null,
+      amount_tax_exc?: string | null,
+      accounting_code_id?: number | null,
+      analytic_code?: string | null | null,
+      is_optional?: boolean | null
+    } | {
+      id?: number | null,
+      type?: string | null,
+      related?: {
+        id?: number | null,
+        type?: string | null
+      } | null,
+      unit_amount?: string | null,
+      tax_id?: number | null,
+      quantity?: string | null,
+      reference?: string | null,
+      description?: string | null | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null,
+        total?: string | null
+      } | null | null,
+      accounting_code_id?: number | null,
+      analytic_code?: string | null | null,
+      tax_rate?: string | null,
+      tax_amount?: string | null,
+      tax_label?: string | null,
+      amount_tax_inc?: string | null,
+      amount_tax_exc?: string | null,
+      is_optional?: boolean | null
+    } | {
+      description?: (string | null)& (string | null) | null,
+      id?: number | null,
+      type?: string | null,
+      related?: {
+        id?: number | null,
+        type?: string | null,
+        declination_id?: number | null | null
+      } | null,
+      unit_amount?: string | null,
+      eco_tax?: {
+        type?: string | null,
+        value?: string | null
+      } | null | null,
+      purchase_amount?: string | null,
+      update_item_purchase_amount?: boolean | null,
+      unit_id?: number | null,
+      warehouse_id?: number | null | null,
+      sku_id?: number | null | null,
+      tax_id?: number | null,
+      quantity?: string | null,
+      reference?: string | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null,
+        total?: string | null
+      } | null | null,
+      tax_rate?: string | null,
+      tax_amount?: string | null,
+      tax_label?: string | null,
+      amount_tax_inc?: string | null,
+      amount_tax_exc?: string | null,
+      accounting_code_id?: number | null,
+      analytic_code?: string | null | null,
+      is_optional?: boolean | null
+    } | {
+      text?: string & string | null,
+      id?: number | null,
+      type?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null,
+      text?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null,
+      amount?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null
+    }
+  )[] | null,
+  _embed?: {
+    payment_method_ids?: {
+      id?: number | null,
+      label?: string | null,
+      code?: string | null | null
+    }[] | null,
+    settings?: {
+      payments?: {
+        payment_modules?: string[] | null,
+        direct_debit_module?: string | null | null
+      } | null,
+      pdf_display?: {
+        show_vat_mention?: boolean | null,
+        show_bank_account?: boolean | null,
+        show_check_label?: boolean | null,
+        show_contact_name?: boolean | null,
+        show_siret?: boolean | null,
+        show_siren?: boolean | null,
+        show_vat_number?: boolean | null,
+        show_company_reference?: boolean | null,
+        show_payment_methods?: boolean | null,
+        show_payment_terms?: boolean | null,
+        show_payment_deadlines?: boolean | null,
+        show_company_phone_number?: boolean | null,
+        show_delivery_address?: boolean | null,
+        show_barcode_values?: boolean | null,
+        show_barcode_images?: boolean | null,
+        show_reference_column?: boolean | null,
+        show_quantity_column?: boolean | null,
+        show_image_column?: boolean | null,
+        show_unit_cost_column?: boolean | null,
+        show_amount_column?: boolean | null,
+        show_taxes_column?: boolean | null,
+        show_discount_column?: boolean | null,
+        show_vat_law_text?: boolean | null,
+        show_late_penalty_warning_text?: boolean | null,
+        show_early_payment_discount_mention?: boolean | null,
+        show_sale_type?: boolean | null,
+        show_terms_and_conditions_text?: boolean | null
+      } | null,
+      shipping?: {
+        parcel_count?: number | null,
+        tracking_url?: string | null | null,
+        tracking_number?: string | null | null
+      } | null,
+      assigned_staff_label_id?: number | null
+    } | null,
+    rate_category?: any | null | null,
+    share?: {
+      staff_ids?: number[] | null,
+      group_ids?: number[] | null
+    } | null
+  } | null
+} | {
+  success: true,
+  unconfirmedResponse?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getModels
+
+`documents.getModels`
+
+Fetch a list of document models This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.documents.getModels({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  created?: string | null,
+  subject?: string | null,
+  amounts?: {
+    total_raw_excl_tax?: string | null,
+    total_after_discount_excl_tax?: string | null,
+    total_packaging?: string | null,
+    total_shipping?: string | null,
+    total_excl_tax?: string | null,
+    total_incl_tax?: string | null
+  } | null,
+  currency?: string | null,
+  taxes?: {
+    id?: number | null,
+    label?: string | null,
+    rate?: string | null,
+    amount?: string | null
+  }[] | null,
+  discount?: {
+    percent?: string | null,
+    amount?: string | null,
+    type?: string | null
+  } | null | null,
+  is_taxes_inc?: boolean | null,
+  payment_conditions_acceptance?: {
+    enabled?: boolean | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  pdf_link?: string | null | null,
+  decimal_number?: {
+    unit_price?: number | null | null,
+    quantity?: number | null | null,
+    main?: number | null
+  } | null,
+  use_ecotax?: boolean | null,
+  number_format?: {
+    currency_position?: string | null,
+    decimal_separator?: string | null,
+    thousands_separator?: string | null
+  } | null,
+  rate_category_id?: number | null,
+  assigned_staff_id?: number | null,
+  note?: string | null,
+  layout_id?: number | null,
+  lang_id?: number | null | null,
+  is_einvoicing_compliant?: boolean | null
+} | {
+  success: true,
+  unconfirmedResponse?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getModelsTags
+
+`documents.getModelsTags`
+
+Get available tags that could be used on a document model, as variable, that will be replaced when compute a concrete document. Tag could be used on subject and row's descriptions This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.documents.getModelsTags({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    key?: string | null,
+    description?: string | null
+  } | {
+    key?: string | null,
+    description?: string | null,
+    meta?: {
+      direction?: {
+        key?: string | null,
+        description?: string | null
+      }[] | null,
+      interval?: {
+        key?: string | null,
+        description?: string | null
+      }[] | null,
+      tag?: {
+        key?: string | null,
+        description?: string | null
+      }[] | null
+    } | null
+  }
+)[] | {
+  success: true,
+  unconfirmedResponse?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchModels
+
+`documents.searchModels`
+
+Search document models in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.documents.searchModels({
+	filters: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `asc \| desc` | No | The order direction |
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `order` | `id \| number \| created` | No | Order field |
+| `filters` | `object` | Yes | Models filters |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created?: {
+    start?: string,
+    end?: string
+  },
+  updated?: {
+    start?: string,
+    end?: string
+  },
+  owners?: number[],
+  assigned_staff_ids?: number[],
+  number?: string,
+  currency?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pagination?: {
+    limit?: number | null,
+    total?: number | null,
+    count?: number | null,
+    offset?: number | string | null
+  } | null,
+  data?: {
+    id?: number | null,
+    number?: string | null,
+    created?: string | null,
+    subject?: string | null,
+    amounts?: {
+      total_raw_excl_tax?: string | null,
+      total_after_discount_excl_tax?: string | null,
+      total_packaging?: string | null,
+      total_shipping?: string | null,
+      total_excl_tax?: string | null,
+      total_incl_tax?: string | null
+    } | null,
+    currency?: string | null,
+    taxes?: {
+      id?: number | null,
+      label?: string | null,
+      rate?: string | null,
+      amount?: string | null
+    }[] | null,
+    discount?: {
+      percent?: string | null,
+      amount?: string | null,
+      type?: string | null
+    } | null | null,
+    is_taxes_inc?: boolean | null,
+    payment_conditions_acceptance?: {
+      enabled?: boolean | null
+    } | null,
+    owner?: {
+      id?: number | null,
+      type?: string | null
+    } | null,
+    pdf_link?: string | null | null,
+    decimal_number?: {
+      unit_price?: number | null | null,
+      quantity?: number | null | null,
+      main?: number | null
+    } | null,
+    use_ecotax?: boolean | null,
+    number_format?: {
+      currency_position?: string | null,
+      decimal_separator?: string | null,
+      thousands_separator?: string | null
+    } | null,
+    rate_category_id?: number | null,
+    assigned_staff_id?: number | null,
+    note?: string | null,
+    layout_id?: number | null,
+    lang_id?: number | null | null,
+    is_einvoicing_compliant?: boolean | null
+  }[] | null
+} | {
+  success: true,
+  unconfirmedResponse?: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setSharingModels
+
+`documents.setSharingModels`
+
+Update document model sharing in the connected Sellsy account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellsy.api.documents.setSharingModels({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Document model id |
+| `staff_ids` | `number[]` | No | Staff IDs to share with. Replaces current staff shares; an empty array removes them all. Omit to leave them unchanged. |
+| `group_ids` | `number[]` | No | Group IDs to share with. Replaces current group shares; an empty array removes them all. Omit to leave them unchanged. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  created?: string | null,
+  subject?: string | null,
+  amounts?: {
+    total_raw_excl_tax?: string | null,
+    total_after_discount_excl_tax?: string | null,
+    total_packaging?: string | null,
+    total_shipping?: string | null,
+    total_excl_tax?: string | null,
+    total_incl_tax?: string | null
+  } | null,
+  currency?: string | null,
+  taxes?: {
+    id?: number | null,
+    label?: string | null,
+    rate?: string | null,
+    amount?: string | null
+  }[] | null,
+  discount?: {
+    percent?: string | null,
+    amount?: string | null,
+    type?: string | null
+  } | null | null,
+  is_taxes_inc?: boolean | null,
+  payment_conditions_acceptance?: {
+    enabled?: boolean | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  pdf_link?: string | null | null,
+  decimal_number?: {
+    unit_price?: number | null | null,
+    quantity?: number | null | null,
+    main?: number | null
+  } | null,
+  use_ecotax?: boolean | null,
+  number_format?: {
+    currency_position?: string | null,
+    decimal_separator?: string | null,
+    thousands_separator?: string | null
+  } | null,
+  rate_category_id?: number | null,
+  assigned_staff_id?: number | null,
+  note?: string | null,
+  layout_id?: number | null,
+  lang_id?: number | null | null,
+  is_einvoicing_compliant?: boolean | null,
+  rows?: (
+    {
+      description?: (string | null)& (string | null) | null,
+      id?: number | null,
+      type?: string | null,
+      unit_id?: number | null,
+      purchase_amount?: string | null,
+      unit_amount?: string | null,
+      tax_id?: number | null,
+      quantity?: string | null,
+      reference?: string | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null,
+        total?: string | null
+      } | null | null,
+      tax_rate?: string | null,
+      tax_amount?: string | null,
+      tax_label?: string | null,
+      amount_tax_inc?: string | null,
+      amount_tax_exc?: string | null,
+      accounting_code_id?: number | null,
+      analytic_code?: string | null | null,
+      is_optional?: boolean | null
+    } | {
+      id?: number | null,
+      type?: string | null,
+      related?: {
+        id?: number | null,
+        type?: string | null
+      } | null,
+      unit_amount?: string | null,
+      tax_id?: number | null,
+      quantity?: string | null,
+      reference?: string | null,
+      description?: string | null | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null,
+        total?: string | null
+      } | null | null,
+      accounting_code_id?: number | null,
+      analytic_code?: string | null | null,
+      tax_rate?: string | null,
+      tax_amount?: string | null,
+      tax_label?: string | null,
+      amount_tax_inc?: string | null,
+      amount_tax_exc?: string | null,
+      is_optional?: boolean | null
+    } | {
+      description?: (string | null)& (string | null) | null,
+      id?: number | null,
+      type?: string | null,
+      related?: {
+        id?: number | null,
+        type?: string | null,
+        declination_id?: number | null | null
+      } | null,
+      unit_amount?: string | null,
+      eco_tax?: {
+        type?: string | null,
+        value?: string | null
+      } | null | null,
+      purchase_amount?: string | null,
+      update_item_purchase_amount?: boolean | null,
+      unit_id?: number | null,
+      warehouse_id?: number | null | null,
+      sku_id?: number | null | null,
+      tax_id?: number | null,
+      quantity?: string | null,
+      reference?: string | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null,
+        total?: string | null
+      } | null | null,
+      tax_rate?: string | null,
+      tax_amount?: string | null,
+      tax_label?: string | null,
+      amount_tax_inc?: string | null,
+      amount_tax_exc?: string | null,
+      accounting_code_id?: number | null,
+      analytic_code?: string | null | null,
+      is_optional?: boolean | null
+    } | {
+      text?: string & string | null,
+      id?: number | null,
+      type?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null,
+      text?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null,
+      amount?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null
+    }
+  )[] | null,
+  _embed?: {
+    payment_method_ids?: {
+      id?: number | null,
+      label?: string | null,
+      code?: string | null | null
+    }[] | null,
+    settings?: {
+      payments?: {
+        payment_modules?: string[] | null,
+        direct_debit_module?: string | null | null
+      } | null,
+      pdf_display?: {
+        show_vat_mention?: boolean | null,
+        show_bank_account?: boolean | null,
+        show_check_label?: boolean | null,
+        show_contact_name?: boolean | null,
+        show_siret?: boolean | null,
+        show_siren?: boolean | null,
+        show_vat_number?: boolean | null,
+        show_company_reference?: boolean | null,
+        show_payment_methods?: boolean | null,
+        show_payment_terms?: boolean | null,
+        show_payment_deadlines?: boolean | null,
+        show_company_phone_number?: boolean | null,
+        show_delivery_address?: boolean | null,
+        show_barcode_values?: boolean | null,
+        show_barcode_images?: boolean | null,
+        show_reference_column?: boolean | null,
+        show_quantity_column?: boolean | null,
+        show_image_column?: boolean | null,
+        show_unit_cost_column?: boolean | null,
+        show_amount_column?: boolean | null,
+        show_taxes_column?: boolean | null,
+        show_discount_column?: boolean | null,
+        show_vat_law_text?: boolean | null,
+        show_late_penalty_warning_text?: boolean | null,
+        show_early_payment_discount_mention?: boolean | null,
+        show_sale_type?: boolean | null,
+        show_terms_and_conditions_text?: boolean | null
+      } | null,
+      shipping?: {
+        parcel_count?: number | null,
+        tracking_url?: string | null | null,
+        tracking_number?: string | null | null
+      } | null,
+      assigned_staff_label_id?: number | null
+    } | null,
+    rate_category?: any | null | null,
+    share?: {
+      staff_ids?: number[] | null,
+      group_ids?: number[] | null
+    } | null
+  } | null
+} | {
+  success: true,
+  unconfirmedResponse?: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateModels
+
+`documents.updateModels`
+
+Update a document model This route is available in open beta. Please note that its specifications are potentially subject to significant and breaking changes in the coming weeks. Electronic invoicing reform The field rows[x].description will become required in a future update. The field rows[x].tax_id no longer accepts non-compliant taxes.
+
+**Risk:** `write`
+
+```ts
+await corsair.sellsy.api.documents.updateModels({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Model identifier |
+| `verify` | `boolean` | No | Flag to trigger validation only (set to true to validate payload without persisting data) |
+| `number` | `string` | No | Name of model |
+| `subject` | `string` | No | Subject of model &lt;br&gt;&lt;br&gt;&lt;b&gt;Note:&lt;/b&gt; Date variables, called "tag", can be integrated in this property, they will be replaced by the real value when converting the document template to a document &lt;br&gt;&gt; Refer to endpoint's description of list available tags for document model. |
+| `currency` | `string` | No | Currency code of the model |
+| `discount` | `object` | No | Global discount applied on the model |
+| `owner_id` | `number` | No | Invoice's owner (staff id) |
+| `rows` | `object[] \| null` | No | — |
+| `note` | `string` | No | Notes of the model |
+| `layout_id` | `number` | No | Document layout ID |
+| `lang_id` | `number \| null` | No | Language in which the dynamic elements of the document will be displayed (Descriptions and product names, payment methods, payment terms, etc.). Send null to use the default language. |
+| `use_ecotax` | `boolean` | No | Whether the document uses the eco tax of its catalog rows. Set at creation only (ignored on update). When not provided, inherited from the parent document (document model or converted document), otherwise true. The compute only reads this field: when not provided, it keeps the eco tax of the rows. The eco tax of the rows is only applied when the eco tax is enabled in the company tax settings. |
+| `decimal_number` | `object` | No | Precision for decimal numbers. On create, update and compute, each field is optional: a missing field keeps the current value (the company one on create and compute), and the compute rounds with the resulting precisions. In the response, unit_price and quantity give the precision in use, never null: sending them back as is turns them into custom precisions, send null to follow the main precision. |
+| `number_format` | `object` | No | Display format of the amounts on the document. On create and update, each field is optional and a missing field keeps the current value, but the two separators must be sent together. |
+| `custom_fields` | `object[]` | No | Optional custom field values, saved with the document in the same request (same format as the custom-fields route). They are validated along with the document: on any error, nothing is saved. When this key is sent, every required document custom field must be in it, unless the document already has a value for it. Needs the `custom-fields.write` scope. |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  type?: percent | amount,
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+(
+  {
+    type: single & single,
+    description?: any & (string | null),
+    unit_id?: number,
+    purchase_amount?: string,
+    unit_amount: string,
+    tax_id?: number,
+    quantity: string,
+    reference?: string,
+    discount?: {
+      type?: percent | amount,
+      value?: string
+    } | null,
+    accounting_code_id?: number,
+    analytic_code?: string | null,
+    is_optional?: boolean
+  } | {
+    type: shipping | packaging,
+    related: {
+      id: number,
+      type: shipping | packaging
+    },
+    unit_amount?: string,
+    tax_id?: number,
+    quantity: string,
+    reference?: string,
+    description?: string | null,
+    discount?: {
+      type?: percent | amount,
+      value?: string
+    } | null,
+    accounting_code_id?: number,
+    analytic_code?: string | null,
+    is_optional?: boolean
+  } | {
+    type: catalog & catalog,
+    description?: any & (string | null),
+    related: {
+      id: number,
+      type: product | service,
+      declination_id?: number | null
+    },
+    unit_amount?: string,
+    eco_tax?: {
+      type?: inc | excl,
+      value?: string
+    } | null,
+    purchase_amount?: string,
+    update_item_purchase_amount?: boolean,
+    unit_id?: number,
+    warehouse_id?: number | null,
+    sku_id?: number | null,
+    tax_id?: number,
+    quantity: string,
+    reference?: string,
+    discount?: {
+      type?: percent | amount,
+      value?: string
+    } | null,
+    accounting_code_id?: number,
+    analytic_code?: string | null,
+    is_optional?: boolean
+  } | {
+    type: comment & comment,
+    text?: any & string
+  } | {
+    type: title,
+    text?: string
+  } | {
+    type: sub-total
+  } | {
+    type: break-line
+  } | {
+    type: break-page
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="decimal_number full type">
+
+```text
+{
+  unit_price?: number | null,
+  quantity?: number | null,
+  main?: number
+}
+```
+</Accordion>
+
+<Accordion title="number_format full type">
+
+```text
+{
+  currency_position?: both | left | right | none,
+  decimal_separator?: . | ,
+  ,
+  thousands_separator?: | . | ,
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id: number,
+  value: string | null | string | null | string | null | {
+    amount: string | null,
+    currency: string | null
+  } | null | {
+    number: string | null,
+    unit_id: number | null
+  } | null | number | null | number | null | number[] | null | string | null | string | null | string | null | string | null | boolean | null | number[] | null | number[] | null | number[] | null | number[] | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  created?: string | null,
+  subject?: string | null,
+  amounts?: {
+    total_raw_excl_tax?: string | null,
+    total_after_discount_excl_tax?: string | null,
+    total_packaging?: string | null,
+    total_shipping?: string | null,
+    total_excl_tax?: string | null,
+    total_incl_tax?: string | null
+  } | null,
+  currency?: string | null,
+  taxes?: {
+    id?: number | null,
+    label?: string | null,
+    rate?: string | null,
+    amount?: string | null
+  }[] | null,
+  discount?: {
+    percent?: string | null,
+    amount?: string | null,
+    type?: string | null
+  } | null | null,
+  is_taxes_inc?: boolean | null,
+  payment_conditions_acceptance?: {
+    enabled?: boolean | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    type?: string | null
+  } | null,
+  pdf_link?: string | null | null,
+  decimal_number?: {
+    unit_price?: number | null | null,
+    quantity?: number | null | null,
+    main?: number | null
+  } | null,
+  use_ecotax?: boolean | null,
+  number_format?: {
+    currency_position?: string | null,
+    decimal_separator?: string | null,
+    thousands_separator?: string | null
+  } | null,
+  rate_category_id?: number | null,
+  assigned_staff_id?: number | null,
+  note?: string | null,
+  layout_id?: number | null,
+  lang_id?: number | null | null,
+  is_einvoicing_compliant?: boolean | null,
+  rows?: (
+    {
+      description?: (string | null)& (string | null) | null,
+      id?: number | null,
+      type?: string | null,
+      unit_id?: number | null,
+      purchase_amount?: string | null,
+      unit_amount?: string | null,
+      tax_id?: number | null,
+      quantity?: string | null,
+      reference?: string | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null,
+        total?: string | null
+      } | null | null,
+      tax_rate?: string | null,
+      tax_amount?: string | null,
+      tax_label?: string | null,
+      amount_tax_inc?: string | null,
+      amount_tax_exc?: string | null,
+      accounting_code_id?: number | null,
+      analytic_code?: string | null | null,
+      is_optional?: boolean | null
+    } | {
+      id?: number | null,
+      type?: string | null,
+      related?: {
+        id?: number | null,
+        type?: string | null
+      } | null,
+      unit_amount?: string | null,
+      tax_id?: number | null,
+      quantity?: string | null,
+      reference?: string | null,
+      description?: string | null | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null,
+        total?: string | null
+      } | null | null,
+      accounting_code_id?: number | null,
+      analytic_code?: string | null | null,
+      tax_rate?: string | null,
+      tax_amount?: string | null,
+      tax_label?: string | null,
+      amount_tax_inc?: string | null,
+      amount_tax_exc?: string | null,
+      is_optional?: boolean | null
+    } | {
+      description?: (string | null)& (string | null) | null,
+      id?: number | null,
+      type?: string | null,
+      related?: {
+        id?: number | null,
+        type?: string | null,
+        declination_id?: number | null | null
+      } | null,
+      unit_amount?: string | null,
+      eco_tax?: {
+        type?: string | null,
+        value?: string | null
+      } | null | null,
+      purchase_amount?: string | null,
+      update_item_purchase_amount?: boolean | null,
+      unit_id?: number | null,
+      warehouse_id?: number | null | null,
+      sku_id?: number | null | null,
+      tax_id?: number | null,
+      quantity?: string | null,
+      reference?: string | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null,
+        total?: string | null
+      } | null | null,
+      tax_rate?: string | null,
+      tax_amount?: string | null,
+      tax_label?: string | null,
+      amount_tax_inc?: string | null,
+      amount_tax_exc?: string | null,
+      accounting_code_id?: number | null,
+      analytic_code?: string | null | null,
+      is_optional?: boolean | null
+    } | {
+      text?: string & string | null,
+      id?: number | null,
+      type?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null,
+      text?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null,
+      amount?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null
+    } | {
+      id?: number | null,
+      type?: string | null
+    }
+  )[] | null,
+  _embed?: {
+    payment_method_ids?: {
+      id?: number | null,
+      label?: string | null,
+      code?: string | null | null
+    }[] | null,
+    settings?: {
+      payments?: {
+        payment_modules?: string[] | null,
+        direct_debit_module?: string | null | null
+      } | null,
+      pdf_display?: {
+        show_vat_mention?: boolean | null,
+        show_bank_account?: boolean | null,
+        show_check_label?: boolean | null,
+        show_contact_name?: boolean | null,
+        show_siret?: boolean | null,
+        show_siren?: boolean | null,
+        show_vat_number?: boolean | null,
+        show_company_reference?: boolean | null,
+        show_payment_methods?: boolean | null,
+        show_payment_terms?: boolean | null,
+        show_payment_deadlines?: boolean | null,
+        show_company_phone_number?: boolean | null,
+        show_delivery_address?: boolean | null,
+        show_barcode_values?: boolean | null,
+        show_barcode_images?: boolean | null,
+        show_reference_column?: boolean | null,
+        show_quantity_column?: boolean | null,
+        show_image_column?: boolean | null,
+        show_unit_cost_column?: boolean | null,
+        show_amount_column?: boolean | null,
+        show_taxes_column?: boolean | null,
+        show_discount_column?: boolean | null,
+        show_vat_law_text?: boolean | null,
+        show_late_penalty_warning_text?: boolean | null,
+        show_early_payment_discount_mention?: boolean | null,
+        show_sale_type?: boolean | null,
+        show_terms_and_conditions_text?: boolean | null
+      } | null,
+      shipping?: {
+        parcel_count?: number | null,
+        tracking_url?: string | null | null,
+        tracking_number?: string | null | null
+      } | null,
+      assigned_staff_label_id?: number | null
+    } | null,
+    rate_category?: any | null | null,
+    share?: {
+      staff_ids?: number[] | null,
+      group_ids?: number[] | null
+    } | null
+  } | null
+} | {
+  success: true,
+  unconfirmedResponse?: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
