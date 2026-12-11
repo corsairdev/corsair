@@ -179,12 +179,24 @@ export function fleetio<const T extends FleetioPluginOptions>(
 				return JSON.stringify([scheme, token, account]);
 			}
 			if (local?.trim()) {
-				const stored =
-					ctx.keys && ctx.authType === 'oauth_2'
-						? await storedKey(() => ctx.keys.get_access_token())
-						: undefined;
-				const token = stored || local;
-				return JSON.stringify([scheme, token, account]);
+				const keys = ctx.authType === 'oauth_2' ? ctx.keys : undefined;
+				if (!keys) return JSON.stringify([scheme, local, account]);
+				const [stored, refreshToken] = await Promise.all([
+					storedKey(() => keys.get_access_token()),
+					storedKey(() => keys.get_refresh_token()),
+				]);
+				const canRefresh =
+					stored &&
+					refreshToken &&
+					(ctx.hub ||
+						(await storedKey(
+							async () =>
+								(
+									await keys.get_integration_credentials()
+								).client_secret,
+						)));
+				if (!canRefresh)
+					return JSON.stringify([scheme, stored || local, account]);
 			}
 			if (!ctx.keys || ctx.authType !== 'oauth_2')
 				throw new AuthMissingError('fleetio', 'oauth_2');

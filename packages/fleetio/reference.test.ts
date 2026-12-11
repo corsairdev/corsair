@@ -159,57 +159,63 @@ describe('Fleetio API 2025-05-05', () => {
 		);
 	});
 
-	it('retains the account header when OAuth refreshes after a 401', async () => {
-		const db = createTestDatabase();
-		try {
-			await createIntegrationAndAccount(db.db, 'fleetio', 'harbor');
-			const oauth = fleetio({ authType: 'oauth_2' });
-			expect(
-				await oauth.oauthWebhookTenantLinkResolver?.({
-					account_token: ACCOUNT,
-				}),
-			).toEqual({ linkType: 'account_token', externalId: ACCOUNT });
-			const corsair = createCorsair({
-				plugins: [oauth],
-				database: db.db,
-				kek: '0123456789abcdef0123456789abcdef',
-				multiTenancy: true,
-			});
-			await corsair.keys.fleetio.issue_new_dek();
-			await corsair.keys.fleetio.set_client_id('mock-fleetio-client');
-			await corsair.keys.fleetio.set_client_secret('mock-fleetio-secret');
-			const tenant = corsair.withTenant('harbor').fleetio;
-			await tenant.keys.issue_new_dek();
-			await tenant.keys.set_account_token(ACCOUNT);
-			await tenant.keys.set_access_token('mock-expired-token');
-			await tenant.keys.set_refresh_token('mock-refresh-token');
-			const fetch = jest
-				.spyOn(globalThis, 'fetch')
-				.mockResolvedValueOnce(
-					Response.json({ error: 'Expired' }, { status: 401 }),
-				)
-				.mockResolvedValueOnce(
-					Response.json({
-						access_token: TOKEN,
-						refresh_token: 'mock-new-refresh-token',
-						expires_in: 3600,
+	it.each(['harbor', 'default'])(
+		'retains the account header when OAuth refreshes after a 401 for %s',
+		async (tenantId) => {
+			const db = createTestDatabase();
+			try {
+				await createIntegrationAndAccount(db.db, 'fleetio', tenantId);
+				const oauth = fleetio({
+					authType: 'oauth_2',
+					key: 'mock-option-fallback',
+				});
+				expect(
+					await oauth.oauthWebhookTenantLinkResolver?.({
+						account_token: ACCOUNT,
 					}),
-				)
-				.mockResolvedValueOnce(Response.json({ records: [] }));
-			await expect(tenant.api.vehicles.list({})).resolves.toEqual({
-				records: [],
-			});
-			expect(fetch.mock.calls[1]?.[0]).toBe(`${HOST}/oauth/token`);
-			const headers = new Headers(fetch.mock.calls[2]?.[1]?.headers);
-			expect(headers.get('authorization')).toBe(`Bearer ${TOKEN}`);
-			expect(headers.get('account-token')).toBe(ACCOUNT);
-			await expect(tenant.keys.get_refresh_token()).resolves.toBe(
-				'mock-new-refresh-token',
-			);
-		} finally {
-			db.cleanup();
-		}
-	});
+				).toEqual({ linkType: 'account_token', externalId: ACCOUNT });
+				const corsair = createCorsair({
+					plugins: [oauth],
+					database: db.db,
+					kek: '0123456789abcdef0123456789abcdef',
+					multiTenancy: true,
+				});
+				await corsair.keys.fleetio.issue_new_dek();
+				await corsair.keys.fleetio.set_client_id('mock-fleetio-client');
+				await corsair.keys.fleetio.set_client_secret('mock-fleetio-secret');
+				const tenant = corsair.withTenant(tenantId).fleetio;
+				await tenant.keys.issue_new_dek();
+				await tenant.keys.set_account_token(ACCOUNT);
+				await tenant.keys.set_access_token('mock-expired-token');
+				await tenant.keys.set_refresh_token('mock-refresh-token');
+				const fetch = jest
+					.spyOn(globalThis, 'fetch')
+					.mockResolvedValueOnce(
+						Response.json({ error: 'Expired' }, { status: 401 }),
+					)
+					.mockResolvedValueOnce(
+						Response.json({
+							access_token: TOKEN,
+							refresh_token: 'mock-new-refresh-token',
+							expires_in: 3600,
+						}),
+					)
+					.mockResolvedValueOnce(Response.json({ records: [] }));
+				await expect(tenant.api.vehicles.list({})).resolves.toEqual({
+					records: [],
+				});
+				expect(fetch.mock.calls[1]?.[0]).toBe(`${HOST}/oauth/token`);
+				const headers = new Headers(fetch.mock.calls[2]?.[1]?.headers);
+				expect(headers.get('authorization')).toBe(`Bearer ${TOKEN}`);
+				expect(headers.get('account-token')).toBe(ACCOUNT);
+				await expect(tenant.keys.get_refresh_token()).resolves.toBe(
+					'mock-new-refresh-token',
+				);
+			} finally {
+				db.cleanup();
+			}
+		},
+	);
 });
 
 it('preserves template-defined fields on custom object writes', async () => {
@@ -246,17 +252,22 @@ it('uses configured credentials with an empty database and prefers saved credent
 		await account.keys.issue_new_dek();
 		await expect(account.keys.get_api_key()).resolves.toBeNull();
 		await account.api.vehicles.list({});
+		await account.keys.set_api_key('   ');
+		await account.keys.set_account_token('   ');
+		await account.api.vehicles.list({});
 		await account.keys.set_api_key('mock-stored-credential');
 		await account.keys.set_account_token('mock-stored-secondary-credential');
 		await account.api.vehicles.list({});
-		expect(fetch).toHaveBeenCalledTimes(3);
-		const [uninitialized, fallback, saved] = fetch.mock.calls.map(
+		expect(fetch).toHaveBeenCalledTimes(4);
+		const [uninitialized, fallback, blank, saved] = fetch.mock.calls.map(
 			([, init]) => new Headers(init?.headers),
 		);
 		expect(uninitialized?.get('Authorization')).toBe(`Token ${TOKEN}`);
 		expect(fallback?.get('Authorization')).toBe(`Token ${TOKEN}`);
+		expect(blank?.get('Authorization')).toBe(`Token ${TOKEN}`);
 		expect(saved?.get('Authorization')).toBe('Token mock-stored-credential');
 		expect(fallback?.get('Account-Token')).toBe(ACCOUNT);
+		expect(blank?.get('Account-Token')).toBe(ACCOUNT);
 		expect(saved?.get('Account-Token')).toBe(
 			'mock-stored-secondary-credential',
 		);
