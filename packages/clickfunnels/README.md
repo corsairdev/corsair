@@ -110,7 +110,7 @@ pnpm add @corsair-dev/clickfunnels
 | `contactsBillingAddress.create` | `clickfunnels.api.contactsBillingAddress.create` | `write` | Create contact billing address for contacts billingaddress. |
 | `contactsBillingAddress.get` | `clickfunnels.api.contactsBillingAddress.get` | `read` | Get contact billing address for contacts billingaddress. |
 | `contactsBillingAddress.update` | `clickfunnels.api.contactsBillingAddress.update` | `write` | Update contact billing address for contacts billingaddress. |
-| `contactsEnrollAction.create` | `clickfunnels.api.contactsEnrollAction.create` | `write` | Create Enroll Action for contacts enrollaction. |
+| `contactsEnrollAction.create` | `clickfunnels.api.contactsEnrollAction.create` | `destructive` | Enroll selected contacts in courses or sections, which can send enrollment emails. |
 | `contactsEnrollAction.get` | `clickfunnels.api.contactsEnrollAction.get` | `read` | Fetch Enroll Action for contacts enrollaction. |
 | `contactsEnrollAction.list` | `clickfunnels.api.contactsEnrollAction.list` | `read` | List Enroll Actions for contacts enrollaction. |
 | `contactsEnrollAction.remove` | `clickfunnels.api.contactsEnrollAction.remove` | `destructive` | Remove Enroll Action for contacts enrollaction. |
@@ -156,7 +156,7 @@ pnpm add @corsair-dev/clickfunnels
 | `course.list` | `clickfunnels.api.course.list` | `read` | List Courses for course. |
 | `course.publish` | `clickfunnels.api.course.publish` | `destructive` | Publish Course for course. |
 | `course.update` | `clickfunnels.api.course.update` | `write` | Update Course for course. |
-| `coursesEnrollment.create` | `clickfunnels.api.coursesEnrollment.create` | `write` | Create Enrollment. |
+| `coursesEnrollment.create` | `clickfunnels.api.coursesEnrollment.create` | `destructive` | Enroll a contact in a course, which can send an enrollment email. |
 | `coursesEnrollment.get` | `clickfunnels.api.coursesEnrollment.get` | `read` | Fetch Enrollment. |
 | `coursesEnrollment.list` | `clickfunnels.api.coursesEnrollment.list` | `read` | List Enrollments. |
 | `coursesEnrollment.update` | `clickfunnels.api.coursesEnrollment.update` | `write` | Update Enrollment. |

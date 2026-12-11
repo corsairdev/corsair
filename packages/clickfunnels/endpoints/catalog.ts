@@ -12023,8 +12023,9 @@ export const meta = {
 		description: 'List Enroll Actions for contacts enrollaction.',
 	},
 	'contactsEnrollAction.create': {
-		riskLevel: 'write',
-		description: 'Create Enroll Action for contacts enrollaction.',
+		riskLevel: 'destructive',
+		description:
+			'Enroll selected contacts in courses or sections, which can send enrollment emails.',
 	},
 	'contactsEnrollAction.get': {
 		riskLevel: 'read',
@@ -12366,8 +12367,9 @@ export const meta = {
 		description: 'List Enrollments.',
 	},
 	'coursesEnrollment.create': {
-		riskLevel: 'write',
-		description: 'Create Enrollment.',
+		riskLevel: 'destructive',
+		description:
+			'Enroll a contact in a course, which can send an enrollment email.',
 	},
 	'coursesEnrollment.get': {
 		riskLevel: 'read',
