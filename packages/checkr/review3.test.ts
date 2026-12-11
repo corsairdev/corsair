@@ -70,7 +70,8 @@ describe('empty strings never reach the scrub (Y91)', () => {
 		const error = await failure(
 			createCheckrOperation('candidates.create')(context(), {
 				email: 'john.smith@gmail.com',
-				first_name: '',
+				// first_name's pattern refuses '' before the call; middle_name takes it.
+				middle_name: '',
 				ssn: '',
 			}),
 		);
