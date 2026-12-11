@@ -134,3 +134,25 @@ it('says a landed write had an unreadable body, without the body', async () => {
 	expect(isCheckrUnreadableWrite({ id: 'c_1' })).toBe(false);
 	expect(JSON.stringify(result)).not.toContain('john.smith');
 });
+
+it('still needs a state for a US work location, or one with no country', async () => {
+	const fetchMock = jest.spyOn(globalThis, 'fetch');
+	for (const location of [
+		{ country: 'US', city: 'Austin' },
+		{ city: 'Austin' },
+	]) {
+		await expect(
+			createCheckrOperation('candidates.create')(context(), {
+				email: 'john.smith@gmail.com',
+				work_locations: [location],
+			}),
+		).rejects.toThrow(/state is required when country is US or left out/);
+	}
+	expect(fetchMock).not.toHaveBeenCalled();
+	const sent = answer(201, JSON.stringify({ id: 'c_1', object: 'candidate' }));
+	await createCheckrOperation('candidates.create')(context(), {
+		email: 'john.smith@gmail.com',
+		work_locations: [{ country: 'US', state: 'TX', city: 'Austin' }],
+	}).catch(() => undefined);
+	expect(sent).toHaveBeenCalledTimes(1);
+});
