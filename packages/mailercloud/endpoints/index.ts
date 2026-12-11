@@ -101,8 +101,9 @@ const searchContacts: Endpoint<
 		method: 'POST',
 		path: `/contact/search/${mailerId(parsed.list_id, 'list_id')}`,
 		body: {
-			...(parsed.limit === undefined ? {} : { limit: parsed.limit }),
-			...(parsed.page === undefined ? {} : { page: parsed.page }),
+			// Mailercloud requires limit and page on this route.
+			limit: parsed.limit ?? 10,
+			page: parsed.page ?? 1,
 			...(parsed.search ? { search: parsed.search } : {}),
 		},
 	});
