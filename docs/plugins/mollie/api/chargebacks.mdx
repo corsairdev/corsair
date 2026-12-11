@@ -24,8 +24,8 @@ await corsair.mollie.api.chargebacks.get({ paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZo
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `paymentId` | `string` | Yes | — |
-| `chargebackId` | `string` | Yes | — |
+| `paymentId` | `string` | Yes | Provide the ID of the related payment. |
+| `chargebackId` | `string` | Yes | Provide the ID of the related chargeback. |
 | `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
@@ -37,7 +37,7 @@ await corsair.mollie.api.chargebacks.get({ paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZo
 |------|------|----------|-------------|
 | `resource` | `string \| null` | No | Indicates the response contains a chargeback object. Will always contain the string `chargeback` for this endpoint. |
 | `id` | `string \| null` | No | The identifier uniquely referring to this chargeback. Example: `chb_n9z0tp`. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object \| null` | No | The amount charged back by the customer. |
 | `reason` | `object \| null` | No | Reason for the chargeback as given by the bank. Only available for chargebacks of SEPA Direct Debit payments. |
 | `paymentId` | `string \| null` | No | The unique identifier of the payment this chargeback was created for. For example: `tr_5B8cwPMGnU6qLbRvo7qEZo`. The full payment object can be retrieved via the payment URL in the `_links` object. |
 | `settlementId` | `string \| null \| null` | No | The identifier referring to the settlement this payment was settled with. For example, `stl_BkEjN2eBb`. This field is omitted if the refund is not settled (yet). |
@@ -111,8 +111,8 @@ await corsair.mollie.api.chargebacks.list({ paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZ
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `paymentId` | `string` | Yes | — |
-| `from` | `string` | No | — |
+| `paymentId` | `string` | Yes | Provide the ID of the related payment. |
+| `from` | `string` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
 | `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
 | `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
@@ -211,11 +211,11 @@ await corsair.mollie.api.chargebacks.listAll({ limit: 5 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `from` | `string` | No | — |
+| `from` | `string` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
 | `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
 | `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
-| `sort` | `asc \| desc` | No | — |
-| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `sort` | `asc \| desc` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. |
+| `profileId` | `string` | No | The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve chargebacks for. Most API credentials are linked to a single profile. In these cases the `profileId` is already implied. To retrieve all chargebacks across the organization, use an organization-level API credential and omit the `profileId` parameter. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 

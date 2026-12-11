@@ -318,6 +318,33 @@ function taggedUnion(members: unknown[], built: z.ZodType[]): z.ZodType {
 	);
 }
 
+/**
+ * Rules the spec states in prose that a definition's `required` list can't:
+ * a work location needs `state` when `country` is `US` or left out (it
+ * defaults to the US); other countries don't.
+ */
+const REQUEST_RULES: Partial<Record<string, (schema: z.ZodType) => z.ZodType>> =
+	{
+		WorkLocation: (schema) =>
+			schema.refine(
+				// `unknown` because the refine runs on the already-checked object.
+				(value: unknown) => {
+					if (typeof value !== 'object' || value === null) return true;
+					const { country, state } = value as {
+						country?: unknown;
+						state?: unknown;
+					};
+					const us =
+						country === undefined || country === null || country === 'US';
+					return !us || (typeof state === 'string' && state.length > 0);
+				},
+				{
+					message: 'state is required when country is US or left out',
+					path: ['state'],
+				},
+			),
+	};
+
 /** References being built right now (conversion is synchronous). */
 const building = new Set<string>();
 
@@ -351,6 +378,8 @@ function schemaFromOpenApi(
 			} finally {
 				building.delete(cacheKey);
 			}
+			const rule = mode === 'request' ? REQUEST_RULES[reference] : undefined;
+			if (rule) schema = rule(schema);
 			cache.set(cacheKey, schema);
 		}
 		return value.nullable === true ? schema.nullable() : schema;

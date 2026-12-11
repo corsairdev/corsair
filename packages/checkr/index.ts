@@ -193,11 +193,13 @@ export {
 	checkrApiBase,
 	parseCheckrEnvironment,
 } from './auth';
+export type { CheckrUnreadableWrite } from './endpoints';
 export {
 	CHECKR_OPERATION_IDS,
 	createCheckrOperation,
 	getCheckrInputSchema,
 	getCheckrOutputSchema,
+	isCheckrUnreadableWrite,
 } from './endpoints';
 export type {
 	CheckrEndpointInputs,

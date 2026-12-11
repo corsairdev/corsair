@@ -191,15 +191,19 @@ export function forgetCartaToken(accessToken: string): void {
 export function createCartaTokenResolver() {
 	const cache = new Map<
 		string,
-		{ credential: CartaAppCredential; next: Promise<Token> }
+		{
+			credential: CartaAppCredential;
+			next: Promise<Token>;
+			/** Set once the token request answers: what `forgetCartaToken` compares. */
+			accessToken?: string;
+		}
 	>();
-	/** Which tenant a minted token belongs to, to drop it when Carta refuses it. */
-	const tenantOf = new Map<string, string>();
+	// Only a tenant whose current entry holds the refused token is dropped: a
+	// late 401 for a token already replaced leaves the new one alone.
 	forgetters.add((accessToken) => {
-		const tenant = tenantOf.get(accessToken);
-		if (tenant === undefined) return;
-		tenantOf.delete(accessToken);
-		cache.delete(tenant);
+		for (const [tenant, entry] of cache) {
+			if (entry.accessToken === accessToken) cache.delete(tenant);
+		}
 	});
 	return async function resolve(
 		tenant: string,
@@ -216,7 +220,11 @@ export function createCartaTokenResolver() {
 				}
 				if (cache.get(tenant) !== cached) continue;
 			}
-			const entry = { credential, next: mint(credential) };
+			const entry: {
+				credential: CartaAppCredential;
+				next: Promise<Token>;
+				accessToken?: string;
+			} = { credential, next: mint(credential) };
 			cache.delete(tenant);
 			cache.set(tenant, entry);
 			if (cache.size > MAX_CACHED_TENANTS) {
@@ -225,11 +233,7 @@ export function createCartaTokenResolver() {
 			}
 			try {
 				const { accessToken } = await entry.next;
-				tenantOf.set(accessToken, tenant);
-				if (tenantOf.size > MAX_CACHED_TENANTS) {
-					const oldest = tenantOf.keys().next().value;
-					if (oldest !== undefined) tenantOf.delete(oldest);
-				}
+				entry.accessToken = accessToken;
 				return accessToken;
 			} catch (error) {
 				if (cache.get(tenant) === entry) cache.delete(tenant);

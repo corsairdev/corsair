@@ -179,6 +179,9 @@ export function checkrRequestUrl(base: string, options: CheckrRequest): string {
 	return `${base}/${path.replace(/^\/+/, '')}${parts.length > 0 ? `?${parts.join('&')}` : ''}`;
 }
 
+/** A 2xx whose body says JSON but doesn't parse; distinct from an empty answer. */
+export const CHECKR_BAD_JSON: unique symbol = Symbol('checkr-bad-json');
+
 /**
  * Sends one Checkr call with `fetch` on the environment's host. A 429 is retried
  * after its Retry-After (or 1, 2 and 4 seconds), up to three times, with all
@@ -273,7 +276,8 @@ export async function makeCheckrRequest(
 			try {
 				return JSON.parse(text);
 			} catch {
-				return undefined;
+				// Not an empty answer: the caller decides (a read fails, a write landed).
+				return CHECKR_BAD_JSON;
 			}
 		}
 		return text;

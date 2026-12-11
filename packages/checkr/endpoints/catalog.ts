@@ -521,14 +521,14 @@ export const checkrEndpointMeta = {
 			'Get Counties by State(s). Returns a list of all counties for the input state(s). If no state is provided with the query, returns a list of all counties in the United States.',
 	},
 	'documents.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			"Retrieve a Document. Returns an existing Document with the input ID. Report Document IDs can be retrieved from the Retrieve an existing Report (docs.checkr.com/apis/openapi/reports/getreport) endpoint. Candidate Document IDs can be retrieved using the List a Candidate's Documents (docs.checkr.com/apis/openapi/documents/getcandidatedocuments) endpoint.",
+			"Retrieve a Document. Returns an existing Document with the input ID. Report Document IDs can be retrieved from the Retrieve an existing Report (docs.checkr.com/apis/openapi/reports/getreport) endpoint. Candidate Document IDs can be retrieved using the List a Candidate's Documents (docs.checkr.com/apis/openapi/documents/getcandidatedocuments) endpoint. Needs approval: its answer carries a download link, valid for 15 minutes, to a candidate document such as an SSN card or driver license.",
 	},
 	'documents.listForCandidate': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			"List a Candidate's Documents. Returns an array of candidate-provided Documents for the input `candidate_id`.",
+			"List a Candidate's Documents. Returns an array of candidate-provided Documents for the input `candidate_id`. Needs approval: each document carries a download link, valid for 15 minutes, to a candidate document such as an SSN card or driver license.",
 	},
 	'documents.upload': {
 		riskLevel: 'destructive',
@@ -590,9 +590,9 @@ export const checkrEndpointMeta = {
 		description: 'Retrieve a Form I-9. Retrieves an existing Form I-9.',
 	},
 	'formsI9.getPdf': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Retrieve Form I-9 PDF file. Retrieves a link to the completed Form I-9 PDF file associated with the Form I-9 ID. This endpoint returns a pre-signed URL, valid for 15 minutes. The PDF becomes available shortly after the Form I-9 is countersigned; before that, this endpoint returns `404`.',
+			"Retrieve Form I-9 PDF file. Retrieves a link to the completed Form I-9 PDF file associated with the Form I-9 ID. This endpoint returns a pre-signed URL, valid for 15 minutes. The PDF becomes available shortly after the Form I-9 is countersigned; before that, this endpoint returns `404`. Needs approval: the link opens the completed Form I-9, with the candidate's identity details.",
 	},
 	'formsI9.list': {
 		riskLevel: 'read',

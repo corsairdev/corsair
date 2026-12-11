@@ -12,7 +12,7 @@ Part of the [Mollie API reference](/plugins/mollie/api), which lists every opera
 
 `refunds.cancel`
 
-Refunds will be executed with a delay of two hours. Until that time, refunds may be canceled manually via the Mollie Dashboard, or by using this endpoint. A refund can only be canceled while its `status` field is either `queued` or `pending`. See the Get refund endpoint for more information. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Refunds will be executed with a delay of two hours. Until that time, refunds may be canceled manually via the Mollie Dashboard, or by using this endpoint. A refund can only be canceled while its `status` field is either `queued` or `pending`. See the Get refund endpoint for more information. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -24,8 +24,8 @@ await corsair.mollie.api.refunds.cancel({ paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZo'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `paymentId` | `string` | Yes | — |
-| `refundId` | `string` | Yes | — |
+| `paymentId` | `string` | Yes | Provide the ID of the related payment. |
+| `refundId` | `string` | Yes | Provide the ID of the related refund. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 
@@ -45,7 +45,7 @@ await corsair.mollie.api.refunds.cancel({ paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZo'
 
 `refunds.create`
 
-Creates a refund for a specific payment. The refunded amount is credited to your customer usually either via a bank transfer or by refunding the amount to your customer's credit card. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Creates a refund for a specific payment. The refunded amount is credited to your customer usually either via a bank transfer or by refunding the amount to your customer's credit card. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -61,12 +61,12 @@ await corsair.mollie.api.refunds.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `paymentId` | `string` | Yes | — |
+| `paymentId` | `string` | Yes | Provide the ID of the related payment. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `description` | `string \| null` | No | The description of the refund that may be shown to your customer, depending on the payment method used. |
-| `amount` | `object` | Yes | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object` | Yes | The amount refunded to your customer with this refund. The amount is allowed to be lower than the original payment amount. |
 | `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
-| `reverseRouting` | `boolean \| null` | No | *This feature is only available to marketplace operators.* With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants, by providing the `routing` object during [payment creation](create-payment). When creating refunds for these *routed* payments, by default the full amount is deducted from your balance. If you want to pull back the funds that were routed to the connected merchant(s), you can set this parameter to `true` when issuing a full refund. For more fine-grained control and for partial refunds, use the `routingReversals` parameter instead. |
+| `reverseRouting` | `boolean \| null` | No | *This feature is only available to marketplace operators.* With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants, by providing the `routing` object during [payment creation](https://docs.mollie.com/reference/create-payment). When creating refunds for these *routed* payments, by default the full amount is deducted from your balance. If you want to pull back the funds that were routed to the connected merchant(s), you can set this parameter to `true` when issuing a full refund. For more fine-grained control and for partial refunds, use the `routingReversals` parameter instead. |
 | `routingReversals` | `object[] \| null` | No | *This feature is only available to marketplace operators.* When creating refunds for *routed* payments, by default the full amount is deducted from your balance. If you want to pull back funds from the connected merchant(s), you can use this parameter to specify what amount needs to be reversed from which merchant(s). If you simply want to fully reverse the routed funds, you can also use the `reverseRouting` parameter instead. |
 | `testmode` | `boolean \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
 
@@ -116,14 +116,14 @@ string | number | {
 | `id` | `string \| null` | No | The identifier uniquely referring to this refund. Mollie assigns this identifier at refund creation time. Mollie will always refer to the refund by this ID. Example: `re_4qqhO89gsT`. |
 | `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
 | `description` | `string \| null \| null` | No | The description of the refund that may be shown to your customer, depending on the payment method used. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object \| null` | No | The amount refunded to your customer with this refund. The amount is allowed to be lower than the original payment amount. |
 | `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
 | `paymentId` | `string \| null` | No | The unique identifier of the payment this refund was created for. The full payment object can be retrieved via the payment URL in the `_links` object. |
 | `settlementId` | `string \| null \| null` | No | The identifier referring to the settlement this refund was settled with. This field is omitted if the refund is not settled (yet). |
 | `status` | `string \| null` | No | — |
 | `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
 | `externalReference` | `object \| null` | No | — |
-| `reverseRouting` | `boolean \| null \| null` | No | *This feature is only available to marketplace operators.* With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants, by providing the `routing` object during [payment creation](create-payment). When creating refunds for these *routed* payments, by default the full amount is deducted from your balance. If you want to pull back the funds that were routed to the connected merchant(s), you can set this parameter to `true` when issuing a full refund. For more fine-grained control and for partial refunds, use the `routingReversals` parameter instead. |
+| `reverseRouting` | `boolean \| null \| null` | No | *This feature is only available to marketplace operators.* With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants, by providing the `routing` object during [payment creation](https://docs.mollie.com/reference/create-payment). When creating refunds for these *routed* payments, by default the full amount is deducted from your balance. If you want to pull back the funds that were routed to the connected merchant(s), you can set this parameter to `true` when issuing a full refund. For more fine-grained control and for partial refunds, use the `routingReversals` parameter instead. |
 | `routingReversals` | `object[] \| null` | No | *This feature is only available to marketplace operators.* When creating refunds for *routed* payments, by default the full amount is deducted from your balance. If you want to pull back funds from the connected merchant(s), you can use this parameter to specify what amount needs to be reversed from which merchant(s). If you simply want to fully reverse the routed funds, you can also use the `reverseRouting` parameter instead. |
 | `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
 | `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
@@ -218,8 +218,8 @@ await corsair.mollie.api.refunds.get({ paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZo', r
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `paymentId` | `string` | Yes | — |
-| `refundId` | `string` | Yes | — |
+| `paymentId` | `string` | Yes | Provide the ID of the related payment. |
+| `refundId` | `string` | Yes | Provide the ID of the related refund. |
 | `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
@@ -233,14 +233,14 @@ await corsair.mollie.api.refunds.get({ paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZo', r
 | `id` | `string \| null` | No | The identifier uniquely referring to this refund. Mollie assigns this identifier at refund creation time. Mollie will always refer to the refund by this ID. Example: `re_4qqhO89gsT`. |
 | `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
 | `description` | `string \| null \| null` | No | The description of the refund that may be shown to your customer, depending on the payment method used. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object \| null` | No | The amount refunded to your customer with this refund. The amount is allowed to be lower than the original payment amount. |
 | `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
 | `paymentId` | `string \| null` | No | The unique identifier of the payment this refund was created for. The full payment object can be retrieved via the payment URL in the `_links` object. |
 | `settlementId` | `string \| null \| null` | No | The identifier referring to the settlement this refund was settled with. This field is omitted if the refund is not settled (yet). |
 | `status` | `string \| null` | No | — |
 | `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
 | `externalReference` | `object \| null` | No | — |
-| `reverseRouting` | `boolean \| null \| null` | No | *This feature is only available to marketplace operators.* With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants, by providing the `routing` object during [payment creation](create-payment). When creating refunds for these *routed* payments, by default the full amount is deducted from your balance. If you want to pull back the funds that were routed to the connected merchant(s), you can set this parameter to `true` when issuing a full refund. For more fine-grained control and for partial refunds, use the `routingReversals` parameter instead. |
+| `reverseRouting` | `boolean \| null \| null` | No | *This feature is only available to marketplace operators.* With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants, by providing the `routing` object during [payment creation](https://docs.mollie.com/reference/create-payment). When creating refunds for these *routed* payments, by default the full amount is deducted from your balance. If you want to pull back the funds that were routed to the connected merchant(s), you can set this parameter to `true` when issuing a full refund. For more fine-grained control and for partial refunds, use the `routingReversals` parameter instead. |
 | `routingReversals` | `object[] \| null` | No | *This feature is only available to marketplace operators.* When creating refunds for *routed* payments, by default the full amount is deducted from your balance. If you want to pull back funds from the connected merchant(s), you can use this parameter to specify what amount needs to be reversed from which merchant(s). If you simply want to fully reverse the routed funds, you can also use the `reverseRouting` parameter instead. |
 | `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
 | `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
@@ -335,8 +335,8 @@ await corsair.mollie.api.refunds.list({ paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZo', 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `paymentId` | `string` | Yes | — |
-| `from` | `string` | No | — |
+| `paymentId` | `string` | Yes | Provide the ID of the related payment. |
+| `from` | `string` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
 | `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
 | `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
@@ -451,11 +451,11 @@ await corsair.mollie.api.refunds.listAll({ limit: 5 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `from` | `string` | No | — |
+| `from` | `string` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
 | `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
-| `sort` | `asc \| desc` | No | — |
+| `sort` | `asc \| desc` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. |
 | `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
-| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `profileId` | `string` | No | The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 

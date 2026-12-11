@@ -12,7 +12,7 @@ Part of the [Mollie API reference](/plugins/mollie/api), which lists every opera
 
 `captures.create`
 
-Capture an *authorized* payment. Some payment methods allow you to first collect a customer's authorization, and capture the amount at a later point. By default, Mollie captures payments automatically. If however you configured your payment with `captureMode: manual`, you can capture the payment using this endpoint after having collected the customer's authorization. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Capture an *authorized* payment. Some payment methods allow you to first collect a customer's authorization, and capture the amount at a later point. By default, Mollie captures payments automatically. If however you configured your payment with `captureMode: manual`, you can capture the payment using this endpoint after having collected the customer's authorization. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -28,10 +28,10 @@ await corsair.mollie.api.captures.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `paymentId` | `string` | Yes | — |
+| `paymentId` | `string` | Yes | Provide the ID of the related payment. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `description` | `string` | No | The description of the capture. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object \| null` | No | The amount captured. If no amount is provided, the full authorized amount is captured. |
 | `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
 | `testmode` | `boolean \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
 
@@ -65,7 +65,7 @@ string | number | {
 | `id` | `string \| null` | No | The identifier uniquely referring to this capture. Example: `cpt_mNepDkEtco6ah3QNPUGYH`. |
 | `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
 | `description` | `string \| null` | No | The description of the capture. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object \| null` | No | The amount captured. If no amount is provided, the full authorized amount is captured. |
 | `status` | `string \| null` | No | The capture's status. |
 | `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
 | `paymentId` | `string \| null` | No | The unique identifier of the payment this capture was created for. For example: `tr_5B8cwPMGnU6qLbRvo7qEZo`. The full payment object can be retrieved via the payment URL in the `_links` object. |
@@ -143,8 +143,8 @@ await corsair.mollie.api.captures.get({ paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZo', 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `paymentId` | `string` | Yes | — |
-| `captureId` | `string` | Yes | — |
+| `paymentId` | `string` | Yes | Provide the ID of the related payment. |
+| `captureId` | `string` | Yes | Provide the ID of the related capture. |
 | `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
@@ -158,7 +158,7 @@ await corsair.mollie.api.captures.get({ paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZo', 
 | `id` | `string \| null` | No | The identifier uniquely referring to this capture. Example: `cpt_mNepDkEtco6ah3QNPUGYH`. |
 | `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
 | `description` | `string \| null` | No | The description of the capture. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object \| null` | No | The amount captured. If no amount is provided, the full authorized amount is captured. |
 | `status` | `string \| null` | No | The capture's status. |
 | `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
 | `paymentId` | `string \| null` | No | The unique identifier of the payment this capture was created for. For example: `tr_5B8cwPMGnU6qLbRvo7qEZo`. The full payment object can be retrieved via the payment URL in the `_links` object. |
@@ -236,8 +236,8 @@ await corsair.mollie.api.captures.list({ paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZo' 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `paymentId` | `string` | Yes | — |
-| `from` | `string` | No | — |
+| `paymentId` | `string` | Yes | Provide the ID of the related payment. |
+| `from` | `string` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
 | `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
 | `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |

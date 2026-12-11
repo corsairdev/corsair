@@ -140,9 +140,19 @@ export const checkrWebhookSchemas = {
 	},
 } as const;
 
-/** Claims a Checkr event by its body (Hub retries carry no signature header). */
+/**
+ * Claims a Checkr event for unrouted deliveries. Other providers send the same
+ * `object: 'event'` envelope (Stripe), so the body alone is not enough: a
+ * delivery also needs Checkr's signature header or the `account_id` every
+ * Checkr event carries. Hub retries carry no signature header, but Hub names
+ * the plugin, which skips this matcher.
+ */
 export function matchCheckrWebhook(request: RawWebhookRequest): boolean {
-	return isCheckrEvent(request);
+	if (!isCheckrEvent(request)) return false;
+	return (
+		header(request.headers, SIGNATURE) !== undefined ||
+		typeof fieldOf(bodyOf(request), 'account_id') === 'string'
+	);
 }
 
 /** The account an event belongs to: its `account_id`. */

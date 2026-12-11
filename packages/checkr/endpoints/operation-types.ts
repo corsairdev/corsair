@@ -194,7 +194,7 @@ export type CheckrSelfDisclosureInput = {
 	date: string;
 	/** The location of the incident. */
 	location: {
-		/** Name of the county in which the conviction occurred. (Use the [/counties](/apis/openapi/counties) resource to obtain a list of counties in each state.) */
+		/** Name of the county in which the conviction occurred. (Use the [/counties](https://docs.checkr.com/apis/openapi/counties) resource to obtain a list of counties in each state.) */
 		county: string;
 		/** State where the county is located. Format: `ISO 3166-2:US`. */
 		state: string;
@@ -206,8 +206,8 @@ export type CheckrSelfDisclosureInput = {
 export type CheckrWorkLocationInput = {
 	/** The country in ISO-3166 alpha-2 format. */
 	country?: string;
-	/** The two letter state code. */
-	state: string;
+	/** The two letter state code. Required when `country` is `US` or omitted; other countries don't need it. */
+	state?: string;
 	/** Name of the city */
 	city?: string;
 };
@@ -810,9 +810,9 @@ export type CheckrFacisSanction = {
 export type CheckrFacisSearch = {
 	status?: (CheckrScreeningStatus & CheckrJsonValue) | null;
 	result?: (CheckrScreeningResult & CheckrJsonValue) | null;
-	/** See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. */
+	/** See [cancellation reasons](https://docs.checkr.com/apis/reference#cancellation-reasons) section for possible values. */
 	cancellation_reason?: string | null;
-	/** See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. */
+	/** See [cancellation reasons](https://docs.checkr.com/apis/reference#cancellation-reasons) section for possible values. */
 	cancellation_reason_description?: string | null;
 	id?: CheckrResourceId | null;
 	/** Time at which the screening was created. */
@@ -2113,9 +2113,9 @@ export type CheckrScreeningsGenericPayload = {
 	completed_at?: string | null;
 	/** Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. */
 	turnaround_time?: number | null;
-	/** See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. */
+	/** See [cancellation reasons](https://docs.checkr.com/apis/reference#cancellation-reasons) section for possible values. */
 	cancellation_reason?: string | null;
-	/** See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. */
+	/** See [cancellation reasons](https://docs.checkr.com/apis/reference#cancellation-reasons) section for possible values. */
 	cancellation_reason_description?: string | null;
 };
 
@@ -2133,9 +2133,9 @@ export type CheckrScreeningsGenericPayloadInternational = {
 	completed_at?: string | null;
 	/** Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. */
 	turnaround_time?: number | null;
-	/** See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. */
+	/** See [cancellation reasons](https://docs.checkr.com/apis/reference#cancellation-reasons) section for possible values. */
 	cancellation_reason?: string | null;
-	/** See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. */
+	/** See [cancellation reasons](https://docs.checkr.com/apis/reference#cancellation-reasons) section for possible values. */
 	cancellation_reason_description?: string | null;
 };
 
@@ -2153,9 +2153,9 @@ export type CheckrScreeningsWithNullResult = {
 	completed_at?: string | null;
 	/** Number of seconds the screening took to complete, calculated from `created_at` to `completed_at`. */
 	turnaround_time?: number | null;
-	/** See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. */
+	/** See [cancellation reasons](https://docs.checkr.com/apis/reference#cancellation-reasons) section for possible values. */
 	cancellation_reason?: string | null;
-	/** See [cancellation reasons](/apis/reference#cancellation-reasons) section for possible values. */
+	/** See [cancellation reasons](https://docs.checkr.com/apis/reference#cancellation-reasons) section for possible values. */
 	cancellation_reason_description?: string | null;
 };
 
@@ -2361,7 +2361,7 @@ export type CheckrVerification = {
 	completed_at?: string | null;
 	/** Value will be null if the candidate has not uploaded the required documents, otherwise will contain the date and time that the documents were processed. */
 	processed_at?: string | null;
-	/** The list of possible verification types can be found [here](/apis/reference#verification-types). */
+	/** The list of possible verification types can be found [here](https://docs.checkr.com/apis/reference#verification-types). */
 	verification_type?: string | null;
 	/** URL to direct the candidate to upload documents. */
 	verification_url?: string | null;
@@ -2415,7 +2415,7 @@ export type CheckrWebhookDelete = {
 export type CheckrWorkLocation = {
 	/** The country in ISO-3166 alpha-2 format. */
 	country?: string | null;
-	/** The two letter state code. */
+	/** The two letter state code. Required when `country` is `US` or omitted; other countries don't need it. */
 	state?: string | null;
 	/** Name of the city */
 	city?: string | null;
@@ -2613,7 +2613,7 @@ export type CheckrOperationInputs = {
 	'candidates.get': {
 		/** The Candidate's ID. */
 		id: string;
-		/** Comma delimited string specifying the resources to be embedded in the returned Candidate object. See [Embedding Resources](/apis/reference#embedding-resources). */
+		/** Comma delimited string specifying the resources to be embedded in the returned Candidate object. See [Embedding Resources](https://docs.checkr.com/apis/reference#embedding-resources). */
 		include?: 'reports' | 'geos';
 	};
 	'candidates.getSsn': {
@@ -2939,9 +2939,9 @@ export type CheckrOperationInputs = {
 		candidate_id: string;
 		/** Candidate start date. */
 		start_date: string;
-		/** Worksite resource Id. Retrieve valid Ids from [List existing Worksites](/apis/openapi/worksites/worksiteslist). */
+		/** Worksite resource Id. Retrieve valid Ids from [List existing Worksites](https://docs.checkr.com/apis/openapi/worksites/worksiteslist). */
 		worksite_id: string;
-		/** Workflow type. For additional insights into workflow types, please consider reviewing the [Form I-9 definitions](/apis/reference#form-i-9-definitions). */
+		/** Workflow type. For additional insights into workflow types, please consider reviewing the [Form I-9 definitions](https://docs.checkr.com/apis/reference#form-i-9-definitions). */
 		workflow_type: 'remote_section_1_only' | 'employee_appointment';
 	};
 	'formsI9.get': {
@@ -3064,6 +3064,10 @@ export type CheckrOperationInputs = {
 	'nodes.update': {
 		/** custom_id of the Node. */
 		custom_id: string;
+		/** The name for the node. This name will be displayed in the Checkr Dashboard. */
+		name?: string;
+		/** Customer-defined label for this level of the hierarchy. (For example "Department" or "Division".) */
+		tier?: string;
 	};
 	'packages.delete': {
 		/** ID of the Package to retrieve. */
@@ -3093,7 +3097,7 @@ export type CheckrOperationInputs = {
 		license_type: string;
 		/** Unique identifier assigned to license by issuer. Format may vary */
 		license_number?: string;
-		/** ID of document previously created with the [uploadDocument](/#operation/uploadDocument) endpoint. Document must be of `type` `professional_license_certification_image` and should contain an image proof of professional license to be verified. */
+		/** ID of document previously created with the [uploadDocument](https://docs.checkr.com/apis/openapi/documents/uploaddocument) endpoint. Document must be of `type` `professional_license_certification_image` and should contain an image proof of professional license to be verified. */
 		certification_document_id: string;
 	};
 	'professionalLicenses.delete': {
@@ -3144,19 +3148,19 @@ export type CheckrOperationInputs = {
 		package: string;
 		/** <font color="red">Required</font> for hierarchy-enabled accounts. `custom_id` of the associated node. */
 		node?: string;
-		/** Array of SelfDisclosures **Note:** Self Disclosures may not be added, updated, or deleted after a Report has been created. The information provided in a Self Disclosure will not be included in the completed Report, and may be retrieved using [GET](/apis/openapi/reports/getreport)… */
+		/** Array of SelfDisclosures **Note:** Self Disclosures may not be added, updated, or deleted after a Report has been created. The information provided in a Self Disclosure will not be included in the completed Report, and may be retrieved using [GET](https://docs.checkr.com/apis/openapi/reports/getreport)… */
 		self_disclosures?: Array<CheckrSelfDisclosureInput>;
 		/** <font color="red">Required</font> for hierarchy-enabled accounts. Array of locations described using country, state, and city. When country is not specified defaults to US. State is required for US candidates. Country is required for non-US candidates. */
 		work_locations?: Array<CheckrWorkLocationInput>;
 		/** Array of tags for the Report. */
 		tags?: Array<string>;
-		/** IDs of consent documents previously created with [Upload a Candidate Document](/apis/openapi/documents/uploaddocument). Each id must reference a document with `type` `consent` that belongs to the `candidate_id` on this request and is a PDF. A missing, empty, or invalid value returns `400`. One… */
+		/** IDs of consent documents previously created with [Upload a Candidate Document](https://docs.checkr.com/apis/openapi/documents/uploaddocument). Each id must reference a document with `type` `consent` that belongs to the `candidate_id` on this request and is a PDF. A missing, empty, or invalid value returns `400`. One… */
 		consent_document_ids: Array<string>;
 	};
 	'reports.get': {
 		/** The Report's ID. */
 		id: string;
-		/** Comma delimited string specifying the resources to be embedded in the returned Report object. See [Embedding Resources](/apis/reference#embedding-resources). */
+		/** Comma delimited string specifying the resources to be embedded in the returned Report object. See [Embedding Resources](https://docs.checkr.com/apis/reference#embedding-resources). */
 		include?:
 			| 'arrest_search'
 			| 'candidate'
@@ -3478,7 +3482,7 @@ export type CheckrOperationInputs = {
 	'webhooks.create': {
 		/** When `true`, the webhook event payload will include the related object. */
 		include_object?: boolean;
-		/** The URL which receives the webhook event payload. This must be an HTTPS or an AWS SNS URL. For more information, see [Supported Webhook URLs](/apis/webhooks#supported-webhook-url-formats) section. */
+		/** The URL which receives the webhook event payload. This must be an HTTPS or an AWS SNS URL. For more information, see [Supported Webhook URLs](https://docs.checkr.com/apis/webhooks#supported-webhook-url-formats) section. */
 		webhook_url: string;
 		/** When 'true', the webhook is for the live environment. */
 		live?: boolean;

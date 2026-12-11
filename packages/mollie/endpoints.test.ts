@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
 import {
 	baseUrlOf,
 	MOLLIE_API_BASE,
@@ -8,7 +9,11 @@ import {
 } from './client';
 import { mollieEndpointsNested } from './endpoints/catalog';
 import { mollieDefinitions, mollieOperations } from './endpoints/manifest';
-import { customerMapKeys } from './endpoints/openapi-schema';
+import {
+	customerMapKeys,
+	getMollieInputSchema,
+	mollieDocLinks,
+} from './endpoints/openapi-schema';
 import { queryValue } from './endpoints/operations';
 import type { MollieContext } from './index';
 
@@ -532,5 +537,98 @@ describe('a landed write (Y90)', () => {
 			answer: 'queued for processing',
 		});
 		expect(noteOf(text)).toMatch(/not JSON/);
+	});
+});
+
+describe('review follow-ups (corsair#3354)', () => {
+	beforeEach(() => {
+		calls = [];
+	});
+
+	it("returns reports.create's 202 report, with the id reports.get takes", async () => {
+		const report = {
+			resource: 'report',
+			id: 'rpt_XRAG3v9EUyCDcX99pJ2Vc',
+			reportType: 'transaction-margin',
+			fromDate: '2026-08-01',
+			untilDate: '2026-08-31',
+			status: 'pending',
+			createdAt: '2026-09-01T10:00:00+00:00',
+			_links: {
+				self: {
+					href: 'https://api.mollie.com/v2/reports/rpt_XRAG3v9EUyCDcX99pJ2Vc',
+					type: 'application/hal+json',
+				},
+			},
+		};
+		reply(202, report, 'application/hal+json');
+		const result = await callLanded(
+			'reports.create',
+			docs.apiExamples['reports.create']?.args ?? {},
+		);
+		expect(result).toMatchObject({
+			id: 'rpt_XRAG3v9EUyCDcX99pJ2Vc',
+			status: 'pending',
+		});
+		expect(result).not.toHaveProperty('landed');
+	});
+
+	it("keeps a field's own description beside its $ref", () => {
+		const schema = getMollieInputSchema('chargebacks.listAll');
+		assert.ok(schema instanceof z.ZodObject);
+		const profileId = (schema.shape as Record<string, z.ZodType>).profileId;
+		const description =
+			profileId?.description ??
+			(profileId instanceof z.ZodOptional
+				? (profileId.unwrap() as z.ZodType).description
+				: undefined);
+		expect(description).toContain('omit the `profileId` parameter');
+	});
+
+	it('takes comma-separated values Mollie documents, each one checked', () => {
+		const settlements = getMollieInputSchema('settlements.list');
+		expect(settlements.safeParse({ currencies: 'EUR' }).success).toBe(true);
+		expect(settlements.safeParse({ currencies: 'EUR,GBP' }).success).toBe(true);
+		expect(settlements.safeParse({ currencies: 'EUR,XYZ' }).success).toBe(
+			false,
+		);
+		const methods = getMollieInputSchema('methods.list');
+		expect(
+			methods.safeParse({
+				orderLineCategories: 'eco,meal',
+				includeWallets: 'applepay,googlepay',
+			}).success,
+		).toBe(true);
+		const disputes = getMollieInputSchema('disputes.get');
+		expect(
+			disputes.safeParse({
+				disputeId: 'dsp_5B8cwPMGnU6qLbRvo7qEZo',
+				embed: 'evidence,resolution',
+			}).success,
+		).toBe(true);
+		expect(
+			disputes.safeParse({
+				disputeId: 'dsp_5B8cwPMGnU6qLbRvo7qEZo',
+				embed: 'evidence,payments',
+			}).success,
+		).toBe(false);
+	});
+
+	it('sends a comma-separated query value as given', async () => {
+		reply(200, { count: 0, _embedded: { settlements: [] }, _links: {} });
+		await callLanded('settlements.list', { currencies: 'EUR,GBP' });
+		expect(new URL(calls[0]?.url ?? '').searchParams.get('currencies')).toBe(
+			'EUR,GBP',
+		);
+	});
+
+	it("points Mollie's relative doc links at docs.mollie.com", () => {
+		expect(
+			mollieDocLinks(
+				'the [customer](get-customer), [terminals](ref:terminals-api), [office](common-data-types#legal-entity), [site](https://mollie.com) and [here](/plugins/mollie)',
+			),
+		).toBe(
+			'the [customer](https://docs.mollie.com/reference/get-customer), [terminals](https://docs.mollie.com/reference/terminals-api), [office](https://docs.mollie.com/reference/common-data-types#legal-entity), [site](https://mollie.com) and [here](/plugins/mollie)',
+		);
 	});
 });

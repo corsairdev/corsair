@@ -12,7 +12,7 @@ Part of the [Mollie API reference](/plugins/mollie/api), which lists every opera
 
 `disputes.createDefense`
 
-Beta: the specification may still change. Submits a defense for a dispute. The API stores the defense before it submits the defense to the payment provider asynchronously. Reuse the same idempotency key when you retry a request. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Beta: the specification may still change. Submits a defense for a dispute. The API stores the defense before it submits the defense to the payment provider asynchronously. Reuse the same idempotency key when you retry a request. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within 24 hours is not done twice. Mollie keeps a dispute key for 24 hours per organization: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -28,7 +28,7 @@ await corsair.mollie.api.disputes.createDefense({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `disputeId` | `string` | Yes | — |
+| `disputeId` | `string` | Yes | Provide the ID of the related dispute. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 | `idempotencyKey` | `string \| null` | No | A client-generated key that prevents duplicate submissions. The same key for an organization returns the cached response for 24 hours. Use a key no longer than 64 characters. |
 | `description` | `string \| null` | No | Additional information about the defense. |
@@ -100,7 +100,7 @@ await corsair.mollie.api.disputes.createDefense({
 
 `disputes.createResolution`
 
-Beta: the specification may still change. Accepting the loss is an available action for a dispute. Accepting the loss means that you have no evidence to submit and acknowledge the dispute as lost. The dispute status changes to `lost`. The payment provider may create a chargeback or confirm an existing chargeback. The API processes this request synchronously. The action is irreversible. Reuse the same idempotency key when you retry a request. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Beta: the specification may still change. Accepting the loss is an available action for a dispute. Accepting the loss means that you have no evidence to submit and acknowledge the dispute as lost. The dispute status changes to `lost`. The payment provider may create a chargeback or confirm an existing chargeback. The API processes this request synchronously. The action is irreversible. Reuse the same idempotency key when you retry a request. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within 24 hours is not done twice. Mollie keeps a dispute key for 24 hours per organization: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -112,7 +112,7 @@ await corsair.mollie.api.disputes.createResolution({ disputeId: 'dsp_5B8cwPMGnU6
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `disputeId` | `string` | Yes | — |
+| `disputeId` | `string` | Yes | Provide the ID of the related dispute. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 | `idempotencyKey` | `string \| null` | No | A client-generated key that prevents duplicate resolutions. The same key for an organization returns the cached response for 24 hours. Use a key no longer than 64 characters. |
 | `type` | `loss-accepted` | Yes | The type of resolution applied to the dispute. |
@@ -145,8 +145,8 @@ await corsair.mollie.api.disputes.get({ disputeId: 'dsp_5B8cwPMGnU6qLbRvo7qEZo' 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `disputeId` | `string` | Yes | — |
-| `embed` | `evidence \| resolution \| null` | No | Related resources to include in the dispute response. |
+| `disputeId` | `string` | Yes | Provide the ID of the related dispute. |
+| `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. Separate values with a comma. One or more of `evidence`, `resolution`, joined with commas. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -264,8 +264,8 @@ await corsair.mollie.api.disputes.getDefense({ disputeId: 'dsp_5B8cwPMGnU6qLbRvo
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `disputeId` | `string` | Yes | — |
-| `defenseId` | `string` | Yes | — |
+| `disputeId` | `string` | Yes | Provide the ID of the related dispute. |
+| `defenseId` | `string` | Yes | Provide the ID of the related defense. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -335,10 +335,10 @@ await corsair.mollie.api.disputes.list({ updatedSince: '2026-01-15T10:30:00Z' })
 |------|------|----------|-------------|
 | `from` | `string \| null` | No | The last dispute ID from the previous page. |
 | `limit` | `number \| null` | No | The maximum number of disputes to return. Defaults to 10. |
-| `status` | `open \| response-required \| under-review \| lost \| won` | No | The current status of the dispute. |
-| `paymentId` | `string` | No | — |
-| `sort[responseDueBefore]` | `desc \| null` | No | Sort direction for disputes ordered by response deadline. |
-| `sort[updatedAt]` | `asc \| null` | No | Sort direction for disputes ordered by their latest update. |
+| `status` | `open \| response-required \| under-review \| lost \| won` | No | Filter disputes by status. |
+| `paymentId` | `string` | No | Filter disputes by payment ID. |
+| `sort[responseDueBefore]` | `desc \| null` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered starting from the ones with the nearest response deadline. |
+| `sort[updatedAt]` | `asc \| null` | No | Sort disputes by their latest update, oldest first. Use this for update-time synchronization. |
 | `updatedSince` | `string \| null` | No | Include disputes updated at or after this timestamp. Use the `updatedUntil` value from the first page as the upper watermark for the scan. |
 | `cursor` | `string \| null` | No | An opaque continuation cursor for update-time synchronization. Follow the next link unchanged. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
@@ -440,7 +440,7 @@ await corsair.mollie.api.disputes.listDefenses({ disputeId: 'dsp_5B8cwPMGnU6qLbR
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `disputeId` | `string` | Yes | — |
+| `disputeId` | `string` | Yes | Provide the ID of the related dispute. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 | `from` | `string \| null` | No | The last defense ID from the previous page. |
 | `limit` | `number \| null` | No | The maximum number of defenses to return. Defaults to 10. |
@@ -529,7 +529,7 @@ await corsair.mollie.api.disputes.listForPayment({ paymentId: 'tr_5B8cwPMGnU6qLb
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `paymentId` | `string` | Yes | — |
+| `paymentId` | `string` | Yes | The ID of the payment to list disputes for. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 | `from` | `string \| null` | No | The last dispute ID from the previous page. |
 | `limit` | `number \| null` | No | The maximum number of disputes to return. Defaults to 10. |

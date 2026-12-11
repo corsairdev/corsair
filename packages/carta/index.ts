@@ -131,6 +131,9 @@ export function carta<const T extends CartaPluginOptions>(
 			authUrl: CARTA_AUTHORIZE_URL,
 			tokenUrl: CARTA_TOKEN_URL,
 			scopes: CARTA_SCOPES,
+			// Carta takes the client id and secret only as HTTP Basic, on the
+			// code exchange and on refresh (guides: authorization code flow).
+			tokenAuthMethod: 'basic',
 		},
 		endpointMeta: cartaEndpointMeta,
 		endpointSchemas: cartaEndpointSchemas,
@@ -162,17 +165,20 @@ export function carta<const T extends CartaPluginOptions>(
 				return getOAuthAccessToken(ctx, {
 					plugin: 'carta',
 					tokenUrl: CARTA_TOKEN_URL,
+					tokenAuthMethod: 'basic',
 				});
 			}
 			const explicit =
 				local?.clientSecret !== undefined || local?.clientId !== undefined;
-			const [clientSecret, clientId, scopes] = explicit
-				? [local?.clientSecret, local?.clientId, local?.scopes]
+			const [clientSecret, clientId, storedScopes] = explicit
+				? [local?.clientSecret, local?.clientId, undefined]
 				: await Promise.all([
 						tryGetStoredKey(() => ctx.keys?.get_api_key()),
 						tryGetStoredKey(() => ctx.keys?.get_client_id?.()),
 						tryGetStoredKey(() => ctx.keys?.get_scopes?.()),
 					]);
+			// A `scopes` option wins on the default tenant, with option or stored credentials.
+			const scopes = local?.scopes ?? storedScopes;
 			if (!clientSecret || !clientId) {
 				throw new AuthMissingError('carta', 'api_key');
 			}

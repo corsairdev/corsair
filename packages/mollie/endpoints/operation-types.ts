@@ -603,7 +603,7 @@ export type MolliePaymentAddressInput = {
 	country?: string;
 };
 
-/** An object containing payment details collected during the payment process. For example, details may include the customer's card or bank details and a payment reference. For the full list of details, please refer to the [method-specific parameters](extra-payment-parameters) guide. */
+/** An object containing payment details collected during the payment process. For example, details may include the customer's card or bank details and a payment reference. For the full list of details, please refer to the [method-specific parameters](https://docs.mollie.com/reference/extra-payment-parameters) guide. */
 export type MolliePaymentDetailsInput = {
 	/** The customer's name, if made available by the payment method. For card payments, refer to `details.cardHolder`. */
 	consumerName?: string | null;
@@ -920,10 +920,10 @@ export type MolliePaymentTokenInput = string;
 
 export type MolliePermissionTokenInput = string;
 
-/** The identifier referring to the [profile](get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](authentication). */
+/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](https://docs.mollie.com/reference/authentication). */
 export type MollieProfileIdInput = MollieProfileTokenInput;
 
-/** The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
+/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
 export type MollieProfileTokenInput = string;
 
 export type MollieRecurringLineItemInput = {
@@ -1125,7 +1125,7 @@ export type MollieShippingAddressInput = MolliePaymentAddressInput;
 
 export type MollieSortingInput = 'asc' | 'desc';
 
-/** This object offers details about the status of a payment. Currently it is only available for point-of-sale payments. You can find more information about the possible values of this object on [this page](status-reasons).** */
+/** This object offers details about the status of a payment. Currently it is only available for point-of-sale payments. You can find more information about the possible values of this object on [this page](https://docs.mollie.com/reference/status-reasons).** */
 export type MollieStatusReasonInput = {
 	code: string &
 		(
@@ -1477,7 +1477,7 @@ export type MollieBusinessAccountTransactionToken = string;
 
 export type MollieBusinessAccountTransferToken = string;
 
-/** The industry associated with the profile's trade name or brand. Please refer to the [business category list](common-data-types#business-category) for all possible options. */
+/** The industry associated with the profile's trade name or brand. Please refer to the [business category list](https://docs.mollie.com/reference/common-data-types#business-category) for all possible options. */
 export type MollieBusinessCategory = string | null;
 
 /** The status of the requirement depends on its due date. If no due date is given, the status will be `requested`. */
@@ -1880,11 +1880,11 @@ export type MollieEntityCaptureResponse = {
 	/** An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. */
 	_links?: {
 		self?: MollieUrl | null;
-		/** The API resource URL of the [payment](get-payment) that this capture belongs to. */
+		/** The API resource URL of the [payment](https://docs.mollie.com/reference/get-payment) that this capture belongs to. */
 		payment?: MollieUrl | null;
-		/** The API resource URL of the [settlement](get-settlement) this capture has been settled with. Not present if not yet settled. */
+		/** The API resource URL of the [settlement](https://docs.mollie.com/reference/get-settlement) this capture has been settled with. Not present if not yet settled. */
 		settlement?: MollieUrlNullable | null;
-		/** The API resource URL of the [shipment](get-shipment) this capture is associated with. Not present if it isn't associated with a shipment. */
+		/** The API resource URL of the [shipment](https://docs.mollie.com/reference/get-shipment) this capture is associated with. Not present if it isn't associated with a shipment. */
 		shipment?: MollieUrlNullable | null;
 		documentation?: MollieUrl | null;
 	} | null;
@@ -1914,9 +1914,9 @@ export type MollieEntityChargeback = {
 	/** An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. */
 	_links?: {
 		self?: MollieUrl | null;
-		/** The API resource URL of the [payment](get-payment) that this chargeback belongs to. */
+		/** The API resource URL of the [payment](https://docs.mollie.com/reference/get-payment) that this chargeback belongs to. */
 		payment?: MollieUrl | null;
-		/** The API resource URL of the [settlement](get-settlement) this chargeback has been settled with. Not present if not yet settled. */
+		/** The API resource URL of the [settlement](https://docs.mollie.com/reference/get-settlement) this chargeback has been settled with. Not present if not yet settled. */
 		settlement?: MollieUrlNullable | null;
 		documentation?: MollieUrl | null;
 	} | null;
@@ -1978,9 +1978,9 @@ export type MollieEntityClientLinkResponse = {
 	registrationNumber?: string | null;
 	/** The VAT number of the organization, if based in the European Union. VAT numbers are verified against the international registry *VIES*. */
 	vatNumber?: string | null;
-	/** The legal entity type of the organization, based on its country of origin. Please refer to the [legal entity list](common-data-types#legal-entity) for all possible options. */
+	/** The legal entity type of the organization, based on its country of origin. Please refer to the [legal entity list](https://docs.mollie.com/reference/common-data-types#legal-entity) for all possible options. */
 	legalEntity?: string | null;
-	/** The registration office that the organization was registered at. Please refer to the [registration office list](common-data-types#registration-office) for all possible options. */
+	/** The registration office that the organization was registered at. Please refer to the [registration office list](https://docs.mollie.com/reference/common-data-types#registration-office) for all possible options. */
 	registrationOffice?: string | null;
 	/** The incorporation date of the organization (format `YYYY-MM-DD`) */
 	incorporationDate?: string | null;
@@ -2012,11 +2012,11 @@ export type MollieEntityCustomerResponse = {
 	_links?: {
 		self?: MollieUrl | null;
 		dashboard?: MollieUrl | null;
-		/** The API resource URL of the [payments](list-payments) linked to this customer. Omitted if no such payments exist (yet). */
+		/** The API resource URL of the [payments](https://docs.mollie.com/reference/list-payments) linked to this customer. Omitted if no such payments exist (yet). */
 		payments?: MollieUrlNullable | null;
-		/** The API resource URL of the [mandates](list-mandates) linked to this customer. Omitted if no such mandates exist (yet). */
+		/** The API resource URL of the [mandates](https://docs.mollie.com/reference/list-mandates) linked to this customer. Omitted if no such mandates exist (yet). */
 		mandates?: MollieUrlNullable | null;
-		/** The API resource URL of the [subscriptions](list-subscriptions) linked to this customer. Omitted if no such subscriptions exist (yet). */
+		/** The API resource URL of the [subscriptions](https://docs.mollie.com/reference/list-subscriptions) linked to this customer. Omitted if no such subscriptions exist (yet). */
 		subscriptions?: MollieUrlNullable | null;
 		documentation?: MollieUrl | null;
 	} | null;
@@ -2148,7 +2148,7 @@ export type MollieEntityDraftTransferResponse = {
 	approvedAt?: string | null;
 	/** The date and time the draft transfer was declined by the initiator, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` unless `statusReason.code` is `declined-by-initiator`. */
 	declinedAt?: string | null;
-	/** The date and time the draft transfer was deleted via the [Cancel draft transfer](cancel-draft-transfer) endpoint, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` unless `statusReason.code` is `deleted-by-creator`. */
+	/** The date and time the draft transfer was deleted via the [Cancel draft transfer](https://docs.mollie.com/reference/cancel-draft-transfer) endpoint, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` unless `statusReason.code` is `deleted-by-creator`. */
 	deletedAt?: string | null;
 	testmode?: MollieTestmodeCreate | null;
 	/** Links to related resources. */
@@ -2174,7 +2174,7 @@ export type MollieEntityFile = {
 	/** File size in bytes. */
 	sizeInBytes?: number | null;
 	purpose?: MollieFilePurposeResponse | null;
-	/** The identifier referring to the [profile](get-profile) this entity belongs to. */
+	/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. */
 	profileId?: string | null;
 	status?: MollieFileStatus | null;
 	/** A more detailed explanation of the file's status. It will be `null` when the status is `pending` or `accepted`. */
@@ -2290,14 +2290,14 @@ export type MollieEntityMandateResponse = {
 	/** An array defining the eligible use cases for the mandate. This field will always be present and can contain one or both of the following values: */
 	scopes?: Array<MollieMandateScopesResponse> | null;
 	status?: MollieMandateStatusResponse | null;
-	/** The identifier referring to the [customer](get-customer) this mandate was linked to. */
+	/** The identifier referring to the [customer](https://docs.mollie.com/reference/get-customer) this mandate was linked to. */
 	customerId?: MollieCustomerToken | null;
 	createdAt?: MollieCreatedAt | null;
 	testmode?: MollieTestmodeCreate | null;
 	/** An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. */
 	_links?: {
 		self?: MollieUrl | null;
-		/** The API resource URL of the [customer](get-customer) that this mandate belongs to. */
+		/** The API resource URL of the [customer](https://docs.mollie.com/reference/get-customer) that this mandate belongs to. */
 		customer?: MollieUrl | null;
 		documentation?: MollieUrl | null;
 	} | null;
@@ -2306,7 +2306,7 @@ export type MollieEntityMandateResponse = {
 export type MollieEntityMethod = {
 	/** Indicates the response contains a payment method object. Will always contain the string `method` for this endpoint. */
 	resource?: string | null;
-	/** The unique identifier of the payment method. When used during [payment creation](create-payment), the payment method selection screen will be skipped. */
+	/** The unique identifier of the payment method. When used during [payment creation](https://docs.mollie.com/reference/create-payment), the payment method selection screen will be skipped. */
 	id?: MollieMethodId | null;
 	/** The full name of the payment method. If a `locale` parameter is provided, the name is translated to the given locale if possible. */
 	description?: string | null;
@@ -2347,7 +2347,7 @@ export type MollieEntityMethod = {
 };
 
 export type MollieEntityMethodGet = MollieEntityMethod & {
-	/** The unique identifier of the payment method. When used during [payment creation](create-payment), the payment method selection screen will be skipped. */
+	/** The unique identifier of the payment method. When used during [payment creation](https://docs.mollie.com/reference/create-payment), the payment method selection screen will be skipped. */
 	id?: MollieMethodId | null;
 };
 
@@ -2458,7 +2458,7 @@ export type MollieEntityPaymentLink = {
 	billingAddress?: MolliePaymentAddress | null;
 	/** The customer's shipping address details. We advise to provide these details to improve fraud protection and conversion. Should include `email` or a valid postal address consisting of `streetAndNumber`, `postalCode`, `city` and `country`. */
 	shippingAddress?: MolliePaymentAddress | null;
-	/** The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
+	/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
 	profileId?: string | null;
 	/** Indicates whether the payment link is reusable. If this field is set to `true`, customers can make multiple payments using the same link. If no value is specified, the field defaults to `false`, allowing only a single payment per link. */
 	reusable?: boolean | null;
@@ -2477,7 +2477,7 @@ export type MollieEntityPaymentLink = {
 	} | null;
 	/** If set to `first`, a payment mandate is established right after a payment is made by the customer. Defaults to `oneoff`, which is a regular payment link and will not establish a mandate after payment. The mandate ID can be retrieved by making a call to the [Payment Link Payments… */
 	sequenceType?: MolliePaymentLinkSequenceTypeResponse | null;
-	/** **Only relevant when `sequenceType` is set to `first`** The ID of the [customer](get-customer) the payment link is being created for. If a value is not provided, the customer will be required to input relevant information which will be used to establish a mandate after the payment is made. */
+	/** **Only relevant when `sequenceType` is set to `first`** The ID of the [customer](https://docs.mollie.com/reference/get-customer) the payment link is being created for. If a value is not provided, the customer will be required to input relevant information which will be used to establish a mandate after the payment is made. */
 	customerId?: string | null;
 	testmode?: MollieTestmodeCreate | null;
 	/** An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. */
@@ -2550,17 +2550,17 @@ export type MollieEntityPaymentResponse = {
 	routing?: Array<MollieEntityPaymentRouteResponse> | null;
 	/** **Only relevant for recurring payments.** Indicate which part of a recurring sequence this payment is for. Recurring payments can only take place if a mandate is available. A common way to establish such a mandate is through a `first` payment. With a `first` payment, the customer agrees to… */
 	sequenceType?: MollieSequenceTypeResponse | null;
-	/** If the payment was automatically created via a subscription, the ID of the [subscription](get-subscription) will be added to the response. */
+	/** If the payment was automatically created via a subscription, the ID of the [subscription](https://docs.mollie.com/reference/get-subscription) will be added to the response. */
 	subscriptionId?: MollieSubscriptionToken | null;
-	/** **Only relevant for recurring payments and stored cards.** When creating recurring or stored cards payments, the ID of a specific [mandate](get-mandate) can be supplied to indicate which of the customer's accounts should be debited. */
+	/** **Only relevant for recurring payments and stored cards.** When creating recurring or stored cards payments, the ID of a specific [mandate](https://docs.mollie.com/reference/get-mandate) can be supplied to indicate which of the customer's accounts should be debited. */
 	mandateId?: MollieMandateToken | null;
-	/** The ID of the [customer](get-customer) the payment is being created for. This is used primarily for recurring payments, but can also be used on regular payments to enable single-click payments. If `sequenceType` is set to `recurring`, this field is required. */
+	/** The ID of the [customer](https://docs.mollie.com/reference/get-customer) the payment is being created for. This is used primarily for recurring payments, but can also be used on regular payments to enable single-click payments. If `sequenceType` is set to `recurring`, this field is required. */
 	customerId?: MollieCustomerToken | null;
-	/** The identifier referring to the [profile](get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](authentication). */
+	/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](https://docs.mollie.com/reference/authentication). */
 	profileId?: MollieProfileToken | null;
-	/** The identifier referring to the [settlement](get-settlement) this payment was settled with. */
+	/** The identifier referring to the [settlement](https://docs.mollie.com/reference/get-settlement) this payment was settled with. */
 	settlementId?: MollieSettlementToken | null;
-	/** If the payment was created for an [order](get-order), the ID of that order will be part of the response. */
+	/** If the payment was created for an [order](https://docs.mollie.com/reference/get-order), the ID of that order will be part of the response. */
 	orderId?: MollieOrderToken | null;
 	status?: MolliePaymentStatus | null;
 	statusReason?: MollieStatusReason | null;
@@ -2596,23 +2596,23 @@ export type MollieEntityPaymentResponse = {
 		changePaymentState?: MollieUrlNullable | null;
 		/** Direct link to the payment in the Mollie Dashboard. */
 		dashboard?: MollieUrl | null;
-		/** The API resource URL of the [refunds](list-payment-refunds) that belong to this payment. */
+		/** The API resource URL of the [refunds](https://docs.mollie.com/reference/list-payment-refunds) that belong to this payment. */
 		refunds?: MollieUrl | null;
-		/** The API resource URL of the [chargebacks](list-payment-chargebacks) that belong to this payment. */
+		/** The API resource URL of the [chargebacks](https://docs.mollie.com/reference/list-payment-chargebacks) that belong to this payment. */
 		chargebacks?: MollieUrl | null;
-		/** The API resource URL of the [captures](list-payment-captures) that belong to this payment. */
+		/** The API resource URL of the [captures](https://docs.mollie.com/reference/list-payment-captures) that belong to this payment. */
 		captures?: MollieUrl | null;
-		/** The API resource URL of the [settlement](get-settlement) this payment has been settled with. Not present if not yet settled. */
+		/** The API resource URL of the [settlement](https://docs.mollie.com/reference/get-settlement) this payment has been settled with. Not present if not yet settled. */
 		settlement?: MollieUrl | null;
-		/** The API resource URL of the [customer](get-customer). */
+		/** The API resource URL of the [customer](https://docs.mollie.com/reference/get-customer). */
 		customer?: MollieUrl | null;
-		/** The API resource URL of the [mandate](get-mandate). */
+		/** The API resource URL of the [mandate](https://docs.mollie.com/reference/get-mandate). */
 		mandate?: MollieUrl | null;
-		/** The API resource URL of the [subscription](get-subscription). */
+		/** The API resource URL of the [subscription](https://docs.mollie.com/reference/get-subscription). */
 		subscription?: MollieUrl | null;
-		/** The API resource URL of the [order](get-order) this payment was created for. Not present if not created for an order. */
+		/** The API resource URL of the [order](https://docs.mollie.com/reference/get-order) this payment was created for. Not present if not created for an order. */
 		order?: MollieUrl | null;
-		/** The API resource URL of the [terminal](get-terminal) this payment was created for. Only present for point-of-sale payments. */
+		/** The API resource URL of the [terminal](https://docs.mollie.com/reference/get-terminal) this payment was created for. Only present for point-of-sale payments. */
 		terminal?: MollieUrl | null;
 		documentation?: MollieUrl | null;
 		/** Link to customer-facing page showing the status of the bank transfer (to verify if the transaction was successful). */
@@ -2643,7 +2643,7 @@ export type MollieEntityPaymentRouteResponse = {
 	/** An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. */
 	_links?: {
 		self?: MollieUrl | null;
-		/** The API resource URL of the [payment](get-payment) that belong to this route. */
+		/** The API resource URL of the [payment](https://docs.mollie.com/reference/get-payment) that belong to this route. */
 		payment?: MollieUrl | null;
 	} | null;
 };
@@ -2713,7 +2713,7 @@ export type MollieEntityProfileResponse = {
 	description?: string | null;
 	/** A list of countries where you expect that the majority of the profile's customers reside, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. */
 	countriesOfActivity?: Array<string> | null;
-	/** The industry associated with the profile's trade name or brand. Please refer to the [business category list](common-data-types#business-category) for all possible options. */
+	/** The industry associated with the profile's trade name or brand. Please refer to the [business category list](https://docs.mollie.com/reference/common-data-types#business-category) for all possible options. */
 	businessCategory?: string | null;
 	status?: MollieProfileStatusResponse | null;
 	/** Present if changes have been made that have not yet been approved by Mollie. Changes to test profiles are approved automatically, unless a switch to a live profile has been requested. The review object will therefore usually be `null` in test mode. */
@@ -2762,7 +2762,7 @@ export type MollieEntityRefundResponse = {
 		/** Unique reference from the payment provider */
 		id?: string | null;
 	} | null;
-	/** *This feature is only available to marketplace operators.* With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants, by providing the `routing` object during [payment creation](create-payment). When creating refunds for these *routed*… */
+	/** *This feature is only available to marketplace operators.* With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants, by providing the `routing` object during [payment creation](https://docs.mollie.com/reference/create-payment). When creating refunds for these *routed*… */
 	reverseRouting?: boolean | null;
 	/** *This feature is only available to marketplace operators.* When creating refunds for *routed* payments, by default the full amount is deducted from your balance. If you want to pull back funds from the connected merchant(s), you can use this parameter to specify what amount needs to be reversed… */
 	routingReversals?: Array<{
@@ -2779,9 +2779,9 @@ export type MollieEntityRefundResponse = {
 	/** An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. */
 	_links?: {
 		self?: MollieUrl | null;
-		/** The API resource URL of the [payment](get-payment) that this refund belongs to. */
+		/** The API resource URL of the [payment](https://docs.mollie.com/reference/get-payment) that this refund belongs to. */
 		payment?: MollieUrl | null;
-		/** The API resource URL of the [settlement](get-settlement) this refund has been settled with. Not present if not yet settled. */
+		/** The API resource URL of the [settlement](https://docs.mollie.com/reference/get-settlement) this refund has been settled with. Not present if not yet settled. */
 		settlement?: MollieUrlNullable | null;
 		documentation?: MollieUrl | null;
 	} | null;
@@ -2849,7 +2849,7 @@ export type MollieEntitySalesInvoiceResponse = {
 	testmode?: MollieTestmodeCreate | null;
 	/** When issued, an invoice number will be set for the sales invoice. */
 	invoiceNumber?: string | null;
-	/** The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
+	/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
 	profileId?: string | null;
 	status?: string | null;
 	eInvoiceStatus?: MollieSalesInvoiceEInvoiceStatus | null;
@@ -2864,9 +2864,9 @@ export type MollieEntitySalesInvoiceResponse = {
 	paymentDetails?: MollieJsonValue | null;
 	/** Used when setting an invoice to status of either `issued` or `paid`. Will be used to issue the invoice to the recipient with the provided `subject` and `body`. Required for `issued` status. */
 	emailDetails?: MollieSalesInvoiceEmailDetails | null;
-	/** The identifier referring to the [customer](get-customer) you want to attempt an automated payment for. If provided, `mandateId` becomes required as well. Only allowed for invoices with status `paid`. */
+	/** The identifier referring to the [customer](https://docs.mollie.com/reference/get-customer) you want to attempt an automated payment for. If provided, `mandateId` becomes required as well. Only allowed for invoices with status `paid`. */
 	customerId?: string | null;
-	/** The identifier referring to the [mandate](get-mandate) you want to use for the automated payment. If provided, `customerId` becomes required as well. Only allowed for invoices with status `paid`. */
+	/** The identifier referring to the [mandate](https://docs.mollie.com/reference/get-mandate) you want to use for the automated payment. If provided, `customerId` becomes required as well. Only allowed for invoices with status `paid`. */
 	mandateId?: string | null;
 	/** An identifier tied to the recipient data. This should be a unique value based on data your system contains, so that both you and us know who we're referring to. It is a value you provide to us so that recipient management is not required to send a first invoice to a recipient. */
 	recipientIdentifier?: string | null;
@@ -2939,7 +2939,7 @@ export type MollieEntitySessionResponse = {
 		/** The URL Mollie calls to retrieve shipping options whenever your customer selects or changes their shipping address. Requires `https://` for live mode. In test mode, `http://` is also allowed. See the [shipping options… */
 		callbackUrl?: string | null;
 	} | null;
-	/** The ID of the [customer](get-customer) the Checkout Session is being created for. This is used primarily for recurring payments, but can also be used on regular payments to enable single-click payments. If `sequenceType` is set to `first`, this field is required. */
+	/** The ID of the [customer](https://docs.mollie.com/reference/get-customer) the Checkout Session is being created for. This is used primarily for recurring payments, but can also be used on regular payments to enable single-click payments. If `sequenceType` is set to `first`, this field is required. */
 	customerId?: MollieCustomerToken | null;
 	/** **Only relevant for recurring payments.** Indicate if this Checkout Session is used for a one-off or a first of a recurring payment. With a `first` payment, the customer agrees to automatic recurring charges taking place on their account in the future. Defaults to `oneoff`, which is a regular… */
 	sequenceType?: MollieSessionSequenceTypeResponse | null;
@@ -2949,7 +2949,7 @@ export type MollieEntitySessionResponse = {
 		/** The webhook URL where we will send payment status updates to. This URL will be automatically set as the webhook URL for all payments created for this Checkout Session. */
 		webhookUrl?: string | null;
 	} | null;
-	/** The identifier referring to the [profile](get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](authentication). */
+	/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](https://docs.mollie.com/reference/authentication). */
 	profileId?: MollieProfileToken | null;
 	testmode?: MollieTestmodeCreate | null;
 	createdAt?: MollieCreatedAt | null;
@@ -2976,7 +2976,7 @@ export type MollieEntitySettlementBase = {
 	createdAt?: MollieCreatedAt | null;
 	/** The settlement's bank reference, as found in your Mollie account and on your bank statement. */
 	reference?: string | null;
-	/** The date on which the settlement was settled, in ISO 8601 format. For an [open settlement](get-open-settlement) or for the [next settlement](get-next-settlement), no settlement date is available. */
+	/** The date on which the settlement was settled, in ISO 8601 format. For an [open settlement](https://docs.mollie.com/reference/get-open-settlement) or for the [next settlement](https://docs.mollie.com/reference/get-next-settlement), no settlement date is available. */
 	settledAt?: string | null;
 	status?: MollieSettlementStatus | null;
 	amount?: (MollieAmount & MollieJsonValue) | null;
@@ -3077,13 +3077,13 @@ export type MollieEntitySubscription = {
 	/** An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. */
 	_links?: {
 		self?: MollieUrl | null;
-		/** The API resource URL of the [customer](get-customer) this subscription was created for. */
+		/** The API resource URL of the [customer](https://docs.mollie.com/reference/get-customer) this subscription was created for. */
 		customer?: MollieUrl | null;
-		/** The API resource URL of the [mandate](get-mandate) this subscription was created for. */
+		/** The API resource URL of the [mandate](https://docs.mollie.com/reference/get-mandate) this subscription was created for. */
 		mandate?: MollieUrlNullable | null;
-		/** The API resource URL of the [profile](get-profile) this subscription was created for. */
+		/** The API resource URL of the [profile](https://docs.mollie.com/reference/get-profile) this subscription was created for. */
 		profile?: MollieUrl | null;
-		/** The API resource URL of the [payments](list-payments) created for this subscription. Omitted if no such payments exist (yet). */
+		/** The API resource URL of the [payments](https://docs.mollie.com/reference/list-payments) created for this subscription. Omitted if no such payments exist (yet). */
 		payments?: MollieUrlNullable | null;
 		documentation?: MollieUrl | null;
 	} | null;
@@ -3127,7 +3127,7 @@ export type MollieEntityTerminal = {
 	serialNumber?: string | null;
 	/** The currency configured on the terminal, in ISO 4217 format. Currently most of our terminals are bound to a specific currency, chosen during setup. */
 	currency?: string | null;
-	/** The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
+	/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
 	profileId?: MollieProfileToken | null;
 	createdAt?: MollieCreatedAt | null;
 	/** The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. */
@@ -3420,11 +3420,11 @@ export type MollieListEntityCapture = {
 	/** An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. */
 	_links?: {
 		self?: MollieUrl | null;
-		/** The API resource URL of the [payment](get-payment) that this capture belongs to. */
+		/** The API resource URL of the [payment](https://docs.mollie.com/reference/get-payment) that this capture belongs to. */
 		payment?: MollieUrl | null;
-		/** The API resource URL of the [settlement](get-settlement) this capture has been settled with. Not present if not yet settled. */
+		/** The API resource URL of the [settlement](https://docs.mollie.com/reference/get-settlement) this capture has been settled with. Not present if not yet settled. */
 		settlement?: MollieUrlNullable | null;
-		/** The API resource URL of the [shipment](get-shipment) this capture is associated with. Not present if it isn't associated with a shipment. */
+		/** The API resource URL of the [shipment](https://docs.mollie.com/reference/get-shipment) this capture is associated with. Not present if it isn't associated with a shipment. */
 		shipment?: MollieUrlNullable | null;
 	} | null;
 };
@@ -3453,9 +3453,9 @@ export type MollieListEntityChargeback = {
 	/** An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. */
 	_links?: {
 		self?: MollieUrl | null;
-		/** The API resource URL of the [payment](get-payment) that this chargeback belongs to. */
+		/** The API resource URL of the [payment](https://docs.mollie.com/reference/get-payment) that this chargeback belongs to. */
 		payment?: MollieUrl | null;
-		/** The API resource URL of the [settlement](get-settlement) this chargeback has been settled with. Not present if not yet settled. */
+		/** The API resource URL of the [settlement](https://docs.mollie.com/reference/get-settlement) this chargeback has been settled with. Not present if not yet settled. */
 		settlement?: MollieUrlNullable | null;
 	} | null;
 };
@@ -3501,11 +3501,11 @@ export type MollieListEntityCustomer = {
 	_links?: {
 		self?: MollieUrl | null;
 		dashboard?: MollieUrl | null;
-		/** The API resource URL of the [payments](list-payments) linked to this customer. Omitted if no such payments exist (yet). */
+		/** The API resource URL of the [payments](https://docs.mollie.com/reference/list-payments) linked to this customer. Omitted if no such payments exist (yet). */
 		payments?: MollieUrlNullable | null;
-		/** The API resource URL of the [mandates](list-mandates) linked to this customer. Omitted if no such mandates exist (yet). */
+		/** The API resource URL of the [mandates](https://docs.mollie.com/reference/list-mandates) linked to this customer. Omitted if no such mandates exist (yet). */
 		mandates?: MollieUrlNullable | null;
-		/** The API resource URL of the [subscriptions](list-subscriptions) linked to this customer. Omitted if no such subscriptions exist (yet). */
+		/** The API resource URL of the [subscriptions](https://docs.mollie.com/reference/list-subscriptions) linked to this customer. Omitted if no such subscriptions exist (yet). */
 		subscriptions?: MollieUrlNullable | null;
 	} | null;
 };
@@ -3574,7 +3574,7 @@ export type MollieListEntityFile = {
 	/** File size in bytes. */
 	sizeInBytes?: number | null;
 	purpose?: MollieFilePurposeResponse | null;
-	/** The identifier referring to the [profile](get-profile) this entity belongs to. */
+	/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. */
 	profileId?: string | null;
 	status?: MollieFileStatus | null;
 	/** A more detailed explanation of the file's status. It will be `null` when the status is `pending` or `accepted`. */
@@ -3686,14 +3686,14 @@ export type MollieListEntityMandate = {
 	/** An array defining the eligible use cases for the mandate. This field will always be present and can contain one or both of the following values: */
 	scopes?: Array<MollieMandateScopesResponse> | null;
 	status?: MollieMandateStatusResponse | null;
-	/** The identifier referring to the [customer](get-customer) this mandate was linked to. */
+	/** The identifier referring to the [customer](https://docs.mollie.com/reference/get-customer) this mandate was linked to. */
 	customerId?: MollieCustomerToken | null;
 	createdAt?: MollieCreatedAt | null;
 	testmode?: MollieTestmodeCreate | null;
 	/** An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. */
 	_links?: {
 		self?: MollieUrl | null;
-		/** The API resource URL of the [customer](get-customer) that this mandate belongs to. */
+		/** The API resource URL of the [customer](https://docs.mollie.com/reference/get-customer) that this mandate belongs to. */
 		customer?: MollieUrl | null;
 	} | null;
 };
@@ -3701,7 +3701,7 @@ export type MollieListEntityMandate = {
 export type MollieListEntityMethod = {
 	/** Indicates the response contains a payment method object. Will always contain the string `method` for this endpoint. */
 	resource?: string | null;
-	/** The unique identifier of the payment method. When used during [payment creation](create-payment), the payment method selection screen will be skipped. */
+	/** The unique identifier of the payment method. When used during [payment creation](https://docs.mollie.com/reference/create-payment), the payment method selection screen will be skipped. */
 	id?: MollieMethodId | null;
 	/** The full name of the payment method. If a `locale` parameter is provided, the name is translated to the given locale if possible. */
 	description?: string | null;
@@ -3749,7 +3749,7 @@ export type MollieListEntityMethodAll = MollieListEntityMethod & {
 		fixed?: MollieAmount | null;
 		/** The variable price charged per payment, as a percentage string. */
 		variable?: string | null;
-		/** Only present for credit card pricing. It will correspond with the `feeRegion` of credit card payments as returned in the [Payments API](get-payment). */
+		/** Only present for credit card pricing. It will correspond with the `feeRegion` of credit card payments as returned in the [Payments API](https://docs.mollie.com/reference/get-payment). */
 		feeRegion?: string | null;
 	}> | null;
 };
@@ -3816,17 +3816,17 @@ export type MollieListEntityPayment = {
 	routing?: Array<MollieEntityPaymentRouteResponse> | null;
 	/** **Only relevant for recurring payments.** Indicate which part of a recurring sequence this payment is for. Recurring payments can only take place if a mandate is available. A common way to establish such a mandate is through a `first` payment. With a `first` payment, the customer agrees to… */
 	sequenceType?: MollieSequenceTypeResponse | null;
-	/** If the payment was automatically created via a subscription, the ID of the [subscription](get-subscription) will be added to the response. */
+	/** If the payment was automatically created via a subscription, the ID of the [subscription](https://docs.mollie.com/reference/get-subscription) will be added to the response. */
 	subscriptionId?: MollieSubscriptionToken | null;
-	/** **Only relevant for recurring payments and stored cards.** When creating recurring or stored cards payments, the ID of a specific [mandate](get-mandate) can be supplied to indicate which of the customer's accounts should be debited. */
+	/** **Only relevant for recurring payments and stored cards.** When creating recurring or stored cards payments, the ID of a specific [mandate](https://docs.mollie.com/reference/get-mandate) can be supplied to indicate which of the customer's accounts should be debited. */
 	mandateId?: MollieMandateToken | null;
-	/** The ID of the [customer](get-customer) the payment is being created for. This is used primarily for recurring payments, but can also be used on regular payments to enable single-click payments. If `sequenceType` is set to `recurring`, this field is required. */
+	/** The ID of the [customer](https://docs.mollie.com/reference/get-customer) the payment is being created for. This is used primarily for recurring payments, but can also be used on regular payments to enable single-click payments. If `sequenceType` is set to `recurring`, this field is required. */
 	customerId?: MollieCustomerToken | null;
-	/** The identifier referring to the [profile](get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](authentication). */
+	/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](https://docs.mollie.com/reference/authentication). */
 	profileId?: MollieProfileToken | null;
-	/** The identifier referring to the [settlement](get-settlement) this payment was settled with. */
+	/** The identifier referring to the [settlement](https://docs.mollie.com/reference/get-settlement) this payment was settled with. */
 	settlementId?: MollieSettlementToken | null;
-	/** If the payment was created for an [order](get-order), the ID of that order will be part of the response. */
+	/** If the payment was created for an [order](https://docs.mollie.com/reference/get-order), the ID of that order will be part of the response. */
 	orderId?: MollieOrderToken | null;
 	status?: MolliePaymentStatus | null;
 	statusReason?: MollieStatusReason | null;
@@ -3862,23 +3862,23 @@ export type MollieListEntityPayment = {
 		changePaymentState?: MollieUrlNullable | null;
 		/** Direct link to the payment in the Mollie Dashboard. */
 		dashboard?: MollieUrl | null;
-		/** The API resource URL of the [refunds](list-payment-refunds) that belong to this payment. */
+		/** The API resource URL of the [refunds](https://docs.mollie.com/reference/list-payment-refunds) that belong to this payment. */
 		refunds?: MollieUrl | null;
-		/** The API resource URL of the [chargebacks](list-payment-chargebacks) that belong to this payment. */
+		/** The API resource URL of the [chargebacks](https://docs.mollie.com/reference/list-payment-chargebacks) that belong to this payment. */
 		chargebacks?: MollieUrl | null;
-		/** The API resource URL of the [captures](list-payment-captures) that belong to this payment. */
+		/** The API resource URL of the [captures](https://docs.mollie.com/reference/list-payment-captures) that belong to this payment. */
 		captures?: MollieUrl | null;
-		/** The API resource URL of the [settlement](get-settlement) this payment has been settled with. Not present if not yet settled. */
+		/** The API resource URL of the [settlement](https://docs.mollie.com/reference/get-settlement) this payment has been settled with. Not present if not yet settled. */
 		settlement?: MollieUrl | null;
-		/** The API resource URL of the [customer](get-customer). */
+		/** The API resource URL of the [customer](https://docs.mollie.com/reference/get-customer). */
 		customer?: MollieUrl | null;
-		/** The API resource URL of the [mandate](get-mandate). */
+		/** The API resource URL of the [mandate](https://docs.mollie.com/reference/get-mandate). */
 		mandate?: MollieUrl | null;
-		/** The API resource URL of the [subscription](get-subscription). */
+		/** The API resource URL of the [subscription](https://docs.mollie.com/reference/get-subscription). */
 		subscription?: MollieUrl | null;
-		/** The API resource URL of the [order](get-order) this payment was created for. Not present if not created for an order. */
+		/** The API resource URL of the [order](https://docs.mollie.com/reference/get-order) this payment was created for. Not present if not created for an order. */
 		order?: MollieUrl | null;
-		/** The API resource URL of the [terminal](get-terminal) this payment was created for. Only present for point-of-sale payments. */
+		/** The API resource URL of the [terminal](https://docs.mollie.com/reference/get-terminal) this payment was created for. Only present for point-of-sale payments. */
 		terminal?: MollieUrl | null;
 		/** Link to customer-facing page showing the status of the bank transfer (to verify if the transaction was successful). */
 		status?: MollieUrl | null;
@@ -3949,7 +3949,7 @@ export type MollieListEntityProfile = {
 	description?: string | null;
 	/** A list of countries where you expect that the majority of the profile's customers reside, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. */
 	countriesOfActivity?: Array<string> | null;
-	/** The industry associated with the profile's trade name or brand. Please refer to the [business category list](common-data-types#business-category) for all possible options. */
+	/** The industry associated with the profile's trade name or brand. Please refer to the [business category list](https://docs.mollie.com/reference/common-data-types#business-category) for all possible options. */
 	businessCategory?: string | null;
 	status?: MollieProfileStatusResponse | null;
 	/** Present if changes have been made that have not yet been approved by Mollie. Changes to test profiles are approved automatically, unless a switch to a live profile has been requested. The review object will therefore usually be `null` in test mode. */
@@ -3997,7 +3997,7 @@ export type MollieListEntityRefund = {
 		/** Unique reference from the payment provider */
 		id?: string | null;
 	} | null;
-	/** *This feature is only available to marketplace operators.* With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants, by providing the `routing` object during [payment creation](create-payment). When creating refunds for these *routed*… */
+	/** *This feature is only available to marketplace operators.* With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants, by providing the `routing` object during [payment creation](https://docs.mollie.com/reference/create-payment). When creating refunds for these *routed*… */
 	reverseRouting?: boolean | null;
 	/** *This feature is only available to marketplace operators.* When creating refunds for *routed* payments, by default the full amount is deducted from your balance. If you want to pull back funds from the connected merchant(s), you can use this parameter to specify what amount needs to be reversed… */
 	routingReversals?: Array<{
@@ -4014,9 +4014,9 @@ export type MollieListEntityRefund = {
 	/** An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. */
 	_links?: {
 		self?: MollieUrl | null;
-		/** The API resource URL of the [payment](get-payment) that this refund belongs to. */
+		/** The API resource URL of the [payment](https://docs.mollie.com/reference/get-payment) that this refund belongs to. */
 		payment?: MollieUrl | null;
-		/** The API resource URL of the [settlement](get-settlement) this refund has been settled with. Not present if not yet settled. */
+		/** The API resource URL of the [settlement](https://docs.mollie.com/reference/get-settlement) this refund has been settled with. Not present if not yet settled. */
 		settlement?: MollieUrlNullable | null;
 	} | null;
 };
@@ -4056,7 +4056,7 @@ export type MollieListEntitySalesInvoice = {
 	testmode?: MollieTestmodeCreate | null;
 	/** When issued, an invoice number will be set for the sales invoice. */
 	invoiceNumber?: string | null;
-	/** The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
+	/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
 	profileId?: string | null;
 	status?: string | null;
 	eInvoiceStatus?: MollieSalesInvoiceEInvoiceStatus | null;
@@ -4071,9 +4071,9 @@ export type MollieListEntitySalesInvoice = {
 	paymentDetails?: MollieJsonValue | null;
 	/** Used when setting an invoice to status of either `issued` or `paid`. Will be used to issue the invoice to the recipient with the provided `subject` and `body`. Required for `issued` status. */
 	emailDetails?: MollieSalesInvoiceEmailDetails | null;
-	/** The identifier referring to the [customer](get-customer) you want to attempt an automated payment for. If provided, `mandateId` becomes required as well. Only allowed for invoices with status `paid`. */
+	/** The identifier referring to the [customer](https://docs.mollie.com/reference/get-customer) you want to attempt an automated payment for. If provided, `mandateId` becomes required as well. Only allowed for invoices with status `paid`. */
 	customerId?: string | null;
-	/** The identifier referring to the [mandate](get-mandate) you want to use for the automated payment. If provided, `customerId` becomes required as well. Only allowed for invoices with status `paid`. */
+	/** The identifier referring to the [mandate](https://docs.mollie.com/reference/get-mandate) you want to use for the automated payment. If provided, `customerId` becomes required as well. Only allowed for invoices with status `paid`. */
 	mandateId?: string | null;
 	/** An identifier tied to the recipient data. This should be a unique value based on data your system contains, so that both you and us know who we're referring to. It is a value you provide to us so that recipient management is not required to send a first invoice to a recipient. */
 	recipientIdentifier?: string | null;
@@ -4151,13 +4151,13 @@ export type MollieListEntitySubscription = {
 	/** An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. */
 	_links?: {
 		self?: MollieUrl | null;
-		/** The API resource URL of the [customer](get-customer) this subscription was created for. */
+		/** The API resource URL of the [customer](https://docs.mollie.com/reference/get-customer) this subscription was created for. */
 		customer?: MollieUrl | null;
-		/** The API resource URL of the [mandate](get-mandate) this subscription was created for. */
+		/** The API resource URL of the [mandate](https://docs.mollie.com/reference/get-mandate) this subscription was created for. */
 		mandate?: MollieUrlNullable | null;
-		/** The API resource URL of the [profile](get-profile) this subscription was created for. */
+		/** The API resource URL of the [profile](https://docs.mollie.com/reference/get-profile) this subscription was created for. */
 		profile?: MollieUrl | null;
-		/** The API resource URL of the [payments](list-payments) created for this subscription. Omitted if no such payments exist (yet). */
+		/** The API resource URL of the [payments](https://docs.mollie.com/reference/list-payments) created for this subscription. Omitted if no such payments exist (yet). */
 		payments?: MollieUrlNullable | null;
 	} | null;
 };
@@ -4199,7 +4199,7 @@ export type MollieListEntityTerminal = {
 	serialNumber?: string | null;
 	/** The currency configured on the terminal, in ISO 4217 format. Currently most of our terminals are bound to a specific currency, chosen during setup. */
 	currency?: string | null;
-	/** The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
+	/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
 	profileId?: MollieProfileToken | null;
 	createdAt?: MollieCreatedAt | null;
 	/** The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. */
@@ -4430,7 +4430,7 @@ export type MolliePaymentAddress = {
 	country?: string | null;
 };
 
-/** An object containing payment details collected during the payment process. For example, details may include the customer's card or bank details and a payment reference. For the full list of details, please refer to the [method-specific parameters](extra-payment-parameters) guide. */
+/** An object containing payment details collected during the payment process. For example, details may include the customer's card or bank details and a payment reference. For the full list of details, please refer to the [method-specific parameters](https://docs.mollie.com/reference/extra-payment-parameters) guide. */
 export type MolliePaymentDetails = {
 	/** The customer's name, if made available by the payment method. For card payments, refer to `details.cardHolder`. */
 	consumerName?: string | null;
@@ -4648,7 +4648,7 @@ export type MollieProfileReviewStatusResponse = string;
 /** The profile status determines whether the profile is able to receive live payments. * `unverified`: The profile has not been verified yet and can only be used to create test payments. * `verified`: The profile has been verified and can be used to create live payments and test payments. *… */
 export type MollieProfileStatusResponse = string;
 
-/** The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
+/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
 export type MollieProfileToken = string;
 
 /** Details about the dispute reason. */
@@ -4881,15 +4881,15 @@ export type MollieSettlementId = MollieSettlementToken;
 /** An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. */
 export type MollieSettlementLinks = {
 	self?: MollieUrl | null;
-	/** The API resource URL of the [payments](list-payments) included in this settlement. */
+	/** The API resource URL of the [payments](https://docs.mollie.com/reference/list-payments) included in this settlement. */
 	payments?: MollieUrl | null;
-	/** The API resource URL of the [captures](list-captures) included in this settlement. */
+	/** The API resource URL of the [captures](https://docs.mollie.com/reference/list-captures) included in this settlement. */
 	captures?: MollieUrl | null;
-	/** The API resource URL of the [refunds](list-refunds) deducted from this settlement. */
+	/** The API resource URL of the [refunds](https://docs.mollie.com/reference/list-refunds) deducted from this settlement. */
 	refunds?: MollieUrl | null;
-	/** The API resource URL of the [chargebacks](list-chargebacks) deducted from this settlement. */
+	/** The API resource URL of the [chargebacks](https://docs.mollie.com/reference/list-chargebacks) deducted from this settlement. */
 	chargebacks?: MollieUrl | null;
-	/** The API resource URL of the [invoice](list-invoices). */
+	/** The API resource URL of the [invoice](https://docs.mollie.com/reference/list-invoices). */
 	invoice?: MollieUrlNullable | null;
 	documentation?: MollieUrl | null;
 };
@@ -4923,7 +4923,7 @@ export type MollieStatusHistoryEntryResponse = {
 	statusReason?: MollieStatusReason2 | null;
 };
 
-/** This object offers details about the status of a payment. Currently it is only available for point-of-sale payments. You can find more information about the possible values of this object on [this page](status-reasons).** */
+/** This object offers details about the status of a payment. Currently it is only available for point-of-sale payments. You can find more information about the possible values of this object on [this page](https://docs.mollie.com/reference/status-reasons).** */
 export type MollieStatusReason = {
 	code?:
 		| (string &
@@ -5287,7 +5287,7 @@ export type MollieOperationInputs = {
 		embed?: string | null;
 		/** Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. */
 		sort?: MollieSortingInput;
-		/** The identifier referring to the [profile](get-profile) you wish to retrieve chargebacks for. Most API credentials are linked to a single profile. In these cases the `profileId` is already implied. To retrieve all chargebacks across the organization, use an organization-level API credential and… */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve chargebacks for. Most API credentials are linked to a single profile. In these cases the `profileId` is already implied. To retrieve all chargebacks across the organization, use an organization-level API credential and… */
 		profileId?: MollieProfileTokenInput;
 		/** Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test… */
 		testmode?: boolean;
@@ -5321,7 +5321,7 @@ export type MollieOperationInputs = {
 			/** The URL Mollie calls to retrieve shipping options whenever your customer selects or changes their shipping address. Requires `https://` for live mode. In test mode, `http://` is also allowed. See the [shipping options… */
 			callbackUrl?: string;
 		};
-		/** The ID of the [customer](get-customer) the Checkout Session is being created for. This is used primarily for recurring payments, but can also be used on regular payments to enable single-click payments. If `sequenceType` is set to `first`, this field is required. */
+		/** The ID of the [customer](https://docs.mollie.com/reference/get-customer) the Checkout Session is being created for. This is used primarily for recurring payments, but can also be used on regular payments to enable single-click payments. If `sequenceType` is set to `first`, this field is required. */
 		customerId?: MollieCustomerTokenInput;
 		/** **Only relevant for recurring payments.** Indicate if this Checkout Session is used for a one-off or a first of a recurring payment. With a `first` payment, the customer agrees to automatic recurring charges taking place on their account in the future. Defaults to `oneoff`, which is a regular… */
 		sequenceType?: MollieSessionSequenceTypeInput;
@@ -5331,7 +5331,7 @@ export type MollieOperationInputs = {
 			/** The webhook URL where we will send payment status updates to. This URL will be automatically set as the webhook URL for all payments created for this Checkout Session. */
 			webhookUrl?: string;
 		};
-		/** The identifier referring to the [profile](get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](authentication). */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](https://docs.mollie.com/reference/authentication). */
 		profileId?: MollieProfileTokenInput;
 		testmode?: MollieTestmodeCreateInput;
 	};
@@ -5370,9 +5370,9 @@ export type MollieOperationInputs = {
 		registrationNumber?: string | null;
 		/** The VAT number of the organization, if based in the European Union. VAT numbers are verified against the international registry *VIES*. */
 		vatNumber?: string | null;
-		/** The legal entity type of the organization, based on its country of origin. Please refer to the [legal entity list](common-data-types#legal-entity) for all possible options. */
+		/** The legal entity type of the organization, based on its country of origin. Please refer to the [legal entity list](https://docs.mollie.com/reference/common-data-types#legal-entity) for all possible options. */
 		legalEntity?: string;
-		/** The registration office that the organization was registered at. Please refer to the [registration office list](common-data-types#registration-office) for all possible options. */
+		/** The registration office that the organization was registered at. Please refer to the [registration office list](https://docs.mollie.com/reference/common-data-types#registration-office) for all possible options. */
 		registrationOffice?: string;
 		/** The incorporation date of the organization (format `YYYY-MM-DD`) */
 		incorporationDate?: string | null;
@@ -5472,9 +5472,9 @@ export type MollieOperationInputs = {
 		routing?: Array<MollieEntityPaymentRouteInput> | null;
 		/** **Only relevant for recurring payments.** Indicate which part of a recurring sequence this payment is for. Recurring payments can only take place if a mandate is available. A common way to establish such a mandate is through a `first` payment. With a `first` payment, the customer agrees to… */
 		sequenceType?: MollieSequenceTypeInput;
-		/** **Only relevant for recurring payments and stored cards.** When creating recurring or stored cards payments, the ID of a specific [mandate](get-mandate) can be supplied to indicate which of the customer's accounts should be debited. */
+		/** **Only relevant for recurring payments and stored cards.** When creating recurring or stored cards payments, the ID of a specific [mandate](https://docs.mollie.com/reference/get-mandate) can be supplied to indicate which of the customer's accounts should be debited. */
 		mandateId?: MollieMandateTokenInput | null;
-		/** The identifier referring to the [profile](get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](authentication). */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](https://docs.mollie.com/reference/authentication). */
 		profileId?: MollieProfileTokenInput;
 		statusReason?: MollieStatusReasonInput;
 		details?: MolliePaymentDetailsInput;
@@ -5513,7 +5513,7 @@ export type MollieOperationInputs = {
 		digitalGoods?: boolean;
 		/** Used by paysafecard for customer identification across payments. When you generate a customer reference yourself, make sure not to put personal identifiable information or IP addresses in the customer reference directly. If not provided, Mollie will use a hashed version of the customer's IP address. */
 		customerReference?: string;
-		/** The ID of the terminal device where you want to initiate the payment on. See also the [Terminals API](ref:terminals-api). */
+		/** The ID of the terminal device where you want to initiate the payment on. See also the [Terminals API](https://docs.mollie.com/reference/terminals-api). */
 		terminalId?: string;
 	};
 	'customers.delete': {
@@ -5548,7 +5548,7 @@ export type MollieOperationInputs = {
 		limit?: number | null;
 		/** Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. */
 		sort?: MollieSortingInput;
-		/** The identifier referring to the [profile](get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter… */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter… */
 		profileId?: MollieProfileTokenInput;
 		/** Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test… */
 		testmode?: boolean;
@@ -5599,7 +5599,9 @@ export type MollieOperationInputs = {
 		/** Provide the ID of the related dispute. */
 		disputeId: MollieDisputeTokenInput;
 		/** This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. Separate values with a comma. */
-		embed?: MollieDisputeEmbedInput;
+		embed?:
+			| MollieDisputeEmbedInput
+			| `${NonNullable<MollieDisputeEmbedInput>},${string}`;
 		/** Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test… */
 		testmode?: boolean;
 	};
@@ -5707,7 +5709,7 @@ export type MollieOperationInputs = {
 		/** A file to upload. Make sure that the specifications follow RFC 2388, which defines file transfers for the multipart/form-data protocol. */
 		file: FileInput;
 		purpose: MollieFilePurposeInput;
-		/** The identifier referring to the [profile](get-profile) this entity will belong to. */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity will belong to. */
 		profileId?: string;
 	};
 	'invoiceTemplates.create': {
@@ -5868,7 +5870,7 @@ export type MollieOperationInputs = {
 		locale?: MollieLocaleInput;
 		/** If provided, the `minimumAmount` and `maximumAmount` will be converted to the given currency. An error is returned if the currency is not supported by the payment method. */
 		currency?: string;
-		/** The identifier referring to the [profile](get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter… */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter… */
 		profileId?: MollieProfileTokenInput;
 		/** This endpoint allows you to include additional information via the `include` query string parameter. */
 		include?: string | null;
@@ -5884,15 +5886,19 @@ export type MollieOperationInputs = {
 		locale?: MollieLocaleInput;
 		/** If supplied, only payment methods that support the amount and currency are returned. Example: `/v2/methods?amount[value]=100.00&amount[currency]=USD` */
 		amount?: MollieAmountInput;
-		/** **⚠️ We no longer recommend using the Orders API. Please refer to the [Payments API](payments-api) instead.** Indicate if you will use the result for the [Create order](create-order) or the [Create payment](create-payment) endpoint. When passing the value `orders`, the result will include… */
+		/** **⚠️ We no longer recommend using the Orders API. Please refer to the [Payments API](https://docs.mollie.com/reference/payments-api) instead.** Indicate if you will use the result for the [Create order](https://docs.mollie.com/reference/create-order) or the [Create payment](https://docs.mollie.com/reference/create-payment) endpoint. When passing the value `orders`, the result will include… */
 		resource?: MollieMethodResourceParameterInput;
 		/** The country taken from your customer's billing address in ISO 3166-1 alpha-2 format. This parameter can be used to check whether your customer is eligible for certain payment methods, for example for Klarna. Example: `/v2/methods?resource=orders&billingCountry=DE` */
 		billingCountry?: string;
 		/** A comma-separated list of the wallets you support in your checkout. Wallets often require wallet specific code to check if they are available on the shoppers device, hence the need to indicate your support. */
-		includeWallets?: MollieMethodIncludeWalletsParameterInput;
+		includeWallets?:
+			| MollieMethodIncludeWalletsParameterInput
+			| `${MollieMethodIncludeWalletsParameterInput},${string}`;
 		/** A comma-separated list of the line categories you support in your checkout. Example: `/v2/methods?orderLineCategories=eco,meal` */
-		orderLineCategories?: MollieLineCategoriesInput;
-		/** The identifier referring to the [profile](get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter… */
+		orderLineCategories?:
+			| MollieLineCategoriesInput
+			| `${MollieLineCategoriesInput},${string}`;
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter… */
 		profileId?: MollieProfileTokenInput;
 		/** This endpoint allows you to include additional information via the `include` query string parameter. */
 		include?: string | null;
@@ -5908,7 +5914,7 @@ export type MollieOperationInputs = {
 		include?: string | null;
 		/** Set this parameter to `first` to only return the methods that can be used for the first payment of a recurring sequence. Set it to `recurring` to only return methods that can be used for recurring payments or subscriptions. */
 		sequenceType?: MollieSequenceTypeInput;
-		/** The identifier referring to the [profile](get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter… */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter… */
 		profileId?: MollieProfileTokenInput;
 		/** Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test… */
 		testmode?: boolean;
@@ -5939,7 +5945,7 @@ export type MollieOperationInputs = {
 			phone?: string;
 			/** The products or services offered by the profile's website or application. */
 			description?: string | null;
-			/** The industry associated with the profile's trade name or brand. Please refer to the [business category list](common-data-types) for all possible options. */
+			/** The industry associated with the profile's trade name or brand. Please refer to the [business category list](https://docs.mollie.com/reference/common-data-types) for all possible options. */
 			businessCategory?: string;
 		};
 	};
@@ -5971,7 +5977,7 @@ export type MollieOperationInputs = {
 		billingAddress?: MolliePaymentAddressInput;
 		/** The customer's shipping address details. We advise to provide these details to improve fraud protection and conversion. Should include `email` or a valid postal address consisting of `streetAndNumber`, `postalCode`, `city` and `country`. */
 		shippingAddress?: MolliePaymentAddressInput;
-		/** The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
 		profileId?: string | null;
 		/** Indicates whether the payment link is reusable. If this field is set to `true`, customers can make multiple payments using the same link. If no value is specified, the field defaults to `false`, allowing only a single payment per link. */
 		reusable?: boolean | null;
@@ -5988,7 +5994,7 @@ export type MollieOperationInputs = {
 		};
 		/** If set to `first`, a payment mandate is established right after a payment is made by the customer. Defaults to `oneoff`, which is a regular payment link and will not establish a mandate after payment. The mandate ID can be retrieved by making a call to the [Payment Link Payments… */
 		sequenceType?: MolliePaymentLinkSequenceTypeInput;
-		/** **Only relevant when `sequenceType` is set to `first`** The ID of the [customer](get-customer) the payment link is being created for. If a value is not provided, the customer will be required to input relevant information which will be used to establish a mandate after the payment is made. */
+		/** **Only relevant when `sequenceType` is set to `first`** The ID of the [customer](https://docs.mollie.com/reference/get-customer) the payment link is being created for. If a value is not provided, the customer will be required to input relevant information which will be used to establish a mandate after the payment is made. */
 		customerId?: string | null;
 		testmode?: MollieTestmodeCreateInput;
 	};
@@ -6104,11 +6110,11 @@ export type MollieOperationInputs = {
 		routing?: Array<MollieEntityPaymentRouteInput> | null;
 		/** **Only relevant for recurring payments.** Indicate which part of a recurring sequence this payment is for. Recurring payments can only take place if a mandate is available. A common way to establish such a mandate is through a `first` payment. With a `first` payment, the customer agrees to… */
 		sequenceType?: MollieSequenceTypeInput;
-		/** **Only relevant for recurring payments and stored cards.** When creating recurring or stored cards payments, the ID of a specific [mandate](get-mandate) can be supplied to indicate which of the customer's accounts should be debited. */
+		/** **Only relevant for recurring payments and stored cards.** When creating recurring or stored cards payments, the ID of a specific [mandate](https://docs.mollie.com/reference/get-mandate) can be supplied to indicate which of the customer's accounts should be debited. */
 		mandateId?: MollieMandateTokenInput | null;
-		/** The ID of the [customer](get-customer) the payment is being created for. This is used primarily for recurring payments, but can also be used on regular payments to enable single-click payments. If `sequenceType` is set to `recurring`, this field is required. */
+		/** The ID of the [customer](https://docs.mollie.com/reference/get-customer) the payment is being created for. This is used primarily for recurring payments, but can also be used on regular payments to enable single-click payments. If `sequenceType` is set to `recurring`, this field is required. */
 		customerId?: MollieCustomerTokenInput;
-		/** The identifier referring to the [profile](get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](authentication). */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](https://docs.mollie.com/reference/authentication). */
 		profileId?: MollieProfileTokenInput;
 		/** The date the bank transfer payment should expire, in `YYYY-MM-DD` format. The minimum date is tomorrow, and the maximum date is 100 days after tomorrow. Sending `null` has the same effect as omitting the field. After you created the payment, you can still update the `dueDate` via [Update… */
 		dueDate?: string | null;
@@ -6144,7 +6150,7 @@ export type MollieOperationInputs = {
 		digitalGoods?: boolean;
 		/** Used by paysafecard for customer identification across payments. When you generate a customer reference yourself, make sure not to put personal identifiable information or IP addresses in the customer reference directly. If not provided, Mollie will use a hashed version of the customer's IP address. */
 		customerReference?: string;
-		/** The ID of the terminal device where you want to initiate the payment on. See also the [Terminals API](ref:terminals-api). */
+		/** The ID of the terminal device where you want to initiate the payment on. See also the [Terminals API](https://docs.mollie.com/reference/terminals-api). */
 		terminalId?: string;
 	};
 	'payments.get': {
@@ -6164,7 +6170,7 @@ export type MollieOperationInputs = {
 		limit?: number | null;
 		/** Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. */
 		sort?: MollieSortingInput;
-		/** The identifier referring to the [profile](get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter… */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter… */
 		profileId?: MollieProfileTokenInput;
 		/** Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test… */
 		testmode?: boolean;
@@ -6256,7 +6262,7 @@ export type MollieOperationInputs = {
 		description?: string;
 		/** A list of countries where you expect that the majority of the profile's customers reside, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. */
 		countriesOfActivity?: Array<string>;
-		/** The industry associated with the profile's trade name or brand. Please refer to the [business category list](common-data-types#business-category) for all possible options. */
+		/** The industry associated with the profile's trade name or brand. Please refer to the [business category list](https://docs.mollie.com/reference/common-data-types#business-category) for all possible options. */
 		businessCategory?: string | null;
 	};
 	'profiles.delete': {
@@ -6295,7 +6301,7 @@ export type MollieOperationInputs = {
 		description?: string | null;
 		/** A list of countries where you expect that the majority of the profile's customers reside, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. */
 		countriesOfActivity?: Array<string> | null;
-		/** The industry associated with the profile's trade name or brand. Please refer to the [business category list](common-data-types) for all possible options. */
+		/** The industry associated with the profile's trade name or brand. Please refer to the [business category list](https://docs.mollie.com/reference/common-data-types) for all possible options. */
 		businessCategory?: string | null;
 		/** Updating a profile from `test` mode to `live` mode will trigger a verification process, where we review the profile before it can start accepting payments. */
 		mode?: MollieModeInput;
@@ -6320,7 +6326,7 @@ export type MollieOperationInputs = {
 		/** The amount refunded to your customer with this refund. The amount is allowed to be lower than the original payment amount. */
 		amount: MollieAmountInput;
 		metadata?: MollieMetadataInput;
-		/** *This feature is only available to marketplace operators.* With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants, by providing the `routing` object during [payment creation](create-payment). When creating refunds for these *routed*… */
+		/** *This feature is only available to marketplace operators.* With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants, by providing the `routing` object during [payment creation](https://docs.mollie.com/reference/create-payment). When creating refunds for these *routed*… */
 		reverseRouting?: boolean | null;
 		/** *This feature is only available to marketplace operators.* When creating refunds for *routed* payments, by default the full amount is deducted from your balance. If you want to pull back funds from the connected merchant(s), you can use this parameter to specify what amount needs to be reversed… */
 		routingReversals?: Array<{
@@ -6366,7 +6372,7 @@ export type MollieOperationInputs = {
 		sort?: MollieSortingInput;
 		/** This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. */
 		embed?: string | null;
-		/** The identifier referring to the [profile](get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter… */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter… */
 		profileId?: MollieProfileTokenInput;
 		/** Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test… */
 		testmode?: boolean;
@@ -6416,7 +6422,7 @@ export type MollieOperationInputs = {
 		/** A unique key to ensure idempotent requests. This key should be a UUID v4 string. */
 		idempotencyKey?: string;
 		testmode?: MollieTestmodeCreateInput;
-		/** The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
 		profileId?: string | null;
 		status: MollieSalesInvoiceStatusInput;
 		vatScheme?: MollieSalesInvoiceVatSchemeInput;
@@ -6430,9 +6436,9 @@ export type MollieOperationInputs = {
 		paymentDetails?: MollieSalesInvoicePaymentDetailsInput;
 		/** Used when setting an invoice to status of either `issued` or `paid`. Will be used to issue the invoice to the recipient with the provided `subject` and `body`. Required for `issued` status. */
 		emailDetails?: MollieSalesInvoiceEmailDetailsInput;
-		/** The identifier referring to the [customer](get-customer) you want to attempt an automated payment for. If provided, `mandateId` becomes required as well. Only allowed for invoices with status `paid`. */
+		/** The identifier referring to the [customer](https://docs.mollie.com/reference/get-customer) you want to attempt an automated payment for. If provided, `mandateId` becomes required as well. Only allowed for invoices with status `paid`. */
 		customerId?: string;
-		/** The identifier referring to the [mandate](get-mandate) you want to use for the automated payment. If provided, `customerId` becomes required as well. Only allowed for invoices with status `paid`. */
+		/** The identifier referring to the [mandate](https://docs.mollie.com/reference/get-mandate) you want to use for the automated payment. If provided, `customerId` becomes required as well. Only allowed for invoices with status `paid`. */
 		mandateId?: string;
 		/** An identifier tied to the recipient data. This should be a unique value based on data your system contains, so that both you and us know who we're referring to. It is a value you provide to us so that recipient management is not required to send a first invoice to a recipient. */
 		recipientIdentifier: string;
@@ -6509,7 +6515,7 @@ export type MollieOperationInputs = {
 		/** Provide the month to query the settlements. Must be used combined with `year` parameter */
 		month?: string | null;
 		/** Provides the currencies to retrieve the settlements. It accepts multiple currencies in a comma-separated format. */
-		currencies?: MollieCurrenciesInput;
+		currencies?: MollieCurrenciesInput | `${MollieCurrenciesInput},${string}`;
 	};
 	'settlements.listCaptures': {
 		/** Provide the ID of the related settlement. */
@@ -6542,7 +6548,7 @@ export type MollieOperationInputs = {
 		limit?: number | null;
 		/** Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. */
 		sort?: MollieSortingInput;
-		/** The identifier referring to the [profile](get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter… */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter… */
 		profileId?: MollieProfileTokenInput;
 	};
 	'settlements.listRefunds': {
@@ -6619,7 +6625,7 @@ export type MollieOperationInputs = {
 		from?: string | null;
 		/** The maximum number of items to return. Defaults to 50 items. */
 		limit?: number | null;
-		/** The identifier referring to the [profile](get-profile) you wish to retrieve subscriptions for. Most API credentials are linked to a single profile. In these cases the `profileId` is already implied. To retrieve all subscriptions across the organization, use an organization-level API credential… */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve subscriptions for. Most API credentials are linked to a single profile. In these cases the `profileId` is already implied. To retrieve all subscriptions across the organization, use an organization-level API credential… */
 		profileId?: string | null;
 		/** Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test… */
 		testmode?: boolean;
@@ -6635,7 +6641,7 @@ export type MollieOperationInputs = {
 		limit?: number | null;
 		/** Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. */
 		sort?: MollieSortingInput;
-		/** The identifier referring to the [profile](get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter… */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter… */
 		profileId?: MollieProfileTokenInput;
 		/** Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test… */
 		testmode?: boolean;
@@ -6742,7 +6748,7 @@ export type MollieOperationInputs = {
 		limit?: number | null;
 		/** Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. */
 		sort?: MollieSortingInput;
-		/** The identifier referring to the [profile](get-profile) you wish to retrieve pairing codes for. */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve pairing codes for. */
 		profileId?: string;
 	};
 	'terminals.requestPairingCode': {
@@ -6796,7 +6802,7 @@ export type MollieOperationInputs = {
 		validationUrl: string;
 		/** The domain of your web shop, that is visible in the browser's location bar. For example `pay.myshop.com`. */
 		domain: string;
-		/** The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
+		/** The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
 		profileId?: MollieProfileTokenInput;
 	};
 	'webhookEvents.get': {
@@ -6882,7 +6888,7 @@ export type MollieOperationOutputs = {
 	'balances.list': {
 		count?: MollieListCount | null;
 		_embedded?: {
-			/** An array of balance objects. For a complete reference of the balance object, refer to the [Get balance endpoint](get-balance) documentation. */
+			/** An array of balance objects. For a complete reference of the balance object, refer to the [Get balance endpoint](https://docs.mollie.com/reference/get-balance) documentation. */
 			balances?: Array<MollieListEntityBalance> | null;
 		} | null;
 		_links?: MollieListLinks | null;
@@ -6947,7 +6953,7 @@ export type MollieOperationOutputs = {
 	'clients.list': {
 		count?: MollieListCount | null;
 		_embedded?: {
-			/** An array of client objects. For a complete reference of the client object, refer to the [Get client endpoint](get-client) documentation. */
+			/** An array of client objects. For a complete reference of the client object, refer to the [Get client endpoint](https://docs.mollie.com/reference/get-client) documentation. */
 			clients?: Array<
 				MollieListEntityClient & {
 					_embedded?: {
@@ -7062,7 +7068,7 @@ export type MollieOperationOutputs = {
 	'invoices.list': {
 		count?: MollieListCount | null;
 		_embedded?: {
-			/** An array of invoice objects. For a complete reference of the invoice object, refer to the [Get invoice endpoint](get-invoice) documentation. */
+			/** An array of invoice objects. For a complete reference of the invoice object, refer to the [Get invoice endpoint](https://docs.mollie.com/reference/get-invoice) documentation. */
 			invoices?: Array<MollieListEntityInvoice> | null;
 		} | null;
 		_links?: MollieListLinks | null;
@@ -7096,7 +7102,7 @@ export type MollieOperationOutputs = {
 		/** The number of payment method objects in this result set. Results are **not** paginated. */
 		count?: number | null;
 		_embedded?: {
-			/** An array of payment method objects. For a complete reference of the payment method object, refer to the [Get payment method endpoint](get-method) documentation. */
+			/** An array of payment method objects. For a complete reference of the payment method object, refer to the [Get payment method endpoint](https://docs.mollie.com/reference/get-method) documentation. */
 			methods?: Array<MollieListEntityMethod> | null;
 		} | null;
 		_links?: {
@@ -7108,7 +7114,7 @@ export type MollieOperationOutputs = {
 		/** The number of payment method objects in this result set. Results are **not** paginated. */
 		count?: number | null;
 		_embedded?: {
-			/** An array of payment method objects. For a complete reference of the payment method object, refer to the [Get payment method endpoint](get-method) documentation. */
+			/** An array of payment method objects. For a complete reference of the payment method object, refer to the [Get payment method endpoint](https://docs.mollie.com/reference/get-method) documentation. */
 			methods?: Array<MollieListEntityMethodAll> | null;
 		} | null;
 		_links?: {
@@ -7198,7 +7204,7 @@ export type MollieOperationOutputs = {
 	'payouts.list': {
 		count?: MollieListCount | null;
 		_embedded?: {
-			/** An array of payout objects. For a complete reference of the payout object, refer to the [Get payout endpoint](get-payout) documentation. */
+			/** An array of payout objects. For a complete reference of the payout object, refer to the [Get payout endpoint](https://docs.mollie.com/reference/get-payout) documentation. */
 			payouts?: Array<MollieListEntityPayout> | null;
 		} | null;
 		_links?: MollieListLinks | null;
@@ -7255,10 +7261,7 @@ export type MollieOperationOutputs = {
 		} | null;
 		_links?: MollieListLinks | null;
 	};
-	'reports.create': {
-		/** Mollie accepted the call; it answered with no body. */
-		success: true;
-	};
+	'reports.create': MollieEntityReport;
 	'reports.get': MollieEntityReport;
 	'routes.create': MollieRouteCreateResponse;
 	'routes.get': MollieRouteGetResponse;
@@ -7284,7 +7287,7 @@ export type MollieOperationOutputs = {
 	'salesInvoices.list': {
 		count?: MollieListCount | null;
 		_embedded?: {
-			/** An array of sales invoice objects. For a complete reference of the sales invoice object, refer to the [Get sales invoice endpoint](get-sales-invoice) documentation. */
+			/** An array of sales invoice objects. For a complete reference of the sales invoice object, refer to the [Get sales invoice endpoint](https://docs.mollie.com/reference/get-sales-invoice) documentation. */
 			invoices?: Array<MollieListSalesInvoiceResponse> | null;
 		} | null;
 		_links?: MollieListLinks | null;
@@ -7302,7 +7305,7 @@ export type MollieOperationOutputs = {
 	'settlements.list': {
 		count?: MollieListCount | null;
 		_embedded?: {
-			/** An array of settlement objects. For a complete reference of the settlement object, refer to the [Get settlement endpoint](get-settlement) documentation. */
+			/** An array of settlement objects. For a complete reference of the settlement object, refer to the [Get settlement endpoint](https://docs.mollie.com/reference/get-settlement) documentation. */
 			settlements?: Array<MollieEntitySettlement> | null;
 		} | null;
 		_links?: MollieListLinks | null;
@@ -7398,7 +7401,7 @@ export type MollieOperationOutputs = {
 	'terminals.listPairingCodes': {
 		count?: MollieListCount | null;
 		_embedded?: {
-			/** An array of terminal pairing code objects. For a complete reference of the terminal pairing code object, refer to the [Get terminal pairing code endpoint](terminals-get-pairing-code) documentation. */
+			/** An array of terminal pairing code objects. For a complete reference of the terminal pairing code object, refer to the [Get terminal pairing code endpoint](https://docs.mollie.com/reference/terminals-get-pairing-code) documentation. */
 			'terminal-pairing-codes'?: Array<Record<string, MollieJsonValue>> | null;
 		} | null;
 		_links?: MollieListLinks | null;

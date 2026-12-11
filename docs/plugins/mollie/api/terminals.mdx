@@ -24,7 +24,7 @@ await corsair.mollie.api.terminals.get({ terminalId: 'term_7MgL4wea46qkRcoTZjWEH
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `terminalId` | `string` | Yes | — |
+| `terminalId` | `string` | Yes | Provide the ID of the related terminal. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -42,7 +42,7 @@ await corsair.mollie.api.terminals.get({ terminalId: 'term_7MgL4wea46qkRcoTZjWEH
 | `model` | `string \| null \| null` | No | The model of the terminal. For example for a PAX A920, this field's value will be `A920`. |
 | `serialNumber` | `string \| null \| null` | No | The serial number of the terminal. The serial number is provided at terminal creation time. |
 | `currency` | `string \| null` | No | The currency configured on the terminal, in ISO 4217 format. Currently most of our terminals are bound to a specific currency, chosen during setup. |
-| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
 | `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
 | `updatedAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
 | `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
@@ -85,7 +85,7 @@ await corsair.mollie.api.terminals.getPairingCode({ pairingCodeId: 'termpc_R7gX5
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pairingCodeId` | `string` | Yes | — |
+| `pairingCodeId` | `string` | Yes | Provide the ID of the terminal pairing code. |
 | `include` | `string \| null` | No | This endpoint allows you to include additional information via the `include` query string parameter. |
 
 
@@ -161,9 +161,9 @@ await corsair.mollie.api.terminals.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `from` | `string` | No | — |
+| `from` | `string` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
 | `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
-| `sort` | `asc \| desc` | No | — |
+| `sort` | `asc \| desc` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -252,8 +252,8 @@ await corsair.mollie.api.terminals.listPairingCodes({});
 |------|------|----------|-------------|
 | `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
 | `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
-| `sort` | `asc \| desc` | No | — |
-| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) you wish to retrieve pairing codes for. |
+| `sort` | `asc \| desc` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. |
+| `profileId` | `string` | No | The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve pairing codes for. |
 
 
 
@@ -309,7 +309,7 @@ await corsair.mollie.api.terminals.listPairingCodes({});
 
 `terminals.requestPairingCode`
 
-Not available in test mode. Request a pairing code to onboard a point-of-sale terminal. The response includes a human-readable `code` for manual entry on the terminal, and a QR Code as a base64 encoded SVG data URI for scanning if you specify the query parameter `include` with value `details.qrCode`. Pairing codes expire after 90 days (see `expiresAt`) and can be used multiple times. Needs an API key (`live_...` or `test_...`); an organization access token is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Not available in test mode. Request a pairing code to onboard a point-of-sale terminal. The response includes a human-readable `code` for manual entry on the terminal, and a QR Code as a base64 encoded SVG data URI for scanning if you specify the query parameter `include` with value `details.qrCode`. Pairing codes expire after 90 days (see `expiresAt`) and can be used multiple times. Needs an API key (`live_...` or `test_...`); an organization access token is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -386,7 +386,7 @@ await corsair.mollie.api.terminals.requestPairingCode({ include: 'details.qrCode
 
 `terminals.revokePairingCode`
 
-Not available in test mode. Revoke a pairing code, preventing the onboarding of new point-of-sale terminals. Terminals that have already paired with this code are not affected. We keep a revoked pairing code for one month, then delete it. Once deleted, this endpoint returns a 404. Needs an API key (`live_...` or `test_...`); an organization access token is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Not available in test mode. Revoke a pairing code, preventing the onboarding of new point-of-sale terminals. Terminals that have already paired with this code are not affected. We keep a revoked pairing code for one month, then delete it. Once deleted, this endpoint returns a 404. Needs an API key (`live_...` or `test_...`); an organization access token is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -398,7 +398,7 @@ await corsair.mollie.api.terminals.revokePairingCode({ pairingCodeId: 'termpc_R7
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pairingCodeId` | `string` | Yes | — |
+| `pairingCodeId` | `string` | Yes | Provide the ID of the terminal pairing code. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 
 

@@ -12,7 +12,7 @@ Part of the [Mollie API reference](/plugins/mollie/api), which lists every opera
 
 `paymentLinks.create`
 
-With the Payment links API you can generate payment links that by default, unlike regular payments, do not expire. The payment link can be shared with your customers and will redirect them to them the payment page where they can complete the payment. A payment will only be created once the customer initiates the payment. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+With the Payment links API you can generate payment links that by default, unlike regular payments, do not expire. The payment link can be shared with your customers and will redirect them to them the payment page where they can complete the payment. A payment will only be created once the customer initiates the payment. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -37,21 +37,21 @@ await corsair.mollie.api.paymentLinks.create({
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `mode` | `live \| test` | No | Whether this entity was created in live mode or in test mode. |
 | `description` | `string` | Yes | A short description of the payment link. The description is visible in the Dashboard and will be shown on the customer's bank or card statement when possible. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
-| `minimumAmount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object \| null` | No | The amount of the payment link. If no amount is provided initially, the customer will be prompted to enter an amount. |
+| `minimumAmount` | `object \| null` | No | The minimum amount of the payment link. This property is only allowed when there is no amount provided. The customer will be prompted to enter a value greater than or equal to the minimum amount. |
 | `redirectUrl` | `string \| null` | No | The URL your customer will be redirected to after completing the payment process. If no redirect URL is provided, the customer will be shown a generic message after completing the payment. |
 | `webhookUrl` | `string \| null` | No | The webhook URL where we will send payment status updates to. The webhookUrl is optional, but without a webhook you will miss out on important status changes to any payments resulting from the payment link. The webhookUrl must be reachable from Mollie's point of view, so you cannot use `localhost`. If you want to use webhook during development on `localhost`, you must use a tool like ngrok to have the webhooks delivered to your local machine. |
 | `lines` | `object[] \| null` | No | Optionally provide the order lines for the payment. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the payment. Required for payment methods `billie`, `in3`, `klarna`, `riverty` and `voucher`. |
-| `billingAddress` | `object` | No | — |
-| `shippingAddress` | `object` | No | — |
-| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `billingAddress` | `object` | No | The customer's billing address details. We advise to provide these details to improve fraud protection and conversion. Should include `email` or a valid postal address consisting of `streetAndNumber`, `postalCode`, `city` and `country`. Required for payment method `in3`, `klarna`, `billie` and `riverty`. |
+| `shippingAddress` | `object` | No | The customer's shipping address details. We advise to provide these details to improve fraud protection and conversion. Should include `email` or a valid postal address consisting of `streetAndNumber`, `postalCode`, `city` and `country`. |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
 | `reusable` | `boolean \| null` | No | Indicates whether the payment link is reusable. If this field is set to `true`, customers can make multiple payments using the same link. If no value is specified, the field defaults to `false`, allowing only a single payment per link. |
 | `createdAt` | `string` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
 | `expiresAt` | `string \| null` | No | The date and time the payment link is set to expire, in ISO 8601 format. If no expiry date was provided up front, the payment link will not expire automatically. |
 | `allowedMethods` | `(applepay \| bacs \| bancomatpay \| bancontact \| banktransfer \| belfius \| billie \| blik \| creditcard \| eps \| giftcard \| googlepay \| ideal \| in3 \| kbc \| klarna \| mbway \| multibanco \| mybank \| paybybank \| paypal \| paysafecard \| pointofsale \| przelewy24 \| riverty \| satispay \| swish \| trustly \| twint \| voucher \| wero)[] \| null` | No | An array of payment methods that are allowed to be used for this payment link. When this parameter is not provided or is an empty array, all enabled payment methods will be available. |
 | `applicationFee` | `object` | No | With Mollie Connect you can charge fees on payment links that your app is processing on behalf of other Mollie merchants. If you use OAuth to create payment links on a connected merchant's account, you can charge a fee using this `applicationFee` parameter. If a payment on the payment link succeeds, the fee will be deducted from the merchant's balance and sent to your own account balance. |
-| `sequenceType` | `oneoff \| first` | No | — |
-| `customerId` | `string \| null` | No | **Only relevant when `sequenceType` is set to `first`** The ID of the [customer](get-customer) the payment link is being created for. If a value is not provided, the customer will be required to input relevant information which will be used to establish a mandate after the payment is made. |
+| `sequenceType` | `oneoff \| first` | No | If set to `first`, a payment mandate is established right after a payment is made by the customer. Defaults to `oneoff`, which is a regular payment link and will not establish a mandate after payment. The mandate ID can be retrieved by making a call to the [Payment Link Payments Endpoint](https://docs.mollie.com/reference/get-payment-link-payments). |
+| `customerId` | `string \| null` | No | **Only relevant when `sequenceType` is set to `first`** The ID of the [customer](https://docs.mollie.com/reference/get-customer) the payment link is being created for. If a value is not provided, the customer will be required to input relevant information which will be used to establish a mandate after the payment is made. |
 | `testmode` | `boolean \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
 
 <AccordionGroup>
@@ -172,23 +172,23 @@ await corsair.mollie.api.paymentLinks.create({
 | `id` | `string \| null` | No | The identifier uniquely referring to this payment link. Example: `pl_4Y0eZitmBnQ6IDoMqZQKh`. |
 | `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
 | `description` | `string \| null` | No | A short description of the payment link. The description is visible in the Dashboard and will be shown on the customer's bank or card statement when possible. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
-| `minimumAmount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object \| null` | No | The amount of the payment link. If no amount is provided initially, the customer will be prompted to enter an amount. |
+| `minimumAmount` | `object \| null` | No | The minimum amount of the payment link. This property is only allowed when there is no amount provided. The customer will be prompted to enter a value greater than or equal to the minimum amount. |
 | `archived` | `boolean \| null` | No | Whether the payment link is archived. Customers will not be able to complete payments on archived payment links. |
 | `redirectUrl` | `string \| null \| null` | No | The URL your customer will be redirected to after completing the payment process. If no redirect URL is provided, the customer will be shown a generic message after completing the payment. |
 | `webhookUrl` | `string \| null \| null` | No | The webhook URL where we will send payment status updates to. The webhookUrl is optional, but without a webhook you will miss out on important status changes to any payments resulting from the payment link. The webhookUrl must be reachable from Mollie's point of view, so you cannot use `localhost`. If you want to use webhook during development on `localhost`, you must use a tool like ngrok to have the webhooks delivered to your local machine. |
 | `lines` | `object[] \| null` | No | Optionally provide the order lines for the payment. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the payment. Required for payment methods `billie`, `in3`, `klarna`, `riverty` and `voucher`. |
-| `billingAddress` | `object \| null` | No | — |
-| `shippingAddress` | `object \| null` | No | — |
-| `profileId` | `string \| null \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `billingAddress` | `object \| null` | No | The customer's billing address details. We advise to provide these details to improve fraud protection and conversion. Should include `email` or a valid postal address consisting of `streetAndNumber`, `postalCode`, `city` and `country`. Required for payment method `in3`, `klarna`, `billie` and `riverty`. |
+| `shippingAddress` | `object \| null` | No | The customer's shipping address details. We advise to provide these details to improve fraud protection and conversion. Should include `email` or a valid postal address consisting of `streetAndNumber`, `postalCode`, `city` and `country`. |
+| `profileId` | `string \| null \| null` | No | The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
 | `reusable` | `boolean \| null \| null` | No | Indicates whether the payment link is reusable. If this field is set to `true`, customers can make multiple payments using the same link. If no value is specified, the field defaults to `false`, allowing only a single payment per link. |
 | `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
 | `paidAt` | `string \| null \| null` | No | The date and time the payment link became paid, in ISO 8601 format. |
 | `expiresAt` | `string \| null \| null` | No | The date and time the payment link is set to expire, in ISO 8601 format. If no expiry date was provided up front, the payment link will not expire automatically. |
 | `allowedMethods` | `string[] \| null \| null` | No | An array of payment methods that are allowed to be used for this payment link. When this parameter is not provided or is an empty array, all enabled payment methods will be available. |
 | `applicationFee` | `object \| null` | No | With Mollie Connect you can charge fees on payment links that your app is processing on behalf of other Mollie merchants. If you use OAuth to create payment links on a connected merchant's account, you can charge a fee using this `applicationFee` parameter. If a payment on the payment link succeeds, the fee will be deducted from the merchant's balance and sent to your own account balance. |
-| `sequenceType` | `string \| null` | No | — |
-| `customerId` | `string \| null \| null` | No | **Only relevant when `sequenceType` is set to `first`** The ID of the [customer](get-customer) the payment link is being created for. If a value is not provided, the customer will be required to input relevant information which will be used to establish a mandate after the payment is made. |
+| `sequenceType` | `string \| null` | No | If set to `first`, a payment mandate is established right after a payment is made by the customer. Defaults to `oneoff`, which is a regular payment link and will not establish a mandate after payment. The mandate ID can be retrieved by making a call to the [Payment Link Payments Endpoint](https://docs.mollie.com/reference/get-payment-link-payments). |
+| `customerId` | `string \| null \| null` | No | **Only relevant when `sequenceType` is set to `first`** The ID of the [customer](https://docs.mollie.com/reference/get-customer) the payment link is being created for. If a value is not provided, the customer will be required to input relevant information which will be used to establish a mandate after the payment is made. |
 | `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
 | `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
 
@@ -324,7 +324,7 @@ await corsair.mollie.api.paymentLinks.create({
 
 `paymentLinks.delete`
 
-Payment links which have not been opened and no payments have been made yet can be deleted entirely. This can be useful for removing payment links that have been incorrectly configured or that are no longer relevant. Once deleted, the payment link will no longer show up in the API or Mollie dashboard. To simply disable a payment link without fully deleting it, you can use the `archived` parameter on the Update payment link endpoint instead. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Payment links which have not been opened and no payments have been made yet can be deleted entirely. This can be useful for removing payment links that have been incorrectly configured or that are no longer relevant. Once deleted, the payment link will no longer show up in the API or Mollie dashboard. To simply disable a payment link without fully deleting it, you can use the `archived` parameter on the Update payment link endpoint instead. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -336,7 +336,7 @@ await corsair.mollie.api.paymentLinks.delete({ paymentLinkId: 'pl_4Y0eZitmBnQ6ID
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `paymentLinkId` | `string` | Yes | — |
+| `paymentLinkId` | `string` | Yes | Provide the ID of the related payment link. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `testmode` | `boolean \| null` | No | Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
@@ -368,7 +368,7 @@ await corsair.mollie.api.paymentLinks.get({ paymentLinkId: 'pl_4Y0eZitmBnQ6IDoMq
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `paymentLinkId` | `string` | Yes | — |
+| `paymentLinkId` | `string` | Yes | Provide the ID of the related payment link. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -381,23 +381,23 @@ await corsair.mollie.api.paymentLinks.get({ paymentLinkId: 'pl_4Y0eZitmBnQ6IDoMq
 | `id` | `string \| null` | No | The identifier uniquely referring to this payment link. Example: `pl_4Y0eZitmBnQ6IDoMqZQKh`. |
 | `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
 | `description` | `string \| null` | No | A short description of the payment link. The description is visible in the Dashboard and will be shown on the customer's bank or card statement when possible. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
-| `minimumAmount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object \| null` | No | The amount of the payment link. If no amount is provided initially, the customer will be prompted to enter an amount. |
+| `minimumAmount` | `object \| null` | No | The minimum amount of the payment link. This property is only allowed when there is no amount provided. The customer will be prompted to enter a value greater than or equal to the minimum amount. |
 | `archived` | `boolean \| null` | No | Whether the payment link is archived. Customers will not be able to complete payments on archived payment links. |
 | `redirectUrl` | `string \| null \| null` | No | The URL your customer will be redirected to after completing the payment process. If no redirect URL is provided, the customer will be shown a generic message after completing the payment. |
 | `webhookUrl` | `string \| null \| null` | No | The webhook URL where we will send payment status updates to. The webhookUrl is optional, but without a webhook you will miss out on important status changes to any payments resulting from the payment link. The webhookUrl must be reachable from Mollie's point of view, so you cannot use `localhost`. If you want to use webhook during development on `localhost`, you must use a tool like ngrok to have the webhooks delivered to your local machine. |
 | `lines` | `object[] \| null` | No | Optionally provide the order lines for the payment. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the payment. Required for payment methods `billie`, `in3`, `klarna`, `riverty` and `voucher`. |
-| `billingAddress` | `object \| null` | No | — |
-| `shippingAddress` | `object \| null` | No | — |
-| `profileId` | `string \| null \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `billingAddress` | `object \| null` | No | The customer's billing address details. We advise to provide these details to improve fraud protection and conversion. Should include `email` or a valid postal address consisting of `streetAndNumber`, `postalCode`, `city` and `country`. Required for payment method `in3`, `klarna`, `billie` and `riverty`. |
+| `shippingAddress` | `object \| null` | No | The customer's shipping address details. We advise to provide these details to improve fraud protection and conversion. Should include `email` or a valid postal address consisting of `streetAndNumber`, `postalCode`, `city` and `country`. |
+| `profileId` | `string \| null \| null` | No | The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
 | `reusable` | `boolean \| null \| null` | No | Indicates whether the payment link is reusable. If this field is set to `true`, customers can make multiple payments using the same link. If no value is specified, the field defaults to `false`, allowing only a single payment per link. |
 | `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
 | `paidAt` | `string \| null \| null` | No | The date and time the payment link became paid, in ISO 8601 format. |
 | `expiresAt` | `string \| null \| null` | No | The date and time the payment link is set to expire, in ISO 8601 format. If no expiry date was provided up front, the payment link will not expire automatically. |
 | `allowedMethods` | `string[] \| null \| null` | No | An array of payment methods that are allowed to be used for this payment link. When this parameter is not provided or is an empty array, all enabled payment methods will be available. |
 | `applicationFee` | `object \| null` | No | With Mollie Connect you can charge fees on payment links that your app is processing on behalf of other Mollie merchants. If you use OAuth to create payment links on a connected merchant's account, you can charge a fee using this `applicationFee` parameter. If a payment on the payment link succeeds, the fee will be deducted from the merchant's balance and sent to your own account balance. |
-| `sequenceType` | `string \| null` | No | — |
-| `customerId` | `string \| null \| null` | No | **Only relevant when `sequenceType` is set to `first`** The ID of the [customer](get-customer) the payment link is being created for. If a value is not provided, the customer will be required to input relevant information which will be used to establish a mandate after the payment is made. |
+| `sequenceType` | `string \| null` | No | If set to `first`, a payment mandate is established right after a payment is made by the customer. Defaults to `oneoff`, which is a regular payment link and will not establish a mandate after payment. The mandate ID can be retrieved by making a call to the [Payment Link Payments Endpoint](https://docs.mollie.com/reference/get-payment-link-payments). |
+| `customerId` | `string \| null \| null` | No | **Only relevant when `sequenceType` is set to `first`** The ID of the [customer](https://docs.mollie.com/reference/get-customer) the payment link is being created for. If a value is not provided, the customer will be required to input relevant information which will be used to establish a mandate after the payment is made. |
 | `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
 | `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
 
@@ -545,7 +545,7 @@ await corsair.mollie.api.paymentLinks.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `from` | `string` | No | — |
+| `from` | `string` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
 | `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
@@ -711,10 +711,10 @@ await corsair.mollie.api.paymentLinks.listPayments({ paymentLinkId: 'pl_4Y0eZitm
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `paymentLinkId` | `string` | Yes | — |
-| `from` | `string` | No | — |
+| `paymentLinkId` | `string` | Yes | Provide the ID of the related payment link. |
+| `from` | `string` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
 | `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
-| `sort` | `asc \| desc` | No | — |
+| `sort` | `asc \| desc` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. |
 | `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
 
 
@@ -1062,7 +1062,7 @@ await corsair.mollie.api.paymentLinks.listPayments({ paymentLinkId: 'pl_4Y0eZitm
 
 `paymentLinks.update`
 
-Certain details of an existing payment link can be updated. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+Certain details of an existing payment link can be updated. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
 
 **Risk:** `destructive`
 
@@ -1080,15 +1080,15 @@ await corsair.mollie.api.paymentLinks.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `paymentLinkId` | `string` | Yes | — |
+| `paymentLinkId` | `string` | Yes | Provide the ID of the related payment link. |
 | `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
 | `description` | `string` | No | A short description of the payment link. The description is visible in the Dashboard and will be shown on the customer's bank or card statement when possible. Updating the description does not affect any previously existing payments created for this payment link. |
-| `minimumAmount` | `object` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `minimumAmount` | `object` | No | The minimum amount of the payment link. This property is only allowed when there is no amount provided. The customer will be prompted to enter a value greater than or equal to the minimum amount. |
 | `archived` | `boolean` | No | Whether the payment link is archived. Customers will not be able to complete payments on archived payment links. |
 | `allowedMethods` | `(applepay \| bacs \| bancomatpay \| bancontact \| banktransfer \| belfius \| billie \| blik \| creditcard \| eps \| giftcard \| googlepay \| ideal \| in3 \| kbc \| klarna \| mbway \| multibanco \| mybank \| paybybank \| paypal \| paysafecard \| pointofsale \| przelewy24 \| riverty \| satispay \| swish \| trustly \| twint \| voucher \| wero)[] \| null` | No | An array of payment methods that are allowed to be used for this payment link. When this parameter is not provided or is an empty array, all enabled payment methods will be available. |
 | `lines` | `object[] \| null` | No | Optionally provide the order lines for the payment. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the payment. Required for payment methods `billie`, `in3`, `klarna`, `riverty` and `voucher`. |
-| `billingAddress` | `object` | No | — |
-| `shippingAddress` | `object` | No | — |
+| `billingAddress` | `object` | No | The customer's billing address details. We advise to provide these details to improve fraud protection and conversion. Should include `email` or a valid postal address consisting of `streetAndNumber`, `postalCode`, `city` and `country`. Required for payment method `in3`, `klarna`, `billie` and `riverty`. |
+| `shippingAddress` | `object` | No | The customer's shipping address details. We advise to provide these details to improve fraud protection and conversion. Should include `email` or a valid postal address consisting of `streetAndNumber`, `postalCode`, `city` and `country`. |
 | `testmode` | `boolean` | No | Whether the entity was created in test mode or live mode. This field does not update the mode of the entity. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
 
 <AccordionGroup>
@@ -1186,23 +1186,23 @@ await corsair.mollie.api.paymentLinks.update({
 | `id` | `string \| null` | No | The identifier uniquely referring to this payment link. Example: `pl_4Y0eZitmBnQ6IDoMqZQKh`. |
 | `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
 | `description` | `string \| null` | No | A short description of the payment link. The description is visible in the Dashboard and will be shown on the customer's bank or card statement when possible. |
-| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
-| `minimumAmount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `amount` | `object \| null` | No | The amount of the payment link. If no amount is provided initially, the customer will be prompted to enter an amount. |
+| `minimumAmount` | `object \| null` | No | The minimum amount of the payment link. This property is only allowed when there is no amount provided. The customer will be prompted to enter a value greater than or equal to the minimum amount. |
 | `archived` | `boolean \| null` | No | Whether the payment link is archived. Customers will not be able to complete payments on archived payment links. |
 | `redirectUrl` | `string \| null \| null` | No | The URL your customer will be redirected to after completing the payment process. If no redirect URL is provided, the customer will be shown a generic message after completing the payment. |
 | `webhookUrl` | `string \| null \| null` | No | The webhook URL where we will send payment status updates to. The webhookUrl is optional, but without a webhook you will miss out on important status changes to any payments resulting from the payment link. The webhookUrl must be reachable from Mollie's point of view, so you cannot use `localhost`. If you want to use webhook during development on `localhost`, you must use a tool like ngrok to have the webhooks delivered to your local machine. |
 | `lines` | `object[] \| null` | No | Optionally provide the order lines for the payment. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the payment. Required for payment methods `billie`, `in3`, `klarna`, `riverty` and `voucher`. |
-| `billingAddress` | `object \| null` | No | — |
-| `shippingAddress` | `object \| null` | No | — |
-| `profileId` | `string \| null \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `billingAddress` | `object \| null` | No | The customer's billing address details. We advise to provide these details to improve fraud protection and conversion. Should include `email` or a valid postal address consisting of `streetAndNumber`, `postalCode`, `city` and `country`. Required for payment method `in3`, `klarna`, `billie` and `riverty`. |
+| `shippingAddress` | `object \| null` | No | The customer's shipping address details. We advise to provide these details to improve fraud protection and conversion. Should include `email` or a valid postal address consisting of `streetAndNumber`, `postalCode`, `city` and `country`. |
+| `profileId` | `string \| null \| null` | No | The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
 | `reusable` | `boolean \| null \| null` | No | Indicates whether the payment link is reusable. If this field is set to `true`, customers can make multiple payments using the same link. If no value is specified, the field defaults to `false`, allowing only a single payment per link. |
 | `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
 | `paidAt` | `string \| null \| null` | No | The date and time the payment link became paid, in ISO 8601 format. |
 | `expiresAt` | `string \| null \| null` | No | The date and time the payment link is set to expire, in ISO 8601 format. If no expiry date was provided up front, the payment link will not expire automatically. |
 | `allowedMethods` | `string[] \| null \| null` | No | An array of payment methods that are allowed to be used for this payment link. When this parameter is not provided or is an empty array, all enabled payment methods will be available. |
 | `applicationFee` | `object \| null` | No | With Mollie Connect you can charge fees on payment links that your app is processing on behalf of other Mollie merchants. If you use OAuth to create payment links on a connected merchant's account, you can charge a fee using this `applicationFee` parameter. If a payment on the payment link succeeds, the fee will be deducted from the merchant's balance and sent to your own account balance. |
-| `sequenceType` | `string \| null` | No | — |
-| `customerId` | `string \| null \| null` | No | **Only relevant when `sequenceType` is set to `first`** The ID of the [customer](get-customer) the payment link is being created for. If a value is not provided, the customer will be required to input relevant information which will be used to establish a mandate after the payment is made. |
+| `sequenceType` | `string \| null` | No | If set to `first`, a payment mandate is established right after a payment is made by the customer. Defaults to `oneoff`, which is a regular payment link and will not establish a mandate after payment. The mandate ID can be retrieved by making a call to the [Payment Link Payments Endpoint](https://docs.mollie.com/reference/get-payment-link-payments). |
+| `customerId` | `string \| null \| null` | No | **Only relevant when `sequenceType` is set to `first`** The ID of the [customer](https://docs.mollie.com/reference/get-customer) the payment link is being created for. If a value is not provided, the customer will be required to input relevant information which will be used to establish a mandate after the payment is made. |
 | `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
 | `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
 

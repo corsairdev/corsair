@@ -3,7 +3,11 @@ import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse, FileInput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
 import type { CheckrRequest } from '../client';
-import { CHECKR_UPLOAD_MAX_BYTES, makeCheckrRequest } from '../client';
+import {
+	CHECKR_BAD_JSON,
+	CHECKR_UPLOAD_MAX_BYTES,
+	makeCheckrRequest,
+} from '../client';
 import type { CheckrContext } from '../index';
 import type { CheckrOperationDefinition } from './manifest';
 import {
@@ -244,6 +248,37 @@ export function withoutWebhookSecrets(value: unknown, depth = 0): unknown {
 	return out;
 }
 
+/**
+ * What a write returns when Checkr answered 2xx but its JSON body did not
+ * parse: the write most likely landed, and the body is never passed on.
+ */
+export type CheckrUnreadableWrite = {
+	success: true;
+	responseUnreadable: true;
+	note: string;
+};
+
+/** Narrows a write's result to the landed-but-unreadable case. */
+// `unknown` because any operation's result can be checked.
+export function isCheckrUnreadableWrite(
+	result: unknown,
+): result is CheckrUnreadableWrite {
+	return (
+		typeof result === 'object' &&
+		result !== null &&
+		(result as { responseUnreadable?: unknown }).responseUnreadable === true
+	);
+}
+
+/**
+ * Media types a route documents for its answer: the MVR is read in the
+ * multi-MVR format the output schema describes (`license_reports`), not the
+ * legacy flattened one Checkr sends without it.
+ */
+const CHECKR_ACCEPT: Partial<Record<string, string>> = {
+	'screenings.getMotorVehicleReport': 'application/vnd.checkr.multimvr+json',
+};
+
 export function createCheckrOperation<Id extends CheckrOperationId>(
 	id: Id,
 ): CheckrOperationEndpoint<Id> {
@@ -311,6 +346,9 @@ export function createCheckrOperation<Id extends CheckrOperationId>(
 		// Checkr keeps a POST's result for 24 hours under its Idempotency-Key, so a
 		// POST resent after a 429 or a dropped connection isn't run twice
 		// (docs.checkr.com/apis/reference#idempotency).
+		const accept = CHECKR_ACCEPT[id];
+		if (accept)
+			request.headers = { ...(request.headers ?? {}), Accept: accept };
 		if (operation.method === 'POST') {
 			request.headers = {
 				...(request.headers ?? {}),
@@ -326,6 +364,20 @@ export function createCheckrOperation<Id extends CheckrOperationId>(
 		// A body came back on a route that may answer without one.
 		let bodyOnly = false;
 		let result = await makeCheckrRequest(ctx, request);
+		if (result === CHECKR_BAD_JSON) {
+			// A read with a broken body is an error, never a made-up success.
+			if (!landed) {
+				throw new Error(`Checkr ${id} answered with JSON that does not parse`);
+			}
+			// The write landed, but its answer can't be read: say so, never the raw body.
+			const unreadable: CheckrUnreadableWrite = {
+				success: true,
+				responseUnreadable: true,
+				note: `Checkr answered ${id} with a 2xx, so the write most likely went through, but its JSON body did not parse. Don't send it again: read the record to check it.`,
+			};
+			// The declared output is the documented record; `isCheckrUnreadableWrite` narrows to this case.
+			return unreadable as unknown as CheckrOperationOutputs[Id];
+		}
 		if (isEmptyAnswer(result)) {
 			// An empty 2xx is success on every route, reads included (Y105).
 			return { success: true } as unknown as CheckrOperationOutputs[Id];
