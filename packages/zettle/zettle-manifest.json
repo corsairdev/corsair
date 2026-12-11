@@ -1,0 +1,1428 @@
+{
+  "source": "https://github.com/iZettle/api-documentation/blob/master/",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "account.get",
+      "method": "GET",
+      "path": "/users/self",
+      "tag": "Other",
+      "summary": "account.get",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
+          },
+          "organizationUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
+          }
+        }
+      }
+    },
+    {
+      "id": "finance.getBalance",
+      "method": "GET",
+      "path": "/v2/accounts/{accountTypeGroup}/balance",
+      "tag": "accounts",
+      "summary": "Get account balance",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountTypeGroup": {
+            "type": "string",
+            "enum": ["PRELIMINARY", "LIQUID"],
+            "description": "The type of a merchant's Zettle account. You can use one of the following account types: - PRELIMINARY account where transactions are to be confirmed. - LIQUID account where transactions are to be paid out to the merchant.",
+            "x-corsair-in": "path"
+          },
+          "at": {
+            "type": "string",
+            "default": "NOW()",
+            "description": "Used to fetch account balance at a certain point in time. The time is specified in UTC. If this parameter is used, any transaction after that point will be ignored. If not, the balance of all transactions at the current point in time is returned.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["accountTypeGroup"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "totalBalance": {
+            "type": "integer",
+            "description": "The account balance in the currency's smallest unit. For example, 300 with currency GBP is £3. It can be negative when refunds are greater than sales."
+          },
+          "currencyId": {
+            "description": "The currency of the account. For example, GBP.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "finance.getPayoutInfo",
+      "method": "GET",
+      "path": "/v2/payout-info",
+      "tag": "payout",
+      "summary": "Get payout info",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "default": "NOW()",
+            "description": "Used to fetch payouts at a certain point in time. The time is specified in UTC. If this parameter is used, any transaction after that time will be ignored. If not, the account balance at the current point in time is returned.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "totalBalance": {
+            "type": "integer",
+            "description": "The account balance in the currency's smallest unit. For example, 300 with currency GBP is £3. It can be negative when refunds are greater than sales."
+          },
+          "currencyId": {
+            "description": "The currency of the account. For example, GBP.",
+            "type": "string"
+          },
+          "nextPayoutAmount": {
+            "description": "The amount of money to be paid out to the merchant in the currency's smallest unit. For example, 300 with currency GBP is £3.",
+            "type": "integer"
+          },
+          "discountRemaining": {
+            "description": "The amount of discounts that remain in merchant's vouchers in the currency's smallest unit. The vouchers are offered by Zettle. For example, a merchant has a voucher worthy £100 from a Zettle marketing campaign. For a transaction of £200, Zettle will subtract £2 as transaction fee on the voucher. Then the merchant will have a remaining discount of £98, which would be represented as 9800 in the response.",
+            "type": "integer"
+          },
+          "periodicity": {
+            "description": "The period between each payout that is set by the merchant. It can be DAILY, WEEKLY or MONTHLY.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "finance.listTransactions",
+      "method": "GET",
+      "path": "/v2/accounts/{accountTypeGroup}/transactions",
+      "tag": "accounts",
+      "summary": "Get account transactions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "accountTypeGroup": {
+            "type": "string",
+            "enum": ["PRELIMINARY", "LIQUID"],
+            "description": "The type of a merchant's Zettle account. You can use one of the following account types: - PRELIMINARY account where transactions are to be confirmed. - LIQUID account where transactions are to be paid out to the merchant.",
+            "x-corsair-in": "path"
+          },
+          "start": {
+            "type": "string",
+            "description": "The start time in UTC (inclusive) from when the transactions will be fetched.",
+            "x-corsair-in": "query"
+          },
+          "end": {
+            "type": "string",
+            "description": "The end time in UTC (exclusive) before when the transactions will be fetched.",
+            "x-corsair-in": "query"
+          },
+          "includeTransactionType": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ADJUSTMENT",
+                "ADVANCE",
+                "ADVANCE_DOWNPAYMENT",
+                "ADVANCE_FEE_DOWNPAYMENT",
+                "CASHBACK",
+                "FAILED_PAYOUT",
+                "FROZEN_FUNDS",
+                "INVOICE_PAYMENT",
+                "INVOICE_PAYMENT_FEE",
+                "PAYMENT",
+                "PAYMENT_FEE",
+                "PAYMENT_PAYOUT",
+                "PAYOUT"
+              ]
+            },
+            "description": "Specifies the transaction types to fetch. Multiple transaction types can be specified. Available transaction types are: | Transaction type | Description | Applicable for account type | |-------------------------|-------------|-----------------------------| | ADJUSTMENT | A bookkeeping adjustment | LIQUID, PRELIMINARY | | ADVANCE | The cash advance given by Zettle to a merchant in the liquid account. A cash advance is a type of financing that is offered to merchants based on their sales history. The advance is paid back with monthly down payments. | LIQUID | | ADVANCE_DOWNPAYMENT | A down payment on a previously paid out cash advance in the liquid account. | LIQUID | | ADVANCE_FEE_DOWNPAYMENT | The netting of a cash advance fee in the liquid account. | LIQUID | | CASHBACK | Money given to a merchant to retroactively adjust the card payment fee rate. | LIQUID | | FAILED_PAYOUT | A previous payout transaction failed and was made void. The payout money is returned to the merchant's liquid account. | LIQUID | | FROZEN_FUNDS | The money that is frozen to cover a chargeback. When the issuing bank initiates a chargeback, the money will be removed from the merchant's liquid account and marked as frozen to cover the chargeback. If the chargeback is later revoked, the money will be returned to the merchant's liquid account with a new and positive transaction of the same type. It effectively makes the initial FROZEN_FUNDS transaction void. | LIQUID | | INVOICE_PAYMENT | An invoice payment. If an invoice is paid through a card payment, the payment type is PAYMENT.| LIQUID, PRELIMINARY | | INVOICE_PAYMENT_FEE | An invoice payment fee. If an invoice is paid through a card payment, the payment fee type is PAYMENT_FEE. | LIQUID, PRELIMINARY | | PAYMENT | A payment where Zettle handles the funds. This includes any type of payment, such as card payments and other alternative payment methods. In the case of a refund, a transaction of the same type will occur but with the inverted amount. Contains a reference to the payment in the Purchase API. | LIQUID, PRELIMINARY | | PAYMENT_FEE | The fee for a payment where Zettle handles the funds. The amount is positive in case of a refund. Contains a reference to the payment fee in the Purchase API. | LIQUID, PRELIMINARY | | PAYMENT_PAYOUT | A payment payout with a negative amount is a transfer of money for a single payment from merchant's liquid account to PayPal Wallet. A payment payout with a positive amount is a transfer of money for a refund from PayPal Wallet to the merchant's liquid account. | LIQUID | | PAYOUT | A payout can be positive or negative. If the account balance is paid out from the merchant’s liquid account to the merchant’s bank account or to PayPal Wallet for PayPal users, the payout is negative. If the merchant’s configuration has a minimum account balance, the payout is the liquid account balance minus the minimum account balance. For example, if the account balance is £147 and the minimum account balance is £47, the payout is £100. For PayPal users, if a refund happens, a payout will be made from PayPal Wallet to the liquid account. In this case, the amount is positive. | LIQUID |",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 10000,
+            "description": "The maximum number of transactions to return in a response. You must specify limit with any integer greater than 0. To avoid a big dataset in a response, use limit and offset together to set response pagination. For example, to return only three transactions at a time from a collection of transactions for a specific period, set limit as 3 and offset as 0 in the first request. Then set limit as 3 and increment offset with 3 in the second request and repeat the request until all transactions are fetched.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "description": "The number of transactions to skip before beginning to return in a response. You must specify offset with any integer greater than or equal to 0. Use limit and offset together to set pagination on the response to avoid returning a big dataset.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["accountTypeGroup", "start", "end"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "description": "The time when a transaction is made in the merchant's Zettle account. It's not the timestamp when a card transaction or a purchase was made. For example, transactions in the merchant's liquid account may take effect hours after card transactions or purchases take place."
+            },
+            "amount": {
+              "type": "string",
+              "description": "The amount of money of a transaction in the currency's smallest unit. For example, 300 with currency GBP is £3. Depending on the transaction and the transaction type, the amount can be negative. One example for this is the PAYMENT transaction type in the case of a refund."
+            },
+            "originatorTransactionType": {
+              "type": "string",
+              "description": "The transaction type."
+            },
+            "originatorTransactionUuid": {
+              "type": "string",
+              "description": "The identifier of the originating transaction as UUID version 1."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "inventory.getLocationBalance",
+      "method": "GET",
+      "path": "/organizations/self/inventory/locations/{locationUuid}",
+      "tag": "Other",
+      "summary": "inventory.getLocationBalance",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "locationUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["locationUuid"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "locationUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
+          },
+          "trackedProducts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Identifier issued by or recorded in Zettle.",
+              "format": "uuid"
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "locationUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "locationType": {
+                  "type": "string",
+                  "enum": ["STORE", "SOLD", "BIN", "SUPPLIER"]
+                },
+                "productUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "variantUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "balance": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "latest": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "inventory.getProductBalance",
+      "method": "GET",
+      "path": "/organizations/self/inventory/locations/{locationUuid}/products/{productUuid}",
+      "tag": "Other",
+      "summary": "inventory.getProductBalance",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "locationUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid",
+            "x-corsair-in": "path"
+          },
+          "productUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["locationUuid", "productUuid"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "locationUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
+          },
+          "trackedProducts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Identifier issued by or recorded in Zettle.",
+              "format": "uuid"
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "locationUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "locationType": {
+                  "type": "string",
+                  "enum": ["STORE", "SOLD", "BIN", "SUPPLIER"]
+                },
+                "productUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "variantUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "balance": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "latest": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "inventory.getSelectedBalances",
+      "method": "POST",
+      "path": "/organizations/self/inventory/products",
+      "tag": "Other",
+      "summary": "inventory.getSelectedBalances",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "locationType": {
+            "type": "string",
+            "enum": ["STORE", "SOLD", "BIN", "SUPPLIER"]
+          },
+          "productUuids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Identifier issued by or recorded in Zettle.",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["locationType", "productUuids"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "locationUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
+          },
+          "trackedProducts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Identifier issued by or recorded in Zettle.",
+              "format": "uuid"
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "locationUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "locationType": {
+                  "type": "string",
+                  "enum": ["STORE", "SOLD", "BIN", "SUPPLIER"]
+                },
+                "productUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "variantUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "balance": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "latest": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "inventory.getStoreBalance",
+      "method": "GET",
+      "path": "/inventory",
+      "tag": "Other",
+      "summary": "inventory.getStoreBalance",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "locationUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
+          },
+          "trackedProducts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Identifier issued by or recorded in Zettle.",
+              "format": "uuid"
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "locationUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "locationType": {
+                  "type": "string",
+                  "enum": ["STORE", "SOLD", "BIN", "SUPPLIER"]
+                },
+                "productUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "variantUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "balance": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "latest": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "inventory.listLocations",
+      "method": "GET",
+      "path": "/organizations/self/locations",
+      "tag": "Other",
+      "summary": "inventory.listLocations",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "uuid": {
+              "type": "string",
+              "description": "Identifier issued by or recorded in Zettle.",
+              "format": "uuid"
+            },
+            "type": {
+              "type": "string",
+              "enum": ["STORE", "SOLD", "BIN", "SUPPLIER"]
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "inventory.startTracking",
+      "method": "POST",
+      "path": "/organizations/self/inventory",
+      "tag": "Other",
+      "summary": "inventory.startTracking",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "productUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["productUuid"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "locationUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
+          },
+          "trackedProducts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Identifier issued by or recorded in Zettle.",
+              "format": "uuid"
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "locationUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "locationType": {
+                  "type": "string",
+                  "enum": ["STORE", "SOLD", "BIN", "SUPPLIER"]
+                },
+                "productUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "variantUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "balance": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "latest": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "inventory.stopTracking",
+      "method": "DELETE",
+      "path": "/organizations/self/inventory/products/{productUuid}",
+      "tag": "Other",
+      "summary": "inventory.stopTracking",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "productUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["productUuid"]
+      }
+    },
+    {
+      "id": "inventory.updateBalance",
+      "method": "PUT",
+      "path": "/organizations/self/inventory",
+      "tag": "Other",
+      "summary": "inventory.updateBalance",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "productUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "variantUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "fromLocationUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "toLocationUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "change": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "productUuid",
+                "variantUuid",
+                "fromLocationUuid",
+                "toLocationUuid",
+                "change"
+              ]
+            },
+            "minItems": 1
+          },
+          "returnBalanceForLocationUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
+          },
+          "externalUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["changes"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "locationUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
+          },
+          "trackedProducts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Identifier issued by or recorded in Zettle.",
+              "format": "uuid"
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "locationUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "locationType": {
+                  "type": "string",
+                  "enum": ["STORE", "SOLD", "BIN", "SUPPLIER"]
+                },
+                "productUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "variantUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "balance": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "latest": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "products.create",
+      "method": "POST",
+      "path": "/organizations/self/products",
+      "tag": "Other",
+      "summary": "products.create",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "presentation": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "imageUrl": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "uuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "sku": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "barcode": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "price": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "currencyId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["amount", "currencyId"],
+                  "nullable": true
+                },
+                "costPrice": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "currencyId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["amount", "currencyId"],
+                  "nullable": true
+                },
+                "vatPercentage": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["name", "value"]
+                  }
+                }
+              },
+              "required": ["uuid"]
+            },
+            "minItems": 1
+          },
+          "vatPercentage": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "uuid": {
+                "type": "string",
+                "description": "Identifier issued by or recorded in Zettle.",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["uuid", "name"]
+          },
+          "variantOptionDefinitions": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "definitions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "properties": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "value": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["value"]
+                      }
+                    }
+                  },
+                  "required": ["name", "properties"]
+                }
+              }
+            },
+            "required": ["definitions"]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uuid", "name", "variants"]
+      }
+    },
+    {
+      "id": "products.listCategories",
+      "method": "GET",
+      "path": "/organizations/self/categories/v2",
+      "tag": "Other",
+      "summary": "products.listCategories",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "uuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "products.update",
+      "method": "PUT",
+      "path": "/organizations/self/products/v2/{productUuid}",
+      "tag": "Other",
+      "summary": "products.update",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "productUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "presentation": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "imageUrl": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "uuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "sku": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "barcode": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "price": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "currencyId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["amount", "currencyId"],
+                  "nullable": true
+                },
+                "costPrice": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "currencyId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["amount", "currencyId"],
+                  "nullable": true
+                },
+                "vatPercentage": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["name", "value"]
+                  }
+                }
+              },
+              "required": ["uuid"]
+            },
+            "minItems": 1
+          },
+          "vatPercentage": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "uuid": {
+                "type": "string",
+                "description": "Identifier issued by or recorded in Zettle.",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["uuid", "name"]
+          },
+          "variantOptionDefinitions": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "definitions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "properties": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "value": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["value"]
+                      }
+                    }
+                  },
+                  "required": ["name", "properties"]
+                }
+              }
+            },
+            "required": ["definitions"]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["productUuid"]
+      }
+    },
+    {
+      "id": "purchases.get",
+      "method": "GET",
+      "path": "/purchase/v2/{purchaseUuid}",
+      "tag": "Other",
+      "summary": "purchases.get",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "purchaseUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["purchaseUuid"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "purchaseUUID": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
+          },
+          "purchaseUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid"
+          },
+          "purchaseNumber": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "amount": {
+            "type": "number"
+          },
+          "vatAmount": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {}
+            }
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "purchases.list",
+      "method": "GET",
+      "path": "/purchases/v2",
+      "tag": "Other",
+      "summary": "purchases.list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "lastPurchaseHash": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "startDate": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "endDate": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "x-corsair-in": "query"
+          },
+          "descending": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "purchases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "purchaseUUID": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "purchaseUuid": {
+                  "type": "string",
+                  "description": "Identifier issued by or recorded in Zettle.",
+                  "format": "uuid"
+                },
+                "purchaseNumber": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "vatAmount": {
+                  "type": "number"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                },
+                "products": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {}
+                  }
+                },
+                "payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {}
+                  }
+                }
+              }
+            }
+          },
+          "firstPurchaseHash": {
+            "type": "string"
+          },
+          "lastPurchaseHash": {
+            "type": "string"
+          },
+          "linkUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "subscriptions.delete",
+      "method": "DELETE",
+      "path": "/organizations/self/subscriptions/{subscriptionUuid}",
+      "tag": "Other",
+      "summary": "subscriptions.delete",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "subscriptionUuid": {
+            "type": "string",
+            "description": "Identifier issued by or recorded in Zettle.",
+            "format": "uuid",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["subscriptionUuid"]
+      }
+    },
+    {
+      "id": "subscriptions.list",
+      "method": "GET",
+      "path": "/organizations/self/subscriptions",
+      "tag": "Other",
+      "summary": "subscriptions.list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "uuid": {
+              "type": "string",
+              "description": "Identifier issued by or recorded in Zettle.",
+              "format": "uuid"
+            },
+            "transportName": {
+              "type": "string"
+            },
+            "eventNames": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "updated": {
+              "type": "string"
+            },
+            "destination": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {}
+}

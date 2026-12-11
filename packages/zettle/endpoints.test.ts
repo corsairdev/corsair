@@ -1,0 +1,136 @@
+import { createCorsair } from 'corsair/core';
+import { zettleEndpointsNested } from './endpoints/catalog';
+import { zettleDefinitions, zettleOperations } from './endpoints/manifest';
+import type { ZettleContext } from './index';
+import { zettle } from './index';
+
+const docs = require('./plugin-docs.yaml') as {
+	apiExamples: Record<string, { args: Record<string, unknown> }>;
+};
+const mockKey = 'mock-pos-access-token';
+const product = '65314d7e-5f0f-11ec-bf63-0242ac130002';
+const variant = '78194842-5f0f-11ec-bf63-0242ac130002';
+const context = { key: mockKey, options: {} } as ZettleContext;
+const hosts: Record<string, string> = {
+	account: 'oauth.zettle.com',
+	finance: 'finance.izettle.com',
+	inventory: 'inventory.izettle.com',
+	products: 'products.izettle.com',
+	purchases: 'purchase.izettle.com',
+	subscriptions: 'pusher.izettle.com',
+};
+
+function endpointFor(id: string) {
+	let endpoint: unknown = zettleEndpointsNested;
+	for (const part of id.split('.'))
+		endpoint = (endpoint as Record<string, unknown>)[part];
+	return endpoint as (ctx: ZettleContext, input: unknown) => Promise<unknown>;
+}
+
+function responseOf(output?: Record<string, unknown>): unknown {
+	if (typeof output?.$ref === 'string')
+		return responseOf(
+			(zettleDefinitions as Record<string, Record<string, unknown>>)[
+				output.$ref
+			],
+		);
+	if (output?.type === 'array') return [];
+	if (output?.type === 'number' || output?.type === 'integer') return 0;
+	if (output?.type === 'string') return 'ok';
+	return {};
+}
+
+describe('PayPal Point of Sale contract', () => {
+	afterEach(() => jest.restoreAllMocks());
+
+	it.each(zettleOperations.map((op) => [op.id, op] as const))(
+		'%s uses its documented service and route',
+		async (id, op) => {
+			const response =
+				op.response === 'empty'
+					? new Response(null, { status: 204 })
+					: Response.json(responseOf(op.output));
+			const fetchMock = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(response);
+			const args = docs.apiExamples[id]?.args ?? {};
+			await endpointFor(id)(context, args);
+			const [raw, init] = fetchMock.mock.calls[0] ?? [];
+			const url = new URL(String(raw));
+			const path = op.path.replace(/\{([^}]+)\}/g, (_, field: string) =>
+				encodeURIComponent(String(args[field])),
+			);
+			expect(url.hostname).toBe(hosts[id.split('.')[0] ?? '']);
+			expect(url.pathname).toBe(path);
+			expect(init?.method).toBe(op.method);
+			expect(new Headers(init?.headers).get('Authorization')).toBe(
+				`Bearer ${mockKey}`,
+			);
+		},
+	);
+
+	it.each(['', ' ', '-'])(
+		'keeps the provider reason intact for punctuation-only product name %j',
+		async (name) => {
+			jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(
+					Response.json(
+						{ message: 'Product name is required.' },
+						{ status: 400 },
+					),
+				);
+			const c = createCorsair({ plugins: [zettle({ accessToken: mockKey })] });
+			await expect(
+				c.zettle.api.products.create({
+					uuid: product,
+					name,
+					variants: [{ uuid: variant }],
+				}),
+			).rejects.toMatchObject({
+				status: 400,
+				message: 'Zettle 400: Product name is required.',
+			});
+		},
+	);
+
+	it('masks subscription signing keys in reads and preserves opaque purchase cursors', async () => {
+		const cursor = 'cursor+/==';
+		const fetchMock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json([{ signingKey: 'mock-exposed-key', status: 'ACTIVE' }]),
+			)
+			.mockResolvedValueOnce(
+				Response.json({ lastPurchaseHash: cursor, purchases: [] }),
+			);
+		const c = createCorsair({ plugins: [zettle({ accessToken: mockKey })] });
+		await expect(c.zettle.api.subscriptions.list({})).resolves.toEqual([
+			{ signingKey: '[REDACTED]', status: 'ACTIVE' },
+		]);
+		await expect(
+			c.zettle.api.purchases.list({ lastPurchaseHash: cursor }),
+		).resolves.toMatchObject({ lastPurchaseHash: cursor });
+		expect(
+			new URL(String(fetchMock.mock.calls[1]?.[0])).searchParams.get(
+				'lastPurchaseHash',
+			),
+		).toBe(cursor);
+	});
+
+	it('returns the successful write status and masks the raw answer', async () => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response('unrecognized response ' + mockKey, { status: 202 }),
+			);
+		const c = createCorsair({ plugins: [zettle({ accessToken: mockKey })] });
+		await expect(
+			c.zettle.api.products.update({ productUuid: product, description: null }),
+		).resolves.toEqual({
+			success: true,
+			status: 202,
+			body: 'unrecognized response [REDACTED]',
+		});
+	});
+});
