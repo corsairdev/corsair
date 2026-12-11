@@ -252,3 +252,12 @@ it('distinguishes an empty success from a null JSON read', async () => {
 	await expect(workspace.getIdentifier({})).rejects.toThrow(/valid JSON body/);
 	await expect(workspace.getIdentifier({})).resolves.toEqual({ success: true });
 });
+
+it('does not use the acknowledgment schema to accept an invalid provider result', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ success: true, workspaceId: 123 }));
+	await expect(api().workspaces.getIdentifier({})).rejects.toThrow(
+		/documented schema/,
+	);
+});

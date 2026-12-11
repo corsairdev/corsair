@@ -7,7 +7,7 @@ import type { SendsparkContext } from '../index';
 import { maskSendsparkOutput } from '../privacy';
 import {
 	getSendsparkInputSchema,
-	getSendsparkOutputSchema,
+	getSendsparkWireOutputSchema,
 	MASKED_KEY,
 	maskedIssuePath,
 	sendsparkInputFields,
@@ -257,7 +257,7 @@ export function createSendsparkOperation<Id extends SendsparkOperationId>(
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
 		const masked = maskSendsparkOutput(response);
-		const parsedOutput = getSendsparkOutputSchema(id).safeParse(masked);
+		const parsedOutput = getSendsparkWireOutputSchema(id).safeParse(masked);
 		if (!parsedOutput.success && operation.method === 'GET') {
 			throw new Error(
 				`Sendspark ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

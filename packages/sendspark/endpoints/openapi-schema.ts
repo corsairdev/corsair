@@ -487,17 +487,27 @@ export function getSendsparkInputSchema(
 	return schema;
 }
 
+const wireOutputSchemas = new Map<string, z.ZodType>();
+
+/** The provider output schema does not accept SDK-generated acknowledgments. */
+export function getSendsparkWireOutputSchema(id: string): z.ZodType {
+	const existing = wireOutputSchemas.get(id);
+	if (existing) return existing;
+	const operation = sendsparkOperationFor(id);
+	const schema =
+		operation.response === 'empty'
+			? SendsparkEmptyResponseSchema
+			: schemaFromOpenApi(operation.output, 'response', definitionCache);
+	wireOutputSchemas.set(id, schema);
+	return schema;
+}
+
 function buildOutputSchema(operation: SendsparkOperationDefinition): z.ZodType {
 	if (operation.response === 'empty')
 		return SendsparkEmptyResponseSchema.extend({
 			unconfirmedResponse: z.literal(true).optional(),
 		});
-	// The top-level response stays non-null: a null or empty body is malformed.
-	const schema = schemaFromOpenApi(
-		operation.output,
-		'response',
-		definitionCache,
-	);
+	const schema = getSendsparkWireOutputSchema(operation.id);
 	const acknowledgment = z.object({
 		success: z.literal(true),
 		rawResponse: z.unknown().optional(),
