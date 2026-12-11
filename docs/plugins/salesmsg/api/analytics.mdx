@@ -1,0 +1,118 @@
+---
+title: "Salesmsg API: Analytics"
+sidebarTitle: "Analytics"
+description: "Salesmsg API reference for Analytics: 2 `salesmsg.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesmsg API reference](/plugins/salesmsg/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAnalyticsCalling
+
+`analytics.getAnalyticsCalling`
+
+REQUIRED SCOPES ['analytics:read'] Retrieve statistics and charts for inbound and outbound calls within the specified time range.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesmsg.api.analytics.getAnalyticsCalling({
+	from: '2026-11-01',
+	to: '2026-11-30',
+	interval: 'day',
+	timezone: 'America/New_York',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Start date for the statistics range (YYYY-MM-DD) |
+| `to` | `string` | Yes | End date for the statistics range (YYYY-MM-DD) |
+| `interval` | `day \| week \| month \| year` | Yes | Interval for grouping the statistics |
+| `timezone` | `string` | Yes | Timezone in which the statistics should be calculated |
+| `filterMembers` | `number[]` | No | Filter by members (comma-separated or array) |
+| `filterInboxes` | `number[]` | No | Filter by inboxes (comma-separated or array) |
+| `filterNumbers` | `number[]` | No | Filter by numbers (comma-separated or array) |
+| `filterTags` | `number[]` | No | Filter by tags (comma-separated or array) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statistic` | `object[] \| null` | No | — |
+| `charts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="statistic full type">
+
+```text
+{
+  key?: string | null,
+  label?: string | null,
+  value?: number | null,
+  prevValue?: number | null,
+  parent?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="charts full type">
+
+```text
+{
+  date?: string | null,
+  label?: string | null,
+  outbound_calls?: number | null,
+  inbound_calls?: number | null,
+  avg_duration_outbound?: number | null,
+  answered_outbound?: number | null,
+  unanswered_outbound?: number | null,
+  busy_outbound?: number | null,
+  failed_outbound?: number | null,
+  avg_duration_inbound?: number | null,
+  answered_inbound?: number | null,
+  answered_inbound_human?: number | null,
+  answered_inbound_ai?: number | null,
+  missed_inbound?: number | null,
+  busy_inbound?: number | null,
+  failed_inbound?: number | null,
+  forwarded?: number | null,
+  avg_duration_forwarded?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryAnalyticsCreditsUsageDetails
+
+`analytics.queryAnalyticsCreditsUsageDetails`
+
+REQUIRED SCOPES ['analytics:read'].
+
+**Risk:** `read`
+
+```ts
+await corsair.salesmsg.api.analytics.queryAnalyticsCreditsUsageDetails({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Salesmsg accepted the call; it answered with no body. |
+
+
+
+---

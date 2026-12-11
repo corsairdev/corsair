@@ -1,0 +1,961 @@
+---
+title: "PayPal Point of Sale (Zettle) API reference"
+sidebarTitle: "API"
+description: "API reference for PayPal Point of Sale (Zettle): every `zettle.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Get the user and organization identifiers associated with the current authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zettle.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
+| `organizationUuid` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
+
+
+
+---
+
+## Finance
+
+### getBalance
+
+`finance.getBalance`
+
+Returns the balance in a merchant's preliminary or liquid account at a specific time.
+
+**Risk:** `read`
+
+```ts
+await corsair.zettle.api.finance.getBalance({ accountTypeGroup: 'LIQUID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountTypeGroup` | `PRELIMINARY \| LIQUID` | Yes | The type of a merchant's Zettle account. You can use one of the following account types: - PRELIMINARY account where transactions are to be confirmed. - LIQUID account where transactions are to be paid out to the merchant. |
+| `at` | `string` | No | Used to fetch account balance at a certain point in time. The time is specified in UTC. If this parameter is used, any transaction after that point will be ignored. If not, the balance of all transactions at the current point in time is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalBalance` | `number \| null` | No | The account balance in the currency's smallest unit. For example, 300 with currency GBP is £3. It can be negative when refunds are greater than sales. |
+| `currencyId` | `string \| null` | No | The currency of the account. For example, GBP. |
+
+
+
+---
+
+### getPayoutInfo
+
+`finance.getPayoutInfo`
+
+Returns payout related information from a merchant's liquid account. A payout is a deposit made to a merchant's bank account or a PayPal Wallet for PayPal users. If the merchant's configuration has a minimum account balance, then the payout will deposit the account balance minus the minimum account balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.zettle.api.finance.getPayoutInfo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `at` | `string` | No | Used to fetch payouts at a certain point in time. The time is specified in UTC. If this parameter is used, any transaction after that time will be ignored. If not, the account balance at the current point in time is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalBalance` | `number \| null` | No | The account balance in the currency's smallest unit. For example, 300 with currency GBP is £3. It can be negative when refunds are greater than sales. |
+| `currencyId` | `string \| null` | No | The currency of the account. For example, GBP. |
+| `nextPayoutAmount` | `number \| null` | No | The amount of money to be paid out to the merchant in the currency's smallest unit. For example, 300 with currency GBP is £3. |
+| `discountRemaining` | `number \| null` | No | The amount of discounts that remain in merchant's vouchers in the currency's smallest unit. The vouchers are offered by Zettle. For example, a merchant has a voucher worthy £100 from a Zettle marketing campaign. For a transaction of £200, Zettle will subtract £2 as transaction fee on the voucher. Then the merchant will have a remaining discount of £98, which would be represented as 9800 in the response. |
+| `periodicity` | `string \| null` | No | The period between each payout that is set by the merchant. It can be DAILY, WEEKLY or MONTHLY. |
+
+
+
+---
+
+### listTransactions
+
+`finance.listTransactions`
+
+Returns all transactions or transactions of certain types from a merchant's preliminary or liquid account during a specific period.
+
+**Risk:** `read`
+
+```ts
+await corsair.zettle.api.finance.listTransactions({ accountTypeGroup: 'LIQUID', start: '2026-11-01T00:00:00Z', end: '2026-12-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountTypeGroup` | `PRELIMINARY \| LIQUID` | Yes | The type of a merchant's Zettle account. You can use one of the following account types: - PRELIMINARY account where transactions are to be confirmed. - LIQUID account where transactions are to be paid out to the merchant. |
+| `start` | `string` | Yes | The start time in UTC (inclusive) from when the transactions will be fetched. |
+| `end` | `string` | Yes | The end time in UTC (exclusive) before when the transactions will be fetched. |
+| `includeTransactionType` | `(ADJUSTMENT \| ADVANCE \| ADVANCE_DOWNPAYMENT \| ADVANCE_FEE_DOWNPAYMENT \| CASHBACK \| FAILED_PAYOUT \| FROZEN_FUNDS \| INVOICE_PAYMENT \| INVOICE_PAYMENT_FEE \| PAYMENT \| PAYMENT_FEE \| PAYMENT_PAYOUT \| PAYOUT)[]` | No | Specifies the transaction types to fetch. Multiple transaction types can be specified. Available transaction types are: \| Transaction type \| Description \| Applicable for account type \| \|-------------------------\|-------------\|-----------------------------\| \| ADJUSTMENT \| A bookkeeping adjustment \| LIQUID, PRELIMINARY \| \| ADVANCE \| The cash advance given by Zettle to a merchant in the liquid account. A cash advance is a type of financing that is offered to merchants based on their sales history. The advance is paid back with monthly down payments. \| LIQUID \| \| ADVANCE_DOWNPAYMENT \| A down payment on a previously paid out cash advance in the liquid account. \| LIQUID \| \| ADVANCE_FEE_DOWNPAYMENT \| The netting of a cash advance fee in the liquid account. \| LIQUID \| \| CASHBACK \| Money given to a merchant to retroactively adjust the card payment fee rate. \| LIQUID \| \| FAILED_PAYOUT \| A previous payout transaction failed and was made void. The payout money is returned to the merchant's liquid account. \| LIQUID \| \| FROZEN_FUNDS \| The money that is frozen to cover a chargeback. When the issuing bank initiates a chargeback, the money will be removed from the merchant's liquid account and marked as frozen to cover the chargeback. If the chargeback is later revoked, the money will be returned to the merchant's liquid account with a new and positive transaction of the same type. It effectively makes the initial FROZEN_FUNDS transaction void. \| LIQUID \| \| INVOICE_PAYMENT \| An invoice payment. If an invoice is paid through a card payment, the payment type is PAYMENT.\| LIQUID, PRELIMINARY \| \| INVOICE_PAYMENT_FEE \| An invoice payment fee. If an invoice is paid through a card payment, the payment fee type is PAYMENT_FEE. \| LIQUID, PRELIMINARY \| \| PAYMENT \| A payment where Zettle handles the funds. This includes any type of payment, such as card payments and other alternative payment methods. In the case of a refund, a transaction of the same type will occur but with the inverted amount. Contains a reference to the payment in the Purchase API. \| LIQUID, PRELIMINARY \| \| PAYMENT_FEE \| The fee for a payment where Zettle handles the funds. The amount is positive in case of a refund. Contains a reference to the payment fee in the Purchase API. \| LIQUID, PRELIMINARY \| \| PAYMENT_PAYOUT \| A payment payout with a negative amount is a transfer of money for a single payment from merchant's liquid account to PayPal Wallet. A payment payout with a positive amount is a transfer of money for a refund from PayPal Wallet to the merchant's liquid account. \| LIQUID \| \| PAYOUT \| A payout can be positive or negative. If the account balance is paid out from the merchant’s liquid account to the merchant’s bank account or to PayPal Wallet for PayPal users, the payout is negative. If the merchant’s configuration has a minimum account balance, the payout is the liquid account balance minus the minimum account balance. For example, if the account balance is £147 and the minimum account balance is £47, the payout is £100. For PayPal users, if a refund happens, a payout will be made from PayPal Wallet to the liquid account. In this case, the amount is positive. \| LIQUID \| |
+| `limit` | `number` | No | The maximum number of transactions to return in a response. You must specify limit with any integer greater than 0. To avoid a big dataset in a response, use limit and offset together to set response pagination. For example, to return only three transactions at a time from a collection of transactions for a specific period, set limit as 3 and offset as 0 in the first request. Then set limit as 3 and increment offset with 3 in the second request and repeat the request until all transactions are fetched. |
+| `offset` | `number` | No | The number of transactions to skip before beginning to return in a response. You must specify offset with any integer greater than or equal to 0. Use limit and offset together to set pagination on the response to avoid returning a big dataset. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  timestamp?: string | null,
+  amount?: string | null,
+  originatorTransactionType?: string | null,
+  originatorTransactionUuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Inventory
+
+### getLocationBalance
+
+`inventory.getLocationBalance`
+
+List stock in a specific inventory. Pass nextCursor from the response to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.zettle.api.inventory.getLocationBalance({ inventoryUuid: '89ac1e4a-5f0f-11ec-bf63-0242ac130002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventoryUuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
+| `cursor` | `string` | No | Identifier issued by or recorded in Zettle. |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stock` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
+
+<AccordionGroup>
+<Accordion title="stock full type">
+
+```text
+{
+  organizationUuid?: string | null,
+  inventoryUuid?: string | null,
+  productUuid?: string | null,
+  variantUuid?: string | null,
+  balance?: number | null,
+  lowStockLevel?: number | null,
+  lowStockAlert?: boolean | null,
+  updated?: string | null,
+  checksum?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getProductBalance
+
+`inventory.getProductBalance`
+
+Read one product’s variant balances in the selected inventory.
+
+**Risk:** `read`
+
+```ts
+await corsair.zettle.api.inventory.getProductBalance({ inventoryUuid: '89ac1e4a-5f0f-11ec-bf63-0242ac130002', productUuid: '65314d7e-5f0f-11ec-bf63-0242ac130002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventoryUuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
+| `productUuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
+| `cursor` | `string` | No | Identifier issued by or recorded in Zettle. |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stock` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
+
+<AccordionGroup>
+<Accordion title="stock full type">
+
+```text
+{
+  organizationUuid?: string | null,
+  inventoryUuid?: string | null,
+  productUuid?: string | null,
+  variantUuid?: string | null,
+  balance?: number | null,
+  lowStockLevel?: number | null,
+  lowStockAlert?: boolean | null,
+  updated?: string | null,
+  checksum?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSelectedBalances
+
+`inventory.getSelectedBalances`
+
+Read balances for specific products in an inventory.
+
+**Risk:** `read`
+
+```ts
+await corsair.zettle.api.inventory.getSelectedBalances({
+	inventoryUuid: '89ac1e4a-5f0f-11ec-bf63-0242ac130002',
+	productUuids: ['65314d7e-5f0f-11ec-bf63-0242ac130002'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventoryUuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
+| `productUuids` | `string[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  organizationUuid?: string | null,
+  inventoryUuid?: string | null,
+  productUuid?: string | null,
+  variantUuid?: string | null,
+  balance?: number | null,
+  lowStockLevel?: number | null,
+  lowStockAlert?: boolean | null,
+  updated?: string | null,
+  checksum?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listLocations
+
+`inventory.listLocations`
+
+List inventories for the authenticated organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zettle.api.inventory.listLocations({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  inventoryUuid?: string | null,
+  inventoryType?: string | null,
+  name?: string | null,
+  description?: string | null,
+  defaultInventory?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listStock
+
+`inventory.listStock`
+
+List stock in all inventories. Pass nextCursor from the response to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.zettle.api.inventory.listStock({ limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Identifier issued by or recorded in Zettle. |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stock` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
+
+<AccordionGroup>
+<Accordion title="stock full type">
+
+```text
+{
+  organizationUuid?: string | null,
+  inventoryUuid?: string | null,
+  productUuid?: string | null,
+  variantUuid?: string | null,
+  balance?: number | null,
+  lowStockLevel?: number | null,
+  lowStockAlert?: boolean | null,
+  updated?: string | null,
+  checksum?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTrackedProducts
+
+`inventory.listTrackedProducts`
+
+List product identifiers with inventory tracking enabled. Pass nextCursor from the response to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.zettle.api.inventory.listTrackedProducts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Identifier issued by or recorded in Zettle. |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productUuids` | `string[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
+
+
+
+---
+
+### setTracking
+
+`inventory.setTracking`
+
+Enable or disable inventory tracking for one or more products.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zettle.api.inventory.setTracking({
+	products: [{ productUuid: '65314d7e-5f0f-11ec-bf63-0242ac130002', tracking: 'enable' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  productUuid: string,
+  tracking: enable | disable
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Zettle accepted the call; it answered with no body. |
+
+
+
+---
+
+### updateBalance
+
+`inventory.updateBalance`
+
+Move stock between inventories.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zettle.api.inventory.updateBalance({
+	movements: [{
+		productUuid: '65314d7e-5f0f-11ec-bf63-0242ac130002',
+		variantUuid: '78194842-5f0f-11ec-bf63-0242ac130002',
+		from: '89ac1e4a-5f0f-11ec-bf63-0242ac130002',
+		to: '92646e02-5f0f-11ec-bf63-0242ac130002',
+		change: 4,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `movements` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="movements full type">
+
+```text
+{
+  productUuid: string,
+  variantUuid: string,
+  from: string,
+  to: string,
+  change: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Zettle accepted the call; it answered with no body. |
+
+
+
+---
+
+## Products
+
+### create
+
+`products.create`
+
+Create a catalog product and variants using client-generated identifiers.
+
+**Risk:** `write`
+
+```ts
+await corsair.zettle.api.products.create({
+	uuid: '65314d7e-5f0f-11ec-bf63-0242ac130002',
+	name: 'Coffee Mug',
+	variants: [{
+		uuid: '78194842-5f0f-11ec-bf63-0242ac130002',
+		name: 'Blue',
+		sku: 'MUG-BLUE',
+		price: { amount: 1500, currencyId: 'GBP' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `presentation` | `object` | No | — |
+| `variants` | `object[]` | Yes | — |
+| `vatPercentage` | `string \| null` | No | — |
+| `category` | `object` | No | — |
+| `variantOptionDefinitions` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  imageUrl?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  description?: string | null,
+  sku?: string | null,
+  barcode?: string | null,
+  price?: {
+    amount: number,
+    currencyId: string
+  } | null,
+  costPrice?: {
+    amount: number,
+    currencyId: string
+  } | null,
+  vatPercentage?: string | null,
+  options?: {
+    name: string,
+    value: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  uuid: string,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="variantOptionDefinitions full type">
+
+```text
+{
+  definitions: {
+    name: string,
+    properties: {
+      value: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Zettle accepted the call; it answered with no body. |
+
+
+
+---
+
+### listCategories
+
+`products.listCategories`
+
+List all categories available to the authenticated merchant.
+
+**Risk:** `read`
+
+```ts
+await corsair.zettle.api.products.listCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  uuid?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`products.update`
+
+Merge the supplied fields into a product and return the updated product. Null removes supported optional fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.zettle.api.products.update({ productUuid: '65314d7e-5f0f-11ec-bf63-0242ac130002', description: 'Stoneware mug' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productUuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
+| `ifNoneMatch` | `string` | No | Only update when the product ETag does not match. |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `presentation` | `object` | No | — |
+| `variants` | `object[]` | No | — |
+| `vatPercentage` | `string \| null` | No | — |
+| `category` | `object` | No | — |
+| `variantOptionDefinitions` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="presentation full type">
+
+```text
+{
+  imageUrl?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  description?: string | null,
+  sku?: string | null,
+  barcode?: string | null,
+  price?: {
+    amount: number,
+    currencyId: string
+  } | null,
+  costPrice?: {
+    amount: number,
+    currencyId: string
+  } | null,
+  vatPercentage?: string | null,
+  options?: {
+    name: string,
+    value: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  uuid: string,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="variantOptionDefinitions full type">
+
+```text
+{
+  definitions: {
+    name: string,
+    properties: {
+      value: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Purchases
+
+### get
+
+`purchases.get`
+
+Read the receipt and associated line items for one purchase identified by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zettle.api.purchases.get({ purchaseUuid: '7cdf4ae2-a110-11eb-a7f9-24cfef8c2970' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseUuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseUUID` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
+| `purchaseUuid` | `string \| null` | No | Identifier issued by or recorded in Zettle. |
+| `purchaseNumber` | `number \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `vatAmount` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`purchases.list`
+
+List the merchant’s purchases within a date window. Use lastPurchaseHash for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.zettle.api.purchases.list({ limit: 50, descending: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastPurchaseHash` | `string` | No | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `descending` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchases` | `object[] \| null` | No | — |
+| `firstPurchaseHash` | `string \| null` | No | — |
+| `lastPurchaseHash` | `string \| null` | No | — |
+| `linkUrls` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="purchases full type">
+
+```text
+{
+  purchaseUUID?: string | null,
+  purchaseUuid?: string | null,
+  purchaseNumber?: number | null,
+  amount?: number | null,
+  vatAmount?: number | null,
+  currency?: string | null,
+  timestamp?: string | null,
+  products?: {
+  }[] | null,
+  payments?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscriptions
+
+### delete
+
+`subscriptions.delete`
+
+Delete the specified subscription and stop delivery to that destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zettle.api.subscriptions.delete({ subscriptionUuid: '89f9d200-fb8a-11ea-adc1-0242ac120002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionUuid` | `string` | Yes | Identifier issued by or recorded in Zettle. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Zettle accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`subscriptions.list`
+
+List active webhook subscriptions for this account. Signing keys are masked.
+
+**Risk:** `read`
+
+```ts
+await corsair.zettle.api.subscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  transportName?: string | null,
+  eventNames?: string[] | null,
+  updated?: string | null,
+  destination?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

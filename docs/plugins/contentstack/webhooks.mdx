@@ -1,0 +1,410 @@
+---
+title: "Contentstack webhooks"
+sidebarTitle: "Webhooks"
+description: "Contentstack incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Contentstack plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/contentstack/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `asset`
+  - `created` (`asset.created`)
+  - `deleted` (`asset.deleted`)
+  - `published` (`asset.published`)
+  - `unpublished` (`asset.unpublished`)
+  - `updated` (`asset.updated`)
+- `entry`
+  - `created` (`entry.created`)
+  - `deleted` (`entry.deleted`)
+  - `published` (`entry.published`)
+  - `unpublished` (`entry.unpublished`)
+  - `updated` (`entry.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Asset
+
+### Created
+
+`asset.created`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `asset` | Yes | — |
+| `event` | `create` | Yes | — |
+| `triggered_at` | `string` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+contentstack({
+    webhookHooks: {
+        asset: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`asset.deleted`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `asset` | Yes | — |
+| `event` | `delete` | Yes | — |
+| `triggered_at` | `string` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+contentstack({
+    webhookHooks: {
+        asset: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Published
+
+`asset.published`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `asset` | Yes | — |
+| `event` | `publish` | Yes | — |
+| `triggered_at` | `string` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+contentstack({
+    webhookHooks: {
+        asset: {
+            published: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unpublished
+
+`asset.unpublished`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `asset` | Yes | — |
+| `event` | `unpublish` | Yes | — |
+| `triggered_at` | `string` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+contentstack({
+    webhookHooks: {
+        asset: {
+            unpublished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`asset.updated`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `asset` | Yes | — |
+| `event` | `update` | Yes | — |
+| `triggered_at` | `string` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+contentstack({
+    webhookHooks: {
+        asset: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Entry
+
+### Created
+
+`entry.created`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `entry` | Yes | — |
+| `event` | `create` | Yes | — |
+| `triggered_at` | `string` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+contentstack({
+    webhookHooks: {
+        entry: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`entry.deleted`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `entry` | Yes | — |
+| `event` | `delete` | Yes | — |
+| `triggered_at` | `string` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+contentstack({
+    webhookHooks: {
+        entry: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Published
+
+`entry.published`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `entry` | Yes | — |
+| `event` | `publish` | Yes | — |
+| `triggered_at` | `string` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+contentstack({
+    webhookHooks: {
+        entry: {
+            published: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unpublished
+
+`entry.unpublished`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `entry` | Yes | — |
+| `event` | `unpublish` | Yes | — |
+| `triggered_at` | `string` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+contentstack({
+    webhookHooks: {
+        entry: {
+            unpublished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`entry.updated`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `entry` | Yes | — |
+| `event` | `update` | Yes | — |
+| `triggered_at` | `string` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+contentstack({
+    webhookHooks: {
+        entry: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

@@ -1,0 +1,908 @@
+---
+title: "Bullhorn API: Placements"
+sidebarTitle: "Placements"
+description: "Bullhorn API reference for Placements: 5 `bullhorn.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bullhorn API reference](/plugins/bullhorn/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`placements.create`
+
+Create a Placement and return the changed entity ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bullhorn.api.placements.create({
+	jobOrder: { id: 123 },
+	dateBegin: 1424811162000,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approvedChangeRequests` | `number` | No | Number of change requests with a status of approved. |
+| `approvingClientContact` | `object` | No | ClientContact who can approve the timecard, if used. Included fields are id, firstName, lastName. |
+| `backupApprovingClientContact` | `object` | No | Another ClientContact who can approve the timecard, if used. Included fields are: id, firstName, lastName |
+| `benefitGroup` | `string` | No | Indicates the benefits group that is selected for this placement. |
+| `billingClientContact` | `object` | No | ClientContact in charge of processing bills for this Placement. |
+| `billingFrequency` | `string` | No | Frequency with which the client company will be billed for this position, initially copied from the associated ClientCorporation record but can be modified on the Placement record. |
+| `billingProfile` | `object` | No | BillingProfile that determines billing instructions (invoice destination, delivery method, invoice terms, email recipients) for invoice statements generated from this Placement. Initially copied from the associated JobOrder. Default fields: id |
+| `bonusPackage` | `string` | No | Text description of the bonus package for this placement. |
+| `clientBillRate` | `number` | No | Hourly rate at which the client company will be billed for work done during regular business hours. |
+| `clientOvertimeRate` | `number` | No | Hourly rate at which the client company will be billed for overtime. |
+| `clientRating` | `number` | No | Score from BH Automation Client Rating Tool. |
+| `comments` | `string` | No | Text field for entering any comments about the Placement. |
+| `costCenter` | `string` | No | Text field for Client Cost Center. Drives invoice grouping (placements with the same cost center for the same client will be grouped together). |
+| `dateBegin` | `number` | No | Date when the Candidate will begin work. |
+| `dateClientEffective` | `number` | No | Date when a pending change to the client bill rate will take effect. |
+| `dateEnd` | `number` | No | Date when the job will end. For a permanent placement, this is null. |
+| `daysGuaranteed` | `number` | No | Number of days the Candidate is guaranteed for this job. If the Candidate leaves the job before working this many days, the ClientCompany may not have to pay its fee; see daysProRated. Used for Permanent placements. |
+| `daysProRated` | `number` | No | Indicates how many days the Candidate must work before the Client Corporation will be expected to pay a prorated portion of the fee. Used for Permanent placements. For example, if daysGuaranteed = 90 and daysProRated = 30, then if the Candidate works 29 days no fee is due, but if the Candidate works 30-89 days the Clie |
+| `durationWeeks` | `number` | No | Duration of the job in weeks. You can use this property in addition to dateEnd. |
+| `employeeType` | `string` | No | Type of employee. For example, W2, 1099, Employee, Contractor, and so forth. |
+| `employmentStartDate` | `number` | No | Indicates Date on which paid employment begins for this placement. Can be different from placement start date. Used for payroll integrations. |
+| `expiringCredentials` | `number` | No | Number of credentials on requirements of this placement that are expiring within the next 30 days or already expired. |
+| `fee` | `number` | No | Fee (expressed as a decimal) that the company will receive for this placement. |
+| `hoursOfOperation` | `string` | No | Hours during which the employee will work. |
+| `hoursPerDay` | `number` | No | Number of hours per day that the employee will work. |
+| `housingManagerID` | `number` | No | Id of the corporate user serving as manager of the housing arrangements, if applicable. |
+| `housingStatus` | `string` | No | Status of the Placement Housing, if applicable. |
+| `incompleteRequirements` | `number` | No | Number of requirements on this placement that are incomplete. |
+| `invoiceGroupID` | `number` | No | Not supported in this release. Id of the InvoiceGroup object associated with this Placement. |
+| `invoiceGroupName` | `string` | No | Name of the invoice group associated with this Placement. |
+| `invoiceID` | `number` | No | Not supported in this release. Id of the Invoice object associated with this Placement. This field is used for Permanent placements since only a single invoice is needed. |
+| `isWorkFromHome` | `boolean` | No | Work from Home sourced from the associated JobOrder record. Can be changed if not set on JobOrder. |
+| `jobLocation` | `object` | No | Location sourced from the associated JobOrder record. |
+| `jobOrder` | `object` | No | JobOrder associated with this Placement. Cannot be changed after this record is created. |
+| `jobSubmission` | `object` | No | JobSubmission associated with this Placement. |
+| `location` | `object` | No | Location sourced from the ClientCorporation record associated to this Placement by way of the Location entity. |
+| `markUpPercentage` | `number` | No | markupPercentage = (clientBillRate - payRate) / payRate. Multiply by 100 to get actual percentage. |
+| `onboardingDocumentReceivedCount` | `number` | No | Number of eStaff onboarding documents that have been received by the Candidate. |
+| `onboardingDocumentSentCount` | `number` | No | Number of eStaff onboarding documents that have been sent and completed by the Candidate. |
+| `onboardingPercentComplete` | `number` | No | Percentage of eStaff onboarding documents that a Candidate has completed. |
+| `onboardingStatus` | `string` | No | Candidate’s eStaff onboarding status. |
+| `optionsPackage` | `string` | No | Text description of the stock options package associated with this Placement. |
+| `otExemption` | `number` | No | Indicates whether the employee is eligible for hours over 40 to automatically be classified as Overtime. 0 = Eligible, 1 = Exempt. |
+| `otherHourlyFee` | `number` | No | Additional hourly fees, if any. |
+| `otherHourlyFeeComments` | `string` | No | Free text field for comments on additional hourly fees. |
+| `overtimeMarkUpPercentage` | `number` | No | overtimeMarkupPercentage = (clientOvertimeRate - overtimeRate) / overtimeRate. Multiply by 100 to get actual percentage. |
+| `overtimeRate` | `number` | No | Hourly rate at which the employee will be paid for overtime work. |
+| `owner` | `object` | No | CorporateUser who owns the JobOrder. The default value is the user who creates the JobOrder and is also the default owner of Placement records created from this JobOrder. The field name in ATS for owner is listed in field maps as jobUserID. |
+| `payGroup` | `string` | No | Indicates the frequency with which the placement is paid. Used for payroll integrations. |
+| `payRate` | `number` | No | Rate at which the employee will be paid during regular business hours. This may or may not be used depending on the job type. |
+| `payrollEmployeeType` | `object` | No | Indicates the type of employee for payroll purposes. |
+| `payrollSyncStatus` | `object` | No | Indicates whether the Placement has successfully synced to payroll provider. Used for payroll integrations. |
+| `pendingChangeRequests` | `number` | No | Number of change requests with a status of submitted. |
+| `positionCode` | `string` | No | Indicates a code for the position. Used in payroll integrations. |
+| `recruitingManagerPercentGrossMargin` | `number` | No | Percentage of the total gross margin that the recruiting manager will receive. |
+| `referralFee` | `number` | No | Referral fee associated with this Placement, if any. Only used with external Candidate source. |
+| `referralFeeType` | `string` | No | Configurable list of fee types associated with the referralFee. Only used with external Candidate source. |
+| `reportTo` | `string` | No | Name/title of the person to whom this position will report. |
+| `reportedMargin` | `number` | No | Hourly margin in dollars, calculated using burden and other costs. |
+| `salary` | `number` | No | Salary that the employee will receive. This may be either a yearly or hourly salary. See salaryUnit. The default value is 0. |
+| `salaryUnit` | `string` | No | Indicates whether the salary is per year or per hour. |
+| `salesManagerPercentGrossMargin` | `number` | No | Percentage of the total gross margin that the sales manager will receive. |
+| `shift` | `object` | No | Shift associated with this Placement, if applicable. |
+| `statementClientContact` | `object` | No | ClientContact who should receive statements associated with this Placement. |
+| `status` | `string` | No | Status of the Placement. For example, Approved, Completed, Terminated, and so forth. The default value is “Placed”. |
+| `taxRate` | `number` | No | Percentage at which this Placement will be taxed. |
+| `taxState` | `string` | No | Name of the US State that is the tax state for this Placement. |
+| `terminationReason` | `string` | No | If the Placement has a status of “Terminated,” this field indicates the reason for termination. |
+| `workWeekStart` | `number` | No | Day of the week on which the work week begins for this Placement. 1 = Sunday, 2 = Monday, and so forth. |
+| `vendorClientCorporation` | `object` | No | Umbrella company associated with this Placement. |
+
+<AccordionGroup>
+<Accordion title="approvingClientContact full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="backupApprovingClientContact full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="billingClientContact full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="billingProfile full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="jobLocation full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="jobOrder full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="jobSubmission full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="payrollEmployeeType full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="payrollSyncStatus full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="shift full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="statementClientContact full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="vendorClientCorporation full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changedEntityId` | `number \| null` | No | — |
+| `changeType` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`placements.delete`
+
+Delete the selected Placement record. Bullhorn decides whether this entity is soft- or hard-deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bullhorn.api.placements.delete({ id: 234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changedEntityId` | `number \| null` | No | — |
+| `changeType` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`placements.get`
+
+Fetch a Placement by ID, selecting fields listed in Bullhorn's entity reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.bullhorn.api.placements.get({
+	id: 234,
+	fields: ['id', 'dateBegin'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `fields` | `(id \| appointments \| approvedChangeRequests \| approvingClientContact \| backupApprovingClientContact \| benefitGroup \| billingClientContact \| billingFrequency \| billingProfile \| bonusPackage \| candidate \| changeRequests \| clientBillRate \| clientOvertimeRate \| clientRating \| comments \| commissions \| costCenter \| dateBegin \| dateClientEffective \| dateEnd \| dateLastModified \| daysGuaranteed \| daysProRated \| durationWeeks \| employeeType \| employmentStartDate \| employmentType \| expiringCredentials \| fee \| hoursOfOperation \| hoursPerDay \| housingAmenities \| housingManagerID \| housingStatus \| incompleteRequirements \| invoiceGroupID \| invoiceGroupName \| invoiceID \| invoiceItems \| isWorkFromHome \| jobLocation \| jobOrder \| jobSubmission \| lastBteSyncDate \| location \| markUpPercentage \| notes \| onboardingDocumentReceivedCount \| onboardingDocumentSentCount \| onboardingPercentComplete \| onboardingStatus \| optionsPackage \| otExemption \| otherHourlyFee \| otherHourlyFeeComments \| overtimeMarkUpPercentage \| overtimeRate \| owner \| payGroup \| payRate \| payrollEmployeeType \| payrollSyncStatus \| pendingChangeRequests \| placementCertifications \| positionCode \| recruitingManagerPercentGrossMargin \| referralFee \| referralFeeType \| reportTo \| reportedMargin \| salary \| salaryUnit \| salesManagerPercentGrossMargin \| shift \| statementClientContact \| status \| tasks \| taxRate \| taxState \| terminationReason \| workWeekStart \| vendorClientCorporation)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  appointments?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  approvedChangeRequests?: number | null,
+  approvingClientContact?: {
+    id?: number | null
+  } | null,
+  backupApprovingClientContact?: {
+    id?: number | null
+  } | null,
+  benefitGroup?: string | null,
+  billingClientContact?: {
+    id?: number | null
+  } | null,
+  billingFrequency?: string | null,
+  billingProfile?: {
+    id?: number | null
+  } | null,
+  bonusPackage?: string | null,
+  candidate?: {
+    id?: number | null
+  } | null,
+  changeRequests?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  clientBillRate?: number | null,
+  clientOvertimeRate?: number | null,
+  clientRating?: number | null,
+  comments?: string | null,
+  commissions?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  costCenter?: string | null,
+  dateBegin?: number | null,
+  dateClientEffective?: number | null,
+  dateEnd?: number | null,
+  dateLastModified?: number | null,
+  daysGuaranteed?: number | null,
+  daysProRated?: number | null,
+  durationWeeks?: number | null,
+  employeeType?: string | null,
+  employmentStartDate?: number | null,
+  employmentType?: string | null,
+  expiringCredentials?: number | null,
+  fee?: number | null,
+  hoursOfOperation?: string | null,
+  hoursPerDay?: number | null,
+  housingAmenities?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  housingManagerID?: number | null,
+  housingStatus?: string | null,
+  incompleteRequirements?: number | null,
+  invoiceGroupID?: number | null,
+  invoiceGroupName?: string | null,
+  invoiceID?: number | null,
+  invoiceItems?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  isWorkFromHome?: boolean | null,
+  jobLocation?: {
+    id?: number | null
+  } | null,
+  jobOrder?: {
+    id?: number | null
+  } | null,
+  jobSubmission?: {
+    id?: number | null
+  } | null,
+  lastBteSyncDate?: number | null,
+  location?: {
+    id?: number | null
+  } | null,
+  markUpPercentage?: number | null,
+  notes?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  onboardingDocumentReceivedCount?: number | null,
+  onboardingDocumentSentCount?: number | null,
+  onboardingPercentComplete?: number | null,
+  onboardingStatus?: string | null,
+  optionsPackage?: string | null,
+  otExemption?: number | null,
+  otherHourlyFee?: number | null,
+  otherHourlyFeeComments?: string | null,
+  overtimeMarkUpPercentage?: number | null,
+  overtimeRate?: number | null,
+  owner?: {
+    id?: number | null
+  } | null,
+  payGroup?: string | null,
+  payRate?: number | null,
+  payrollEmployeeType?: {
+    id?: number | null
+  } | null,
+  payrollSyncStatus?: {
+    id?: number | null
+  } | null,
+  pendingChangeRequests?: number | null,
+  placementCertifications?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  positionCode?: string | null,
+  recruitingManagerPercentGrossMargin?: number | null,
+  referralFee?: number | null,
+  referralFeeType?: string | null,
+  reportTo?: string | null,
+  reportedMargin?: number | null,
+  salary?: number | null,
+  salaryUnit?: string | null,
+  salesManagerPercentGrossMargin?: number | null,
+  shift?: {
+    id?: number | null
+  } | null,
+  statementClientContact?: {
+    id?: number | null
+  } | null,
+  status?: string | null,
+  tasks?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  taxRate?: number | null,
+  taxState?: string | null,
+  terminationReason?: string | null,
+  workWeekStart?: number | null,
+  vendorClientCorporation?: {
+    id?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`placements.list`
+
+Find placements using Bullhorn's Lucene query filter. Use count and start for additional pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.bullhorn.api.placements.list({
+	query: 'id:[1 TO *]',
+	fields: ['id', 'dateBegin'],
+	count: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Bullhorn Lucene query. Confidential field names are refused. |
+| `fields` | `(id \| appointments \| approvedChangeRequests \| approvingClientContact \| backupApprovingClientContact \| benefitGroup \| billingClientContact \| billingFrequency \| billingProfile \| bonusPackage \| candidate \| changeRequests \| clientBillRate \| clientOvertimeRate \| clientRating \| comments \| commissions \| costCenter \| dateBegin \| dateClientEffective \| dateEnd \| dateLastModified \| daysGuaranteed \| daysProRated \| durationWeeks \| employeeType \| employmentStartDate \| employmentType \| expiringCredentials \| fee \| hoursOfOperation \| hoursPerDay \| housingAmenities \| housingManagerID \| housingStatus \| incompleteRequirements \| invoiceGroupID \| invoiceGroupName \| invoiceID \| invoiceItems \| isWorkFromHome \| jobLocation \| jobOrder \| jobSubmission \| lastBteSyncDate \| location \| markUpPercentage \| notes \| onboardingDocumentReceivedCount \| onboardingDocumentSentCount \| onboardingPercentComplete \| onboardingStatus \| optionsPackage \| otExemption \| otherHourlyFee \| otherHourlyFeeComments \| overtimeMarkUpPercentage \| overtimeRate \| owner \| payGroup \| payRate \| payrollEmployeeType \| payrollSyncStatus \| pendingChangeRequests \| placementCertifications \| positionCode \| recruitingManagerPercentGrossMargin \| referralFee \| referralFeeType \| reportTo \| reportedMargin \| salary \| salaryUnit \| salesManagerPercentGrossMargin \| shift \| statementClientContact \| status \| tasks \| taxRate \| taxState \| terminationReason \| workWeekStart \| vendorClientCorporation)[]` | Yes | — |
+| `count` | `number` | No | — |
+| `start` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `meta` | `off \| basic \| full` | No | — |
+| `privateLabelId` | `number` | No | — |
+| `showEditable` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `start` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  appointments?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  approvedChangeRequests?: number | null,
+  approvingClientContact?: {
+    id?: number | null
+  } | null,
+  backupApprovingClientContact?: {
+    id?: number | null
+  } | null,
+  benefitGroup?: string | null,
+  billingClientContact?: {
+    id?: number | null
+  } | null,
+  billingFrequency?: string | null,
+  billingProfile?: {
+    id?: number | null
+  } | null,
+  bonusPackage?: string | null,
+  candidate?: {
+    id?: number | null
+  } | null,
+  changeRequests?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  clientBillRate?: number | null,
+  clientOvertimeRate?: number | null,
+  clientRating?: number | null,
+  comments?: string | null,
+  commissions?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  costCenter?: string | null,
+  dateBegin?: number | null,
+  dateClientEffective?: number | null,
+  dateEnd?: number | null,
+  dateLastModified?: number | null,
+  daysGuaranteed?: number | null,
+  daysProRated?: number | null,
+  durationWeeks?: number | null,
+  employeeType?: string | null,
+  employmentStartDate?: number | null,
+  employmentType?: string | null,
+  expiringCredentials?: number | null,
+  fee?: number | null,
+  hoursOfOperation?: string | null,
+  hoursPerDay?: number | null,
+  housingAmenities?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  housingManagerID?: number | null,
+  housingStatus?: string | null,
+  incompleteRequirements?: number | null,
+  invoiceGroupID?: number | null,
+  invoiceGroupName?: string | null,
+  invoiceID?: number | null,
+  invoiceItems?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  isWorkFromHome?: boolean | null,
+  jobLocation?: {
+    id?: number | null
+  } | null,
+  jobOrder?: {
+    id?: number | null
+  } | null,
+  jobSubmission?: {
+    id?: number | null
+  } | null,
+  lastBteSyncDate?: number | null,
+  location?: {
+    id?: number | null
+  } | null,
+  markUpPercentage?: number | null,
+  notes?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  onboardingDocumentReceivedCount?: number | null,
+  onboardingDocumentSentCount?: number | null,
+  onboardingPercentComplete?: number | null,
+  onboardingStatus?: string | null,
+  optionsPackage?: string | null,
+  otExemption?: number | null,
+  otherHourlyFee?: number | null,
+  otherHourlyFeeComments?: string | null,
+  overtimeMarkUpPercentage?: number | null,
+  overtimeRate?: number | null,
+  owner?: {
+    id?: number | null
+  } | null,
+  payGroup?: string | null,
+  payRate?: number | null,
+  payrollEmployeeType?: {
+    id?: number | null
+  } | null,
+  payrollSyncStatus?: {
+    id?: number | null
+  } | null,
+  pendingChangeRequests?: number | null,
+  placementCertifications?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  positionCode?: string | null,
+  recruitingManagerPercentGrossMargin?: number | null,
+  referralFee?: number | null,
+  referralFeeType?: string | null,
+  reportTo?: string | null,
+  reportedMargin?: number | null,
+  salary?: number | null,
+  salaryUnit?: string | null,
+  salesManagerPercentGrossMargin?: number | null,
+  shift?: {
+    id?: number | null
+  } | null,
+  statementClientContact?: {
+    id?: number | null
+  } | null,
+  status?: string | null,
+  tasks?: {
+    total?: number | null,
+    data?: {
+      id?: number | null
+    }[] | null
+  } | null,
+  taxRate?: number | null,
+  taxState?: string | null,
+  terminationReason?: string | null,
+  workWeekStart?: number | null,
+  vendorClientCorporation?: {
+    id?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`placements.update`
+
+Update supplied fields on an existing Placement.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bullhorn.api.placements.update({
+	id: 234,
+	jobOrder: { id: 123 },
+	dateBegin: 1424811162000,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `approvedChangeRequests` | `number` | No | Number of change requests with a status of approved. |
+| `approvingClientContact` | `object` | No | ClientContact who can approve the timecard, if used. Included fields are id, firstName, lastName. |
+| `backupApprovingClientContact` | `object` | No | Another ClientContact who can approve the timecard, if used. Included fields are: id, firstName, lastName |
+| `benefitGroup` | `string` | No | Indicates the benefits group that is selected for this placement. |
+| `billingClientContact` | `object` | No | ClientContact in charge of processing bills for this Placement. |
+| `billingFrequency` | `string` | No | Frequency with which the client company will be billed for this position, initially copied from the associated ClientCorporation record but can be modified on the Placement record. |
+| `billingProfile` | `object` | No | BillingProfile that determines billing instructions (invoice destination, delivery method, invoice terms, email recipients) for invoice statements generated from this Placement. Initially copied from the associated JobOrder. Default fields: id |
+| `bonusPackage` | `string` | No | Text description of the bonus package for this placement. |
+| `clientBillRate` | `number` | No | Hourly rate at which the client company will be billed for work done during regular business hours. |
+| `clientOvertimeRate` | `number` | No | Hourly rate at which the client company will be billed for overtime. |
+| `clientRating` | `number` | No | Score from BH Automation Client Rating Tool. |
+| `comments` | `string` | No | Text field for entering any comments about the Placement. |
+| `costCenter` | `string` | No | Text field for Client Cost Center. Drives invoice grouping (placements with the same cost center for the same client will be grouped together). |
+| `dateBegin` | `number` | No | Date when the Candidate will begin work. |
+| `dateClientEffective` | `number` | No | Date when a pending change to the client bill rate will take effect. |
+| `dateEnd` | `number` | No | Date when the job will end. For a permanent placement, this is null. |
+| `daysGuaranteed` | `number` | No | Number of days the Candidate is guaranteed for this job. If the Candidate leaves the job before working this many days, the ClientCompany may not have to pay its fee; see daysProRated. Used for Permanent placements. |
+| `daysProRated` | `number` | No | Indicates how many days the Candidate must work before the Client Corporation will be expected to pay a prorated portion of the fee. Used for Permanent placements. For example, if daysGuaranteed = 90 and daysProRated = 30, then if the Candidate works 29 days no fee is due, but if the Candidate works 30-89 days the Clie |
+| `durationWeeks` | `number` | No | Duration of the job in weeks. You can use this property in addition to dateEnd. |
+| `employeeType` | `string` | No | Type of employee. For example, W2, 1099, Employee, Contractor, and so forth. |
+| `employmentStartDate` | `number` | No | Indicates Date on which paid employment begins for this placement. Can be different from placement start date. Used for payroll integrations. |
+| `expiringCredentials` | `number` | No | Number of credentials on requirements of this placement that are expiring within the next 30 days or already expired. |
+| `fee` | `number` | No | Fee (expressed as a decimal) that the company will receive for this placement. |
+| `hoursOfOperation` | `string` | No | Hours during which the employee will work. |
+| `hoursPerDay` | `number` | No | Number of hours per day that the employee will work. |
+| `housingManagerID` | `number` | No | Id of the corporate user serving as manager of the housing arrangements, if applicable. |
+| `housingStatus` | `string` | No | Status of the Placement Housing, if applicable. |
+| `incompleteRequirements` | `number` | No | Number of requirements on this placement that are incomplete. |
+| `invoiceGroupID` | `number` | No | Not supported in this release. Id of the InvoiceGroup object associated with this Placement. |
+| `invoiceGroupName` | `string` | No | Name of the invoice group associated with this Placement. |
+| `invoiceID` | `number` | No | Not supported in this release. Id of the Invoice object associated with this Placement. This field is used for Permanent placements since only a single invoice is needed. |
+| `isWorkFromHome` | `boolean` | No | Work from Home sourced from the associated JobOrder record. Can be changed if not set on JobOrder. |
+| `jobLocation` | `object` | No | Location sourced from the associated JobOrder record. |
+| `jobOrder` | `object` | No | JobOrder associated with this Placement. Cannot be changed after this record is created. |
+| `jobSubmission` | `object` | No | JobSubmission associated with this Placement. |
+| `location` | `object` | No | Location sourced from the ClientCorporation record associated to this Placement by way of the Location entity. |
+| `markUpPercentage` | `number` | No | markupPercentage = (clientBillRate - payRate) / payRate. Multiply by 100 to get actual percentage. |
+| `onboardingDocumentReceivedCount` | `number` | No | Number of eStaff onboarding documents that have been received by the Candidate. |
+| `onboardingDocumentSentCount` | `number` | No | Number of eStaff onboarding documents that have been sent and completed by the Candidate. |
+| `onboardingPercentComplete` | `number` | No | Percentage of eStaff onboarding documents that a Candidate has completed. |
+| `onboardingStatus` | `string` | No | Candidate’s eStaff onboarding status. |
+| `optionsPackage` | `string` | No | Text description of the stock options package associated with this Placement. |
+| `otExemption` | `number` | No | Indicates whether the employee is eligible for hours over 40 to automatically be classified as Overtime. 0 = Eligible, 1 = Exempt. |
+| `otherHourlyFee` | `number` | No | Additional hourly fees, if any. |
+| `otherHourlyFeeComments` | `string` | No | Free text field for comments on additional hourly fees. |
+| `overtimeMarkUpPercentage` | `number` | No | overtimeMarkupPercentage = (clientOvertimeRate - overtimeRate) / overtimeRate. Multiply by 100 to get actual percentage. |
+| `overtimeRate` | `number` | No | Hourly rate at which the employee will be paid for overtime work. |
+| `owner` | `object` | No | CorporateUser who owns the JobOrder. The default value is the user who creates the JobOrder and is also the default owner of Placement records created from this JobOrder. The field name in ATS for owner is listed in field maps as jobUserID. |
+| `payGroup` | `string` | No | Indicates the frequency with which the placement is paid. Used for payroll integrations. |
+| `payRate` | `number` | No | Rate at which the employee will be paid during regular business hours. This may or may not be used depending on the job type. |
+| `payrollEmployeeType` | `object` | No | Indicates the type of employee for payroll purposes. |
+| `payrollSyncStatus` | `object` | No | Indicates whether the Placement has successfully synced to payroll provider. Used for payroll integrations. |
+| `pendingChangeRequests` | `number` | No | Number of change requests with a status of submitted. |
+| `positionCode` | `string` | No | Indicates a code for the position. Used in payroll integrations. |
+| `recruitingManagerPercentGrossMargin` | `number` | No | Percentage of the total gross margin that the recruiting manager will receive. |
+| `referralFee` | `number` | No | Referral fee associated with this Placement, if any. Only used with external Candidate source. |
+| `referralFeeType` | `string` | No | Configurable list of fee types associated with the referralFee. Only used with external Candidate source. |
+| `reportTo` | `string` | No | Name/title of the person to whom this position will report. |
+| `reportedMargin` | `number` | No | Hourly margin in dollars, calculated using burden and other costs. |
+| `salary` | `number` | No | Salary that the employee will receive. This may be either a yearly or hourly salary. See salaryUnit. The default value is 0. |
+| `salaryUnit` | `string` | No | Indicates whether the salary is per year or per hour. |
+| `salesManagerPercentGrossMargin` | `number` | No | Percentage of the total gross margin that the sales manager will receive. |
+| `shift` | `object` | No | Shift associated with this Placement, if applicable. |
+| `statementClientContact` | `object` | No | ClientContact who should receive statements associated with this Placement. |
+| `status` | `string` | No | Status of the Placement. For example, Approved, Completed, Terminated, and so forth. The default value is “Placed”. |
+| `taxRate` | `number` | No | Percentage at which this Placement will be taxed. |
+| `taxState` | `string` | No | Name of the US State that is the tax state for this Placement. |
+| `terminationReason` | `string` | No | If the Placement has a status of “Terminated,” this field indicates the reason for termination. |
+| `workWeekStart` | `number` | No | Day of the week on which the work week begins for this Placement. 1 = Sunday, 2 = Monday, and so forth. |
+| `vendorClientCorporation` | `object` | No | Umbrella company associated with this Placement. |
+
+<AccordionGroup>
+<Accordion title="approvingClientContact full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="backupApprovingClientContact full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="billingClientContact full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="billingProfile full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="jobLocation full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="jobOrder full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="jobSubmission full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="payrollEmployeeType full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="payrollSyncStatus full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="shift full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="statementClientContact full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="vendorClientCorporation full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changedEntityId` | `number \| null` | No | — |
+| `changeType` | `string \| null` | No | — |
+
+
+
+---

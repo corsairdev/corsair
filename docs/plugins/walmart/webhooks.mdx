@@ -1,0 +1,304 @@
+---
+title: "Walmart Marketplace webhooks"
+sidebarTitle: "Webhooks"
+description: "Walmart Marketplace incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Walmart Marketplace plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/walmart/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `offers`
+  - `unpublished` (`offers.unpublished`)
+- `orders`
+  - `created` (`orders.created`)
+- `reports`
+  - `statusChanged` (`reports.statusChanged`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Offers
+
+### Unpublished
+
+`offers.unpublished`
+
+Walmart unpublished an offer in the seller catalog.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `object` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  eventType: OFFER_UNPUBLISHED,
+  eventTime: string,
+  eventId: string
+}
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  partnerId: nonoptional
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  source: {
+    eventType: OFFER_UNPUBLISHED,
+    eventTime: string,
+    eventId: string
+  },
+  payload: {
+    partnerId: nonoptional
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+walmart({
+    webhookHooks: {
+        offers: {
+            unpublished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Orders
+
+### Created
+
+`orders.created`
+
+Walmart created a purchase order. Subscribe to ORDER_UPDATES for PO_CREATED notifications.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  source: {
+    eventType: ORDER_UPDATES,
+    eventTime: string,
+    eventId: string
+  },
+  payload: {
+    partnerId?: string,
+    meta?: {
+      subEventType: PO_CREATED
+    },
+    subEventType?: PO_CREATED,
+    order: {
+      purchaseOrderId: string
+    }
+  }
+} | {
+  source: {
+    eventType: PO_CREATED,
+    eventTime: string,
+    eventId: string
+  },
+  payload: {
+    partnerId: nonoptional
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  source: {
+    eventType: ORDER_UPDATES,
+    eventTime: string,
+    eventId: string
+  },
+  payload: {
+    partnerId?: string,
+    meta?: {
+      subEventType: PO_CREATED
+    },
+    subEventType?: PO_CREATED,
+    order: {
+      purchaseOrderId: string
+    }
+  }
+} | {
+  source: {
+    eventType: PO_CREATED,
+    eventTime: string,
+    eventId: string
+  },
+  payload: {
+    partnerId: nonoptional
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+walmart({
+    webhookHooks: {
+        orders: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Reports
+
+### Status Changed
+
+`reports.statusChanged`
+
+A report requested by the seller changed processing status.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `object` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  eventType: REPORT_STATUS,
+  eventTime: string,
+  eventId: string
+}
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  partnerId: nonoptional
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  source: {
+    eventType: REPORT_STATUS,
+    eventTime: string,
+    eventId: string
+  },
+  payload: {
+    partnerId: nonoptional
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+walmart({
+    webhookHooks: {
+        reports: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
