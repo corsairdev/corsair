@@ -234,6 +234,7 @@ describe('a charge on Corsair’s key', () => {
 	it('a listener that throws, or rejects later, does not fail the call or the process', async () => {
 		mockHub();
 		const api = bind(managed, async () => ({ success: true }));
+		// unknown: a rejected promise can carry any value, so no narrower type is safe.
 		const unhandled: unknown[] = [];
 		const onUnhandled = (reason: unknown) => {
 			unhandled.push(reason);
