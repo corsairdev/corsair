@@ -310,7 +310,7 @@ describe('errors', () => {
 	});
 });
 
-it('uses a configured credential with an empty vault and the stored credential after connection', async () => {
+it('resolves the stored credential and username independently', async () => {
 	const { createCorsair } = await import('corsair/core');
 	const { createIntegrationAndAccount, createTestDatabase } = await import(
 		'corsair/tests'
@@ -322,7 +322,7 @@ it('uses a configured credential with an empty vault and the stored credential a
 		const corsair = createCorsair({
 			plugins: [
 				guru({
-					username: 'fixture@example.com',
+					username: 'me@x.com',
 					key: 'mock-options-credential',
 				}),
 			],
@@ -336,26 +336,26 @@ it('uses a configured credential with an empty vault and the stored credential a
 		const outgoing = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(response())
+			.mockResolvedValueOnce(response())
 			.mockResolvedValueOnce(response());
 		await corsair.guru.api.teams.list({});
 		const keys = corsair.guru.keys;
 		await keys.issue_new_dek();
-		await keys.set_username('stored@example.com');
 		await keys.set_api_key('mock-stored-credential');
 		await corsair.guru.api.teams.list({});
-		const expected = (kind: 'options' | 'stored') =>
-			'Basic ' +
-			Buffer.from(
-				(kind === 'options' ? 'fixture@example.com' : 'stored@example.com') +
-					':mock-' +
-					kind +
-					'-credential',
-			).toString('base64');
+		await keys.set_username('stored@example.com');
+		await corsair.guru.api.teams.list({});
+		const expected = (username: string, key: string) =>
+			'Basic ' + Buffer.from(`${username}:${key}`).toString('base64');
 		expect(
 			outgoing.mock.calls.map(([, init]) =>
 				new Headers(init?.headers).get('authorization'),
 			),
-		).toEqual([expected('options'), expected('stored')]);
+		).toEqual([
+			expected('me@x.com', 'mock-options-credential'),
+			expected('me@x.com', 'mock-stored-credential'),
+			expected('stored@example.com', 'mock-stored-credential'),
+		]);
 	} finally {
 		testDb.cleanup();
 	}

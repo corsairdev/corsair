@@ -77,11 +77,7 @@ async function resolveUsername(ctx: GuruContext): Promise<string> {
 		(ctx.tenantId ?? 'default') === 'default'
 			? ctx.options.username
 			: undefined;
-	const value = storedKey
-		? storedValue
-		: !ctx.database
-			? ((await tryGetStoredKey(() => ctx.keys?.get_username?.())) ?? supplied)
-			: supplied;
+	const value = storedValue?.trim() ? storedValue : supplied;
 	if (!value?.trim() || value.includes(':')) {
 		throw new Error(
 			'Configure the Guru user email or collection ID for this account',
