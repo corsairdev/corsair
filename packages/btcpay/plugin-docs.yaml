@@ -1,0 +1,428 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Btcpay's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: BTCPay Server
+domain: btcpayserver.org
+category: commerce
+description: "Run a BTCPay Server: stores, invoices, payment requests, pull payments and payouts, Lightning and on-chain wallets, Point of Sale and Crowdfund apps, subscriptions, users and webhooks (200 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  BTCPay Server is self-hosted, so every account stores its **server URL** (`server_url`, such as `https://btcpay.example.com`, with a path when the server runs under one) next to its **API key**; the default tenant can pass `serverUrl` and `key` as plugin options instead. The key comes from **Account > Manage Account > API keys** on that server, limited to the stores and permissions the agent needs (each operation names its permission), and is sent as `Authorization: token <key>`. Calls follow BTCPay Server 2.4 (invoice, payment request, payout and webhook routes without the store in the path); BTCPay Server 2.3 and older need an upgrade.
+
+  **Answers left out of reach.** BTCPay Server's own secrets are removed from every answer: a webhook's signing `secret` (`webhooks.create` takes one: store it as the tenant's webhook secret), a Lightning `connectionString` in a payment method's config (it holds the node's macaroon or access key), the current API key's value, a store invitation's token and link, and a new user's invitation URL (it sets the account's password). Two routes are left out because their answer is a spending secret: generating an on-chain wallet (the answer holds its seed) and linking a Boltcard (the card's keys). The invoice checkout page and the API-key approval page are browser pages, not API routes.
+
+  **Money.** Paying a Lightning invoice, opening a channel, creating or broadcasting an on-chain transaction, refunds, pull payments (their link lets whoever has it claim payouts), payouts and their approval, automated payout processors, invoices, payment requests, Point of Sale and Crowdfund apps and plan checkouts (public pages that take payment), payment method and rate settings (where payments go and at what rate) need approval, and so do API keys, users, store roles, invitations, webhooks, store emails and deletes.
+
+  **Paging.** Lists that page take `skip` and `take` (invoices, notifications), `offset` and `count`, or `offsetIndex`; the others return everything.
+
+  **Webhooks.** BTCPay Server signs each delivery with the webhook's secret: `BTCPay-Sig: sha256=<hex HMAC-SHA256 of the raw body>`. Store the secret as the tenant's webhook secret; several (one per webhook, or while one is replaced) can be stored separated by commas or new lines. Deliveries name their store (`storeId`): an account that stores `store_id` receives its store's deliveries without `?tenantId=`. A delivery with a bad signature gets 401; with `automaticRedelivery` on, BTCPay Server retries a failed delivery after 10 seconds, 1 minute and then up to 6 times every 10 minutes, and `webhooks.listDeliveries` shows each attempt.
+examples:
+  read:
+    path: invoices.list
+    title: Find settled invoices
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "status": "Settled", "take": 25}
+  write:
+    path: invoices.create
+    title: Create an invoice
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "amount": "18.50", "currency": "USD", "metadata": {"orderId": "RC-1042", "itemDesc": "Ethiopia Guji, 340 g"}}
+apiExamples:
+  apiKeys.create:
+    args: {"label": "Ridgeline order sync", "permissions": ["btcpay.store.canviewinvoices:9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"]}
+  apiKeys.createForUser:
+    args: {"idOrEmail": "maya@ridgelinecoffee.com", "label": "Counter tablet", "permissions": ["btcpay.store.cancreateinvoice:9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"]}
+  apiKeys.getCurrent:
+    args: {}
+  apiKeys.revoke:
+    args: {"apiKeyId": "a1f7c3e9d2b84f6a"}
+  apiKeys.revokeCurrent:
+    args: {}
+  apiKeys.revokeForUser:
+    args: {"idOrEmail": "maya@ridgelinecoffee.com", "apiKeyId": "a1f7c3e9d2b84f6a"}
+  apps.createCrowdfund:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "appName": "Roaster fund", "title": "Help us buy a new roaster", "description": "A 12 kg drum roaster for the Ridgeline roastery.", "targetCurrency": "USD", "targetAmount": 18000, "enabled": true, "enforceTargetAmount": false}
+  apps.createPointOfSale:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "appName": "Ridgeline counter", "title": "Ridgeline Coffee", "description": "Beans and brewing gear", "defaultView": "Cart", "currency": "USD", "showCustomAmount": false, "enableTips": true, "template": "[{\"id\":\"guji-340\",\"title\":\"Ethiopia Guji, 340 g\",\"price\":\"18.50\"}]"}
+  apps.delete:
+    args: {"appId": "3ZBYhJhuYPmwmZHUUxyfn1Ea8QxY"}
+  apps.deleteItemImage:
+    args: {"appId": "3ZBYhJhuYPmwmZHUUxyfn1Ea8QxY", "fileId": "8f1e2d3c-4b5a-4968-8776-655443322110"}
+  apps.get:
+    args: {"appId": "3ZBYhJhuYPmwmZHUUxyfn1Ea8QxY"}
+  apps.getCrowdfund:
+    args: {"appId": "3ZBYhJhuYPmwmZHUUxyfn1Ea8QxY"}
+  apps.getPointOfSale:
+    args: {"appId": "3ZBYhJhuYPmwmZHUUxyfn1Ea8QxY"}
+  apps.getSales:
+    args: {"appId": "3ZBYhJhuYPmwmZHUUxyfn1Ea8QxY"}
+  apps.getTopItems:
+    args: {"appId": "3ZBYhJhuYPmwmZHUUxyfn1Ea8QxY"}
+  apps.list:
+    args: {}
+  apps.listForStore:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  apps.updateCrowdfund:
+    args: {"appId": "3ZBYhJhuYPmwmZHUUxyfn1Ea8QxY", "appName": "Roaster fund", "title": "Help us buy a new roaster", "description": "A 12 kg drum roaster for the Ridgeline roastery.", "targetCurrency": "USD", "targetAmount": 20000, "enabled": true, "enforceTargetAmount": false}
+  apps.updatePointOfSale:
+    args: {"appId": "3ZBYhJhuYPmwmZHUUxyfn1Ea8QxY", "appName": "Ridgeline counter", "title": "Ridgeline Coffee", "description": "Beans and brewing gear", "defaultView": "Cart", "currency": "USD", "showCustomAmount": false, "enableTips": false, "template": "[{\"id\":\"guji-340\",\"title\":\"Ethiopia Guji, 340 g\",\"price\":\"18.50\"}]"}
+  apps.uploadItemImage:
+    args: {"appId": "3ZBYhJhuYPmwmZHUUxyfn1Ea8QxY"}
+  files.delete:
+    args: {"fileId": "8f1e2d3c-4b5a-4968-8776-655443322110"}
+  files.get:
+    args: {"fileId": "8f1e2d3c-4b5a-4968-8776-655443322110"}
+  files.list:
+    args: {}
+  files.upload:
+    args: {}
+  invitations.accept:
+    args: {"token": "Tq3hY8vR2mXk"}
+  invitations.decline:
+    args: {"token": "Tq3hY8vR2mXk"}
+  invitations.get:
+    args: {"token": "Tq3hY8vR2mXk"}
+  invoices.activatePaymentMethod:
+    args: {"invoiceId": "Bt8hZyTyVNr7oWyuN9bm6a", "paymentMethodId": "BTC-CHAIN"}
+  invoices.archive:
+    args: {"invoiceId": "Bt8hZyTyVNr7oWyuN9bm6a"}
+  invoices.create:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "amount": "18.50", "currency": "USD", "metadata": {"orderId": "RC-1042", "itemDesc": "Ethiopia Guji, 340 g"}, "checkout": {"redirectURL": "https://ridgelinecoffee.com/orders/RC-1042"}}
+  invoices.get:
+    args: {"invoiceId": "Bt8hZyTyVNr7oWyuN9bm6a"}
+  invoices.getRefundTriggerData:
+    args: {"invoiceId": "Bt8hZyTyVNr7oWyuN9bm6a", "paymentMethodId": "BTC-CHAIN"}
+  invoices.list:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "status": "Settled", "take": 25}
+  invoices.listPaymentMethods:
+    args: {"invoiceId": "Bt8hZyTyVNr7oWyuN9bm6a"}
+  invoices.markStatus:
+    args: {"invoiceId": "Bt8hZyTyVNr7oWyuN9bm6a", "status": "Settled"}
+  invoices.refund:
+    args: {"invoiceId": "Bt8hZyTyVNr7oWyuN9bm6a", "refundVariant": "CurrentRate"}
+  invoices.unarchive:
+    args: {"invoiceId": "Bt8hZyTyVNr7oWyuN9bm6a"}
+  invoices.update:
+    args: {"invoiceId": "Bt8hZyTyVNr7oWyuN9bm6a", "metadata": {"orderId": "RC-1042", "itemDesc": "Ethiopia Guji, 340 g", "shipped": true}}
+  lightningAddresses.delete:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "username": "beans"}
+  lightningAddresses.get:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "username": "beans"}
+  lightningAddresses.list:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  lightningAddresses.upsert:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "username": "beans", "currencyCode": "USD", "min": "1", "max": "500"}
+  notifications.delete:
+    args: {"id": "notif_5b2c"}
+  notifications.get:
+    args: {"id": "notif_5b2c"}
+  notifications.getSettings:
+    args: {}
+  notifications.list:
+    args: {}
+  notifications.update:
+    args: {"id": "notif_5b2c", "seen": true}
+  notifications.updateSettings:
+    args: {"disabled": ["newversion", "pluginupdate"]}
+  offerings.create:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "appName": "Example App"}
+  offerings.createPlan:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "offeringId": "offering_7nB3kX2pLq", "name": "Monthly beans", "description": "One 340 g bag every month.", "currency": "USD", "price": "19.99", "recurringType": "Monthly", "renewable": true, "trialDays": 0, "gracePeriodDays": 7}
+  offerings.get:
+    args: {"offeringId": "offering_7nB3kX2pLq", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  offerings.getPlan:
+    args: {"offeringId": "offering_7nB3kX2pLq", "planId": "plan_4vT9sQ1mWz", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  offerings.list:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  offerings.update:
+    args: {"offeringId": "offering_7nB3kX2pLq", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "appName": "Example App"}
+  offerings.updatePlan:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "offeringId": "offering_7nB3kX2pLq", "planId": "plan_4vT9sQ1mWz", "name": "Monthly beans", "price": "21.99", "gracePeriodDays": 7}
+  paymentMethods.delete:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  paymentMethods.get:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  paymentMethods.list:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  paymentMethods.previewAddresses:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "paymentMethodId": "BTC-CHAIN"}
+  paymentMethods.previewProposedAddresses:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "paymentMethodId": "BTC-CHAIN", "derivationScheme": "xpub6CUGRUonZSQ4TWtTMmzXdrXDtypWKiKrhko4egpiMZbpiaQL2jkwSB1icqYh2cfDfVxdx4df189oLKnC5fSwqPfgyP3hooxujYzAu3fDVmz"}
+  paymentMethods.update:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "paymentMethodId": "BTC-CHAIN", "enabled": true}
+  paymentRequests.archive:
+    args: {"paymentRequestId": "mCPpxv8SmMhzh9YzUj1TTj"}
+  paymentRequests.create:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "amount": "240.00", "currency": "USD", "title": "Wholesale order RC-W-77", "description": "12 bags of Ethiopia Guji for Fern Street Cafe", "email": "buyer@fernstreetcafe.com", "referenceId": "RC-W-77"}
+  paymentRequests.createInvoice:
+    args: {"paymentRequestId": "mCPpxv8SmMhzh9YzUj1TTj", "amount": "120.00"}
+  paymentRequests.get:
+    args: {"paymentRequestId": "mCPpxv8SmMhzh9YzUj1TTj"}
+  paymentRequests.list:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  paymentRequests.update:
+    args: {"paymentRequestId": "mCPpxv8SmMhzh9YzUj1TTj", "amount": "260.00", "title": "Wholesale order RC-W-77"}
+  payoutProcessors.getLightning:
+    args: {"payoutMethodId": "BTC-LN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  payoutProcessors.getOnChain:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  payoutProcessors.list:
+    args: {}
+  payoutProcessors.listForStore:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  payoutProcessors.listLightning:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  payoutProcessors.listOnChain:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  payoutProcessors.remove:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "processor": "OnChainAutomatedPayoutSenderFactory"}
+  payoutProcessors.updateLightning:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "payoutMethodId": "BTC-LN", "intervalSeconds": 3600, "cancelPayoutAfterFailures": 5, "processNewPayoutsInstantly": false}
+  payoutProcessors.updateOnChain:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "paymentMethodId": "BTC-CHAIN", "feeTargetBlock": 6, "intervalSeconds": 3600, "threshold": "0.001", "processNewPayoutsInstantly": false}
+  payoutProcessors.updateOnChainForStore:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "feeTargetBlock": 6, "intervalSeconds": 3600, "threshold": "0.001", "processNewPayoutsInstantly": false}
+  payouts.approve:
+    args: {"payoutId": "aMbx9q2WsWBLfB4bTDrzRQ", "revision": 0, "rateRule": "kraken(BTC_USD)"}
+  payouts.cancel:
+    args: {"payoutId": "aMbx9q2WsWBLfB4bTDrzRQ"}
+  payouts.create:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "destination": "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh", "amount": "25.00", "payoutMethodId": "BTC-CHAIN", "approved": false}
+  payouts.get:
+    args: {"payoutId": "aMbx9q2WsWBLfB4bTDrzRQ"}
+  payouts.list:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  payouts.mark:
+    args: {"payoutId": "aMbx9q2WsWBLfB4bTDrzRQ", "state": "Cancelled"}
+  payouts.markPaid:
+    args: {"payoutId": "aMbx9q2WsWBLfB4bTDrzRQ"}
+  planCheckouts.create:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "offeringId": "offering_7nB3kX2pLq", "planId": "plan_4vT9sQ1mWz", "newSubscriberEmail": "maya@ridgelinecoffee.com", "durationMinutes": 30}
+  planCheckouts.get:
+    args: {"checkoutId": "checkout_2mR8wQ5tYp"}
+  planCheckouts.proceed:
+    args: {"checkoutId": "checkout_2mR8wQ5tYp"}
+  pullPayments.archive:
+    args: {"pullPaymentId": "TxWsC8AhwfRwKfyt7EqwXWSJiXx"}
+  pullPayments.create:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "name": "Refund RC-1042", "amount": "18.50", "currency": "USD", "autoApproveClaims": false, "payoutMethods": ["BTC-CHAIN", "BTC-LN"]}
+  pullPayments.createPayout:
+    args: {"pullPaymentId": "TxWsC8AhwfRwKfyt7EqwXWSJiXx", "destination": "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh", "amount": "25.00", "payoutMethodId": "BTC-CHAIN"}
+  pullPayments.get:
+    args: {"pullPaymentId": "TxWsC8AhwfRwKfyt7EqwXWSJiXx"}
+  pullPayments.getLnurl:
+    args: {"pullPaymentId": "TxWsC8AhwfRwKfyt7EqwXWSJiXx"}
+  pullPayments.getPayout:
+    args: {"pullPaymentId": "TxWsC8AhwfRwKfyt7EqwXWSJiXx", "payoutId": "aMbx9q2WsWBLfB4bTDrzRQ"}
+  pullPayments.list:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  pullPayments.listPayouts:
+    args: {"pullPaymentId": "TxWsC8AhwfRwKfyt7EqwXWSJiXx"}
+  reports.list:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  reports.run:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "search": "view:Invoices,daterange:thismonth,timezone:UTC"}
+  server.getEmailSettings:
+    args: {}
+  server.getHealth:
+    args: {}
+  server.getInfo:
+    args: {}
+  server.listLanguages:
+    args: {}
+  server.listPermissions:
+    args: {}
+  server.listRateSources:
+    args: {}
+  server.listRoles:
+    args: {}
+  server.updateEmailSettings:
+    args: {"from": "orders@ridgelinecoffee.com", "server": "smtp.ridgelinecoffee.com", "port": 587, "login": "orders@ridgelinecoffee.com", "password": "smtp-app-password-7Qx2", "disableCertificateCheck": false, "enableStoresToUseServerEmailSettings": false}
+  serverLightning.connectToNode:
+    args: {"cryptoCode": "BTC", "nodeURI": "02f1a8c87607f415c8f22c00593002775941dea48869ce23096af27b0cfdcc0b69@52.187.98.21:9735"}
+  serverLightning.createInvoice:
+    args: {"cryptoCode": "BTC", "amount": "184500000", "description": "Ethiopia Guji, 340 g (order RC-1042)", "expiry": 900}
+  serverLightning.getBalance:
+    args: {"cryptoCode": "BTC"}
+  serverLightning.getDepositAddress:
+    args: {"cryptoCode": "BTC"}
+  serverLightning.getHistogram:
+    args: {"cryptoCode": "BTC"}
+  serverLightning.getInfo:
+    args: {"cryptoCode": "BTC"}
+  serverLightning.getInvoice:
+    args: {"cryptoCode": "BTC", "id": "7c3e5a1f9b2d4e6081a3c5e7f9b1d3f5a7c9e1b3d5f7a9c1e3b5d7f9a1c3e5b7"}
+  serverLightning.getPayment:
+    args: {"cryptoCode": "BTC", "paymentHash": "1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708"}
+  serverLightning.listChannels:
+    args: {"cryptoCode": "BTC"}
+  serverLightning.listInvoices:
+    args: {"cryptoCode": "BTC"}
+  serverLightning.listPayments:
+    args: {"cryptoCode": "BTC"}
+  serverLightning.openChannel:
+    args: {"cryptoCode": "BTC", "nodeURI": "02f1a8c87607f415c8f22c00593002775941dea48869ce23096af27b0cfdcc0b69@52.187.98.21:9735", "channelAmount": "0.01", "feeRate": 8}
+  serverLightning.payInvoice:
+    args: {"cryptoCode": "BTC", "BOLT11": "lnbc184500n1pj9xq7mpp5d4h4tqkz0m7v3cqd3x4l5y6z7w8e9r0t1y2u3i4o5p6a7s8d9f0gsdqqcqzzsxqyz5vqsp5r8p6l9v7n3q2w4e6t8y0u2i4o6p8a0s2d4f6g8h0j2k4l6z8x0c2v4bs9qyyssq", "maxFeePercent": "0.5", "sendTimeout": 30}
+  storeLightning.connectToNode:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "cryptoCode": "BTC", "nodeURI": "02f1a8c87607f415c8f22c00593002775941dea48869ce23096af27b0cfdcc0b69@52.187.98.21:9735"}
+  storeLightning.createInvoice:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "cryptoCode": "BTC", "amount": "184500000", "description": "Ethiopia Guji, 340 g (order RC-1042)", "expiry": 900}
+  storeLightning.getBalance:
+    args: {"cryptoCode": "BTC", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  storeLightning.getDepositAddress:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "cryptoCode": "BTC"}
+  storeLightning.getHistogram:
+    args: {"cryptoCode": "BTC", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  storeLightning.getInfo:
+    args: {"cryptoCode": "BTC", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  storeLightning.getInvoice:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "cryptoCode": "BTC", "id": "7b5e3c1a9f7d5b3e1c9a7f5d3b1e9c7a5f3d1b9f7e5c3a1806e4d2b9f1a5e3c7"}
+  storeLightning.getPayment:
+    args: {"cryptoCode": "BTC", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "paymentHash": "1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708"}
+  storeLightning.listChannels:
+    args: {"cryptoCode": "BTC", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  storeLightning.listInvoices:
+    args: {"cryptoCode": "BTC", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  storeLightning.listPayments:
+    args: {"cryptoCode": "BTC", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  storeLightning.openChannel:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "cryptoCode": "BTC", "nodeURI": "02f1a8c87607f415c8f22c00593002775941dea48869ce23096af27b0cfdcc0b69@52.187.98.21:9735", "channelAmount": "0.01", "feeRate": 8}
+  storeLightning.payInvoice:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "cryptoCode": "BTC", "BOLT11": "lnbc184500n1pj9xq7mpp5d4h4tqkz0m7v3cqd3x4l5y6z7w8e9r0t1y2u3i4o5p6a7s8d9f0gsdqqcqzzsxqyz5vqsp5r8p6l9v7n3q2w4e6t8y0u2i4o6p8a0s2d4f6g8h0j2k4l6z8x0c2v4bs9qyyssq", "maxFeePercent": "0.5", "sendTimeout": 30}
+  storeUsers.add:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "id": "jonah@ridgelinecoffee.com", "storeRole": "Employee", "requireInvitation": true}
+  storeUsers.cancelInvitation:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "idOrEmail": "maya@ridgelinecoffee.com"}
+  storeUsers.list:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  storeUsers.listInvitations:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  storeUsers.remove:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "idOrEmail": "maya@ridgelinecoffee.com"}
+  storeUsers.resendInvitation:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "idOrEmail": "maya@ridgelinecoffee.com"}
+  storeUsers.update:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "idOrEmail": "maya@ridgelinecoffee.com", "storeRole": "Manager"}
+  storeUsers.updateRole:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "id": "jonah@ridgelinecoffee.com", "storeRole": "Manager"}
+  stores.create:
+    args: {"name": "Ridgeline Coffee", "website": "https://ridgelinecoffee.com", "brandColor": "#F7931A", "defaultCurrency": "USD", "invoiceExpiration": 900, "speedPolicy": "MediumSpeed"}
+  stores.delete:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  stores.deleteLogo:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  stores.get:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  stores.getEmailSettings:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  stores.getRateConfiguration:
+    args: {"rateSource": "kraken", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  stores.getRates:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  stores.list:
+    args: {}
+  stores.listRoles:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  stores.previewRateConfiguration:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "spread": "0.5", "preferredSource": "kraken", "isCustomScript": false}
+  stores.sendEmail:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "email": "buyer@fernstreetcafe.com", "subject": "Your order RC-W-77 has shipped", "body": "Twelve bags of Ethiopia Guji are on their way."}
+  stores.update:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "name": "Ridgeline Coffee", "website": "https://ridgelinecoffee.com", "brandColor": "#F7931A", "defaultCurrency": "USD", "invoiceExpiration": 1800, "speedPolicy": "MediumSpeed"}
+  stores.updateEmailSettings:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "from": "orders@ridgelinecoffee.com", "server": "smtp.ridgelinecoffee.com", "port": 587, "login": "orders@ridgelinecoffee.com", "password": "smtp-app-password-7Qx2", "disableCertificateCheck": false}
+  stores.updateRateConfiguration:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "rateSource": "kraken", "spread": "0.5", "preferredSource": "kraken", "isCustomScript": false}
+  stores.uploadLogo:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  subscriberPortal.createSession:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "offeringId": "offering_7nB3kX2pLq", "customerSelector": "maya@ridgelinecoffee.com", "durationMinutes": 30}
+  subscriberPortal.getSession:
+    args: {"portalSessionId": "portal_6kD1vN9xBe"}
+  subscribers.delete:
+    args: {"customerSelector": "maya@ridgelinecoffee.com", "offeringId": "offering_7nB3kX2pLq", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  subscribers.get:
+    args: {"customerSelector": "maya@ridgelinecoffee.com", "offeringId": "offering_7nB3kX2pLq", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  subscribers.getCredit:
+    args: {"customerSelector": "maya@ridgelinecoffee.com", "offeringId": "offering_7nB3kX2pLq", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "currency": "USD"}
+  subscribers.suspend:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "offeringId": "offering_7nB3kX2pLq", "customerSelector": "maya@ridgelinecoffee.com", "reason": "Card payment disputed"}
+  subscribers.unsuspend:
+    args: {"customerSelector": "maya@ridgelinecoffee.com", "offeringId": "offering_7nB3kX2pLq", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  subscribers.updateCredit:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "offeringId": "offering_7nB3kX2pLq", "customerSelector": "maya@ridgelinecoffee.com", "currency": "USD", "credit": "5.00", "description": "Late delivery credit", "allowOverdraft": false}
+  subscribers.updateDates:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "offeringId": "offering_7nB3kX2pLq", "customerSelector": "maya@ridgelinecoffee.com", "expirationDate": 1767225600}
+  users.create:
+    args: {"email": "jonah@ridgelinecoffee.com", "name": "Jonah Reyes", "isAdministrator": false, "sendInvitationEmail": true}
+  users.delete:
+    args: {"idOrEmail": "maya@ridgelinecoffee.com"}
+  users.deleteCurrent:
+    args: {}
+  users.deleteCurrentPicture:
+    args: {}
+  users.get:
+    args: {"idOrEmail": "maya@ridgelinecoffee.com"}
+  users.getCurrent:
+    args: {}
+  users.list:
+    args: {}
+  users.setApproval:
+    args: {"idOrEmail": "maya@ridgelinecoffee.com", "approved": true}
+  users.setLock:
+    args: {"idOrEmail": "maya@ridgelinecoffee.com", "locked": true}
+  users.updateCurrent:
+    args: {"name": "Maya Lindqvist"}
+  users.uploadCurrentPicture:
+    args: {}
+  wallet.broadcastTransaction:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "transaction": "cHNidP8BAHECAAAAAeP3wqVv2Y0Bq5xRmgJmJ8kYt1bQzNrXUeG9vH3kYzFfAAAAAAD9////AkBCDwAAAAAAFgAU"}
+  wallet.createTransaction:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "paymentMethodId": "BTC-CHAIN", "destinations": [{"destination": "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh", "amount": "0.0025"}], "feerate": 8, "proceedWithBroadcast": false, "rbf": true}
+  wallet.deleteObject:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "objectId": "Bt8hZyTyVNr7oWyuN9bm6a", "objectType": "invoice"}
+  wallet.deleteObjectLink:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "linkId": "9a8b7c6d5e4f30211203f4e5d6c7b8a9f0e1d2c3b4a5968778695a4b3c2d1e0f", "objectId": "Bt8hZyTyVNr7oWyuN9bm6a", "linkType": "tx", "objectType": "invoice"}
+  wallet.getAddress:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  wallet.getFeeRate:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  wallet.getHistogram:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  wallet.getObject:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "objectId": "Bt8hZyTyVNr7oWyuN9bm6a", "objectType": "invoice"}
+  wallet.getOverview:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  wallet.getTransaction:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "transactionId": "9a8b7c6d5e4f30211203f4e5d6c7b8a9f0e1d2c3b4a5968778695a4b3c2d1e0f"}
+  wallet.listObjects:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  wallet.listTransactions:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  wallet.listUtxos:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  wallet.unreserveAddress:
+    args: {"paymentMethodId": "BTC-CHAIN", "storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  wallet.updateTransaction:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "paymentMethodId": "BTC-CHAIN", "transactionId": "9a8b7c6d5e4f30211203f4e5d6c7b8a9f0e1d2c3b4a5968778695a4b3c2d1e0f", "comment": "Refund for order RC-1042"}
+  wallet.upsertObject:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "paymentMethodId": "BTC-CHAIN", "type": "invoice", "id": "Bt8hZyTyVNr7oWyuN9bm6a", "data": {"orderId": "RC-1042"}}
+  wallet.upsertObjectLink:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "paymentMethodId": "BTC-CHAIN", "objectType": "invoice", "objectId": "Bt8hZyTyVNr7oWyuN9bm6a", "type": "tx", "id": "9a8b7c6d5e4f30211203f4e5d6c7b8a9f0e1d2c3b4a5968778695a4b3c2d1e0f", "data": {"note": "payment of RC-1042"}}
+  webhooks.create:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776", "url": "https://hooks.ridgelinecoffee.com/btcpay", "enabled": true, "automaticRedelivery": true, "secret": "whsec-ridgeline-2a9f7c", "authorizedEvents": {"everything": false, "specificEvents": ["InvoiceSettled"]}}
+  webhooks.delete:
+    args: {"webhookId": "Fy9b1VS5WKnmGu5xpT67pL"}
+  webhooks.get:
+    args: {"webhookId": "Fy9b1VS5WKnmGu5xpT67pL"}
+  webhooks.getDelivery:
+    args: {"deliveryId": "A2bXQ3hxTJwEdQnFGU8Kjt", "webhookId": "Fy9b1VS5WKnmGu5xpT67pL"}
+  webhooks.getDeliveryRequest:
+    args: {"deliveryId": "A2bXQ3hxTJwEdQnFGU8Kjt", "webhookId": "Fy9b1VS5WKnmGu5xpT67pL"}
+  webhooks.list:
+    args: {"storeId": "9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776"}
+  webhooks.listDeliveries:
+    args: {"webhookId": "Fy9b1VS5WKnmGu5xpT67pL"}
+  webhooks.redeliver:
+    args: {"deliveryId": "A2bXQ3hxTJwEdQnFGU8Kjt", "webhookId": "Fy9b1VS5WKnmGu5xpT67pL"}
+  webhooks.update:
+    args: {"webhookId": "Fy9b1VS5WKnmGu5xpT67pL", "url": "https://hooks.ridgelinecoffee.com/btcpay", "enabled": true, "automaticRedelivery": true, "authorizedEvents": {"everything": false, "specificEvents": ["InvoiceSettled", "InvoiceExpired"]}}
