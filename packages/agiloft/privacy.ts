@@ -132,14 +132,15 @@ export function collectEcho(
 		)
 			return;
 		const text = String(value).trim();
+		const hasText = HAS_TEXT.test(text);
+		if (!text || (!secret && !hasText)) return;
 		if (
-			HAS_TEXT.test(text) &&
-			(secret ||
-				text.length >= 3 ||
-				PERSON_NAME.test(normalized(name)) ||
-				/ids?$/i.test(name))
+			secret ||
+			text.length >= 3 ||
+			PERSON_NAME.test(normalized(name)) ||
+			/ids?$/i.test(name)
 		) {
-			echoes.push({ text, exact: !secret || text.length < 6 });
+			echoes.push({ text, exact: !secret || (hasText && text.length < 6) });
 			if (text.length >= 3 && PERSON_NAME.test(normalized(name))) {
 				for (const part of text.split(/\s+/)) {
 					if (part !== text && part.length >= 3 && HAS_TEXT.test(part))
@@ -163,8 +164,12 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 		(match) => [match.index, match.index + match[0].length] as const,
 	);
 	const marks = new Uint8Array(message.length);
+	for (const match of message.matchAll(CONTACT_VALUE))
+		marks.fill(1, match.index, match.index + match[0].length);
+	for (const [start, end] of protectedSpans) marks.fill(0, start, end);
+	// Apply explicit echoes after the vendor exemption for contact matches.
 	for (const { text, exact } of echoes) {
-		if (!text || !HAS_TEXT.test(text)) continue;
+		if (!text.trim() || (exact && !HAS_TEXT.test(text))) continue;
 		const spellings = new Set([
 			text,
 			encodeURIComponent(text),
@@ -180,9 +185,6 @@ export function scrubText(message: string, echoes: readonly Echo[]) {
 				marks.fill(1, hit.index, hit.index + hit[0].length);
 		}
 	}
-	for (const match of message.matchAll(CONTACT_VALUE))
-		marks.fill(1, match.index, match.index + match[0].length);
-	for (const [start, end] of protectedSpans) marks.fill(0, start, end);
 	let output = '';
 	for (let index = 0; index < message.length; index++) {
 		if (!marks[index]) output += message[index];
