@@ -1,0 +1,99 @@
+---
+title: "La Growth Machine API: Crm"
+sidebarTitle: "Crm"
+description: "La Growth Machine API reference for Crm: 1 `lagrowthmachine.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [La Growth Machine API reference](/plugins/lagrowthmachine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`crm.search`
+
+Looks up a contact in the CRM connected to the workspace (HubSpot or Pipedrive). ### Body — at least one of the following is required - `email` | `proEmail` | `persoEmail` (email) - OR `firstname` (+ `lastname` to narrow down) - OR `hubspotId` / `pipedriveId` (direct lookup by CRM contact id) ### Additional optional fields - `lastname`, `companyName` (string, max 255) - `linkedinUrl` (string, max 500), `linkedinLongPublicId` — used when the LinkedIn URL is mapped to a CRM field. ### Matching order 1. CRM contact id. 2. LinkedIn URL, when mapped to a CRM field. 3. Emails. 4. `firstname` + `lastname`. Returns one entry per CRM connected to the workspace (empty array when none). When a search matches several contacts, the entry has `found: false` and `tooManyResults: true`: refine the search. A matched contact comes with its deals, lifecycle stage, owner and recent activities.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.crm.search({ proEmail: 'john.doe@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `proEmail` | `string` | No | — |
+| `persoEmail` | `string` | No | — |
+| `firstname` | `string` | No | — |
+| `lastname` | `string` | No | — |
+| `companyName` | `string` | No | — |
+| `linkedinUrl` | `string` | No | — |
+| `linkedinLongPublicId` | `string` | No | — |
+| `hubspotId` | `string` | No | — |
+| `pipedriveId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  crm?: string | null,
+  found?: boolean | null,
+  tooManyResults?: boolean | null,
+  contact?: {
+    id?: string | null,
+    firstname?: string | null,
+    lastname?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    company?: string | null,
+    jobTitle?: string | null,
+    lifecycleStage?: string | null,
+    leadStatus?: string | string[] | null | null,
+    owner?: string | null,
+    deals?: {
+      name?: string | null,
+      amount?: string | null,
+      currency?: string | null,
+      closeDate?: string | null,
+      stage?: string | null,
+      pipeline?: string | null,
+      owner?: string | null
+    }[] | null,
+    activities?: {
+      type?: string | null,
+      subject?: string | null,
+      date?: string | null,
+      done?: boolean | null
+    }[] | null,
+    createdAt?: string | null,
+    city?: string | null,
+    industry?: string | null,
+    lists?: string[] | null,
+    companyInfo?: {
+      name?: string | null,
+      industry?: string | null,
+      owner?: string | null,
+      lifecycleStage?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

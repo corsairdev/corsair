@@ -1,0 +1,80 @@
+---
+title: "La Growth Machine API: Posts"
+sidebarTitle: "Posts"
+description: "La Growth Machine API reference for Posts: 1 `lagrowthmachine.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [La Growth Machine API reference](/plugins/lagrowthmachine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enrich
+
+`posts.enrich`
+
+Fetches the content and engagement of a public LinkedIn post from its URL: text, author, reaction counts, comments and reposts, posting date and URN. Costs 1 credit per successful call. The balance is checked first (`400` when it is too low) and the credit is only charged when the post is fetched. Requires a plan with enrichment; during a trial it requires the external enrichment option. The result is returned synchronously. No campaign or identity is needed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.posts.enrich({ postUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7511039697201238019/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postUrl` | `string` | Yes | HTTPS URL of the LinkedIn post (must contain `linkedin.com`). Query parameters such as `utm_source` are tolerated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `post` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="post full type">
+
+```text
+{
+  text?: string | null,
+  isBrandPartnership?: boolean | null,
+  totalReactionCount?: number | null,
+  likeCount?: number | null,
+  appreciationCount?: number | null,
+  empathyCount?: number | null,
+  interestCount?: number | null,
+  praiseCount?: number | null,
+  funnyCount?: number | null,
+  commentsCount?: number | null,
+  repostsCount?: number | null,
+  shareUrl?: string | null,
+  postUrl?: string | null,
+  postedAt?: string | null,
+  postedDate?: string | null,
+  postedDateTimestamp?: number | null,
+  urn?: string | null,
+  shareUrn?: string | null,
+  author?: {
+    firstname?: string | null,
+    lastname?: string | null,
+    headline?: string | null,
+    url?: string | null,
+    avatar?: string | null
+  } | null,
+  image?: {
+    url?: string | null,
+    width?: number | null,
+    height?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,119 @@
+---
+title: "La Growth Machine API: Inbox Webhooks"
+sidebarTitle: "Inbox Webhooks"
+description: "La Growth Machine API reference for Inbox Webhooks: 3 `lagrowthmachine.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [La Growth Machine API reference](/plugins/lagrowthmachine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`inboxWebhooks.create`
+
+Registers a webhook that receives real-time inbox events: every new LinkedIn or email message, sent or received, in the conversations of your workspace. url must be publicly accessible and respond to POST requests with a 200 OK. If campaigns is omitted, the webhook receives messages from all campaigns (`["all"]`). To filter, pass the IDs of the campaigns to follow: an event is sent when the lead is in at least one of them. Do not send an empty array: a webhook with `campaigns: []` never fires. ### Payload sent to your URL LGM sends a `POST` with a JSON body about one minute after a new message (LinkedIn or email, sent or received) is recorded. If several messages arrive for the same lead within that delay, a single call is made, for the latest one. The request carries an `Authorization: Bearer <token>` header with a token generated for the webhook. The body contains the latest message at the root, the lead in `lead`, and the lead's 20 latest LinkedIn and email messages (all identities, newest first) in `messages`: ```json { "messageChannel": "LINKEDIN", "messageBody": "Thanks for reaching out, let's talk next week.", "messageId": "6650a1b2c3d4e5f6a7b8c950", "conversationId": "6650a1b2c3d4e5f6a7b8c940", "externalConversationId": "2-ZmFrZS10aHJlYWQtaWQ=", "leadId": "6650a1b2c3d4e5f6a7b8c903", "identityId": "6650a1b2c3d4e5f6a7b8c901", "userId": "6650a1b2c3d4e5f6a7b8c900", "createdAt": 1720000000000, "sent": false, "received": true, "campaignId": "6650a1b2c3d4e5f6a7b8c920", "campaignName": "Q3 outreach", "lead": { "id": "6650a1b2c3d4e5f6a7b8c903", "firstName": "John", "lastName": "Doe", "jobTitle": "Head of Sales", "gender": "man", "shortBio": "Head of Sales at Acme", "dateOfBirth": null, "email": "john.doe@acme.com", "persoEmail": null, "picture": null, "note": null, "companyName": "Acme", "companyWebsite": "https://acme.com", "industry": "Software", "linkedin": "https://www.linkedin.com/in/john-doe-acme", "twitter": null, "phone": null, "location": "Paris, France", "customAttribute1": null, "customAttribute20": null, "crmId": null }, "messages": [ { "messageChannel": "LINKEDIN", "messageBody": "Thanks for reaching out, let's talk next week.", "messageId": "6650a1b2c3d4e5f6a7b8c950", "conversationId": "6650a1b2c3d4e5f6a7b8c940", "createdAt": 1720000000000, "sent": false, "received": true } ] } ``` * `messageChannel`: `LINKEDIN` or `EMAIL`. `messageSubject` is only present for emails. * Fields without a value are omitted: `messageSubject` on LinkedIn, `attachments` when there is none, `campaignId` and `campaignName` outside campaigns. * `sent` / `received`: direction of the message. Both are `false` while an outgoing message is still being sent or failed. * `createdAt`: Unix timestamp in milliseconds. * `lead` holds `customAttribute1` to `customAttribute20` (shortened above) and `crmId` (HubSpot or Pipedrive ID). * Each item of `messages` has the same message fields as the root (without `lead`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.inboxWebhooks.create({
+	url: 'https://hooks.acme.com/lgm/inbox',
+	name: 'Inbox to CRM',
+	campaigns: ['6650a1b2c3d4e5f6a7b8c920'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | URL that receives the events. Must be a valid, publicly accessible URL accepting POST. |
+| `name` | `string` | Yes | Name of the webhook, returned as `key`. |
+| `description` | `string` | No | Accepted but not stored. |
+| `campaigns` | `string[]` | No | IDs of the campaigns to follow. Omit it to receive every campaign (`["all"]`). An empty array disables the webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Webhook ID, to use with *Delete inbox webhook*. |
+| `url` | `string \| null` | No | — |
+| `key` | `string \| null` | No | The `name` sent at creation. |
+| `type` | `string \| null` | No | — |
+| `campaigns` | `string[] \| null` | No | — |
+| `audiences` | `string[] \| null` | No | Always `["all"]`. |
+| `tags` | `string[] \| null` | No | Always empty. |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`inboxWebhooks.delete`
+
+Deletes an inbox webhook by its `webhookId`. Once deleted, no more inbox events are sent to its URL. The response is `{"success": true}` even when no webhook has this ID: check with *List inbox webhooks* if needed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.inboxWebhooks.delete({ webhookId: '1a2b3c4d-0000-4000-8000-00000000abcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | Webhook `id` returned at creation or by the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`inboxWebhooks.list`
+
+Lists the inbox webhooks configured in your workspace, with their IDs, names, target URLs and campaign filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.inboxWebhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  key?: string | null,
+  type?: string | null,
+  campaigns?: string[] | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,651 @@
+---
+title: "La Growth Machine API: Leads"
+sidebarTitle: "Leads"
+description: "La Growth Machine API reference for Leads: 9 `lagrowthmachine.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [La Growth Machine API reference](/plugins/lagrowthmachine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enrich
+
+`leads.enrich`
+
+Starts enrichment, which can cost up to 20 credits for a phone number, 5 for an email or full enrichment, or 1 for a LinkedIn profile. Poll leads.getEnrichment using the request ID. Sync waits up to 60 seconds. Webhook mode sends the result to the supplied HTTPS URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.leads.enrich({
+	firstname: 'John',
+	lastname: 'Doe',
+	companyName: 'Acme',
+	companyUrl: 'https://acme.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | No | ID of an existing lead. |
+| `linkedinUrl` | `string \| null` | No | HTTPS LinkedIn profile URL. |
+| `firstname` | `string` | No | Requires `lastname`. |
+| `lastname` | `string` | No | — |
+| `companyName` | `string` | No | — |
+| `companyUrl` | `string` | No | — |
+| `enrichType` | `EMAIL_ENRICH \| LINKEDIN_ENRICH \| FULL_ENRICH \| PHONE_ENRICH` | No | — |
+| `mode` | `polling \| sync \| webhook` | No | — |
+| `webhookUrl` | `string` | No | Public HTTPS URL. Required when `mode` is `webhook`. |
+| `source` | `api \| extension` | No | — |
+| `keepExistingPhone` | `boolean` | No | With `PHONE_ENRICH` and a `leadId`, keep the lead's current phone number. Set to `false` to search a new one and replace it with the number found. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `enrichRequestId` | `string \| null` | No | ID to poll with `GET /flow/leads/enrich/{enrichRequestId}` (UUID). |
+| `status` | `string \| null` | No | `pending` (polling), `accepted` (webhook), or the result in sync mode: `enriched`, `not_found`, `error`, `pending`. |
+| `email` | `string \| null` | No | — |
+| `emailStatus` | `string \| null` | No | Email status from the provider (e.g. `valid`, `catch_all`). |
+| `phone` | `string \| null` | No | — |
+| `linkedinProfile` | `object \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linkedinProfile full type">
+
+```text
+{
+  firstname?: string | null,
+  lastname?: string | null,
+  linkedinPublicId?: string | null,
+  linkedinLongPublicId?: string | null,
+  linkedinId?: string | null,
+  jobTitle?: string | null,
+  companyName?: string | null,
+  companyUrl?: string | null,
+  industry?: string | null,
+  location?: string | null,
+  shortBio?: string | null,
+  profilePicture?: string | null,
+  relationsCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEnrichment
+
+`leads.getEnrichment`
+
+Get the result for an enrichment request within 24 hours. A late email result after an expired synchronous request can consume up to 5 credits when retrieved.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.leads.getEnrichment({ enrichRequestId: '1a2b3c4d-0000-4000-8000-00000000abcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrichRequestId` | `string` | Yes | ID returned by `POST /flow/leads/enrich`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `emailStatus` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `linkedinProfile` | `object \| null` | No | LinkedIn profile fields (same shape as in `POST /flow/leads/enrich`). |
+| `provider` | `string \| null` | No | — |
+| `enrichedAt` | `number \| null` | No | Unix timestamp in milliseconds. |
+| `message` | `string \| null` | No | Why the result is incomplete, e.g. a late email could not be paid for. Present only in that case. |
+
+<AccordionGroup>
+<Accordion title="linkedinProfile full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importVisitor
+
+`leads.importVisitor`
+
+Native webhook for website visitor identification tools (RB2B, Warmly, Vector). Copy this URL into the tool's dashboard (for RB2B: Integration &gt; La Growth Machine): ``` https://apiv2.lagrowthmachine.com/flow/leads/visitors/{provider}/{audience}?apikey=YOUR_API_KEY ``` Each visitor identified by the tool is created (or updated) as a lead and added to the audience. Make sure to replace YOUR_API_KEY with your actual API key. The key is in the URL because these tools only accept a URL; the `Authorization` and `x-api-key` headers also work. ### The audience The last segment is the name of the audience (or its ID). If no audience has this name or ID, an audience with this name is created. Defaults used in the tools' setup: `RB2B_Website_Visitor`, `Warmly_Website_Visitors`, `Vector_Website_Visitors`. Spaces are allowed, URL-encoded: `High%20Intent%20Visitors`. ### Mapping to lead fields The body is the tool's own payload. Fields are mapped as below; other fields are ignored. The visitor must have at least a LinkedIn URL or an email, or a first name, last name and company (name or website). Once mapped, the lead must weigh at most 66 KB; fields that are not mapped do not count. The request body itself is limited to 1 MB. RB2B ```json { "LinkedIn URL": "linkedinUrl", "First Name": "firstname", "Last Name": "lastname", "Title": "jobTitle", "Company Name": "companyName", "Business Email": "proEmail", "Website": "companyUrl", "Industry": "industry", "Employee Count": "customAttribute1", "Estimate Revenue": "customAttribute2", "City": "location", "State": "customAttribute3", "Zipcode": "customAttribute4", "Seen At": "customAttribute5", "Referrer": "customAttribute6", "Captured URL": "customAttribute7", "Tags": "customAttribute8" } ``` Warmly ```json { "LinkedIn URL": "linkedinUrl", "Business Email": "proEmail", "First Name": "firstname", "Last Name": "lastname", "Title": "jobTitle", "City": "location", "State": "customAttribute3", "Country": "customAttribute4", "Company Name": "companyName", "Seen At": "customAttribute5", "Website": "companyUrl", "Industry": "industry", "Employee Count": "customAttribute1", "Estimate Revenue": "customAttribute2", "Referrer": "customAttribute6", "Session Identification Confidence": "customAttribute8", "Pages Viewed": "customAttribute7" } ``` Vector ```json { "contact.first_name": "firstname", "contact.last_name": "lastname", "contact.email": "proEmail", "contact.title": "jobTitle", "contact.company": "companyName", "contact.linkedin_url": "linkedinUrl", "segment.id": "customAttribute1", "segment.name": "customAttribute2" } ``` All values are stored as strings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.leads.importVisitor({
+	provider: 'rb2b',
+	audienceId: 'RB2B_Website_Visitor',
+	'LinkedIn URL': 'https://www.linkedin.com/in/john-doe-acme',
+	'First Name': 'John',
+	'Last Name': 'Doe',
+	Title: 'Head of Sales',
+	'Company Name': 'Acme',
+	'Business Email': 'john.doe@acme.com',
+	Website: 'https://acme.com',
+	Industry: 'Software',
+	'Employee Count': 60,
+	'Estimate Revenue': '$10M rev',
+	City: 'Austin',
+	State: 'Texas',
+	Zipcode: '73301',
+	'Seen At': '2024-01-01T12:34:56.000Z',
+	Referrer: 'https://www.google.com',
+	'Captured URL': 'https://acme.com/pricing',
+	Tags: 'Hot Pages, Hot Leads',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `rb2b \| warmly \| vector` | Yes | The visitor identification tool. |
+| `audienceId` | `string` | Yes | Name of the audience (matched first) or its ID. Created with this name if it does not exist. URL-encode spaces. |
+| `LinkedIn URL` | `string` | No | RB2B, Warmly. |
+| `First Name` | `string` | No | RB2B, Warmly. |
+| `Last Name` | `string` | No | RB2B, Warmly. |
+| `Title` | `string` | No | RB2B, Warmly. |
+| `Company Name` | `string` | No | RB2B, Warmly. |
+| `Business Email` | `string` | No | RB2B, Warmly. |
+| `Website` | `string` | No | RB2B, Warmly. |
+| `Industry` | `string` | No | RB2B, Warmly. |
+| `Employee Count` | `string \| number` | No | RB2B, Warmly. |
+| `Estimate Revenue` | `string` | No | RB2B, Warmly. |
+| `City` | `string` | No | RB2B, Warmly. |
+| `State` | `string` | No | RB2B, Warmly. |
+| `Zipcode` | `string` | No | RB2B. |
+| `Country` | `string` | No | Warmly. |
+| `Seen At` | `string` | No | RB2B, Warmly. |
+| `Referrer` | `string` | No | RB2B, Warmly. |
+| `Captured URL` | `string` | No | RB2B. |
+| `Tags` | `string` | No | RB2B. |
+| `Session Identification Confidence` | `string` | No | Warmly. |
+| `Pages Viewed` | `string \| number` | No | Warmly. |
+| `contact` | `object` | No | Vector. |
+| `segment` | `object` | No | Vector. |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  title?: string,
+  company?: string,
+  linkedin_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="segment full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | What happened to the lead (`merged` = merged into an existing duplicate). |
+| `isNewLead` | `boolean \| null` | No | `true` when `status` is `created`. |
+
+
+
+---
+
+## listConversations
+
+`leads.listConversations`
+
+Returns all inbox conversations associated with a specific lead. Read the messages of a conversation with `GET /flow/conversations/{conversationId}/messages`. If your plan does not include the Inbox, `lastMessagePreview` only gives the number of messages (e.g. `3 messages`), and `restricted` says why when the lead has replied in at least one conversation. When your key targets another of your workspaces with `x-lgm-workspace`, only the conversations of identities your role there can read are returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.leads.listConversations({ leadId: '64b7f0c2a1d3e4f5a6b7c8d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | Yes | The lead ID (24-char hex ObjectId). |
+| `identityId` | `string` | No | Filter conversations by identity ID (24-char hex ObjectId). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Number of conversations returned. |
+| `restricted` | `object \| null` | No | Present only when your plan does not include the Inbox and the lead has replied in at least one conversation. The replies are hidden. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  identityId?: string | null,
+  status?: string | null,
+  lastMessageAt?: string | null,
+  lastMessagePreview?: string | null,
+  leadReplied?: boolean | null,
+  channel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="restricted full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`leads.listLogs`
+
+Returns a paginated list of activity logs for a specific lead, most recent first. `total` is the number of logs before pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.leads.listLogs({ leadId: '64b7f0c2a1d3e4f5a6b7c8d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | Yes | The lead ID (24-char hex ObjectId). |
+| `identityId` | `string` | No | Filter logs by identity ID (24-char hex ObjectId). |
+| `skip` | `number` | No | Number of logs to skip. |
+| `limit` | `number` | No | Max logs to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Total number of logs for the lead. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  status?: string | null,
+  channel?: string | null,
+  message?: string | null,
+  createdAt?: string | null,
+  campaignId?: string | null,
+  stepId?: string | null,
+  templateId?: string | null,
+  reply?: boolean | null,
+  personalizedMessage?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFromAudiences
+
+`leads.removeFromAudiences`
+
+Removes a lead from one or more audiences. ### Body - `audience` (required) — `"all"`, an audience name or ID, or an array of names or IDs. - At least one lead identifier: `crm_id`, `proEmail`, `persoEmail`, `linkedinUrl`, `twitter`, or `firstname` + `lastname` + (`companyName` or `companyUrl`). `leadId` is not accepted here. If the lead is not present in the audience, the operation is silently ignored. A single audience name that does not exist returns 404; unknown names in an array are ignored. Removing the lead ends the running or paused campaigns that use these audiences for it, and deletes its own message versions in every campaign that uses them (see lead messages). The request body may not exceed 1 MB (`413`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.leads.removeFromAudiences({
+	audience: ['My audience'],
+	proEmail: 'john.doe@acme.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience` | `string \| string[]` | Yes | `all`, an audience name or ID, or an array of them. |
+| `crm_id` | `string` | No | — |
+| `firstname` | `string` | No | — |
+| `lastname` | `string` | No | — |
+| `persoEmail` | `string` | No | — |
+| `proEmail` | `string` | No | — |
+| `linkedinUrl` | `string` | No | — |
+| `twitter` | `string` | No | — |
+| `companyName` | `string` | No | — |
+| `companyUrl` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+
+
+
+---
+
+## search
+
+`leads.search`
+
+Searches for a lead in the authenticated workspace and returns the first match, with the campaigns it is involved in and its most recent activity. ### Query params — at least one criterion required - `leadId` — direct lookup by id - `crmId` — direct lookup by external CRM id - `linkedinUrl` / `linkedinId` / `linkedinPublicId` / `linkedinLongPublicId` — LinkedIn lookup - `email` — lookup by email (pro or perso) - `firstname` + `lastname` + (`companyName` or `companyUrl`) — first and last name alone do not match ### Matching priority 1. `leadId` 2. `crmId` 3. Any of the other criteria: the first lead matching at least one of them is returned. ### Response - `lead` — the matched lead, with `involvedCampaigns`: running, paused or canceled campaigns whose audience contains the lead. - `recentLogs` — the most recent successful action per campaign (up to 20 campaigns). - `lead.reply` — the lead's last reply. When your key targets another of your workspaces with `x-lgm-workspace`, its `content` is empty if your role there cannot read the replies of that identity. Returns 404 when no lead matches.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.leads.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | No | Lead id (24 chars). |
+| `crmId` | `string` | No | Contact id in the connected CRM. |
+| `firstname` | `string` | No | Lead firstname (with `lastname` and `companyName` or `companyUrl`). |
+| `lastname` | `string` | No | Lead lastname. |
+| `companyName` | `string` | No | Lead company name. |
+| `companyUrl` | `string` | No | Lead company URL. |
+| `linkedinUrl` | `string` | No | Lead LinkedIn profile URL (with or without trailing slash). |
+| `linkedinId` | `string` | No | Lead LinkedIn numeric id. |
+| `linkedinPublicId` | `string` | No | Lead LinkedIn public id (slug). |
+| `linkedinLongPublicId` | `string` | No | Lead LinkedIn long public id. |
+| `email` | `string` | No | Lead email (pro or perso). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `lead` | `object \| null` | No | The lead record. Main fields are listed; other internal fields may be present. |
+| `recentLogs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lead full type">
+
+```text
+{
+  id?: string | null,
+  firstname?: string | null | null,
+  lastname?: string | null | null,
+  gender?: string | null | null,
+  companyName?: string | null | null,
+  companyUrl?: string | null | null,
+  jobTitle?: string | null | null,
+  location?: string | null | null,
+  industry?: string | null | null,
+  shortBio?: string | null | null,
+  linkedinUrl?: string | null | null,
+  linkedinId?: number | null | null,
+  linkedinLongPublicId?: string | null | null,
+  salesNavUrl?: string | null | null,
+  profilePicture?: string | null | null,
+  twitter?: string | null | null,
+  proEmail?: string | null | null,
+  persoEmail?: string | null | null,
+  phone?: string | null | null,
+  relationsCount?: number | null | null,
+  note?: string | null | null,
+  reply?: {
+    repliedAt?: number | null,
+    content?: string | null,
+    identityId?: string | null,
+    channel?: string | null
+  } | null,
+  audiences?: string[] | null,
+  involvedCampaigns?: {
+    _id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    launchedAt?: number | null,
+    tag?: string | null
+  }[] | null,
+  enrichStatus?: string | null | null,
+  createdAt?: number | null,
+  modifiedAt?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recentLogs full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  date?: number | null,
+  channel?: string | null,
+  campaignId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`leads.updateStatus`
+
+Use this endpoint for updating lead status in campaign. You need to specify at least one Lead field (persoEmail, proEmail, linkedinUrl, twitter, crm_id) or firstname + lastname + (companyUrl or companyName), or you can specify its ID in the body with the param `leadId`. ### Campaigns `campaign` is a campaign name or ID, an array of them, or `"all"` for every non-stopped campaign whose audience contains the lead. Campaigns that are stopped or do not contain the lead are skipped; when none matches, `logs` is empty. ### Statuses - `PAUSED`, `RESUME` — pause or resume the lead in the campaign. - `STOPPED` — end the campaign for the lead. - `CONVERTED` — mark the lead as converted and end the campaign. - `SUBSCRIBED` — resubscribe a lead that was unsubscribed. - A lead tag: `NOT_ACTIVATED`, `SKIPPED`, `ACTIVATED`, `ENRICHED`, `CONTACTED`, `COMPLETED_WITHOUT_REPLY`, `TO_QUALIFY`, `OUT_OF_OFFICE`, `WRONG_TIMING`, `INTERESTED`, `NOT_INTERESTED`, `CALL_BOOKED`, `NEGOTIATING`, `READY_TO_BUY`, `CONVERTED`, `UNSUBSCRIBED`, `WRONG_TARGET`, `ALREADY_EQUIPPED`. Tagging the lead `INTERESTED`, `CALL_BOOKED`, `NEGOTIATING`, `READY_TO_BUY` or `CONVERTED` also converts it; `TO_QUALIFY`, `WRONG_TIMING`, `UNSUBSCRIBED`, `WRONG_TARGET`, `NOT_INTERESTED` or `ALREADY_EQUIPPED` also ends the campaign for it. - Aliases: `COMPLETED_NO_REPLY` (= `COMPLETED_WITHOUT_REPLY`), `REPLIED` (= `TO_QUALIFY`), `CANNOT_CONTACT` (= `UNSUBSCRIBED`). The qualification statuses `INTERESTED`, `CALL_BOOKED`, `NEGOTIATING`, `READY_TO_BUY`, `WRONG_TARGET`, `NOT_INTERESTED` and `ALREADY_EQUIPPED` need a plan that includes lead qualification; otherwise the call is refused with a `403`. `CONVERTED` and `UNSUBSCRIBED` are always accepted. Every status that ends the campaign for the lead (`STOPPED`, `CONVERTED` and the tags above that convert it or end the campaign) also deletes the lead's own message versions in that campaign (see lead messages). The request body may not exceed 1 MB (`413`). `memberEmail` picks the member on whose behalf a `SUBSCRIBED` change is made (default: the workspace owner); `from` (`lead` or `member`) records who asked for it. More information: https://www.youtube.com/watch?v=s4jevOQR4aY (https://www.youtube.com/watch?v=s4jevOQR4aY).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.leads.updateStatus({ campaign: 'Q1 outreach', status: 'PAUSED', proEmail: 'john.doe@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign` | `string \| string[]` | Yes | Campaign name or ID, array of them, or `all`. |
+| `status` | `RESUME \| PAUSED \| STOPPED \| CONVERTED \| SUBSCRIBED \| COMPLETED_NO_REPLY \| REPLIED \| CANNOT_CONTACT \| NOT_ACTIVATED \| SKIPPED \| ACTIVATED \| ENRICHED \| CONTACTED \| COMPLETED_WITHOUT_REPLY \| TO_QUALIFY \| UNSUBSCRIBED \| OUT_OF_OFFICE \| WRONG_TIMING \| INTERESTED \| NOT_INTERESTED \| CALL_BOOKED \| NEGOTIATING \| READY_TO_BUY \| WRONG_TARGET \| ALREADY_EQUIPPED` | Yes | — |
+| `leadId` | `string` | No | — |
+| `crm_id` | `string` | No | — |
+| `firstname` | `string` | No | — |
+| `lastname` | `string` | No | — |
+| `persoEmail` | `string` | No | — |
+| `proEmail` | `string` | No | — |
+| `linkedinUrl` | `string` | No | — |
+| `twitter` | `string` | No | — |
+| `companyName` | `string` | No | — |
+| `companyUrl` | `string` | No | — |
+| `memberEmail` | `string` | No | Member on whose behalf a `SUBSCRIBED` change is made. |
+| `from` | `lead \| member` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `logs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  campaign?: string | null,
+  leadUpdated?: boolean | null,
+  leadStatus?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`leads.upsert`
+
+Creates a lead (or updates it when it already exists). ### Identifying the lead At least one of the following is required: `leadId`, `proEmail`, `persoEmail`, `linkedinUrl`, `twitter`, `crm_id`, OR `firstname` + `lastname` + (`companyName` or `companyUrl`). - With `leadId`, that exact lead is updated (404 if it does not exist). - Otherwise the lead is matched against existing leads on these identifiers. A duplicate is merged or ignored depending on the workspace's "merge duplicate leads" setting; the response `message` says which. ### Audience `audience` (optional) is the name (or ID) of the target audience. If no audience matches, a new one is created. If omitted, the lead is created with no audience. ### Profile fields All optional, max 255 characters unless specified: `firstname`, `lastname`, `gender` (`man`|`woman`), `bio` (max 5000), `companyName`, `companyUrl`, `jobTitle`, `profilePicture`, `linkedinUrl`, `twitter`, `proEmail`, `persoEmail`, `industry`, `phone`, `crm_id`, `location`, `relationsCount` (integer). `crm_id` links the lead to a contact of the CRM connected to the workspace (HubSpot or Pipedrive). ### Custom fields `customAttribute1`…`customAttribute20` (string, max 2500). ### Note `note` (string, max 1500) — free-text note displayed on the lead profile. Providing it replaces the existing note; omitting it keeps it. ### Options - `excludeContactedLeads` (boolean, default `false`) — when `true`, a lead already contacted in one of your campaigns is ignored (nothing is created nor updated). - `enrichData` (object) — enrichment data already available on the caller side, keyed by field name. - `enrichStatus` (string). Empty values (`""`, `null`, `0`, `false`) are ignored. ### Size A lead may weigh at most 68,124 characters once serialized as JSON, empty values excluded (about 66 KB; a newline or a quote inside a value counts as 2 characters). A heavier lead is refused with a `400` before its fields are checked. The request body itself may not exceed 1 MB (`413`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.leads.upsert({
+	audience: 'My audience',
+	firstname: 'John',
+	lastname: 'Doe',
+	proEmail: 'john.doe@acme.com',
+	companyName: 'Acme',
+	jobTitle: 'Head of Sales',
+	customAttribute1: 'Met at the Acme conference',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience` | `string` | No | Name (or ID) of the target audience, created if it does not exist. |
+| `leadId` | `string` | No | ID of an existing lead to update. |
+| `firstname` | `string` | No | — |
+| `lastname` | `string` | No | — |
+| `gender` | `man \| woman` | No | — |
+| `bio` | `string` | No | — |
+| `note` | `string` | No | Free-text note shown on the lead profile. Replaces the existing note. |
+| `companyName` | `string` | No | — |
+| `companyUrl` | `string` | No | — |
+| `jobTitle` | `string` | No | — |
+| `profilePicture` | `string` | No | URL of the profile picture. |
+| `linkedinUrl` | `string` | No | — |
+| `twitter` | `string` | No | — |
+| `proEmail` | `string` | No | — |
+| `persoEmail` | `string` | No | — |
+| `industry` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `crm_id` | `string` | No | Contact ID in the connected CRM. |
+| `location` | `string` | No | — |
+| `relationsCount` | `number` | No | — |
+| `excludeContactedLeads` | `boolean` | No | — |
+| `enrichData` | `object` | No | Enrichment data keyed by field name. |
+| `enrichStatus` | `string` | No | — |
+| `customAttribute1` | `string` | No | Lead custom attribute 1. |
+| `customAttribute2` | `string` | No | Lead custom attribute 2. |
+| `customAttribute3` | `string` | No | Lead custom attribute 3. |
+| `customAttribute4` | `string` | No | Lead custom attribute 4. |
+| `customAttribute5` | `string` | No | Lead custom attribute 5. |
+| `customAttribute6` | `string` | No | Lead custom attribute 6. |
+| `customAttribute7` | `string` | No | Lead custom attribute 7. |
+| `customAttribute8` | `string` | No | Lead custom attribute 8. |
+| `customAttribute9` | `string` | No | Lead custom attribute 9. |
+| `customAttribute10` | `string` | No | Lead custom attribute 10. |
+| `customAttribute11` | `string` | No | Lead custom attribute 11. |
+| `customAttribute12` | `string` | No | Lead custom attribute 12. |
+| `customAttribute13` | `string` | No | Lead custom attribute 13. |
+| `customAttribute14` | `string` | No | Lead custom attribute 14. |
+| `customAttribute15` | `string` | No | Lead custom attribute 15. |
+| `customAttribute16` | `string` | No | Lead custom attribute 16. |
+| `customAttribute17` | `string` | No | Lead custom attribute 17. |
+| `customAttribute18` | `string` | No | Lead custom attribute 18. |
+| `customAttribute19` | `string` | No | Lead custom attribute 19. |
+| `customAttribute20` | `string` | No | Lead custom attribute 20. |
+
+<AccordionGroup>
+<Accordion title="enrichData full type">
+
+```text
+Record<string, {
+  status: string,
+  found?: string | number | null,
+  provider?: string,
+  date?: number,
+  errorDataMessage?: string,
+  errorStatus?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `message` | `string \| null` | No | What happened to the lead and to the audience. |
+| `leadId` | `string \| null` | No | ID of the created or updated lead. Absent when the lead was skipped by `excludeContactedLeads`. |
+
+
+
+---

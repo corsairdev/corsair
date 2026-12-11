@@ -1,0 +1,1469 @@
+---
+title: "La Growth Machine API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "La Growth Machine API reference for Campaigns: 22 `lagrowthmachine.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [La Growth Machine API reference](/plugins/lagrowthmachine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## duplicate
+
+`campaigns.duplicate`
+
+Creates a new draft copy of a campaign: its sequence and every step's message (with new message IDs). The copy is created with status `READY` and is not launched. Works with: - your own campaigns (IDs from `GET /campaigns`): the copy keeps the source identity, audience and language; - public catalog templates (IDs from `GET /campaigns/public`): the copy uses the last identity you used, your last language for that identity and no audience. In a workspace with auto-enrichment, the copy of a campaign that only used the legacy *Enrich Leads* setting gets auto-enrichment of LinkedIn data and verified emails instead (see `preEnrich` in `GET /campaigns/{campaignId}`). The copy is named after the source campaign followed by a number (for example `Acme outbound Q4 12`). Duplicating a campaign with a custom sequence requires a plan that includes custom sequences. Typical flow: duplicate the campaign, read its messages with `GET /campaigns/{campaignId}/messages`, then rewrite them with `POST /campaigns/{campaignId}/messages/{templateId}`, set the audience and identity with `POST /campaigns/{campaignId}/settings`, then launch it with `POST /campaigns/{campaignId}/launch`. This endpoint takes no request body. Unknown query parameters are rejected with a `400`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.duplicate({ campaignId: '64b7f0c2a1d3e4f5a6b7c8d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | ID of the campaign to duplicate (24-character hex string). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## duplicateShared
+
+`campaigns.duplicateShared`
+
+Copies a campaign shared with an access code into your workspace, as a new draft campaign (status `READY`, not launched, no audience). The copy uses the last identity you used and your last language for that identity. Your workspace needs at least one identity. Then edit its messages like any of your campaigns. This endpoint takes no request body.
+
+**Risk:** `write`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.duplicateShared({ code: '9f3c2a1b7e6d5c4b3a291807-acmeOutboundQ4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | The access code received from the campaign owner. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Use this endpoint to get one campaign: its status, audience, sending identity and settings. This endpoint takes no query parameter: any query parameter is rejected with a `404` error.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.get({ campaignId: '65a1b2c3d4e5f60718293a4b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | Campaign ID (24-character hex string). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `campaign` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  language?: string | null,
+  createdAt?: number | null,
+  modifiedAt?: number | null | null,
+  launchedAt?: number | null | null,
+  userId?: string | null,
+  status?: string | null,
+  audienceName?: string | null,
+  audienceSize?: number | null,
+  channels?: string[] | null,
+  identityId?: string | null,
+  identityFirstname?: string | null,
+  identityLastname?: string | null,
+  launchedByMemberId?: string | null | null,
+  converted?: number | null,
+  activated?: number | null,
+  hubspot?: boolean | null,
+  pipedrive?: boolean | null,
+  enrich?: boolean | null,
+  preEnrichActivated?: boolean | null,
+  preEnrich?: {
+    linkedinEnrich?: boolean | null,
+    emailEnrich?: boolean | null,
+    phoneEnrich?: boolean | null
+  } | null,
+  autoRescheduleOutOfOffice?: boolean | null,
+  ignoreEmojiOnlyReply?: boolean | null,
+  objective?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShared
+
+`campaigns.getShared`
+
+Returns a preview of a campaign shared with an access code: name, description, language, the inventory of sequence actions and the content of its messages. Use it to review a shared campaign before copying it with `POST /campaigns/duplicate/accessible/{code}`. Leading and trailing spaces in the code are ignored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.getShared({ code: '9f3c2a1b7e6d5c4b3a291807-acmeOutboundQ4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | The access code received from the campaign owner. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null | null,
+  language?: string | null,
+  stepCount?: number | null,
+  actions?: {
+    type?: string | null,
+    channel?: string | null | null,
+    count?: number | null
+  }[] | null,
+  messages?: {
+    type?: string | null,
+    channel?: string | null,
+    subjectHtml?: string | null,
+    contentHtml?: string | null,
+    subjectNewHtml?: string | null,
+    newHtml?: string | null
+  }[] | null,
+  callScriptCount?: number | null,
+  voiceMessageCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStats
+
+`campaigns.getStats`
+
+Use this endpoint to get the stats of one campaign: audience, replies, LinkedIn relations, per-channel metrics, lead statuses and per-message (template) metrics. All `...Percent` fields are integers between 0 and 100. If your plan does not include lead qualification, the detailed `status.won` and `status.lost` counters and percentages are returned as `0` (only their `total` is kept). This endpoint takes no query parameter: any query parameter is rejected with a `404` error.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.getStats({ campaignId: '65a1b2c3d4e5f60718293a4b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | Campaign ID (24-character hex string). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `engagementStats` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="engagementStats full type">
+
+```text
+{
+  campaignId?: string | null,
+  objective?: string | null | null,
+  audienceSize?: number | null,
+  notActivated?: number | null,
+  converted?: number | null,
+  completed?: number | null,
+  started?: number | null,
+  skipped?: number | null,
+  skippedPercent?: number | null,
+  replies?: {
+    contacted?: number | null,
+    replied?: number | null,
+    linkedinContacted?: number | null,
+    emailContacted?: number | null,
+    linkedinReplied?: number | null,
+    emailReplied?: number | null,
+    contactedPercent?: number | null,
+    totalReplyPercent?: number | null,
+    contactedReplyPercent?: number | null,
+    linkedinContactedReplyPercent?: number | null,
+    emailContactedReplyPercent?: number | null
+  } | null,
+  relations?: {
+    activated?: boolean | null,
+    requestSent?: number | null,
+    relations?: number | null,
+    newRelations?: number | null,
+    alreadyConnected?: number | null,
+    requestSentPercent?: number | null,
+    relationsPercent?: number | null,
+    totalRelationsPercent?: number | null,
+    newRelationsPercent?: number | null,
+    alreadyConnectedPercent?: number | null
+  } | null,
+  channel?: {
+    email?: {
+      activated?: boolean | null,
+      sent?: number | null,
+      received?: number | null,
+      opened?: number | null,
+      replied?: number | null,
+      clicked?: number | null,
+      bounced?: number | null,
+      won?: number | null,
+      sentPercent?: number | null,
+      receivedPercent?: number | null,
+      openedPercent?: number | null,
+      repliedPercent?: number | null,
+      clickedPercent?: number | null,
+      bouncedPercent?: number | null,
+      wonPercent?: number | null
+    } | null,
+    linkedin?: {
+      activated?: boolean | null,
+      contactRequest?: {
+        activated?: boolean | null,
+        sent?: number | null,
+        newRelations?: number | null,
+        alreadyContact?: number | null,
+        sentPercent?: number | null,
+        newRelationsPercent?: number | null,
+        alreadyContactPercent?: number | null
+      } | null,
+      message?: {
+        sent?: number | null,
+        replied?: number | null,
+        won?: number | null,
+        sentPercent?: number | null,
+        repliedPercent?: number | null,
+        wonPercent?: number | null
+      } | null
+    } | null,
+    twitter?: {
+      activated?: boolean | null,
+      sent?: number | null,
+      retweet?: number | null,
+      favorited?: number | null,
+      followed?: number | null,
+      followBack?: number | null,
+      followedPercent?: number | null,
+      followBackPercent?: number | null
+    } | null,
+    enrich?: {
+      activated?: boolean | null,
+      proUpgrade?: boolean | null,
+      businessUpgrade?: boolean | null,
+      enriched?: number | null,
+      enrichedPercent?: number | null,
+      found?: {
+        profile?: number | null,
+        profileSearch?: number | null,
+        website?: number | null,
+        proEmail?: number | null,
+        persoEmail?: number | null,
+        phone?: number | null,
+        companyPhone?: number | null,
+        twitter?: number | null,
+        profilePercent?: number | null,
+        profileSearchPercent?: number | null,
+        profileOnProfileSearchPercent?: number | null,
+        websitePercent?: number | null,
+        proEmailPercent?: number | null,
+        persoEmailPercent?: number | null,
+        phonePercent?: number | null,
+        companyPhonePercent?: number | null | null,
+        twitterPercent?: number | null
+      } | null
+    } | null,
+    call?: {
+      activated?: boolean | null,
+      contacted?: number | null,
+      decisive?: number | null,
+      unreachable?: number | null,
+      won?: number | null,
+      decisivePercent?: number | null,
+      unreachablePercent?: number | null
+    } | null
+  } | null,
+  status?: {
+    activated?: {
+      total?: number | null,
+      activated?: number | null,
+      enriched?: number | null,
+      contacted?: number | null,
+      completed?: number | null,
+      outOfOffice?: number | null,
+      notActivated?: number | null,
+      activatedPercent?: number | null,
+      enrichedPercent?: number | null,
+      contactedPercent?: number | null,
+      completedPercent?: number | null,
+      audiencePercent?: number | null,
+      contactedAudiencePercent?: number | null,
+      outOfOfficePercent?: number | null,
+      notActivatedPercent?: number | null
+    } | null,
+    replied?: {
+      total?: number | null,
+      toQualify?: number | null,
+      wrongTiming?: number | null,
+      toReview?: number | null,
+      toCall?: number | null,
+      inviteNote?: number | null,
+      customMessage?: number | null,
+      toQualifyPercent?: number | null,
+      wrongTimingPercent?: number | null,
+      audiencePercent?: number | null,
+      activatedPercent?: number | null,
+      contactedPercent?: number | null,
+      toReviewPercent?: number | null,
+      inviteNotePercent?: number | null,
+      customMessagePercent?: number | null
+    } | null,
+    won?: {
+      total?: number | null,
+      interested?: number | null,
+      callBooked?: number | null,
+      negotiating?: number | null,
+      readyToBuy?: number | null,
+      converted?: number | null,
+      interestedPercent?: number | null,
+      callBookedPercent?: number | null,
+      negotiatingPercent?: number | null,
+      readyToBuyPercent?: number | null,
+      convertedPercent?: number | null,
+      audiencePercent?: number | null,
+      repliedPercent?: number | null
+    } | null,
+    lost?: {
+      total?: number | null,
+      wrongTarget?: number | null,
+      notInterested?: number | null,
+      alreadyEquipped?: number | null,
+      unsubscribed?: number | null,
+      wrongTargetPercent?: number | null,
+      notInterestedPercent?: number | null,
+      alreadyEquippedPercent?: number | null,
+      unsubscribedPercent?: number | null,
+      audiencePercent?: number | null,
+      repliedPercent?: number | null
+    } | null
+  } | null,
+  templates?: {
+    templateId?: string | null | null,
+    name?: string | null,
+    type?: string | null | null,
+    channel?: string | null | null,
+    createdAt?: number | null | null,
+    position?: number | null,
+    newHtml?: string | null,
+    subjectNewHtml?: string | null,
+    note?: string | null,
+    isCustomMessage?: boolean | null,
+    sent?: number | null,
+    opened?: number | null,
+    clicked?: number | null,
+    replied?: number | null,
+    bounced?: number | null,
+    won?: number | null,
+    openedPercent?: number | null,
+    clickedPercent?: number | null,
+    repliedPercent?: number | null,
+    bouncedPercent?: number | null,
+    alternatives?: {
+    }[] | null,
+    alternativeWinner?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## launch
+
+`campaigns.launch`
+
+Use this endpoint to launch a campaign that has never been launched (status `READY`), for example a copy made with _Duplicate Campaign_ once its audience, identity and messages are set. The campaign switches to `RUNNING` and the leads of its audience are started in the background. To pause or resume a campaign afterwards, use _Update Campaign Status_. The call is not idempotent: launching a campaign that is not `READY` returns a `400` error (`CAMPAIGN_ALREADY_LAUNCHED`, with its current `status`) and nothing is changed. Any request body is ignored. ### Before the launch The campaign is checked first, and every problem found is returned at once in `errors`, each with its code: * `AUDIENCE_MISSING`: no audience is selected (set one with _Update Campaign_, `audienceId`). * `AUDIENCE_EMPTY`: the audience has no lead and no import in progress. * `SEQUENCE_START_NOT_CONNECTED`: the Start block of the sequence leads to no step. * `STEPS_WITHOUT_CONTENT`: some steps have no message, voice recording or call script yet; `stepIds` lists them (see _Get Campaign Steps_). * `NO_SENDER_EMAIL_ADDRESS`: the sequence has email steps but the campaign has no sender email address. * `SENDER_EMAIL_ADDRESS_DISCONNECTED`: a sender email address of the campaign is disconnected. * `IDENTITY_NOT_CONNECTED_TO_LINKEDIN`: the campaign uses LinkedIn (LinkedIn steps or the legacy `enrich` setting) but its identity is not connected to LinkedIn, or must be reconnected in the app. * `LINKEDIN_INVITE_NOTE_NOT_AVAILABLE`: the sequence sends connection requests with a note, which a LinkedIn Basic account cannot send. Then the rules of your plan apply, one refusal at a time: `IDENTITY_PAYMENT_ISSUE`, `CRM_NOT_AVAILABLE`, `CUSTOM_CAMPAIGN_NOT_AVAILABLE`, `CUSTOM_MESSAGES_NOT_AVAILABLE`, `AB_TESTING_NOT_AVAILABLE` (an A/B step counts only when both its versions are active). Last, `IDENTITY_WITHOUT_CLONED_VOICE` refuses a campaign with AI voice messages whose identity has no cloned voice (`stepIds` lists those steps). Rely on the codes rather than on the messages, which can change. The response returns the id, name, new status and launch date of the campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.launch({ campaignId: '65a1b2c3d4e5f60718293a4b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | Campaign ID (24-character hex string). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  launchedAt?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leadMessages.delete
+
+`campaigns.leadMessages.delete`
+
+Beta. Deletes the version written for one lead on one step: the lead gets the step's shared message again. Only a version still to send (`TO_SEND`) can be deleted. A version already handed over, unused, being sent right now, or whose task waits in the inbox is refused with the reason. To replace the text instead, write it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.leadMessages.delete({ campaignId: '65a1b2c3d4e5f60718293a4b', stepId: 'node-4', leadId: '65a1b2c3d4e5f60718293a02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | ID of the campaign (24-character hex string). |
+| `stepId` | `string` | Yes | ID of the step, the `stepId` returned by _Get Campaign Steps_. |
+| `leadId` | `string` | Yes | ID of the lead (24-character hex string). The lead must be in the campaign's audience. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaignId?: string | null,
+  stepId?: string | null,
+  leadId?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leadMessages.get
+
+`campaigns.leadMessages.get`
+
+Beta. Reads the version written for one lead on one step: its text and what became of it. When the version is `SENT`, `sentMessage` and `sentSubject` hold the text handed over, variables filled. A version `SENT` or `UNUSED` stays readable 10 days after `endedAt`, then the call returns `404`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.leadMessages.get({ campaignId: '65a1b2c3d4e5f60718293a4b', stepId: 'node-4', leadId: '65a1b2c3d4e5f60718293a02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | ID of the campaign (24-character hex string). |
+| `stepId` | `string` | Yes | ID of the step, the `stepId` returned by _Get Campaign Steps_. |
+| `leadId` | `string` | Yes | ID of the lead (24-character hex string). The lead must be in the campaign's audience. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaignId?: string | null,
+  stepId?: string | null,
+  leadId?: string | null,
+  stepType?: string | null,
+  status?: string | null,
+  newHtml?: string | null,
+  subjectNewHtml?: string | null | null,
+  writtenAt?: string | null,
+  endedAt?: string | null | null,
+  sentMessage?: string | null | null,
+  sentSubject?: string | null | null,
+  abTest?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leadMessages.list
+
+`campaigns.leadMessages.list`
+
+Beta. Lists the leads that have their own version of a step's message, oldest written first, with the state of each version. The text is not returned: read one version with _Get a lead's message on a step_. - `TO_SEND`: the version will be sent to the lead instead of the step's shared message. - `SENT`: the version has been handed over: sent by the step, or used to pre-fill the lead's task when the step is in manual validation. - `UNUSED`: the step passed for the lead without the version (A/B step, invitation without a note, feature no longer available on the workspace, step type changed, or step ended without sending). Versions that are `SENT` or `UNUSED` stay listed for 10 days after `endedAt`, then disappear. Rewriting a version moves it to the end of the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.leadMessages.list({ campaignId: '65a1b2c3d4e5f60718293a4b', stepId: 'node-4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | ID of the campaign (24-character hex string). |
+| `stepId` | `string` | Yes | ID of the step, the `stepId` returned by _Get Campaign Steps_. |
+| `limit` | `number` | No | Rows per page, from 1 to 500. |
+| `cursor` | `string` | No | The `nextCursor` of the previous page. Omit it for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Number of versions listed on the step, all pages included. |
+| `nextCursor` | `string \| null \| null` | No | Pass it as `cursor` to get the next page, `null` on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  leadId?: string | null,
+  status?: string | null,
+  writtenAt?: string | null,
+  endedAt?: string | null | null,
+  abTest?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leadMessages.upsert
+
+`campaigns.leadMessages.upsert`
+
+Beta. Requires the custom messages feature, included in the Pro and Ultimate plans: without it, the call is refused with `400`. Writes, or rewrites, the version of one step's message for one lead. When the step runs for this lead, this text is sent instead of the step's shared message; every other lead keeps the shared message. Works on email steps, LinkedIn message steps and LinkedIn invitations that carry a note. The `stepId` comes from _Get Campaign Steps_. - Format. `newHtml` uses the same format as the edit message endpoint. Its variables (`<var name="firstname"/>`…) are filled for the lead when the step runs. - Subject. On an email step, `subjectNewHtml` replaces the shared subject for this lead. A follow-up sent in the same thread keeps its `Re:` subject and refuses a subject. - Manual validation. If the step waits for a manual validation, nothing is sent automatically: the lead's task in the inbox is pre-filled with this version. - Invitation note. The note must fit the sender identity's note length limit once filled for the lead. - Until when. A version can be rewritten until it is handed over. It is refused once its text has been sent or has pre-filled a task, once the step has passed for the lead, and while a task waits for the lead on this step in the inbox. If the workspace later loses the feature, versions still to send are not sent: the lead gets the shared message and the version becomes `UNUSED`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.leadMessages.upsert({
+	campaignId: '65a1b2c3d4e5f60718293a4b',
+	stepId: 'node-4',
+	leadId: '65a1b2c3d4e5f60718293a02',
+	newHtml: '<p>Hi <var name="firstname"/>, congrats on the Series A! With 12 new sales hires planned, how are you ramping them up?</p>',
+	subjectNewHtml: '<p>Ramping up 12 new reps at Acme</p>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | ID of the campaign (24-character hex string). |
+| `stepId` | `string` | Yes | ID of the step, the `stepId` returned by _Get Campaign Steps_. |
+| `leadId` | `string` | Yes | ID of the lead (24-character hex string). The lead must be in the campaign's audience. |
+| `newHtml` | `string` | Yes | The lead's version of the message body, in the `newHtml` format. |
+| `subjectNewHtml` | `string` | No | Email steps only, optional: the lead's version of the subject, as a single `<p>…</p>`. Omit it to keep the shared subject. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaignId?: string | null,
+  stepId?: string | null,
+  leadId?: string | null,
+  stepType?: string | null,
+  status?: string | null,
+  newHtml?: string | null,
+  subjectNewHtml?: string | null | null,
+  writtenAt?: string | null,
+  endedAt?: string | null | null,
+  sentMessage?: string | null | null,
+  sentSubject?: string | null | null,
+  abTest?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leadMessages.upsertMany
+
+`campaigns.leadMessages.upsertMany`
+
+Beta. Requires the custom messages feature, included in the Pro and Ultimate plans: without it, the whole call is refused with `400`. Writes, or rewrites, up to 100 versions on one campaign in one call: any mix of leads and steps, one version per lead and step. Each version is decided exactly as by _Write a lead's own message on a step_: same rules, same refusal texts. To write a version for every lead of a campaign, prefer this endpoint: a call carries 100 versions where the single endpoint carries one, and each call counts as one against the rate limit, whatever the number of versions. - One row per version. `data` lists the versions in the order of the call. A written row carries the version as stored; a refused row carries the reason and the status code the single endpoint would have answered (`400` or `404`). The call answers `200` even when every row is refused: read `refused` and each row's `error`. - Refused as a whole. Nothing is written and the call answers `400` when the campaign is stopped, when the workspace does not have the feature, or when the body is invalid: no version, more than 100, the same lead twice on the same step, or a row with a missing, malformed or unknown field. The error names the first invalid row (`"messages[1].leadId" …`). - Retry. If the versions could not be saved, the call answers `500` and can be sent again as is: a version still to send is replaced, never duplicated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.leadMessages.upsertMany({
+	campaignId: '65a1b2c3d4e5f60718293a4b',
+	messages: [{
+		stepId: 'node-4',
+		leadId: '65a1b2c3d4e5f60718293a02',
+		newHtml: '<p>Hi <var name="firstname"/>, congrats on the Series A! With 12 new sales hires planned, how are you ramping them up?</p>',
+		subjectNewHtml: '<p>Ramping up 12 new reps at Acme</p>',
+	}, { stepId: 'node-6', leadId: '65a1b2c3d4e5f60718293a02', newHtml: '<p><var name="firstname"/>, happy to share how other sales teams onboard their new reps in two weeks.</p>' }, { stepId: 'node-4', leadId: '65a1b2c3d4e5f60718293a03', newHtml: '<p>Hi <var name="firstname"/>, saw that Globex opened an office in Lyon. How are you staffing it?</p>' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | ID of the campaign (24-character hex string). |
+| `messages` | `object[]` | Yes | The versions to write, at most one per lead and step. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  stepId: string,
+  leadId: string,
+  newHtml: string,
+  subjectNewHtml?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `written` | `number \| null` | No | Number of versions written. |
+| `refused` | `number \| null` | No | Number of versions refused. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  stepId?: string | null,
+  leadId?: string | null,
+  written?: boolean | null,
+  version?: {
+    campaignId?: string | null,
+    stepId?: string | null,
+    leadId?: string | null,
+    stepType?: string | null,
+    status?: string | null,
+    newHtml?: string | null,
+    subjectNewHtml?: string | null | null,
+    writtenAt?: string | null,
+    endedAt?: string | null | null,
+    sentMessage?: string | null | null,
+    sentSubject?: string | null | null,
+    abTest?: boolean | null
+  } | null | null,
+  error?: string | null | null,
+  errorStatusCode?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Use this endpoint to retrieve all your campaigns, with their status, audience, sending identity and a few key metrics. ### Pagination This endpoint supports pagination using the `skip` and `limit` query parameters: * `limit` → number of items to return (required, 25 maximum) * `skip` → number of items to skip (used to navigate pages) Examples: * Page 1 → `?skip=0&limit=25` * Page 2 → `?skip=25&limit=25` * Page 3 → `?skip=50&limit=25` You can adjust these values depending on your pagination logic. `total` in the response is the number of campaigns matching your filters, use it to know when to stop. ### Sorting Campaigns are returned prioritised campaigns first, then by status (`RUNNING`, `PAUSED`, `READY`, `CANCELED`), then most recently launched first. When you filter on `status=READY` only, they are sorted by last modification date instead. ### Filtering * `status`: one or several statuses, comma-separated (`?status=RUNNING,PAUSED`). * `search`: case-insensitive match on the campaign name. Any other query parameter is rejected with a `404` error. Each item contains the fields documented below. Other internal fields may be present: they are not part of the contract and can change without notice. To read the settings of one campaign (`autoRescheduleOutOfOffice`, `ignoreEmojiOnlyReply`…), use _Get Campaign_.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.list({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | Yes | Number of campaigns to return (25 max). |
+| `skip` | `number` | No | Number of campaigns to skip (0 minimum). |
+| `status` | `string` | No | Comma-separated list of statuses to keep, among `RUNNING`, `READY`, `PAUSED`, `CANCELED`. Values are not validated, an unknown status simply matches nothing. |
+| `search` | `string` | No | Case-insensitive search on the campaign name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `total` | `number \| null` | No | Number of campaigns matching the filters (all pages). |
+| `campaigns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaigns full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  objective?: string | null | null,
+  language?: string | null,
+  status?: string | null,
+  createdAt?: number | null,
+  modifiedAt?: number | null | null,
+  launchedAt?: number | null | null,
+  launchedByMemberId?: string | null | null,
+  userId?: string | null,
+  channels?: string[] | null,
+  audience?: {
+    id?: string | null,
+    name?: string | null,
+    size?: number | null,
+    description?: string | null | null
+  } | null | null,
+  identity?: {
+    id?: string | null,
+    firstname?: string | null,
+    lastname?: string | null,
+    gender?: string | null | null,
+    jobTitle?: string | null | null,
+    profilePicture?: string | null | null
+  } | null,
+  hubspot?: boolean | null,
+  pipedrive?: boolean | null,
+  enrich?: boolean | null,
+  isPrioritised?: boolean | null,
+  lastActivity?: {
+    date?: number | null,
+    leadName?: string | null,
+    logMessage?: string | null
+  } | null | null,
+  leadsCount?: number | null,
+  replyRatePercent?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLeadStats
+
+`campaigns.listLeadStats`
+
+Use this endpoint to get the stats of every lead of one campaign: status in the campaign, LinkedIn relation, counts of emails, LinkedIn messages and tweets, and the lead tag. ### Pagination Each request returns 25 leads maximum, most recently added leads first. * To get the first 25 leads, do not specify any query parameter. * To get the 25 next leads, use `getLeadsAfter` with the `id` of the last lead of the previous page (`?getLeadsAfter=<lastLead.id>`). * `hasMore` tells whether more leads follow, `hasLess` whether leads precede the first one returned. `count` is the total number of leads in the campaign audience. `getLeadsAfter` and `getLeadsBefore` are the only accepted query parameters: any other one is rejected with a `404` error. If the campaign does not exist in your workspace or has no audience, the response is an empty list (`count: 0`).
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.listLeadStats({ campaignId: '65a1b2c3d4e5f60718293a4b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | Campaign ID (24-character hex string). |
+| `getLeadsAfter` | `string` | No | Lead ID. Returns the leads that come after this one (next page). |
+| `getLeadsBefore` | `string` | No | Lead ID. Returns leads that come before this one, starting from the first lead of the campaign (see the known issue in the description of `hasLess`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `count` | `number \| null` | No | Total number of leads in the campaign audience. |
+| `hasMore` | `boolean \| null` | No | More leads follow the last one returned. |
+| `hasLess` | `boolean \| null` | No | Leads precede the first one returned. With `getLeadsBefore`, the page always starts from the first lead of the campaign, not just before the cursor. |
+| `leads` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="leads full type">
+
+```text
+{
+  id?: string | null,
+  firstname?: string | null | null,
+  lastname?: string | null | null,
+  companyName?: string | null | null,
+  companyUrl?: string | null | null,
+  phone?: string | null | null,
+  companyPhone?: string | null | null,
+  jobTitle?: string | null | null,
+  profilePicture?: string | null | null,
+  note?: string | null | null,
+  email?: string | null | null,
+  linkedinUrl?: string | null | null,
+  gender?: string | null | null,
+  industry?: string | null | null,
+  status?: string | null,
+  unsubscribed?: boolean | null | null,
+  unsubscribedAt?: number | null | null,
+  relationStatus?: string | null,
+  acceptationDate?: number | null | null,
+  replied?: number | null,
+  action_todo?: string | null | null,
+  email_sent?: number | null,
+  email_opened?: number | null,
+  email_clicked?: number | null,
+  email_replied?: number | null,
+  linkedin_visit?: number | null,
+  linkedin_dm_sent?: number | null,
+  linkedin_audio_sent?: number | null,
+  linkedin_replied?: number | null,
+  linkedin_relation_status?: string | null,
+  twitter_tweeted?: number | null,
+  twitter_retweeted?: number | null,
+  twitter_favourited?: number | null,
+  twitter_followed?: number | null,
+  twitter_unfollowed?: number | null,
+  twitter_dm_sent?: number | null,
+  tweet_sent?: number | null,
+  tag?: string | null | null,
+  outOfOfficeReturnDate?: string | null | null,
+  outOfOfficeNextActionDate?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`campaigns.listMessages`
+
+Returns the text messages (templates) configured in a campaign's sequence: emails, LinkedIn messages and tweets. Audio and call steps are not returned. Each message has two representations: * `contentHtml` / `subjectHtml`: rendered output, read-only. * `newHtml` / `subjectNewHtml`: editable source in the LGM editor format. Send these back to _Edit Campaign Message_ to change a message. Messages come in the order of the sequence: by the `position` of their step (the same `position` as in _Get Campaign Steps_), then in the order of the steps in the sequence. `order` is the index of the message in this list. The two versions of an A/B step share the same `stepId`. A message that no step of the sequence carries any more comes last, with `stepId` and `position` set to `null` (all messages are in that case if the sequence was deleted). `sameThread: true` marks an email follow-up sent as a reply in the thread of an earlier email: it has no subject of its own, and _Edit Campaign Message_ refuses a new subject on it.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.listMessages({ campaignId: '65a1b2c3d4e5f60718293a4b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | The campaign ID (24-character hex string). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  stepId?: string | null | null,
+  position?: number | null | null,
+  type?: string | null,
+  channel?: string | null,
+  contentHtml?: string | null,
+  subjectHtml?: string | null,
+  newHtml?: string | null,
+  subjectNewHtml?: string | null,
+  sameThread?: boolean | null,
+  order?: number | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPublic
+
+`campaigns.listPublic`
+
+Lists the ready-made campaigns anyone can copy with _Duplicate Campaign_. The copy has no audience and uses the last identity you used: set them with _Update Campaign_ (`audienceId`, `identityId`), then launch it with _Launch Campaign_. Each item has an `origin`: * `catalog`: official LGM strategy templates (sequence architectures such as "LinkedIn &gt; Email - 3 Follow-ups"). * `creators`: use-case templates shared by LGM or by other LGM users. They only appear with `type=public`. Use `type` to choose the set: * `public` (default): the full list, catalog then creators. * `recommended`: a short curated catalog shortlist, the usual starting point. * `featured`: catalog campaigns flagged as featured. The list is not paginated. `channels` includes passive steps (a LinkedIn profile visit on an email sequence, for instance), so it does not tell which channel the sequence messages through; the `description` and `name` do.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.listPublic({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `public \| recommended \| featured` | No | Which set of campaigns to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `campaigns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaigns full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  channels?: string[] | null,
+  tags?: string[] | null,
+  order?: number | null,
+  origin?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSteps
+
+`campaigns.listSteps`
+
+Lists the steps of a campaign sequence that carry a message (email, LinkedIn message, LinkedIn invitation whose note is written, tweet, Twitter DM), in sequence order. Use it to find a step's `stepId` and to spot empty steps (`hasMessage: false`), then fill them with _Add Campaign Step Message_. A step that already has a message is edited with _Edit Campaign Message_, using the step's `templateId`. The same `stepId` is the one the lead message endpoints take, to write one lead's own version of a step (beta). Each step also names the message steps just before it (`previousSteps`) and just after it (`nextSteps`), so you can write messages that follow each other. Each entry has: * `stepId`: the neighbouring message step, or `START` for the start of the sequence (in `previousSteps` only). A step in a loop can name itself. * `conditions`: the conditions drawn on the arrows of the path, each once, in the order met. `type` is the type of the arrow (`IF_AFTER_DELAY`, `DURING_DELAY`, `IF_BOUNCED`, `LGM_HAS_ATTRIBUTE`, `LGM_HAS_NOT_ATTRIBUTE`, `LINKEDIN_IS_ACTIVE`, `LINKEDIN_IS_NOT_ACTIVE`…), `condition` what is checked (for example `LINKEDIN_HAS_NOT_REPLY`, or several checks joined by `-AND-`), `null` when it only repeats `type`, and `delayMinutes` the delay of `IF_AFTER_DELAY` and `DURING_DELAY`, otherwise `null`. A plain _And then_ arrow brings no condition. A step reached by paths with different conditions is listed once per set of conditions. * `via`: the types of the blocks crossed on the way that are not message steps (profile visit, wait, check…), in order. In a sequence saved before the visual editor, links carry no condition: waits and checks are blocks and appear in `via`. `position` is the distance of the step from the start of the sequence (`2` for a step right after the start): two steps of different branches can share a position. `sameThread: true` marks an email follow-up sent in the same thread as an earlier email (an A/B step too, when its versions are): it has no subject of its own.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.listSteps({ campaignId: '65a1b2c3d4e5f60718293a4b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | The campaign ID (24-character hex string). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  stepId?: string | null,
+  type?: string | null,
+  channel?: string | null,
+  position?: number | null,
+  hasMessage?: boolean | null,
+  templateId?: string | null | null,
+  templateName?: string | null | null,
+  sameThread?: boolean | null,
+  previousSteps?: {
+    stepId?: string | null,
+    conditions?: {
+      type?: string | null,
+      condition?: string | null | null,
+      delayMinutes?: number | null | null
+    }[] | null,
+    via?: string[] | null
+  }[] | null,
+  nextSteps?: {
+    stepId?: string | null,
+    conditions?: {
+      type?: string | null,
+      condition?: string | null | null,
+      delayMinutes?: number | null | null
+    }[] | null,
+    via?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.update
+
+`campaigns.messages.update`
+
+Replaces the content of an existing message of a campaign step. Get the `campaignId` and the `templateId` (the `id` of each message) from `GET /campaigns/{campaignId}/messages`. To fill a step that has no message yet, use `POST /campaigns/{campaignId}/steps/{stepId}/message` instead. The content is validated server-side; a malformed message is rejected with a `400` and nothing is saved. An email follow-up sent in the same thread as an earlier email (`sameThread: true` in `GET /campaigns/{campaignId}/messages`) has no subject of its own: a new `subjectNewHtml` is rejected with a `400`. Sending the subject read from that endpoint, an empty subject or no subject is accepted. Not retroactive. On a campaign that has already started (`RUNNING` or `PAUSED`), leads who already received this step keep the message they got; the new content only applies to actions still pending. ### The `newHtml` format - The body is a sequence of block tags (`<p>…</p>`, `<ul><li>…</li></ul>`, `<h2>…</h2>`); wrap all text in blocks. - Send the whole string on a single line, with no whitespace between top-level blocks (`</p><p>`, never `</p> <p>`). - Personalization variables only as `<var name="firstname"/>`, optionally with a fallback: `<var name="firstname" default="there"/>`. `{{…}}`, `{…}`, `%…%` or `[…]` are not variables. - Inline tags: `<b>`, `<i>`, `<u>`, `<s>`, `<br/>` (line break inside a paragraph), `<a href="https://…" track="true">text</a>`, `<spin>Hi|Hello</spin>` (text only), `<signature/>` (emails). - Escape `<` as `&lt;` and `&` as `&amp;`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.messages.update({
+	campaignId: '64b7f0c2a1d3e4f5a6b7c8d9',
+	templateId: '64b7f0c2a1d3e4f5a6b7c8e0',
+	newHtml: '<p>Hi <var name="firstname" default="there"/>,</p><p/><p>Noticed your work at <var name="company"/>. <a href="https://acme.com/demo" track="true">Grab a slot</a>?</p><signature/>',
+	subjectNewHtml: '<p>Quick question for <var name="company"/></p>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | ID of the campaign the message belongs to (24-character hex string). |
+| `templateId` | `string` | Yes | ID of the message to edit (24-character hex string), the `id` returned by `GET /campaigns/{campaignId}/messages`. |
+| `newHtml` | `string` | Yes | The new message body, in the `newHtml` format described above. |
+| `subjectNewHtml` | `string` | No | Email steps only: the subject, as a single `<p>…</p>` containing text, `<var/>` or `<spin>` (no lists, images, headings or signature). Omit it for LinkedIn and Twitter steps. An empty string is accepted. Not accepted on a same-thread follow-up, except its current value or an empty string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  channel?: string | null,
+  contentHtml?: string | null,
+  subjectHtml?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## share
+
+`campaigns.share`
+
+Generates an access code for one of your campaigns. Anyone with an LGM account and the code can preview the campaign (`GET /campaigns/accessible/{code}`) and copy it into their own workspace (`POST /campaigns/duplicate/accessible/{code}`). The preview exposes the sequence and its messages only; leads and stats are never shared. The code is made of 24 random hex characters, a `-`, then a compact form of the campaign name. Idempotent: if the campaign is already shared, the existing code is returned. Requires a plan that includes campaign sharing. This endpoint takes no request body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.share({ campaignId: '64b7f0c2a1d3e4f5a6b7c8d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | ID of the campaign to share (24-character hex string). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaignId?: string | null,
+  code?: string | null | null,
+  shared?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## steps.addMessage
+
+`campaigns.steps.addMessage`
+
+Creates a new message and links it to a campaign step that has no message yet (a step returned by `GET /campaigns/{campaignId}/steps` with `hasMessage: false`). The channel is inferred from the step. If the step already has a message, the call is rejected: edit it with `POST /campaigns/{campaignId}/messages/{templateId}` instead. The content is validated server-side with the same rules as the edit endpoint (see the `newHtml` format described on `POST /campaigns/{campaignId}/messages/{templateId}`). Not retroactive. On a campaign that has already started (`RUNNING` or `PAUSED`), leads who already passed this step are not sent the new message; it only applies to actions still pending.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.steps.addMessage({ campaignId: '64b7f0c2a1d3e4f5a6b7c8d9', stepId: 'node-4', newHtml: '<p>Hi <var name="firstname" default="there"/>, thanks for connecting!</p><p>Would you be open to a quick chat about <var name="company"/>?</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | ID of the campaign the step belongs to (24-character hex string). |
+| `stepId` | `string` | Yes | ID of the step, the `stepId` returned by `GET /campaigns/{campaignId}/steps`. |
+| `newHtml` | `string` | Yes | The message body, in the `newHtml` format. |
+| `subjectNewHtml` | `string` | No | Email steps only: the subject, as a single `<p>…</p>` containing text, `<var/>` or `<spin>`. Ignored for LinkedIn and Twitter steps. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  stepId?: string | null,
+  channel?: string | null,
+  contentHtml?: string | null,
+  subjectHtml?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopSharing
+
+`campaigns.stopSharing`
+
+Revokes the access code of a campaign. The code stops working immediately; copies already made by other accounts are not affected. Idempotent: calling it on a campaign that is not shared returns the same response. This endpoint takes no request body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.stopSharing({ campaignId: '64b7f0c2a1d3e4f5a6b7c8d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | ID of the campaign (24-character hex string). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaignId?: string | null,
+  code?: string | null | null,
+  shared?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`campaigns.updateSettings`
+
+Use this endpoint to update the settings of one campaign. Send only the settings you want to change. At least one of `name`, `audienceId`, `identityId`, `enrich`, `autoRescheduleOutOfOffice`, `hubspot`, `pipedrive`, `skipAlreadyContacted`, `ignoreEmojiOnlyReply` is required. The other settings of the campaign are left unchanged. Any other field is rejected with a `400` error. Some settings depend on the campaign status: * `name`: must not be used by another campaign of your workspace. * `audienceId`: can only be changed while the campaign has not been started yet (status `READY`). Replacing the audience deletes the lead messages written for leads that are not in the new audience. * `identityId`: can only be changed while the campaign is `READY`. The campaign then sends from every connected email address of the new identity (`senderEmailAddressesCount` in the response, `0` if it has none); the addresses of the previous identity are removed. * `hubspot` / `pipedrive`: cannot be changed while the campaign is `RUNNING` (pause it first), and enabling them requires the CRM sync in your plan. * `skipAlreadyContacted`: can only be changed while the campaign is `READY` or `PAUSED`. * `ignoreEmojiOnlyReply`: can only be changed while the campaign is `READY` or `PAUSED`. * `enrich`: the legacy *Enrich Leads* setting. It can no longer be turned on, and it can only be turned off while the campaign is `READY`. Auto-enrichment (`preEnrichActivated` / `preEnrich` in the response) is set in the app. * `autoRescheduleOutOfOffice` can be changed in any status. Sending a setting with its current value is accepted in any status. A refused call changes nothing. Turning `enrich` on, changing `audienceId` or `identityId` or turning `enrich` off once the campaign is started, and a missing campaign, sequence, audience or identity come with an `errors` list of reason codes: `CAMPAIGN_ALREADY_LAUNCHED` (with the current `status`), `ENRICH_LEADS_NO_LONGER_AVAILABLE`, `CAMPAIGN_NOT_FOUND`, `SEQUENCE_NOT_FOUND`, `AUDIENCE_NOT_FOUND`, `IDENTITY_NOT_FOUND`. Rely on the codes rather than on the messages. The other refusals, including the `403` locks on `hubspot`, `pipedrive`, `skipAlreadyContacted` and `ignoreEmojiOnlyReply`, only have `error`. The response returns the updated settings of the campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.updateSettings({ campaignId: '65a1b2c3d4e5f60718293a4b', name: 'My renamed campaign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | Campaign ID (24-character hex string). |
+| `name` | `string` | No | New campaign name, unique in your workspace. |
+| `audienceId` | `string` | No | Audience to attach (campaign `READY` only). |
+| `identityId` | `string` | No | Sending identity to use, from _List identities_ (campaign `READY` only). |
+| `enrich` | `boolean` | No | Legacy *Enrich Leads* setting. Only `false` is accepted, and only while the campaign is `READY`. |
+| `autoRescheduleOutOfOffice` | `boolean` | No | Reschedule actions when a lead is detected out of office. |
+| `hubspot` | `boolean` | No | Sync the campaign with HubSpot. |
+| `pipedrive` | `boolean` | No | Sync the campaign with Pipedrive. |
+| `skipAlreadyContacted` | `boolean` | No | Skip leads you have already contacted in another campaign. |
+| `ignoreEmojiOnlyReply` | `boolean` | No | A reply made only of emojis (e.g. 👍) does not stop the sequence. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  audience?: {
+    id?: string | null,
+    name?: string | null,
+    size?: number | null
+  } | null | null,
+  identityId?: string | null,
+  identityFirstname?: string | null | null,
+  identityLastname?: string | null | null,
+  senderEmailAddressesCount?: number | null,
+  enrich?: boolean | null,
+  preEnrichActivated?: boolean | null,
+  preEnrich?: {
+    linkedinEnrich?: boolean | null,
+    emailEnrich?: boolean | null,
+    phoneEnrich?: boolean | null
+  } | null,
+  autoRescheduleOutOfOffice?: boolean | null,
+  hubspot?: boolean | null,
+  pipedrive?: boolean | null,
+  skipAlreadyContacted?: boolean | null,
+  ignoreEmojiOnlyReply?: boolean | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`campaigns.updateStatus`
+
+Use this endpoint to pause or resume one campaign. Send the target `status`: * `PAUSED`: pauses the campaign. Only a `RUNNING` campaign can be paused. Scheduled actions of the campaign leads are put on hold. * `RUNNING`: resumes the campaign. Only a `PAUSED` campaign can be resumed. Actions of the campaign leads are scheduled again. The same plan rules as in the app apply (identity subscription, CRM / custom campaign / custom messages / A/B testing permissions; an A/B step counts only when both its versions are active), and an identity without a cloned voice cannot resume a campaign with AI voice messages. The launch checks of _Launch Campaign_ are not applied again. This endpoint does not launch a campaign for the first time: launch a `READY` campaign with _Launch Campaign_. Refusals come with an `errors` list of reason codes (see the examples), except the validation of `status`. Rely on the codes rather than on the messages. The call is not idempotent: pausing an already paused campaign, or resuming an already running campaign, returns a `400` error and nothing is changed. Pausing a campaign synced with your CRM can take a few seconds (one timeline event is created per lead already contacted). If your client times out, check the campaign status with _Get Campaign_ instead of retrying. Edits made while the campaign is paused are not retroactive: they only apply to the actions still pending once the campaign is resumed. The response returns the id, name and new status of the campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.campaigns.updateStatus({ campaignId: '65a1b2c3d4e5f60718293a4b', status: 'PAUSED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | Campaign ID (24-character hex string). |
+| `status` | `PAUSED \| RUNNING` | Yes | Target status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

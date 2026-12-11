@@ -1,0 +1,199 @@
+---
+title: "La Growth Machine API: Identities"
+sidebarTitle: "Identities"
+description: "La Growth Machine API reference for Identities: 4 `lagrowthmachine.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [La Growth Machine API reference](/plugins/lagrowthmachine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`identities.list`
+
+Lists the identities (the LinkedIn and email accounts that send your campaigns) connected to the workspace. Use an identity `id` wherever an `identityId` is required, for example to create an audience from a LinkedIn URL or to send a message.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.identities.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `identities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identities full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  linkedinConnected?: boolean | null,
+  isSalesNav?: boolean | null,
+  linkedinReconnectRequired?: boolean | null,
+  linkedinLoginState?: string | null | null,
+  companyName?: string | null | null,
+  companyUrl?: string | null | null,
+  location?: string | null | null,
+  jobTitle?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preferences.delete
+
+`identities.preferences.delete`
+
+Deletes one preference of an identity. Get the `preferenceId` from `GET /identities/{identityId}/preferences`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.identities.preferences.delete({ identityId: '64b7f0c2a1d3e4f5a6b7c8b1', preferenceId: '65a1b2c3d4e5f60718293a7e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identityId` | `string` | Yes | ID of the identity (24-character hex string). |
+| `preferenceId` | `string` | Yes | ID of the preference to delete (24-character hex string). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preferences.list
+
+`identities.preferences.list`
+
+Lists the preferences saved for an identity, sorted by category then key (by key only when filtered on a category). Preferences are key-value pairs, grouped by category, used to personalize the AI-generated content of this identity (tone, language, signature…).
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.identities.preferences.list({ identityId: '64b7f0c2a1d3e4f5a6b7c8b1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identityId` | `string` | Yes | ID of the identity (24-character hex string). |
+| `category` | `string` | No | Only return the preferences of this category. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Number of preferences returned. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  category?: string | null,
+  key?: string | null,
+  value?: string | null,
+  channel?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preferences.save
+
+`identities.preferences.save`
+
+Creates or updates a preference of an identity. A preference is identified by its `category`, `key` and `channel`: saving the same triple again replaces its value. An identity holds at most 50 preferences. The response does not return the preference ID; list the preferences to get it.
+
+**Risk:** `write`
+
+```ts
+await corsair.lagrowthmachine.api.identities.preferences.save({
+	identityId: '64b7f0c2a1d3e4f5a6b7c8b1',
+	category: 'tone',
+	key: 'formality',
+	value: 'Casual, first name basis, no jargon.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identityId` | `string` | Yes | ID of the identity (24-character hex string). |
+| `category` | `string` | Yes | Preference category, for example `tone`, `language` or `style`. |
+| `key` | `string` | Yes | Preference key within the category. |
+| `value` | `string` | Yes | Preference value. |
+| `channel` | `string` | No | Optional channel scope, for example `linkedin` or `email`. Omit it for a preference that applies to every channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

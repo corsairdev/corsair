@@ -1,0 +1,53 @@
+---
+title: "La Growth Machine API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "La Growth Machine API reference for Workspaces: 1 `lagrowthmachine.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [La Growth Machine API reference](/plugins/lagrowthmachine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`workspaces.list`
+
+Lists the workspaces the authenticated person can act in: their own workspace and the sub-workspaces (clones) of the same account. Most accounts have a single workspace, in which case `multiWorkspace` is `false` and nothing else is needed. ### Acting in another workspace By default every call acts in the workspace of your API key. On a multi-workspace account, add the header `X-LGM-Workspace: <workspaceId>` (a `workspaceId` from this list) to any endpoint of the API to act in that workspace instead. The workspace must belong to the same account as your key; otherwise the call is rejected with a `403` (`You are not a member of the targeted workspace`). On this endpoint, `isCurrent` marks the workspace the call acted in (the one from the header, or the default one).
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.workspaces.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `multiWorkspace` | `boolean \| null` | No | `true` when the account has more than one workspace. |
+| `workspaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspaces full type">
+
+```text
+{
+  workspaceId?: string | null,
+  name?: string | null,
+  companyName?: string | null,
+  slug?: string | null,
+  plan?: string | null,
+  identitiesCount?: number | null,
+  logo?: string | null,
+  isCurrent?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,271 @@
+---
+title: "La Growth Machine API: Audiences"
+sidebarTitle: "Audiences"
+description: "La Growth Machine API reference for Audiences: 5 `lagrowthmachine.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [La Growth Machine API reference](/plugins/lagrowthmachine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`audiences.create`
+
+Creates an empty audience (type `CLASSIC`). Add leads to it with `POST /flow/leads`. To create an audience from a LinkedIn URL (search or post), use `POST /flow/audiences` instead.
+
+**Risk:** `write`
+
+```ts
+await corsair.lagrowthmachine.api.audiences.create({ name: 'Acme prospects' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Audience name. Must be unique in the workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `audience` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`audiences.get`
+
+Returns detailed information about a specific audience. Use it to follow an import started with `POST /flow/audiences`: `importStatus` reports how many leads were screened.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.audiences.get({ audienceId: '64b7f0c2a1d3e4f5a6b7c8d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | The audience ID (24-char hex ObjectId). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  size?: number | null,
+  type?: string | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  importStatus?: {
+    leadsScreened?: number | null,
+    totalLeadToScreen?: number | null,
+    leadsScreenedPercent?: number | null,
+    excludedLeadsCount?: number | null,
+    lastAutoImportLeadCount?: number | null
+  } | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importFromLinkedIn
+
+`audiences.importFromLinkedIn`
+
+Import leads into your LGM audiences by providing a LinkedIn Regular search URL, a Sales Navigator search or list URL, a LinkedIn post URL, a company followers URL or a LinkedIn event URL. You must also provide the identity to impersonate for the search query and specify the name of the audience to populate. If no audience matches `audience` (by name, then by ID), a new one is created, with the `type` of the URL: `CLASSIC` (Regular search), `SALES_NAV` (Sales Navigator search), `LIST_SALES_NAV` (Sales Navigator list), `LIKE_POST` or `COMMENT_POST` (post), `FOLLOW_MY_COMPANY` (followers) or `ATTEND_AN_EVENT` (event). The import runs asynchronously on the identity's LinkedIn account: the response only confirms that it was queued, and the audience shows `importationPending: true` from then on. Follow its progress with `GET /flow/audiences/{audienceId}/detail`. - The identity's LinkedIn account must be connected and the LGM extension (widget) open while the import runs. - For a post URL, set `linkedinPostCategory` to import the people who liked (`like`) or commented (`comment`) the post. - For an event URL, only an identity registered to the event can see its attendees; any other identity imports 0 leads. - `autoImport` is only available for Sales Navigator, post, followers and event URLs, not for a Regular search URL, and needs a plan that includes automatic import (`403` otherwise). More information: https://www.youtube.com/watch?v=nt54qlEbZJM (https://www.youtube.com/watch?v=nt54qlEbZJM).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.audiences.importFromLinkedIn({
+	audience: 'Acme prospects',
+	linkedinUrl: 'https://www.linkedin.com/sales/search/people?query=(keywords%3Aacme)',
+	identityId: '60a1b2c3d4e5f60012345678',
+	excludeContactedLeads: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience` | `string` | Yes | Name (or ID) of the audience to populate. Created if it does not exist. |
+| `linkedinUrl` | `string` | Yes | HTTPS LinkedIn URL. Global "All results" search URLs are rejected; use a "People" search. |
+| `identityId` | `string` | Yes | ID of the identity whose LinkedIn account runs the import (see `GET /flow/identities`). |
+| `linkedinPostCategory` | `like \| comment` | No | For a post URL, which engagement to import. |
+| `excludeContactedLeads` | `boolean` | No | Skip leads already contacted in one of your campaigns. |
+| `autoImport` | `boolean` | No | Keep importing new matching leads into the audience over time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`audiences.list`
+
+Returns all audiences of the authenticated workspace (deleted audiences excluded). No parameter needed. Each audience carries its `id`, `name`, `type`, `size` (number of leads) and import state.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.audiences.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `audiences` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audiences full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  userId?: string | null,
+  type?: string | null,
+  size?: number | null,
+  sourceUrl?: string | null | null,
+  createdAt?: number | null,
+  modifiedAt?: number | null | null,
+  importationPending?: boolean | null,
+  importStatus?: {
+    leadsScreened?: number | null,
+    totalLeadToScreen?: number | null,
+    leadsScreenedPercent?: number | null,
+    excludedLeadsCount?: number | null,
+    lastAutoImportLeadCount?: number | null
+  } | null | null,
+  excludeContactedLeads?: boolean | null,
+  hasAutoImport?: boolean | null,
+  signals?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLeads
+
+`audiences.listLeads`
+
+Returns a paginated list of leads belonging to a specific audience, with the full lead record. Use `skip` and `limit` to page through the audience; `total` is the number of leads in the audience. Every field is always present in the response. Values depend on the lead's enrichment level: a lead that was never enriched returns empty strings (and `null` for `relationsCount`, `emailStatus`, `emailFoundBy`). The example response is truncated to `customAttribute1`–`customAttribute3` for readability; all 20 are always returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.audiences.listLeads({ audienceId: '64b7f0c2a1d3e4f5a6b7c8d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | The audience ID (24-char hex ObjectId). |
+| `skip` | `number` | No | Number of leads to skip. |
+| `limit` | `number` | No | Max leads to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Total number of leads in the audience. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  companyName?: string | null,
+  companyUrl?: string | null,
+  jobTitle?: string | null,
+  location?: string | null,
+  industry?: string | null,
+  shortBio?: string | null,
+  gender?: string | null,
+  linkedinUrl?: string | null,
+  twitter?: string | null,
+  relationsCount?: number | null | null,
+  proEmail?: string | null,
+  persoEmail?: string | null,
+  phone?: string | null,
+  emailStatus?: string | null | null,
+  emailFoundBy?: string | null | null,
+  enrichStatus?: string | null | null,
+  signal?: string | null,
+  crm_id?: string | null,
+  audiences?: string[] | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
