@@ -255,3 +255,35 @@ it('refreshes a rejected OAuth credential once for a write with an explicit 401'
 		new Headers(mock.mock.calls[1]?.[1]?.headers).get('authorization'),
 	).toBe('Bearer unit-new');
 });
+
+it('uses the inline key for an empty default account and prefers its stored key', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'nationbuilder', 'default');
+		const corsair = createCorsair({
+			plugins: [
+				nationbuilder({ key: 'mock-inline', nationSlug: 'unit-nation' }),
+			],
+			database: db.db,
+			kek: Buffer.alloc(32, 51).toString('base64'),
+		});
+		await corsair.keys.nationbuilder.issue_new_dek();
+		const account = corsair.nationbuilder;
+		await account.keys.issue_new_dek();
+
+		expect(await account.keys.get_api_key()).toBeNull();
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json({ data: [] }));
+		await account.api.sites.list({});
+		await account.keys.set_api_key('mock-stored');
+		await account.api.sites.list({});
+		expect(
+			mock.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual(['Bearer mock-inline', 'Bearer mock-stored']);
+	} finally {
+		db.cleanup();
+	}
+});

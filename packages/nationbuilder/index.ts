@@ -165,12 +165,10 @@ export function nationbuilder<const T extends NationBuilderPluginOptions>(
 					refreshable._refreshAuth = async () => encode(await refresh());
 				return encode(access);
 			}
-			if (isDefault && options.key) return encode(options.key);
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('nationbuilder', 'api_key');
-			return encode(storedKey);
+			const token = storedKey || (isDefault ? options.key : undefined);
+			if (!token) throw new AuthMissingError('nationbuilder', 'api_key');
+			return encode(token);
 		},
 	} satisfies InternalNationBuilderPlugin;
 }
