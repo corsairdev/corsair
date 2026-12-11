@@ -462,6 +462,7 @@ const definitionCache = new Map<string, z.ZodType>();
 // `unknown` is necessary because each cached request schema has its own fields.
 const inputSchemaCache = new Map<string, z.ZodType<Record<string, unknown>>>();
 const outputSchemaCache = new Map<string, z.ZodType>();
+const wireOutputSchemaCache = new Map<string, z.ZodType>();
 const operationsById = new Map(
 	chilipiperOperations.map((operation) => [operation.id, operation]),
 );
@@ -513,10 +514,36 @@ function buildOutputSchema(
 	return schema;
 }
 
+export function getChiliPiperWireOutputSchema(id: string): z.ZodType {
+	let schema = wireOutputSchemaCache.get(id);
+	if (!schema) {
+		schema = buildOutputSchema(chilipiperOperationFor(id));
+		wireOutputSchemaCache.set(id, schema);
+	}
+	return schema;
+}
+
+const uncertainAcknowledgment = ChiliPiperEmptyResponseSchema.extend({
+	unconfirmedResponse: z.literal(true),
+	// JSON returned by a provider write may use an undocumented shape.
+	rawResponse: z.unknown().optional(),
+});
+
 export function getChiliPiperOutputSchema(id: string): z.ZodType {
 	let schema = outputSchemaCache.get(id);
 	if (!schema) {
-		schema = buildOutputSchema(chilipiperOperationFor(id));
+		const operation = chilipiperOperationFor(id);
+		const wireSchema = getChiliPiperWireOutputSchema(id);
+		schema =
+			operation.response !== 'json'
+				? wireSchema
+				: operation.method === 'GET' || operation.readOnly
+					? z.union([wireSchema, ChiliPiperEmptyResponseSchema])
+					: z.union([
+							wireSchema,
+							ChiliPiperEmptyResponseSchema,
+							uncertainAcknowledgment,
+						]);
 		outputSchemaCache.set(id, schema);
 	}
 	return schema;

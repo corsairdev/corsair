@@ -63,6 +63,46 @@ it('routes a Concierge form and schedules the selected slot', async () => {
 	]);
 });
 
+it('reports a successful HTTP write with an unexpected body separately', async () => {
+	const { api: operations } = api().chilipiper;
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json([{ accessToken: 'mock-private-value' }]),
+		)
+		.mockResolvedValueOnce(
+			new Response('{', {
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		)
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
+		.mockResolvedValueOnce(
+			new Response('{', {
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
+	const args = { routingId, startTime };
+	await expect(operations.concierge.schedule(args)).resolves.toEqual({
+		success: true,
+		unconfirmedResponse: true,
+		rawResponse: [{}],
+	});
+	await expect(operations.concierge.schedule(args)).resolves.toEqual({
+		success: true,
+		unconfirmedResponse: true,
+	});
+	await expect(operations.concierge.schedule(args)).resolves.toEqual({
+		success: true,
+	});
+	await expect(
+		operations.meetings.list({
+			start: '2026-04-14T00:00:00Z',
+			end: '2026-04-15T00:00:00Z',
+		}),
+	).rejects.toThrow(/non-JSON response/);
+	expect(mock).toHaveBeenCalledTimes(4);
+});
+
 it('pages through the meetings envelope using the next zero-based index', async () => {
 	const corsair = api();
 	const mock = jest

@@ -1,9 +1,11 @@
+import type { FileOutput } from 'corsair/http';
 import type { z } from 'zod';
 import {
 	chilipiperInputSchemas,
 	chilipiperOutputSchemas,
 } from './openapi-schema';
 import type {
+	ChiliPiperJsonValue,
 	ChiliPiperOperationInputs,
 	ChiliPiperOperationOutputs,
 } from './operation-types';
@@ -12,7 +14,27 @@ import type {
 // (`assignmentTableDefinitions.create.create`, `invoices.list`).
 
 export type ChiliPiperEndpointInputs = ChiliPiperOperationInputs;
-export type ChiliPiperEndpointOutputs = ChiliPiperOperationOutputs;
+type ExactOutput =
+	| FileOutput
+	| { text: string; contentType: string | null }
+	| { success: true };
+
+export type ChiliPiperEndpointOutputs = {
+	[Id in keyof ChiliPiperOperationOutputs]: ChiliPiperOperationOutputs[Id] extends ExactOutput
+		? ChiliPiperOperationOutputs[Id]
+		:
+				| ChiliPiperOperationOutputs[Id]
+				| ({
+						success: true;
+						unconfirmedResponse?: true;
+						rawResponse?: ChiliPiperJsonValue;
+				  } & Partial<
+						Record<
+							Exclude<keyof ChiliPiperOperationOutputs[Id], 'success'>,
+							never
+						>
+				  >);
+};
 
 export type {
 	ChiliPiperJsonValue,

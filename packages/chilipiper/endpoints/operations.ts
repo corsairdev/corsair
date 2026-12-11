@@ -10,21 +10,21 @@ import {
 	chilipiperInputFields,
 	chilipiperOperationFor,
 	getChiliPiperInputSchema,
-	getChiliPiperOutputSchema,
+	getChiliPiperWireOutputSchema,
 	MASKED_KEY,
 	maskedIssuePath,
 } from './openapi-schema';
 import type {
 	ChiliPiperOperationId,
 	ChiliPiperOperationInputs,
-	ChiliPiperOperationOutputs,
 } from './operation-types';
+import type { ChiliPiperEndpointOutputs } from './types';
 
 export type ChiliPiperOperationEndpoint<Id extends ChiliPiperOperationId> =
 	CorsairEndpoint<
 		ChiliPiperContext,
 		ChiliPiperOperationInputs[Id],
-		ChiliPiperOperationOutputs[Id]
+		ChiliPiperEndpointOutputs[Id]
 	>;
 
 type Issue = {
@@ -212,12 +212,7 @@ export function createChiliPiperOperation<Id extends ChiliPiperOperationId>(
 			pathParameters,
 			query,
 			headers,
-			// A route documented without a body is read as bytes: core turns both
-			// an empty body and JSON it can't decode into `undefined`, and only
-			// the second is an error.
-			...(operation.response === 'empty'
-				? { responseType: 'binary' as const }
-				: {}),
+			responseType: 'binary',
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
@@ -234,7 +229,6 @@ export function createChiliPiperOperation<Id extends ChiliPiperOperationId>(
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
 		if (operation.response === 'file') {
-			request.responseType = 'binary';
 			const binary = await makeChiliPiperRequest(ctx, request);
 			if (!isBinaryResponse(binary))
 				throw new Error('ChiliPiper returned no file');
@@ -245,7 +239,6 @@ export function createChiliPiperOperation<Id extends ChiliPiperOperationId>(
 				filename: fileNameFor(id, binary.contentType),
 			});
 		} else if (operation.response === 'text') {
-			request.responseType = 'binary';
 			request.headers = {
 				Accept: 'text/plain, text/markdown, */*',
 				...headers,
@@ -270,29 +263,40 @@ export function createChiliPiperOperation<Id extends ChiliPiperOperationId>(
 			response = { success: true };
 		} else {
 			const result = await makeChiliPiperRequest(ctx, request);
-			// Core hands back a non-JSON body as a string; an HTML page there is a
-			// proxy or login page, never a ChiliPiper answer.
-			if (typeof result === 'string' && isRead) {
-				throw new Error(`Chili Piper ${id} returned a non-JSON response`);
+			if (!isBinaryResponse(result))
+				throw new Error('Chili Piper returned no response');
+			const bodyText = new TextDecoder().decode(result.bytes).trim();
+			if (!bodyText) return { success: true } as ChiliPiperEndpointOutputs[Id];
+			try {
+				response = JSON.parse(bodyText);
+			} catch {
+				if (isRead)
+					throw new Error(`Chili Piper ${id} returned a non-JSON response`);
+				return {
+					success: true,
+					unconfirmedResponse: true,
+				} as ChiliPiperEndpointOutputs[Id];
 			}
-			response =
-				result === undefined || typeof result === 'string'
-					? { success: true }
-					: result;
 		}
 
 		// Accept an unexpected 2xx write response without retrying the side effect.
 		const masked =
 			operation.response === 'file' ? response : maskChiliPiper(response);
-		const parsedOutput = getChiliPiperOutputSchema(id).safeParse(masked);
-		if (!parsedOutput.success && isRead) {
+		const parsedOutput = getChiliPiperWireOutputSchema(id).safeParse(masked);
+		if (parsedOutput.success)
+			return parsedOutput.data as ChiliPiperEndpointOutputs[Id];
+		if (isRead) {
 			throw new Error(
 				`ChiliPiper ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
 		}
 
-		return (
-			parsedOutput.success ? parsedOutput.data : masked
-		) as ChiliPiperOperationOutputs[Id];
+		return {
+			success: true,
+			unconfirmedResponse: true,
+			...(typeof masked === 'object' && masked !== null
+				? { rawResponse: masked }
+				: {}),
+		} as ChiliPiperEndpointOutputs[Id];
 	};
 }

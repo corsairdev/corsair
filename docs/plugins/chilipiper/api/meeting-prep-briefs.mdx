@@ -60,88 +60,7 @@ await corsair.chilipiper.api.meetingPrepBriefs.get({ briefId: '123e4567-e89b-12d
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `workspaceId` | `string \| null` | No | — |
-| `name` | `string \| null` | No | Brief name shown in the Meeting Prep admin UI. |
-| `description` | `string \| null` | No | Optional admin-facing description of the brief. |
-| `inviteTitle` | `string \| null` | No | Title of the calendar event that carries the brief. |
-| `prompt` | `string \| null` | No | Instructions the AI follows to write the brief. |
-| `meetingTypeIds` | `string[] \| null` | No | Meeting types this brief runs for. A meeting type can be in at most one brief. |
-| `webSearch` | `boolean \| null` | No | Whether the brief may search the web. |
-| `crm` | `object \| null` | No | — |
-| `enrichmentProviders` | `string[] \| null` | No | Enrichment providers the brief may query. |
-| `clayTables` | `object[] \| null` | No | Clay tables the brief may query; empty disables Clay. |
-| `guestDataScope` | `string \| null` | No | — |
-| `recipients` | `string \| null` | No | — |
-| `deliveryChannels` | `string[] \| null` | No | Where the brief is delivered; at least one. |
-| `generationTiming` | `string \| null` | No | — |
-| `generationLeadTime` | `string \| null` | No | How long before the meeting generation starts; present only for BeforeMeeting timing. |
-| `updatedAt` | `string \| null` | No | Last modification time. |
-
-<AccordionGroup>
-<Accordion title="crm full type">
-
-```text
-{
-  contact?: boolean | null,
-  company?: boolean | null,
-  relatedDeals?: boolean | null,
-  relatedTickets?: boolean | null,
-  type?: string | null
-} | {
-  type?: string | null
-} | {
-  lead?: boolean | null,
-  contact?: boolean | null,
-  account?: boolean | null,
-  relatedOpportunities?: boolean | null,
-  relatedCases?: boolean | null,
-  type?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="clayTables full type">
-
-```text
-{
-  id?: string | null,
-  description?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## list
-
-`meetingPrepBriefs.list`
-
-[operation: meeting-prep-brief-list] READ-ONLY List Meeting Prep briefs and the meeting types each one runs for. Lists Meeting Prep briefs. A brief is an AI prompt that writes a pre-meeting summary for the meeting types in its `meetingTypeIds`. Omit workspaceId to list across every workspace; pass `name` to filter by name. → &#123;id, workspaceId, name, description?, inviteTitle?, prompt, meetingTypeIds: [id], webSearch: bool, crm: &#123;type: "NoCrm"&#125; | &#123;type: "Salesforce", lead, contact, account, relatedOpportunities, relatedCases&#125; | &#123;type: "Hubspot", contact, company, relatedDeals, relatedTickets&#125;, enrichmentProviders: ["LeadIQ"|"Apollo"|"ZoomInfo"|"Lusha"], clayTables: [&#123;id, description&#125;], guestDataScope: "PrimaryOnly"|"AllExternalGuests", recipients: "AllInternalAttendees"|"AssigneeIfPresentElseHost", deliveryChannels: ["CalendarEvent"|"Slack"], generationTiming: "WhenBooked"|"BeforeMeeting", generationLeadTime?, updatedAt&#125; see: meeting-prep-brief-meeting-type-usages (which meeting types have Meeting Prep enabled), meeting-prep-brief-upsert (create or change a brief).
-
-**Risk:** `read`
-
-```ts
-await corsair.chilipiper.api.meetingPrepBriefs.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Workspace to read. Omit to read across all of the tenant's workspaces. |
-| `name` | `string` | No | Case-insensitive brief name filter. |
-
-
-
-**Output:** `object[]`
+**Output:** `object`
 
 <AccordionGroup>
 <Accordion title="Output full type">
@@ -183,7 +102,82 @@ await corsair.chilipiper.api.meetingPrepBriefs.list({});
   generationTiming?: string | null,
   generationLeadTime?: string | null,
   updatedAt?: string | null
-}[]
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`meetingPrepBriefs.list`
+
+[operation: meeting-prep-brief-list] READ-ONLY List Meeting Prep briefs and the meeting types each one runs for. Lists Meeting Prep briefs. A brief is an AI prompt that writes a pre-meeting summary for the meeting types in its `meetingTypeIds`. Omit workspaceId to list across every workspace; pass `name` to filter by name. → &#123;id, workspaceId, name, description?, inviteTitle?, prompt, meetingTypeIds: [id], webSearch: bool, crm: &#123;type: "NoCrm"&#125; | &#123;type: "Salesforce", lead, contact, account, relatedOpportunities, relatedCases&#125; | &#123;type: "Hubspot", contact, company, relatedDeals, relatedTickets&#125;, enrichmentProviders: ["LeadIQ"|"Apollo"|"ZoomInfo"|"Lusha"], clayTables: [&#123;id, description&#125;], guestDataScope: "PrimaryOnly"|"AllExternalGuests", recipients: "AllInternalAttendees"|"AssigneeIfPresentElseHost", deliveryChannels: ["CalendarEvent"|"Slack"], generationTiming: "WhenBooked"|"BeforeMeeting", generationLeadTime?, updatedAt&#125; see: meeting-prep-brief-meeting-type-usages (which meeting types have Meeting Prep enabled), meeting-prep-brief-upsert (create or change a brief).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.meetingPrepBriefs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace to read. Omit to read across all of the tenant's workspaces. |
+| `name` | `string` | No | Case-insensitive brief name filter. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  inviteTitle?: string | null,
+  prompt?: string | null,
+  meetingTypeIds?: string[] | null,
+  webSearch?: boolean | null,
+  crm?: {
+    contact?: boolean | null,
+    company?: boolean | null,
+    relatedDeals?: boolean | null,
+    relatedTickets?: boolean | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    lead?: boolean | null,
+    contact?: boolean | null,
+    account?: boolean | null,
+    relatedOpportunities?: boolean | null,
+    relatedCases?: boolean | null,
+    type?: string | null
+  } | null,
+  enrichmentProviders?: string[] | null,
+  clayTables?: {
+    id?: string | null,
+    description?: string | null
+  }[] | null,
+  guestDataScope?: string | null,
+  recipients?: string | null,
+  deliveryChannels?: string[] | null,
+  generationTiming?: string | null,
+  generationLeadTime?: string | null,
+  updatedAt?: string | null
+}[] | {
+  success: true
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -211,7 +205,7 @@ await corsair.chilipiper.api.meetingPrepBriefs.listMeetingTypeUsages({});
 
 
 
-**Output:** `object[]`
+**Output:** `object[] \| object`
 
 <AccordionGroup>
 <Accordion title="Output full type">
@@ -222,7 +216,9 @@ await corsair.chilipiper.api.meetingPrepBriefs.listMeetingTypeUsages({});
   meetingTypeId?: string | null,
   briefId?: string | null,
   briefName?: string | null
-}[]
+}[] | {
+  success: true
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -299,62 +295,58 @@ await corsair.chilipiper.api.meetingPrepBriefs.upsert({ workspaceId: '123e4567-e
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `workspaceId` | `string \| null` | No | — |
-| `name` | `string \| null` | No | Brief name shown in the Meeting Prep admin UI. |
-| `description` | `string \| null` | No | Optional admin-facing description of the brief. |
-| `inviteTitle` | `string \| null` | No | Title of the calendar event that carries the brief. |
-| `prompt` | `string \| null` | No | Instructions the AI follows to write the brief. |
-| `meetingTypeIds` | `string[] \| null` | No | Meeting types this brief runs for. A meeting type can be in at most one brief. |
-| `webSearch` | `boolean \| null` | No | Whether the brief may search the web. |
-| `crm` | `object \| null` | No | — |
-| `enrichmentProviders` | `string[] \| null` | No | Enrichment providers the brief may query. |
-| `clayTables` | `object[] \| null` | No | Clay tables the brief may query; empty disables Clay. |
-| `guestDataScope` | `string \| null` | No | — |
-| `recipients` | `string \| null` | No | — |
-| `deliveryChannels` | `string[] \| null` | No | Where the brief is delivered; at least one. |
-| `generationTiming` | `string \| null` | No | — |
-| `generationLeadTime` | `string \| null` | No | How long before the meeting generation starts; present only for BeforeMeeting timing. |
-| `updatedAt` | `string \| null` | No | Last modification time. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="crm full type">
-
-```text
-{
-  contact?: boolean | null,
-  company?: boolean | null,
-  relatedDeals?: boolean | null,
-  relatedTickets?: boolean | null,
-  type?: string | null
-} | {
-  type?: string | null
-} | {
-  lead?: boolean | null,
-  contact?: boolean | null,
-  account?: boolean | null,
-  relatedOpportunities?: boolean | null,
-  relatedCases?: boolean | null,
-  type?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="clayTables full type">
+<Accordion title="Output full type">
 
 ```text
 {
   id?: string | null,
-  description?: string | null
-}[] | null
+  workspaceId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  inviteTitle?: string | null,
+  prompt?: string | null,
+  meetingTypeIds?: string[] | null,
+  webSearch?: boolean | null,
+  crm?: {
+    contact?: boolean | null,
+    company?: boolean | null,
+    relatedDeals?: boolean | null,
+    relatedTickets?: boolean | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    lead?: boolean | null,
+    contact?: boolean | null,
+    account?: boolean | null,
+    relatedOpportunities?: boolean | null,
+    relatedCases?: boolean | null,
+    type?: string | null
+  } | null,
+  enrichmentProviders?: string[] | null,
+  clayTables?: {
+    id?: string | null,
+    description?: string | null
+  }[] | null,
+  guestDataScope?: string | null,
+  recipients?: string | null,
+  deliveryChannels?: string[] | null,
+  generationTiming?: string | null,
+  generationLeadTime?: string | null,
+  updatedAt?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---

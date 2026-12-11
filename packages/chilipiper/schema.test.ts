@@ -135,6 +135,18 @@ describe('schemas', () => {
 });
 
 describe('risk levels (R8)', () => {
+	it('requires approval for reminders and meeting outcome automations', () => {
+		for (const id of [
+			'crm.createNoshow',
+			'distro.updateRouters',
+			'meetingTypes.attachReminders',
+			'meetings.markNoShow',
+			'meetings.markShowed',
+		] as const) {
+			expect(chilipiperEndpointMeta[id].riskLevel).toBe('destructive');
+		}
+	});
+
 	it('marks every DELETE destructive', () => {
 		const wrong = chilipiperOperations
 			.filter((o) => o.method === 'DELETE')

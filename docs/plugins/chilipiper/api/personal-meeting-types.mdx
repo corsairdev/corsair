@@ -134,417 +134,10 @@ await corsair.chilipiper.api.personalMeetingTypes.create({ ownerUserId: '123e456
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `workspaceId` | `string \| null` | No | — |
-| `name` | `string \| null` | No | Internal meeting-type name; not shown to guests on the invite. |
-| `slug` | `string \| null` | No | URL slug of the personal booking page. |
-| `description` | `string \| null` | No | Internal description; not shown to guests (see inviteDescription). |
-| `inviteTitle` | `string \| null` | No | Calendar-invite subject shown to the guest; supports &#123;!CP.Object.Field&#125; merge tags. |
-| `inviteDescription` | `string \| null` | No | Calendar-invite body shown to the guest; supports &#123;!CP.Object.Field&#125; merge tags. |
-| `status` | `string \| null` | No | — |
-| `isActive` | `boolean \| null` | No | Convenience flag; true iff status is Active. |
-| `duration` | `string \| null` | No | Meeting length. |
-| `location` | `object \| null` | No | — |
-| `buffers` | `object \| null` | No | — |
-| `meetingLimit` | `object \| null` | No | — |
-| `syncToCrm` | `boolean \| null` | No | Whether bookings on this personal meeting type are synced to the CRM. |
-| `reminders` | `object[] \| null` | No | Reminders attached to the meeting type; null on the list path (ids only, not fetched). |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="location full type">
-
-```text
-{
-  default?: {
-    index?: number | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    value?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | null,
-  others?: (
-    {
-      index?: number | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      value?: string | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      host?: string | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      host?: string | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      host?: string | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      host?: string | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      host?: string | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      host?: string | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      host?: string | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      host?: string | null,
-      type?: string | null
-    }
-  )[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="buffers full type">
-
-```text
-{
-  before?: string | null,
-  after?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="meetingLimit full type">
-
-```text
-{
-  limitBy?: string | null,
-  timeframe?: string | null,
-  count?: number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="reminders full type">
-
-```text
-{
-  id?: string | null,
-  workspaceId?: string | null,
-  channel?: string | null,
-  trigger?: {
-    kind?: string | null,
-    offset?: string | null
-  } | null,
-  name?: string | null,
-  title?: string | null,
-  body?: string | null,
-  sendTo?: string | null,
-  sendFrom?: string | null,
-  smsSendFrom?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## delete
-
-`personalMeetingTypes.delete`
-
-[operation: personal-meeting-type-delete] MUTATING — DESTRUCTIVE Delete a personal meeting type by id. Deletes a personal meeting type by id. ⚠ irreversible via API; the owner's booking page for this meeting type stops working see: personal-meeting-type-list or personal-meeting-type-get (confirm the id before deleting).
-
-**Risk:** `destructive`
-
-```ts
-await corsair.chilipiper.api.personalMeetingTypes.delete({ meetingTypeId: '123e4567-e89b-12d3-a456-426614174000' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `meetingTypeId` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
-
-
-
----
-
-## get
-
-`personalMeetingTypes.get`
-
-[operation: personal-meeting-type-get] READ-ONLY Fetch one personal meeting type by id, including its attached reminders. Fetches one personal meeting type by id, including its attached reminders (unlike personal-meeting-type-list, which leaves reminders null). Use it before editing to read current state. → &#123;id, workspaceId, name, slug, description?, inviteTitle, inviteDescription, status, isActive, duration, location: &#123;default: &#123;type, index, host?, value?&#125;, others: [&#123;type, index, host?, value?&#125;]&#125;, buffers: &#123;before?, after?&#125;, meetingLimit?: &#123;limitBy: "Email"|"Domain", timeframe: "Hourly"|"Daily"|"Weekly"|"Monthly"|"Yearly", count&#125;, syncToCrm, reminders: [&#123;id, workspaceId, channel, trigger: &#123;kind, offset&#125;, name, title?, body, sendTo?, sendFrom?, smsSendFrom?&#125;]&#125; ⚠ team meeting types are not manageable here and return an error — use meeting-type-get for those see: personal-meeting-type-list (browse to find an id), personal-meeting-type-update (edit), personal-meeting-type-delete (remove).
-
-**Risk:** `read`
-
-```ts
-await corsair.chilipiper.api.personalMeetingTypes.get({ meetingTypeId: '123e4567-e89b-12d3-a456-426614174000' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `meetingTypeId` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `workspaceId` | `string \| null` | No | — |
-| `name` | `string \| null` | No | Internal meeting-type name; not shown to guests on the invite. |
-| `slug` | `string \| null` | No | URL slug of the personal booking page. |
-| `description` | `string \| null` | No | Internal description; not shown to guests (see inviteDescription). |
-| `inviteTitle` | `string \| null` | No | Calendar-invite subject shown to the guest; supports &#123;!CP.Object.Field&#125; merge tags. |
-| `inviteDescription` | `string \| null` | No | Calendar-invite body shown to the guest; supports &#123;!CP.Object.Field&#125; merge tags. |
-| `status` | `string \| null` | No | — |
-| `isActive` | `boolean \| null` | No | Convenience flag; true iff status is Active. |
-| `duration` | `string \| null` | No | Meeting length. |
-| `location` | `object \| null` | No | — |
-| `buffers` | `object \| null` | No | — |
-| `meetingLimit` | `object \| null` | No | — |
-| `syncToCrm` | `boolean \| null` | No | Whether bookings on this personal meeting type are synced to the CRM. |
-| `reminders` | `object[] \| null` | No | Reminders attached to the meeting type; null on the list path (ids only, not fetched). |
-
-<AccordionGroup>
-<Accordion title="location full type">
-
-```text
-{
-  default?: {
-    index?: number | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    value?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | null,
-  others?: (
-    {
-      index?: number | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      value?: string | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      host?: string | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      host?: string | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      host?: string | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      host?: string | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      host?: string | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      host?: string | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      host?: string | null,
-      type?: string | null
-    } | {
-      index?: number | null,
-      host?: string | null,
-      type?: string | null
-    }
-  )[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="buffers full type">
-
-```text
-{
-  before?: string | null,
-  after?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="meetingLimit full type">
-
-```text
-{
-  limitBy?: string | null,
-  timeframe?: string | null,
-  count?: number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="reminders full type">
-
-```text
-{
-  id?: string | null,
-  workspaceId?: string | null,
-  channel?: string | null,
-  trigger?: {
-    kind?: string | null,
-    offset?: string | null
-  } | null,
-  name?: string | null,
-  title?: string | null,
-  body?: string | null,
-  sendTo?: string | null,
-  sendFrom?: string | null,
-  smsSendFrom?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## list
-
-`personalMeetingTypes.list`
-
-[operation: personal-meeting-type-list] READ-ONLY Browse ALL personal meeting types across the tenant (every user's booking pages). Browses PERSONAL meeting types in the tenant — the booking pages individual users created for themselves, across all users' personal workspaces. This is the counterpart of meeting-type-list (which covers team meeting types only). Org-wide by default; optionally scope to a single personal workspace with workspaceId (each personal booking page lives in its owner's personal workspace — see the workspaceId field on every result). Paginated: page through with page/pageSize. Use it to audit or bulk-edit personal booking pages (e.g. force everyone's location to Gong via personal-meeting-type-update). - workspaceId (opt): return only this personal workspace's meeting types. → &#123;results: [&#123;id, workspaceId, name, slug, description?, inviteTitle, inviteDescription, status, isActive, duration, location: &#123;default: &#123;type, index, host?, value?&#125;, others: [&#123;type, index, host?, value?&#125;]&#125;, buffers: &#123;before?, after?&#125;, meetingLimit?: &#123;limitBy: "Email"|"Domain", timeframe: "Hourly"|"Daily"|"Weekly"|"Monthly"|"Yearly", count&#125;, syncToCrm, reminders?&#125;], total, page, pageSize&#125; Note: reminders are not fetched on list (the field is null) — use personal-meeting-type-get to read them; null means "not fetched", never "no reminders". Note: workspaceId is the owner's personal workspace. see: personal-meeting-type-get (fetch one), personal-meeting-type-update (edit one, e.g. change location).
-
-**Risk:** `read`
-
-```ts
-await corsair.chilipiper.api.personalMeetingTypes.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | No | Optional: scope the list to a single personal workspace. |
-| `page` | `number` | No | Page number. First page has index 0. |
-| `pageSize` | `number` | No | Number of items per page. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `results` | `object[] \| null` | No | — |
-| `total` | `number \| null` | No | — |
-| `page` | `number \| null` | No | — |
-| `pageSize` | `number \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
+<Accordion title="Output full type">
 
 ```text
 {
@@ -673,11 +266,377 @@ await corsair.chilipiper.api.personalMeetingTypes.list({});
     sendFrom?: string | null,
     smsSendFrom?: string | null
   }[] | null
-}[] | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## delete
+
+`personalMeetingTypes.delete`
+
+[operation: personal-meeting-type-delete] MUTATING — DESTRUCTIVE Delete a personal meeting type by id. Deletes a personal meeting type by id. ⚠ irreversible via API; the owner's booking page for this meeting type stops working see: personal-meeting-type-list or personal-meeting-type-get (confirm the id before deleting).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.personalMeetingTypes.delete({ meetingTypeId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingTypeId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`personalMeetingTypes.get`
+
+[operation: personal-meeting-type-get] READ-ONLY Fetch one personal meeting type by id, including its attached reminders. Fetches one personal meeting type by id, including its attached reminders (unlike personal-meeting-type-list, which leaves reminders null). Use it before editing to read current state. → &#123;id, workspaceId, name, slug, description?, inviteTitle, inviteDescription, status, isActive, duration, location: &#123;default: &#123;type, index, host?, value?&#125;, others: [&#123;type, index, host?, value?&#125;]&#125;, buffers: &#123;before?, after?&#125;, meetingLimit?: &#123;limitBy: "Email"|"Domain", timeframe: "Hourly"|"Daily"|"Weekly"|"Monthly"|"Yearly", count&#125;, syncToCrm, reminders: [&#123;id, workspaceId, channel, trigger: &#123;kind, offset&#125;, name, title?, body, sendTo?, sendFrom?, smsSendFrom?&#125;]&#125; ⚠ team meeting types are not manageable here and return an error — use meeting-type-get for those see: personal-meeting-type-list (browse to find an id), personal-meeting-type-update (edit), personal-meeting-type-delete (remove).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.personalMeetingTypes.get({ meetingTypeId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingTypeId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  inviteTitle?: string | null,
+  inviteDescription?: string | null,
+  status?: string | null,
+  isActive?: boolean | null,
+  duration?: string | null,
+  location?: {
+    default?: {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      value?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | null,
+    others?: (
+      {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        value?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      }
+    )[] | null
+  } | null,
+  buffers?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  meetingLimit?: {
+    limitBy?: string | null,
+    timeframe?: string | null,
+    count?: number | null
+  } | null,
+  syncToCrm?: boolean | null,
+  reminders?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    channel?: string | null,
+    trigger?: {
+      kind?: string | null,
+      offset?: string | null
+    } | null,
+    name?: string | null,
+    title?: string | null,
+    body?: string | null,
+    sendTo?: string | null,
+    sendFrom?: string | null,
+    smsSendFrom?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`personalMeetingTypes.list`
+
+[operation: personal-meeting-type-list] READ-ONLY Browse ALL personal meeting types across the tenant (every user's booking pages). Browses PERSONAL meeting types in the tenant — the booking pages individual users created for themselves, across all users' personal workspaces. This is the counterpart of meeting-type-list (which covers team meeting types only). Org-wide by default; optionally scope to a single personal workspace with workspaceId (each personal booking page lives in its owner's personal workspace — see the workspaceId field on every result). Paginated: page through with page/pageSize. Use it to audit or bulk-edit personal booking pages (e.g. force everyone's location to Gong via personal-meeting-type-update). - workspaceId (opt): return only this personal workspace's meeting types. → &#123;results: [&#123;id, workspaceId, name, slug, description?, inviteTitle, inviteDescription, status, isActive, duration, location: &#123;default: &#123;type, index, host?, value?&#125;, others: [&#123;type, index, host?, value?&#125;]&#125;, buffers: &#123;before?, after?&#125;, meetingLimit?: &#123;limitBy: "Email"|"Domain", timeframe: "Hourly"|"Daily"|"Weekly"|"Monthly"|"Yearly", count&#125;, syncToCrm, reminders?&#125;], total, page, pageSize&#125; Note: reminders are not fetched on list (the field is null) — use personal-meeting-type-get to read them; null means "not fetched", never "no reminders". Note: workspaceId is the owner's personal workspace. see: personal-meeting-type-get (fetch one), personal-meeting-type-update (edit one, e.g. change location).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.personalMeetingTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Optional: scope the list to a single personal workspace. |
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    inviteTitle?: string | null,
+    inviteDescription?: string | null,
+    status?: string | null,
+    isActive?: boolean | null,
+    duration?: string | null,
+    location?: {
+      default?: {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        value?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | null,
+      others?: (
+        {
+          index?: number | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          value?: string | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          host?: string | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          host?: string | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          host?: string | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          host?: string | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          host?: string | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          host?: string | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          host?: string | null,
+          type?: string | null
+        } | {
+          index?: number | null,
+          host?: string | null,
+          type?: string | null
+        }
+      )[] | null
+    } | null,
+    buffers?: {
+      before?: string | null,
+      after?: string | null
+    } | null,
+    meetingLimit?: {
+      limitBy?: string | null,
+      timeframe?: string | null,
+      count?: number | null
+    } | null,
+    syncToCrm?: boolean | null,
+    reminders?: {
+      id?: string | null,
+      workspaceId?: string | null,
+      channel?: string | null,
+      trigger?: {
+        kind?: string | null,
+        offset?: string | null
+      } | null,
+      name?: string | null,
+      title?: string | null,
+      body?: string | null,
+      sendTo?: string | null,
+      sendFrom?: string | null,
+      smsSendFrom?: string | null
+    }[] | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -831,76 +790,25 @@ await corsair.chilipiper.api.personalMeetingTypes.update({ meetingTypeId: '123e4
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `workspaceId` | `string \| null` | No | — |
-| `name` | `string \| null` | No | Internal meeting-type name; not shown to guests on the invite. |
-| `slug` | `string \| null` | No | URL slug of the personal booking page. |
-| `description` | `string \| null` | No | Internal description; not shown to guests (see inviteDescription). |
-| `inviteTitle` | `string \| null` | No | Calendar-invite subject shown to the guest; supports &#123;!CP.Object.Field&#125; merge tags. |
-| `inviteDescription` | `string \| null` | No | Calendar-invite body shown to the guest; supports &#123;!CP.Object.Field&#125; merge tags. |
-| `status` | `string \| null` | No | — |
-| `isActive` | `boolean \| null` | No | Convenience flag; true iff status is Active. |
-| `duration` | `string \| null` | No | Meeting length. |
-| `location` | `object \| null` | No | — |
-| `buffers` | `object \| null` | No | — |
-| `meetingLimit` | `object \| null` | No | — |
-| `syncToCrm` | `boolean \| null` | No | Whether bookings on this personal meeting type are synced to the CRM. |
-| `reminders` | `object[] \| null` | No | Reminders attached to the meeting type; null on the list path (ids only, not fetched). |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="location full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  default?: {
-    index?: number | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    value?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | {
-    index?: number | null,
-    host?: string | null,
-    type?: string | null
-  } | null,
-  others?: (
-    {
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  inviteTitle?: string | null,
+  inviteDescription?: string | null,
+  status?: string | null,
+  isActive?: boolean | null,
+  duration?: string | null,
+  location?: {
+    default?: {
       index?: number | null,
       type?: string | null
     } | {
@@ -942,55 +850,88 @@ await corsair.chilipiper.api.personalMeetingTypes.update({ meetingTypeId: '123e4
       index?: number | null,
       host?: string | null,
       type?: string | null
-    }
-  )[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="buffers full type">
-
-```text
-{
-  before?: string | null,
-  after?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="meetingLimit full type">
-
-```text
-{
-  limitBy?: string | null,
-  timeframe?: string | null,
-  count?: number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="reminders full type">
-
-```text
-{
-  id?: string | null,
-  workspaceId?: string | null,
-  channel?: string | null,
-  trigger?: {
-    kind?: string | null,
-    offset?: string | null
+    } | null,
+    others?: (
+      {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        value?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      }
+    )[] | null
   } | null,
-  name?: string | null,
-  title?: string | null,
-  body?: string | null,
-  sendTo?: string | null,
-  sendFrom?: string | null,
-  smsSendFrom?: string | null
-}[] | null
+  buffers?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  meetingLimit?: {
+    limitBy?: string | null,
+    timeframe?: string | null,
+    count?: number | null
+  } | null,
+  syncToCrm?: boolean | null,
+  reminders?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    channel?: string | null,
+    trigger?: {
+      kind?: string | null,
+      offset?: string | null
+    } | null,
+    name?: string | null,
+    title?: string | null,
+    body?: string | null,
+    sendTo?: string | null,
+    sendFrom?: string | null,
+    smsSendFrom?: string | null
+  }[] | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
