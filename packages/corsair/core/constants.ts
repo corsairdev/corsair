@@ -683,6 +683,7 @@ export const BaseProviders = [
 	'mistralai',
 	'mixmax',
 	'mixpanel',
+	'mobbin',
 	'mocean',
 	'moco',
 	'modal',
@@ -1856,6 +1857,7 @@ export const ProviderDisplayNames = {
 	mistralai: 'Mistral AI',
 	mixmax: 'Mixmax',
 	mixpanel: 'Mixpanel',
+	mobbin: 'Mobbin',
 	mocean: 'Mocean',
 	moco: 'Moco',
 	modal: 'Modal',
@@ -3036,6 +3038,7 @@ export type AllProviders =
 	| 'mistralai'
 	| 'mixmax'
 	| 'mixpanel'
+	| 'mobbin'
 	| 'mocean'
 	| 'moco'
 	| 'modal'
