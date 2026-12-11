@@ -221,6 +221,7 @@ export const BaseProviders = [
 	'clockify',
 	'cloro',
 	'close',
+	'cloud66',
 	'cloudcart',
 	'cloudconvert',
 	'cloudflare',
@@ -1454,6 +1455,7 @@ export const ProviderDisplayNames = {
 	clockify: 'Clockify',
 	cloro: 'cloro',
 	close: 'Close',
+	cloud66: 'Cloud 66',
 	cloudcart: 'CloudCart',
 	cloudconvert: 'CloudConvert',
 	cloudflare: 'Cloudflare',
@@ -2694,6 +2696,7 @@ export type AllProviders =
 	| 'clockify'
 	| 'cloro'
 	| 'close'
+	| 'cloud66'
 	| 'cloudcart'
 	| 'cloudconvert'
 	| 'cloudflare'
