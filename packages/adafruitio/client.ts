@@ -92,21 +92,38 @@ function retryAfter(response: Response): number | undefined {
 	return Number.isFinite(wait) ? Math.max(0, wait) : undefined;
 }
 
-function nextEndTime(url: URL, link: string | null): string | undefined {
-	const next = /<([^>]+)>\s*;\s*rel="next"/i.exec(link ?? '')?.[1];
-	if (!next) return undefined;
+function continuation(url: URL, link: string | null) {
+	const links = [...(link ?? '').matchAll(/<([^>]+)>([^<]*)/g)];
+	const position = links.findIndex((part) =>
+		/;\s*rel="next"/i.test(part[2] ?? ''),
+	);
+	if (position < 0) return {};
+	// Adafruit IO places rel="next" before the target in its documented
+	// pagination format. Also accept an RFC-style next relation on the URL.
+	const next = links[position + 1]?.[1] ?? links[position]?.[1];
+	if (!next) return {};
 	try {
 		const target = new URL(next, url);
 		if (target.origin !== url.origin || target.pathname !== url.pathname)
-			return undefined;
-		const value = target.searchParams.get('end_time');
-		const time = value === null ? NaN : Date.parse(value);
-		if (!Number.isFinite(time)) return undefined;
+			return {};
+		const time = Date.parse(target.searchParams.get('end_time') ?? '');
+		const before = target.searchParams.get('before');
 		const prior = url.searchParams.get('end_time');
-		if (prior && time >= Date.parse(prior)) return undefined;
-		return new Date(time).toISOString();
+		const nextBefore =
+			before && before !== url.searchParams.get('before') ? before : undefined;
+		if (
+			!nextBefore &&
+			(!Number.isFinite(time) || (prior && time >= Date.parse(prior)))
+		)
+			return {};
+		return {
+			nextBefore,
+			nextEndTime: Number.isFinite(time)
+				? new Date(time).toISOString()
+				: undefined,
+		};
 	} catch {
-		return undefined;
+		return {};
 	}
 }
 
@@ -115,7 +132,8 @@ export async function makeAdafruitIORequest(
 	ctx: AdafruitIOCallContext,
 	options: AdafruitIORequest,
 ) {
-	if (!ctx.key) throw new AuthMissingError('adafruitio', 'api_key');
+	if (!ctx.key || /[^\x21-\x7e]/.test(ctx.key))
+		throw new AuthMissingError('adafruitio', 'api_key');
 	const key = ctx.key;
 	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) =>
 		encodeAdafruitIOPathValue(options.pathParameters?.[name] ?? ''),
@@ -160,54 +178,64 @@ export async function makeAdafruitIORequest(
 		query: options.query,
 		body: options.body,
 	};
-	return withCappedRateLimitWaits(async () => {
-		const result = await fetch(url, {
-			method: options.method,
-			headers,
-			body,
-			redirect: 'error',
-			credentials: 'omit',
-			signal: AbortSignal.timeout(
-				options.timeoutMs ?? ADAFRUITIO_DEFAULT_TIMEOUT_MS,
-			),
-		});
-		// Headers already report the write as accepted even if the connection
-		// fails while streaming the response body.
-		const raw = await result.text().catch(() => undefined);
-		if (raw === undefined && result.ok && options.method === 'GET') {
-			throw new Error('Adafruit IO response body could not be read');
-		}
-		let data: unknown = raw;
-		if (raw?.trim()) {
-			try {
-				data = JSON.parse(raw);
-			} catch {
-				/* Some routes return plain text. */
+	return withCappedRateLimitWaits(
+		async () => {
+			const result = await fetch(url, {
+				method: options.method,
+				headers,
+				body,
+				redirect: 'error',
+				credentials: 'omit',
+				signal: AbortSignal.timeout(
+					options.timeoutMs ?? ADAFRUITIO_DEFAULT_TIMEOUT_MS,
+				),
+			});
+			// Headers already report the write as accepted even if the connection
+			// fails while streaming the response body.
+			const raw = await result.text().catch(() => undefined);
+			if (raw === undefined && result.ok && options.method === 'GET') {
+				throw new Error('Adafruit IO response body could not be read');
 			}
-		} else {
-			data = undefined;
-		}
-		if (!result.ok) {
-			const error = new ApiError(
-				requestOptions,
-				{
-					url: ADAFRUITIO_API_BASE + options.path,
-					status: result.status,
-					statusText: result.statusText,
-					ok: false,
-					body: data,
-				},
-				'Adafruit IO request failed',
-				{ retryAfter: retryAfter(result) },
-			);
-			throw withoutRequestData(error, key);
-		}
-		return {
-			data: maskResponse(data, key),
-			status: result.status,
-			nextEndTime: nextEndTime(url, result.headers.get('link')),
-		};
-	}, ADAFRUITIO_RATE_LIMIT_CONFIG);
+			let data: unknown = raw;
+			if (raw?.trim()) {
+				try {
+					data = JSON.parse(raw);
+				} catch {
+					/* Some routes return plain text. */
+				}
+			} else {
+				data = undefined;
+			}
+			if (!result.ok) {
+				const error = new ApiError(
+					requestOptions,
+					{
+						url: ADAFRUITIO_API_BASE + options.path,
+						status: result.status,
+						statusText: result.statusText,
+						ok: false,
+						body: data,
+					},
+					'Adafruit IO request failed',
+					{ retryAfter: retryAfter(result) },
+				);
+				throw withoutRequestData(error, key);
+			}
+			return {
+				data: maskResponse(data, key),
+				status: result.status,
+				...continuation(url, result.headers.get('link')),
+			};
+		},
+		{
+			...ADAFRUITIO_RATE_LIMIT_CONFIG,
+			maxRetries:
+				options.method === 'GET' &&
+				!/\/data\/(?:first|last)$/.test(options.path)
+					? ADAFRUITIO_RATE_LIMIT_CONFIG.maxRetries
+					: 0,
+		},
+	);
 }
 
 const CREDENTIAL_FIELD =
@@ -252,7 +280,10 @@ export async function withCappedRateLimitWaits<T>(
 					error.status === 429 ||
 					rateLimit.isRateLimitError?.(error.status, error.body) === true
 				) ||
-				attempt >= rateLimit.maxRetries
+				attempt >= rateLimit.maxRetries ||
+				/(?:daily|monthly).{0,40}(?:quota|limit).{0,40}(?:exceeded|exhausted|reached)/i.test(
+					adafruitioErrorMessage(error.status, '', error.body),
+				)
 			) {
 				throw error;
 			}
@@ -506,7 +537,7 @@ const WHOLE_WORD_BELOW = 6;
  * length counts.
  */
 const SECRET_KEY =
-	/(?:^|_)(?:pass|password|secret|token|credential|otp|phone|email|key|value|username)(?:_|$)/i;
+	/(?:^|_)(?:pass|password|secret|token|credential|otp|phone|email|key|value|username|lat|lon|ele)(?:_|$)/i;
 
 type SentString = { text: string; wholeWord: boolean };
 

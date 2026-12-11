@@ -158,6 +158,24 @@ export function createAdafruitIOOperation<Id extends AdafruitIOOperationId>(
 			if (value !== undefined) body[wire(name)] = value;
 		}
 		if (operation.request === 'json') {
+			const coordinates = Array.isArray(body.data) ? body.data : [body];
+			for (const datum of coordinates) {
+				if (typeof datum !== 'object' || datum === null) continue;
+				for (const [name, max] of [
+					['lat', 90],
+					['lon', 180],
+				] as const) {
+					const value: unknown = Reflect.get(datum, name);
+					if (
+						typeof value === 'string' &&
+						(Math.abs(Number(value)) > max || !Number.isFinite(Number(value)))
+					) {
+						throw new Error(
+							`Adafruit IO ${name} is outside its documented range`,
+						);
+					}
+				}
+			}
 			request.body = operation.bodyField ? rawBody : body;
 		}
 
@@ -166,8 +184,14 @@ export function createAdafruitIOOperation<Id extends AdafruitIOOperationId>(
 		const response =
 			id === 'data.list' || id === 'groups.listFeedData'
 				? Array.isArray(masked)
-					? { records: masked, nextEndTime: result.nextEndTime }
-					: masked
+					? {
+							records: masked,
+							nextEndTime: result.nextEndTime,
+							nextBefore: result.nextBefore,
+						}
+					: masked === undefined
+						? undefined
+						: null
 				: masked;
 		const parsedOutput =
 			getAdafruitIODocumentedOutputSchema(id).safeParse(response);

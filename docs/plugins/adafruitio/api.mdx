@@ -1089,9 +1089,10 @@ await corsair.adafruitio.api.data.create({ feed_key: 'temperature', value: 23.5 
 | `feed_key` | `string` | Yes | a valid feed key |
 | `value` | `string \| number` | Yes | — |
 | `created_at` | `string` | No | — |
-| `lat` | `number` | No | — |
-| `lon` | `number` | No | — |
-| `ele` | `number` | No | — |
+| `lat` | `number \| string` | No | — |
+| `lon` | `number \| string` | No | — |
+| `ele` | `number \| string` | No | — |
+| `epoch` | `number` | No | — |
 
 
 
@@ -1158,9 +1159,10 @@ await corsair.adafruitio.api.data.createBatch({
 {
   value: string | number,
   created_at?: string,
-  lat?: number,
-  lon?: number,
-  ele?: number
+  lat?: number | string,
+  lon?: number | string,
+  ele?: number | string,
+  epoch?: number
 }[]
 ```
 </Accordion>
@@ -1293,9 +1295,9 @@ await corsair.adafruitio.api.data.get({ feed_key: 'example', id: 'doc_8f2k1x9q' 
 
 `data.getLatest`
 
-Read the latest available feed reading without advancing a queue cursor.
+Return the latest reading and move the feed queue pointer to the end.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.adafruitio.api.data.getLatest({ feed_key: 'example' });
@@ -1348,9 +1350,9 @@ await corsair.adafruitio.api.data.getLatest({ feed_key: 'example' });
 
 `data.getOldest`
 
-Read the oldest available feed reading without advancing a queue cursor.
+Return the oldest reading and move the feed queue pointer to the beginning.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.adafruitio.api.data.getOldest({ feed_key: 'example' });
@@ -1403,7 +1405,7 @@ await corsair.adafruitio.api.data.getOldest({ feed_key: 'example' });
 
 `data.list`
 
-List feed readings. The default is 100 records, with a maximum of 1000. Use nextEndTime from the page as end_time to continue with the same start_time and limit.
+List feed readings. The default is 100 records, with a maximum of 1000. Pass nextBefore as before and nextEndTime as end_time to continue with the same start_time and limit.
 
 **Risk:** `read`
 
@@ -1420,6 +1422,7 @@ await corsair.adafruitio.api.data.list({ feed_key: 'example' });
 | `end_time` | `string` | No | End time for filtering, returns records created before give time. |
 | `limit` | `number` | No | Limit the number of records returned. |
 | `include` | `string` | No | List of Data record fields to include in response as comma separated list. Acceptable values are: `value`, `lat`, `lon`, `ele`, `id`, and `created_at`. |
+| `before` | `string` | No | Opaque value from nextBefore on the previous page. |
 
 
 
@@ -1451,7 +1454,8 @@ await corsair.adafruitio.api.data.list({ feed_key: 'example' });
     location?: {
     } | null | null
   }[] | null,
-  nextEndTime?: string | null
+  nextEndTime?: string | null,
+  nextBefore?: string | null
 }
 ```
 </Accordion>
@@ -1480,9 +1484,10 @@ await corsair.adafruitio.api.data.update({ feed_key: 'example', id: 'doc_8f2k1x9
 | `id` | `string` | Yes | — |
 | `value` | `string \| number` | Yes | — |
 | `created_at` | `string` | No | — |
-| `lat` | `number` | No | — |
-| `lon` | `number` | No | — |
-| `ele` | `number` | No | — |
+| `lat` | `number \| string` | No | — |
+| `lon` | `number \| string` | No | — |
+| `ele` | `number \| string` | No | — |
+| `epoch` | `number` | No | — |
 
 
 
@@ -2621,9 +2626,10 @@ await corsair.adafruitio.api.groups.createFeedData({ group_key: 'example', feed_
 | `feed_key` | `string` | Yes | a valid feed key |
 | `value` | `string \| number` | Yes | — |
 | `created_at` | `string` | No | — |
-| `lat` | `number` | No | — |
-| `lon` | `number` | No | — |
-| `ele` | `number` | No | — |
+| `lat` | `number \| string` | No | — |
+| `lon` | `number \| string` | No | — |
+| `ele` | `number \| string` | No | — |
+| `epoch` | `number` | No | — |
 
 
 
@@ -2692,9 +2698,10 @@ await corsair.adafruitio.api.groups.createFeedDataBatch({
 {
   value: string | number,
   created_at?: string,
-  lat?: number,
-  lon?: number,
-  ele?: number
+  lat?: number | string,
+  lon?: number | string,
+  ele?: number | string,
+  epoch?: number
 }[]
 ```
 </Accordion>
@@ -3006,7 +3013,7 @@ await corsair.adafruitio.api.groups.list({});
 
 `groups.listFeedData`
 
-List readings by group and feed key. Use nextEndTime from the page as end_time to continue with the same start_time and limit.
+List readings by group and feed key. Pass nextBefore as before and nextEndTime as end_time to continue with the same start_time and limit.
 
 **Risk:** `read`
 
@@ -3023,6 +3030,7 @@ await corsair.adafruitio.api.groups.listFeedData({ group_key: 'example', feed_ke
 | `start_time` | `string` | No | Start time for filtering data. Returns data created after given time. |
 | `end_time` | `string` | No | End time for filtering data. Returns data created before give time. |
 | `limit` | `number` | No | Limit the number of records returned. |
+| `before` | `string` | No | Opaque value from nextBefore on the previous page. |
 
 
 
@@ -3054,7 +3062,8 @@ await corsair.adafruitio.api.groups.listFeedData({ group_key: 'example', feed_ke
     location?: {
     } | null | null
   }[] | null,
-  nextEndTime?: string | null
+  nextEndTime?: string | null,
+  nextBefore?: string | null
 }
 ```
 </Accordion>

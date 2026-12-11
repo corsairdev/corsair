@@ -504,6 +504,15 @@ export function getAdafruitIODocumentedOutputSchema(id: string): z.ZodType {
 	let schema = outputSchemaCache.get(id);
 	if (!schema) {
 		schema = buildOutputSchema(adafruitioOperationFor(id));
+		if (id === 'data.list' || id === 'groups.listFeedData') {
+			schema = schema.refine(
+				(value) =>
+					value !== null &&
+					typeof value === 'object' &&
+					Array.isArray(Reflect.get(value, 'records')),
+				{ message: 'Expected records to contain a page array' },
+			);
+		}
 		outputSchemaCache.set(id, schema);
 	}
 	return schema;
@@ -524,7 +533,7 @@ export function adafruitioSchemaEntry(id: string): {
 	};
 }
 
-const acknowledgement = z.object({
+const acknowledgement = z.strictObject({
 	ok: z.literal(true),
 	status: z.number().int(),
 	response: z.json().optional(),

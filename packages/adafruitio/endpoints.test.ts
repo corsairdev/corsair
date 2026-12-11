@@ -423,3 +423,52 @@ describe('Adafruit IO contract', () => {
 		},
 	);
 });
+
+it('uses the second URL in the documented Adafruit IO Link header', async () => {
+	const current = '2019-05-03T17:35:13.000Z';
+	const route = ADAFRUITIO_API_BASE + '/sensor_lab/feeds/temperature/data';
+	const send = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response('[]', {
+			headers: {
+				Link: `<${route}?end_time=2019-05-03+17%3A35%3A13+UTC>;rel="next", <${route}?before=mock-boundary&end_time=2019-05-03+17%3A35%3A13+UTC>`,
+			},
+		}),
+	);
+	await expect(
+		endpointFor('data.list')(ctx(), {
+			feed_key: 'temperature',
+			end_time: current,
+		}),
+	).resolves.toEqual({
+		records: [],
+		nextEndTime: current,
+		nextBefore: 'mock-boundary',
+	});
+	reply(200, []);
+	await endpointFor('data.list')(ctx(), {
+		feed_key: 'temperature',
+		end_time: current,
+		before: 'mock-boundary',
+	});
+	expect(
+		new URL(String(send.mock.calls[1]?.[0])).searchParams.get('before'),
+	).toBe('mock-boundary');
+});
+
+it('accepts documented coordinates and epoch and scrubs a quoted coordinate pair', async () => {
+	reply(422, { error: 'Invalid coordinate: 22.59, 40.2' });
+	const result = await endpointFor('data.create')(ctx(), {
+		feed_key: 'temperature',
+		value: 23,
+		epoch: 1700000000,
+		lat: '22.59',
+		lon: 40.2,
+	}).catch((cause: unknown) => cause);
+	expect(result).toBeInstanceOf(ApiError);
+	expect(String(result)).not.toMatch(/22\.59|40\.2/);
+	expect(JSON.parse(String(calls[0]?.body))).toMatchObject({
+		epoch: 1700000000,
+		lat: '22.59',
+		lon: 40.2,
+	});
+});

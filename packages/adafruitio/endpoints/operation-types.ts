@@ -229,21 +229,23 @@ export type AdafruitIOOperationInputs = {
 	'data.create': {
 		/** a valid feed key */
 		feed_key: string;
+		epoch?: number;
 		value: string | number;
 		created_at?: string;
-		lat?: number;
-		lon?: number;
-		ele?: number;
+		lat?: number | string;
+		lon?: number | string;
+		ele?: number | string;
 	};
 	'data.createBatch': {
 		/** a valid feed key */
 		feed_key: string;
 		data: Array<{
+			epoch?: number;
 			value: string | number;
 			created_at?: string;
-			lat?: number;
-			lon?: number;
-			ele?: number;
+			lat?: number | string;
+			lon?: number | string;
+			ele?: number | string;
 		}>;
 	};
 	'data.delete': {
@@ -271,6 +273,7 @@ export type AdafruitIOOperationInputs = {
 		include?: string;
 	};
 	'data.list': {
+		before?: string;
 		/** a valid feed key */
 		feed_key: string;
 		/** Start time for filtering, returns records created after given time. */
@@ -286,11 +289,12 @@ export type AdafruitIOOperationInputs = {
 		/** a valid feed key */
 		feed_key: string;
 		id: string;
+		epoch?: number;
 		value: string | number;
 		created_at?: string;
-		lat?: number;
-		lon?: number;
-		ele?: number;
+		lat?: number | string;
+		lon?: number | string;
+		ele?: number | string;
 	};
 	'feeds.create': {
 		group_key?: string;
@@ -377,22 +381,24 @@ export type AdafruitIOOperationInputs = {
 		group_key: string;
 		/** a valid feed key */
 		feed_key: string;
+		epoch?: number;
 		value: string | number;
 		created_at?: string;
-		lat?: number;
-		lon?: number;
-		ele?: number;
+		lat?: number | string;
+		lon?: number | string;
+		ele?: number | string;
 	};
 	'groups.createFeedDataBatch': {
 		group_key: string;
 		/** a valid feed key */
 		feed_key: string;
 		data: Array<{
+			epoch?: number;
 			value: string | number;
 			created_at?: string;
-			lat?: number;
-			lon?: number;
-			ele?: number;
+			lat?: number | string;
+			lon?: number | string;
+			ele?: number | string;
 		}>;
 	};
 	'groups.delete': {
@@ -406,6 +412,7 @@ export type AdafruitIOOperationInputs = {
 		public?: boolean;
 	};
 	'groups.listFeedData': {
+		before?: string;
 		group_key: string;
 		/** a valid feed key */
 		feed_key: string;
@@ -469,8 +476,9 @@ type DocumentedOutputs = {
 	'data.getLatest': AdafruitIODataResponse;
 	'data.getOldest': AdafruitIODataResponse;
 	'data.list': {
-		records?: Array<AdafruitIODataResponse> | null;
+		records: Array<AdafruitIODataResponse>;
 		nextEndTime?: string | null;
+		nextBefore?: string | null;
 	};
 	'data.update': AdafruitIODataResponse;
 	'feeds.create': AdafruitIOFeed;
@@ -495,8 +503,9 @@ type DocumentedOutputs = {
 	'groups.get': AdafruitIOGroup;
 	'groups.list': Array<AdafruitIOGroup>;
 	'groups.listFeedData': {
-		records?: Array<AdafruitIODataResponse> | null;
+		records: Array<AdafruitIODataResponse>;
 		nextEndTime?: string | null;
+		nextBefore?: string | null;
 	};
 	'groups.listFeeds': Array<AdafruitIOFeed>;
 	'groups.removeFeed': AdafruitIOGroup;

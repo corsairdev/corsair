@@ -158,19 +158,19 @@ export const adafruitioEndpointMeta = {
 			'Returns data based on feed key. Uses the connected Adafruit IO account.',
 	},
 	'data.getLatest': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Read the latest available feed reading without advancing a queue cursor.',
+			'Return the latest reading and move the feed queue pointer to the end.',
 	},
 	'data.getOldest': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Read the oldest available feed reading without advancing a queue cursor.',
+			'Return the oldest reading and move the feed queue pointer to the beginning.',
 	},
 	'data.list': {
 		riskLevel: 'read',
 		description:
-			'List feed readings. The default is 100 records, with a maximum of 1000. Use nextEndTime from the page as end_time to continue with the same start_time and limit.',
+			'List feed readings. The default is 100 records, with a maximum of 1000. Pass nextBefore as before and nextEndTime as end_time to continue with the same start_time and limit.',
 	},
 	'data.update': {
 		riskLevel: 'destructive',
@@ -253,7 +253,7 @@ export const adafruitioEndpointMeta = {
 	'groups.listFeedData': {
 		riskLevel: 'read',
 		description:
-			'List readings by group and feed key. Use nextEndTime from the page as end_time to continue with the same start_time and limit.',
+			'List readings by group and feed key. Pass nextBefore as before and nextEndTime as end_time to continue with the same start_time and limit.',
 	},
 	'groups.listFeeds': {
 		riskLevel: 'read',

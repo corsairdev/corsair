@@ -29,7 +29,6 @@ const READ_ROUTES = new Set(
 function isRead(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
 	const method = error.request?.method;
-	if (method === 'GET') return true;
 	return READ_ROUTES.has(`${method} ${error.request?.url}`);
 }
 

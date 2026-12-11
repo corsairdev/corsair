@@ -24,9 +24,9 @@ pnpm add @corsair-dev/adafruitio
 | `data.createBatch` | `adafruitio.api.data.createBatch` | `destructive` | Publish multiple readings to one feed with history enabled. Each value counts toward the data rate and may trigger automations. |
 | `data.delete` | `adafruitio.api.data.delete` | `destructive` | Delete existing Data. Uses the connected Adafruit IO account. |
 | `data.get` | `adafruitio.api.data.get` | `read` | Returns data based on feed key. Uses the connected Adafruit IO account. |
-| `data.getLatest` | `adafruitio.api.data.getLatest` | `read` | Read the latest available feed reading without advancing a queue cursor. |
-| `data.getOldest` | `adafruitio.api.data.getOldest` | `read` | Read the oldest available feed reading without advancing a queue cursor. |
-| `data.list` | `adafruitio.api.data.list` | `read` | List feed readings. The default is 100 records, with a maximum of 1000. Use nextEndTime from the page as end_time to continue with the same start_time and limit. |
+| `data.getLatest` | `adafruitio.api.data.getLatest` | `destructive` | Return the latest reading and move the feed queue pointer to the end. |
+| `data.getOldest` | `adafruitio.api.data.getOldest` | `destructive` | Return the oldest reading and move the feed queue pointer to the beginning. |
+| `data.list` | `adafruitio.api.data.list` | `read` | List feed readings. The default is 100 records, with a maximum of 1000. Pass nextBefore as before and nextEndTime as end_time to continue with the same start_time and limit. |
 | `data.update` | `adafruitio.api.data.update` | `destructive` | Replace existing Data. Uses the connected Adafruit IO account. |
 | `feeds.create` | `adafruitio.api.feeds.create` | `destructive` | Create a new Feed. Uses the connected Adafruit IO account. |
 | `feeds.delete` | `adafruitio.api.feeds.delete` | `destructive` | Delete an existing Feed. Uses the connected Adafruit IO account. |
@@ -43,7 +43,7 @@ pnpm add @corsair-dev/adafruitio
 | `groups.delete` | `adafruitio.api.groups.delete` | `destructive` | Delete the group, and permanently delete its data and feeds that belong exclusively to this group. The default group cannot be deleted. |
 | `groups.get` | `adafruitio.api.groups.get` | `read` | Returns Group based on ID. Uses the connected Adafruit IO account. |
 | `groups.list` | `adafruitio.api.groups.list` | `read` | The Groups endpoint returns information about the user's groups. The response includes the latest value of each feed in the group, and other metadata about the group. . Uses the connected Adafruit IO account. |
-| `groups.listFeedData` | `adafruitio.api.groups.listFeedData` | `read` | List readings by group and feed key. Use nextEndTime from the page as end_time to continue with the same start_time and limit. |
+| `groups.listFeedData` | `adafruitio.api.groups.listFeedData` | `read` | List readings by group and feed key. Pass nextBefore as before and nextEndTime as end_time to continue with the same start_time and limit. |
 | `groups.listFeeds` | `adafruitio.api.groups.listFeeds` | `read` | The Group Feeds endpoint returns information about the user's feeds. The response includes the latest value of each feed, and other metadata about each feed, but only for feeds within the given group. Uses the connected Adafruit IO account. |
 | `groups.removeFeed` | `adafruitio.api.groups.removeFeed` | `destructive` | Remove an existing feed from a group. This may change its group-scoped key and break callers using that key. |
 | `groups.update` | `adafruitio.api.groups.update` | `destructive` | Replace an existing Group. Uses the connected Adafruit IO account. |
