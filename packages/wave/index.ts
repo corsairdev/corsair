@@ -210,7 +210,15 @@ export function wave<const T extends WavePluginOptions>(
 							: {}),
 					});
 				}
-				const key = storedToken || (useOptions ? options.key : undefined);
+				if (storedToken) {
+					const expiresAt = await tryGetStoredKey(() =>
+						ctx.keys?.get_expires_at?.(),
+					);
+					if (!expiresAt || Number(expiresAt) > Date.now() / 1000)
+						return storedToken;
+					throw new AuthMissingError('wave', 'oauth_2');
+				}
+				const key = useOptions ? options.key : undefined;
 				if (key) return key;
 				throw new AuthMissingError('wave', 'oauth_2');
 			}
