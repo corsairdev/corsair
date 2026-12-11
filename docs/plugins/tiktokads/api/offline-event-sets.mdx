@@ -1,0 +1,348 @@
+---
+title: "TikTok Ads API: Offline Event Sets"
+sidebarTitle: "Offline Event Sets"
+description: "TikTok Ads API reference for Offline Event Sets: 6 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`offlineEventSets.create`
+
+Use this endpoint to create a new Offline Event set. Important By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Offline Events Management &gt; Create/Manage Offline Events.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.offlineEventSets.create({
+	advertiser_id: '123456',
+	name: 'EVENT_SET_NAME',
+	description: 'In_store_purchases_blackfriday_2021',
+	auto_tracking: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `name` | `string` | Yes | Event set name. Length limit: 40 characters. Example: in_store_purchases. Note : You cannot specify a name that has been used by another event set. Otherwise, an error will occur. |
+| `description` | `string` | No | Event set description. Example: in_store_purchases_blackfriday. |
+| `auto_tracking` | `boolean` | No | Whether to enable Auto Tracking. If this field is set to true, new campaigns created afterwards under this advertiser account will use this event set for ad tracking and attribution. Enum values: `true`, `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_set_id` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`offlineEventSets.delete`
+
+Use this endpoint to delete an Offline Event set under an advertiser account. Important By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Offline Events Management &gt; Create/Manage Offline Events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.offlineEventSets.delete({ advertiser_id: '7012345678901234567', event_set_id: '7012345678901230000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `event_set_id` | `string` | Yes | ID of the Offline Event set that you want to delete. You can get Offline Event set IDs under an advertiser account via /offline/get/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`offlineEventSets.list`
+
+Use this endpoint to get a list of Offline Event sets under an advertiser account. You can filter results by Offline Event set ID or name. Important By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Offline Events Management &gt; Read Offline Events.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.offlineEventSets.list({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `event_set_ids` | `string[]` | No | A list of Offline Event set IDs that you want to filter the results by. If this field is not passed, all Offline Event sets under the advertiser account will be returned. |
+| `name` | `string` | No | Offline Event set name that you want to filter the results by. Length limit: 40 characters. If you pass in both `event_set_ids` and `name`, you will get either one result when an event set is matched with the specified name and its ID is one of the specified event set IDs, or zero result when no eve... |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  event_set_list?: (
+    {
+      advertiser_id?: any | null,
+      event_set_id?: any | null,
+      name?: any | null,
+      description?: any | null,
+      auto_tracking?: any | null,
+      create_time?: any | null,
+      update_time?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## track
+
+`offlineEventSets.track`
+
+Use this endpoint to report an offline event. Important By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Offline Events Management &gt; Report Offline Events One by One.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.offlineEventSets.track({
+	event: 'INSTALLAPP',
+	event_set_id: '963ca61a-5690-524e-8359-cac2e8783a5a',
+	context: {},
+	properties: {},
+	timestamp: '2026-04-10T09:30:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | Event type. Refer to the Report Offline Events and Parameters-Supported Offline Events section for supported values.\|Purchase |
+| `event_set_id` | `string` | Yes | Event Set ID.\|7057103914977558530 |
+| `event_id` | `string` | No | A unique value for each event. This ID can be used to match data between partner and TikTok. We suggest it is a String of 32 characters, including numeric digits (0-9), uppercase letters (A-Z), and lowercase letters (a-z).\|1616318632825_357 |
+| `context` | `object` | Yes | Dictionary of extra information that provides useful context about a message. For the data fields in this object, see the "User context object parameters" section below.\|See "User context object parameters" section |
+| `properties` | `object` | Yes | Free-form dictionary of properties of the event, e.g., revenue. For the data fields in this object, see the "Properties object parameters" section below.\|See "Properties object parameters" section |
+| `timestamp` | `string` | Yes | Timestamp that the event took place. Timestamp with ISO-8601 format.\|2019-06-12T19:11:01.152Z |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trackBatch
+
+`offlineEventSets.trackBatch`
+
+Use this endpoint to report offline events in bulk to reduce traffic to the TikTok API for Business. We recommend that you report no more than 100 events in one request, with the total size less than 10 MBs. Important By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Offline Events Management &gt; Report Offline Events in Bulk.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.offlineEventSets.trackBatch({ event_set_id: '963ca61a-5690-524e-8359-cac2e8783a5a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_set_id` | `string` | Yes | Event Set ID.\|7057103914977558530 |
+| `batch` | `object[]` | No | A list of offline events. |
+
+<AccordionGroup>
+<Accordion title="batch full type">
+
+```text
+{
+  event: string,
+  event_id?: string,
+  context: {
+  },
+  properties: {
+  },
+  timestamp: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`offlineEventSets.update`
+
+Use this endpoint to update the name, the Auto Tracking setting, or both of an Offline Event set. Important By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Offline Events Management &gt; Create/Manage Offline Events.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.offlineEventSets.update({ advertiser_id: '7012345678901234567', event_set_id: '963ca61a-5690-524e-8359-cac2e8783a5a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `event_set_id` | `string` | Yes | ID of the Offline Event set that you want to update. You can get Offline Event set IDs under an advertiser account via /offline/get/. |
+| `name` | `string` | No | New name for the Offline Event set. Length limit: 40 characters. Example: `in_store_purchases`. Note : You cannot specify a name that has been used by another event set. Otherwise, an error will occur. |
+| `auto_tracking` | `boolean` | No | Whether to enable Auto Tracking for the Offline Event set. Enum values: `true`, `false`. If this field is set to `true`, new campaigns created afterwards under this advertiser account will use this event set for ad tracking and attribution. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  event_set_id?: any | null,
+  name?: any | null,
+  description?: any | null,
+  auto_tracking?: any | null,
+  create_time?: any | null,
+  update_time?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

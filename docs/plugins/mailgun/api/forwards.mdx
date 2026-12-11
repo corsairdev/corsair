@@ -1,0 +1,271 @@
+---
+title: "Mailgun API: Forwards"
+sidebarTitle: "Forwards"
+description: "Mailgun API reference for Forwards: 5 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`forwards.create`
+
+Create a forward rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.forwards.create({
+	match: 'wild*card@example.com',
+	'forward.url': 'https://portal.northwind.test/callback',
+	'forward.recipient': 'support@mg.northwind.test',
+	'forward.store': 'yes',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `match` | `string` | Yes | A wildcard expression which matches the recipient address to forward. This is a insensitive match address |
+| `forward.url` | `string` | Yes | A URL to forward when the rule matches the recipient. May be repeated up to 3 times. Must be a valid URL that resolves |
+| `forward.recipient` | `string` | Yes | A email address to forward to when the rule matches the recipient. May be repeated up to 5 times |
+| `forward.store` | `string` | Yes | A URL which will be used to notify you when the email arrives along with a URL you can use to retrieve the message. Must be a valid URL that resolves |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `account_id` | `string \| null` | No | — |
+| `domain_name` | `string \| null` | No | — |
+| `domain_id` | `string \| null` | No | — |
+| `match` | `string \| null` | No | — |
+| `forward` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="forward full type">
+
+```text
+{
+  urls?: string[] | null,
+  recipients?: string[] | null,
+  store?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`forwards.delete`
+
+Delete a single forward rule by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.forwards.delete({ id: 'message-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the forward rule |
+| `domain.name` | `string` | No | The name of the domain the rule is scoped to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## get
+
+`forwards.get`
+
+Get a single forward rule by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.forwards.get({ id: 'message-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the forward rule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `account_id` | `string \| null` | No | — |
+| `domain_name` | `string \| null` | No | — |
+| `domain_id` | `string \| null` | No | — |
+| `match` | `string \| null` | No | — |
+| `forward` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="forward full type">
+
+```text
+{
+  urls?: string[] | null,
+  recipients?: string[] | null,
+  store?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`forwards.list`
+
+List forward rules (GET /v3/forwards).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.forwards.list({ page: 'next', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string` | Yes | Encoded paging information, provided via 'next', 'previous' links |
+| `limit` | `number` | Yes | Limits the number of items returned in a request |
+| `domain.name` | `string` | No | The name of the domain the rule is scoped to |
+| `search` | `string` | No | A case-insensitive literal substring to search for in match expressions and forwarding destinations (recipients, URLs, and store URLs) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  account_id?: string | null,
+  domain_name?: string | null,
+  domain_id?: string | null,
+  match?: string | null,
+  forward?: {
+    urls?: string[] | null,
+    recipients?: string[] | null,
+    store?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  previous?: string | null,
+  first?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`forwards.update`
+
+Update a single forward rule by ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.forwards.update({ id: 'message-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the forward rule |
+| `match` | `string` | No | A wildcard expression which matches the recipient address to forward. This is an insensitive match address |
+| `forward.url` | `string` | No | A URL to forward when the rule matches the recipient. May be repeated up to 3 times. Must be a valid URL that resolves. Submit an explicit empty value to clear all URL destinations. |
+| `forward.recipient` | `string` | No | An email address to forward to when the rule matches the recipient. May be repeated up to 5 times. Submit an explicit empty value to clear all recipient destinations. |
+| `forward.store` | `string` | No | A URL which will be used to notify you when the email arrives along with a URL you can use to retrieve the message. Must be a valid URL that resolves. Submit an explicit empty value to clear the store destination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `account_id` | `string \| null` | No | — |
+| `domain_name` | `string \| null` | No | — |
+| `domain_id` | `string \| null` | No | — |
+| `match` | `string \| null` | No | — |
+| `forward` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="forward full type">
+
+```text
+{
+  urls?: string[] | null,
+  recipients?: string[] | null,
+  store?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

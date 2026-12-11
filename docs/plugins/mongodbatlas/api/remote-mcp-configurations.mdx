@@ -1,0 +1,924 @@
+---
+title: "MongoDB Atlas API: Remote Mcp Configurations"
+sidebarTitle: "Remote Mcp Configurations"
+description: "MongoDB Atlas API reference for Remote Mcp Configurations: 18 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createGroupMcpConfig
+
+`remoteMcpConfigurations.createGroupMcpConfig`
+
+Create One MCP Configuration for One Project: creates an MCP configuration for the specified project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.createGroupMcpConfig({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	mcpConfigName: 'example',
+	roles: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `ipAccessList` | `object[]` | No | List of IP access list entries that define allowed source addresses for this MCP configuration. |
+| `mcpConfigName` | `string` | Yes | Human-readable name that identifies this MCP configuration. |
+| `roles` | `string[]` | Yes | List of project roles to assign to this MCP configuration. |
+
+<AccordionGroup>
+<Accordion title="ipAccessList full type">
+
+```text
+{
+  cidrBlock?: string | null,
+  ipAddress?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| null` | No | Unique identifier for the Service Account client associated with this MCP configuration. Use this Service Account to connect to the Atlas Remote MCP. |
+| `egressClientId` | `string \| null` | No | Unique identifier for the egress Service Account client associated with this MCP configuration. This Service Account is managed by MongoDB Atlas. |
+| `ipAccessList` | `object[] \| null` | No | List of IP access list entries that define allowed source addresses for this MCP configuration. |
+| `mcpConfigId` | `string \| null` | No | Unique identifier that identifies this MCP configuration. |
+| `mcpConfigName` | `string \| null \| null` | No | Human-readable name that identifies this MCP configuration. |
+| `roles` | `string[] \| null` | No | List of project roles associated with this MCP configuration. |
+
+<AccordionGroup>
+<Accordion title="ipAccessList full type">
+
+```text
+{
+  cidrBlock?: string | null | null,
+  createdAt?: string | null,
+  ipAddress?: string | null | null,
+  lastUsedAddress?: string | null | null,
+  lastUsedAt?: string | null | null,
+  requestCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createGroupMcpSecret
+
+`remoteMcpConfigurations.createGroupMcpSecret`
+
+Create One Secret for One Project MCP Configuration: creates a new secret on the ingress service account of the specified project-level MCP configuration
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.createGroupMcpSecret({ groupId: '5f43e7f0a1b2c3d4e5f60718', mcpConfigId: '5f43e7f0a1b2c3d4e5f60718', secretExpiresAfterHours: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `mcpConfigId` | `string` | Yes | Unique identifier of the MCP configuration. |
+| `secretExpiresAfterHours` | `number` | Yes | The expiration time of the new Service Account secret, provided in hours. The minimum and maximum allowed expiration times are subject to change and are controlled by the organization's settings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | The date that the secret was created on. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `expiresAt` | `string \| null` | No | The date for the expiration of the secret. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the secret. |
+| `lastUsedAt` | `string \| null \| null` | No | The last time the secret was used. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `maskedSecretValue` | `string \| null` | No | The masked Service Account secret. |
+| `secret` | `string \| null` | No | The secret for the Service Account. It will be returned only the first time after creation. |
+
+
+
+---
+
+## createOrgMcpConfig
+
+`remoteMcpConfigurations.createOrgMcpConfig`
+
+Create One MCP Configuration for One Organization: creates an MCP configuration for the specified organization
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.createOrgMcpConfig({
+	orgId: '5f43e7f0a1b2c3d4e5f60718',
+	mcpConfigName: 'example',
+	roles: ['ORG_MEMBER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `ipAccessList` | `object[]` | No | List of IP access list entries that define allowed source addresses for this MCP configuration. |
+| `mcpConfigName` | `string` | Yes | Human-readable name that identifies this MCP configuration. |
+| `roles` | `(ORG_MEMBER \| ORG_READ_ONLY \| ORG_BILLING_ADMIN \| ORG_BILLING_READ_ONLY \| ORG_STREAM_PROCESSING_ADMIN \| ORG_GROUP_CREATOR \| ORG_OWNER)[]` | Yes | List of organization roles to assign to this MCP configuration. |
+
+<AccordionGroup>
+<Accordion title="ipAccessList full type">
+
+```text
+{
+  cidrBlock?: string | null,
+  ipAddress?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| null` | No | Unique identifier for the Service Account client associated with this MCP configuration. Use this Service Account to connect to the Atlas Remote MCP. |
+| `egressClientId` | `string \| null` | No | Unique identifier for the egress Service Account client associated with this MCP configuration. This Service Account is managed by MongoDB Atlas. |
+| `ipAccessList` | `object[] \| null` | No | List of IP access list entries that define allowed source addresses for this MCP configuration. |
+| `mcpConfigId` | `string \| null` | No | Unique identifier that identifies this MCP configuration. |
+| `mcpConfigName` | `string \| null \| null` | No | Human-readable name that identifies this MCP configuration. |
+| `roles` | `string[] \| null` | No | List of organization roles associated with this MCP configuration. |
+
+<AccordionGroup>
+<Accordion title="ipAccessList full type">
+
+```text
+{
+  cidrBlock?: string | null | null,
+  createdAt?: string | null,
+  ipAddress?: string | null | null,
+  lastUsedAddress?: string | null | null,
+  lastUsedAt?: string | null | null,
+  requestCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOrgMcpSecret
+
+`remoteMcpConfigurations.createOrgMcpSecret`
+
+Create One Secret for One Organization MCP Configuration: creates a new secret on the ingress service account of the specified organization-level MCP configuration
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.createOrgMcpSecret({ orgId: '5f43e7f0a1b2c3d4e5f60718', mcpConfigId: '5f43e7f0a1b2c3d4e5f60718', secretExpiresAfterHours: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `mcpConfigId` | `string` | Yes | Unique identifier of the MCP configuration. |
+| `secretExpiresAfterHours` | `number` | Yes | The expiration time of the new Service Account secret, provided in hours. The minimum and maximum allowed expiration times are subject to change and are controlled by the organization's settings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | The date that the secret was created on. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `expiresAt` | `string \| null` | No | The date for the expiration of the secret. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the secret. |
+| `lastUsedAt` | `string \| null \| null` | No | The last time the secret was used. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `maskedSecretValue` | `string \| null` | No | The masked Service Account secret. |
+| `secret` | `string \| null` | No | The secret for the Service Account. It will be returned only the first time after creation. |
+
+
+
+---
+
+## deleteGroupMcpConfig
+
+`remoteMcpConfigurations.deleteGroupMcpConfig`
+
+Delete One MCP Configuration for One Project: deletes the MCP configuration with the specified ID for the specified project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.deleteGroupMcpConfig({ groupId: '5f43e7f0a1b2c3d4e5f60718', mcpConfigId: '3f2b8c1e-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `mcpConfigId` | `string` | Yes | Unique identifier of the MCP configuration to delete. |
+| `cascading` | `boolean` | No | Flag that indicates whether to delete the MCP configuration even if it has active secrets. If false and active secrets exist, the request returns an error. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteGroupMcpSecret
+
+`remoteMcpConfigurations.deleteGroupMcpSecret`
+
+Delete One Secret for One Project MCP Configuration: deletes the specified secret from the ingress service account of the specified project-level MCP configuration
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.deleteGroupMcpSecret({ groupId: '5f43e7f0a1b2c3d4e5f60718', mcpConfigId: '5f43e7f0a1b2c3d4e5f60718', secretId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `mcpConfigId` | `string` | Yes | Unique identifier of the MCP configuration. |
+| `secretId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the secret. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteOrgMcpConfig
+
+`remoteMcpConfigurations.deleteOrgMcpConfig`
+
+Delete One MCP Configuration for One Organization: deletes the MCP configuration with the specified ID for the specified organization
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.deleteOrgMcpConfig({ orgId: '5f43e7f0a1b2c3d4e5f60718', mcpConfigId: '3f2b8c1e-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `mcpConfigId` | `string` | Yes | Unique identifier of the MCP configuration to delete. |
+| `cascading` | `boolean` | No | Flag that indicates whether to delete the MCP configuration even if it has active secrets. If false and active secrets exist, the request returns an error. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteOrgMcpSecret
+
+`remoteMcpConfigurations.deleteOrgMcpSecret`
+
+Delete One Secret for One Organization MCP Configuration: deletes the specified secret from the ingress service account of the specified organization-level MCP configuration
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.deleteOrgMcpSecret({ orgId: '5f43e7f0a1b2c3d4e5f60718', mcpConfigId: '5f43e7f0a1b2c3d4e5f60718', secretId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `mcpConfigId` | `string` | Yes | Unique identifier of the MCP configuration. |
+| `secretId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the secret. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## getGroupMcpConfig
+
+`remoteMcpConfigurations.getGroupMcpConfig`
+
+Return One MCP Configuration for One Project: returns the MCP configuration with the specified ID for the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.getGroupMcpConfig({ groupId: '5f43e7f0a1b2c3d4e5f60718', mcpConfigId: '3f2b8c1e-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `mcpConfigId` | `string` | Yes | Unique identifier of the MCP configuration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| null` | No | Unique identifier for the Service Account client associated with this MCP configuration. Use this Service Account to connect to the Atlas Remote MCP. |
+| `egressClientId` | `string \| null` | No | Unique identifier for the egress Service Account client associated with this MCP configuration. This Service Account is managed by MongoDB Atlas. |
+| `ipAccessList` | `object[] \| null` | No | List of IP access list entries that define allowed source addresses for this MCP configuration. |
+| `mcpConfigId` | `string \| null` | No | Unique identifier that identifies this MCP configuration. |
+| `mcpConfigName` | `string \| null \| null` | No | Human-readable name that identifies this MCP configuration. |
+| `roles` | `string[] \| null` | No | List of project roles associated with this MCP configuration. |
+
+<AccordionGroup>
+<Accordion title="ipAccessList full type">
+
+```text
+{
+  cidrBlock?: string | null | null,
+  createdAt?: string | null,
+  ipAddress?: string | null | null,
+  lastUsedAddress?: string | null | null,
+  lastUsedAt?: string | null | null,
+  requestCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGroupMcpSecret
+
+`remoteMcpConfigurations.getGroupMcpSecret`
+
+Return One Secret for One Project MCP Configuration: returns metadata for the specified secret on the ingress service account of a project-level MCP configuration
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.getGroupMcpSecret({ groupId: '5f43e7f0a1b2c3d4e5f60718', mcpConfigId: '5f43e7f0a1b2c3d4e5f60718', secretId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `mcpConfigId` | `string` | Yes | Unique identifier of the MCP configuration. |
+| `secretId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the secret. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | The date that the secret was created on. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `expiresAt` | `string \| null` | No | The date for the expiration of the secret. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the secret. |
+| `lastUsedAt` | `string \| null \| null` | No | The last time the secret was used. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `maskedSecretValue` | `string \| null` | No | The masked Service Account secret. |
+| `secret` | `string \| null` | No | The secret for the Service Account. It will be returned only the first time after creation. |
+
+
+
+---
+
+## getOrgMcpConfig
+
+`remoteMcpConfigurations.getOrgMcpConfig`
+
+Return One MCP Configuration for One Organization: returns the MCP configuration with the specified ID for the specified organization
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.getOrgMcpConfig({ orgId: '5f43e7f0a1b2c3d4e5f60718', mcpConfigId: '3f2b8c1e-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `mcpConfigId` | `string` | Yes | Unique identifier of the MCP configuration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| null` | No | Unique identifier for the Service Account client associated with this MCP configuration. Use this Service Account to connect to the Atlas Remote MCP. |
+| `egressClientId` | `string \| null` | No | Unique identifier for the egress Service Account client associated with this MCP configuration. This Service Account is managed by MongoDB Atlas. |
+| `ipAccessList` | `object[] \| null` | No | List of IP access list entries that define allowed source addresses for this MCP configuration. |
+| `mcpConfigId` | `string \| null` | No | Unique identifier that identifies this MCP configuration. |
+| `mcpConfigName` | `string \| null \| null` | No | Human-readable name that identifies this MCP configuration. |
+| `roles` | `string[] \| null` | No | List of organization roles associated with this MCP configuration. |
+
+<AccordionGroup>
+<Accordion title="ipAccessList full type">
+
+```text
+{
+  cidrBlock?: string | null | null,
+  createdAt?: string | null,
+  ipAddress?: string | null | null,
+  lastUsedAddress?: string | null | null,
+  lastUsedAt?: string | null | null,
+  requestCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrgMcpSecret
+
+`remoteMcpConfigurations.getOrgMcpSecret`
+
+Return One Secret for One Organization MCP Configuration: returns metadata for the specified secret on the ingress service account of an organization-level MCP configuration
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.getOrgMcpSecret({ orgId: '5f43e7f0a1b2c3d4e5f60718', mcpConfigId: '5f43e7f0a1b2c3d4e5f60718', secretId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `mcpConfigId` | `string` | Yes | Unique identifier of the MCP configuration. |
+| `secretId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the secret. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | The date that the secret was created on. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `expiresAt` | `string \| null` | No | The date for the expiration of the secret. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the secret. |
+| `lastUsedAt` | `string \| null \| null` | No | The last time the secret was used. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `maskedSecretValue` | `string \| null` | No | The masked Service Account secret. |
+| `secret` | `string \| null` | No | The secret for the Service Account. It will be returned only the first time after creation. |
+
+
+
+---
+
+## listGroupMcpConfigs
+
+`remoteMcpConfigurations.listGroupMcpConfigs`
+
+Return All MCP Configurations for One Project: returns all MCP configurations associated with the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.listGroupMcpConfigs({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  clientId?: string | null,
+  egressClientId?: string | null,
+  ipAccessList?: {
+    cidrBlock?: string | null | null,
+    createdAt?: string | null,
+    ipAddress?: string | null | null,
+    lastUsedAddress?: string | null | null,
+    lastUsedAt?: string | null | null,
+    requestCount?: number | null
+  }[] | null,
+  mcpConfigId?: string | null,
+  mcpConfigName?: string | null | null,
+  roles?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupMcpSecrets
+
+`remoteMcpConfigurations.listGroupMcpSecrets`
+
+Return All Secrets for One Project MCP Configuration: returns metadata for all secrets on the ingress service account of the specified project-level MCP configuration (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.listGroupMcpSecrets({ groupId: '5f43e7f0a1b2c3d4e5f60718', mcpConfigId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `mcpConfigId` | `string` | Yes | Unique identifier of the MCP configuration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  createdAt?: string | null,
+  expiresAt?: string | null,
+  id?: string | null,
+  lastUsedAt?: string | null | null,
+  maskedSecretValue?: string | null,
+  secret?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrgMcpConfigs
+
+`remoteMcpConfigurations.listOrgMcpConfigs`
+
+Return All MCP Configurations for One Organization: returns all MCP configurations associated with the specified organization (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.listOrgMcpConfigs({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  clientId?: string | null,
+  egressClientId?: string | null,
+  ipAccessList?: {
+    cidrBlock?: string | null | null,
+    createdAt?: string | null,
+    ipAddress?: string | null | null,
+    lastUsedAddress?: string | null | null,
+    lastUsedAt?: string | null | null,
+    requestCount?: number | null
+  }[] | null,
+  mcpConfigId?: string | null,
+  mcpConfigName?: string | null | null,
+  roles?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrgMcpSecrets
+
+`remoteMcpConfigurations.listOrgMcpSecrets`
+
+Return All Secrets for One Organization MCP Configuration: returns metadata for all secrets on the ingress service account of the specified organization-level MCP configuration (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.listOrgMcpSecrets({ orgId: '5f43e7f0a1b2c3d4e5f60718', mcpConfigId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `mcpConfigId` | `string` | Yes | Unique identifier of the MCP configuration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  createdAt?: string | null,
+  expiresAt?: string | null,
+  id?: string | null,
+  lastUsedAt?: string | null | null,
+  maskedSecretValue?: string | null,
+  secret?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGroupMcpConfig
+
+`remoteMcpConfigurations.updateGroupMcpConfig`
+
+Update One MCP Configuration for One Project: updates the specified MCP configuration for the project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.updateGroupMcpConfig({ groupId: '5f43e7f0a1b2c3d4e5f60718', mcpConfigId: '3f2b8c1e-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `mcpConfigId` | `string` | Yes | Unique identifier of the MCP configuration to update. |
+| `ipAccessList` | `object[]` | No | List of IP access list entries that define allowed source addresses for this MCP configuration. If provided, replaces the existing IP access list. |
+| `mcpConfigName` | `string \| null` | No | Updated human-readable name for this MCP configuration. |
+| `roles` | `string[]` | No | List of project roles associated with this MCP configuration. If provided, replaces the existing list of roles. |
+
+<AccordionGroup>
+<Accordion title="ipAccessList full type">
+
+```text
+{
+  cidrBlock?: string | null,
+  ipAddress?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| null` | No | Unique identifier for the Service Account client associated with this MCP configuration. Use this Service Account to connect to the Atlas Remote MCP. |
+| `egressClientId` | `string \| null` | No | Unique identifier for the egress Service Account client associated with this MCP configuration. This Service Account is managed by MongoDB Atlas. |
+| `ipAccessList` | `object[] \| null` | No | List of IP access list entries that define allowed source addresses for this MCP configuration. |
+| `mcpConfigId` | `string \| null` | No | Unique identifier that identifies this MCP configuration. |
+| `mcpConfigName` | `string \| null \| null` | No | Human-readable name that identifies this MCP configuration. |
+| `roles` | `string[] \| null` | No | List of project roles associated with this MCP configuration. |
+
+<AccordionGroup>
+<Accordion title="ipAccessList full type">
+
+```text
+{
+  cidrBlock?: string | null | null,
+  createdAt?: string | null,
+  ipAddress?: string | null | null,
+  lastUsedAddress?: string | null | null,
+  lastUsedAt?: string | null | null,
+  requestCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOrgMcpConfig
+
+`remoteMcpConfigurations.updateOrgMcpConfig`
+
+Update One MCP Configuration for One Organization: updates the specified MCP configuration for the organization
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.remoteMcpConfigurations.updateOrgMcpConfig({ orgId: '5f43e7f0a1b2c3d4e5f60718', mcpConfigId: '3f2b8c1e-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `mcpConfigId` | `string` | Yes | Unique identifier of the MCP configuration to update. |
+| `ipAccessList` | `object[]` | No | List of IP access list entries that define allowed source addresses for this MCP configuration. If provided, replaces the existing IP access list. |
+| `mcpConfigName` | `string \| null` | No | Updated human-readable name for this MCP configuration. |
+| `roles` | `(ORG_MEMBER \| ORG_READ_ONLY \| ORG_BILLING_ADMIN \| ORG_BILLING_READ_ONLY \| ORG_STREAM_PROCESSING_ADMIN \| ORG_GROUP_CREATOR \| ORG_OWNER \| null)[]` | No | List of organization roles associated with this MCP configuration. If provided, replaces the existing list of roles. |
+
+<AccordionGroup>
+<Accordion title="ipAccessList full type">
+
+```text
+{
+  cidrBlock?: string | null,
+  ipAddress?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| null` | No | Unique identifier for the Service Account client associated with this MCP configuration. Use this Service Account to connect to the Atlas Remote MCP. |
+| `egressClientId` | `string \| null` | No | Unique identifier for the egress Service Account client associated with this MCP configuration. This Service Account is managed by MongoDB Atlas. |
+| `ipAccessList` | `object[] \| null` | No | List of IP access list entries that define allowed source addresses for this MCP configuration. |
+| `mcpConfigId` | `string \| null` | No | Unique identifier that identifies this MCP configuration. |
+| `mcpConfigName` | `string \| null \| null` | No | Human-readable name that identifies this MCP configuration. |
+| `roles` | `string[] \| null` | No | List of organization roles associated with this MCP configuration. |
+
+<AccordionGroup>
+<Accordion title="ipAccessList full type">
+
+```text
+{
+  cidrBlock?: string | null | null,
+  createdAt?: string | null,
+  ipAddress?: string | null | null,
+  lastUsedAddress?: string | null | null,
+  lastUsedAt?: string | null | null,
+  requestCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

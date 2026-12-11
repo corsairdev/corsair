@@ -1,0 +1,252 @@
+---
+title: "Olostep API: Scrapes"
+sidebarTitle: "Scrapes"
+description: "Olostep API reference for Scrapes: 2 `olostep.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Olostep API reference](/plugins/olostep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scrapes.create`
+
+Initiate a web page scrape.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.scrapes.create({ url_to_scrape: 'https://en.wikipedia.org/wiki/Web_scraping' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url_to_scrape` | `string` | Yes | The URL to start scraping from. |
+| `wait_before_scraping` | `number` | No | Time to wait in milliseconds before starting the scraping. |
+| `formats` | `(html \| markdown \| text \| json \| raw_pdf \| screenshot)[]` | No | Formats in which you want the content. |
+| `remove_css_selectors` | `string` | No | — |
+| `actions` | `object[]` | No | Actions to perform on the page before getting the content. |
+| `country` | `string` | No | Residential country to load the request from. Supported values are: - US (United States) - CA (Canada) - IT (Italy) - IN (India) - GB (England) - JP (Japan) - MX (Mexico) - AU (Australia) - ID (Indonesia) - UA (UAE) - RU (Russia) - RANDOM Some operations, like scraping Google Search and Google News, support all countries. |
+| `transformer` | `postlight \| none` | No | Specify the HTML transformer to use, if any. Postlight's Mercury Parser library is used to remove ads and other unwanted content from the scraped content. |
+| `remove_images` | `boolean` | No | Option to remove images from the scraped content. Defaults to false. |
+| `remove_class_names` | `string[]` | No | List of class names to remove from the content. |
+| `parser` | `object` | No | When defining json as a format, you can use this parameter to specify the parser to use. Parsers are useful to extract structured content from web pages. Olostep has a few parsers built in for most common web pages, and you can also create your own parsers. |
+| `llm_extract` | `object` | No | — |
+| `links_on_page` | `object` | No | With this option, you can get all the links present on the page you scrape. Links are always returned as absolute URLs. |
+| `screen_size` | `object` | No | Configuration for screen size. Preset dimensions are available through screen_type: desktop (1920x1080), mobile (414x896), or default (768x1024). |
+| `screenshot` | `object` | No | — |
+| `metadata` | `object` | No | User-defined metadata. Not supported yet |
+| `storage` | `object` | No | Controls how long this scrape's result is retained. When omitted, results are kept for about 7 days. The result, hosted URLs, and GET /v1/scrapes/&#123;scrape_id&#125; stay available for the retention window. See the Storage section in the Scrapes feature docs for details. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    type: wait,
+    milliseconds: number
+  } | {
+    type: click,
+    selector: string
+  } | {
+    type: fill_input,
+    selector: string,
+    value: string
+  } | {
+    type: scroll,
+    direction: up | down | left | right,
+    amount: number
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="parser full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="llm_extract full type">
+
+```text
+{
+  schema?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links_on_page full type">
+
+```text
+{
+  query_to_order_links_by?: string,
+  include_links?: string[],
+  exclude_links?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="screen_size full type">
+
+```text
+{
+  screen_type?: default | mobile | desktop,
+  screen_width?: number,
+  screen_height?: number
+}
+```
+</Accordion>
+
+<Accordion title="screenshot full type">
+
+```text
+{
+  full_page?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="storage full type">
+
+```text
+{
+  expires_in: 10d | 30d | 60d | 90d | 180d | 365d | never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Scrape ID |
+| `object` | `string \| null` | No | The kind of object. "scrape" for this endpoint. |
+| `created` | `number \| null` | No | Created epoch |
+| `metadata` | `object \| null` | No | User-defined metadata. |
+| `url_to_scrape` | `string \| null` | No | The URL that was scraped. |
+| `result` | `object \| null` | No | — |
+| `credits_consumed` | `number \| null \| null` | No | Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing. |
+| `cost_usd` | `number \| null \| null` | No | Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  html_content?: string | null,
+  markdown_content?: string | null,
+  text_content?: string | null,
+  json_content?: string | null,
+  screenshot_hosted_url?: string | null,
+  html_hosted_url?: string | null,
+  markdown_hosted_url?: string | null,
+  text_hosted_url?: string | null,
+  links_on_page?: string[] | null,
+  page_metadata?: {
+    status_code?: number | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`scrapes.get`
+
+Retrieve scrape result.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.scrapes.get({ scrape_id: 'scrape_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scrape_id` | `string` | Yes | Unique identifier for the scrape to be retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Scrape ID |
+| `object` | `string \| null` | No | The kind of object. "scrape" for this endpoint. |
+| `created` | `number \| null` | No | Created epoch |
+| `metadata` | `object \| null` | No | User-defined metadata. |
+| `url_to_scrape` | `string \| null` | No | The URL that was scraped. |
+| `result` | `object \| null` | No | — |
+| `credits_consumed` | `number \| null \| null` | No | Number of credits consumed by this request. Populated after execution completes. Credits are the source of truth for billing. |
+| `cost_usd` | `number \| null \| null` | No | Estimated cost in USD for this request. Populated after execution completes. Calculated from credits consumed and your plan rate — 99% accurate, but credits_consumed is the authoritative value. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  html_content?: string | null,
+  markdown_content?: string | null,
+  json_content?: string | null,
+  screenshot_hosted_url?: string | null,
+  html_hosted_url?: string | null,
+  markdown_hosted_url?: string | null,
+  links_on_page?: string[] | null,
+  page_metadata?: {
+    status_code?: number | null,
+    title?: string | null
+  } | null,
+  size_exceeded?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

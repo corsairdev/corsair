@@ -1,0 +1,420 @@
+---
+title: "Aircall API: Conversations"
+sidebarTitle: "Conversations"
+description: "Aircall API reference for Conversations: 7 `aircall.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aircall API reference](/plugins/aircall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`conversations.assign`
+
+Assigns a Conversation to a User , or reassigns it to another User.
+
+**Risk:** `write`
+
+```ts
+await corsair.aircall.api.conversations.assign({ id: 1, assigned_to: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `assigned_to` | `number` | Yes | Unique identifier of the User to assign the Conversation to. Required. Must be a positive whole number and a User of your Company. |
+| `assigned_by` | `number` | No | Unique identifier of the User who makes the assignment. Optional. Must be a positive whole number and a User of your Company. Without it, the system assigns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  status?: string | null,
+  number_id?: number | null,
+  external_type?: string | null,
+  labels?: string[] | null,
+  assigned_to?: {
+    user_id?: number | null
+  } | null,
+  assigned_by?: {
+    user_id?: number | null
+  } | null,
+  assigned_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_engagement_at?: string | null,
+  closed_at?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## close
+
+`conversations.close`
+
+Closes an opened Conversation . This is the same action as when an agent closes a Conversation in Aircall Workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.aircall.api.conversations.close({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `closed_by` | `number` | No | Unique identifier of the User who closes. Optional. Must be a positive whole number and a User of your Company. Without it, the system closes the Conversation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  status?: string | null,
+  number_id?: number | null,
+  external_type?: string | null,
+  labels?: string[] | null,
+  assigned_to?: any | null | null,
+  assigned_by?: any | null | null,
+  assigned_at?: any | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_engagement_at?: string | null,
+  closed_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`conversations.get`
+
+Fetch the data of a single Conversation with its id : status, Number, assignee and dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.conversations.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  status?: string | null,
+  number_id?: number | null,
+  external_type?: string | null,
+  labels?: string[] | null,
+  assigned_to?: {
+    user_id?: number | null
+  } | null,
+  assigned_by?: any | null | null,
+  assigned_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_engagement_at?: string | null,
+  closed_at?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+Fetch all Conversations of a company, with the most recent ones first.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.conversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `number` | No | Standalone lookup. Returns the Conversation linked to this Call , or an empty list. All the other query params are ignored, and meta.per_page is 1 . An empty value, or a value with non-digit characters, is rejected with a 400 HTTP code. |
+| `status` | `string` | No | Filter by the current status of the Conversation. Can be opened or closed . Any other value is rejected with a 400 HTTP code. |
+| `phone_number` | `string` | No | Filter on the Conversations of the Number with this phone number. Can be combined with number_id . An invalid format is rejected with a 400 HTTP code. |
+| `external_number` | `string` | No | Filter on the Conversations with this external number, on the other side of the Conversation. The formatting is ignored: +1 (555) 123-4567 and 15551234567 return the same Conversations. Special numbers are anonymous , intercom , client:&lt;id&gt; , airway_&lt;id&gt; and team:&lt;id&gt; . Any other value with no digit is rejected with a 400 HTTP code. |
+| `number_id` | `number` | No | Filter on the Conversations of this Number . Same value as the id of the Number. Can be combined with phone_number . Must be a positive whole number. |
+| `assigned_to` | `number` | No | Filter on the Conversations currently assigned to this User . Must be a positive whole number. |
+| `from` | `number` | No | Set a minimal date, as a UNIX timestamp in seconds. Filters on last_engagement_at . From 0 to 8640000000000 . A from greater than to is rejected with a 400 HTTP code. |
+| `to` | `number` | No | Set a maximal date, as a UNIX timestamp in seconds. Filters on last_engagement_at . From 0 to 8640000000000 . |
+| `order` | `string` | No | Reorder entries by last_engagement_at . Can be asc or desc . Default value is desc . |
+| `page` | `number` | No | Page number to retrieve, starting at 1. Default value is 1 . |
+| `per_page` | `number` | No | Number of Conversations per page, from 1 to 50. Default value is 20 . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversations` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversations full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  status?: string | null,
+  number_id?: number | null,
+  external_type?: string | null,
+  labels?: string[] | null,
+  assigned_to?: {
+    user_id?: number | null
+  } | null,
+  assigned_by?: {
+    user_id?: number | null
+  } | null,
+  assigned_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_engagement_at?: string | null,
+  closed_at?: any | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  total?: number | null,
+  current_page?: number | null,
+  per_page?: number | null,
+  next_page_link?: any | null | null,
+  previous_page_link?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markRead
+
+`conversations.markRead`
+
+Marks a Conversation as read for every User of your Company who has it unread.
+
+**Risk:** `write`
+
+```ts
+await corsair.aircall.api.conversations.markRead({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  status?: string | null,
+  number_id?: number | null,
+  external_type?: string | null,
+  labels?: string[] | null,
+  assigned_to?: any | null | null,
+  assigned_by?: any | null | null,
+  assigned_at?: any | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_engagement_at?: string | null,
+  closed_at?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markUnread
+
+`conversations.markUnread`
+
+Marks a Conversation as unread for every User assigned to its Number .
+
+**Risk:** `write`
+
+```ts
+await corsair.aircall.api.conversations.markUnread({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  status?: string | null,
+  number_id?: number | null,
+  external_type?: string | null,
+  labels?: string[] | null,
+  assigned_to?: any | null | null,
+  assigned_by?: any | null | null,
+  assigned_at?: any | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_engagement_at?: string | null,
+  closed_at?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reopen
+
+`conversations.reopen`
+
+Reopens a closed Conversation .
+
+**Risk:** `write`
+
+```ts
+await corsair.aircall.api.conversations.reopen({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `reopened_by` | `number` | No | Unique identifier of the User who reopens. Optional. Must be a positive whole number and a User of your Company. Without it, the system reopens the Conversation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  status?: string | null,
+  number_id?: number | null,
+  external_type?: string | null,
+  labels?: string[] | null,
+  assigned_to?: any | null | null,
+  assigned_by?: any | null | null,
+  assigned_at?: any | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_engagement_at?: string | null,
+  closed_at?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

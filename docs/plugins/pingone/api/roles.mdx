@@ -1,0 +1,158 @@
+---
+title: "PingOne API: Roles"
+sidebarTitle: "Roles"
+description: "PingOne API reference for Roles: 2 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`roles.get`
+
+Use `GET /roles/{roleID}` to return information for a single built-in role. This endpoint does not return information for a custom role. Refer to Read one custom admin role for this information. To assign an admin role to a group, refer to Group role assignments. To assign an admin role to a specific user, refer to User role assignments. Needs the PingOne permission `permissions:read:roles`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.roles.get({ roleID: 'e02705ff-90f8-5368-9381-dd423d754188' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleID` | `string` | Yes | The ID of the role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `applicableTo` | `string[] \| null` | No | A set of strings that specifies the scopes to which the role applies. |
+| `description` | `string \| null` | No | A string that specifies the description of the role. |
+| `id` | `string \| null` | No | A string that specifies the ID of the role. |
+| `name` | `string \| null` | No | The name of the role |
+| `permissions` | `object[] \| null` | No | A set of permissions assigned to the role. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  classifier?: string | null,
+  description?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`roles.list`
+
+Returns a list of all the PingOne built-in roles, and the permissions associated with each role. This endpoint does not return any custom roles. Refer to Read all custom admin roles for this information. To assign an admin role to a group, refer to Group role assignments. To assign an admin role to a specific user, refer to User role assignments. Needs the PingOne permission `permissions:read:roles`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.roles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  roles?: (
+    {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      applicableTo?: string[] | null,
+      description?: string | null,
+      id?: string | null,
+      name?: string | null,
+      permissions?: {
+        classifier?: string | null,
+        description?: string | null,
+        id?: string | null
+      }[] | null
+    } | {
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      name?: string | null,
+      description?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      applicableTo?: string[] | null,
+      canAssign?: {
+        id?: string | null
+      }[] | null,
+      canBeAssignedBy?: {
+        id?: string | null
+      }[] | null,
+      description?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      name?: string | null,
+      permissions?: {
+        id?: string | null
+      }[] | null,
+      type?: string | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

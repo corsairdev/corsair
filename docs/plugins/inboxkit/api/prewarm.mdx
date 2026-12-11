@@ -1,0 +1,392 @@
+---
+title: "InboxKit API: Prewarm"
+sidebarTitle: "Prewarm"
+description: "InboxKit API reference for Prewarm: 5 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buy
+
+`prewarm.buy`
+
+SPENDS MONEY. Buy prewarmed domains with every active mailbox on them, charged to the wallet when the order is placed. Never repeat after a timeout without checking first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inboxkit.api.prewarm.buy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domains` | `object[]` | Yes | The domains to buy, at least one. |
+| `sequencer_uid` | `string` | No | Connect the mailboxes to this sequencer after the handover. |
+| `keep_warming` | `boolean` | No | Keep warming the mailboxes for up to 12 weeks after the handover. Defaults to `true`. |
+
+Spends money. The price is charged to the wallet when the order is placed, and the handover runs in the background; follow it with `prewarm.getOrderStatus`. Never repeat after a timeout without checking.
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain_id?: string,
+  domain_name?: string,
+  consent_screen_url?: string,
+  domain_redirect_url?: string,
+  mailboxes?: {
+    mailbox_id?: string,
+    username?: string,
+    email?: string,
+    new_username?: string,
+    first_name?: string,
+    new_first_name?: string,
+    last_name?: string,
+    new_last_name?: string,
+    profile_picture?: string,
+    new_profile_picture?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | What happened. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  order_uid?: string | null,
+  order_id?: string | null,
+  status?: string | null,
+  total_domains?: number | null,
+  total_mailboxes?: number | null,
+  total_price?: number | null,
+  domains?: {
+    domain_id?: string | null,
+    domain_name?: string | null,
+    mailboxes_count?: number | null,
+    mailbox_ids?: (string | null)[] | null,
+    consent_screen_url?: string | null,
+    domain_redirect_url?: string | null
+  }[] | null,
+  sequencer_uid?: string | null,
+  buyer?: {
+    team_uid?: string | null,
+    workspace_uid?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkAvailability
+
+`prewarm.checkAvailability`
+
+Whether prewarmed domains are still for sale.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.prewarm.checkAvailability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domains` | `string[]` | Yes | Array of domain names to check availability |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Always false for successful responses |
+| `total` | `number \| null` | No | Total number of domains checked |
+| `available` | `number \| null` | No | Number of domains available for purchase |
+| `unavailable` | `number \| null` | No | Number of domains not available for purchase |
+| `breakdown` | `object \| null` | No | Breakdown of unavailability reasons |
+| `domains` | `object[] \| null` | No | Detailed availability status for each domain |
+
+<AccordionGroup>
+<Accordion title="breakdown full type">
+
+```text
+{
+  not_in_inventory?: number | null,
+  already_ordered?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="domains full type">
+
+```text
+{
+  domain?: string | null,
+  available?: boolean | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrderStatus
+
+`prewarm.getOrderStatus`
+
+Status of a prewarmed domain order.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.prewarm.getOrderStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `order_uid` | `string` | Yes | order_uid |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if an error occurred |
+| `message` | `string \| null` | No | Response message |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  order_uid?: string | null,
+  status?: string | null,
+  buyer?: {
+    team_uid?: string | null,
+    team_name?: string | null,
+    workspace_uid?: string | null,
+    workspace_name?: string | null
+  } | null,
+  domains?: {
+    domain_id?: string | null,
+    domain_name?: string | null,
+    mailboxes_count?: number | null,
+    dns_records_count?: number | null,
+    consent_screen_url?: string | null
+  }[] | null,
+  sequencer_uid?: string | null,
+  stats?: {
+    total_domains?: number | null,
+    total_mailboxes?: number | null,
+    total_dns_records?: number | null
+  } | null,
+  pricing?: {
+    price_per_mailbox?: number | null,
+    total_price?: number | null
+  } | null,
+  processing?: {
+    started_at?: string | null,
+    completed_at?: string | null,
+    error_message?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchDomains
+
+`prewarm.searchDomains`
+
+Search prewarmed domains for sale.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.prewarm.searchDomains({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `page` | `number` | No | Page number for pagination. Default 1. |
+| `limit` | `number` | No | Number of results per page. Default 10. |
+| `keyword` | `string` | No | Keyword to search in domain names (fuzzy search) |
+| `domain_name` | `string` | No | Specific domain name to search for |
+| `domain_id` | `string` | No | Specific domain ID to search for |
+| `domain_ids` | `string[]` | No | Array of domain IDs to search for |
+| `tlds` | `string[]` | No | Filter by TLDs (e.g., ['com', 'net', '.org']) |
+| `platform` | `GOOGLE \| MICROSOFT` | No | Filter domains by platform |
+| `min_age_days` | `number \| null` | No | Minimum domain age in days |
+| `max_age_days` | `number \| null` | No | Maximum domain age in days |
+| `min_available_mailboxes` | `number` | No | Minimum number of available mailboxes. Default 0. |
+| `status` | `active \| inactive` | No | Domain status. Default "active". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domains?: {
+    _id?: string | null,
+    name?: string | null,
+    tld?: string | null,
+    status?: string | null,
+    platform?: string | null,
+    domain_age_days?: number | null,
+    available_mailboxes?: number | null,
+    price_per_mailbox?: number | null,
+    domain_price?: number | null,
+    total_price?: number | null,
+    mailboxes?: (Record<string, any> | null)[] | null,
+    createdAt?: string | null,
+    uid?: string | null,
+    price_per_tenant?: number | null
+  }[] | null,
+  pagination?: {
+    page?: number | null,
+    limit?: number | null,
+    total?: number | null,
+    pages?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchMailboxes
+
+`prewarm.searchMailboxes`
+
+Search prewarmed mailboxes for sale.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.prewarm.searchMailboxes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domain_id` | `string` | No | Domain ID |
+| `domain_ids` | `string[]` | No | Domain IDs |
+| `first_name` | `string` | No | Filter by first name |
+| `last_name` | `string` | No | Filter by last name |
+| `full_name` | `string` | No | Filter by full name (exact match) |
+| `gender` | `male \| female` | No | Filter by gender |
+| `domain` | `string` | No | Filter by domain name (third priority, after domain_id/domain_ids) |
+| `domain_age_min` | `number` | No | Minimum domain age in days |
+| `domain_age_max` | `number` | No | Maximum domain age in days |
+| `platform` | `GOOGLE \| MICROSOFT` | No | Filter by platform |
+| `page` | `number` | No | Default 1. |
+| `limit` | `number` | No | Default 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  mailboxes?: {
+    _id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    gender?: string | null,
+    profile_picture?: string | null,
+    platform?: string | null,
+    status?: string | null,
+    is_admin?: boolean | null,
+    domain_id?: string | null,
+    domain_name?: string | null,
+    domain_age_days?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    uid?: string | null,
+    price_per_mailbox?: number | null
+  }[] | null,
+  pagination?: {
+    page?: number | null,
+    limit?: number | null,
+    total?: number | null,
+    pages?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

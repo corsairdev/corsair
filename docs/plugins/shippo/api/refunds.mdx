@@ -1,0 +1,140 @@
+---
+title: "Shippo API: Refunds"
+sidebarTitle: "Refunds"
+description: "Shippo API reference for Refunds: 3 `shippo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Shippo API reference](/plugins/shippo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`refunds.create`
+
+Ask the carrier to void a bought label and refund it. The carrier may refuse, so the outcome arrives as a status
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.refunds.create({ transaction: '915d94940ea54c3a80cbfa328722f5a1', async: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction` | `string` | Yes | The transaction `object_id` to refund. |
+| `async` | `boolean` | No | Defaults to true; pass false to wait for the outcome. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+Asks the carrier to void the label. The carrier can refuse, so the outcome arrives as a `status`, not as a success.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `QUEUED`, `PENDING`, `SUCCESS` or `ERROR`. |
+| `transaction` | `string \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`refunds.get`
+
+Read one refund request
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.refunds.get({ refund_id: 'de1b3f1e1d0a4f0d9a3b2c1d0e9f8a7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund_id` | `string` | Yes | The refund `object_id`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `QUEUED`, `PENDING`, `SUCCESS` or `ERROR`. |
+| `transaction` | `string \| null` | No | — |
+| `test` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`refunds.list`
+
+List refund requests and their outcomes
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.refunds.list({ results: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. Defaults to 1. |
+| `results` | `number` | No | Results per page. Defaults to 25, except addresses which default to 5. Maximum 100. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+This route is `/refunds/` with a trailing slash; `/refunds` answers 404.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | URL of the next page, or null. |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  status?: string | null,
+  transaction?: string | null,
+  test?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

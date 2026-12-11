@@ -1,0 +1,878 @@
+---
+title: "SE Ranking API: Audits"
+sidebarTitle: "Audits"
+description: "SE Ranking API reference for Audits: 14 `seranking.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SE Ranking API reference](/plugins/seranking/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`audits.create`
+
+Launches a standard audit that crawls the HTML of a website, for most static and server-side rendered sites. For a site that renders its content with JavaScript (a single-page application), use audits.createAdvanced. Cost: 2 credits per crawled page. It crawls the site at up to max_req requests per second and spends credits for every crawled page (max_pages defaults to 1,000), so it is destructive: cautious mode asks first. Returns the audit id; poll audits.getStatus, then read audits.getReport. The settings login, password and report_emails are left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seranking.api.audits.create({
+	domain: 'books.toscrape.com',
+	settings: {
+		max_pages: 5,
+		max_depth: 1,
+		max_req: 5,
+		send_report: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Domain to be audited (e.g., domain.com). |
+| `title` | `string` | No | Custom title for the audit report, up to 300 characters. Defaults to the domain. |
+| `settings` | `object` | No | Audit settings to override; leave out the ones to keep at their defaults. max_pages caps the cost. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  source_site?: number,
+  source_sitemap?: number,
+  source_subdomain?: number,
+  source_file?: number,
+  check_robots?: number,
+  ignore_noindex?: number,
+  ignore_nofollow?: number,
+  ignore_params?: number,
+  custom_params?: string,
+  user_agent?: number,
+  max_pages?: number,
+  max_depth?: number,
+  max_req?: number,
+  max_redirects?: number,
+  max_size?: number,
+  min_title_len?: number,
+  max_title_len?: number,
+  min_description_len?: number,
+  max_description_len?: number,
+  min_words?: number,
+  max_h1_len?: number,
+  max_h2_len?: number,
+  allow?: string,
+  disallow?: string,
+  hide?: string,
+  send_report?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+
+
+
+---
+
+## createAdvanced
+
+`audits.createAdvanced`
+
+Launches an advanced audit that renders JavaScript before analyzing each page, for single-page applications and sites that load content dynamically. Cost: 20 credits per crawled page. It crawls the site at up to max_req requests per second and spends credits for every crawled page (max_pages defaults to 1,000), so it is destructive: cautious mode asks first. Takes the same body as audits.create.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seranking.api.audits.createAdvanced({
+	domain: 'books.toscrape.com',
+	settings: {
+		max_pages: 5,
+		max_depth: 1,
+		max_req: 5,
+		send_report: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Domain to be audited (e.g., domain.com). |
+| `title` | `string` | No | Custom title for the audit report, up to 300 characters. Defaults to the domain. |
+| `settings` | `object` | No | Audit settings to override; leave out the ones to keep at their defaults. max_pages caps the cost. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  source_site?: number,
+  source_sitemap?: number,
+  source_subdomain?: number,
+  source_file?: number,
+  check_robots?: number,
+  ignore_noindex?: number,
+  ignore_nofollow?: number,
+  ignore_params?: number,
+  custom_params?: string,
+  user_agent?: number,
+  max_pages?: number,
+  max_depth?: number,
+  max_req?: number,
+  max_redirects?: number,
+  max_size?: number,
+  min_title_len?: number,
+  max_title_len?: number,
+  min_description_len?: number,
+  max_description_len?: number,
+  min_words?: number,
+  max_h1_len?: number,
+  max_h2_len?: number,
+  allow?: string,
+  disallow?: string,
+  hide?: string,
+  send_report?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`audits.delete`
+
+Permanently deletes a specified website audit report and all of its associated data. This action can't be undone. Cost: 0 credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seranking.api.audits.delete({ audit_id: 700183831 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number` | Yes | Unique identifier of the audit to delete. |
+
+`audit_id` is an id from `audits.list` (or the id `audits.create` returns); the example id is a placeholder.
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## getHistory
+
+`audits.getHistory`
+
+Retrieves a historical snapshot of a specific audit run, providing the full context of that audit, including the settings used, domain data at the time, and a summary of all issues found. Cost: 0 credits. settings.password (the audited site's HTTP-auth password, when one was set in SE Ranking's app) comes back as [REDACTED].
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.audits.getHistory({ audit_id: 700183831, date: '2026-12-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number` | Yes | Unique identifier of the audit. |
+| `date` | `string` | Yes | Specific date of the historical audit to retrieve (YYYY-MM-DD). |
+
+`audit_id` is an id from `audits.list` (or the id `audits.create` returns); the example id is a placeholder.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_time` | `any \| null` | No | — |
+| `domain_data` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `pages_data` | `object \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+| `version` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domain_data full type">
+
+```text
+{
+  dt?: any | null,
+  domain?: any | null,
+  backlinks?: any | null,
+  index_google?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  source_site?: any | null,
+  source_sitemap?: any | null,
+  max_pages?: any | null,
+  max_depth?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pages_data full type">
+
+```text
+{
+  css3xx?: any | null,
+  css_big?: any | null,
+  h1_long?: any | null,
+  http4xx?: any | null,
+  title_duplicate?: any | null,
+  description_duplicate?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+  total_pages?: any | null,
+  total_warnings?: any | null,
+  total_errors?: any | null,
+  total_passed?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPageIssues
+
+`audits.getPageIssues`
+
+Retrieves a detailed list of all issues (errors, warnings, and notices) found on a single, specific page within an audit. The response also includes the full page_data object for the complete context. Cost: 0 credits. Pass url_id or url.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.audits.getPageIssues({ audit_id: 700183831, url: 'https://books.toscrape.com/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number` | Yes | Unique identifier of the audit. |
+| `url_id` | `number` | No | Unique identifier of the page obtained from the Get all crawled pages endpoint. Required if url is not provided. |
+| `url` | `string` | No | Full page URL. Required if url_id is not provided. |
+
+`audit_id` is an id from `audits.list` (or the id `audits.create` returns); the example id is a placeholder.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `any \| null` | No | — |
+| `page_data` | `object \| null` | No | — |
+| `issues` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page_data full type">
+
+```text
+{
+  h1?: any | null,
+  h2?: any | null,
+  js?: any | null,
+  css?: any | null,
+  doc?: any | null,
+  img?: any | null,
+  lang?: any | null,
+  cache?: any | null,
+  chars?: any | null,
+  title?: any | null,
+  words?: any | null,
+  ext_js?: any | null,
+  h1_len?: any | null,
+  h2_len?: any | null,
+  robots?: any | null,
+  ext_doc?: any | null,
+  h1_hash?: any | null,
+  inlinks?: any | null,
+  js_size?: any | null,
+  css_size?: any | null,
+  encoding?: any | null,
+  h1_count?: any | null,
+  h2_count?: any | null,
+  h3_count?: any | null,
+  h4_count?: any | null,
+  img_size?: any | null,
+  refpages?: any | null,
+  canonical?: any | null,
+  title_len?: any | null,
+  html_ratio?: any | null,
+  time_check?: any | null,
+  title_hash?: any | null,
+  description?: any | null,
+  total_links?: any | null,
+  errors_count?: any | null,
+  issues_count?: any | null,
+  num_keywords?: any | null,
+  notices_count?: any | null,
+  redirect_count?: any | null,
+  redirect_links?: any | null,
+  warnings_count?: any | null,
+  description_len?: any | null,
+  description_hash?: any | null,
+  traffic_forecast?: any | null,
+  last_modified?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="issues full type">
+
+```text
+{
+  code?: any | null,
+  type?: any | null,
+  group?: any | null,
+  snippet?: {
+    type?: any | null,
+    value?: any | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReport
+
+`audits.getReport`
+
+Retrieves the full, detailed report for a completed website audit. The report includes the site's overall health score, domain properties, and a section-by-section breakdown of all checks performed, categorized by issue type (errors, warnings, notices). Cost: 0 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.audits.getReport({ audit_id: 700183831 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number` | Yes | Unique identifier of the audit for which to retrieve the report. |
+
+`audit_id` is an id from `audits.list` (or the id `audits.create` returns); the example id is a placeholder.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_pages` | `any \| null` | No | — |
+| `total_warnings` | `any \| null` | No | — |
+| `total_errors` | `any \| null` | No | — |
+| `total_passed` | `any \| null` | No | — |
+| `total_notices` | `any \| null` | No | — |
+| `is_finished` | `any \| null` | No | — |
+| `domain_props` | `object \| null` | No | — |
+| `sections` | `object[] \| null` | No | — |
+| `score_percent` | `any \| null` | No | — |
+| `audit_time` | `any \| null` | No | — |
+| `version` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domain_props full type">
+
+```text
+{
+  dt?: any | null,
+  domain?: any | null,
+  domains?: any | null,
+  expdate?: any | null,
+  updated?: any | null,
+  backlinks?: any | null,
+  index_bing?: any | null,
+  all_checked?: any | null,
+  index_yahoo?: any | null,
+  index_google?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sections full type">
+
+```text
+{
+  uid?: any | null,
+  name?: any | null,
+  props?: {
+    no_https?: {
+      code?: any | null,
+      status?: any | null,
+      name?: any | null,
+      value?: any | null
+    } | null,
+    mixed_content?: {
+      code?: any | null,
+      status?: any | null,
+      name?: any | null,
+      value?: any | null
+    } | null,
+    http4xx?: {
+      code?: any | null,
+      status?: any | null,
+      name?: any | null,
+      value?: any | null
+    } | null,
+    blocked_by_noindex?: {
+      code?: any | null,
+      status?: any | null,
+      name?: any | null,
+      value?: any | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`audits.getStatus`
+
+Checks the real-time status of a specific website audit, whether it's queued, currently processing, or already finished. This is useful for monitoring the progress of a crawl before fetching the full report. Cost: 0 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.audits.getStatus({ audit_id: 700183831 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number` | Yes | Unique identifier of the audit to check. |
+
+`audit_id` is an id from `audits.list` (or the id `audits.create` returns); the example id is a placeholder.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_pages` | `any \| null` | No | — |
+| `total_warnings` | `any \| null` | No | — |
+| `total_errors` | `any \| null` | No | — |
+| `total_passed` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `start_time` | `any \| null` | No | — |
+| `audit_time` | `any \| null` | No | — |
+
+
+
+---
+
+## list
+
+`audits.list`
+
+Retrieves a list of all website audits associated with your account, providing key details and statistics for each. Cost: 0 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.audits.list({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of audits to return in the list. Defaults to 100. |
+| `offset` | `number` | No | Starting position (offset) for the list of audits. Defaults to 0. |
+| `search` | `string` | No | Filters the list by a search term matching the audit's title or URL. |
+| `date_start` | `string` | No | Start date for filtering audits (YYYY-MM-DD). |
+| `date_end` | `string` | No | End date for filtering audits (YYYY-MM-DD). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `total` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: any | null,
+  group_id?: any | null,
+  url?: any | null,
+  title?: any | null,
+  has_project?: any | null,
+  site_id?: any | null,
+  last_update?: any | null,
+  status?: any | null,
+  error?: any | null,
+  error_params?: any | null,
+  stats?: {
+    score?: any | null,
+    errors?: any | null,
+    warnings?: any | null,
+    notices?: any | null,
+    crawled?: any | null
+  } | null,
+  prev_stats?: any | null,
+  version?: any | null,
+  owner_account_id?: any | null,
+  is_new?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIssuePages
+
+`audits.listIssuePages`
+
+Retrieves a paginated list of all URLs affected by a specific issue within a given audit. You can identify the code for an issue by first fetching the main audit report. Cost: 0 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.audits.listIssuePages({ audit_id: 700183831, code: 'title_duplicate', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number` | Yes | Unique identifier of the audit report. |
+| `code` | `string` | Yes | Unique code for the issue (e.g., title_duplicate). Audit Issue Codes for the full list of valid codes. |
+| `limit` | `number` | No | Number of URLs to return in the list. Defaults to 100. |
+| `offset` | `number` | No | Starting position (offset) for the list of URLs. Defaults to 0. |
+
+`audit_id` is an id from `audits.list` (or the id `audits.create` returns); the example id is a placeholder.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_urls` | `any \| null` | No | — |
+| `urls` | `any[] \| null` | No | — |
+| `urls_type` | `any \| null` | No | — |
+
+
+
+---
+
+## listLinks
+
+`audits.listLinks`
+
+Returns a paginated list of every hyperlink (e.g., in &lt;a&gt; tags, canonicals) discovered across the entire site during the audit. It allows for a complete analysis of all internal and outbound links. Cost: 0 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.audits.listLinks({ audit_id: 700183831, limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number` | Yes | Unique identifier of the audit. |
+| `page_type` | `string` | No | Filters links by type. Possible values: internal, external, all. Defaults to all. |
+| `limit` | `number` | No | Number of links to return in the list. |
+| `offset` | `number` | No | Starting position for the list of links. |
+
+`audit_id` is an id from `audits.list` (or the id `audits.create` returns); the example id is a placeholder.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `any \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  url?: any | null,
+  id?: any | null,
+  status?: any | null,
+  type?: any | null,
+  source_url?: any | null,
+  source_noindex?: any | null,
+  nofollow?: any | null,
+  alt?: any | null,
+  anchor_type?: any | null,
+  anchor?: any | null,
+  title?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPages
+
+`audits.listPages`
+
+Returns a paginated list of all URLs found during an audit, providing a complete sitemap as discovered by the crawler. This includes pages with and without detected issues. Cost: 0 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.audits.listPages({ audit_id: 700183831, limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number` | Yes | Unique identifier of the audit report. |
+| `limit` | `number` | No | Number of pages to return in the list. Defaults to 100. |
+| `offset` | `number` | No | Starting position for the list of pages. Defaults to 0. |
+
+`audit_id` is an id from `audits.list` (or the id `audits.create` returns); the example id is a placeholder.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `any \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: any | null,
+  url?: any | null,
+  url_len?: any | null,
+  type?: any | null,
+  url_protocol?: any | null,
+  sitemap?: any | null,
+  status?: any | null,
+  size?: any | null,
+  depth?: any | null,
+  noindex?: any | null,
+  first_ms?: any | null,
+  load_ms?: any | null,
+  robots?: any | null,
+  nofollow?: any | null,
+  xrobots?: any | null,
+  title_len?: any | null,
+  description_len?: any | null,
+  chars?: any | null,
+  h1_len?: any | null,
+  h2_len?: any | null,
+  html_ratio?: any | null,
+  blocked_robots?: any | null,
+  img?: any | null,
+  hreflang?: any | null,
+  hreflang_link?: any | null,
+  refresh_time?: any | null,
+  meta_refresh?: any | null,
+  redirect_url?: any | null,
+  canonical_url?: any | null,
+  single_h1?: any | null,
+  single_h2?: any | null,
+  h3_count?: any | null,
+  h4_count?: any | null,
+  h5_count?: any | null,
+  h6_count?: any | null,
+  words_count?: any | null,
+  total_links?: any | null,
+  mixed_count?: any | null,
+  mixed?: any | null,
+  last_modified?: any | null,
+  content_hash?: any | null,
+  title?: any | null,
+  description?: any | null,
+  h1?: any | null,
+  h2?: any | null,
+  issues?: any | null,
+  errors?: any | null,
+  warnings?: any | null,
+  notices?: any | null,
+  refpages?: any | null,
+  inlinks?: any | null,
+  inlinks_nofollow?: any | null,
+  inlinks_follow?: any | null,
+  redirect_links?: any | null,
+  redirect_count?: any | null,
+  img_size?: any | null,
+  css_size?: any | null,
+  js_size?: any | null,
+  outlinks_external?: any | null,
+  outlinks_internal?: any | null,
+  title_duplicate?: any | null,
+  description_duplicate?: any | null,
+  h1_duplicate?: any | null,
+  amp?: any | null,
+  indexable?: any | null,
+  indexable_status?: any | null,
+  traffic_forecast?: any | null,
+  num_keywords?: any | null,
+  recheck_status?: any | null,
+  time_check?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recheck
+
+`audits.recheck`
+
+Launches a new standard crawl (HTML only) of an existing audit with the settings of its first run, to track changes and confirm that issues are fixed. For JavaScript rendering, use audits.recheckAdvanced. Cost: 2 credits per crawled page. It crawls the site at up to max_req requests per second and spends credits for every crawled page (the audit's max_pages), so it is destructive: cautious mode asks first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seranking.api.audits.recheck({ audit_id: 700183831 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number` | Yes | The audit to crawl again. |
+
+`audit_id` is an id from `audits.list` (or the id `audits.create` returns); the example id is a placeholder.
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## recheckAdvanced
+
+`audits.recheckAdvanced`
+
+Launches a new advanced crawl with JavaScript rendering for an existing audit. Cost: 20 credits per crawled page. It crawls the site at up to max_req requests per second and spends credits for every crawled page (the audit's max_pages), so it is destructive: cautious mode asks first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seranking.api.audits.recheckAdvanced({ audit_id: 700183831 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number` | Yes | The audit to crawl again. |
+
+`audit_id` is an id from `audits.list` (or the id `audits.create` returns); the example id is a placeholder.
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## updateTitle
+
+`audits.updateTitle`
+
+Changes the title of an existing website audit report. Cost: 0 credits.
+
+**Risk:** `write`
+
+```ts
+await corsair.seranking.api.audits.updateTitle({ audit_id: 700183831, title: 'books.toscrape.com weekly check' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_id` | `number` | Yes | Unique identifier of the audit to update. |
+| `title` | `string` | Yes | The new title, up to 300 characters. |
+
+`audit_id` is an id from `audits.list` (or the id `audits.create` returns); the example id is a placeholder.
+
+
+
+**Output:** `any[]`
+
+
+---
+

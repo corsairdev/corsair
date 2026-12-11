@@ -1,0 +1,147 @@
+---
+title: "Clio API: Document Versions"
+sidebarTitle: "Document Versions"
+description: "Clio API reference for Document Versions: 2 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`documentVersions.list`
+
+Return the data for all DocumentVersions. Clio returns only `id` and `etag` unless `fields` names more: id, document_id, etag, uuid, created_at, updated_at, filename, size, version_number, content_type, received_at, put_url, fully_uploaded, creator, put_headers, multiparts.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.documentVersions.list({ id: 259000, fields: 'id,document_id,uuid,created_at' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `fully_uploaded` | `boolean` | No | Filter DocumentVersion records to those with the given `fully_uploaded` status. |
+| `version_id` | `number` | No | The unique identifier for the DocumentVersion. |
+| `id` | `number` | Yes | ID of the Document |
+| `limit` | `number` | No | A limit on the number of DocumentVersion records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | DocumentVersion List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  document_id?: number | string | null,
+  etag?: string | number | null,
+  uuid?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  filename?: string | number | null,
+  size?: number | string | null,
+  version_number?: number | string | null,
+  content_type?: string | number | null,
+  received_at?: string | number | null,
+  put_url?: string | number | null,
+  fully_uploaded?: boolean | null,
+  creator?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    type?: string | null,
+    initials?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    roles?: (string | number)[] | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  put_headers?: {
+    name?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  multiparts?: {
+    part_number?: number | string | null,
+    put_url?: string | number | null,
+    put_headers?: {
+      name?: string | number | null,
+      value?: string | number | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveAsLatestVersion
+
+`documentVersions.saveAsLatestVersion`
+
+Save a specific document version as the latest version of the document. This operation creates a new document version based on the specified version and updates the document to point to this new version as the latest.
+
+**Risk:** `write`
+
+```ts
+await corsair.clio.api.documentVersions.saveAsLatestVersion({ document_version_id: 207408, id: 259000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_version_id` | `number` | Yes | ID of the Document Version |
+| `id` | `number` | Yes | ID of the Document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+

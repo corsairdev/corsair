@@ -1,0 +1,269 @@
+---
+title: "InstaBox API: Usage"
+sidebarTitle: "Usage"
+description: "InstaBox API reference for Usage: 2 `instabox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InstaBox API reference](/plugins/instabox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`usage.get`
+
+Your storage use, limits, this month's cost and credit balance
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.usage.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | An org you belong to (org_...), personal or workspace, to report instead of the default. A workspace API key may name only its own workspace. An org you are not a member of, or that does not exist, answers `404 not_found`, as `GET /v1/orgs/{id}` does. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allocatedDiskGiB` | `number \| null` | No | The `/data` of all your live sandboxes, in GiB, read live: what `limits.maxStoredGiB` is checked against and what storage is billed on. Absent from older servers. |
+| `computedAt` | `string \| null \| null` | No | When the byte figures (`logicalBytes`, `storedBytes`, `storage`) were last computed. They are no longer updated: the scheduled measurement is off, so they are the last ones computed and may be stale, including nonzero for an org that has deleted everything since. An org never measured that stores nothing reads 0 as of now; null for an org with stored data that was never measured. Read `allocatedDiskGiB` instead. |
+| `cost` | `object \| null` | No | This calendar month's (UTC) cost in USD as the hourly rating priced it (`costUSD`, with `runtimeUSD`, `storageUSD` and `egressUSD`), up to `ratedUntil`; the allowance (`allowanceUSD`, `creditRemainingUSD`, `overageUSD`) and the credit balance (`creditsUSD`, `creditsExpireAt`). The same figures as `usage` on `GET /v1/orgs/{id}`. A free sandbox is never billed, so a free month is `0`. Absent from older servers. |
+| `exclusiveBytes` | `number \| null` | No | No longer computed: always 0. (Was the part of storedBytes no other org shares.) |
+| `images` | `number \| null` | No | Deprecated: `snapshots` (same value). |
+| `limits` | `object \| null` | No | Your limits. An admin may change maxMachines per user. |
+| `logicalBytes` | `number \| null` | No | Full size of your sandboxes and snapshots, as of `computedAt` (no longer updated). |
+| `machines` | `number \| null` | No | Your sandboxes, in any state. |
+| `org` | `object \| null` | No | The org these figures and limits describe: your personal org by default, a workspace key's workspace, or the one named with `org`. Absent from older servers. |
+| `snapshots` | `number \| null` | No | Your snapshots. |
+| `storage` | `object \| null` | No | storedBytes by sandbox, from the same measurement (no longer updated). Absent for an org never measured, and from older servers. |
+| `storedBytes` | `number \| null` | No | What they take up once compressed, with shared data counted once and the templates' own content (an unchanged root filesystem) not counted, as of `computedAt`. No longer updated: the limit and billing count `allocatedDiskGiB`. |
+
+<AccordionGroup>
+<Accordion title="cost full type">
+
+```text
+{
+  allocatedDiskGiB?: number | null,
+  allowanceUSD?: number | null,
+  billableDiskGiB?: number | null,
+  chargedUSD?: number | null,
+  costUSD?: number | null,
+  creditRemainingUSD?: number | null,
+  creditsExpireAt?: string | null,
+  creditsUSD?: number | null,
+  creditsUsedUSD?: number | null,
+  egressGiB?: number | null,
+  egressUSD?: number | null,
+  extraStarts?: number | null,
+  extraStartsUSD?: number | null,
+  freeDiskGiBPerSandbox?: number | null,
+  freeMachines?: number | null,
+  freeSandboxHours?: number | null,
+  gpu?: {
+    gpuHours?: number | null,
+    hourUSD?: number | null,
+    model?: string | null,
+    type?: string | null,
+    usd?: number | null
+  }[] | null,
+  gpuUSD?: number | null,
+  includedDiskGiB?: number | null,
+  machines?: number | null,
+  macos?: {
+    hourUSD?: number | null,
+    macHours?: number | null,
+    pool?: string | null,
+    usd?: number | null
+  }[] | null,
+  macosUSD?: number | null,
+  memGiBHours?: number | null,
+  memUSD?: number | null,
+  overageUSD?: number | null,
+  periodEnd?: string | null,
+  periodStart?: string | null,
+  ratedUntil?: string | null,
+  remainingUSD?: number | null,
+  running?: number | null,
+  runtimeUSD?: number | null,
+  snapshots?: number | null,
+  starts?: {
+    days?: {
+      date?: string | null,
+      extraStarts?: number | null,
+      extraStartsUSD?: number | null
+    }[] | null,
+    extraDay?: number | null,
+    extraDayUSD?: number | null,
+    extraMonth?: number | null,
+    extraMonthUSD?: number | null,
+    extraStartUSD?: number | null,
+    extraStarts?: string | null,
+    nextStartUSD?: number | null | null,
+    startsMonth?: number | null,
+    windows?: {
+      charge?: boolean | null,
+      freesAt?: string | null,
+      included?: number | null,
+      max?: number | null,
+      used?: number | null,
+      window?: string | null
+    }[] | null
+  } | null,
+  storageComputedAt?: string | null | null,
+  storageGiBHours?: number | null,
+  storageUSD?: number | null,
+  storedBytes?: number | null | null,
+  usageCreditsUSD?: number | null,
+  vcpuHours?: number | null,
+  vcpuUSD?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  liveSnapshots?: boolean | null,
+  machineSpec?: {
+    gpuType?: string | null,
+    gpus?: number | null,
+    memMiB?: number | null,
+    persistentDiskGiB?: number | null,
+    rootDiskGiB?: number | null,
+    vcpus?: number | null
+  } | null,
+  machineSpecs?: {
+    gpuType?: string | null,
+    gpus?: number | null,
+    memMiB?: number | null,
+    persistentDiskGiB?: number | null,
+    rootDiskGiB?: number | null,
+    vcpus?: number | null
+  }[] | null,
+  maxImages?: number | null,
+  maxMachines?: number | null,
+  maxSnapshots?: number | null,
+  maxStoredGiB?: number | null,
+  orgSecrets?: boolean | null,
+  unlimited?: string[] | null | null,
+  vault?: {
+    maxBytes?: number | null,
+    maxItems?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="org full type">
+
+```text
+{
+  alwaysOnAllowed?: boolean | null,
+  id?: string | null,
+  kind?: string | null,
+  name?: string | null,
+  tier?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="storage full type">
+
+```text
+{
+  deletedMachineSnapshotBytes?: number | null,
+  deletedMachineSnapshots?: number | null,
+  machines?: {
+    diskBytes?: number | null,
+    id?: string | null,
+    name?: string | null,
+    sizeBytes?: number | null,
+    snapshotBytes?: number | null,
+    snapshots?: number | null,
+    state?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## machines
+
+`usage.machines`
+
+Compute, disk and egress use and list price by sandbox over a window, deleted sandboxes included
+
+**Risk:** `read`
+
+```ts
+await corsair.instabox.api.usage.machines({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | As in `GET /v1/usage`. |
+| `q` | `string` | No | Only the sandboxes whose ID or name contains this, ignoring case. `total` counts the matches. |
+| `metadata` | `string[]` | No | `key:value` (split at the first `:`); only sandboxes whose metadata has the key with exactly that value. Repeatable; all terms must match (AND). `total` counts the matches. |
+| `from` | `string` | No | Start of the window (RFC 3339). Default the start of this month (UTC). |
+| `to` | `string` | No | End of the window (RFC 3339), after `from`. Default now. |
+| `sort` | `computeUSD \| vcpuSeconds \| memGiBSeconds` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | — |
+| `machines` | `object[] \| null` | No | — |
+| `to` | `string \| null` | No | — |
+| `total` | `number \| null` | No | Sandboxes in the list, all pages. |
+
+<AccordionGroup>
+<Accordion title="machines full type">
+
+```text
+{
+  computeUSD?: number | null,
+  deletedAt?: string | null,
+  diskGiBSeconds?: number | null,
+  diskUSD?: number | null,
+  egressBytes?: number | null,
+  egressUSD?: number | null,
+  free?: boolean | null,
+  gpuSeconds?: number | null,
+  gpuType?: string | null,
+  gpuUSD?: number | null,
+  gpus?: number | null,
+  id?: string | null,
+  memGiBSeconds?: number | null,
+  metadata?: Record<string, string> | null,
+  name?: string | null | null,
+  runningSeconds?: number | null,
+  vcpuSeconds?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,226 @@
+---
+title: "beehiiv API: Automations"
+sidebarTitle: "Automations"
+description: "beehiiv API reference for Automations: 3 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`automations.get`
+
+Get automation &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: automations:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.automations.get({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', automationId: 'aut_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `automationId` | `string` | Yes | The prefixed ID of the automation. |
+| `expand[]` | `(stats \| null)[]` | No | Optional list of expandable objects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  name?: string | null,
+  trigger_events?: string[] | null,
+  description?: string | null | null,
+  stats?: {
+    journeys?: {
+      running?: number | null | null,
+      completed?: number | null | null,
+      total?: number | null | null
+    } | null | null,
+    email?: {
+      recipients?: number | null | null,
+      delivered?: number | null | null,
+      opens?: number | null | null,
+      unique_opens?: number | null | null,
+      open_rate?: number | null | null,
+      clicks?: number | null | null,
+      unique_clicks?: number | null | null,
+      click_rate?: number | null | null,
+      unsubscribes?: number | null | null,
+      spam_reports?: number | null | null
+    } | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`automations.list`
+
+List automations &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: automations:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.automations.list({ publicationId: 'pub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `expand[]` | `(stats \| null)[]` | No | Optional list of expandable objects. |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `page` | `number \| null` | No | Pagination returns the results in pages. Each page contains the number of results specified by the `limit` (default: 10).&lt;br&gt;If not specified, results 1-10 from page 1 will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `limit` | `number \| null \| null` | No | The limit placed on the results. If no limit was specified in the request,this defaults to 10. |
+| `page` | `number \| null \| null` | No | The page number the results are from. If no page was specified in the request, this defaults to page 1. |
+| `total_results` | `number \| null \| null` | No | The total number of results from all pages. |
+| `total_pages` | `number \| null \| null` | No | The total number of pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  name?: string | null,
+  trigger_events?: string[] | null,
+  description?: string | null | null,
+  stats?: {
+    journeys?: {
+      running?: number | null | null,
+      completed?: number | null | null,
+      total?: number | null | null
+    } | null | null,
+    email?: {
+      recipients?: number | null | null,
+      delivered?: number | null | null,
+      opens?: number | null | null,
+      unique_opens?: number | null | null,
+      open_rate?: number | null | null,
+      clicks?: number | null | null,
+      unique_clicks?: number | null | null,
+      click_rate?: number | null | null,
+      unsubscribes?: number | null | null,
+      spam_reports?: number | null | null
+    } | null | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmails
+
+`automations.listEmails`
+
+List automation emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.automations.listEmails({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', automationId: 'aut_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `automationId` | `string` | Yes | The prefixed ID of the automation. |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `cursor` | `string \| null` | No | **Cursor-based pagination (recommended)**: Use this opaque cursor token to fetch the next page of results. Obtain it from the `next_cursor` field of a previous response. |
+| `page` | `number \| null` | No | **Deprecated**: Use `cursor` instead. Pagination returns the results in pages. Limited to 100 pages maximum. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `limit` | `number \| null \| null` | No | The limit placed on the results. If no limit was specified in the request, this defaults to 10. |
+| `has_more` | `boolean \| null \| null` | No | **Cursor pagination only**: Indicates whether there are more results available after the current page. |
+| `next_cursor` | `string \| null \| null` | No | **Cursor pagination only**: The cursor token to use for fetching the next page of results. This will be null if has_more is false. |
+| `page` | `number \| null \| null` | No | **Offset pagination only**: The page number the results are from. Only present when using deprecated offset-based pagination. |
+| `total_results` | `number \| null \| null` | No | The total number of results from all pages. |
+| `total_pages` | `number \| null \| null` | No | The total number of pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  automation_step_id?: string | null,
+  automation_step_email_variant_id?: string | null | null,
+  subject_line?: string | null,
+  preview_text?: string | null,
+  status?: string | null,
+  first_sent_at?: number | null | null,
+  last_sent_at?: number | null | null,
+  created_at?: number | null,
+  stats?: {
+    email?: {
+      recipients?: number | null | null,
+      delivered?: number | null | null,
+      opens?: number | null | null,
+      unique_opens?: number | null | null,
+      open_rate?: number | null | null,
+      clicks?: number | null | null,
+      unique_clicks?: number | null | null,
+      click_rate?: number | null | null,
+      unsubscribes?: number | null | null,
+      spam_reports?: number | null | null
+    } | null | null,
+    clicks?: {
+      url?: string | null | null,
+      total_clicks?: number | null | null,
+      total_unique_clicks?: number | null | null,
+      total_click_through_rate?: number | null | null
+    }[] | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,334 @@
+---
+title: "Codemagic API: Variable Groups"
+sidebarTitle: "Variable Groups"
+description: "Codemagic API reference for Variable Groups: 7 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createForApp
+
+`variableGroups.createForApp`
+
+Creates an environment variable group for an app, by name. Variables are added with variables.import.
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.variableGroups.createForApp({ app_id: '6172cc7d57278d06d4e915f1', name: 'app-store-connect' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Name of the variable group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createForTeam
+
+`variableGroups.createForTeam`
+
+Creates a team environment variable group, by name, with advanced security settings that limit which apps may use it.
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.variableGroups.createForTeam({
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	name: 'app-store-connect',
+	advanced_security: {
+		enabled: true,
+		selected_apps: ['6172cc7d57278d06d4e915f1'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Name of the variable group. |
+| `advanced_security` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="advanced_security full type">
+
+```text
+{
+  enabled: boolean,
+  selected_apps: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`variableGroups.delete`
+
+Deletes a variable group and every variable in it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.variableGroups.delete({ variable_group_id: '6581f4a2c7e3d90012b5a8e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`variableGroups.get`
+
+Returns a variable group: id, name and, for a team's group, its advanced security settings (whether they are on and which apps may use the group).
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.variableGroups.get({ variable_group_id: '6581f4a2c7e3d90012b5a8e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  advanced_security?: {
+    enabled?: boolean | null,
+    selected_apps?: string[] | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForApp
+
+`variableGroups.listForApp`
+
+Lists an app's environment variable groups (codemagic.yaml imports them by name); pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.variableGroups.listForApp({ app_id: '6172cc7d57278d06d4e915f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForTeam
+
+`variableGroups.listForTeam`
+
+Lists a team's environment variable groups (shared by its apps); pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.variableGroups.listForTeam({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  advanced_security?: {
+    enabled?: boolean | null,
+    selected_apps?: string[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`variableGroups.update`
+
+Renames a variable group or changes a team group's advanced security settings (whether they are on and which apps may read its variables, secure ones included). Rated destructive, since it can open a team's secrets to more builds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.variableGroups.update({ variable_group_id: '6581f4a2c7e3d90012b5a8e4', name: 'corsair-plugin-test-renamed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_group_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | Name of the variable group. |
+| `advanced_security` | `object \| null` | No | Only for team's variable groups |
+
+<AccordionGroup>
+<Accordion title="advanced_security full type">
+
+```text
+{
+  enabled: boolean,
+  selected_apps: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+

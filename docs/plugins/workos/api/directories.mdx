@@ -1,0 +1,477 @@
+---
+title: "WorkOS API: Directories"
+sidebarTitle: "Directories"
+description: "WorkOS API reference for Directories: 8 `workos.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WorkOS API reference](/plugins/workos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`directories.delete`
+
+Delete a Directory (DELETE /directories/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.directories.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the Directory. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`directories.get`
+
+Get a Directory (GET /directories/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.directories.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the Directory. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the Directory object. |
+| `id` | `string \| null` | No | Unique identifier for the Directory. |
+| `organization_id` | `string \| null` | No | The unique identifier for the Organization in which the directory resides. |
+| `external_key` | `string \| null` | No | External Key for the Directory. |
+| `type` | `string \| null` | No | The type of external Directory Provider integrated with. |
+| `state` | `string \| null` | No | Describes whether the Directory has been successfully connected to an external provider. |
+| `name` | `string \| null` | No | The name of the directory. |
+| `domain` | `string \| null` | No | The URL associated with an Enterprise Client. |
+| `metadata` | `object \| null` | No | Aggregate counts of directory users and groups synced from the provider. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  users?: {
+    active?: number | null,
+    inactive?: number | null
+  } | null,
+  groups?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.get
+
+`directories.groups.get`
+
+Get a Group for a Directory.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.directories.groups.get({ directoryId: 'directory_01ECAZ4NV9QMV47GW873HDCX74', groupId: 'directory_group_01E1JJS84MFPPQ3G655FHTKX6Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `directoryId` | `string` | Yes | Unique identifier of the Directory. |
+| `groupId` | `string` | Yes | Unique identifier for the Directory Group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the Directory Group object. |
+| `id` | `string \| null` | No | Unique identifier for the Directory Group. |
+| `idp_id` | `string \| null` | No | Unique identifier for the group, assigned by the Directory Provider. Different Directory Providers use different ID formats. |
+| `directory_id` | `string \| null` | No | The identifier of the Directory the Directory Group belongs to. |
+| `organization_id` | `string \| null` | No | The identifier for the Organization in which the Directory resides. |
+| `name` | `string \| null` | No | The name of the Directory Group. |
+| `raw_attributes` | `Record<string, any> \| null` | No | The raw attributes received from the directory provider. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+## groups.list
+
+`directories.groups.list`
+
+List Groups for a Directory.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.directories.groups.list({ directoryId: 'directory_01ECAZ4NV9QMV47GW873HDCX74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `directoryId` | `string` | Yes | Unique identifier of the Directory. |
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+| `user` | `string` | No | Filter Directory Groups to those this Directory User belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+
+<AccordionGroup>
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  idp_id?: string | null,
+  directory_id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  raw_attributes?: Record<string, any> | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`directories.list`
+
+List Directories (GET /directories).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.directories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+| `organization_id` | `string` | No | Filter Directories by their associated organization. |
+| `search` | `string` | No | Searchable text to match against Directory names. |
+| `domain` | `string` | No | Filter Directories by their associated domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  organization_id?: string | null,
+  external_key?: string | null,
+  type?: string | null,
+  state?: string | null,
+  name?: string | null,
+  domain?: string | null,
+  metadata?: {
+    users?: {
+      active?: number | null,
+      inactive?: number | null
+    } | null,
+    groups?: number | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync.create
+
+`directories.sync.create`
+
+Sync a Directory (POST /directories/&#123;id&#125;/sync).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.directories.sync.create({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the Directory. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The sync request was queued for asynchronous processing. This does not indicate that the sync has started or completed. |
+
+
+
+---
+
+## users.get
+
+`directories.users.get`
+
+Get a User for a Directory.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.directories.users.get({ directoryId: 'directory_01ECAZ4NV9QMV47GW873HDCX74', userId: 'directory_user_01E1JG7J09H96KYP8HM9B0G5SJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `directoryId` | `string` | Yes | Unique identifier of the Directory. |
+| `userId` | `string` | Yes | Unique identifier for the Directory User. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the Directory User object. |
+| `id` | `string \| null` | No | Unique identifier for the Directory User. |
+| `directory_id` | `string \| null` | No | The identifier of the Directory the Directory User belongs to. |
+| `organization_id` | `string \| null` | No | The identifier for the Organization in which the Directory resides. |
+| `idp_id` | `string \| null` | No | Unique identifier for the user, assigned by the Directory Provider. Different Directory Providers use different ID formats. |
+| `email` | `string \| null \| null` | No | The email address of the user. |
+| `first_name` | `string \| null \| null` | No | The first name of the user. |
+| `last_name` | `string \| null \| null` | No | The last name of the user. |
+| `name` | `string \| null \| null` | No | The full name of the user. |
+| `emails` | `object[] \| null` | No | A list of email addresses for the user. |
+| `job_title` | `string \| null \| null` | No | The job title of the user. |
+| `username` | `string \| null \| null` | No | The username of the user. |
+| `state` | `string \| null` | No | The state of the user. |
+| `raw_attributes` | `Record<string, any> \| null` | No | The raw attributes received from the directory provider. |
+| `custom_attributes` | `Record<string, any> \| null` | No | An object containing the custom attribute mapping for the Directory Provider. |
+| `role` | `object \| null` | No | The primary role assigned to the user. |
+| `roles` | `object[] \| null` | No | All roles assigned to the user. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  primary?: boolean | null,
+  type?: string | null,
+  value?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="role full type">
+
+```text
+{
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  slug?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.list
+
+`directories.users.list`
+
+List Users for a Directory.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.directories.users.list({ directoryId: 'directory_01ECAZ4NV9QMV47GW873HDCX74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `directoryId` | `string` | Yes | Unique identifier of the Directory. |
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+| `group` | `string` | No | Filter Directory Users to the members of this Directory Group. |
+| `idp_id` | `string` | No | Filter Directory Users by the identity provider's unique identifier (`idp_id`). |
+| `email` | `string` | No | Filter Directory Users by their primary email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+
+<AccordionGroup>
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  directory_id?: string | null,
+  organization_id?: string | null,
+  idp_id?: string | null,
+  email?: string | null | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  name?: string | null | null,
+  emails?: {
+    primary?: boolean | null,
+    type?: string | null,
+    value?: string | null | null
+  }[] | null,
+  job_title?: string | null | null,
+  username?: string | null | null,
+  state?: string | null,
+  raw_attributes?: Record<string, any> | null,
+  custom_attributes?: Record<string, any> | null,
+  role?: {
+    slug?: string | null
+  } | null,
+  roles?: {
+    slug?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

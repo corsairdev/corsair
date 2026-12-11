@@ -1,0 +1,845 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Samsara's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Samsara
+domain: samsara.com
+category: other
+description: "Read and manage a Samsara fleet: vehicles, drivers, assets, trailers and equipment, live and historical locations and stats, hours of service, safety events and scores, DVIRs and maintenance, routes and dispatch, documents, forms, alerts, tags, addresses and webhooks (409 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Samsara's REST API (developers.samsara.com), built from its published OpenAPI spec. Connect one of two ways:
+
+  - **API token (`api_key`, default):** a token from the Samsara dashboard (Settings > API Tokens), with the granular scopes each operation names ("Token scope: ..."). Store the org's region as the account's `region` (`us`, `eu` or `ca`; the dashboard URL tells: cloud.samsara.com, cloud.eu.samsara.com, cloud.ca.samsara.com); it picks api.samsara.com, api.eu.samsara.com or api.ca.samsara.com. The `region` option covers the default tenant only.
+  - **OAuth 2 (`oauth_2`):** a Samsara Marketplace app (`client_id`/`client_secret` on the integration). Samsara runs a separate developer portal and app per region, so the plugin's `region` option sets the region for every tenant (sign-in, token exchange, refresh, API calls). Scope `admin:write` (read and write); access tokens refresh with HTTP Basic client authentication.
+
+  Lists page with a cursor: pass the answer's `pagination.endCursor` as `after` while `pagination.hasNextPage` is true. Samsara answers 429 with a `Retry-After` in seconds that can be fractional (`0.40235`); the plugin waits it out (at most a minute in all) before retrying. Each operation's description names its rate limit and token scope.
+
+  Webhooks: Samsara signs each delivery with `X-Samsara-Signature: v1=<hex>`, the HMAC-SHA256 of `v1:<X-Samsara-Timestamp>:<body>` keyed by the webhook's base64 secret key. Every webhook has its own secret: store each one, one per line, as the account's `webhook_signature`. Events route to the tenant whose stored `org_id` matches the delivery's `X-Samsara-Org-Id` header (Hub keeps that header) or the body's `orgId`. `webhooks.*` answers drop `secretKey` and mask custom header values and the URL path, so the key never passes through the agent: copy it from the dashboard (Settings > Webhooks).
+examples:
+  read:
+    path: vehicles.list
+    title: List vehicles
+    args: {"limit": 50}
+  write:
+    path: addresses.create
+    title: Create an address
+    args: {"formattedAddress": "350 Rhode Island St, San Francisco, CA", "geofence": {"circle": {"radiusMeters": 25}}, "name": "Samsara HQ", "externalIds": {"note": "Address note"}}
+apiExamples:
+  addresses.create:
+    args: {"formattedAddress": "350 Rhode Island St, San Francisco, CA", "geofence": {"circle": {"radiusMeters": 25}}, "name": "Samsara HQ", "externalIds": {"note": "Address note"}}
+  addresses.delete:
+    args: {"id": "77972"}
+  addresses.get:
+    args: {"id": "77972"}
+  addresses.list:
+    args: {}
+  addresses.update:
+    args: {"id": "77972", "externalIds": {"note": "Address note"}}
+  aemp.getEquipmentList:
+    args: {"pageNumber": "592796"}
+  agentStudio.getVoiceSessionsStream:
+    args: {"startTime": "Stream startTime", "agentIds": ["Stream agentId"]}
+  agentStudio.listVoiceSessions:
+    args: {"ids": ["495335"]}
+  alerts.createConfigurations:
+    args: {"actions": [{"actionTypeId": 1}], "isEnabled": true, "name": "My Harsh Event Alert", "scope": {"all": true}, "triggers": [{"triggerTypeId": 1000}]}
+  alerts.deleteConfigurations:
+    args: {"id": "495335"}
+  alerts.listConfigurations:
+    args: {}
+  alerts.listIncidents:
+    args: {"startTime": "Alert startTime", "configurationIds": ["Alert configurationId"]}
+  alerts.updateConfigurations:
+    args: {"id": "e1c5dffc-c7b7-47b0-a778-6a65de638abf"}
+  assetSharing.acceptAgreement:
+    args: {"id": "495335"}
+  assetSharing.cancelAgreement:
+    args: {"id": "495335"}
+  assetSharing.cancelSharedBatch:
+    args: {"data": [{"id": "12345"}]}
+  assetSharing.createAgreement:
+    args: {"operator": "provider", "providerDataPackages": ["all", "maintenance", "maintenance", "maintenance"], "recipientDataPackages": ["all", "reefer", "all", "maintenance"], "recipientOrganizationId": "456"}
+  assetSharing.createSharedBatch:
+    args: {"dsaId": "Batch dsaId", "data": [{"serial": "GVJC3VXXXX"}]}
+  assetSharing.deleteAgreement:
+    args: {"id": "495335"}
+  assetSharing.listAgreements:
+    args: {}
+  assetSharing.listShared:
+    args: {"dsaId": "Asset dsaId"}
+  assetSharing.rejectAgreement:
+    args: {"id": "495335"}
+  assetSharing.updateSharedBatch:
+    args: {"data": [{"endTime": "2025-01-13T10:00:00Z", "id": "11111111-1111-1111-1111-111111111111"}]}
+  assets.create:
+    args: {"licensePlate": "XHK1234"}
+  assets.createAssignment:
+    args: {"assetId": "281474978683353", "assigneeId": "494123", "assigneeType": "driver"}
+  assets.delete:
+    args: {"id": "495335"}
+  assets.getLocation:
+    args: {"startMs": 1, "endMs": 1, "assetId": 85328}
+  assets.getReefer:
+    args: {"startMs": 1, "endMs": 1, "assetId": 85328}
+  assets.list:
+    args: {}
+  assets.listAllCurrentLocations:
+    args: {}
+  assets.listAssignments:
+    args: {}
+  assets.listAssociations:
+    args: {"peripheralIds": ["Association peripheralId"], "startTime": "Association startTime"}
+  assets.listDepreciationTransactions:
+    args: {}
+  assets.listDeviceRecoveryMissing:
+    args: {}
+  assets.listInputs:
+    args: {"ids": ["495335"], "type": "auxInput1", "startTime": "Stream startTime"}
+  assets.listReefers:
+    args: {"startMs": 1, "endMs": 1}
+  assets.markMissing:
+    args: {"id": "421167", "note": "Asset was last seen at warehouse A"}
+  assets.recover:
+    args: {"id": "421167", "missing_reason": "MISPLACED", "recovery_status": "YES", "status": "RECOVERED", "additional_details": "Found in warehouse B"}
+  assets.unassignAssignment:
+    args: {"assetId": "281474978683353"}
+  assets.update:
+    args: {"id": "495335", "licensePlate": "XHK1234"}
+  attributes.create:
+    args: {"attributeType": "single-select", "entityType": "asset", "name": "License Certifications"}
+  attributes.delete:
+    args: {"id": "331654", "entityType": "driver"}
+  attributes.get:
+    args: {"id": "331654", "entityType": "driver"}
+  attributes.getByEntityType:
+    args: {"entityType": "driver"}
+  attributes.update:
+    args: {"id": "331654", "entityType": "asset", "attributeType": "single-select"}
+  carbCtc.listVehicleHistory:
+    args: {"vehicleIds": "Carb ctc vehicleIds"}
+  carbCtc.listVehicles:
+    args: {}
+  carrierProposedAssignments.create:
+    args: {"driverId": "42", "vehicleId": "123", "activeTime": "2020-01-27T07:06:25Z"}
+  carrierProposedAssignments.delete:
+    args: {"id": "836355"}
+  carrierProposedAssignments.list:
+    args: {}
+  coaching.getDriverCoachAssignment:
+    args: {}
+  coaching.listSessions:
+    args: {"startTime": "2026-04-09T10:00:00Z"}
+  coaching.updateDriverCoachAssignment:
+    args: {"driverId": "Coaching driverId"}
+  contacts.create:
+    args: {"email": "jane.jones@yahoo.com"}
+  contacts.delete:
+    args: {"id": "307432"}
+  contacts.get:
+    args: {"id": "307432"}
+  contacts.list:
+    args: {}
+  contacts.update:
+    args: {"id": "307432", "email": "jane.jones@yahoo.com"}
+  detections.get:
+    args: {"startTime": "Stream startTime"}
+  devices.get:
+    args: {}
+  documents.create:
+    args: {"documentTypeId": "9814a1fa-f0c6-408b-bf85-51dc3bc71ac7", "driverId": "45646"}
+  documents.delete:
+    args: {"id": "496429"}
+  documents.generatePdf:
+    args: {"documentId": "6c8c0c01-206a-41a4-9d21-15b9978d04cb"}
+  documents.get:
+    args: {"id": "496429"}
+  documents.getPdf:
+    args: {"id": "496429"}
+  documents.list:
+    args: {"startTime": "Document startTime", "endTime": "Document endTime"}
+  documents.listTypes:
+    args: {}
+  driverQrCodes.create:
+    args: {"driverId": 494123}
+  driverQrCodes.delete:
+    args: {"driverId": 494123}
+  driverQrCodes.get:
+    args: {"driverIds": ["Driver qr code driverId"]}
+  driverTrailerAssignments.create:
+    args: {"driverId": "494123", "trailerId": "12345"}
+  driverTrailerAssignments.get:
+    args: {"driverIds": ["Driver trailer assignment driverId"]}
+  driverTrailerAssignments.update:
+    args: {"id": "495335", "endTime": "2019-06-13T19:08:25Z"}
+  driverVehicleAssignments.create:
+    args: {"driverId": "494123", "vehicleId": "281474978683353", "assignedAtTime": "2019-06-13T19:08:25Z"}
+  driverVehicleAssignments.delete:
+    args: {"assignedAtTime": "2019-06-13T19:08:25Z"}
+  driverVehicleAssignments.get:
+    args: {"filterBy": "drivers"}
+  driverVehicleAssignments.update:
+    args: {"assignedAtTime": "2019-06-13T19:08:25Z"}
+  drivers.create:
+    args: {"name": "Susan Jones", "password": "aSecurePassword1234", "username": "SusanJones", "currentIdCardCode": "941767043"}
+  drivers.createAuthToken:
+    args: {"code": "dp[gZc1wAigz4uGa0Hh"}
+  drivers.createRemoteSignout:
+    args: {"driverId": "12434"}
+  drivers.createWorkflowAssignment:
+    args: {"workflowId": "a4db8702-79d5-4396-a717-e301d52ecc11", "driverIdsToPublish": ["12434", "12434", "12434"]}
+  drivers.get:
+    args: {"id": "577488"}
+  drivers.list:
+    args: {}
+  drivers.listWorkflows:
+    args: {}
+  drivers.resolveAssignmentByDetails:
+    args: {"driverName": "Jane Doe", "vehicleId": "281474978683353"}
+  drivers.update:
+    args: {"id": "577488", "currentIdCardCode": "941767043"}
+  electricPurchase.create:
+    args: {"energyKilowattHours": "42.7", "transactionLocation": "350 Rhode Island St, San Francisco, CA 94103", "transactionPrice": {"amount": "640.2", "currency": "usd"}, "transactionReference": "CP-88231", "transactionTime": "2026-10-12T08:41:05-07:00", "driverId": "1234"}
+  equipment.get:
+    args: {"id": "504759"}
+  equipment.getLocationsFeed:
+    args: {}
+  equipment.getLocationsHistory:
+    args: {"startTime": "Equipment startTime", "endTime": "Equipment endTime"}
+  equipment.getStatsFeed:
+    args: {"types": ["gatewayEngineStates"]}
+  equipment.getStatsHistory:
+    args: {"startTime": "Equipment startTime", "endTime": "Equipment endTime", "types": ["gatewayEngineStates"]}
+  equipment.list:
+    args: {}
+  equipment.listLocations:
+    args: {}
+  equipment.listStats:
+    args: {"types": ["gatewayEngineStates"]}
+  equipment.setDigitalOutput:
+    args: {"id": 504759, "pinId": 1, "state": true, "durationSeconds": 60}
+  equipment.update:
+    args: {"id": "504759", "engineHours": 1234}
+  fleet.listLocations:
+    args: {}
+  forms.createSubmission:
+    args: {"formTemplate": {"id": "9814a1fa-f0c6-408b-bf85-51dc3bc71ac7"}, "status": "notStarted", "dueAtTime": "2019-06-13T19:08:25Z"}
+  forms.createSubmissionsPdfExports:
+    args: {"id": "495335"}
+  forms.getSubmissionsStream:
+    args: {"startTime": "Form startTime"}
+  forms.listSubmissions:
+    args: {"ids": ["495335"]}
+  forms.listSubmissionsPdfExports:
+    args: {"pdfId": "Form pdfId"}
+  forms.listTemplates:
+    args: {}
+  forms.updateSubmission:
+    args: {"id": "9814a1fa-f0c6-408b-bf85-51dc3bc71ac7", "dueAtTime": "2019-06-13T19:08:25Z"}
+  fuelAndEnergy.createPreferredStation:
+    args: {"address": {"city": "Green River", "country": "US", "line1": "8901 US Hwy 374", "postalCode": "82935"}, "externalIds": {"note": "Fuel and energy note"}, "name": "Station #432", "latitude": 41.5168}
+  fuelAndEnergy.createPurchase:
+    args: {"fuelQuantityLiters": "676.8", "transactionLocation": "350 Rhode Island St, San Francisco, CA 94103", "transactionPrice": {"amount": "640.2", "currency": "usd"}, "transactionReference": "5454534", "transactionTime": "2022-07-13T14:20:50.52-07:00", "driverId": "1234"}
+  fuelAndEnergy.deletePreferredStation:
+    args: {"id": "495335"}
+  fuelAndEnergy.getPreferredStation:
+    args: {"id": "415011"}
+  fuelAndEnergy.listDriverReports:
+    args: {"startDate": "Fuel and energy startDate", "endDate": "Fuel and energy endDate"}
+  fuelAndEnergy.listPreferredStations:
+    args: {}
+  fuelAndEnergy.listVehicleReports:
+    args: {"startDate": "Fuel and energy startDate", "endDate": "Fuel and energy endDate"}
+  fuelAndEnergy.updatePreferredStation:
+    args: {"id": "495335", "discounts": [{"discountType": "centsPerUnit", "fuelType": "diesel"}]}
+  functions.create:
+    args: {"config": {"handler": "index.handler"}, "name": "my-function", "description": "Processes incoming telemetry data."}
+  functions.delete:
+    args: {"name": "496780"}
+  functions.deploy:
+    args: {"name": "496780"}
+  functions.get:
+    args: {"name": "496780"}
+  functions.getRun:
+    args: {"name": "496780", "correlationId": "140356"}
+  functions.listLogs:
+    args: {"startTime": "2026-04-09T10:00:00Z", "endTime": "2026-04-09T10:00:00Z", "name": "496780"}
+  functions.startRun:
+    args: {"name": "496780", "paramsOverride": {"note": "Run note"}}
+  functions.update:
+    args: {"name": "496780", "lastUpdateTimestampMs": 1609459200000, "description": "Processes incoming telemetry data."}
+  functionsStorage.createFile:
+    args: {"name": "my-script.js"}
+  functionsStorage.deleteFile:
+    args: {"name": "File A"}
+  functionsStorage.getFile:
+    args: {"name": "File A"}
+  functionsStorage.listFiles:
+    args: {}
+  functionsStorage.updateFile:
+    args: {"name": "File A"}
+  gateways.create:
+    args: {"serial": "GFRV-43N-VGX"}
+  gateways.delete:
+    args: {"id": "GFRV-43N-VGX"}
+  gateways.get:
+    args: {}
+  gateways.pair:
+    args: {"pairs": [{"deviceSerial": "GFRV-43N-VGX", "gatewaySerial": "GFRV-43N-VGX"}], "removeOrphanDevices": true}
+  groundIntelligence.createWatchpoint:
+    args: {"location": {"latitude": 37.7749, "longitude": -122.4194}, "mode": "daily", "observationType": "roadDefect", "bearingRange": {"endDegrees": 270, "startDegrees": 90}}
+  groundIntelligence.listIssues:
+    args: {}
+  groundIntelligence.updateIssue:
+    args: {"id": "495335", "dismissalNote": "Repair is already scheduled."}
+  groundIntelligence.updateWatchpoint:
+    args: {"id": "495335", "name": "Market Street"}
+  hoursOfService.listAuthenticationLogs:
+    args: {"driverId": 1, "startMs": 1, "endMs": 1}
+  hoursOfService.listClocks:
+    args: {}
+  hoursOfService.listDailyLogs:
+    args: {}
+  hoursOfService.listEldEvents:
+    args: {"startTime": "Eld event startTime", "endTime": "Eld event endTime"}
+  hoursOfService.listLogs:
+    args: {}
+  hoursOfService.listViolations:
+    args: {}
+  hoursOfService.setCurrentDutyStatus:
+    args: {"driver_id": 511393, "duty_status": "ON_DUTY"}
+  hoursOfService.updateShippingDocs:
+    args: {"hosDate": "Hours of service hosDate", "driverID": "Hours of service driverID", "shippingDocs": "ShippingID1, ShippingID2"}
+  hub.createRouteTemplate:
+    args: {"hubId": "550e8400-e29b-41d4-a716-446655440000", "name": "Downtown Delivery Route", "defaultStartTimeOfDay": "08:00"}
+  hub.deletePlanOrders:
+    args: {"planId": "Order planId"}
+  hub.deleteRouteTemplate:
+    args: {"id": "495335"}
+  hub.listPlanOrders:
+    args: {"planId": "Order planId"}
+  hub.listRouteTemplates:
+    args: {"hubId": "Route template hubId"}
+  hub.updateRouteTemplate:
+    args: {"id": "495335", "defaultDepotEndExternalId": "DEPOT-001"}
+  hubs.createLocations:
+    args: {"data": [{"address": "123 Industrial Blvd, Los Angeles, CA 90210, US", "customerLocationId": "LOC-123", "hubId": "550e8400-e29b-41d4-a716-446655440000", "isDepot": false, "name": "Customer ABC Warehouse"}]}
+  hubs.list:
+    args: {}
+  hubs.listCapacities:
+    args: {"hubId": "Hub hubId"}
+  hubs.listCustomProperties:
+    args: {"hubId": "Hub hubId"}
+  hubs.listLocations:
+    args: {"hubId": "Hub hubId"}
+  hubs.listSkills:
+    args: {"hubId": "Hub hubId"}
+  hubs.updateLocation:
+    args: {"id": "637605", "data": {"address": "123 Industrial Blvd, Los Angeles, CA 90210, US"}}
+  idling.listEvents:
+    args: {"startTime": "Idling startTime", "endTime": "Idling endTime"}
+  ifta.createDetailJob:
+    args: {"endHour": "2019-06-13T19:00:00Z", "startHour": "2019-06-13T19:00:00Z"}
+  ifta.getDetailJob:
+    args: {"id": "615114"}
+  ifta.listJurisdictionReports:
+    args: {"year": 2015}
+  ifta.listVehicleReports:
+    args: {"year": 2015}
+  industrial.createAsset:
+    args: {"name": "Asset A", "customMetadata": {"note": "Asset note"}}
+  industrial.createJob:
+    args: {"job": {"endDate": "2019-06-13T19:08:25Z", "id": "8d218e6c-7a16-4f9f-90f7-cc1d93b9e596", "name": "My Job Name", "startDate": "2019-06-13T19:08:25Z"}}
+  industrial.deleteAsset:
+    args: {"id": "350535"}
+  industrial.deleteJob:
+    args: {"id": "495335"}
+  industrial.getDataInputDataFeed:
+    args: {}
+  industrial.getDataInputDataHistory:
+    args: {"startTime": "History startTime", "endTime": "History endTime"}
+  industrial.getDataInputDataSnapshot:
+    args: {}
+  industrial.getVisionLatestRunCamera:
+    args: {"camera_id": 630385}
+  industrial.getVisionProgramsByCamera:
+    args: {"camera_id": 630385}
+  industrial.getVisionRunsByCamera:
+    args: {"camera_id": 630385, "durationMs": 1}
+  industrial.getVisionRunsByCameraAndProgram:
+    args: {"camera_id": 630385, "program_id": 367436, "started_at_ms": 511866}
+  industrial.listAssets:
+    args: {}
+  industrial.listCameras:
+    args: {}
+  industrial.listDataInputs:
+    args: {}
+  industrial.listJobs:
+    args: {}
+  industrial.listVisionRuns:
+    args: {"durationMs": 1}
+  industrial.updateAsset:
+    args: {"id": "350535", "customMetadata": {"note": "Id note"}}
+  industrial.updateAssetDataOutputs:
+    args: {"id": "350535", "values": {"note": "Data output note"}}
+  industrial.updateJob:
+    args: {"id": "495335", "job": {"customerName": "Samsara"}, "keepHistory": true}
+  installer.createFleetPhotoUpload:
+    args: {"contentMd5": "rL0Y20zC+Fzt72VPzMSk2A==", "deviceId": "281474977961335", "fileFormatType": "imageJpeg", "fileName": "front_camera_install.jpg", "hardwareType": "vehicleGateway", "photoType": "installPhoto", "sizeBytes": 482193}
+  installer.createFleetPhotoUploadComplete:
+    args: {"id": "495335"}
+  installer.listFleetPhotoUploads:
+    args: {}
+  issues.create:
+    args: {"asset": {"id": "hertzAssetId:HZ-100423"}, "title": "Front bumper scratch", "description": "8cm scratch detected on front bumper"}
+  issues.get:
+    args: {"ids": ["495335"]}
+  issues.getStream:
+    args: {"startTime": "Issue startTime"}
+  issues.update:
+    args: {"id": "9814a1fa-f0c6-408b-bf85-51dc3bc71ac7", "description": "8cm scratch detected on front bumper"}
+  liveSharingLinks.create:
+    args: {"name": "Example Live Sharing Link name", "type": "assetsLocation", "description": "Sample description"}
+  liveSharingLinks.delete:
+    args: {"id": "495335"}
+  liveSharingLinks.get:
+    args: {}
+  liveSharingLinks.update:
+    args: {"id": "495335", "name": "Example Live Sharing Link name", "description": "Sample description"}
+  locationAndSpeed.get:
+    args: {}
+  machines.get:
+    args: {}
+  machines.getHistory:
+    args: {"endMs": 1462881998034, "startMs": 1462878398034}
+  maintenance.createCampaignItemsBatch:
+    args: {"campaignId": "Batch campaignId", "data": [{"assetId": "281474976710655"}]}
+  maintenance.createCampaigns:
+    args: {"campaignType": "safetyRecall", "name": "Rear brake hose recall", "campaignNumber": "26S38"}
+  maintenance.createDvir:
+    args: {"authorId": "11", "safetyStatus": "safe", "type": "mechanic"}
+  maintenance.createEstimate:
+    args: {"lineItems": [{"amount": {"amount": "640.20", "currency": "usd"}, "description": "Replace turbocharger"}], "tax": {"amount": "640.2", "currency": "usd"}, "vendorId": "a81e26e6-50cd-4ae2-85b9-132c493c0871", "workOrderId": "464", "approvalStatus": "unapproved"}
+  maintenance.createEstimateAttachment:
+    args: {"estimateId": "a81e26e6-50cd-4ae2-85b9-132c493c0871"}
+  maintenance.createEstimatesBatch:
+    args: {"estimates": [{"lineItems": [{"amount": {"amount": "640.20", "currency": "usd"}, "description": "Replace turbocharger"}], "tax": {"amount": "640.2", "currency": "usd"}, "vendorId": "a81e26e6-50cd-4ae2-85b9-132c493c0871", "workOrderId": "464"}]}
+  maintenance.createGeneralLedgerCode:
+    args: {"code": "6100-REPAIRS"}
+  maintenance.createPart:
+    args: {"partNumber": "12345", "barcodeString": "12345"}
+  maintenance.createPartCategory:
+    args: {"name": "Brakes"}
+  maintenance.createPartInventoryLocation:
+    args: {"aisle": "12345"}
+  maintenance.createPartPhoto:
+    args: {"file": {"base64Content": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB...", "contentType": "image/jpeg"}, "partId": "4c6d8f2e-9b1a-4e3f-8a7b-2d5c6e9f0a1b", "isProfilePhoto": false}
+  maintenance.createPurchaseOrder:
+    args: {"orderStatus": "Draft", "vendorId": "281474976710656", "deliveryAtTime": "2019-06-13T19:08:25Z"}
+  maintenance.createShops:
+    args: {"name": "Main Shop", "inventoryLocationIds": ["Ad odio aut dolore et quasi.", "Architecto ad rerum voluptatibus non cumque.", "Quasi accusamus aliquid error."]}
+  maintenance.createStockMovement:
+    args: {"movementType": "12345", "partSamsaraId": "12345", "quantity": 123.45, "batch": "12345"}
+  maintenance.createTechnicianShift:
+    args: {"clockInAtTime": "2026-09-10T15:00:00Z", "userId": "281474976710656"}
+  maintenance.createVendor:
+    args: {"name": "12345", "isMobile": true}
+  maintenance.createVendorLocation:
+    args: {"addressId": "281474976710656"}
+  maintenance.createWarranty:
+    args: {"name": "12345", "description": "12345"}
+  maintenance.createWarrantyClaim:
+    args: {"assetId": "281474976710656"}
+  maintenance.createWorkOrderAttachment:
+    args: {"workOrderId": "123456"}
+  maintenance.deleteEstimateAttachment:
+    args: {"id": "495335"}
+  maintenance.deletePart:
+    args: {"id": "495335"}
+  maintenance.deletePartPhoto:
+    args: {"partId": "Photo partId", "id": "495335"}
+  maintenance.deletePurchaseOrder:
+    args: {"id": "495335"}
+  maintenance.deleteShops:
+    args: {"id": "495335"}
+  maintenance.deleteVendor:
+    args: {"id": "495335"}
+  maintenance.deleteVendorLocation:
+    args: {"id": "495335"}
+  maintenance.deleteWarranty:
+    args: {"id": "495335"}
+  maintenance.deleteWarrantyClaim:
+    args: {"id": "495335"}
+  maintenance.deleteWorkOrderAttachment:
+    args: {"id": "495335"}
+  maintenance.getDefect:
+    args: {"id": "278907"}
+  maintenance.getDvir:
+    args: {"id": "278907"}
+  maintenance.getFleetList:
+    args: {}
+  maintenance.listAssetStatusChangeEvents:
+    args: {"assetIds": "Asset status change assetIds"}
+  maintenance.listAssetStatuses:
+    args: {}
+  maintenance.listCampaignItems:
+    args: {"campaignId": "Item campaignId"}
+  maintenance.listCampaignRollups:
+    args: {"campaignId": "Rollup campaignId"}
+  maintenance.listCampaigns:
+    args: {}
+  maintenance.listDefectTypes:
+    args: {}
+  maintenance.listDvirs:
+    args: {"startTime": "Maintenance startTime"}
+  maintenance.listEstimates:
+    args: {}
+  maintenance.listGeneralLedgerCodes:
+    args: {}
+  maintenance.listPartCategories:
+    args: {}
+  maintenance.listPartInventory:
+    args: {}
+  maintenance.listPartPhotos:
+    args: {"partId": "Photo partId"}
+  maintenance.listPartTransactions:
+    args: {"happenedAtTimeStart": "Maintenance happenedAtTimeStart"}
+  maintenance.listParts:
+    args: {}
+  maintenance.listPartsRequests:
+    args: {}
+  maintenance.listPurchaseOrders:
+    args: {"startTime": "2026-07-01T00:00:00Z"}
+  maintenance.listRecallMatchedAssets:
+    args: {"recallId": "Matched asset recallId"}
+  maintenance.listRecalls:
+    args: {}
+  maintenance.listShops:
+    args: {}
+  maintenance.listTechnicianShifts:
+    args: {}
+  maintenance.listTimeEntries:
+    args: {"startTime": "Maintenance startTime"}
+  maintenance.listVendorCategories:
+    args: {}
+  maintenance.listVendorLocations:
+    args: {}
+  maintenance.listVendors:
+    args: {}
+  maintenance.listWarranties:
+    args: {}
+  maintenance.listWarrantyAssetAssignments:
+    args: {"warrantyId": "Maintenance warrantyId"}
+  maintenance.listWarrantyClaims:
+    args: {}
+  maintenance.listWorkOrderTemplates:
+    args: {}
+  maintenance.replaceWarrantyAssetAssignments:
+    args: {"assets": [{"assetId": "12345"}]}
+  maintenance.streamDefects:
+    args: {"startTime": "Maintenance startTime"}
+  maintenance.updateAssetStatus:
+    args: {"id": "495335", "comment": "12345"}
+  maintenance.updateDvir:
+    args: {"id": "278907", "authorId": "11", "isResolved": true}
+  maintenance.updateDvirDefect:
+    args: {"id": "278907", "mechanicNotes": "Extremely large oddly shaped hole in passenger side window."}
+  maintenance.updateEstimate:
+    args: {"id": "495335", "approvalStatus": "approved"}
+  maintenance.updateGeneralLedgerCode:
+    args: {"code": "6100-REPAIRS"}
+  maintenance.updatePart:
+    args: {"id": "495335", "barcodeString": "12345"}
+  maintenance.updatePartInventoryLocation:
+    args: {"aisle": "12345"}
+  maintenance.updatePurchaseOrder:
+    args: {"id": "495335", "deliveryAtTime": "2019-06-13T19:08:25Z"}
+  maintenance.updateShops:
+    args: {"id": "495335", "inventoryLocationIds": ["Minima error voluptate accusamus doloribus velit expedita.", "Placeat sit distinctio hic.", "Est consequatur distinctio."]}
+  maintenance.updateTechnicianShift:
+    args: {"id": "495335", "version": 1, "clockInAtTime": "2026-09-10T15:00:00Z"}
+  maintenance.updateVendor:
+    args: {"id": "495335", "isMobile": true}
+  maintenance.updateVendorLocation:
+    args: {"id": "495335", "addressId": "281474976710656"}
+  maintenance.updateWarranty:
+    args: {"id": "495335", "description": "12345"}
+  maintenance.updateWarrantyClaim:
+    args: {"id": "495335", "assetId": "281474976710656"}
+  maintenanceSites.create:
+    args: {"name": "12345", "siteCode": "12345", "siteType": "Unknown", "description": "12345"}
+  maintenanceSites.list:
+    args: {}
+  maintenanceSites.update:
+    args: {"id": "495335", "description": "12345"}
+  media.createRetrieval:
+    args: {"endTime": "2019-06-13T19:08:55Z", "mediaType": "videoHighRes", "startTime": "2019-06-13T19:08:25Z", "vehicleId": "1234", "cameraRoles": ["front", "front", "front", "front"]}
+  media.getRetrieval:
+    args: {"retrievalId": "Media retrievalId"}
+  media.listUploaded:
+    args: {"vehicleIds": "Media vehicleIds", "startTime": "Media startTime", "endTime": "Media endTime"}
+  messages.create:
+    args: {"driverIds": [111, 222, 333], "text": "This is a message."}
+  messages.get:
+    args: {}
+  organizationInfo.get:
+    args: {}
+  places.create:
+    args: {"address": "123 Main St, Oakland, CA", "geofence": {"type": "circle"}, "name": "Oakland Yard"}
+  places.delete:
+    args: {}
+  places.get:
+    args: {}
+  places.getGeocode:
+    args: {"address": "Geocode address"}
+  places.getGeofence:
+    args: {"latitude": 1, "longitude": 1}
+  places.listDeletions:
+    args: {}
+  places.update:
+    args: {"address": "123 Main St, Oakland, CA"}
+  plans.createHub:
+    args: {"hubId": "550e8400-e29b-41d4-a716-446655440000", "name": "Weekly Plan - Week 15"}
+  plans.createOrders:
+    args: {"data": [{"customerOrderId": "ORDER-2024-001", "hubId": "550e8400-e29b-41d4-a716-446655440000", "planId": "650e8400-e29b-41d4-a716-446655440023"}], "enableUpdateExistingOrders": false}
+  plans.listHub:
+    args: {"hubId": "Plan hubId"}
+  preventiveMaintenance.createSchedule:
+    args: {"title": "Engine oil and filter change", "dateIntervalMs": 7776000000}
+  preventiveMaintenance.listSchedules:
+    args: {}
+  preventiveMaintenance.listUpcoming:
+    args: {}
+  preventiveMaintenance.resolve:
+    args: {"resolvedAt": "2026-08-14T09:30:00Z"}
+  preventiveMaintenance.updateSchedule:
+    args: {"id": "495335", "dateIntervalMs": 7776000000}
+  preventiveMaintenance.updateUpcoming:
+    args: {"lastResolvedAt": "2026-05-14T09:30:00Z"}
+  qualificationRecords.archive:
+    args: {"id": "9814a1fa-f0c6-408b-bf85-51dc3bc71ac7"}
+  qualificationRecords.create:
+    args: {"issueDate": "2025-08-27T10:20:30Z", "owner": {"entityType": "worker", "id": "281474"}, "qualificationType": {"id": "9814a1fa-f0c6-408b-bf85-51dc3bc71ac7"}, "expirationDate": "2026-08-27T10:20:30Z"}
+  qualificationRecords.delete:
+    args: {"id": "9814a1fa-f0c6-408b-bf85-51dc3bc71ac7"}
+  qualificationRecords.get:
+    args: {"ids": ["495335"]}
+  qualificationRecords.getStream:
+    args: {"entityType": "worker", "startTime": "2026-04-09T10:00:00Z"}
+  qualificationRecords.unarchive:
+    args: {"id": "9814a1fa-f0c6-408b-bf85-51dc3bc71ac7"}
+  qualificationRecords.update:
+    args: {"id": "9814a1fa-f0c6-408b-bf85-51dc3bc71ac7", "expirationDate": "2026-08-27T10:20:30Z"}
+  qualificationTypes.get:
+    args: {"entityType": "worker"}
+  readings.create:
+    args: {"data": [{"entityType": "asset", "happenedAtTime": "2023-10-27T10:00:00Z", "readingId": "airInletPressure", "value": "off"}]}
+  readings.getHistory:
+    args: {"readingId": "Reading readingId", "entityType": "Reading entityType"}
+  readings.getSnapshot:
+    args: {"readingIds": "Reading readingIds", "entityType": "Reading entityType"}
+  readings.listDefinitions:
+    args: {}
+  reports.createRun:
+    args: {"reportConfig": {"datasetId": "AssetReadings"}}
+  reports.getRunData:
+    args: {"id": "495335"}
+  reports.listConfigs:
+    args: {}
+  reports.listDatasets:
+    args: {}
+  reports.listRuns:
+    args: {}
+  ridership.createPassenger:
+    args: {"firstName": "John", "lastName": "Doe", "classification": "grade5"}
+  ridership.createRouteSetup:
+    args: {"passengers": [{"passengerId": "a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d"}], "routeId": "123456"}
+  ridership.deletePassenger:
+    args: {"id": "495335"}
+  ridership.deleteRouteSetup:
+    args: {"routeId": "Route setup routeId"}
+  ridership.getPassenger:
+    args: {"id": "630099"}
+  ridership.getRouteSetup:
+    args: {"routeId": "184934"}
+  ridership.listPassengers:
+    args: {"tagId": "Passenger tagId"}
+  ridership.listRouteSetups:
+    args: {"accountId": "Route setup accountId"}
+  ridership.updatePassenger:
+    args: {"id": "495335", "firstName": "John", "lastName": "Doe", "classification": "grade5"}
+  ridership.updateRouteSetup:
+    args: {"routeId": "Route setup routeId", "passengers": [{"passengerId": "a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d"}]}
+  routeEvents.getStream:
+    args: {}
+  routes.create:
+    args: {"name": "Bid 123", "stops": [{"addressId": "45934"}, {"addressId": "45934"}], "driverId": "1234"}
+  routes.delete:
+    args: {"id": "460422"}
+  routes.deleteDispatchById:
+    args: {"route_id_or_external_id": "134393", "apply_to_future_routes": true}
+  routes.get:
+    args: {"id": "460422"}
+  routes.getFeed:
+    args: {}
+  routes.list:
+    args: {"startTime": "Route startTime", "endTime": "Route endTime"}
+  routes.listHubPlan:
+    args: {"planId": "Route planId"}
+  routes.update:
+    args: {"id": "460422", "driverId": "1234"}
+  safety.getDriverScore:
+    args: {"driverId": 511393, "startMs": 1, "endMs": 1}
+  safety.getEventsV2:
+    args: {"safetyEventIds": ["Safety safetyEventId"]}
+  safety.getEventsV2Stream:
+    args: {"startTime": "Safety startTime"}
+  safety.getVehicleScore:
+    args: {"vehicleId": 461756, "startMs": 1, "endMs": 1}
+  safetyEvents.updateV2Batch:
+    args: {"safetyEventIds": ["bb2ff5ab-30ad-49ec-9d2d-55ec30bbf590", "bb2ff5ab-30ad-49ec-9d2d-55ec30bbf590", "bb2ff5ab-30ad-49ec-9d2d-55ec30bbf590"], "behaviorLabelsToAdd": ["EdgeRailroadCrossingViolation", "LateResponse"]}
+  safetyScores.getDriver:
+    args: {"endTime": "Safety score endTime", "startTime": "Safety score startTime"}
+  safetyScores.getTag:
+    args: {"endTime": "Safety score endTime", "startTime": "Safety score startTime", "scoreType": "driver"}
+  safetyScores.getTagGroup:
+    args: {"endTime": "Safety score endTime", "startTime": "Safety score startTime", "scoreType": "driver"}
+  safetyScores.getVehicle:
+    args: {"endTime": "Safety score endTime", "startTime": "Safety score startTime"}
+  sensors.get:
+    args: {}
+  sensors.getCargo:
+    args: {"sensors": [122]}
+  sensors.getDoor:
+    args: {"sensors": [122]}
+  sensors.getHistory:
+    args: {"endMs": 1462881998034, "series": [{"field": "ambientTemperature", "widgetId": 1}], "startMs": 1462878398034, "stepMs": 3600000}
+  sensors.getHumidity:
+    args: {"sensors": [122]}
+  sensors.getTemperature:
+    args: {"sensors": [122]}
+  settings.getCompliance:
+    args: {}
+  settings.getDriverApp:
+    args: {}
+  settings.getSafety:
+    args: {}
+  settings.updateCompliance:
+    args: {"allowUnregulatedVehiclesEnabled": false}
+  settings.updateDriverApp:
+    args: {"driverFleetId": "abc-trucking-co"}
+  speedingIntervals.get:
+    args: {"assetIds": ["Speeding interval assetId"], "startTime": "Speeding interval startTime"}
+  tachograph.createFileUpload:
+    args: {"contentMd5": "rL0Y20zC+Fzt72VPzMSk2A==", "contentType": "application/octet-stream", "fileSizeBytes": 8192, "fileType": "driverCard"}
+  tachograph.getDriverActivity:
+    args: {"startTime": "Tachograph eu only startTime", "endTime": "Tachograph eu only endTime"}
+  tachograph.listDriverFiles:
+    args: {"startTime": "Tachograph eu only startTime", "endTime": "Tachograph eu only endTime"}
+  tachograph.listLiveData:
+    args: {}
+  tachograph.listVehicleFiles:
+    args: {"startTime": "Tachograph eu only startTime", "endTime": "Tachograph eu only endTime"}
+  tags.create:
+    args: {"name": "California", "externalIds": {"note": "Tag note"}}
+  tags.delete:
+    args: {"id": "716825"}
+  tags.get:
+    args: {"id": "716825"}
+  tags.list:
+    args: {}
+  tags.replace:
+    args: {"id": "716825", "name": "California"}
+  tags.update:
+    args: {"id": "716825", "externalIds": {"note": "Tag note"}}
+  trailerAssignments.getAll:
+    args: {}
+  trailerAssignments.getFleet:
+    args: {"trailerId": 888146}
+  trailers.create:
+    args: {"name": "Trailer-123", "enabledForMobile": true}
+  trailers.delete:
+    args: {"id": "93379"}
+  trailers.get:
+    args: {"id": "93379"}
+  trailers.getStatsFeed:
+    args: {"types": "Trailer types"}
+  trailers.getStatsHistory:
+    args: {"startTime": "Trailer startTime", "endTime": "Trailer endTime", "types": "Trailer types"}
+  trailers.getStatsSnapshot:
+    args: {"types": "Trailer types"}
+  trailers.list:
+    args: {}
+  trailers.update:
+    args: {"id": "93379", "enabledForMobile": true}
+  trainingAssignments.create:
+    args: {"courseId": "Trainingassignment courseId", "dueAtTime": "Trainingassignment dueAtTime", "learnerIds": ["Trainingassignment learnerId"]}
+  trainingAssignments.delete:
+    args: {"ids": ["495335"]}
+  trainingAssignments.getStream:
+    args: {"startTime": "Trainingassignment startTime"}
+  trainingAssignments.update:
+    args: {"ids": ["495335"], "dueAtTime": "Trainingassignment dueAtTime"}
+  trainingCourses.list:
+    args: {}
+  trips.get:
+    args: {"startTime": "Trip startTime", "ids": ["495335"]}
+  trips.getFleet:
+    args: {"vehicleId": 1, "startMs": 1, "endMs": 1}
+  users.create:
+    args: {"authType": "default", "email": "user@company.com", "name": "Bob Smith", "roles": [{"roleId": "8a9371af-82d1-4158-bf91-4ecc8d3a114c"}]}
+  users.delete:
+    args: {"id": "771238"}
+  users.get:
+    args: {"id": "771238"}
+  users.list:
+    args: {}
+  users.listRoles:
+    args: {}
+  users.update:
+    args: {"id": "771238", "expireAt": "2025-08-13T19:08:25Z"}
+  vehicleLocations.get:
+    args: {}
+  vehicleLocations.getFeed:
+    args: {}
+  vehicleLocations.getHistory:
+    args: {"startTime": "Vehicle location startTime", "endTime": "Vehicle location endTime"}
+  vehicleStats.get:
+    args: {"types": ["ambientAirTemperatureMilliC"]}
+  vehicleStats.getFeed:
+    args: {"types": ["ambientAirTemperatureMilliC"]}
+  vehicleStats.getHistory:
+    args: {"startTime": "Vehicle stat startTime", "endTime": "Vehicle stat endTime", "types": ["ambientAirTemperatureMilliC"]}
+  vehicles.get:
+    args: {"id": "539874"}
+  vehicles.list:
+    args: {}
+  vehicles.listEngineImmobilizerStates:
+    args: {"vehicleIds": "Stream vehicleIds", "startTime": "Stream startTime"}
+  vehicles.update:
+    args: {"id": "539874", "auxInputType1": "boom"}
+  vehicles.updateEngineImmobilizerState:
+    args: {"id": 539874, "relayStates": [{"id": "relay1", "isOpen": false}]}
+  webhooks.create:
+    args: {"name": "Webhook-123", "url": "https://www.Webhook-123.com/webhook/listener", "eventTypes": ["DriverCreated", "DriverCreated", "DriverCreated", "DriverCreated"]}
+  webhooks.delete:
+    args: {"id": "823427"}
+  webhooks.get:
+    args: {"id": "823427"}
+  webhooks.list:
+    args: {}
+  webhooks.update:
+    args: {"id": "823427", "name": "Webhook-123"}
+  workOrders.create:
+    args: {"assetId": "12443", "archivedAtTime": "2019-06-13T19:08:25Z"}
+  workOrders.createInvoiceScan:
+    args: {"file": {"base64Content": "JVBERi0xLjQKJeLjz9MKMyAwIG9iago8P...", "contentType": "application/pdf"}, "assetId": "281474993384538"}
+  workOrders.delete:
+    args: {"id": "495335"}
+  workOrders.get:
+    args: {}
+  workOrders.listServiceTasks:
+    args: {}
+  workOrders.stream:
+    args: {"startTime": "Work order startTime"}
+  workOrders.update:
+    args: {"id": "5", "archivedAtTime": "2019-06-13T19:08:25Z"}

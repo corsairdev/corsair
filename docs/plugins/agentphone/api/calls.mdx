@@ -1,0 +1,333 @@
+---
+title: "AgentPhone API: Calls"
+sidebarTitle: "Calls"
+description: "AgentPhone API reference for Calls: 10 `agentphone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AgentPhone API reference](/plugins/agentphone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOutbound
+
+`calls.createOutbound`
+
+Initiate an outbound call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.calls.createOutbound({ agentId: '123e4567-e89b-42d3-a456-426614174000', toNumber: '+12025550101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+| `agentId` | `string` | Yes | Agent ID to make the call from |
+| `toNumber` | `string` | Yes | Phone number to call (E.164 format) |
+| `fromNumberId` | `string \| null` | No | Optional phone number ID to use as caller ID. Must belong to the agent. If omitted, the agent's first assigned number is used. |
+| `initialGreeting` | `string \| null` | No | Optional initial greeting to speak when recipient answers. Pass an empty string to have the agent stay silent and wait for the recipient to speak first. |
+| `voice` | `string \| null` | No | Voice ID override for this call (uses agent's configured voice if omitted) |
+| `ringTimeoutSeconds` | `number \| null` | No | Optional ring timeout in whole seconds (5–90) for this call, including transfer ringing. If omitted or null, uses the engine's default of 30 seconds. |
+| `systemPrompt` | `string \| null` | No | When provided, uses a built-in LLM for the conversation instead of forwarding to a webhook. The prompt defines the AI's personality and conversation topic. |
+| `modelTier` | `turbo \| balanced \| max \| realtime \| live` | No | Optional model tier override for this call's built-in conversation. Only applies when ``systemPrompt`` is provided; defaults to the agent's configured modelTier. |
+| `variables` | `Record<string, string> \| null` | No | Optional per-call dynamic variables. Values are substituted into ``{{var_name}}`` placeholders in the agent's system prompt and initial greeting at call time. Requires either ``systemPrompt`` or a hosted-mode agent. |
+| `callScreeningIdentity` | `string \| null` | No | For outbound calls that hit an automated call screener (e.g. iOS 26 Call Screening or Android Call Screen): the identity the agent gives when asked who is calling. Overrides the agent's stored default for this call. Both identity and purpose are required to enable screening; if only a purpose is set, the agent's name is used. |
+| `callScreeningPurpose` | `string \| null` | No | For outbound calls that hit an automated call screener: the purpose the agent gives when asked why it is calling. Overrides the agent's stored default for this call. |
+| `disableRecording` | `boolean` | No | When true, no audio recording is stored for this call. The transcript is still captured and available via the transcript endpoints and the agent.call_ended webhook. Useful for calls where a party has not consented to being recorded (e.g. two-party consent states). |
+
+
+
+**Output:** `any`
+
+
+---
+
+## createWeb
+
+`calls.createWeb`
+
+Create a browser-based web call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.calls.createWeb({ agentId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+| `agentId` | `string` | Yes | Agent ID to start the web call with |
+| `metadata` | `object \| null` | No | Optional metadata to attach to the call |
+| `variables` | `Record<string, string> \| null` | No | Optional per-call dynamic variables. Values are substituted into ``{{var_name}}`` placeholders in the agent's system prompt and begin message at call time. Requires a hosted-mode agent. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## end
+
+`calls.end`
+
+Terminate an ongoing call.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentphone.api.calls.end({ callId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`calls.get`
+
+Get a specific call with its transcripts.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.calls.get({ callId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getRecording
+
+`calls.getRecording`
+
+Download the recording as a file. Keep recording URLs and audio private.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.calls.getRecording({ callId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getTranscript
+
+`calls.getTranscript`
+
+Get the full transcript for a call.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.calls.getTranscript({ callId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`calls.list`
+
+List all calls for this account.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.calls.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `status` | `string \| null` | No | Filter by status: completed, in-progress, failed |
+| `direction` | `string \| null` | No | Filter by direction: inbound, outbound |
+| `type` | `string \| null` | No | Filter by type: pstn, web |
+| `search` | `string \| null` | No | Search fromNumber or toNumber (contains) |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## listForNumber
+
+`calls.listForNumber`
+
+List all calls for a specific phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.calls.listForNumber({ numberId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numberId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## pushTranscript
+
+`calls.pushTranscript`
+
+Push transcript turns for a call (e.g. from a BYO voice stack).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.calls.pushTranscript({
+	callId: '123e4567-e89b-42d3-a456-426614174000',
+	turns: [{ role: 'user', content: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+| `turns` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="turns full type">
+
+```text
+{
+  role: user | agent,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## streamTranscript
+
+`calls.streamTranscript`
+
+Replay a finished call as server-sent event text. This operation checks the call status and returns the complete replay after the ended event. Use calls.getTranscript for a snapshot during a live call.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.calls.streamTranscript({ callId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type AgentPhone answered with. |
+
+
+
+---
+

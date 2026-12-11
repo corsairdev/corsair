@@ -1,0 +1,188 @@
+---
+title: "SendFox API: Automation Emails"
+sidebarTitle: "Automation Emails"
+description: "SendFox API reference for Automation Emails: 3 `sendfox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SendFox API reference](/plugins/sendfox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAction
+
+`automationEmails.addAction`
+
+Add an action to an automation email
+
+**Risk:** `write`
+
+```ts
+await corsair.sendfox.api.automationEmails.addAction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `event` | `send \| open \| click` | Yes | — |
+| `action` | `add \| remove` | Yes | — |
+| `contact_tag_id` | `number` | No | — |
+| `list_id` | `number` | No | — |
+| `link_url` | `string` | No | Click event only. Run for this link, as written in the email. Omit for any link. |
+| `ends_automation` | `boolean` | No | — |
+
+POST /automation-emails/&#123;id&#125;/actions
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `automation_email_id` | `number \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `contact_tag_id` | `number \| null \| null` | No | — |
+| `list_id` | `number \| null \| null` | No | — |
+| `link_url` | `string \| null \| null` | No | For a click action, the only link that runs it. Null means any link. |
+| `ends_automation` | `boolean \| null` | No | Whether this also takes the contact out of the automation. |
+
+
+
+---
+
+## delete
+
+`automationEmails.delete`
+
+Remove an email from an automation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendfox.api.automationEmails.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+DELETE /automation-emails/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`automationEmails.update`
+
+Update an automation email
+
+**Risk:** `write`
+
+```ts
+await corsair.sendfox.api.automationEmails.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `subject` | `string` | No | Can use personalization tags, such as `{{contact.first_name \| there}}`. |
+| `preview_text` | `string \| null` | No | Inbox preview text |
+| `html` | `string` | No | Can use personalization tags. SendFox adds the unsubscribe footer. Paragraphs are spaced on save the same way as when creating a campaign. |
+| `from_name` | `string` | No | — |
+| `from_email` | `string` | No | — |
+| `reply_to_email` | `string \| null` | No | Where replies go. Empty uses the account's default reply-to, then `from_email`. |
+| `delay_hours` | `number` | No | — |
+| `send_order` | `number` | No | — |
+
+PATCH /automation-emails/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `automation_id` | `number \| null` | No | — |
+| `campaign_id` | `number \| null \| null` | No | The step's email. Null for a condition. |
+| `parent_item_id` | `number \| null \| null` | No | The condition this step's path belongs to. Null for a step in the main flow. |
+| `branch` | `string \| null \| null` | No | — |
+| `delay_hours` | `number \| null` | No | Hours to wait before this step. For a condition, the wait before the contact is checked. |
+| `send_order` | `number \| null` | No | — |
+| `condition_type` | `string \| null \| null` | No | What a condition checks. "Previous" is the nearest email before the condition. |
+| `condition_list_id` | `number \| null \| null` | No | — |
+| `condition_contact_tag_id` | `number \| null \| null` | No | — |
+| `condition_email_link_id` | `number \| null \| null` | No | For clicked_previous, the link that must be clicked. Null means any link. |
+| `yes_path_ends` | `boolean \| null` | No | Whether contacts leave the automation at the end of the Yes path, instead of continuing after the condition. |
+| `no_path_ends` | `boolean \| null` | No | Whether contacts leave the automation at the end of the No path, instead of continuing after the condition. |
+| `campaign` | `object \| null` | No | — |
+| `actions` | `object[] \| null` | No | Returned by GET /automations/&#123;id&#125;. What runs when this email is sent, opened or clicked. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  subject?: string | null,
+  preview_text?: string | null | null,
+  html?: string | null,
+  from_name?: string | null,
+  from_email?: string | null,
+  reply_to_email?: string | null | null,
+  scheduled_at?: string | null | null,
+  sent_at?: string | null | null,
+  timezone?: string | null,
+  lists?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  is_web_gated?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: number | null,
+  automation_email_id?: number | null,
+  event?: string | null,
+  action?: string | null,
+  contact_tag_id?: number | null | null,
+  list_id?: number | null | null,
+  link_url?: string | null | null,
+  ends_automation?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

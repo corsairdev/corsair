@@ -1,0 +1,233 @@
+---
+title: "Sender API: Fields"
+sidebarTitle: "Fields"
+description: "Sender API reference for Fields: 4 `sender.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sender API reference](/plugins/sender/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fields.create`
+
+Create a custom subscriber field.
+
+**Risk:** `write`
+
+```ts
+await corsair.sender.api.fields.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Field name. |
+| `type` | `number \| text \| datetime` | Yes | Field type. |
+
+POST /v2/fields
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| any[] \| Record<string, any> \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  type?: string | null,
+  field_name?: string | null,
+  show?: boolean | number | null,
+  position?: number | null,
+  default?: boolean | number | null,
+  account_id?: string | number | null,
+  user_id?: string | number | null,
+  created?: string | null,
+  modified?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`fields.delete`
+
+Delete a custom field and its values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sender.api.fields.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The field id. |
+
+DELETE /v2/fields/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| any[] \| Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`fields.list`
+
+List subscriber fields, built-in and custom.
+
+**Risk:** `read`
+
+```ts
+await corsair.sender.api.fields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `limit` | `number` | No | Items per page. |
+| `order` | `string` | No | Field to sort by, any key of the returned records. |
+| `direction` | `asc \| desc` | No | Sort direction (default desc). |
+
+GET /v2/fields
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| object` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `has_more_resources` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  type?: string | null,
+  field_name?: string | null,
+  show?: boolean | number | null,
+  position?: number | null,
+  default?: boolean | number | null,
+  account_id?: string | number | null,
+  user_id?: string | number | null,
+  created?: string | null,
+  modified?: string | null
+}[] | {
+  id?: string | number | null,
+  title?: string | null,
+  type?: string | null,
+  field_name?: string | null,
+  show?: boolean | number | null,
+  position?: number | null,
+  default?: boolean | number | null,
+  account_id?: string | number | null,
+  user_id?: string | number | null,
+  created?: string | null,
+  modified?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  path?: string | null,
+  per_page?: number | string | null,
+  to?: number | null,
+  total?: number | null,
+  links?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`fields.update`
+
+Rename a custom field or show/hide it as a filter in the subscribers list.
+
+**Risk:** `write`
+
+```ts
+await corsair.sender.api.fields.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The field id. |
+| `title` | `string` | No | New name. |
+| `show` | `boolean` | No | Show it as a filter in the subscribers dashboard. |
+
+PATCH /v2/fields/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| any[] \| Record<string, any> \| null` | No | — |
+
+
+
+---
+

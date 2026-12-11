@@ -1,0 +1,217 @@
+---
+title: "Salesloft API: Audit Reports"
+sidebarTitle: "Audit Reports"
+description: "Salesloft API reference for Audit Reports: 3 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`auditReports.create`
+
+Creates a request for a new audit report. With `email_notification: true` Salesloft emails the user when the report is ready.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.auditReports.create({ name: 'December user changes', record_type: 'User', email_notification: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record_type` | `string` | No | Type of Record |
+| `record_ids` | `number` | No | Ids of the records for the audit report |
+| `name` | `string` | No | Name of the audit report |
+| `email_notification` | `boolean` | No | Whether or not an email notification should be sent out |
+| `data_source` | `string` | No | The data source of the records. E.G. 'datalakehouse' |
+| `actions` | `string` | No | The actions to be audited |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_guid?: string | null,
+  until?: string | null,
+  status?: string | null,
+  started_on?: string | null,
+  since?: string | null,
+  requestor_name?: string | null,
+  requestor_email?: string | null,
+  requested_on?: string | null,
+  record_type?: string | null,
+  record_ids?: number | null,
+  name?: string | null,
+  id?: number | null,
+  error?: string | null,
+  email_notification?: boolean | null,
+  data_source?: string | null,
+  completed_on?: string | null,
+  audited_user_guids?: string | null,
+  actions?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`auditReports.get`
+
+Fetch an audit report by ID. Answers the report's download URL ("The download url from aws"), which works for anyone holding it until it expires.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.auditReports.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The id of the audit report to show |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_guid?: string | null,
+  until?: string | null,
+  status?: string | null,
+  started_on?: string | null,
+  since?: string | null,
+  requestor_name?: string | null,
+  requestor_email?: string | null,
+  requested_on?: string | null,
+  record_type?: string | null,
+  record_ids?: number | null,
+  name?: string | null,
+  id?: number | null,
+  error?: string | null,
+  email_notification?: boolean | null,
+  download_url?: string | null,
+  data_source?: string | null,
+  completed_on?: string | null,
+  audited_user_guids?: string | null,
+  actions?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`auditReports.list`
+
+Returns all reports that have been requested by user's tenant_id, paged by 25 records.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.auditReports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `sort_by` | `inserted_at` | No | Key to sort on, must be one of: inserted_at. Defaults to inserted_at |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_guid?: string | null,
+  until?: string | null,
+  status?: string | null,
+  started_on?: string | null,
+  since?: string | null,
+  requestor_name?: string | null,
+  requestor_email?: string | null,
+  requested_on?: string | null,
+  record_type?: string | null,
+  record_ids?: number | null,
+  name?: string | null,
+  id?: number | null,
+  error?: string | null,
+  email_notification?: boolean | null,
+  data_source?: string | null,
+  completed_on?: string | null,
+  audited_user_guids?: string | null,
+  actions?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

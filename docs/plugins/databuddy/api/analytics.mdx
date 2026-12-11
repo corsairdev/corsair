@@ -1,0 +1,307 @@
+---
+title: "Databuddy API: Analytics"
+sidebarTitle: "Analytics"
+description: "Databuddy API reference for Analytics: 4 `databuddy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Databuddy API reference](/plugins/databuddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## compile
+
+`analytics.compile`
+
+Validate and compile one analytics query without running it, returning the SQL it would run. API key scope: read:data.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.analytics.compile({
+	type: 'summary_metrics',
+	projectId: 'web_123',
+	from: '2026-11-01',
+	to: '2026-11-07',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | Query type, such as summary_metrics. |
+| `projectId` | `string` | Yes | Website ID (or link or monitor ID for those query types). |
+| `from` | `string` | Yes | Start date, YYYY-MM-DD. |
+| `to` | `string` | Yes | End date, YYYY-MM-DD. |
+| `filters` | `object[]` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `timezone` | `string` | No | — |
+| `granularity` | `hourly \| hour \| daily \| day \| week \| month` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  op: eq | ne | contains | not_contains | starts_with | ends_with | in | not_in | regex | not_regex | gt | gte | lt | lte | is_set | is_not_set,
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `requestId` | `string` | No | — |
+| `sql` | `string` | No | — |
+| `params` | `Record<string, any>` | No | — |
+
+
+
+---
+
+## listQueryTypes
+
+`analytics.listQueryTypes`
+
+List the analytics query types (summary_metrics, top_pages, …), their allowed filters and the date presets.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.analytics.listQueryTypes({ includeMeta: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeMeta` | `boolean` | No | Include each type’s description, category, output columns and allowed granularities. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `requestId` | `string` | No | — |
+| `types` | `string[]` | Yes | — |
+| `configs` | `object` | No | — |
+| `presets` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="configs full type">
+
+```text
+Record<string, {
+  allowedFilters?: string[],
+  customizable?: boolean,
+  defaultLimit?: number,
+  publicAccess?: boolean,
+  meta?: Record<string, any>
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWebsites
+
+`analytics.listWebsites`
+
+List the websites this API key can query, with their IDs for analytics.query. API key scope: read:data.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.analytics.listWebsites({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `requestId` | `string` | No | — |
+| `websites` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="websites full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  domain?: string,
+  isPublic?: boolean,
+  createdAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`analytics.query`
+
+Run one analytics report, or a batch of up to 25, for a website, link, uptime monitor or organization, with a date range or preset, filters, granularity, sorting and page/limit pagination. Check each parameter’s success field: one can fail while the others succeed. API key scope: read:data.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.analytics.query({
+	scope: { website_id: 'web_123', timezone: 'UTC' },
+	report: {
+		parameters: ['summary_metrics', 'top_pages'],
+		preset: 'last_7d',
+		limit: 10,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `object` | No | Query-string scope: one of website_id, link_id (link query types), schedule_id (uptime query types) or organization_id, plus an optional timezone. An organization key without one uses its own organization. |
+| `report` | `object \| object[]` | Yes | One report, or an array of up to 25 reports run as a batch. |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  website_id?: string,
+  link_id?: string,
+  schedule_id?: string,
+  organization_id?: string,
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="report full type">
+
+```text
+{
+  parameters: (string | {
+    name: string,
+    id?: string,
+    start_date?: string,
+    end_date?: string,
+    granularity?: hourly | hour | daily | day | week | month
+  })[],
+  startDate?: string,
+  endDate?: string,
+  preset?: string,
+  id?: string,
+  limit?: number,
+  page?: number,
+  filters?: {
+    field: string,
+    op: eq | ne | contains | not_contains | starts_with | ends_with | in | not_in | regex | not_regex | gt | gte | lt | lte | is_set | is_not_set,
+    value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+  }[],
+  granularity?: hourly | hour | daily | day | week | month,
+  sortBy?: string,
+  sortOrder?: asc | desc,
+  timeZone?: string
+} | {
+  parameters: (string | {
+    name: string,
+    id?: string,
+    start_date?: string,
+    end_date?: string,
+    granularity?: hourly | hour | daily | day | week | month
+  })[],
+  startDate?: string,
+  endDate?: string,
+  preset?: string,
+  id?: string,
+  limit?: number,
+  page?: number,
+  filters?: {
+    field: string,
+    op: eq | ne | contains | not_contains | starts_with | ends_with | in | not_in | regex | not_regex | gt | gte | lt | lte | is_set | is_not_set,
+    value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+  }[],
+  granularity?: hourly | hour | daily | day | week | month,
+  sortBy?: string,
+  sortOrder?: asc | desc,
+  timeZone?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `queryId` | `string` | No | — |
+| `requestId` | `string` | No | — |
+| `data` | `object[]` | No | — |
+| `meta` | `Record<string, any>` | No | — |
+| `error` | `any` | No | — |
+| `batch` | `boolean` | No | — |
+| `results` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  parameter?: string,
+  success?: boolean,
+  data?: Record<string, any>[],
+  error?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  success?: boolean,
+  queryId?: string,
+  requestId?: string,
+  data?: {
+    parameter?: string,
+    success?: boolean,
+    data?: Record<string, any>[],
+    error?: any
+  }[],
+  meta?: Record<string, any>,
+  error?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

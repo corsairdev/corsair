@@ -1,0 +1,104 @@
+---
+title: "Looker API: Models"
+sidebarTitle: "Models"
+description: "Looker API reference for Models: 2 `looker.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`models.get`
+
+Get a single model (GET /models/&#123;model_name&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.models.get({ model_name: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_name` | `string` | Yes | Name of model |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `value_formats` | `object[] \| null` | No | Array of named value formats |
+
+<AccordionGroup>
+<Accordion title="value_formats full type">
+
+```text
+{
+  format_string?: string | null,
+  label?: string | null,
+  name?: string | null,
+  strict_value_format?: boolean | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## viewsFieldsSuggestions.get
+
+`models.viewsFieldsSuggestions.get`
+
+Model field name suggestions.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.models.viewsFieldsSuggestions.get({ model_name: 'ecommerce', view_name: 'orders', field_name: 'orders.total_revenue' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_name` | `string` | Yes | Name of model |
+| `view_name` | `string` | Yes | Name of view |
+| `field_name` | `string` | Yes | Name of field to use for suggestions |
+| `term` | `string` | No | Search term pattern (evaluated as as `%term%`) |
+| `filters` | `object` | No | Suggestion filters with field name keys and comparison expressions |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suggestions` | `string[] \| null` | No | List of suggestions |
+| `error` | `string \| null \| null` | No | Error message |
+| `from_cache` | `boolean \| null` | No | True if result came from the cache |
+| `hit_limit` | `boolean \| null` | No | True if this was a hit limit |
+| `used_calcite_materialization` | `boolean \| null` | No | True if calcite was used |
+
+
+
+---
+

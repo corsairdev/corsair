@@ -1,0 +1,607 @@
+---
+title: "Sentry API: Sentry Apps"
+sidebarTitle: "Sentry Apps"
+description: "Sentry API reference for Sentry Apps: 6 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`sentryApps.delete`
+
+Delete a custom integration. Token scopes (any one): org:admin.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.sentryApps.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sentry_app_id_or_slug` | `string` | Yes | The ID or slug of the custom integration. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`sentryApps.get`
+
+Retrieve a custom integration by ID or slug. Retrieve a custom integration. Token scopes (any one): event:admin, event:read, event:write, member:read, org:read, project:read, project:releases, team:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.sentryApps.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sentry_app_id_or_slug` | `string` | Yes | The ID or slug of the custom integration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowedOrigins` | `(string \| null)[] \| null` | No | Allowed origins for CORS |
+| `avatars` | `object[] \| null` | No | Avatars of the custom integration |
+| `events` | `(string \| null)[] \| null` | No | Resources the integration's webhooks are subscribed to, such as issue |
+| `webhookEvents` | `(string \| null)[] \| null` | No | Webhook events the integration is subscribed to, such as issue.resolved |
+| `featureData` | `(string \| null)[] \| null` | No | Features the integration supports. Empty for internal integrations |
+| `isAlertable` | `boolean \| null` | No | Whether the integration can be used in alert rules |
+| `metadata` | `string \| null` | No | Metadata of the integration |
+| `name` | `string \| null` | No | Name of the custom integration |
+| `schema` | `string \| null` | No | UI components schema used to render the integration's UI elements |
+| `scopes` | `(string \| null)[] \| null` | No | Permission scopes for API access |
+| `slug` | `string \| null` | No | Slug of the custom integration |
+| `status` | `unpublished \| published \| internal \| publish_request_inprogress \| deletion_in_progress \| string \| null` | No | Status of the integration |
+| `uuid` | `string \| null` | No | UUID of the custom integration |
+| `verifyInstall` | `boolean \| null` | No | Whether installations of the integration must be verified |
+| `webhookHeaders` | `(string \| null)[] \| null` | No | Custom headers sent with every webhook request, as Header-Name: value pairs. Values are masked |
+| `isDisabled` | `boolean \| null` | No | Whether the integration is disabled |
+| `author` | `string \| null \| null` | No | Author of the integration |
+| `overview` | `string \| null \| null` | No | Description of the integration |
+| `popularity` | `number \| null \| null` | No | Popularity score of the integration |
+| `redirectUrl` | `string \| null \| null` | No | URL to redirect to after installation |
+| `webhookUrl` | `string \| null \| null` | No | Webhook destination URL |
+| `clientSecret` | `string \| null \| null` | No | OAuth client secret. Only shown to authorized users within 5 minutes of creation, and masked otherwise |
+| `datePublished` | `string \| null` | No | When the integration was published (ISO 8601). Only set for published integrations |
+| `clientId` | `string \| null` | No | OAuth client ID. Only included for members of the owner organization |
+| `owner` | `object \| null` | No | Organization that owns the integration. Only included for members of the owner organization |
+
+<AccordionGroup>
+<Accordion title="avatars full type">
+
+```text
+(
+  {
+    avatarType?: string | null,
+    avatarUuid?: string | null,
+    avatarUrl?: string | null,
+    color?: boolean | null,
+    photoType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sentryApps.list`
+
+Retrieve the custom integrations created by an organization. Retrieve the custom integrations for an organization. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.sentryApps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    allowedOrigins?: (string | null)[] | null,
+    avatars?: (
+      {
+        avatarType?: string | null,
+        avatarUuid?: string | null,
+        avatarUrl?: string | null,
+        color?: boolean | null,
+        photoType?: string | null
+      } | null
+    )[] | null,
+    events?: (string | null)[] | null,
+    webhookEvents?: (string | null)[] | null,
+    featureData?: (string | null)[] | null,
+    isAlertable?: boolean | null,
+    metadata?: string | null,
+    name?: string | null,
+    schema?: string | null,
+    scopes?: (string | null)[] | null,
+    slug?: string | null,
+    status?: unpublished | published | internal | publish_request_inprogress | deletion_in_progress | string | null,
+    uuid?: string | null,
+    verifyInstall?: boolean | null,
+    webhookHeaders?: (string | null)[] | null,
+    isDisabled?: boolean | null,
+    author?: string | null | null,
+    overview?: string | null | null,
+    popularity?: number | null | null,
+    redirectUrl?: string | null | null,
+    webhookUrl?: string | null | null,
+    clientSecret?: string | null | null,
+    datePublished?: string | null,
+    clientId?: string | null,
+    owner?: {
+      id?: number | null,
+      slug?: string | null
+    } | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listComponents
+
+`sentryApps.listComponents`
+
+List an Organization's Installed Sentry App Components. Retrieve prepared UI components for installed custom integrations, including issue-link forms. API clients can use `filter=issue-link` to create or link an external issue through an app such as Linear. The `uri` values in `schema` are paths on the app's own server. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.sentryApps.listComponents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+| `filter` | `string` | No | Filter components by type, such as `issue-link`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    uuid?: string | null,
+    type?: string | null,
+    schema?: {
+      type?: issue-link | string | null,
+      link?: {
+        uri?: string | null,
+        required_fields?: (
+          {
+            type?: select | string | null,
+            label?: string | null,
+            name?: string | null,
+            async?: boolean | null,
+            skip_load_on_open?: boolean | null,
+            multiple?: boolean | null,
+            uri?: string | null,
+            options?: ((string | number | null)[] | null)[] | null,
+            depends_on?: (string | null)[] | null,
+            choices?: ((string | number | null)[] | null)[] | null,
+            defaultValue?: string | null
+          } | {
+            type?: text | string | null,
+            label?: string | null,
+            name?: string | null,
+            default?: issue.title | issue.description | string | null
+          } | {
+            type?: textarea | string | null,
+            label?: string | null,
+            name?: string | null,
+            default?: issue.title | issue.description | string | null
+          } | null
+        )[] | null,
+        optional_fields?: (
+          {
+            type?: select | string | null,
+            label?: string | null,
+            name?: string | null,
+            async?: boolean | null,
+            skip_load_on_open?: boolean | null,
+            multiple?: boolean | null,
+            uri?: string | null,
+            options?: ((string | number | null)[] | null)[] | null,
+            depends_on?: (string | null)[] | null,
+            choices?: ((string | number | null)[] | null)[] | null,
+            defaultValue?: string | null
+          } | {
+            type?: text | string | null,
+            label?: string | null,
+            name?: string | null,
+            default?: issue.title | issue.description | string | null
+          } | {
+            type?: textarea | string | null,
+            label?: string | null,
+            name?: string | null,
+            default?: issue.title | issue.description | string | null
+          } | null
+        )[] | null
+      } | null,
+      create?: {
+        uri?: string | null,
+        required_fields?: (
+          {
+            type?: select | string | null,
+            label?: string | null,
+            name?: string | null,
+            async?: boolean | null,
+            skip_load_on_open?: boolean | null,
+            multiple?: boolean | null,
+            uri?: string | null,
+            options?: ((string | number | null)[] | null)[] | null,
+            depends_on?: (string | null)[] | null,
+            choices?: ((string | number | null)[] | null)[] | null,
+            defaultValue?: string | null
+          } | {
+            type?: text | string | null,
+            label?: string | null,
+            name?: string | null,
+            default?: issue.title | issue.description | string | null
+          } | {
+            type?: textarea | string | null,
+            label?: string | null,
+            name?: string | null,
+            default?: issue.title | issue.description | string | null
+          } | null
+        )[] | null,
+        optional_fields?: (
+          {
+            type?: select | string | null,
+            label?: string | null,
+            name?: string | null,
+            async?: boolean | null,
+            skip_load_on_open?: boolean | null,
+            multiple?: boolean | null,
+            uri?: string | null,
+            options?: ((string | number | null)[] | null)[] | null,
+            depends_on?: (string | null)[] | null,
+            choices?: ((string | number | null)[] | null)[] | null,
+            defaultValue?: string | null
+          } | {
+            type?: text | string | null,
+            label?: string | null,
+            name?: string | null,
+            default?: issue.title | issue.description | string | null
+          } | {
+            type?: textarea | string | null,
+            label?: string | null,
+            name?: string | null,
+            default?: issue.title | issue.description | string | null
+          } | null
+        )[] | null
+      } | null
+    } | {
+      type?: alert-rule-action | string | null,
+      title?: string | null,
+      settings?: {
+        type?: alert-rule-settings | string | null,
+        description?: string | null,
+        uri?: string | null,
+        required_fields?: (
+          {
+            type?: select | string | null,
+            label?: string | null,
+            name?: string | null,
+            async?: boolean | null,
+            skip_load_on_open?: boolean | null,
+            multiple?: boolean | null,
+            uri?: string | null,
+            options?: ((string | number | null)[] | null)[] | null,
+            depends_on?: (string | null)[] | null,
+            choices?: ((string | number | null)[] | null)[] | null,
+            defaultValue?: string | null
+          } | {
+            type?: text | string | null,
+            label?: string | null,
+            name?: string | null,
+            default?: issue.title | issue.description | string | null
+          } | {
+            type?: textarea | string | null,
+            label?: string | null,
+            name?: string | null,
+            default?: issue.title | issue.description | string | null
+          } | null
+        )[] | null,
+        optional_fields?: (
+          {
+            type?: select | string | null,
+            label?: string | null,
+            name?: string | null,
+            async?: boolean | null,
+            skip_load_on_open?: boolean | null,
+            multiple?: boolean | null,
+            uri?: string | null,
+            options?: ((string | number | null)[] | null)[] | null,
+            depends_on?: (string | null)[] | null,
+            choices?: ((string | number | null)[] | null)[] | null,
+            defaultValue?: string | null
+          } | {
+            type?: text | string | null,
+            label?: string | null,
+            name?: string | null,
+            default?: issue.title | issue.description | string | null
+          } | {
+            type?: textarea | string | null,
+            label?: string | null,
+            name?: string | null,
+            default?: issue.title | issue.description | string | null
+          } | null
+        )[] | null
+      } | null
+    } | {
+      type?: issue-media | string | null,
+      title?: string | null,
+      elements?: (
+        {
+          type?: header | string | null,
+          text?: string | null
+        } | {
+          type?: markdown | string | null,
+          text?: string | null
+        } | {
+          type?: image | string | null,
+          url?: string | null,
+          alt?: string | null
+        } | {
+          type?: video | string | null,
+          url?: string | null
+        } | null
+      )[] | null
+    } | {
+      type?: stacktrace-link | string | null,
+      uri?: string | null,
+      url?: string | null
+    } | null,
+    error?: string | {
+      detail?: string | null,
+      context?: {
+      } | null
+    } | null,
+    sentryApp?: {
+      uuid?: string | null,
+      slug?: string | null,
+      name?: string | null,
+      avatars?: (
+        {
+          avatarType?: string | null,
+          avatarUuid?: string | null,
+          avatarUrl?: string | null,
+          color?: boolean | null,
+          photoType?: string | null
+        } | null
+      )[] | null
+    } | null,
+    installationUuid?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInstallations
+
+`sentryApps.listInstallations`
+
+Return a list of integration platform installations for a given organization. Token scopes (any one): org:read, org:integrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.sentryApps.listInstallations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The organization short name. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    app?: {
+      uuid?: string | null,
+      slug?: string | null,
+      sentryAppId?: number | null
+    } | null,
+    organization?: {
+      slug?: string | null
+    } | null,
+    uuid?: string | null,
+    status?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sentryApps.update`
+
+Update an existing custom integration. Token scopes (any one): org:admin, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.sentryApps.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sentry_app_id_or_slug` | `string` | Yes | The ID or slug of the custom integration. |
+| `name` | `string` | Yes | The name of the custom integration. |
+| `scopes` | `string[] \| null` | Yes | The custom integration's permission scopes for API access. |
+| `author` | `string \| null` | No | The custom integration's author. |
+| `events` | `string[] \| null` | No | Webhook events the custom integration is subscribed to. |
+| `features` | `(0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9 \| 11 \| 12 \| "" \| null)[] \| null` | No | The list of features that the custom integration supports. |
+| `schema` | `object \| null` | No | The UI components schema, used to render the custom integration's configuration UI elements. See our schema docs (https://docs.sentry.io/organization/integrations/integration-platform/ui-components/) for more information. |
+| `webhookUrl` | `string \| null` | No | The webhook destination URL. |
+| `redirectUrl` | `string \| null` | No | The post-installation redirect URL. |
+| `isInternal` | `boolean` | No | Whether or not the integration is internal only. False means the integration is public. |
+| `isAlertable` | `boolean` | No | Marks whether or not the custom integration can be used in an alert rule. |
+| `overview` | `string \| null` | No | The custom integration's description. |
+| `verifyInstall` | `boolean` | No | Whether or not an installation of the custom integration should be verified. |
+| `allowedOrigins` | `string[]` | No | The list of allowed origins for CORS. |
+| `webhookHeaders` | `string[]` | No | Custom headers sent with every webhook request. Each entry is a single 'Header-Name: value' pair. |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowedOrigins` | `(string \| null)[] \| null` | No | Allowed origins for CORS |
+| `avatars` | `object[] \| null` | No | Avatars of the custom integration |
+| `events` | `(string \| null)[] \| null` | No | Resources the integration's webhooks are subscribed to, such as issue |
+| `webhookEvents` | `(string \| null)[] \| null` | No | Webhook events the integration is subscribed to, such as issue.resolved |
+| `featureData` | `(string \| null)[] \| null` | No | Features the integration supports. Empty for internal integrations |
+| `isAlertable` | `boolean \| null` | No | Whether the integration can be used in alert rules |
+| `metadata` | `string \| null` | No | Metadata of the integration |
+| `name` | `string \| null` | No | Name of the custom integration |
+| `schema` | `string \| null` | No | UI components schema used to render the integration's UI elements |
+| `scopes` | `(string \| null)[] \| null` | No | Permission scopes for API access |
+| `slug` | `string \| null` | No | Slug of the custom integration |
+| `status` | `unpublished \| published \| internal \| publish_request_inprogress \| deletion_in_progress \| string \| null` | No | Status of the integration |
+| `uuid` | `string \| null` | No | UUID of the custom integration |
+| `verifyInstall` | `boolean \| null` | No | Whether installations of the integration must be verified |
+| `webhookHeaders` | `(string \| null)[] \| null` | No | Custom headers sent with every webhook request, as Header-Name: value pairs. Values are masked |
+| `isDisabled` | `boolean \| null` | No | Whether the integration is disabled |
+| `author` | `string \| null \| null` | No | Author of the integration |
+| `overview` | `string \| null \| null` | No | Description of the integration |
+| `popularity` | `number \| null \| null` | No | Popularity score of the integration |
+| `redirectUrl` | `string \| null \| null` | No | URL to redirect to after installation |
+| `webhookUrl` | `string \| null \| null` | No | Webhook destination URL |
+| `clientSecret` | `string \| null \| null` | No | OAuth client secret. Only shown to authorized users within 5 minutes of creation, and masked otherwise |
+| `datePublished` | `string \| null` | No | When the integration was published (ISO 8601). Only set for published integrations |
+| `clientId` | `string \| null` | No | OAuth client ID. Only included for members of the owner organization |
+| `owner` | `object \| null` | No | Organization that owns the integration. Only included for members of the owner organization |
+
+<AccordionGroup>
+<Accordion title="avatars full type">
+
+```text
+(
+  {
+    avatarType?: string | null,
+    avatarUuid?: string | null,
+    avatarUrl?: string | null,
+    color?: boolean | null,
+    photoType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

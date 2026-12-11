@@ -1,0 +1,103 @@
+---
+title: "Deel API: It Service Requests"
+sidebarTitle: "It Service Requests"
+description: "Deel API reference for It Service Requests: 1 `deel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelItem
+
+`itServiceRequests.cancelItem`
+
+Cancels a service request for an item, such as a collection or a repair. Canceling is final and results in the service request item status being set to `CANCELED`. A new service request will need to be raised if it is decided that the service is required later. Not all service request items can be canceled: only `COLLECTION`, `STORE`, `TRANSFER`, `RETURN_TO_DEEL`, `REUSE` and `REPAIR`. These can only be canceled while they are in a `REQUESTED` or `PROCESSING` state; after that they are not cancelable. `COLLECTION` and `RETURN_TO_DEEL` items can only be canceled when they collect the asset at the end of its contract. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: it-service-requests:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.itServiceRequests.cancelItem({ service_request_item_id: '7627cf10-ca75-51b1-a489-48e4d2cb2b40' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_request_item_id` | `string` | Yes | Unique identifier of the service request item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  to?: {
+    user?: {
+      emails?: string[] | null,
+      last_name?: string | null,
+      first_name?: string | null,
+      hris_profile_id?: string | null
+    } | null | null,
+    country?: string | null | null,
+    location?: string | null
+  } | null,
+  from?: {
+    user?: {
+      emails?: string[] | null,
+      last_name?: string | null,
+      first_name?: string | null,
+      hris_profile_id?: string | null
+    } | null | null,
+    country?: string | null | null,
+    location?: string | null
+  } | null,
+  type?: string | null,
+  asset?: {
+    id?: string | null,
+    product?: {
+      id?: string | null,
+      name?: string | null,
+      brand?: string | null,
+      category?: string | null
+    } | null,
+    public_id?: string | null,
+    serial_number?: string | null | null
+  } | null | null,
+  status?: string | null,
+  product?: {
+    id?: string | null,
+    name?: string | null,
+    brand?: string | null,
+    category?: string | null
+  } | null,
+  shipment?: {
+    id?: string | null,
+    status?: string | null,
+    public_id?: string | null,
+    tracking_link?: string | null | null,
+    courier_reference?: string | null | null,
+    estimated_delivery_end_on?: string | null | null,
+    estimated_delivery_start_on?: string | null | null
+  } | null | null,
+  public_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  grouping_key?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

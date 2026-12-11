@@ -1,0 +1,1724 @@
+---
+title: "Baseten API: Loops"
+sidebarTitle: "Loops"
+description: "Baseten API reference for Loops: 28 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkpoints.delete
+
+`loops.checkpoints.delete`
+
+Deletes a Loops checkpoint. Deletes a Loops checkpoint by ID and returns its tombstone. The checkpoint disappears from listings and can't be loaded, sampled, or deployed. Deletion is permanent, and storage for some checkpoints is reclaimed later. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.loops.checkpoints.delete({ checkpoint_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpoint_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The deleted checkpoint ID. |
+| `run_id` | `string \| null` | No | The ID of the run that produced the checkpoint. |
+| `checkpoint_id` | `string \| null` | No | Deprecated: use `checkpoint_name`, which has the same value. |
+| `checkpoint_name` | `string \| null` | No | The name the checkpoint was saved under. |
+| `target` | `string \| null` | No | Whether a TrainerServerCheckpoint is loadable by the sampler or the trainer. SAMPLER checkpoints are consumed by the sampling server for inference; TRAINER checkpoints capture full trainer state for resuming training. Mirrored in the bt:// URI as ``bt://loops:<trainer_id>/(sampler_weights\|weights)/<name>``. |
+| `path` | `string \| null` | No | The checkpoint's bt:// path. |
+
+
+
+---
+
+## checkpoints.deploy
+
+`loops.checkpoints.deploy`
+
+Deploys Loops checkpoints. Creates an inference deployment from one or more Loops sampler checkpoints. Confirm the user intends to create billable resources before calling it. This operation is not idempotent; repeating the request can create another deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.loops.checkpoints.deploy({
+	checkpoint_ids: ['example'],
+	model_name: 'example',
+	instance_type_id: 'example',
+	hf_secret_name: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpoint_ids` | `string[]` | Yes | Sampler checkpoint IDs to deploy together. |
+| `model_name` | `string` | Yes | Name for the created model. |
+| `instance_type_id` | `string` | Yes | Instance type ID for the deployment. |
+| `hf_secret_name` | `string` | Yes | Name of the team-scoped secret that supplies HF_TOKEN. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string \| null` | No | ID of the created or updated model. |
+| `deployment_id` | `string \| null` | No | ID of the created model version deployment. |
+
+
+
+---
+
+## checkpoints.getFiles
+
+`loops.checkpoints.getFiles`
+
+Gets Loops checkpoint files. Gets presigned URLs for the files under a Loops checkpoint. Returns a paginated list.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.loops.checkpoints.getFiles({ checkpoint_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpoint_id` | `string` | Yes | — |
+| `page_size` | `number` | No | Max files per page (default 1000). |
+| `page_token` | `number` | No | Offset into the file list (default 0). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presigned_urls` | `object[] \| null` | No | List of presigned URLs for checkpoint files. |
+| `next_page_token` | `number \| null \| null` | No | Token to use for fetching the next page of results. None when there are no more results. |
+| `total_count` | `number \| null` | No | Total number of checkpoint files available. |
+
+<AccordionGroup>
+<Accordion title="presigned_urls full type">
+
+```text
+{
+  url?: string | null,
+  relative_file_name?: string | null,
+  node_rank?: number | null,
+  size_bytes?: number | null,
+  last_modified?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkpoints.getSource
+
+`loops.checkpoints.getSource`
+
+Gets where a Loops checkpoint's files come from. Reports how to fetch a checkpoint's files: s3 when the files endpoint serves presigned URLs for it, or volume with the ref to pull. Clients that download checkpoints should ask here first.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.loops.checkpoints.getSource({ checkpoint_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpoint_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `object \| null` | No | `s3` means the files endpoint serves presigned URLs for this checkpoint; `volume` carries the ref to pull instead. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  kind?: string | null
+} | {
+  kind?: string | null,
+  volume_ref?: string | null,
+  path?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkpoints.list
+
+`loops.checkpoints.list`
+
+Lists Loops checkpoints. Lists Loops checkpoints filtered by run id, base model, or bt:// URI. Provide exactly one filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.loops.checkpoints.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string \| null` | No | Filter by run ID. Returns all checkpoints saved by the run. |
+| `base_model` | `string \| null` | No | Filter by base model. Returns checkpoints across the caller's runs of this base model. |
+| `checkpoint_path` | `string \| null` | No | bt:// URI of a Loops checkpoint. Form: bt://loops:&lt;run_id&gt;/(weights\|sampler_weights)/&lt;checkpoint_name&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpoints` | `object[] \| null` | No | Matching checkpoints. |
+
+<AccordionGroup>
+<Accordion title="checkpoints full type">
+
+```text
+{
+  checkpoint_id?: string | null,
+  checkpoint_name?: string | null,
+  created_at?: string | null,
+  checkpoint_type?: string | null,
+  base_model?: string | null | null,
+  lora_adapter_config?: {
+  } | null | null,
+  size_bytes?: number | null,
+  sync_status?: string | null | null,
+  id?: string | null,
+  lora_config?: {
+    config_version?: string | null,
+    targets?: string[] | null,
+    expert_layout?: string | null | null
+  } | null | null,
+  run_id?: string | null,
+  target?: string | null,
+  expires_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkpoints.setTtl
+
+`loops.checkpoints.setTtl`
+
+Sets a Loops checkpoint's TTL. Sets when a Loops checkpoint expires, counted from now, or removes its TTL so it's kept until you delete it. An expired checkpoint is deleted within 24 hours. If it's in use when it expires, it's deleted within 24 hours after it stops being used.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.loops.checkpoints.setTtl({ checkpoint_id: 'example', ttl_seconds: 3600 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpoint_id` | `string` | Yes | — |
+| `ttl_seconds` | `number \| null` | Yes | Seconds from now until the checkpoint expires and is deleted, from 3600 (1 hour) to 315360000 (10 years). Null removes the TTL, so the checkpoint never expires. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpoint_id` | `string \| null` | No | Deprecated: use `checkpoint_name`, which has the same value. |
+| `checkpoint_name` | `string \| null` | No | The checkpoint's name, for example `checkpoint-500`. To refer to the checkpoint in a URL, use its `id`. |
+| `created_at` | `string \| null` | No | The timestamp of the checkpoint in ISO 8601 format. |
+| `checkpoint_type` | `string \| null` | No | The type of checkpoint. |
+| `base_model` | `string \| null \| null` | No | The base model of the checkpoint. |
+| `lora_adapter_config` | `object \| null` | No | The adapter config of the checkpoint. |
+| `size_bytes` | `number \| null` | No | The size of the checkpoint in bytes. |
+| `sync_status` | `string \| null \| null` | No | Sync state of the checkpoint: SYNCING or COMPLETE. |
+| `id` | `string \| null` | No | The checkpoint's unique ID, used in checkpoint URLs. |
+| `lora_config` | `object \| null` | No | The immutable LoRA config used to save this checkpoint. Null means the checkpoint is unsupported and cannot be loaded. |
+| `run_id` | `string \| null` | No | The ID of the run that produced the checkpoint. |
+| `target` | `string \| null` | No | Whether a TrainerServerCheckpoint is loadable by the sampler or the trainer. SAMPLER checkpoints are consumed by the sampling server for inference; TRAINER checkpoints capture full trainer state for resuming training. Mirrored in the bt:// URI as ``bt://loops:<trainer_id>/(sampler_weights\|weights)/<name>``. |
+| `expires_at` | `string \| null \| null` | No | When the checkpoint expires and is deleted, set from the TTL it was saved with. Null means it's kept until you delete it. A checkpoint that's still in use when it expires, for example deployed, is deleted once it's released. |
+
+<AccordionGroup>
+<Accordion title="lora_adapter_config full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="lora_config full type">
+
+```text
+{
+  config_version?: string | null,
+  targets?: string[] | null,
+  expert_layout?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkpoints.validate
+
+`loops.checkpoints.validate`
+
+Validates a Loops checkpoint bt:// URI. Returns whether the caller can manage and use this checkpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.loops.checkpoints.validate({ checkpoint_path: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpoint_path` | `string` | Yes | bt:// URI of a sampler checkpoint. Form: bt://loops:&lt;run_id&gt;/sampler_weights/&lt;checkpoint_name&gt;. |
+| `run_id` | `string \| null` | No | Loops run whose sampler will load the checkpoint. The checkpoint must use the run's LoRA config. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deployments.deactivate
+
+`loops.deployments.deactivate`
+
+Deactivates a Loops deployment. Shuts down a Loops deployment by ID. Saved checkpoints remain accessible. Resolving the base model to a deployment ID is the caller's responsibility: list deployments and pick the active one.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.loops.deployments.deactivate({ deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The deactivated Loops deployment ID. |
+| `base_model` | `string \| null` | No | The base model whose Loops deployment was deactivated. |
+| `user` | `object \| null` | No | A user. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  email?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deployments.get
+
+`loops.deployments.get`
+
+Gets a Loops deployment. Fetches a Loops deployment by ID, including its latest status.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.loops.deployments.get({ deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment` | `object \| null` | No | A Loops deployment — the long-lived run + sampler pair owned by a user. The deployment's current sampler is included inline. The full list of samplers visible to the caller (across all deployments) lives at ``GET /v1/loops/samplers``. |
+
+<AccordionGroup>
+<Accordion title="deployment full type">
+
+```text
+{
+  id?: string | null,
+  active_run_id?: string | null | null,
+  latest_run_id?: string | null | null,
+  base_model?: string | null,
+  base_checkpoint?: string | null | null,
+  base_url?: string | null,
+  status?: {
+    name?: string | null
+  } | null,
+  user?: {
+    email?: string | null | null
+  } | null,
+  created_at?: string | null,
+  availability_model?: string | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null,
+  node_count?: number | null,
+  sampler?: {
+    id?: string | null,
+    session_id?: string | null,
+    base_url?: string | null,
+    base_model?: string | null,
+    created_at?: string | null,
+    model_id?: string | null | null,
+    deployment_id?: string | null | null,
+    status?: {
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null | null
+    } | null,
+    instance_type?: {
+      id?: string | null,
+      name?: string | null,
+      memory_limit_mib?: number | null,
+      millicpu_limit?: number | null,
+      gpu_count?: number | null,
+      gpu_type?: string | null | null,
+      gpu_memory_limit_mib?: number | null | null
+    } | null | null,
+    node_count?: number | null,
+    base_checkpoint?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deployments.getDebugArchiveFiles
+
+`loops.deployments.getDebugArchiveFiles`
+
+Gets Loops debug archive files. Gets presigned download URLs for a Loops deployment's debug archive.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.loops.deployments.getDebugArchiveFiles({ deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string` | Yes | — |
+| `page_size` | `number` | No | Max files per page (default and maximum 1000). |
+| `page_token` | `string \| null` | No | Opaque token for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presigned_urls` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="presigned_urls full type">
+
+```text
+{
+  url?: string | null,
+  relative_file_name?: string | null,
+  node_rank?: number | null,
+  size_bytes?: number | null,
+  last_modified?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deployments.getLogs
+
+`loops.deployments.getLogs`
+
+Gets logs for a Loops trainer deployment. Fetches logs from the trainer pods of a Loops deployment. Visible to anyone with training access to the deployment's team.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.loops.deployments.getLogs({ deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string` | Yes | — |
+| `start_epoch_millis` | `number \| null` | No | Epoch milliseconds at which to start fetching logs. Defaults to 30 minutes before the end. The window from start to end must not exceed 7 days. |
+| `end_epoch_millis` | `number \| null` | No | Epoch milliseconds at which to stop fetching logs. Defaults to the current time. |
+| `direction` | `asc \| desc \| null` | No | Sort order for logs |
+| `limit` | `number \| null` | No | Limit of logs to fetch in a single request |
+| `min_level` | `DEBUG \| INFO \| WARNING \| ERROR \| null` | No | Minimum log severity to include. Omit to return all log lines, including lines that have no level. Any explicit value returns lines at or above that severity and drops lines without a level. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `object[] \| null` | No | Logs for a specific entity. |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  timestamp?: string | null,
+  message?: string | null,
+  replica?: string | null | null,
+  request_id?: string | null | null,
+  level?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deployments.getMetrics
+
+`loops.deployments.getMetrics`
+
+Gets metrics for a Loops trainer deployment. Returns per-node GPU/CPU/memory utilization and Knative queue-proxy request rate / concurrency / latency for the trainer pods. The sampler half of a Loops deployment is an OracleVersion and uses the existing model-metrics endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.loops.deployments.getMetrics({ deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string` | Yes | — |
+| `end_epoch_millis` | `number \| null` | No | Epoch millis to end fetching metrics. |
+| `start_epoch_millis` | `number \| null` | No | Epoch millis to start fetching metrics. |
+| `step_seconds` | `number \| null` | No | Resolution of the returned series, in seconds. When omitted, a step is derived from the time range so large windows return fewer points. |
+| `time_divisor_seconds` | `number \| null` | No | Unit of time for request-volume metrics, in seconds (e.g. 60 for requests/minute). Defaults to per-second. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string \| null` | No | The trainer deployment ID. |
+| `metrics` | `object \| null` | No | Metrics for a trainer (Loops) deployment. Service-level fields summarize HTTP traffic into the trainer pods (the Knative queue-proxy is the source). Compute fields are the leader-pod aggregate; ``per_node_metrics`` carries the full multinode breakdown. |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  inference_volume?: {
+    value?: number | null,
+    timestamp?: string | null
+  }[] | null,
+  concurrent_requests?: {
+    value?: number | null,
+    timestamp?: string | null
+  }[] | null,
+  response_time_stats?: {
+    timestamp?: string | null,
+    p50?: number | null | null,
+    p95?: number | null | null,
+    p99?: number | null | null
+  }[] | null,
+  inference_volume_by_status?: {
+    timestamp?: string | null,
+    status_2xx?: number | null,
+    status_4xx?: number | null,
+    status_5xx?: number | null
+  }[] | null,
+  gpu_memory_usage_bytes?: Record<string, {
+    value?: number | null,
+    timestamp?: string | null
+  }[]> | null,
+  gpu_utilization?: Record<string, {
+    value?: number | null,
+    timestamp?: string | null
+  }[]> | null,
+  cpu_usage?: {
+    value?: number | null,
+    timestamp?: string | null
+  }[] | null,
+  cpu_memory_usage_bytes?: {
+    value?: number | null,
+    timestamp?: string | null
+  }[] | null,
+  ephemeral_storage?: {
+    usage_bytes?: {
+      value?: number | null,
+      timestamp?: string | null
+    }[] | null,
+    utilization?: {
+      value?: number | null,
+      timestamp?: string | null
+    }[] | null
+  } | null,
+  per_node_metrics?: {
+    node_id?: string | null,
+    gpu_memory_usage_bytes?: Record<string, {
+      value?: number | null,
+      timestamp?: string | null
+    }[]> | null,
+    gpu_utilization?: Record<string, {
+      value?: number | null,
+      timestamp?: string | null
+    }[]> | null,
+    cpu_usage?: {
+      value?: number | null,
+      timestamp?: string | null
+    }[] | null,
+    cpu_memory_usage_bytes?: {
+      value?: number | null,
+      timestamp?: string | null
+    }[] | null,
+    ephemeral_storage?: {
+      usage_bytes?: {
+        value?: number | null,
+        timestamp?: string | null
+      }[] | null,
+      utilization?: {
+        value?: number | null,
+        timestamp?: string | null
+      }[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deployments.list
+
+`loops.deployments.list`
+
+Lists Loops deployments. Lists Loops deployments. Defaults to the caller's own; pass ?scope=org to list every deployment in the caller's organization. Returns every deployment regardless of status; clients filter terminal states.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.loops.deployments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `string \| null` | No | Defaults to the caller's own deployments; pass 'org' to list every deployment in the caller's organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployments` | `object[] \| null` | No | Active Loops deployments. |
+
+<AccordionGroup>
+<Accordion title="deployments full type">
+
+```text
+{
+  id?: string | null,
+  active_run_id?: string | null | null,
+  latest_run_id?: string | null | null,
+  base_model?: string | null,
+  base_checkpoint?: string | null | null,
+  base_url?: string | null,
+  status?: {
+    name?: string | null
+  } | null,
+  user?: {
+    email?: string | null | null
+  } | null,
+  created_at?: string | null,
+  availability_model?: string | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null,
+  node_count?: number | null,
+  sampler?: {
+    id?: string | null,
+    session_id?: string | null,
+    base_url?: string | null,
+    base_model?: string | null,
+    created_at?: string | null,
+    model_id?: string | null | null,
+    deployment_id?: string | null | null,
+    status?: {
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null | null
+    } | null,
+    instance_type?: {
+      id?: string | null,
+      name?: string | null,
+      memory_limit_mib?: number | null,
+      millicpu_limit?: number | null,
+      gpu_count?: number | null,
+      gpu_type?: string | null | null,
+      gpu_memory_limit_mib?: number | null | null
+    } | null | null,
+    node_count?: number | null,
+    base_checkpoint?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCapabilities
+
+`loops.getCapabilities`
+
+Gets Loops server capabilities. Returns the list of models supported by the Loops server, including each model's maximum context length and whether it supports vision-language inputs. Each entry carries an 'enabled' flag saying whether this workspace can run it now, and 'enablement_details' explaining why when it cannot.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.loops.getCapabilities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string \| null` | No | Restrict the response to one model, identified by its HuggingFace repo id. A supported model comes back with its 'enabled' flag and, when false, its 'enablement_details'. Without 'enabled', an empty list means Baseten does not support that model. Omit to list every supported model. |
+| `use_case` | `rl \| sft` | No | What the caller intends to run. Reinforcement learning runs a trainer and a sampler; supervised fine-tuning runs a trainer alone. A model can therefore be enabled for one and not the other, and the same model can support a longer sequence length for SFT than for RL. |
+| `max_seq_len` | `number \| null` | No | The sequence length the caller intends to train at — the same value they would pass as 'max_seq_len' when creating the run. Models that cannot serve it are reported as not enabled rather than returned with a ceiling the caller cannot use. Omit for the model's highest enabled sequence length. |
+| `enabled` | `boolean \| null` | No | Pass true to list only the models this workspace can run now, or false for only the ones it cannot. Omit to list both. With 'model', an empty list can also mean the model is supported but filtered out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supported_models` | `object[] \| null` | No | Models Baseten supports for this use case, each carrying an 'enabled' flag saying whether this workspace can run it now, and 'enablement_details' when it cannot. Models this workspace can run come first, then the rest, each group sorted by name. |
+
+<AccordionGroup>
+<Accordion title="supported_models full type">
+
+```text
+{
+  model_name?: string | null,
+  max_seq_len?: number | null,
+  max_enabled_seq_len?: number | null,
+  max_context_length?: number | null,
+  supports_vision_language?: boolean | null,
+  enabled?: boolean | null,
+  serverless?: boolean | null,
+  serverless_pricing?: {
+    cost_per_million_uncached_prefill_tokens?: number | string | null | null,
+    cost_per_million_cached_prefill_tokens?: number | string | null | null,
+    cost_per_million_sample_tokens?: number | string | null | null,
+    cost_per_million_train_tokens?: number | string | null | null
+  } | null | null,
+  enablement_details?: {
+    reason?: string | null,
+    reason_detail?: string | null,
+    remediation?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.create
+
+`loops.runs.create`
+
+Creates a Loops run. Creates a Loops run with an associated sampler in the given session.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.loops.runs.create({ session_id: 'example', base_model: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | ID of the Loops session this run belongs to. |
+| `base_model` | `string` | Yes | Base model ID (e.g. 'Qwen/Qwen3-8B'). |
+| `name` | `string \| null` | No | Optional display name for the run. Defaults to the base model name when omitted. |
+| `max_seq_len` | `number \| null` | No | Maximum prompt length (in tokens) the run must handle. Set this to the longest training example you plan to send. Defaults to the maximum supported by the model configuration. |
+| `lora_rank` | `number` | No | LoRA rank. |
+| `seed` | `number \| null` | No | Random seed for reproducibility. |
+| `scale_down_delay_seconds` | `number` | No | Seconds of inactivity before the run scales to zero. Must be between 1 and 3600 (1 hour). Defaults to 900 (15 minutes). |
+| `availability_model` | `standard \| spot` | No | Capacity a training job or Loops trainer runs on. |
+| `replicas` | `number` | No | Number of data-parallel trainer replicas. Each replica is one full copy of the model's preset node group, so the trainer deployment runs (preset node_count * replicas) nodes (e.g. replicas=4 on a 4-node preset → 16 nodes, 4 DP workers). Must be a positive integer. Defaults to 1. |
+| `path` | `string \| null` | No | Optional bt:// URI of an existing checkpoint to load weights from on startup. Form: bt://loops:&lt;run_id&gt;/weights/&lt;checkpoint_name&gt;. |
+| `reuse_from_run_id` | `string \| null` | No | Optional ID of a prior Loops run whose trainer and/or sampler should be reused for this run instead of provisioning fresh. The prior run must use the same base model and belong to the same team. |
+| `reuse_from_session_id` | `string \| null` | No | Optional ID of a prior Loops session whose trainer and/or sampler should be reused for this run. Deprecated in favor of reuse_from_run_id. |
+| `base_checkpoint` | `string \| null` | No | Optional checkpoint to start training from instead of the base model's weights: a Hugging Face repo (hf://&lt;org&gt;/&lt;repo&gt;[@&lt;revision&gt;]), an object store path (s3://, gs://, r2://, cw://, or azure://), or a full Baseten Training checkpoint in the run's team (bt://&lt;project&gt;@&lt;job_id&gt;/&lt;checkpoint&gt;, with the checkpoint named). It must be a complete, merged checkpoint in safetensors format with the same architecture as base_model, which still selects the hardware and training configuration. It must include tokenizer files: the run's sampler loads the tokenizer and chat template from the checkpoint. A Hugging Face revision is pinned to a commit when the run is created, and its files are checked then. Any other source is read again by each sampler and resumed run, so do not change it while the run is in use. Checkpoints from a run on a source outside Hugging Face cannot be deployed yet. Cannot be combined with path, reuse_from_run_id, or reuse_from_session_id. |
+| `base_checkpoint_auth` | `object \| null` | No | Optional credentials that read base_checkpoint. Only CUSTOM_SECRET is supported: set auth_secret_name to the team secret that holds a Hugging Face token for a Hugging Face repo, or the credentials for an object store. A Baseten Training checkpoint takes no auth. The run, its samplers, resumed runs, and checkpoint deployments all use this secret. When omitted, a Hugging Face repo is read with the team secret hf_access_token if it exists. Requires base_checkpoint. |
+| `sampler_num_replicas` | `number \| null` | No | Number of replicas the run's sampler runs, applied as both its minimum and maximum. Must be at least 1. If omitted, a new sampler uses the platform defaults and a sampler reused from an earlier run keeps its settings. A run that already has a sampler keeps it unchanged. When the run ends, its sampler is scaled down. |
+
+<AccordionGroup>
+<Accordion title="base_checkpoint_auth full type">
+
+```text
+{
+  auth_method: CUSTOM_SECRET | AWS_OIDC | GCP_OIDC | HUGGING_FACE_OIDC | AWS_ASSUME_ROLE,
+  auth_secret_name?: string | null,
+  aws_oidc_role_arn?: string | null,
+  aws_oidc_region?: string | null,
+  gcp_oidc_service_account?: string | null,
+  gcp_oidc_workload_id_provider?: string | null,
+  aws_assume_role_arn?: string | null,
+  aws_assume_role_region?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="run full type">
+
+```text
+{
+  id?: string | null,
+  session_id?: string | null,
+  deployment_id?: string | null | null,
+  name?: string | null,
+  base_model?: string | null,
+  lora_config_version?: string | null | null,
+  base_checkpoint?: string | null | null,
+  base_url?: string | null,
+  created_at?: string | null,
+  status?: {
+    name?: string | null
+  } | null,
+  user?: {
+    email?: string | null | null
+  } | null,
+  sampler?: {
+    id?: string | null,
+    session_id?: string | null,
+    base_url?: string | null,
+    base_model?: string | null,
+    created_at?: string | null,
+    model_id?: string | null | null,
+    deployment_id?: string | null | null,
+    status?: {
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null | null
+    } | null,
+    instance_type?: {
+      id?: string | null,
+      name?: string | null,
+      memory_limit_mib?: number | null,
+      millicpu_limit?: number | null,
+      gpu_count?: number | null,
+      gpu_type?: string | null | null,
+      gpu_memory_limit_mib?: number | null | null
+    } | null | null,
+    node_count?: number | null,
+    base_checkpoint?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.deactivate
+
+`loops.runs.deactivate`
+
+Deactivates a Loops run. Shuts down a Loops run by ID, tearing down both the run and its paired sampler. Succeeds if the run is already inactive. Saved checkpoints remain accessible.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.loops.runs.deactivate({ run_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The deactivated Loops run ID. |
+| `base_model` | `string \| null` | No | The base model whose Loops run was deactivated. |
+| `user` | `object \| null` | No | A user. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  email?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.delete
+
+`loops.runs.delete`
+
+Deletes a Loops run. Deletes a Loops run by ID, deactivating it first if it is active, and deletes its checkpoints. Checkpoints still in use, such as deployed ones, are kept and listed in the response; they stay usable until that use stops. Deletion is permanent, and storage for some checkpoints is reclaimed later. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.loops.runs.delete({ run_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The deleted Loops run ID. |
+| `kept_checkpoints` | `object[] \| null` | No | The run's checkpoints that were not deleted because something still uses them, such as a deployment. They stay usable until that stops. |
+
+<AccordionGroup>
+<Accordion title="kept_checkpoints full type">
+
+```text
+{
+  checkpoint_id?: string | null,
+  checkpoint_name?: string | null,
+  created_at?: string | null,
+  checkpoint_type?: string | null,
+  base_model?: string | null | null,
+  lora_adapter_config?: {
+  } | null | null,
+  size_bytes?: number | null,
+  sync_status?: string | null | null,
+  id?: string | null,
+  lora_config?: {
+    config_version?: string | null,
+    targets?: string[] | null,
+    expert_layout?: string | null | null
+  } | null | null,
+  run_id?: string | null,
+  target?: string | null,
+  expires_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.get
+
+`loops.runs.get`
+
+Gets a Loops run. Fetches a Loops run by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.loops.runs.get({ run_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="run full type">
+
+```text
+{
+  id?: string | null,
+  session_id?: string | null,
+  deployment_id?: string | null | null,
+  name?: string | null,
+  base_model?: string | null,
+  lora_config_version?: string | null | null,
+  base_checkpoint?: string | null | null,
+  base_url?: string | null,
+  created_at?: string | null,
+  status?: {
+    name?: string | null
+  } | null,
+  user?: {
+    email?: string | null | null
+  } | null,
+  sampler?: {
+    id?: string | null,
+    session_id?: string | null,
+    base_url?: string | null,
+    base_model?: string | null,
+    created_at?: string | null,
+    model_id?: string | null | null,
+    deployment_id?: string | null | null,
+    status?: {
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null | null
+    } | null,
+    instance_type?: {
+      id?: string | null,
+      name?: string | null,
+      memory_limit_mib?: number | null,
+      millicpu_limit?: number | null,
+      gpu_count?: number | null,
+      gpu_type?: string | null | null,
+      gpu_memory_limit_mib?: number | null | null
+    } | null | null,
+    node_count?: number | null,
+    base_checkpoint?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.list
+
+`loops.runs.list`
+
+Lists Loops runs. Lists Loops runs visible to the requesting user, optionally filtered by run id, base model, and/or session. Defaults to the caller's own runs; pass ?scope=org to list every run in the caller's organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.loops.runs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string \| null` | No | Filter by run ID. |
+| `base_model` | `string \| null` | No | Filter runs by base model name. |
+| `session_id` | `string \| null` | No | Filter runs by the session that created them. An unknown or inaccessible session returns an empty list. |
+| `scope` | `string \| null` | No | Defaults to the caller's own runs; pass 'org' to list every run in the caller's organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runs` | `object[] \| null` | No | List of runs. |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  id?: string | null,
+  session_id?: string | null,
+  deployment_id?: string | null | null,
+  name?: string | null,
+  base_model?: string | null,
+  lora_config_version?: string | null | null,
+  base_checkpoint?: string | null | null,
+  base_url?: string | null,
+  created_at?: string | null,
+  status?: {
+    name?: string | null
+  } | null,
+  user?: {
+    email?: string | null | null
+  } | null,
+  sampler?: {
+    id?: string | null,
+    session_id?: string | null,
+    base_url?: string | null,
+    base_model?: string | null,
+    created_at?: string | null,
+    model_id?: string | null | null,
+    deployment_id?: string | null | null,
+    status?: {
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null | null
+    } | null,
+    instance_type?: {
+      id?: string | null,
+      name?: string | null,
+      memory_limit_mib?: number | null,
+      millicpu_limit?: number | null,
+      gpu_count?: number | null,
+      gpu_type?: string | null | null,
+      gpu_memory_limit_mib?: number | null | null
+    } | null | null,
+    node_count?: number | null,
+    base_checkpoint?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## samplers.create
+
+`loops.samplers.create`
+
+Creates a Loops sampler. Creates a standalone Loops sampler not linked to a run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.loops.samplers.create({ session_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availability_model` | `standard \| spot \| null` | No | Capacity the sampler runs on. 'spot' allows preemption when its GPUs are reclaimed. Defaults to 'standard' for standalone samplers. Paired samplers inherit their run's availability model; an explicit value must match it. |
+| `session_id` | `string` | Yes | ID of the Loops session this sampler belongs to. |
+| `base_model` | `string \| null` | No | Base model ID for a standalone sampler (for example, a baseline). |
+| `run_id` | `string \| null` | No | ID of an existing run to attach this sampler to. When set, the sampler is paired to the run and weight-syncs from its trainer, and base_model is inherited from the run. Omit to create a standalone sampler. |
+| `max_seq_length` | `number \| null` | No | Maximum prompt length (in tokens) the sampler must handle. Set this to the longest prompt you plan to send. |
+| `model_path` | `string \| null` | No | bt:// URI of an existing sampler checkpoint to serve. Form: bt://loops:&lt;run_id&gt;/sampler_weights/&lt;checkpoint_name&gt;. |
+| `reuse_from_session_id` | `string \| null` | No | Optional ID of a prior Loops session to reuse a trainer and/or sampler from. Deprecated. |
+| `num_replicas` | `number \| null` | No | Number of replicas the sampler runs, applied as both its minimum and maximum. Must be at least 1. If omitted, a new sampler uses the platform defaults and a paired sampler reused from an earlier run keeps its settings. A run that already has a sampler keeps it unchanged, and when a run ends, its sampler is scaled down. |
+| `scope` | `default \| serverless \| dedicated` | No | Where a Loops run's trainer or a standalone sampler runs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sampler` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sampler full type">
+
+```text
+{
+  id?: string | null,
+  session_id?: string | null,
+  base_url?: string | null,
+  base_model?: string | null,
+  created_at?: string | null,
+  model_id?: string | null | null,
+  deployment_id?: string | null | null,
+  status?: {
+    name?: string | null
+  } | null,
+  user?: {
+    email?: string | null | null
+  } | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null | null,
+  node_count?: number | null,
+  base_checkpoint?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## samplers.deactivate
+
+`loops.samplers.deactivate`
+
+Deactivates a standalone Loops sampler. Shuts down a standalone Loops sampler by ID. Succeeds if it is already inactive. A sampler paired to a run always returns 409 with the run's ID, even if it is inactive.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.loops.samplers.deactivate({ sampler_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sampler_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The deactivated Loops sampler ID. |
+| `base_model` | `string \| null` | No | The base model the deactivated sampler was serving. |
+| `user` | `object \| null` | No | A user. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  email?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## samplers.get
+
+`loops.samplers.get`
+
+Gets a Loops sampler. Fetches a Loops sampler by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.loops.samplers.get({ sampler_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sampler_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sampler` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sampler full type">
+
+```text
+{
+  id?: string | null,
+  session_id?: string | null,
+  base_url?: string | null,
+  base_model?: string | null,
+  created_at?: string | null,
+  model_id?: string | null | null,
+  deployment_id?: string | null | null,
+  status?: {
+    name?: string | null
+  } | null,
+  user?: {
+    email?: string | null | null
+  } | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null | null,
+  node_count?: number | null,
+  base_checkpoint?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## samplers.list
+
+`loops.samplers.list`
+
+Lists Loops samplers. Lists Loops samplers (paired and standalone), optionally filtered by session. Defaults to the caller's own; pass ?scope=org to list every sampler in the caller's organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.loops.samplers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| null` | No | Filter samplers by the session that created them. An unknown or inaccessible session returns an empty list. |
+| `scope` | `string \| null` | No | Defaults to the caller's own samplers; pass 'org' to include samplers owned by other users in the caller's organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `samplers` | `object[] \| null` | No | List of samplers. |
+
+<AccordionGroup>
+<Accordion title="samplers full type">
+
+```text
+{
+  id?: string | null,
+  session_id?: string | null,
+  base_url?: string | null,
+  base_model?: string | null,
+  created_at?: string | null,
+  model_id?: string | null | null,
+  deployment_id?: string | null | null,
+  status?: {
+    name?: string | null
+  } | null,
+  user?: {
+    email?: string | null | null
+  } | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null | null,
+  node_count?: number | null,
+  base_checkpoint?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.create
+
+`loops.sessions.create`
+
+Creates a Loops session. Creates a Loops session scoped to the calling org.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.loops.sessions.create({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="session full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.get
+
+`loops.sessions.get`
+
+Gets a Loops session. Fetches a Loops session by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.loops.sessions.get({ session_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="session full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trainers.create
+
+`loops.trainers.create`
+
+Creates a Loops trainer. Creates a trainer-only Loops run in the given session, without a sampler. To sample from it, create a sampler with POST /v1/loops/samplers and pass this run's ID as run_id to pair the two. List and read the trainer through the /v1/loops/runs endpoints.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.loops.trainers.create({ session_id: 'example', base_model: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | ID of the Loops session this run belongs to. |
+| `base_model` | `string` | Yes | Base model ID (e.g. 'Qwen/Qwen3-8B'). |
+| `name` | `string \| null` | No | Optional display name for the run. Defaults to the base model name when omitted. |
+| `max_seq_len` | `number \| null` | No | Maximum prompt length (in tokens) the run must handle. Set this to the longest training example you plan to send. Defaults to the maximum supported by the model configuration. |
+| `lora_rank` | `number` | No | LoRA rank. |
+| `seed` | `number \| null` | No | Random seed for reproducibility. |
+| `scale_down_delay_seconds` | `number` | No | Seconds of inactivity before the run scales to zero. Must be between 1 and 3600 (1 hour). Defaults to 900 (15 minutes). |
+| `availability_model` | `standard \| spot` | No | Capacity a training job or Loops trainer runs on. |
+| `replicas` | `number` | No | Number of data-parallel trainer replicas. Each replica is one full copy of the model's preset node group, so the trainer deployment runs (preset node_count * replicas) nodes (e.g. replicas=4 on a 4-node preset → 16 nodes, 4 DP workers). Must be a positive integer. Defaults to 1. |
+| `path` | `string \| null` | No | Optional bt:// URI of an existing checkpoint to load weights from on startup. Form: bt://loops:&lt;run_id&gt;/weights/&lt;checkpoint_name&gt;. |
+| `reuse_from_run_id` | `string \| null` | No | Optional ID of a prior Loops run whose trainer and/or sampler should be reused for this run instead of provisioning fresh. The prior run must use the same base model and belong to the same team. |
+| `reuse_from_session_id` | `string \| null` | No | Optional ID of a prior Loops session whose trainer and/or sampler should be reused for this run. Deprecated in favor of reuse_from_run_id. |
+| `base_checkpoint` | `string \| null` | No | Optional checkpoint to start training from instead of the base model's weights: a Hugging Face repo (hf://&lt;org&gt;/&lt;repo&gt;[@&lt;revision&gt;]), an object store path (s3://, gs://, r2://, cw://, or azure://), or a full Baseten Training checkpoint in the run's team (bt://&lt;project&gt;@&lt;job_id&gt;/&lt;checkpoint&gt;, with the checkpoint named). It must be a complete, merged checkpoint in safetensors format with the same architecture as base_model, which still selects the hardware and training configuration. It must include tokenizer files: the run's sampler loads the tokenizer and chat template from the checkpoint. A Hugging Face revision is pinned to a commit when the run is created, and its files are checked then. Any other source is read again by each sampler and resumed run, so do not change it while the run is in use. Checkpoints from a run on a source outside Hugging Face cannot be deployed yet. Cannot be combined with path, reuse_from_run_id, or reuse_from_session_id. |
+| `base_checkpoint_auth` | `object \| null` | No | Optional credentials that read base_checkpoint. Only CUSTOM_SECRET is supported: set auth_secret_name to the team secret that holds a Hugging Face token for a Hugging Face repo, or the credentials for an object store. A Baseten Training checkpoint takes no auth. The run, its samplers, resumed runs, and checkpoint deployments all use this secret. When omitted, a Hugging Face repo is read with the team secret hf_access_token if it exists. Requires base_checkpoint. |
+| `scope` | `default \| serverless \| dedicated` | No | Where a Loops run's trainer or a standalone sampler runs. |
+
+<AccordionGroup>
+<Accordion title="base_checkpoint_auth full type">
+
+```text
+{
+  auth_method: CUSTOM_SECRET | AWS_OIDC | GCP_OIDC | HUGGING_FACE_OIDC | AWS_ASSUME_ROLE,
+  auth_secret_name?: string | null,
+  aws_oidc_role_arn?: string | null,
+  aws_oidc_region?: string | null,
+  gcp_oidc_service_account?: string | null,
+  gcp_oidc_workload_id_provider?: string | null,
+  aws_assume_role_arn?: string | null,
+  aws_assume_role_region?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="run full type">
+
+```text
+{
+  id?: string | null,
+  session_id?: string | null,
+  deployment_id?: string | null | null,
+  name?: string | null,
+  base_model?: string | null,
+  lora_config_version?: string | null | null,
+  base_checkpoint?: string | null | null,
+  base_url?: string | null,
+  created_at?: string | null,
+  status?: {
+    name?: string | null
+  } | null,
+  user?: {
+    email?: string | null | null
+  } | null,
+  sampler?: {
+    id?: string | null,
+    session_id?: string | null,
+    base_url?: string | null,
+    base_model?: string | null,
+    created_at?: string | null,
+    model_id?: string | null | null,
+    deployment_id?: string | null | null,
+    status?: {
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null | null
+    } | null,
+    instance_type?: {
+      id?: string | null,
+      name?: string | null,
+      memory_limit_mib?: number | null,
+      millicpu_limit?: number | null,
+      gpu_count?: number | null,
+      gpu_type?: string | null | null,
+      gpu_memory_limit_mib?: number | null | null
+    } | null | null,
+    node_count?: number | null,
+    base_checkpoint?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## userConfig.get
+
+`loops.userConfig.get`
+
+Gets the caller's Loops user config. Returns the caller's Loops user config (per-user accelerator priorities). Null fields mean 'inherit the org-level allowlist'.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.loops.userConfig.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_config` | `object \| null` | No | The caller's Loops user-level config (accelerator priorities). |
+
+<AccordionGroup>
+<Accordion title="user_config full type">
+
+```text
+{
+  trainer_accelerator_priority?: string[] | null | null,
+  sampler_accelerator_priority?: string[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## userConfig.update
+
+`loops.userConfig.update`
+
+Patches the caller's Loops user config. Updates the caller's Loops user config using JSON Merge Patch (RFC 7396) semantics per field: omit a field to leave it unchanged, send null to clear (inherit the org-level allowlist), or send a list to set the allowlist. Empty lists are rejected.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.loops.userConfig.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trainer_accelerator_priority` | `string[] \| null` | No | Ordered list of GPU types for trainer deployments, highest priority first. Send a list to set; send null to clear (inherit org allowlist); omit to leave unchanged. Empty list is rejected. |
+| `sampler_accelerator_priority` | `string[] \| null` | No | Ordered list of GPU types for sampler deployments, highest priority first. Send a list to set; send null to clear (inherit org allowlist); omit to leave unchanged. Empty list is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_config` | `object \| null` | No | The caller's Loops user-level config (accelerator priorities). |
+
+<AccordionGroup>
+<Accordion title="user_config full type">
+
+```text
+{
+  trainer_accelerator_priority?: string[] | null | null,
+  sampler_accelerator_priority?: string[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

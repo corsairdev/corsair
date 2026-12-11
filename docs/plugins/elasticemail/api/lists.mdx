@@ -1,0 +1,183 @@
+---
+title: "Elastic Email API: Lists"
+sidebarTitle: "Lists"
+description: "Elastic Email API reference for Lists: 5 `elasticemail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elastic Email API reference](/plugins/elasticemail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lists.create`
+
+Add a new list. Required Access Level: ModifyContacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticemail.api.lists.create({ ListName: 'Conference follow-up' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListName` | `string` | Yes | Name of your list. |
+| `AllowUnsubscribe` | `boolean` | No | True: Allow unsubscribing from this list. Otherwise, false |
+| `Emails` | `string[]` | No | Comma delimited list of existing contact emails that should be added to this list. Leave empty for all contacts |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListName` | `string \| null` | No | Name of your list. |
+| `PublicListID` | `string \| null \| null` | No | ID code of list. Please note that this is different from the listid field. |
+| `DateAdded` | `string \| null` | No | Date of creation in YYYY-MM-DDThh:ii:ss format |
+| `AllowUnsubscribe` | `boolean \| null` | No | True: Allow unsubscribing from this list. Otherwise, false |
+
+
+
+---
+
+## delete
+
+`lists.delete`
+
+Deletes List and removes all the Contacts from it (does not delete Contacts). Required Access Level: ModifyContacts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticemail.api.lists.delete({ name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of your list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Elastic Email accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`lists.get`
+
+Returns detailed information about specified list. Required Access Level: ViewContacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.lists.get({ name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of your list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListName` | `string \| null` | No | Name of your list. |
+| `PublicListID` | `string \| null \| null` | No | ID code of list. Please note that this is different from the listid field. |
+| `DateAdded` | `string \| null` | No | Date of creation in YYYY-MM-DDThh:ii:ss format |
+| `AllowUnsubscribe` | `boolean \| null` | No | True: Allow unsubscribing from this list. Otherwise, false |
+
+
+
+---
+
+## list
+
+`lists.list`
+
+Returns all your existing lists. Required Access Level: ViewContacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.lists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of returned items. |
+| `offset` | `number` | No | How many items should be returned ahead. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ListName?: string | null,
+  PublicListID?: string | null | null,
+  DateAdded?: string | null,
+  AllowUnsubscribe?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`lists.update`
+
+Update existing list. Required Access Level: ModifyContacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticemail.api.lists.update({ name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of your list. |
+| `NewListName` | `string` | No | Name of your list if you want to change it. |
+| `AllowUnsubscribe` | `boolean` | No | True: Allow unsubscribing from this list. Otherwise, false |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListName` | `string \| null` | No | Name of your list. |
+| `PublicListID` | `string \| null \| null` | No | ID code of list. Please note that this is different from the listid field. |
+| `DateAdded` | `string \| null` | No | Date of creation in YYYY-MM-DDThh:ii:ss format |
+| `AllowUnsubscribe` | `boolean \| null` | No | True: Allow unsubscribing from this list. Otherwise, false |
+
+
+
+---
+

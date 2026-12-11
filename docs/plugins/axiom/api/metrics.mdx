@@ -1,0 +1,199 @@
+---
+title: "Axiom API: Metrics"
+sidebarTitle: "Metrics"
+description: "Axiom API reference for Metrics: 6 `axiom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Axiom API reference](/plugins/axiom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`metrics.list`
+
+Lists the metric names in a metrics dataset between `start` and `end`.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.metrics.list({ dataset: 'otel-metrics', start: '2026-12-01T00:00:00Z', end: '2026-12-08T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | The dataset to retrieve metrics from |
+| `start` | `string` | Yes | Start time for timeframe to return (RFC3339 format) |
+| `end` | `string` | Yes | End time for timeframe to return (RFC3339 format) |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## search
+
+`metrics.search`
+
+Finds the metrics in a metrics dataset that carry a tag with the given `value` between `start` and `end`.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.metrics.search({
+	dataset: 'otel-metrics',
+	start: '2026-12-01T00:00:00Z',
+	end: '2026-12-08T00:00:00Z',
+	value: 'checkout',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | The dataset to search for metrics in |
+| `start` | `string` | Yes | Start time for timeframe to search (RFC3339 format) |
+| `end` | `string` | Yes | End time for timeframe to search (RFC3339 format) |
+| `searchIngest` | `boolean` | No | Also search metrics that have been ingested but not yet flushed to durable storage |
+| `value` | `string \| number \| boolean` | Yes | The tag value to search for matching metrics. Accepts any non-null JSON scalar: string, number, or boolean. |
+
+
+
+**Output:** `Record<string, string[]>`
+
+
+---
+
+## tags.list
+
+`metrics.tags.list`
+
+Lists the tag names that occur in a metrics dataset between `start` and `end`.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.metrics.tags.list({ dataset: 'otel-metrics', start: '2026-12-01T00:00:00Z', end: '2026-12-08T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | The dataset to retrieve tags from |
+| `start` | `string` | Yes | Start time for timeframe to return (RFC3339 format) |
+| `end` | `string` | Yes | End time for timeframe to return (RFC3339 format) |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## tags.listForMetric
+
+`metrics.tags.listForMetric`
+
+Lists the tag names used by a metric in a metrics dataset between `start` and `end`.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.metrics.tags.listForMetric({
+	dataset: 'otel-metrics',
+	metric: 'http_request_duration_seconds',
+	start: '2026-12-01T00:00:00Z',
+	end: '2026-12-08T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | The dataset to retrieve metric tags from |
+| `metric` | `string` | Yes | The metric name to retrieve tags for |
+| `start` | `string` | Yes | Start time for timeframe to return (RFC3339 format) |
+| `end` | `string` | Yes | End time for timeframe to return (RFC3339 format) |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## tags.listValues
+
+`metrics.tags.listValues`
+
+Lists the values of a tag across all metrics in a metrics dataset between `start` and `end`.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.metrics.tags.listValues({
+	dataset: 'otel-metrics',
+	tag: 'service.name',
+	start: '2026-12-01T00:00:00Z',
+	end: '2026-12-08T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | The dataset to retrieve tag values from |
+| `tag` | `string` | Yes | The tag name to retrieve values for |
+| `start` | `string` | Yes | Start time for timeframe to return (RFC3339 format) |
+| `end` | `string` | Yes | End time for timeframe to return (RFC3339 format) |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## tags.listValuesForMetric
+
+`metrics.tags.listValuesForMetric`
+
+Lists the values of a tag on one metric in a metrics dataset between `start` and `end`.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.metrics.tags.listValuesForMetric({
+	dataset: 'otel-metrics',
+	metric: 'http_request_duration_seconds',
+	tag: 'service.name',
+	start: '2026-12-01T00:00:00Z',
+	end: '2026-12-08T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | The dataset to retrieve metric tag values from |
+| `metric` | `string` | Yes | The metric name to retrieve tag values for |
+| `tag` | `string` | Yes | The tag name to retrieve values for |
+| `start` | `string` | Yes | Start time for timeframe to return (RFC3339 format) |
+| `end` | `string` | Yes | End time for timeframe to return (RFC3339 format) |
+
+
+
+**Output:** `any[]`
+
+
+---
+

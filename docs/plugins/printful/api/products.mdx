@@ -1,0 +1,898 @@
+---
+title: "Printful API: Products"
+sidebarTitle: "Products"
+description: "Printful API reference for Products: 9 `printful.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Printful API reference](/plugins/printful/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Create a new Sync Product. Printful POST /store/products.
+
+**Risk:** `write`
+
+```ts
+await corsair.printful.api.products.create({
+	sync_product: { name: 'cotton' },
+	sync_variants: [{
+		files: [{ url: 'https://example.com/article' }],
+		variant_id: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+| `sync_product` | `object` | Yes | Information about the SyncProduct |
+| `sync_variants` | `object[]` | Yes | Information about the Sync Variants |
+
+<AccordionGroup>
+<Accordion title="sync_product full type">
+
+```text
+{
+  external_id?: string,
+  name: string,
+  thumbnail?: string,
+  is_ignored?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="sync_variants full type">
+
+```text
+(any & {
+  external_id?: string,
+  variant_id?: number,
+  retail_price?: string,
+  is_ignored?: boolean,
+  sku?: string | null,
+  product?: {
+    variant_id?: number,
+    product_id?: number,
+    image?: string,
+    name?: string
+  }& any,
+  files?: {
+    type?: string,
+    url: string,
+    options?: {
+      id: string,
+      value: string
+    }[],
+    filename?: string,
+    visible?: boolean
+  }[],
+  options?: {
+    id: string,
+    value: string
+  }[],
+  availability_status?: active | discontinued | out_of_stock | temporary_out_of_stock
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | Information about the SyncProduct |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  external_id?: string | null,
+  name?: string | null,
+  variants?: number | null,
+  synced?: number | null,
+  thumbnail?: string | null,
+  thumbnail_url?: string | null,
+  is_ignored?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSyncVariant
+
+`products.createSyncVariant`
+
+Create a new Sync Variant. Printful POST /store/products/&#123;id&#125;/variants.
+
+**Risk:** `write`
+
+```ts
+await corsair.printful.api.products.createSyncVariant({
+	id: 'doc_8f2k1x9q',
+	variant_id: 1,
+	files: [{ url: 'https://example.com/article' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Sync Product ID (integer) or External ID (if prefixed with @) |
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+| `external_id` | `string` | No | Variant ID from the Ecommerce platform |
+| `variant_id` | `number` | Yes | Printful Variant ID that this Sync Variant is synced to |
+| `retail_price` | `string` | No | Retail price that this item is sold for |
+| `is_ignored` | `boolean` | No | Indicates if this Sync Variant is ignored |
+| `sku` | `string \| null` | No | SKU of this Sync Variant |
+| `product` | `object` | No | — |
+| `files` | `object[]` | Yes | Array of attached printfiles / preview images |
+| `options` | `object[]` | No | Array of additional options for the configured product/variant [See examples](#tag/Common/Options) |
+| `availability_status` | `active \| discontinued \| out_of_stock \| temporary_out_of_stock` | No | Indicates the status of the Sync Variant. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  variant_id?: number,
+  product_id?: number,
+  image?: string,
+  name?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  type?: string,
+  url: string,
+  options?: {
+    id: string,
+    value: string
+  }[],
+  filename?: string,
+  visible?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | Information about the SyncVariant |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  external_id?: string | null,
+  sync_product_id?: number | null,
+  name?: string | null,
+  synced?: boolean | null,
+  variant_id?: number | null,
+  retail_price?: string | null,
+  currency?: string | null,
+  is_ignored?: boolean | null,
+  sku?: string | null | null,
+  product?: {
+    variant_id?: number | null,
+    product_id?: number | null,
+    image?: string | null,
+    name?: string | null
+  }& any | null,
+  files?: {
+    type?: string | null,
+    id?: number | null,
+    url?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    hash?: string | null,
+    filename?: string | null,
+    mime_type?: string | null,
+    size?: number | null,
+    width?: number | null,
+    height?: number | null,
+    dpi?: number | null,
+    status?: string | null,
+    created?: number | null,
+    thumbnail_url?: string | null,
+    preview_url?: string | null,
+    visible?: boolean | null,
+    is_temporary?: boolean | null,
+    stitch_count_tier?: string | null | null
+  }[] | null,
+  options?: {
+    id?: string | null,
+    value?: string | null
+  }[] | null,
+  main_category_id?: number | null | null,
+  warehouse_product_id?: number | null | null,
+  warehouse_product_variant_id?: number | null | null,
+  size?: string | null | null,
+  color?: string | null | null,
+  availability_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete a Sync Product. Printful DELETE /store/products/&#123;id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.printful.api.products.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Sync Product ID (integer) or External ID (if prefixed with @) |
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  sync_product?: {
+    id?: number | null,
+    external_id?: string | null,
+    name?: string | null,
+    variants?: number | null,
+    synced?: number | null,
+    thumbnail?: string | null,
+    thumbnail_url?: string | null,
+    is_ignored?: boolean | null
+  } | null,
+  sync_variants?: {
+    id?: number | null,
+    external_id?: string | null,
+    sync_product_id?: number | null,
+    name?: string | null,
+    synced?: boolean | null,
+    variant_id?: number | null,
+    retail_price?: string | null,
+    currency?: string | null,
+    is_ignored?: boolean | null,
+    sku?: string | null | null,
+    product?: {
+      variant_id?: number | null,
+      product_id?: number | null,
+      image?: string | null,
+      name?: string | null
+    }& any | null,
+    files?: {
+      type?: string | null,
+      id?: number | null,
+      url?: string | null,
+      options?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      hash?: string | null,
+      filename?: string | null,
+      mime_type?: string | null,
+      size?: number | null,
+      width?: number | null,
+      height?: number | null,
+      dpi?: number | null,
+      status?: string | null,
+      created?: number | null,
+      thumbnail_url?: string | null,
+      preview_url?: string | null,
+      visible?: boolean | null,
+      is_temporary?: boolean | null,
+      stitch_count_tier?: string | null | null
+    }[] | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    main_category_id?: number | null | null,
+    warehouse_product_id?: number | null | null,
+    warehouse_product_variant_id?: number | null | null,
+    size?: string | null | null,
+    color?: string | null | null,
+    availability_status?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSyncVariant
+
+`products.deleteSyncVariant`
+
+Delete a Sync Variant. Printful DELETE /store/variants/&#123;id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.printful.api.products.deleteSyncVariant({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Sync Variant ID (integer) or External ID (if prefixed with @) |
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `any[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`products.get`
+
+Get a Sync Product. Printful GET /store/products/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.products.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Sync Product ID (integer) or External ID (if prefixed with @) |
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  sync_product?: {
+    id?: number | null,
+    external_id?: string | null,
+    name?: string | null,
+    variants?: number | null,
+    synced?: number | null,
+    thumbnail?: string | null,
+    thumbnail_url?: string | null,
+    is_ignored?: boolean | null
+  } | null,
+  sync_variants?: {
+    id?: number | null,
+    external_id?: string | null,
+    sync_product_id?: number | null,
+    name?: string | null,
+    synced?: boolean | null,
+    variant_id?: number | null,
+    retail_price?: string | null,
+    currency?: string | null,
+    is_ignored?: boolean | null,
+    sku?: string | null | null,
+    product?: {
+      variant_id?: number | null,
+      product_id?: number | null,
+      image?: string | null,
+      name?: string | null
+    }& any | null,
+    files?: {
+      type?: string | null,
+      id?: number | null,
+      url?: string | null,
+      options?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      hash?: string | null,
+      filename?: string | null,
+      mime_type?: string | null,
+      size?: number | null,
+      width?: number | null,
+      height?: number | null,
+      dpi?: number | null,
+      status?: string | null,
+      created?: number | null,
+      thumbnail_url?: string | null,
+      preview_url?: string | null,
+      visible?: boolean | null,
+      is_temporary?: boolean | null,
+      stitch_count_tier?: string | null | null
+    }[] | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    main_category_id?: number | null | null,
+    warehouse_product_id?: number | null | null,
+    warehouse_product_variant_id?: number | null | null,
+    size?: string | null | null,
+    color?: string | null | null,
+    availability_status?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSyncVariantById
+
+`products.getSyncVariantById`
+
+Get a Sync Variant. Printful GET /store/variants/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.products.getSyncVariantById({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Sync Variant ID (integer) or External ID (if prefixed with @) |
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | Information about the SyncVariant |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  external_id?: string | null,
+  sync_product_id?: number | null,
+  name?: string | null,
+  synced?: boolean | null,
+  variant_id?: number | null,
+  retail_price?: string | null,
+  currency?: string | null,
+  is_ignored?: boolean | null,
+  sku?: string | null | null,
+  product?: {
+    variant_id?: number | null,
+    product_id?: number | null,
+    image?: string | null,
+    name?: string | null
+  }& any | null,
+  files?: {
+    type?: string | null,
+    id?: number | null,
+    url?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    hash?: string | null,
+    filename?: string | null,
+    mime_type?: string | null,
+    size?: number | null,
+    width?: number | null,
+    height?: number | null,
+    dpi?: number | null,
+    status?: string | null,
+    created?: number | null,
+    thumbnail_url?: string | null,
+    preview_url?: string | null,
+    visible?: boolean | null,
+    is_temporary?: boolean | null,
+    stitch_count_tier?: string | null | null
+  }[] | null,
+  options?: {
+    id?: string | null,
+    value?: string | null
+  }[] | null,
+  main_category_id?: number | null | null,
+  warehouse_product_id?: number | null | null,
+  warehouse_product_variant_id?: number | null | null,
+  size?: string | null | null,
+  color?: string | null | null,
+  availability_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+Get Sync Products. Printful GET /store/products.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+| `status` | `all \| synced \| unsynced \| ignored \| imported \| discontinued \| out_of_stock` | No | Parameter used to filter results by status/group of Sync Products |
+| `category_id` | `string` | No | A comma-separated list of Category IDs of the Products that are to be returned |
+| `offset` | `number` | No | Result set offset |
+| `limit` | `number` | No | Number of items per page (max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `paging` | `object \| null` | No | Paging information |
+| `result` | `object[] \| null` | No | Array of SyncProduct |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  external_id?: string | null,
+  name?: string | null,
+  variants?: number | null,
+  synced?: number | null,
+  thumbnail?: string | null,
+  thumbnail_url?: string | null,
+  is_ignored?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Modify a Sync Product. Printful PUT /store/products/&#123;id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.printful.api.products.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Sync Product ID (integer) or External ID (if prefixed with @) |
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+| `sync_product` | `object` | No | Information about the SyncProduct |
+| `sync_variants` | `object[]` | No | Information about the Sync Variants |
+
+<AccordionGroup>
+<Accordion title="sync_product full type">
+
+```text
+{
+  external_id?: string,
+  name: string,
+  thumbnail?: string,
+  is_ignored?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="sync_variants full type">
+
+```text
+((
+  {
+  }& {
+    id?: number
+  }
+)& {
+  external_id?: string,
+  variant_id?: number,
+  retail_price?: string,
+  is_ignored?: boolean,
+  sku?: string | null,
+  product?: {
+    variant_id?: number,
+    product_id?: number,
+    image?: string,
+    name?: string
+  }& any,
+  files?: {
+    type?: string,
+    url: string,
+    options?: {
+      id: string,
+      value: string
+    }[],
+    filename?: string,
+    visible?: boolean
+  }[],
+  options?: {
+    id: string,
+    value: string
+  }[],
+  availability_status?: active | discontinued | out_of_stock | temporary_out_of_stock
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | Information about the SyncProduct |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  external_id?: string | null,
+  name?: string | null,
+  variants?: number | null,
+  synced?: number | null,
+  thumbnail?: string | null,
+  thumbnail_url?: string | null,
+  is_ignored?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSyncVariant
+
+`products.updateSyncVariant`
+
+Modify a Sync Variant. Printful PUT /store/variants/&#123;id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.printful.api.products.updateSyncVariant({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Sync Variant ID (integer) or External ID (if prefixed with @) |
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. |
+| `external_id` | `string` | No | Variant ID from the Ecommerce platform |
+| `variant_id` | `number` | No | Printful Variant ID that this Sync Variant is synced to |
+| `retail_price` | `string` | No | Retail price that this item is sold for |
+| `is_ignored` | `boolean` | No | Indicates if this Sync Variant is ignored |
+| `sku` | `string \| null` | No | SKU of this Sync Variant |
+| `product` | `object` | No | — |
+| `files` | `object[]` | No | Array of attached printfiles / preview images |
+| `options` | `object[]` | No | Array of additional options for the configured product/variant [See examples](#tag/Common/Options) |
+| `availability_status` | `active \| discontinued \| out_of_stock \| temporary_out_of_stock` | No | Indicates the status of the Sync Variant. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  variant_id?: number,
+  product_id?: number,
+  image?: string,
+  name?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  type?: string,
+  url: string,
+  options?: {
+    id: string,
+    value: string
+  }[],
+  filename?: string,
+  visible?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response status code `200` |
+| `result` | `object \| null` | No | Information about the SyncVariant |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  external_id?: string | null,
+  sync_product_id?: number | null,
+  name?: string | null,
+  synced?: boolean | null,
+  variant_id?: number | null,
+  retail_price?: string | null,
+  currency?: string | null,
+  is_ignored?: boolean | null,
+  sku?: string | null | null,
+  product?: {
+    variant_id?: number | null,
+    product_id?: number | null,
+    image?: string | null,
+    name?: string | null
+  }& any | null,
+  files?: {
+    type?: string | null,
+    id?: number | null,
+    url?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    hash?: string | null,
+    filename?: string | null,
+    mime_type?: string | null,
+    size?: number | null,
+    width?: number | null,
+    height?: number | null,
+    dpi?: number | null,
+    status?: string | null,
+    created?: number | null,
+    thumbnail_url?: string | null,
+    preview_url?: string | null,
+    visible?: boolean | null,
+    is_temporary?: boolean | null,
+    stitch_count_tier?: string | null | null
+  }[] | null,
+  options?: {
+    id?: string | null,
+    value?: string | null
+  }[] | null,
+  main_category_id?: number | null | null,
+  warehouse_product_id?: number | null | null,
+  warehouse_product_variant_id?: number | null | null,
+  size?: string | null | null,
+  color?: string | null | null,
+  availability_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

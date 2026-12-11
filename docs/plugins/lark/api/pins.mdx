@@ -1,0 +1,131 @@
+---
+title: "Lark API: Pins"
+sidebarTitle: "Pins"
+description: "Lark API reference for Pins: 3 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pins.create`
+
+Pin a message. Pin a specified message. The pin is shown to everyone in the chat. Scopes (any one): `im:message`, `im:message.pins:write_only`, `im:message:send_as_bot`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.pins.create({ message_id: 'om_dc13264520392913993dd051dba21dcf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | Message ID to be pinned. For the description, refer to Message ID description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pin` | `object \| null` | No | Pin information |
+
+<AccordionGroup>
+<Accordion title="pin full type">
+
+```text
+{
+  message_id?: string | null,
+  chat_id?: string | null,
+  operator_id?: string | null,
+  operator_id_type?: string | null,
+  create_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`pins.delete`
+
+Unpin a message. Remove the pin of a specified message. Scopes (any one): `im:message`, `im:message.pins:write_only`, `im:message:send_as_bot`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.pins.delete({ message_id: 'om_dc13264520392913993dd051dba21dcf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | Message ID to be unpin. For the description, refer to Message ID description |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`pins.list`
+
+Get pins in group. Get all pin data within the specified time range in the chat. Scopes (any one): `im:message`, `im:message.pins:read`, `im:message:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.pins.list({ chat_id: 'oc_234jsi43d3ssi993d43545f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Group ID. For details, refer to Group ID description. |
+| `start_time` | `string` | No | Start time of pin (millisecond timestamp). If not filled in, the earliest pin information in the group chat will be obtained by default |
+| `end_time` | `string` | No | End time of pin (millisecond timestamp). If not filled in, the default will be obtained from the latest pin information in the group chat Note: the `end_time` value should be greater than the `start_time` value |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Information of pin |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  message_id?: string | null,
+  chat_id?: string | null,
+  operator_id?: string | null,
+  operator_id_type?: string | null,
+  create_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

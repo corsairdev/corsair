@@ -1,0 +1,573 @@
+---
+title: "FreshBooks API: Invoice Profiles"
+sidebarTitle: "Invoice Profiles"
+description: "FreshBooks API reference for Invoice Profiles: 5 `freshbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreshBooks API reference](/plugins/freshbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invoiceProfiles.create`
+
+Create a recurring invoice profile. Fields go in `invoice_profile`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freshbooks.api.invoiceProfiles.create({
+	invoice_profile: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `include` | `(allowed_gateways \| audit_logs \| contacts \| late_fee \| lines \| presentation \| system \| tracking \| next_issue_date \| project_format)[]` | No | Extra data to include: allowed_gateways (list of allowed gateways); audit_logs (a summarization of the invoice for audit purposes); contacts (contains contact objects populated with the client's data); late_fee (late fee info); lines (invoice lines); presentation (data representing the stylings of the invoice. i.e. (Modern vs Classic)); system (invoice-owner's system); tracking (information regarding previous invoices); next_issue_date (the date that the next invoice will be issued); project_format (includes information about how the associated project is formated) |
+| `invoice_profile` | `object` | Yes | The invoice profile fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="invoice_profile full type">
+
+```text
+{
+  customerid?: any,
+  create_date?: any,
+  frequency?: any,
+  numberRecurring?: any,
+  lines?: {
+    name?: any,
+    qty?: any,
+    unit_cost?: {
+      amount?: any,
+      code?: any
+    },
+    amount?: {
+      amount?: any,
+      code?: any
+    },
+    description?: any,
+    expenseid?: any,
+    taxName1?: any,
+    taxAmount1?: any,
+    taxName2?: any,
+    taxAmount2?: any,
+    type?: any,
+    profileid?: any
+  }[],
+  profileid?: any,
+  disable?: any,
+  due_offset_days?: any,
+  send_email?: any,
+  include_unbilled_time?: any,
+  project_format?: {
+    group_by?: any,
+    method?: any,
+    show_tname?: any,
+    show_pname?: any,
+    show_staff?: any,
+    show_date?: any,
+    show_notes?: any,
+    show_total_hours?: any
+  },
+  skip_generation?: any,
+  retainer_id?: any,
+  require_auto_bill?: any,
+  currency_code?: any,
+  discount_value?: any,
+  template?: any,
+  terms?: any,
+  allowed_gatewayids?: any[],
+  late_fee?: {
+    compounded_taxes?: any,
+    days?: any,
+    enabled?: any,
+    first_tax_name?: any,
+    first_tax_percent?: any,
+    repeat?: any,
+    second_tax_name?: any,
+    second_tax_percent?: any,
+    type?: any,
+    value?: any
+  },
+  late_reminders?: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_profile` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice_profile full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  address?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  auto_bill?: any | null,
+  bill_gateway?: any | null,
+  city?: any | null,
+  code?: any | null,
+  country?: any | null,
+  create_date?: any | null,
+  currency_code?: any | null,
+  customerid?: any | null,
+  description?: any | null,
+  disable?: any | null,
+  discount_total?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  discount_value?: any | null,
+  due_offset_days?: any | null,
+  ext_archive?: any | null,
+  fname?: any | null,
+  frequency?: any | null,
+  id?: any | null,
+  include_unbilled_time?: any | null,
+  language?: any | null,
+  lname?: any | null,
+  notes?: any | null,
+  numberRecurring?: any | null,
+  occurrences_to_date?: any | null,
+  organization?: any | null,
+  ownerid?: any | null,
+  payment_details?: any | null,
+  po_number?: any | null,
+  profileid?: any | null,
+  province?: any | null,
+  require_auto_bill?: any | null,
+  retainer_id?: any | null,
+  send_email?: any | null,
+  send_gmail?: any | null,
+  street?: any | null,
+  street2?: any | null,
+  terms?: any | null,
+  total_accrued_revenue?: any | null,
+  updated?: any | null,
+  vat_name?: any | null,
+  vat_number?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`invoiceProfiles.delete`
+
+Delete a recurring invoice profile (sets vis_state to 1). FreshBooks keeps it: an update with vis_state 0 restores it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freshbooks.api.invoiceProfiles.delete({ invoiceProfileId: '4321' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `invoiceProfileId` | `string \| number` | Yes | The invoice profile id. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invoice_profile?: {
+    accounting_systemid?: any | null,
+    address?: any | null,
+    amount?: {
+      amount?: any | null,
+      code?: any | null
+    } | null,
+    auto_bill?: any | null,
+    bill_gateway?: any | null,
+    city?: any | null,
+    code?: any | null,
+    country?: any | null,
+    create_date?: any | null,
+    currency_code?: any | null,
+    customerid?: any | null,
+    description?: any | null,
+    disable?: any | null,
+    discount_total?: {
+      amount?: any | null,
+      code?: any | null
+    } | null,
+    discount_value?: any | null,
+    due_offset_days?: any | null,
+    ext_archive?: any | null,
+    fname?: any | null,
+    frequency?: any | null,
+    id?: any | null,
+    include_unbilled_time?: any | null,
+    language?: any | null,
+    lname?: any | null,
+    notes?: any | null,
+    numberRecurring?: any | null,
+    occurrences_to_date?: any | null,
+    organization?: any | null,
+    ownerid?: any | null,
+    payment_details?: any | null,
+    po_number?: any | null,
+    profileid?: any | null,
+    province?: any | null,
+    require_auto_bill?: any | null,
+    retainer_id?: any | null,
+    send_email?: any | null,
+    send_gmail?: any | null,
+    street?: any | null,
+    street2?: any | null,
+    terms?: any | null,
+    total_accrued_revenue?: any | null,
+    updated?: any | null,
+    vat_name?: any | null,
+    vat_number?: any | null,
+    vis_state?: any | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`invoiceProfiles.get`
+
+Read one recurring invoice profile. (GET /accounting/account/&#123;accountId&#125;/invoice_profiles/invoice_profiles/&#123;invoiceProfileId&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.invoiceProfiles.get({ invoiceProfileId: '4321' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `invoiceProfileId` | `string \| number` | Yes | The invoice profile id. |
+| `include` | `(allowed_gateways \| audit_logs \| contacts \| late_fee \| lines \| presentation \| system \| tracking \| next_issue_date \| project_format)[]` | No | Extra data to include: allowed_gateways (list of allowed gateways); audit_logs (a summarization of the invoice for audit purposes); contacts (contains contact objects populated with the client's data); late_fee (late fee info); lines (invoice lines); presentation (data representing the stylings of the invoice. i.e. (Modern vs Classic)); system (invoice-owner's system); tracking (information regarding previous invoices); next_issue_date (the date that the next invoice will be issued); project_format (includes information about how the associated project is formated) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_profile` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice_profile full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  address?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  auto_bill?: any | null,
+  bill_gateway?: any | null,
+  city?: any | null,
+  code?: any | null,
+  country?: any | null,
+  create_date?: any | null,
+  currency_code?: any | null,
+  customerid?: any | null,
+  description?: any | null,
+  disable?: any | null,
+  discount_total?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  discount_value?: any | null,
+  due_offset_days?: any | null,
+  ext_archive?: any | null,
+  fname?: any | null,
+  frequency?: any | null,
+  id?: any | null,
+  include_unbilled_time?: any | null,
+  language?: any | null,
+  lname?: any | null,
+  notes?: any | null,
+  numberRecurring?: any | null,
+  occurrences_to_date?: any | null,
+  organization?: any | null,
+  ownerid?: any | null,
+  payment_details?: any | null,
+  po_number?: any | null,
+  profileid?: any | null,
+  province?: any | null,
+  require_auto_bill?: any | null,
+  retainer_id?: any | null,
+  send_email?: any | null,
+  send_gmail?: any | null,
+  street?: any | null,
+  street2?: any | null,
+  terms?: any | null,
+  total_accrued_revenue?: any | null,
+  updated?: any | null,
+  vat_name?: any | null,
+  vat_number?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoiceProfiles.list`
+
+List recurring invoice profiles, newest first, with search filters, includes and paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.invoiceProfiles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Results per page (default 15; FreshBooks caps every page at 100). |
+| `search` | `object` | No | Search filters, sent as search[&lt;name&gt;]=&lt;value&gt;. |
+| `include` | `(allowed_gateways \| audit_logs \| contacts \| late_fee \| lines \| presentation \| system \| tracking \| next_issue_date \| project_format)[]` | No | Extra data to include: allowed_gateways (list of allowed gateways); audit_logs (a summarization of the invoice for audit purposes); contacts (contains contact objects populated with the client's data); late_fee (late fee info); lines (invoice lines); presentation (data representing the stylings of the invoice. i.e. (Modern vs Classic)); system (invoice-owner's system); tracking (information regarding previous invoices); next_issue_date (the date that the next invoice will be issued); project_format (includes information about how the associated project is formated) |
+| `sort` | `string` | No | Sort field, `<field>_asc` or `<field>_desc`. |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_profiles` | `object[] \| null` | No | — |
+| `page` | `any \| null` | No | — |
+| `pages` | `any \| null` | No | — |
+| `per_page` | `any \| null` | No | — |
+| `total` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice_profiles full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  address?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  auto_bill?: any | null,
+  bill_gateway?: any | null,
+  city?: any | null,
+  code?: any | null,
+  country?: any | null,
+  create_date?: any | null,
+  currency_code?: any | null,
+  customerid?: any | null,
+  description?: any | null,
+  disable?: any | null,
+  discount_total?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  discount_value?: any | null,
+  due_offset_days?: any | null,
+  ext_archive?: any | null,
+  fname?: any | null,
+  frequency?: any | null,
+  id?: any | null,
+  include_unbilled_time?: any | null,
+  language?: any | null,
+  lname?: any | null,
+  notes?: any | null,
+  numberRecurring?: any | null,
+  occurrences_to_date?: any | null,
+  organization?: any | null,
+  ownerid?: any | null,
+  payment_details?: any | null,
+  po_number?: any | null,
+  profileid?: any | null,
+  province?: any | null,
+  require_auto_bill?: any | null,
+  retainer_id?: any | null,
+  send_email?: any | null,
+  send_gmail?: any | null,
+  street?: any | null,
+  street2?: any | null,
+  terms?: any | null,
+  total_accrued_revenue?: any | null,
+  updated?: any | null,
+  vat_name?: any | null,
+  vat_number?: any | null,
+  vis_state?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invoiceProfiles.update`
+
+Change fields of a recurring invoice profile. FreshBooks updates one phase of fields per call: send vis_state on its own.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freshbooks.api.invoiceProfiles.update({
+	invoiceProfileId: '4321',
+	invoice_profile: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `invoiceProfileId` | `string \| number` | Yes | The invoice profile id. |
+| `include` | `(allowed_gateways \| audit_logs \| contacts \| late_fee \| lines \| presentation \| system \| tracking \| next_issue_date \| project_format)[]` | No | Extra data to include: allowed_gateways (list of allowed gateways); audit_logs (a summarization of the invoice for audit purposes); contacts (contains contact objects populated with the client's data); late_fee (late fee info); lines (invoice lines); presentation (data representing the stylings of the invoice. i.e. (Modern vs Classic)); system (invoice-owner's system); tracking (information regarding previous invoices); next_issue_date (the date that the next invoice will be issued); project_format (includes information about how the associated project is formated) |
+| `invoice_profile` | `object` | Yes | The invoice profile fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="invoice_profile full type">
+
+```text
+{
+  frequency?: any,
+  numberRecurring?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_profile` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice_profile full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  address?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  auto_bill?: any | null,
+  bill_gateway?: any | null,
+  city?: any | null,
+  code?: any | null,
+  country?: any | null,
+  create_date?: any | null,
+  currency_code?: any | null,
+  customerid?: any | null,
+  description?: any | null,
+  disable?: any | null,
+  discount_total?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  discount_value?: any | null,
+  due_offset_days?: any | null,
+  ext_archive?: any | null,
+  fname?: any | null,
+  frequency?: any | null,
+  id?: any | null,
+  include_unbilled_time?: any | null,
+  language?: any | null,
+  lname?: any | null,
+  notes?: any | null,
+  numberRecurring?: any | null,
+  occurrences_to_date?: any | null,
+  organization?: any | null,
+  ownerid?: any | null,
+  payment_details?: any | null,
+  po_number?: any | null,
+  profileid?: any | null,
+  province?: any | null,
+  require_auto_bill?: any | null,
+  retainer_id?: any | null,
+  send_email?: any | null,
+  send_gmail?: any | null,
+  street?: any | null,
+  street2?: any | null,
+  terms?: any | null,
+  total_accrued_revenue?: any | null,
+  updated?: any | null,
+  vat_name?: any | null,
+  vat_number?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,444 @@
+---
+title: "Baserow API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Baserow API reference for Webhooks: 6 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Creates a new webhook for the table related to the provided table_id parameter if the authorized user has access to the related database workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.webhooks.create({ table_id: 1001, name: 'example', url: 'https://example.com/article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `number \| string` | Yes | Creates a webhook for the table related to the provided value. |
+| `url` | `string` | Yes | The URL that must be called when the webhook is triggered. |
+| `include_all_events` | `boolean` | No | Indicates whether this webhook should listen to all events. |
+| `events` | `string[] \| object` | No | The events the webhook is called for. |
+| `event_config` | `object[]` | No | A list containing the addition event options. |
+| `request_method` | `POST \| GET \| PUT \| PATCH \| DELETE` | No | The request method that be used when the event occurs. * `POST` - Post * `GET` - Get * `PUT` - Put * `PATCH` - Patch * `DELETE` - Delete |
+| `headers` | `Record<string, any>` | No | The additional headers as an object where the key is the name and the value the value. |
+| `name` | `string` | Yes | An internal name of the webhook. |
+| `use_user_field_names` | `boolean` | No | Indicates whether the field names must be used as payload key instead of the id. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+string[] | {
+}
+```
+</Accordion>
+
+<Accordion title="event_config full type">
+
+```text
+{
+  event_type: rows.created | rows.updated | rows.deleted | field.created | field.updated | field.deleted | view.created | view.updated | view.deleted | view.rows_entered,
+  fields?: number[],
+  views?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `events` | `string[] \| object \| null` | No | The events the webhook is called for. |
+| `event_config` | `object[] \| null` | No | A list containing the addition event options. |
+| `headers` | `Record<string, any> \| null` | No | The additional headers as an object where the key is the name and the value the value. |
+| `calls` | `object[] \| null` | No | All the calls that this webhook made. |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `use_user_field_names` | `boolean \| null` | No | Indicates whether the field names must be used as payload key instead of the id. |
+| `url` | `string \| null` | No | The URL that must be called when the webhook is triggered. |
+| `request_method` | `string \| null` | No | The request method that be used when the event occurs. * `POST` - Post * `GET` - Get * `PUT` - Put * `PATCH` - Patch * `DELETE` - Delete |
+| `name` | `string \| null` | No | An internal name of the webhook. |
+| `include_all_events` | `boolean \| null` | No | Indicates whether this webhook should listen to all events. |
+| `failed_triggers` | `number \| null` | No | The amount of failed webhook calls. |
+| `active` | `boolean \| null` | No | Indicates whether the web hook is active. When a webhook has failed multiple times, it will automatically be deactivated. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+string[] | {
+} | null
+```
+</Accordion>
+
+<Accordion title="event_config full type">
+
+```text
+{
+  event_type?: string | null,
+  fields?: number[] | null,
+  views?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="calls full type">
+
+```text
+{
+  id?: number | null,
+  event_id?: string | null,
+  event_type?: string | null,
+  called_time?: string | null | null,
+  called_url?: string | null,
+  request?: any | null,
+  response?: any | null,
+  response_status?: number | null | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Deletes the existing webhook if the authorized user has access to the related database's workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.webhooks.delete({ webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number \| string` | Yes | Deletes the webhook related to the provided value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Returns the existing webhook if the authorized user has access to the related database workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.webhooks.get({ webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number \| string` | Yes | Returns the webhook related to the provided value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `events` | `string[] \| object \| null` | No | The events the webhook is called for. |
+| `event_config` | `object[] \| null` | No | A list containing the addition event options. |
+| `headers` | `Record<string, any> \| null` | No | The additional headers as an object where the key is the name and the value the value. |
+| `calls` | `object[] \| null` | No | All the calls that this webhook made. |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `use_user_field_names` | `boolean \| null` | No | Indicates whether the field names must be used as payload key instead of the id. |
+| `url` | `string \| null` | No | The URL that must be called when the webhook is triggered. |
+| `request_method` | `string \| null` | No | The request method that be used when the event occurs. * `POST` - Post * `GET` - Get * `PUT` - Put * `PATCH` - Patch * `DELETE` - Delete |
+| `name` | `string \| null` | No | An internal name of the webhook. |
+| `include_all_events` | `boolean \| null` | No | Indicates whether this webhook should listen to all events. |
+| `failed_triggers` | `number \| null` | No | The amount of failed webhook calls. |
+| `active` | `boolean \| null` | No | Indicates whether the web hook is active. When a webhook has failed multiple times, it will automatically be deactivated. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+string[] | {
+} | null
+```
+</Accordion>
+
+<Accordion title="event_config full type">
+
+```text
+{
+  event_type?: string | null,
+  fields?: number[] | null,
+  views?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="calls full type">
+
+```text
+{
+  id?: number | null,
+  event_id?: string | null,
+  event_type?: string | null,
+  called_time?: string | null | null,
+  called_url?: string | null,
+  request?: any | null,
+  response?: any | null,
+  response_status?: number | null | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Lists all webhooks of the table related to the provided table_id if the user has access to the related database workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.webhooks.list({ table_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `number \| string` | Yes | Returns only webhooks of the table related to this value. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  events?: string[] | {
+  } | null,
+  event_config?: {
+    event_type?: string | null,
+    fields?: number[] | null,
+    views?: number[] | null
+  }[] | null,
+  headers?: Record<string, any> | null,
+  calls?: {
+    id?: number | null,
+    event_id?: string | null,
+    event_type?: string | null,
+    called_time?: string | null | null,
+    called_url?: string | null,
+    request?: any | null,
+    response?: any | null,
+    response_status?: number | null | null,
+    error?: string | null | null
+  }[] | null,
+  created_on?: string | null,
+  updated_on?: string | null,
+  use_user_field_names?: boolean | null,
+  url?: string | null,
+  request_method?: string | null,
+  name?: string | null,
+  include_all_events?: boolean | null,
+  failed_triggers?: number | null,
+  active?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## testCall
+
+`webhooks.testCall`
+
+This endpoint triggers a test call based on the provided data if the user has access to the workspace related to the table. The test call will be made immediately and a copy of the request, response and status will be included in the response.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baserow.api.webhooks.testCall({ table_id: 1001, event_type: 'rows.created', url: 'https://example.com/article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `number \| string` | Yes | The id of the table that must be tested. |
+| `url` | `string` | Yes | The URL that must be called when the webhook is triggered. |
+| `event_type` | `rows.created \| rows.updated \| rows.deleted \| field.created \| field.updated \| field.deleted \| view.created \| view.updated \| view.deleted \| view.rows_entered` | Yes | The event type that must be used for the test call. * `rows.created` - rows.created * `rows.updated` - rows.updated * `rows.deleted` - rows.deleted * `field.created` - field.created * `field.updated` - field.updated * `field.deleted` - field.deleted * `view.created` - view.created * `view.updated` - view.updated * `view.deleted` - view.deleted * `view.rows_entered` - view.rows_entered |
+| `request_method` | `POST \| GET \| PUT \| PATCH \| DELETE` | No | The request method that be used when the event occurs. * `POST` - Post * `GET` - Get * `PUT` - Put * `PATCH` - Patch * `DELETE` - Delete |
+| `headers` | `Record<string, any>` | No | The additional headers as an object where the key is the name and the value the value. |
+| `use_user_field_names` | `boolean` | No | Indicates whether the field names must be used as payload key instead of the id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `any \| null` | No | A text copy of the request headers and body. |
+| `response` | `any \| null` | No | A text copy of the response headers and body. |
+| `status_code` | `number \| null` | No | The HTTP response status code. |
+| `is_unreachable` | `boolean \| null` | No | Indicates whether the provided URL could be reached. |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update a webhook. Changes the URL, method, headers, events or active flag of a table webhook, if the user has access to the related database workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.webhooks.update({ webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number \| string` | Yes | Updates the webhook related to the provided value. |
+| `url` | `string` | No | The URL that must be called when the webhook is triggered. |
+| `include_all_events` | `boolean` | No | Indicates whether this webhook should listen to all events. |
+| `events` | `string[] \| object` | No | The events the webhook is called for. |
+| `event_config` | `object[]` | No | A list containing the addition event options. |
+| `request_method` | `POST \| GET \| PUT \| PATCH \| DELETE` | No | The request method that be used when the event occurs. * `POST` - Post * `GET` - Get * `PUT` - Put * `PATCH` - Patch * `DELETE` - Delete |
+| `headers` | `Record<string, any>` | No | The additional headers as an object where the key is the name and the value the value. |
+| `name` | `string` | No | An internal name of the webhook. |
+| `active` | `boolean` | No | Indicates whether the web hook is active. When a webhook has failed multiple times, it will automatically be deactivated. |
+| `use_user_field_names` | `boolean` | No | Indicates whether the field names must be used as payload key instead of the id. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+string[] | {
+}
+```
+</Accordion>
+
+<Accordion title="event_config full type">
+
+```text
+{
+  event_type: rows.created | rows.updated | rows.deleted | field.created | field.updated | field.deleted | view.created | view.updated | view.deleted | view.rows_entered,
+  fields?: number[],
+  views?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `events` | `string[] \| object \| null` | No | The events the webhook is called for. |
+| `event_config` | `object[] \| null` | No | A list containing the addition event options. |
+| `headers` | `Record<string, any> \| null` | No | The additional headers as an object where the key is the name and the value the value. |
+| `calls` | `object[] \| null` | No | All the calls that this webhook made. |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `use_user_field_names` | `boolean \| null` | No | Indicates whether the field names must be used as payload key instead of the id. |
+| `url` | `string \| null` | No | The URL that must be called when the webhook is triggered. |
+| `request_method` | `string \| null` | No | The request method that be used when the event occurs. * `POST` - Post * `GET` - Get * `PUT` - Put * `PATCH` - Patch * `DELETE` - Delete |
+| `name` | `string \| null` | No | An internal name of the webhook. |
+| `include_all_events` | `boolean \| null` | No | Indicates whether this webhook should listen to all events. |
+| `failed_triggers` | `number \| null` | No | The amount of failed webhook calls. |
+| `active` | `boolean \| null` | No | Indicates whether the web hook is active. When a webhook has failed multiple times, it will automatically be deactivated. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+string[] | {
+} | null
+```
+</Accordion>
+
+<Accordion title="event_config full type">
+
+```text
+{
+  event_type?: string | null,
+  fields?: number[] | null,
+  views?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="calls full type">
+
+```text
+{
+  id?: number | null,
+  event_id?: string | null,
+  event_type?: string | null,
+  called_time?: string | null | null,
+  called_url?: string | null,
+  request?: any | null,
+  response?: any | null,
+  response_status?: number | null | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

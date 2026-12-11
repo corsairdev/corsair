@@ -1,0 +1,1549 @@
+---
+title: "Front API: Contacts"
+sidebarTitle: "Contacts"
+description: "Front API reference for Contacts: 18 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addByAccounts
+
+`contacts.addByAccounts`
+
+Adds a list of contacts to an Account Required scope: `accounts:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.contacts.addByAccounts({
+	account_id: 'acc_123',
+	contact_ids: ['crd_123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account ID. Alternatively, you can supply the account domain or external ID as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+| `contact_ids` | `string[]` | Yes | The contact IDs to include. Alternatively, you can supply the contact source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## addByContactLists
+
+`contacts.addByContactLists`
+
+Add contacts to the requested contact list. Required scope: `contacts:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.contacts.addByContactLists({
+	contact_list_id: 'lct_3qhl',
+	contact_ids: ['crd_123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_list_id` | `string` | Yes | The contact list ID |
+| `contact_ids` | `string[]` | Yes | List of IDs of the contacts to add in the requested contact list. Alternatively, you can supply the contact source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`contacts.create`
+
+Create a new contact at the company level. Required scope: `contacts:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.contacts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Contact name |
+| `description` | `string` | No | Contact description |
+| `avatar` | `string \| object \| custom` | No | Binary data of avatar. Must use `Content-Type: multipart/form-data` if specified. See [example](https://gist.github.com/hdornier/e04d04921032e98271f46ff8a539a4cb) or read more about [Attachments](https://dev.frontapp.com/docs/attachments-1). Max 25 MB. |
+| `links` | `string[]` | No | List of all the links of the contact |
+| `group_names` | `string[]` | No | List of all the group names the contact belongs to. It will automatically create missing groups. ⚠️ Deprecated. Use `list_names` instead. |
+| `list_names` | `string[]` | No | List of all the contact list names the contact belongs to. It will automatically create missing groups |
+| `custom_fields` | `object` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+| `handles` | `object[]` | No | List of the handles for this contact. Each handle object should include `handle` and `source` fields. |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="handles full type">
+
+```text
+{
+  handle: string,
+  source: twitter | email | phone | facebook | intercom | front_chat | custom
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the contact |
+| `name` | `string \| null` | No | Contact name |
+| `description` | `string \| null` | No | Contact description |
+| `avatar_url` | `string \| null` | No | URL of the contact's avatar |
+| `links` | `string[] \| null` | No | List of all the links of the contact |
+| `groups` | `object[] \| null` | No | List of the groups the contact belongs to. ⚠️ Deprecated. use `lists` instead. |
+| `lists` | `object[] \| null` | No | List of the contact lists the contact belongs to. |
+| `handles` | `object[] \| null` | No | List of the handles and sources with which the contact is reachable. |
+| `custom_fields` | `object \| null` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+| `is_private` | `boolean \| null` | No | Whether or not the contact is individual |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    notes?: string | null,
+    conversations?: string | null,
+    owner?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      contacts?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      contacts?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="handles full type">
+
+```text
+{
+  handle?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createByTeammates
+
+`contacts.createByTeammates`
+
+Create a contact for a teammate. Required scope: `contacts:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.contacts.createByTeammates({ teammate_id: 'tea_37j' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teammate_id` | `string` | Yes | The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+| `name` | `string` | No | Contact name |
+| `description` | `string` | No | Contact description |
+| `avatar` | `string \| object \| custom` | No | Binary data of avatar. Must use `Content-Type: multipart/form-data` if specified. See [example](https://gist.github.com/hdornier/e04d04921032e98271f46ff8a539a4cb) or read more about [Attachments](https://dev.frontapp.com/docs/attachments-1). Max 25 MB. |
+| `links` | `string[]` | No | List of all the links of the contact |
+| `group_names` | `string[]` | No | List of all the group names the contact belongs to. It will automatically create missing groups. ⚠️ Deprecated. Use `list_names` instead. |
+| `list_names` | `string[]` | No | List of all the contact list names the contact belongs to. It will automatically create missing groups |
+| `custom_fields` | `object` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+| `handles` | `object[]` | No | List of the handles for this contact. Each handle object should include `handle` and `source` fields. |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="handles full type">
+
+```text
+{
+  handle: string,
+  source: twitter | email | phone | facebook | intercom | front_chat | custom
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the contact |
+| `name` | `string \| null` | No | Contact name |
+| `description` | `string \| null` | No | Contact description |
+| `avatar_url` | `string \| null` | No | URL of the contact's avatar |
+| `links` | `string[] \| null` | No | List of all the links of the contact |
+| `groups` | `object[] \| null` | No | List of the groups the contact belongs to. ⚠️ Deprecated. use `lists` instead. |
+| `lists` | `object[] \| null` | No | List of the contact lists the contact belongs to. |
+| `handles` | `object[] \| null` | No | List of the handles and sources with which the contact is reachable. |
+| `custom_fields` | `object \| null` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+| `is_private` | `boolean \| null` | No | Whether or not the contact is individual |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    notes?: string | null,
+    conversations?: string | null,
+    owner?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      contacts?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      contacts?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="handles full type">
+
+```text
+{
+  handle?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createByTeams
+
+`contacts.createByTeams`
+
+Create a contact for a team (workspace). Required scope: `contacts:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.contacts.createByTeams({ team_id: 'tim_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team ID |
+| `name` | `string` | No | Contact name |
+| `description` | `string` | No | Contact description |
+| `avatar` | `string \| object \| custom` | No | Binary data of avatar. Must use `Content-Type: multipart/form-data` if specified. See [example](https://gist.github.com/hdornier/e04d04921032e98271f46ff8a539a4cb) or read more about [Attachments](https://dev.frontapp.com/docs/attachments-1). Max 25 MB. |
+| `links` | `string[]` | No | List of all the links of the contact |
+| `group_names` | `string[]` | No | List of all the group names the contact belongs to. It will automatically create missing groups. ⚠️ Deprecated. Use `list_names` instead. |
+| `list_names` | `string[]` | No | List of all the contact list names the contact belongs to. It will automatically create missing groups |
+| `custom_fields` | `object` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+| `handles` | `object[]` | No | List of the handles for this contact. Each handle object should include `handle` and `source` fields. |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="handles full type">
+
+```text
+{
+  handle: string,
+  source: twitter | email | phone | facebook | intercom | front_chat | custom
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the contact |
+| `name` | `string \| null` | No | Contact name |
+| `description` | `string \| null` | No | Contact description |
+| `avatar_url` | `string \| null` | No | URL of the contact's avatar |
+| `links` | `string[] \| null` | No | List of all the links of the contact |
+| `groups` | `object[] \| null` | No | List of the groups the contact belongs to. ⚠️ Deprecated. use `lists` instead. |
+| `lists` | `object[] \| null` | No | List of the contact lists the contact belongs to. |
+| `handles` | `object[] \| null` | No | List of the handles and sources with which the contact is reachable. |
+| `custom_fields` | `object \| null` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+| `is_private` | `boolean \| null` | No | Whether or not the contact is individual |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    notes?: string | null,
+    conversations?: string | null,
+    owner?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      contacts?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      contacts?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="handles full type">
+
+```text
+{
+  handle?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact. Required scope: `contacts:delete`
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.front.api.contacts.delete({ contact_id: 'crd_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | The contact ID. Alternatively, you can supply the contact's source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Fetch a contact. Required scope: `contacts:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.contacts.get({ contact_id: 'crd_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | The contact ID. Alternatively, you can supply the contact's source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the contact |
+| `name` | `string \| null` | No | Contact name |
+| `description` | `string \| null` | No | Contact description |
+| `avatar_url` | `string \| null` | No | URL of the contact's avatar |
+| `links` | `string[] \| null` | No | List of all the links of the contact |
+| `groups` | `object[] \| null` | No | List of the groups the contact belongs to. ⚠️ Deprecated. use `lists` instead. |
+| `lists` | `object[] \| null` | No | List of the contact lists the contact belongs to. |
+| `handles` | `object[] \| null` | No | List of the handles and sources with which the contact is reachable. |
+| `custom_fields` | `object \| null` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+| `is_private` | `boolean \| null` | No | Whether or not the contact is individual |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    notes?: string | null,
+    conversations?: string | null,
+    owner?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      contacts?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      contacts?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="handles full type">
+
+```text
+{
+  handle?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List the contacts of the company. Required scope: `contacts:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | [Search query object](https://dev.frontapp.com/docs/query-object-q) with the optional properties `updated_after` and `updated_before`, whose value should be a timestamp in seconds with up to 3 decimal places. |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+| `sort_by` | `string` | No | Field used to sort the contacts. Either `created_at` or `updated_at`. |
+| `sort_order` | `asc \| desc` | No | Order by which results should be sorted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      notes?: string | null,
+      conversations?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  avatar_url?: string | null,
+  links?: string[] | null,
+  groups?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        contacts?: string | null,
+        owner?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    is_private?: boolean | null
+  }[] | null,
+  lists?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        contacts?: string | null,
+        owner?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    is_private?: boolean | null
+  }[] | null,
+  handles?: {
+    handle?: string | null,
+    source?: string | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByAccounts
+
+`contacts.listByAccounts`
+
+Lists the contacts associated with an Account Required scope: `contacts:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.contacts.listByAccounts({ account_id: 'acc_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account ID. Alternatively, you can supply the account domain or external ID as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `sort_by` | `string` | No | Field used to sort the contacts. Either `created_at` or `updated_at`. |
+| `sort_order` | `asc \| desc` | No | Order by which results should be sorted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      notes?: string | null,
+      conversations?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  avatar_url?: string | null,
+  links?: string[] | null,
+  groups?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        contacts?: string | null,
+        owner?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    is_private?: boolean | null
+  }[] | null,
+  lists?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        contacts?: string | null,
+        owner?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    is_private?: boolean | null
+  }[] | null,
+  handles?: {
+    handle?: string | null,
+    source?: string | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByContactLists
+
+`contacts.listByContactLists`
+
+List the contacts belonging to the requested contact list. Required scope: `contacts:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.contacts.listByContactLists({ contact_list_id: 'lct_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_list_id` | `string` | Yes | The contact list ID |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      notes?: string | null,
+      conversations?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  avatar_url?: string | null,
+  links?: string[] | null,
+  groups?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        contacts?: string | null,
+        owner?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    is_private?: boolean | null
+  }[] | null,
+  lists?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        contacts?: string | null,
+        owner?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    is_private?: boolean | null
+  }[] | null,
+  handles?: {
+    handle?: string | null,
+    source?: string | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByTeammates
+
+`contacts.listByTeammates`
+
+List the contacts of a teammate. Required scope: `contacts:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.contacts.listByTeammates({ teammate_id: 'tea_37j' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teammate_id` | `string` | Yes | The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+| `q` | `string` | No | [Search query object](https://dev.frontapp.com/docs/query-object-q) with the optional properties `updated_after` and `updated_before`, whose value should be a timestamp in seconds with up to 3 decimal places. |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+| `sort_by` | `string` | No | Field used to sort the contacts. Either `created_at` or `updated_at`. |
+| `sort_order` | `asc \| desc` | No | Order by which results should be sorted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      notes?: string | null,
+      conversations?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  avatar_url?: string | null,
+  links?: string[] | null,
+  groups?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        contacts?: string | null,
+        owner?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    is_private?: boolean | null
+  }[] | null,
+  lists?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        contacts?: string | null,
+        owner?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    is_private?: boolean | null
+  }[] | null,
+  handles?: {
+    handle?: string | null,
+    source?: string | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByTeams
+
+`contacts.listByTeams`
+
+List the contacts of a team (workspace). Required scope: `contacts:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.contacts.listByTeams({ team_id: 'tim_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team ID |
+| `q` | `string` | No | [Search query object](https://dev.frontapp.com/docs/query-object-q) with the optional properties `updated_after` and `updated_before`, whose value should be a timestamp in seconds with up to 3 decimal places. |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+| `sort_by` | `string` | No | Field used to sort the contacts. Either `created_at` or `updated_at`. |
+| `sort_order` | `asc \| desc` | No | Order by which results should be sorted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      notes?: string | null,
+      conversations?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  avatar_url?: string | null,
+  links?: string[] | null,
+  groups?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        contacts?: string | null,
+        owner?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    is_private?: boolean | null
+  }[] | null,
+  lists?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        contacts?: string | null,
+        owner?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    is_private?: boolean | null
+  }[] | null,
+  handles?: {
+    handle?: string | null,
+    source?: string | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFields
+
+`contacts.listCustomFields`
+
+Lists the custom fields that can be attached to a Contact. Required scope: `custom_fields:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.contacts.listCustomFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  values?: {
+    value?: string | null,
+    label?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`contacts.merge`
+
+Merges the contacts specified into a single contact, deleting the merged-in contacts. If a target contact ID is supplied, the other contacts will be merged into that one. Otherwise, some contact in the contact ID list will be treated as the target contact. Merge conflicts will be resolved in the following ways: * name will prioritize manually-updated and non-private contact names * descriptions will be concatenated and separated by newlines in order from oldest to newest with the (optional) target contact's description first * all handles, groups, links, and notes will be preserved * other conflicts will use the most recently updated contact's value Required scope: `contacts:write`
+
+**Risk:** `destructive`
+
+```ts
+await corsair.front.api.contacts.merge({
+	contact_ids: ['crd_123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_contact_id` | `string` | No | Optional contact ID to merge the other contacts into. |
+| `contact_ids` | `string[]` | Yes | Array of all the contact IDs of the contacts to be merged. If a target contact id is provided and that contact id is not in this array, the length of this array must be between 1 and 49. If no target contact id is provided or it is contained in this array, the length must be between 2 and 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the contact |
+| `name` | `string \| null` | No | Contact name |
+| `description` | `string \| null` | No | Contact description |
+| `avatar_url` | `string \| null` | No | URL of the contact's avatar |
+| `links` | `string[] \| null` | No | List of all the links of the contact |
+| `groups` | `object[] \| null` | No | List of the groups the contact belongs to. ⚠️ Deprecated. use `lists` instead. |
+| `lists` | `object[] \| null` | No | List of the contact lists the contact belongs to. |
+| `handles` | `object[] \| null` | No | List of the handles and sources with which the contact is reachable. |
+| `custom_fields` | `object \| null` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+| `is_private` | `boolean \| null` | No | Whether or not the contact is individual |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    notes?: string | null,
+    conversations?: string | null,
+    owner?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      contacts?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      contacts?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  is_private?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="handles full type">
+
+```text
+{
+  handle?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeManyByAccounts
+
+`contacts.removeManyByAccounts`
+
+Removes a list of contacts from an Account Required scope: `accounts:write`
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.front.api.contacts.removeManyByAccounts({
+	account_id: 'acc_123',
+	contact_ids: ['crd_123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account ID. Alternatively, you can supply the account domain or external ID as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+| `contact_ids` | `string[]` | Yes | The contact IDs to include. Alternatively, you can supply the contact source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## removeManyByContactGroups
+
+`contacts.removeManyByContactGroups`
+
+Remove contacts from the requested group. &gt; ⚠️ Deprecated endpoint &gt; &gt; This endpoint has been deprecated. Please use the compatible contact list endpoints instead. &gt; - `DELETE /contact_lists/{contact_list_id}/contacts`. Required scope: `contacts:write`
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.front.api.contacts.removeManyByContactGroups({
+	contact_group_id: 'grp_3qhl',
+	contact_ids: ['crd_123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_group_id` | `string` | Yes | The contact group ID |
+| `contact_ids` | `string[]` | Yes | List of IDs of the contacts to remove from the requested contact list. Alternatively, you can supply the contact source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## removeManyByContactLists
+
+`contacts.removeManyByContactLists`
+
+Remove contacts from the requested contact list. Required scope: `contacts:write`
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.front.api.contacts.removeManyByContactLists({
+	contact_list_id: 'lct_3qhl',
+	contact_ids: ['crd_123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_list_id` | `string` | Yes | The contact list ID |
+| `contact_ids` | `string[]` | Yes | List of IDs of the contacts to remove from the requested contact list. Alternatively, you can supply the contact source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Updates a contact. Required scope: `contacts:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.contacts.update({ contact_id: 'crd_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | The contact ID. Alternatively, you can supply the contact's source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+| `name` | `string` | No | Contact name |
+| `description` | `string` | No | Contact description |
+| `avatar` | `string \| object \| custom` | No | Binary data of avatar. Must use `Content-Type: multipart/form-data` if specified. See [example](https://gist.github.com/hdornier/e04d04921032e98271f46ff8a539a4cb) or read more about [Attachments](https://dev.frontapp.com/docs/attachments-1). Max 25 MB. |
+| `links` | `string[]` | No | List of all the links of the contact |
+| `group_names` | `string[]` | No | List of all the group names the contact belongs to. It will automatically create missing groups. ⚠️ Deprecated. Use `list_names` instead. |
+| `list_names` | `string[]` | No | List of all the contact list names the contact belongs to. It will automatically create missing groups |
+| `custom_fields` | `object` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+

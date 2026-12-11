@@ -1,0 +1,172 @@
+---
+title: "Codemagic API: Audit Log"
+sidebarTitle: "Audit Log"
+description: "Codemagic API reference for Audit Log: 4 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteConnector
+
+`auditLog.deleteConnector`
+
+Turns off the team's Audit Log Connector and deletes its settings, including the AWS credentials it wrote with.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.auditLog.deleteConnector({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`auditLog.download`
+
+Downloads the team's audit log as CSV: who did what, and when, in the team.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.auditLog.download({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getConnector
+
+`auditLog.getConnector`
+
+Returns the team's Audit Log Connector settings: whether it is on, the AWS S3 bucket and access key id it writes to (never the secret key), and the last sync result.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.auditLog.getConnector({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enabled?: boolean | null,
+  aws_bucket_name?: string | null | null,
+  aws_access_key_id?: string | null | null,
+  last_sync_result?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConnector
+
+`auditLog.updateConnector`
+
+Sets the team's Audit Log Connector: Codemagic writes the audit log to the AWS S3 bucket with the AWS access key id and secret key given. The secret key is a credential, so this is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.auditLog.updateConnector({
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	aws_bucket_name: 'acme-codemagic-audit-log',
+	aws_access_key_id: 'AKIAIOSFODNN7EXAMPLE',
+	aws_secret_key: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `aws_bucket_name` | `string` | Yes | — |
+| `aws_access_key_id` | `string` | Yes | — |
+| `aws_secret_key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enabled?: boolean | null,
+  aws_bucket_name?: string | null | null,
+  aws_access_key_id?: string | null | null,
+  last_sync_result?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

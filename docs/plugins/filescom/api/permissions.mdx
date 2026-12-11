@@ -1,0 +1,180 @@
+---
+title: "Files.com API: Permissions"
+sidebarTitle: "Permissions"
+description: "Files.com API reference for Permissions: 3 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`permissions.create`
+
+Create Permission (POST /api/rest/v1/permissions).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.permissions.create({ path: 'Project Alpha/Reports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Folder path |
+| `group_id` | `number` | No | Group ID. Provide `group_name` or `group_id` |
+| `group_ids` | `string` | No | Group IDs when the Permission requires membership in every listed group. If sent as a string, it should be comma-delimited. |
+| `permission` | `string` | No | Permission type. Can be `admin`, `full`, `readonly`, `writeonly`, `list`, or `history` |
+| `recursive` | `boolean` | No | Apply to subfolders recursively? Must be true for `admin` Permissions. |
+| `partner_id` | `number` | No | Partner ID if this Permission belongs to a partner. |
+| `user_id` | `number` | No | User ID. Provide `username` or `user_id` |
+| `username` | `string` | No | User username. Provide `username` or `user_id` |
+| `group_name` | `string` | No | Group name. Provide `group_name` or `group_id` |
+| `site_id` | `number` | No | Site ID. If not provided, will default to current site. Used when creating a permission for a child site. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Permission ID |
+| `path` | `string \| null` | No | Folder path |
+| `user_id` | `number \| null` | No | User ID |
+| `username` | `string \| null` | No | Username (if applicable) |
+| `group_id` | `number \| null` | No | Group ID |
+| `group_name` | `string \| null` | No | Group name (if applicable) |
+| `group_ids` | `number[] \| null` | No | Group IDs when this Permission requires membership in every listed group. |
+| `group_names` | `string[] \| null` | No | Group names when this permission requires multiple groups |
+| `partner_id` | `number \| null` | No | Partner ID (if applicable) |
+| `partner_name` | `string \| null` | No | Partner name (if applicable) |
+| `permission` | `string \| null` | No | Permission type. See the table referenced in the documentation for an explanation of each permission. |
+| `recursive` | `boolean \| null` | No | Whether this Permission applies to subfolders. Must be true for `admin` Permissions. |
+| `site_id` | `number \| null` | No | Site ID |
+
+
+
+---
+
+## delete
+
+`permissions.delete`
+
+Delete Permission (DELETE /api/rest/v1/permissions/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.permissions.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Permission ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`permissions.list`
+
+List Permissions (GET /api/rest/v1/permissions).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.permissions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `site_id`, `group_id`, `path`, `user_id`, `partner_id` or `id`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `path`, `group_id`, `partner_id` or `user_id`. Valid field combinations are `[ group_id, path ]`, `[ partner_id, path ]`, `[ user_id, path ]`, `[ user_id, group_id ]`, `[ user_id, group_id, path ]`, `[ user_id, group_id, partner_id ]` or `[ user_id, group_id, partner_id, path ]`. |
+| `filter_prefix` | `object` | No | If set, return records where the specified field is prefixed by the supplied value. Valid fields are `path`. |
+| `path` | `string` | No | Permission path. If provided, will scope all permissions(including upward) to this path. |
+| `include_groups` | `boolean` | No | If searching by user or group, also include user's permissions that are inherited from its groups? |
+| `group_id` | `string` | No | — |
+| `partner_id` | `string` | No | — |
+| `user_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_prefix full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  path?: string | null,
+  user_id?: number | null,
+  username?: string | null,
+  group_id?: number | null,
+  group_name?: string | null,
+  group_ids?: number[] | null,
+  group_names?: string[] | null,
+  partner_id?: number | null,
+  partner_name?: string | null,
+  permission?: string | null,
+  recursive?: boolean | null,
+  site_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

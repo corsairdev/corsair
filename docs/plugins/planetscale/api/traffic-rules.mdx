@@ -1,0 +1,125 @@
+---
+title: "PlanetScale API: Traffic Rules"
+sidebarTitle: "Traffic Rules"
+description: "PlanetScale API reference for Traffic Rules: 2 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`trafficRules.create`
+
+Create a traffic rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.planetscale.api.trafficRules.create({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	budget_id: '34rbgzmvgb9m',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `budget_id` | `string` | Yes | The ID of the traffic budget |
+| `kind` | `match \| each` | No | Kind of rule |
+| `keyspace` | `string` | No | The keyspace to apply a query pattern rule to |
+| `fingerprint` | `string` | No | Query pattern fingerprint to apply rule to |
+| `tags` | `string[]` | No | Optional array of tags for this rule. Rules with kind each take exactly one tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the traffic rule |
+| `kind` | `string \| null` | No | The kind of rule |
+| `tags` | `object[] \| null` | No | — |
+| `fingerprint` | `string \| null \| null` | No | The query fingerprint targeted by this rule |
+| `keyspace` | `string \| null \| null` | No | The keyspace of the fingerprint |
+| `actor` | `object \| null` | No | — |
+| `syntax_highlighted_sql` | `string \| null` | No | Syntax highlighted SQL for rules with SQL keys |
+| `created_at` | `string \| null` | No | When the rule was created |
+| `updated_at` | `string \| null` | No | When the rule was updated |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  key_id?: string | null,
+  key?: string | null,
+  value?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`trafficRules.delete`
+
+Delete a traffic rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planetscale.api.trafficRules.delete({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	budget_id: '34rbgzmvgb9m',
+	id: '34rbgzmvgb9m',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `budget_id` | `string` | Yes | The ID of the traffic budget |
+| `id` | `string` | Yes | The ID of the traffic rule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PlanetScale accepted the call; it answered with no body. |
+
+
+
+---
+

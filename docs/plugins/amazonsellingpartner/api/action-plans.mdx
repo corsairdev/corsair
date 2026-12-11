@@ -1,0 +1,506 @@
+---
+title: "Amazon Selling Partner API: Action Plans"
+sidebarTitle: "Action Plans"
+description: "Amazon Selling Partner API reference for Action Plans: 3 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createActionPlan
+
+`actionPlans.createActionPlan`
+
+Creates an action plan from a template. Use `mode=PREVIEW` to return the plan without creating or executing it. Omit `mode` to create the plan and submit it for execution. Query: mode, locale. Body: planTemplateId (required), actionItem, inputs. Without mode=PREVIEW it submits the plan and Amazon runs its actions on the seller's account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.actionPlans.createActionPlan({
+	planTemplateId: 'CROSS_STORE_EXPANSION_FBA',
+	actionItem: {
+		actionItemId: 'ebf5caf1-8cfb-43bd-a13b-ef91bdb0d930',
+		resolution: {
+			definition: { resolutionDefinitionId: 'CROSS_STORE_EXPANSION_FBA' },
+		},
+	},
+	inputs: {
+		sourceMarketplaceId: {
+			value: ['A1PA6795UKMFR9'],
+		},
+		targetMarketplaceId: {
+			value: ['A13V1IB3VIYZZH'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `PREVIEW` | No | The mode of operation. Set `PREVIEW` to return the plan without creating or executing it. Omit `mode` to create the plan and submit it for execution. |
+| `locale` | `string` | No | The locale for localized content, as an ISO 639 language code and ISO 3166 country code separated by a hyphen. Defaults to `en-US`. |
+| `planTemplateId` | `string` | Yes | The plan template to instantiate. |
+| `actionItem` | `object` | No | The action item this plan addresses. When provided, inputs may be prepopulated from the action item context. |
+| `inputs` | `object` | No | Input values for the plan, keyed by name. Each entry is an object with a `value` property containing an array of strings. |
+
+<AccordionGroup>
+<Accordion title="actionItem full type">
+
+```text
+{
+  actionItemId: string,
+  resolution: {
+    definition: {
+      resolutionDefinitionId: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="inputs full type">
+
+```text
+Record<string, {
+  value: string[]
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `object \| null` | No | The action plan. |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  actionPlanId?: string | null,
+  type?: {
+    definition?: {
+      displayName?: {
+        text?: string | null,
+        locale?: string | null
+      } | null,
+      inputs?: Record<string, {
+        displayName?: {
+          text?: string | null,
+          locale?: string | null
+        } | null
+      }> | null,
+      planDefinitionId?: string | null
+    } | null
+  } | null,
+  references?: {
+    actionItems?: {
+      actionItemId?: string | null,
+      resolution?: {
+        definition?: {
+          resolutionDefinitionId?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  status?: string[] | null,
+  inputs?: Record<string, {
+    value?: string[] | null
+  }> | null,
+  createdDate?: string | null,
+  lastUpdatedDate?: string | null,
+  acceptedDate?: string | null,
+  completedDate?: string | null,
+  steps?: {
+    stepId?: string | null,
+    mode?: string | null,
+    definition?: {
+      displayName?: {
+        text?: string | null,
+        locale?: string | null
+      } | null,
+      inputs?: Record<string, {
+        displayName?: {
+          text?: string | null,
+          locale?: string | null
+        } | null
+      }> | null,
+      outputs?: Record<string, {
+        displayName?: {
+          text?: string | null,
+          locale?: string | null
+        } | null
+      }> | null,
+      stepDefinitionId?: string | null
+    } | null,
+    description?: {
+      text?: string | null,
+      locale?: string | null
+    } | null,
+    dependencies?: string[] | null,
+    status?: string[] | null,
+    lastUpdatedDate?: string | null,
+    completedDate?: string | null,
+    inputs?: Record<string, {
+      value?: string[] | null
+    }> | null,
+    outputs?: Record<string, {
+      value?: string[] | null
+    }> | null,
+    startedDate?: string | null
+  }[] | null,
+  startedDate?: string | null,
+  displayName?: {
+    text?: string | null,
+    locale?: string | null
+  } | null,
+  actionItems?: {
+    type?: {
+      classifications?: string[] | null,
+      definition?: {
+        typeDefinitionId?: string | null,
+        displayName?: {
+          text?: string | null,
+          locale?: string | null
+        } | null
+      } | null
+    } | null,
+    description?: {
+      text?: string | null,
+      locale?: string | null
+    } | null,
+    references?: {
+      steps?: {
+        stepId?: string | null,
+        attributeNames?: string[] | null
+      }[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getActionPlan
+
+`actionPlans.getActionPlan`
+
+Returns an action plan by ID. Use `includedData=steps` to include the plan's steps with their resolved input and output values. Query: locale, includedData.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.actionPlans.getActionPlan({ actionPlanId: 'e5f6a7b8-89ab-cdef-0123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionPlanId` | `string` | Yes | The unique identifier of the action plan (UUID). |
+| `locale` | `string` | No | The locale for localized content, as an ISO 639 language code and ISO 3166 country code separated by a hyphen. Defaults to `en-US`. |
+| `includedData` | `steps[]` | No | Additional data to include in the response. Include `steps` to include the plan's steps with their resolved input and output values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `object \| null` | No | The action plan. |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  actionPlanId?: string | null,
+  type?: {
+    definition?: {
+      displayName?: {
+        text?: string | null,
+        locale?: string | null
+      } | null,
+      inputs?: Record<string, {
+        displayName?: {
+          text?: string | null,
+          locale?: string | null
+        } | null
+      }> | null,
+      planDefinitionId?: string | null
+    } | null
+  } | null,
+  references?: {
+    actionItems?: {
+      actionItemId?: string | null,
+      resolution?: {
+        definition?: {
+          resolutionDefinitionId?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  status?: string[] | null,
+  inputs?: Record<string, {
+    value?: string[] | null
+  }> | null,
+  createdDate?: string | null,
+  lastUpdatedDate?: string | null,
+  acceptedDate?: string | null,
+  completedDate?: string | null,
+  steps?: {
+    stepId?: string | null,
+    mode?: string | null,
+    definition?: {
+      displayName?: {
+        text?: string | null,
+        locale?: string | null
+      } | null,
+      inputs?: Record<string, {
+        displayName?: {
+          text?: string | null,
+          locale?: string | null
+        } | null
+      }> | null,
+      outputs?: Record<string, {
+        displayName?: {
+          text?: string | null,
+          locale?: string | null
+        } | null
+      }> | null,
+      stepDefinitionId?: string | null
+    } | null,
+    description?: {
+      text?: string | null,
+      locale?: string | null
+    } | null,
+    dependencies?: string[] | null,
+    status?: string[] | null,
+    lastUpdatedDate?: string | null,
+    completedDate?: string | null,
+    inputs?: Record<string, {
+      value?: string[] | null
+    }> | null,
+    outputs?: Record<string, {
+      value?: string[] | null
+    }> | null,
+    startedDate?: string | null
+  }[] | null,
+  startedDate?: string | null,
+  displayName?: {
+    text?: string | null,
+    locale?: string | null
+  } | null,
+  actionItems?: {
+    type?: {
+      classifications?: string[] | null,
+      definition?: {
+        typeDefinitionId?: string | null,
+        displayName?: {
+          text?: string | null,
+          locale?: string | null
+        } | null
+      } | null
+    } | null,
+    description?: {
+      text?: string | null,
+      locale?: string | null
+    } | null,
+    references?: {
+      steps?: {
+        stepId?: string | null,
+        attributeNames?: string[] | null
+      }[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActionPlans
+
+`actionPlans.listActionPlans`
+
+Returns a paginated list of the seller's action plans, sorted newest first by `createdDate`. Multiple filters are combined with a logical AND. Multiple values in a single filter are combined with a logical OR. Query: statuses, planTemplateIds, actionItemIds, createdAfter, createdBefore, pageSize, pageToken, locale, includedData.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.actionPlans.listActionPlans({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statuses` | `(DRAFT \| PENDING_SELLING_PARTNER \| PROCESSING \| DONE \| CANCELLED \| PARTIAL)[]` | No | Filters by plan status. |
+| `planTemplateIds` | `string[]` | No | Filters by plan template IDs. Multiple values allowed. |
+| `actionItemIds` | `string[]` | No | Filters by associated action item IDs. Multiple values allowed. |
+| `createdAfter` | `string` | No | Plans created at or after this timestamp. Timestamp is in ISO 8601 format. |
+| `createdBefore` | `string` | No | Plans created at or before this timestamp. Timestamp is in ISO 8601 format. |
+| `pageSize` | `number` | No | Maximum number of results per page. |
+| `pageToken` | `string` | No | A token to retrieve a specific page of results. Pass the `nextToken` value from a previous response. Note: The `previousToken` value is not yet supported. |
+| `locale` | `string` | No | The locale for localized content, as an ISO 639 language code and ISO 3166 country code separated by a hyphen. Defaults to `en-US`. |
+| `includedData` | `(steps \| refinements)[]` | No | Additional data to return in the response. Specify `steps` to return each plan's steps with their resolved input and output values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionPlans` | `object[] \| null` | No | The action plans matching the query. Steps are omitted by default. |
+| `numberOfResults` | `number \| null` | No | The total number of action plans matching the query. |
+| `refinements` | `object \| null` | No | Search refinements for progressive filtering. Returned only when `includedData` contains `refinements`. This value is not yet supported. |
+| `pagination` | `object \| null` | No | Pagination metadata. |
+
+<AccordionGroup>
+<Accordion title="actionPlans full type">
+
+```text
+{
+  actionPlanId?: string | null,
+  type?: {
+    definition?: {
+      displayName?: {
+        text?: string | null,
+        locale?: string | null
+      } | null,
+      inputs?: Record<string, {
+        displayName?: {
+          text?: string | null,
+          locale?: string | null
+        } | null
+      }> | null,
+      planDefinitionId?: string | null
+    } | null
+  } | null,
+  references?: {
+    actionItems?: {
+      actionItemId?: string | null,
+      resolution?: {
+        definition?: {
+          resolutionDefinitionId?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  status?: string[] | null,
+  inputs?: Record<string, {
+    value?: string[] | null
+  }> | null,
+  createdDate?: string | null,
+  lastUpdatedDate?: string | null,
+  acceptedDate?: string | null,
+  completedDate?: string | null,
+  steps?: {
+    stepId?: string | null,
+    mode?: string | null,
+    definition?: {
+      displayName?: {
+        text?: string | null,
+        locale?: string | null
+      } | null,
+      inputs?: Record<string, {
+        displayName?: {
+          text?: string | null,
+          locale?: string | null
+        } | null
+      }> | null,
+      outputs?: Record<string, {
+        displayName?: {
+          text?: string | null,
+          locale?: string | null
+        } | null
+      }> | null,
+      stepDefinitionId?: string | null
+    } | null,
+    description?: {
+      text?: string | null,
+      locale?: string | null
+    } | null,
+    dependencies?: string[] | null,
+    status?: string[] | null,
+    lastUpdatedDate?: string | null,
+    completedDate?: string | null,
+    inputs?: Record<string, {
+      value?: string[] | null
+    }> | null,
+    outputs?: Record<string, {
+      value?: string[] | null
+    }> | null,
+    startedDate?: string | null
+  }[] | null,
+  startedDate?: string | null,
+  displayName?: {
+    text?: string | null,
+    locale?: string | null
+  } | null,
+  actionItems?: {
+    type?: {
+      classifications?: string[] | null,
+      definition?: {
+        typeDefinitionId?: string | null,
+        displayName?: {
+          text?: string | null,
+          locale?: string | null
+        } | null
+      } | null
+    } | null,
+    description?: {
+      text?: string | null,
+      locale?: string | null
+    } | null,
+    references?: {
+      steps?: {
+        stepId?: string | null,
+        attributeNames?: string[] | null
+      }[] | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refinements full type">
+
+```text
+Record<string, {
+  displayName?: string | null,
+  count?: number | null,
+  value?: string | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null,
+  previousToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

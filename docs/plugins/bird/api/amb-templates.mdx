@@ -1,0 +1,875 @@
+---
+title: "Bird API: Amb Templates"
+sidebarTitle: "Amb Templates"
+description: "Bird API reference for Amb Templates: 6 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`ambTemplates.get`
+
+Get an Apple Messages template.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambTemplates.get({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's ID (`amt_…`) or slug. Built-in templates use a `bird_` slug. Write operations accept workspace templates because built-in templates are read-only. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null \| null` | No | The workspace that owns the template. Null for a built-in `system` template. |
+| `slug` | `string \| null` | No | The immutable handle used to address and send the template. A built-in template's slug starts with `bird_`. |
+| `name` | `string \| null` | No | The template's display name. It defaults to the slug and can be changed on workspace templates. |
+| `description` | `string \| null \| null` | No | What the template is for. Null if it has no description. |
+| `scope` | `string \| null` | No | Whether the template is one of our built-in templates (`system`) or one your workspace created (`workspace`). |
+| `status` | `string \| null` | No | Where the template stands as a whole. The same five states on every channel. - `draft`: nothing has ever gone live. - `pending`: nothing is live and at least one language is in review. - `active`: at least one language is live, so something can be sent. - `rejected`: it was reviewed and every language was refused. - `inactive`: nothing is live and nothing is in review, so content was withdrawn or was blocked before anything went live. A template with one language live is `active` even while another is still drafted or refused. Read `languages` for the state of each language and its reason. Which values a channel reports follows its review model. A channel whose content a third party reviews uses all five. On email and SMS, where content goes live on publish, a template is `draft`, `active` or `inactive`, and `pending` and `rejected` are reserved for the review stage coming to both, so a template reaching either is not a breaking change. |
+| `category` | `string \| null` | No | Why messages use this template, fixed at creation. On Apple Messages the category describes intent and becomes the message's reporting `category`; it grants and restricts nothing. Use `marketing` for promotions and `transactional` for service messages. |
+| `content_kind` | `string \| null` | No | Derived message classification for filtering and statistics. Send requests use the `text`, `rich_link` and `interactive` keys. `apple_pay` and `authenticate` appear on existing messages. Sends do not accept them. A sign-in message template has the kind `authenticate`, and an Apple Pay message template has the kind `apple_pay`. - text: Text, optionally with a subject. - attachment: One or more files, images, audio clips, or videos. - rich_link: A link with a preview card. - quick_reply: Two to five reply choices. - list_picker: A grouped menu of choices. - time_picker: Appointment time slots; a reply may contain only a selected label. - form: A multi-page form. - imessage_app: A custom iMessage app interaction on a compatible device. - interactive: An opaque interactive reference whose subtype is unknown. - apple_pay: An Apple Pay request, the customer's response to one, or an Apple Pay message template. Apple Pay requests are in preview. - authenticate: A sign-in request, the customer's response to one, or a sign-in message template. |
+| `customize_before_use` | `boolean \| null` | No | Whether this built-in template holds sample business details, such as a store location or product images, that must be replaced before it can be sent. Sending it returns `422`; duplicate it into your workspace and customize the copy. Always false on workspace templates. |
+| `draft_version_id` | `string \| null \| null` | No | The permanent editable draft version. Null for a built-in template. |
+| `live_version_id` | `string \| null \| null` | No | The version sends resolve to, or null before a workspace template is first published. A built-in template points to a synthetic published version that projects its current catalogue content. |
+| `published_version_id` | `string \| null \| null` | No | Deprecated. Use `live_version_id`, which carries the same value. |
+| `revision` | `number \| null \| null` | No | The draft revision to use for concurrent-edit checks. Null for a built-in template. |
+| `languages` | `object \| null` | No | Each language the template has, keyed by canonical BCP-47 tag, with its live state and whether the draft contains unpublished changes. Content is available from version reads. |
+| `default_language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `available_languages` | `string[] \| null` | No | Languages the live version can currently send. Empty before first publication. |
+| `on_missing_language` | `string \| null` | No | How a send handles a requested language that the live version does not have. |
+| `language_source_required` | `boolean \| null` | No | Whether each send must name a language instead of using the live version's default. |
+| `last_submitted_at` | `string \| null \| null` | No | When the template was last published. Null before first publication and for built-in templates. |
+| `created_at` | `string \| null \| null` | No | When the template was created. Null for built-in templates. |
+| `updated_at` | `string \| null \| null` | No | When the template was last modified. Null for built-in templates. |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  status?: string | null,
+  draft?: boolean | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`ambTemplates.getVersion`
+
+Get an Apple Messages template version.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambTemplates.getVersion({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'amv_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's ID (`amt_…`) or slug. |
+| `version_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `template_id` | `string \| null` | No | — |
+| `version_number` | `number \| null \| null` | No | Sequential publication number. Null for the draft; a built-in template reports 1. |
+| `status` | `string \| null` | No | Whether the version is the editable draft or published. Published workspace versions are immutable and remain `published` after a later version goes live. A built-in template's synthetic published version projects the current catalogue entry. |
+| `revision` | `number \| null` | No | The version revision. A draft revision advances with each metadata or content change. Published workspace versions are frozen; a built-in template's synthetic version reports 0. |
+| `variables` | `object[] \| null` | No | Variables inferred from the version's content. Every language in a publishable Apple Messages version uses the same set. Built-in templates may apply additional typed constraints described by each variable. |
+| `languages` | `object \| null` | No | Full content for each language, keyed by canonical BCP-47 tag. |
+| `default_language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `created_at` | `string \| null \| null` | No | When the version was created. Null for a built-in template's synthetic version. |
+| `published_at` | `string \| null \| null` | No | When the version was published. Null for the draft and for a built-in template's synthetic version. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  key?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  constraint?: string | null,
+  sensitive?: boolean | null,
+  system?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  text?: any | {
+    attachments?: any | null
+  } | null,
+  rich_link?: {
+    rich_link_data?: {
+      url?: string | null,
+      title?: string | null,
+      assets?: {
+        image?: {
+          source_url?: string | null,
+          mime_type?: string | null,
+          layout?: string | null
+        } | null,
+        video?: {
+          url?: string | null,
+          mime_type?: string | null
+        } | null
+      } | null
+    } | null,
+    rich_link_construct?: {
+      url?: string | null,
+      store_region?: string | null
+    } | null
+  } | null,
+  interactive?: {
+    received_message?: {
+      title?: string | null,
+      subtitle?: string | null,
+      style?: string | null,
+      image_identifier?: string | null,
+      image_title?: string | null,
+      image_subtitle?: string | null,
+      secondary_subtitle?: string | null,
+      tertiary_subtitle?: string | null
+    } | null,
+    reply_message?: {
+      title?: string | null,
+      subtitle?: string | null,
+      style?: string | null,
+      image_identifier?: string | null,
+      image_title?: string | null,
+      image_subtitle?: string | null,
+      secondary_subtitle?: string | null,
+      tertiary_subtitle?: string | null
+    } | null,
+    session_identifier?: string | null,
+    request_identifier?: string | null,
+    images?: {
+      identifier?: string | null,
+      source_url?: string | null,
+      description?: string | null
+    }[] | null,
+    quick_reply?: {
+      summary_text?: string | null,
+      items?: {
+        identifier?: string | null,
+        title?: string | null
+      }[] | null
+    } | null,
+    list_picker?: {
+      sections?: {
+        title?: string | null,
+        order?: number | null | null,
+        items?: {
+          identifier?: string | null,
+          title?: string | null,
+          subtitle?: string | null | null,
+          image_identifier?: string | null | null,
+          order?: number | null
+        }[] | null,
+        multiple_selection?: boolean | null
+      }[] | null
+    } | null,
+    event?: {
+      identifier?: string | null,
+      location?: {
+        title?: string | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        coordinates?: string | null,
+        radius?: number | null
+      } | null,
+      timezone_offset?: number | null,
+      timezone?: string | null,
+      timeslots?: {
+        identifier?: string | null,
+        start_at?: string | null,
+        duration_seconds?: number | null
+      }[] | null,
+      image_identifier?: string | null,
+      title?: string | null
+    } | null,
+    dynamic?: {
+      data?: {
+        start_page_identifier?: string | null,
+        private?: boolean | null,
+        show_summary?: boolean | null,
+        splash?: {
+          header?: string | null,
+          splash_text?: string | null,
+          button_title?: string | null,
+          image_identifier?: string | null
+        } | null,
+        pages?: (
+          {
+            page_identifier?: string | null,
+            type?: string & string | null,
+            title?: string | null,
+            subtitle?: string | null,
+            next_page_identifier?: string | null,
+            submit_form?: boolean | null,
+            multiple_selection?: boolean | null,
+            items?: {
+              identifier?: string | null,
+              title?: string | null,
+              value?: string | null,
+              image_identifier?: string | null,
+              next_page_identifier?: string | null
+            }[] | null
+          } | {
+            page_identifier?: string | null,
+            type?: string & string | null,
+            title?: string | null,
+            subtitle?: string | null,
+            next_page_identifier?: string | null,
+            submit_form?: boolean | null,
+            picker_title?: string | null,
+            selected_item_index?: number | null,
+            items?: {
+              identifier?: string | null,
+              title?: string | null,
+              value?: string | null
+            }[] | null
+          } | {
+            page_identifier?: string | null,
+            type?: string & string | null,
+            title?: string | null,
+            subtitle?: string | null,
+            next_page_identifier?: string | null,
+            submit_form?: boolean | null,
+            hint_text?: string | null,
+            options?: {
+              date_format?: string | null,
+              start_date?: string | null,
+              maximum_date?: string | null,
+              minimum_date?: string | null,
+              label_text?: string | null
+            } | null
+          } | {
+            page_identifier?: string | null,
+            type?: string & string | null,
+            title?: string | null,
+            subtitle?: string | null,
+            next_page_identifier?: string | null,
+            submit_form?: boolean | null,
+            hint_text?: string | null,
+            options?: {
+              regex?: string | null,
+              placeholder?: string | null,
+              required?: boolean | null,
+              input_type?: string | null,
+              label_text?: string | null,
+              prefix_text?: string | null,
+              maximum_character_count?: number | null,
+              keyboard_type?: string | null,
+              text_content_type?: string | null
+            } | null
+          }
+        )[] | null
+      } | null
+    } | null,
+    imessage_app?: {
+      app_id?: string | null,
+      app_name?: string | null,
+      bid?: string | null,
+      url?: string | null,
+      app_icon_source_url?: string | null,
+      use_live_layout?: boolean | null
+    } | null,
+    payment?: {
+      payment_id?: string | null
+    } | null,
+    authenticate?: {
+      authentication_id?: string | null
+    } | null
+  } | null,
+  sign_in?: {
+    received_message?: {
+      title?: string | null,
+      subtitle?: string | null,
+      style?: string | null,
+      image_identifier?: string | null,
+      image_title?: string | null,
+      image_subtitle?: string | null,
+      secondary_subtitle?: string | null,
+      tertiary_subtitle?: string | null
+    } | null,
+    reply_message?: {
+      title?: string | null,
+      subtitle?: string | null,
+      style?: string | null,
+      image_identifier?: string | null,
+      image_title?: string | null,
+      image_subtitle?: string | null,
+      secondary_subtitle?: string | null,
+      tertiary_subtitle?: string | null
+    } | null,
+    images?: {
+      identifier?: string | null,
+      source_url?: string | null,
+      description?: string | null
+    }[] | null,
+    confirmation_text?: string | null
+  } | null,
+  apple_pay?: {
+    received_message?: {
+      title?: string | null,
+      subtitle?: string | null,
+      image_identifier?: string | null
+    } | null,
+    reply_message?: {
+      title?: string | null
+    } | null,
+    images?: {
+      identifier?: string | null,
+      source_url?: string | null,
+      description?: string | null
+    }[] | null,
+    total_label?: string | null,
+    shipping_contact_fields?: string[] | null,
+    billing_contact_fields?: string[] | null,
+    fallback_url?: string | null
+  } | null,
+  revision?: number | null,
+  content_hash?: string | null,
+  updated_at?: string | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersionLanguage
+
+`ambTemplates.getVersionLanguage`
+
+Get an Apple Messages template version's language.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambTemplates.getVersionLanguage({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'amv_01krdgeqcxet5s7t44vh8rt9mg', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's ID (`amt_…`) or slug. |
+| `version_id` | `string` | Yes | — |
+| `language` | `string` | Yes | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `text` | `any \| object \| null` | No | Stored text and files. Includes its `{{ variable }}` placeholders. |
+| `rich_link` | `object \| null` | No | Stored link preview. Includes its `{{ variable }}` placeholders. |
+| `interactive` | `object \| null` | No | Stored interaction. Includes its `{{ variable }}` placeholders. |
+| `sign_in` | `object \| null` | No | Stored sign-in message. Includes its `{{ variable }}` placeholders. |
+| `apple_pay` | `object \| null` | No | Stored Apple Pay message. Includes its `{{ variable }}` placeholders. |
+| `revision` | `number \| null` | No | This language's revision counter, used for concurrent-edit checks on draft writes. |
+| `content_hash` | `string \| null` | No | A fingerprint of Apple Messages template content, prefixed with its algorithm. Compare it within this API version to identify the exact source without transferring it. |
+| `updated_at` | `string \| null \| null` | No | When this language was last saved. Null for a built-in template. |
+
+<AccordionGroup>
+<Accordion title="text full type">
+
+```text
+any | {
+  attachments?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rich_link full type">
+
+```text
+{
+  rich_link_data?: {
+    url?: string | null,
+    title?: string | null,
+    assets?: {
+      image?: {
+        source_url?: string | null,
+        mime_type?: string | null,
+        layout?: string | null
+      } | null,
+      video?: {
+        url?: string | null,
+        mime_type?: string | null
+      } | null
+    } | null
+  } | null,
+  rich_link_construct?: {
+    url?: string | null,
+    store_region?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="interactive full type">
+
+```text
+{
+  received_message?: {
+    title?: string | null,
+    subtitle?: string | null,
+    style?: string | null,
+    image_identifier?: string | null,
+    image_title?: string | null,
+    image_subtitle?: string | null,
+    secondary_subtitle?: string | null,
+    tertiary_subtitle?: string | null
+  } | null,
+  reply_message?: {
+    title?: string | null,
+    subtitle?: string | null,
+    style?: string | null,
+    image_identifier?: string | null,
+    image_title?: string | null,
+    image_subtitle?: string | null,
+    secondary_subtitle?: string | null,
+    tertiary_subtitle?: string | null
+  } | null,
+  session_identifier?: string | null,
+  request_identifier?: string | null,
+  images?: {
+    identifier?: string | null,
+    source_url?: string | null,
+    description?: string | null
+  }[] | null,
+  quick_reply?: {
+    summary_text?: string | null,
+    items?: {
+      identifier?: string | null,
+      title?: string | null
+    }[] | null
+  } | null,
+  list_picker?: {
+    sections?: {
+      title?: string | null,
+      order?: number | null | null,
+      items?: {
+        identifier?: string | null,
+        title?: string | null,
+        subtitle?: string | null | null,
+        image_identifier?: string | null | null,
+        order?: number | null
+      }[] | null,
+      multiple_selection?: boolean | null
+    }[] | null
+  } | null,
+  event?: {
+    identifier?: string | null,
+    location?: {
+      title?: string | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      coordinates?: string | null,
+      radius?: number | null
+    } | null,
+    timezone_offset?: number | null,
+    timezone?: string | null,
+    timeslots?: {
+      identifier?: string | null,
+      start_at?: string | null,
+      duration_seconds?: number | null
+    }[] | null,
+    image_identifier?: string | null,
+    title?: string | null
+  } | null,
+  dynamic?: {
+    data?: {
+      start_page_identifier?: string | null,
+      private?: boolean | null,
+      show_summary?: boolean | null,
+      splash?: {
+        header?: string | null,
+        splash_text?: string | null,
+        button_title?: string | null,
+        image_identifier?: string | null
+      } | null,
+      pages?: (
+        {
+          page_identifier?: string | null,
+          type?: string & string | null,
+          title?: string | null,
+          subtitle?: string | null,
+          next_page_identifier?: string | null,
+          submit_form?: boolean | null,
+          multiple_selection?: boolean | null,
+          items?: {
+            identifier?: string | null,
+            title?: string | null,
+            value?: string | null,
+            image_identifier?: string | null,
+            next_page_identifier?: string | null
+          }[] | null
+        } | {
+          page_identifier?: string | null,
+          type?: string & string | null,
+          title?: string | null,
+          subtitle?: string | null,
+          next_page_identifier?: string | null,
+          submit_form?: boolean | null,
+          picker_title?: string | null,
+          selected_item_index?: number | null,
+          items?: {
+            identifier?: string | null,
+            title?: string | null,
+            value?: string | null
+          }[] | null
+        } | {
+          page_identifier?: string | null,
+          type?: string & string | null,
+          title?: string | null,
+          subtitle?: string | null,
+          next_page_identifier?: string | null,
+          submit_form?: boolean | null,
+          hint_text?: string | null,
+          options?: {
+            date_format?: string | null,
+            start_date?: string | null,
+            maximum_date?: string | null,
+            minimum_date?: string | null,
+            label_text?: string | null
+          } | null
+        } | {
+          page_identifier?: string | null,
+          type?: string & string | null,
+          title?: string | null,
+          subtitle?: string | null,
+          next_page_identifier?: string | null,
+          submit_form?: boolean | null,
+          hint_text?: string | null,
+          options?: {
+            regex?: string | null,
+            placeholder?: string | null,
+            required?: boolean | null,
+            input_type?: string | null,
+            label_text?: string | null,
+            prefix_text?: string | null,
+            maximum_character_count?: number | null,
+            keyboard_type?: string | null,
+            text_content_type?: string | null
+          } | null
+        }
+      )[] | null
+    } | null
+  } | null,
+  imessage_app?: {
+    app_id?: string | null,
+    app_name?: string | null,
+    bid?: string | null,
+    url?: string | null,
+    app_icon_source_url?: string | null,
+    use_live_layout?: boolean | null
+  } | null,
+  payment?: {
+    payment_id?: string | null
+  } | null,
+  authenticate?: {
+    authentication_id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sign_in full type">
+
+```text
+{
+  received_message?: {
+    title?: string | null,
+    subtitle?: string | null,
+    style?: string | null,
+    image_identifier?: string | null,
+    image_title?: string | null,
+    image_subtitle?: string | null,
+    secondary_subtitle?: string | null,
+    tertiary_subtitle?: string | null
+  } | null,
+  reply_message?: {
+    title?: string | null,
+    subtitle?: string | null,
+    style?: string | null,
+    image_identifier?: string | null,
+    image_title?: string | null,
+    image_subtitle?: string | null,
+    secondary_subtitle?: string | null,
+    tertiary_subtitle?: string | null
+  } | null,
+  images?: {
+    identifier?: string | null,
+    source_url?: string | null,
+    description?: string | null
+  }[] | null,
+  confirmation_text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="apple_pay full type">
+
+```text
+{
+  received_message?: {
+    title?: string | null,
+    subtitle?: string | null,
+    image_identifier?: string | null
+  } | null,
+  reply_message?: {
+    title?: string | null
+  } | null,
+  images?: {
+    identifier?: string | null,
+    source_url?: string | null,
+    description?: string | null
+  }[] | null,
+  total_label?: string | null,
+  shipping_contact_fields?: string[] | null,
+  billing_contact_fields?: string[] | null,
+  fallback_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ambTemplates.list`
+
+List Apple Messages templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambTemplates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `system \| workspace` | No | Whether the template is one of our built-in templates (`system`) or one your workspace created (`workspace`). |
+| `category` | `transactional \| marketing` | No | Why messages use this template, fixed at creation. On Apple Messages the category describes intent and becomes the message's reporting `category`; it grants and restricts nothing. Use `marketing` for promotions and `transactional` for service messages. |
+| `status` | `draft \| pending \| active \| rejected \| inactive` | No | Where the template stands as a whole. The same five states on every channel. - `draft`: nothing has ever gone live. - `pending`: nothing is live and at least one language is in review. - `active`: at least one language is live, so something can be sent. - `rejected`: it was reviewed and every language was refused. - `inactive`: nothing is live and nothing is in review, so content was withdrawn or was blocked before anything went live. A template with one language live is `active` even while another is still drafted or refused. Read `languages` for the state of each language and its reason. Which values a channel reports follows its review model. A channel whose content a third party reviews uses all five. On email and SMS, where content goes live on publish, a template is `draft`, `active` or `inactive`, and `pending` and `rejected` are reserved for the review stage coming to both, so a template reaching either is not a breaking change. |
+| `content_kind` | `text \| attachment \| rich_link \| quick_reply \| list_picker \| time_picker \| form \| apple_pay \| authenticate \| imessage_app \| interactive` | No | Derived message classification for filtering and statistics. Send requests use the `text`, `rich_link` and `interactive` keys. `apple_pay` and `authenticate` appear on existing messages. Sends do not accept them. A sign-in message template has the kind `authenticate`, and an Apple Pay message template has the kind `apple_pay`. - text: Text, optionally with a subject. - attachment: One or more files, images, audio clips, or videos. - rich_link: A link with a preview card. - quick_reply: Two to five reply choices. - list_picker: A grouped menu of choices. - time_picker: Appointment time slots; a reply may contain only a selected label. - form: A multi-page form. - imessage_app: A custom iMessage app interaction on a compatible device. - interactive: An opaque interactive reference whose subtype is unknown. - apple_pay: An Apple Pay request, the customer's response to one, or an Apple Pay message template. Apple Pay requests are in preview. - authenticate: A sign-in request, the customer's response to one, or a sign-in message template. |
+| `language` | `string` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `q` | `string` | No | A case-insensitive substring search across slug, name, and description. |
+| `sort` | `created_at` | No | Field to sort Apple Messages templates and their versions by. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One page of Apple Messages templates. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: string | null | null,
+  slug?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  scope?: string | null,
+  status?: string | null,
+  category?: string | null,
+  content_kind?: string | null,
+  customize_before_use?: boolean | null,
+  draft_version_id?: string | null | null,
+  live_version_id?: string | null | null,
+  published_version_id?: string | null | null,
+  languages?: Record<string, {
+    status?: string | null,
+    draft?: boolean | null
+  }> | null,
+  default_language?: string | null,
+  available_languages?: string[] | null,
+  last_submitted_at?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersionLanguages
+
+`ambTemplates.listVersionLanguages`
+
+List an Apple Messages template version's languages.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambTemplates.listVersionLanguages({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'amv_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's ID (`amt_…`) or slug. |
+| `version_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The version's languages ordered by canonical tag, without content. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  language?: string | null,
+  revision?: number | null,
+  content_hash?: string | null,
+  updated_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`ambTemplates.listVersions`
+
+List an Apple Messages template's versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambTemplates.listVersions({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's ID (`amt_…`) or slug. |
+| `sort` | `created_at` | No | Field to sort Apple Messages templates and their versions by. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One page of the template's versions, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  template_id?: string | null,
+  version_number?: number | null | null,
+  status?: string | null,
+  revision?: number | null,
+  variables?: {
+    key?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    constraint?: string | null,
+    sensitive?: boolean | null,
+    system?: boolean | null
+  }[] | null,
+  default_language?: string | null,
+  available_languages?: string[] | null,
+  created_at?: string | null | null,
+  published_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,319 @@
+---
+title: "Bird API: Voice Legs"
+sidebarTitle: "Voice Legs"
+description: "Bird API reference for Voice Legs: 3 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`voiceLegs.get`
+
+Get a leg using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.voiceLegs.get({ leg_id: 'vcl_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leg_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `call_id` | `string \| null \| null` | No | Call identifier shared across all legs of a multi-party or transferred call. Use this to correlate related leg records. `null` when call correlation is not available for the leg. |
+| `workspace_id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | Whether the call was placed from your side, by your PBX, the API, the browser or Bird dialing onward for you (outbound), or arrived from a remote party (inbound). |
+| `from` | `string \| null` | No | The calling party: an E.164 number, a SIP extension on a trunk call, or the `usr_` ID of a browser caller to a workspace user or ring group. A withheld caller may be `anonymous`. |
+| `to` | `string \| null` | No | The dialled destination: an E.164 number, a SIP extension such as `1001` on a trunk call, or the `usr_`, `vrg_` or `vsq_` ID of the workspace user, ring group or sequence a browser called. |
+| `overdial_suffix` | `string \| null` | No | Digits appended to this leg's destination number, preserving leading zeroes. Absent for a call without overdial. |
+| `actor` | `object \| null` | No | Who placed the leg: the API key whose credentials it used, the integration acting for the workspace, or the user who placed it from a browser or the CLI. Absent when the leg was admitted only by its source IP address, or when no actor was recorded. |
+| `sip_trunk_id` | `string \| null \| null` | No | Identifier of the SIP trunk that originated this leg. `null` when no trunk is associated. |
+| `sip_call_id` | `string \| null` | No | The SIP `Call-ID` of this leg's signalling. We relay it unchanged, so it matches what the carrier and your own equipment logged for the same leg: the carrier's value on an incoming leg, and your system's value on a leg you place through a SIP trunk. Use it to match this leg against a carrier's records or your PBX logs. Legs recorded before this field existed carry it only if they were answered. |
+| `status` | `string \| null` | No | Call status. A call that has ended carries one of: - `answered` means it connected and the far end picked up. - `no_answer` means nobody picked up before the call timed out. - `rejected` means it was refused rather than attempted. Either we turned it away before dialing a carrier, in which case `rejection_reason` names the check it failed where there was one, or the far end declined it. - `failed` means it was attempted and did not work, and `sip_response_code` is what came back. - `unknown` means the outcome could not be determined. Contact support with the call `id` if you see one. An active call carries `ringing` before it is picked up and `in_progress` afterward. The call list's `status` filter takes any mix of the two sets. `busy` and `canceled` are reserved for incoming calls delivered to your own numbers: `busy` for a called party that rejected the call as busy, `canceled` for a caller who hung up before it was picked up. Neither is emitted yet and both outcomes are reported as `failed` today. |
+| `sip_response_code` | `number \| null \| null` | No | Final SIP response code for the leg. `null` when no SIP response was received, for example on timeout or DNS failure. |
+| `rejection_reason` | `string \| null` | No | Why we rejected the leg. Sequence-state reasons require `voice_management:read`; the field is absent without that permission. Also absent on connected legs and legs rejected by the carrier or recipient. For carrier or recipient rejections, see `sip_response_code`; a `6xx` decline gives the leg a `rejected` status. Read alongside `route` when present. A number's own configured rejection has no rejection reason; the route records that configuration. An unavailable sequence has a reason identifying its state when you have that permission. |
+| `no_route_cause` | `string \| null` | No | A confirmed cause of a settled leg's `no_route_found` rejection. `inbound_rule_condition_failed` means an inbound trunk rule condition could not be evaluated. Check the condition and whether the data it expects is present and has the expected type. If you cannot view the rule, give a workspace administrator or support the leg ID. For a `no_route_found` rejection without this field, including on older legs, contact support with the leg ID to investigate routing. |
+| `route` | `object \| null` | No | Which answer your number gave an incoming leg. Its `type` selects the shape, and each answer carries its own fields; the variants below are the full set you can receive. Recorded when the leg was handled, so changing the number's setup afterwards does not change what its past legs say. Absent on outbound legs, and on legs recorded before this field existed. |
+| `tags` | `object[] \| null` | No | Your own `{name, value}` labels for this leg, taken from the `X-Bird-Call-Tag` headers on the INVITE that placed it. Set them to organise legs by a dimension of your own (campaign, queue, agent, cost centre), then filter this list by them with `tag`. Read-only here: a leg is labelled when it is placed, and never afterwards. What is here may be less than what was sent, and the leg still goes through either way: a tag whose name or value breaks the rules below is dropped, anything past the first five is ignored, and a name sent more than once keeps its first value. Absent when the leg carried none, and on legs recorded before this field existed. |
+| `started_at` | `string \| null` | No | When the leg was initiated. |
+| `answered_at` | `string \| null \| null` | No | When the leg was answered (`200` OK received). `null` for unanswered legs. |
+| `answered_by` | `object \| null` | No | Who answered when Bird rang your workspace users for this leg, through a ring group or a browser call to a user or a ring group. When a sequence rings more than once, it names who answered the latest ring. `null` when no workspace user answered, on legs recorded before this field existed, or when the API does not support the stored answerer kind. New kinds may be added; handle unknown `type` values as future answerer kinds. |
+| `ended_at` | `string \| null \| null` | No | When the leg ended (BYE or final non-2xx response). `null` for legs that ended abnormally without a recorded end event. |
+| `duration_ms` | `number \| null \| null` | No | Total leg duration in milliseconds, measured from the first INVITE to the BYE or final response. `null` while the leg is still in progress and has no final duration yet. |
+| `pdd_ms` | `number \| null` | No | Post-dial delay in milliseconds: how long the caller heard nothing between dialing and the phone starting to ring at the other end. High values are what callers experience as the leg `not going through`. Absent when the leg never rang, either because it failed first or because the carrier answered it immediately. |
+| `billable_ms` | `number \| null \| null` | No | Billable duration in milliseconds, measured from answer to leg end. Zero for unanswered legs, and `null` while the leg is still in progress. |
+| `media_quality` | `object \| null` | No | — |
+| `media` | `object \| null` | No | How the leg's audio travelled between us and your side. Absent when we recorded nothing about it, including on legs recorded before this field existed. |
+| `cost` | `object \| null` | No | The rated Voice charges for a leg, split into their components. For Flash calling (coming soon), this covers only network usage and excludes the verification attempt fee. A Flash leg that rang without an answer has a total of zero and a null `outbound_amount` because there was no connected usage to charge. The Verify attempt cost includes both charges. |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  display_name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="route full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  trunk_id?: string | null
+} | {
+  type?: string | null,
+  forward_to?: string | null,
+  forward_as?: string | null
+} | {
+  type?: string | null,
+  sequence_id?: string | null,
+  entry_node_id?: string | null
+} | {
+  type?: string | null,
+  ring_group_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="answered_by full type">
+
+```text
+{
+  type?: string | null,
+  registration_id?: string | null,
+  user_id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="media_quality full type">
+
+```text
+{
+  mos?: number | null,
+  jitter_ms?: number | null,
+  packet_loss_pct?: number | null,
+  round_trip_time_ms?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  encryption?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  amount?: string | null,
+  currency_code?: string | null,
+  outbound_amount?: string | null | null,
+  inbound_amount?: string | null | null,
+  call_handling_amount?: string | null | null,
+  recording_amount?: string | null | null,
+  transcription_amount?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecordingAudio
+
+`voiceLegs.getRecordingAudio`
+
+Get a leg recording's audio.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.voiceLegs.getRecordingAudio({ leg_id: 'vcl_01krdgeqcxet5s7t44vh8rt9mg', recording_id: 'vrc_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leg_id` | `string` | Yes | — |
+| `recording_id` | `string` | Yes | — |
+| `disposition` | `inline \| attachment` | No | Whether a signed audio URL plays the recording or saves it. The signature carries this, so it cannot be changed after the URL is minted. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`voiceLegs.list`
+
+List legs using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.voiceLegs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `inbound \| outbound` | No | Whether the call was placed from your side, by your PBX, the API, the browser or Bird dialing onward for you (outbound), or arrived from a remote party (inbound). |
+| `status` | `(answered \| no_answer \| busy \| canceled \| failed \| rejected \| unknown \| ringing \| in_progress)[]` | No | Return only legs with one of these statuses, comma-separated. In-flight and final statuses may be combined freely. |
+| `call_id` | `string` | No | — |
+| `sip_trunk_id` | `string` | No | — |
+| `from` | `string` | No | Return only legs placed from this calling party, matched exactly. Give a number in international form: `+14155551234`, `14155551234`, and `0014155551234` all select the same legs. A number given without a country code is read as an international one, so give the country code to be sure of what you are matching. A `usr_` ID matches the recorded calling party exactly as given; it does not establish who placed the call. Use `number` instead to match part of a number, or either side of the leg. |
+| `to` | `string` | No | Return only legs placed to this called party number, matched as a whole number rather than as a fragment. Give it in international form: `+16505559876`, `16505559876`, and `0016505559876` all select the same legs. A number given without a country code is read as an international one, so give the country code to be sure of what you are matching. A `usr_`, `vrg_` or `vsq_` ID matches a browser's call to that workspace user, ring group or sequence, exactly as given. Use `number` instead to match part of a number, or either side of the leg. |
+| `number` | `string` | No | Return only legs where the calling or called number contains this value. Matches a partial number, so a country or area-code prefix returns every leg to or from it. Combines with `from`/`to`, which match one side exactly. |
+| `tag` | `string[]` | No | Filter by tag. Accepts `name` to match any record carrying that tag name, or `name:value` to match a specific tag pair (for example `category:welcome`). Repeat the parameter to add more tags. A record must match every tag listed to be returned. |
+| `started_after` | `string` | No | Return only legs that started at or after this instant, inclusive. RFC 3339 timestamp. |
+| `started_before` | `string` | No | Return only legs that started at or before this instant, inclusive. RFC 3339 timestamp. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  call_id?: string | null | null,
+  workspace_id?: string | null,
+  direction?: string | null,
+  from?: string | null,
+  to?: string | null,
+  overdial_suffix?: string | null,
+  actor?: {
+    id?: string | null,
+    type?: string | null,
+    display_name?: string | null | null
+  } | null,
+  sip_trunk_id?: string | null | null,
+  sip_call_id?: string | null,
+  status?: string | null,
+  sip_response_code?: number | null | null,
+  rejection_reason?: string | null,
+  no_route_cause?: string | null,
+  route?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    trunk_id?: string | null
+  } | {
+    type?: string | null,
+    forward_to?: string | null,
+    forward_as?: string | null
+  } | {
+    type?: string | null,
+    sequence_id?: string | null,
+    entry_node_id?: string | null
+  } | {
+    type?: string | null,
+    ring_group_id?: string | null
+  } | null,
+  tags?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  started_at?: string | null,
+  answered_at?: string | null | null,
+  answered_by?: {
+    type?: string | null,
+    registration_id?: string | null,
+    user_id?: string | null
+  } | null | null,
+  ended_at?: string | null | null,
+  duration_ms?: number | null | null,
+  pdd_ms?: number | null,
+  billable_ms?: number | null | null,
+  media_quality?: {
+    mos?: number | null,
+    jitter_ms?: number | null,
+    packet_loss_pct?: number | null,
+    round_trip_time_ms?: number | null
+  } | null,
+  media?: {
+    encryption?: string | null
+  } | null,
+  cost?: {
+    amount?: string | null,
+    currency_code?: string | null,
+    outbound_amount?: string | null | null,
+    inbound_amount?: string | null | null,
+    call_handling_amount?: string | null | null,
+    recording_amount?: string | null | null,
+    transcription_amount?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

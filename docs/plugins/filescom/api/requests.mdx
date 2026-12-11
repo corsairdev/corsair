@@ -1,0 +1,200 @@
+---
+title: "Files.com API: Requests"
+sidebarTitle: "Requests"
+description: "Files.com API reference for Requests: 4 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`requests.create`
+
+Create Request (POST /api/rest/v1/requests).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.requests.create({ path: 'Project Alpha/Reports', destination: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Folder path on which to request the file. |
+| `destination` | `string` | Yes | Destination filename (without extension) to request. |
+| `user_ids` | `string` | No | A list of user IDs to request the file from. If sent as a string, it should be comma-delimited. |
+| `group_ids` | `string` | No | A list of group IDs to request the file from. If sent as a string, it should be comma-delimited. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Request ID |
+| `path` | `string \| null` | No | Folder path |
+| `source` | `string \| null` | No | Source filename, if applicable |
+| `destination` | `string \| null` | No | Destination filename |
+| `automation_id` | `number \| null` | No | ID of automation that created request |
+| `user_display_name` | `string \| null` | No | User making the request (if applicable) |
+
+
+
+---
+
+## delete
+
+`requests.delete`
+
+Delete Request (DELETE /api/rest/v1/requests/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.requests.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Request ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## folders.list
+
+`requests.folders.list`
+
+List Requests (GET /api/rest/v1/requests/folders/&#123;path&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.requests.folders.list({ path: 'Project Alpha/Reports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Path to show requests for. If omitted, shows all paths. Send `/` to represent the root directory. |
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are . |
+| `mine` | `boolean` | No | Only show requests of the current user? (Defaults to true if current user is not a site admin.) |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  path?: string | null,
+  source?: string | null,
+  destination?: string | null,
+  automation_id?: number | null,
+  user_display_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`requests.list`
+
+List Requests (GET /api/rest/v1/requests).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.requests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are . |
+| `mine` | `boolean` | No | Only show requests of the current user? (Defaults to true if current user is not a site admin.) |
+| `path` | `string` | No | Path to show requests for. If omitted, shows all paths. Send `/` to represent the root directory. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  path?: string | null,
+  source?: string | null,
+  destination?: string | null,
+  automation_id?: number | null,
+  user_display_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

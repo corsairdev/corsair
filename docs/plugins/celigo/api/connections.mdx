@@ -1,0 +1,557 @@
+---
+title: "Celigo API: Connections"
+sidebarTitle: "Connections"
+description: "Celigo API reference for Connections: 15 `celigo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Celigo API reference](/plugins/celigo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`connections.create`
+
+Create a connection
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.connections.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `type` | `string` | Yes | Connection type, e.g. http, netsuite, salesforce, ftp, s3, rdbms, mongodb, wrapper |
+| `externalId` | `string` | No | — |
+| `assistant` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+
+
+
+---
+
+## delete
+
+`connections.delete`
+
+Delete a connection
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.celigo.api.connections.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## evaluateVirtualImportMap
+
+`connections.evaluateVirtualImportMap`
+
+Run only the mapping step of an unsaved import and return the mapped records
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.connections.evaluateVirtualImportMap({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `import` | `Record<string, any>` | Yes | Import definition to run without saving it |
+| `data` | `Record<string, any>[]` | Yes | Records to send through the import |
+
+
+
+**Output:** `any[] \| Record<string, any>`
+
+
+---
+
+## executeVirtualExport
+
+`connections.executeVirtualExport`
+
+Run an unsaved export definition through a connection
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.connections.executeVirtualExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `export` | `Record<string, any>` | Yes | Export definition to run without saving it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[]` | Yes | — |
+| `dataURIs` | `(string \| null)[]` | No | — |
+
+
+
+---
+
+## executeVirtualExportPaged
+
+`connections.executeVirtualExportPaged`
+
+Run an unsaved export one page at a time. Pass back pagedExportState for the next page
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.connections.executeVirtualExportPaged({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `export` | `Record<string, any>` | Yes | Export definition to run without saving it |
+| `pagedExportState` | `Record<string, any>` | No | pagedExportState from the previous page; omit for the first page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[]` | Yes | — |
+| `dataURIs` | `(string \| null)[]` | No | — |
+| `pagedExportState` | `Record<string, any>` | No | — |
+
+
+
+---
+
+## executeVirtualImport
+
+`connections.executeVirtualImport`
+
+Send records through an unsaved import definition
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.connections.executeVirtualImport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `import` | `Record<string, any>` | Yes | Import definition to run without saving it |
+| `data` | `Record<string, any>[]` | Yes | Records to send through the import |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  statusCode?: number,
+  id?: string,
+  _json?: Record<string, any>,
+  ignored?: boolean,
+  stage?: string,
+  errors?: Record<string, any>[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`connections.get`
+
+Get a connection by id
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.connections.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+
+
+
+---
+
+## getAudit
+
+`connections.getAudit`
+
+List audit log entries for a connection
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.connections.getAudit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `limit` | `number` | No | Maximum number of results per page |
+| `after` | `string` | No | Return results after this _id (cursor from the Link header) |
+| `from` | `string` | No | ISO timestamp lower bound |
+| `to` | `string` | No | ISO timestamp upper bound |
+| `action` | `create \| update \| delete \| view \| restore \| purge \| signin \| signout \| purgelogs` | No | — |
+| `source` | `ui \| api \| system \| connector \| script \| stack \| sso \| cli \| mcp \| ora` | No | — |
+| `_byUserId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  resourceType?: string,
+  _resourceId?: string,
+  source?: string,
+  action?: string,
+  time?: string,
+  byUser?: {
+    _id?: string,
+    email?: string,
+    name?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDebugLogs
+
+`connections.getDebugLogs`
+
+Get the debug log text recorded for a connection
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.connections.getDebugLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `string` | Yes | — |
+
+
+
+---
+
+## getDependencies
+
+`connections.getDependencies`
+
+List resources that depend on a connection
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.connections.getDependencies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## list
+
+`connections.list`
+
+List connections in the account
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.connections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results per page |
+| `after` | `string` | No | Return results after this _id (cursor from the Link header) |
+| `include` | `string` | No | Comma-separated fields to return |
+| `exclude` | `string` | No | Comma-separated fields to omit |
+| `fetchQueueSize` | `boolean` | No | — |
+| `externalId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  createdAt?: string,
+  lastModified?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patch
+
+`connections.patch`
+
+Apply JSON Patch operations to a connection
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.connections.patch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `operations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  op: replace | add | remove,
+  path: string,
+  value?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## ping
+
+`connections.ping`
+
+Test that a saved connection can reach its application
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.connections.ping({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code: number
+} | {
+  errors: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## testVirtual
+
+`connections.testVirtual`
+
+Test an unsaved connection document without storing it
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.connections.testVirtual({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `type` | `string` | Yes | Connection type, e.g. http, netsuite, salesforce, ftp, s3, rdbms, mongodb, wrapper |
+| `externalId` | `string` | No | — |
+| `assistant` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code: number
+} | {
+  errors: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`connections.update`
+
+Replace a connection document
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.connections.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `name` | `string` | Yes | — |
+| `type` | `string` | Yes | Connection type, e.g. http, netsuite, salesforce, ftp, s3, rdbms, mongodb, wrapper |
+| `externalId` | `string` | No | — |
+| `assistant` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+
+
+
+---
+

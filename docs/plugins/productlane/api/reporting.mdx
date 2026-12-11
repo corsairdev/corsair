@@ -1,0 +1,270 @@
+---
+title: "Productlane API: Reporting"
+sidebarTitle: "Reporting"
+description: "Productlane API reference for Reporting: 6 `productlane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Productlane API reference](/plugins/productlane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAiParticipationAndResolutionRate
+
+`reporting.getAiParticipationAndResolutionRate`
+
+How many conversations the AI answered, and how many closed without a human reply.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.reporting.getAiParticipationAndResolutionRate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_total` | `number` | Yes | — |
+| `threads_with_ai_reply` | `number` | Yes | — |
+| `ai_participation_rate` | `number` | Yes | — |
+| `threads_resolved_without_human` | `number` | Yes | — |
+| `ai_resolution_rate` | `number` | Yes | — |
+
+
+
+---
+
+## getAiSpendAndLimits
+
+`reporting.getAiSpendAndLimits`
+
+Month-to-date AI spend, the monthly cap, and AI resolution usage against its limit. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.reporting.getAiSpendAndLimits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `month_to_date_cents` | `number` | Yes | — |
+| `monthly_cap_cents` | `number \| null` | Yes | — |
+| `pay_per_use_enabled` | `boolean` | Yes | — |
+| `ai_resolutions_this_month` | `number` | Yes | — |
+| `ai_resolution_monthly_limit` | `number \| null` | Yes | — |
+
+
+
+---
+
+## getConversationCountsByTag
+
+`reporting.getConversationCountsByTag`
+
+Thread count per tag for a date range, ordered by volume.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.reporting.getConversationCountsByTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tag_id: string,
+  name: string,
+  thread_count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConversationVolume
+
+`reporting.getConversationVolume`
+
+Conversation counts for a date range, split by state, reply status, and origin. Defaults to the last 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.reporting.getConversationVolume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `open` | `number` | Yes | — |
+| `snoozed` | `number` | Yes | — |
+| `done` | `number` | Yes | — |
+| `replied` | `number` | Yes | — |
+| `unreplied` | `number` | Yes | — |
+| `by_origin` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="by_origin full type">
+
+```text
+{
+  origin: string,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPerMemberConversationCounts
+
+`reporting.getPerMemberConversationCounts`
+
+Assigned and resolved conversation counts per workspace member for a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.reporting.getPerMemberConversationCounts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id: string,
+  name: string | null,
+  email: string,
+  assigned: number,
+  resolved: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResponseAndResolutionTimes
+
+`reporting.getResponseAndResolutionTimes`
+
+Average, median, and 90th percentile for first reply and resolution. Reads at most 5000 threads in the range.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.reporting.getResponseAndResolutionTimes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sample_size` | `number` | Yes | — |
+| `first_reply_minutes` | `object` | Yes | — |
+| `resolution_hours` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="first_reply_minutes full type">
+
+```text
+{
+  average: number | null,
+  median: number | null,
+  p90: number | null
+}
+```
+</Accordion>
+
+<Accordion title="resolution_hours full type">
+
+```text
+{
+  average: number | null,
+  median: number | null,
+  p90: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

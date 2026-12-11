@@ -1,0 +1,437 @@
+---
+title: "Loops API: Footers"
+sidebarTitle: "Footers"
+description: "Loops API reference for Footers: 9 `loops.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Loops API reference](/plugins/loops/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`footers.create`
+
+Create a footer with one variant. The variant starts with an unpublished draft that has the company name, company address and unsubscribe link. Emails cannot use the footer until you publish the variant.
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.footers.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of the footer. Default is "Custom footer" if omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `placement` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  id?: string | null,
+  footerId?: string | null,
+  contentRevisionId?: string | null,
+  publishedAt?: string | null | null,
+  createdAt?: string | null,
+  draftLmx?: string | null,
+  publishedLmx?: string | null | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`footers.delete`
+
+Delete a footer and its variants. You cannot delete the team's default footer or a footer that emails use.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.loops.api.footers.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `footerId` | `string` | Yes | The ID of the footer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`footers.get`
+
+Retrieve a single footer by ID, with the content of each variant.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.footers.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `footerId` | `string` | Yes | The ID of the footer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `placement` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  id?: string | null,
+  footerId?: string | null,
+  contentRevisionId?: string | null,
+  publishedAt?: string | null | null,
+  createdAt?: string | null,
+  draftLmx?: string | null,
+  publishedLmx?: string | null | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVariant
+
+`footers.getVariant`
+
+Retrieve a footer variant's draft and published content as LMX.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.footers.getVariant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `footerId` | `string` | Yes | The ID of the footer. |
+| `variantId` | `string` | Yes | The ID of the footer variant. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `footerId` | `string \| null` | No | — |
+| `contentRevisionId` | `string \| null` | No | — |
+| `publishedAt` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `draftLmx` | `string \| null` | No | — |
+| `publishedLmx` | `string \| null \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`footers.list`
+
+Retrieve a paginated list of footers, most recently created first.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.footers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `perPage` | `number` | No | How many results to return in each request. Must be between 10 and 50. Default is 20. |
+| `cursor` | `string` | No | A cursor to return a specific page of results. Cursors can be found from the `pagination.nextCursor` value in each response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  totalResults?: number | null,
+  returnedResults?: number | null,
+  perPage?: number | null,
+  totalPages?: number | null,
+  nextCursor?: string | null | null,
+  nextPage?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isDefault?: boolean | null,
+  placement?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publishVariant
+
+`footers.publishVariant`
+
+Publish the variant's draft LMX content, to replace the current published LMX content. Emails that use the footer will immediately use the newly published content.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loops.api.footers.publishVariant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `footerId` | `string` | Yes | The ID of the footer. |
+| `variantId` | `string` | Yes | The ID of the footer variant. |
+| `expectedRevisionId` | `string` | Yes | The `contentRevisionId` you last fetched. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `footerId` | `string \| null` | No | — |
+| `contentRevisionId` | `string \| null` | No | — |
+| `publishedAt` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `draftLmx` | `string \| null` | No | — |
+| `publishedLmx` | `string \| null \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## setDefault
+
+`footers.setDefault`
+
+Make a published footer the team's default footer. New campaign and workflow emails use the default footer. `existingEmails` picks which existing emails switch to it. With `none`, only new emails use it.
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.footers.setDefault({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `footerId` | `string` | Yes | The ID of the footer. |
+| `existingEmails` | `previousDefault \| all \| none` | Yes | Which existing campaign and workflow emails switch to this footer: the ones that use the previous default footer (`previousDefault`), all of them (`all`), or none (`none`). With `none`, existing emails keep their footer and only new emails use this footer. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isDefault?: boolean | null,
+  placement?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  variants?: {
+    id?: string | null,
+    footerId?: string | null,
+    contentRevisionId?: string | null,
+    publishedAt?: string | null | null,
+    createdAt?: string | null,
+    draftLmx?: string | null,
+    publishedLmx?: string | null | null,
+    updatedAt?: string | null
+  }[] | null
+}& {
+  updatedEmailCount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`footers.update`
+
+Update a footer's name or placement. Changes apply at once, also to running workflows. Emails already sent don't change. To change the default footer, use `POST /v1/footers/{footerId}/set-default`.
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.footers.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `footerId` | `string` | Yes | The ID of the footer. |
+| `name` | `string` | No | The new name of the footer. |
+| `placement` | `inside \| below` | No | Whether the footer is rendered inside the email body (`inside`) or below it (`below`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `placement` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  id?: string | null,
+  footerId?: string | null,
+  contentRevisionId?: string | null,
+  publishedAt?: string | null | null,
+  createdAt?: string | null,
+  draftLmx?: string | null,
+  publishedLmx?: string | null | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateVariant
+
+`footers.updateVariant`
+
+Update a footer variant's LMX content. Emails keep the variant's published content until you publish the updated variant.
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.footers.updateVariant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `footerId` | `string` | Yes | The ID of the footer. |
+| `variantId` | `string` | Yes | The ID of the footer variant. |
+| `expectedRevisionId` | `string` | Yes | The `contentRevisionId` you last fetched. |
+| `lmx` | `string` | Yes | The new draft content as LMX. Footer LMX can use `{system.company_name}`, `{system.company_address}`, `{system.mailing_list_name}`, `{system.unsubscribe_link}` and `{contact.email}`. It cannot use `<Style />`, components, other contact properties, event properties or data variables. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `footerId` | `string \| null` | No | — |
+| `contentRevisionId` | `string \| null` | No | — |
+| `publishedAt` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `draftLmx` | `string \| null` | No | — |
+| `publishedLmx` | `string \| null \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+

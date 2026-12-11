@@ -1,0 +1,389 @@
+---
+title: "Thinkific API: Bundles"
+sidebarTitle: "Bundles"
+description: "Thinkific API reference for Bundles: 5 `thinkific.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Thinkific API reference](/plugins/thinkific/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEnrollment
+
+`bundles.createEnrollment`
+
+Create an Enrollment in a Bundle of Courses (Thinkific can email the learner)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thinkific.api.bundles.createEnrollment({ path: {"id":1}, body: {"user_id":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+Thinkific documents both 201 synchronous and 202 asynchronous creation responses without a response body schema; this operation validates an empty response rather than inventing a job payload.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  user_id: number,
+  activated_at?: string,
+  expiry_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`bundles.get`
+
+List a bundle
+
+**Risk:** `read`
+
+```ts
+await corsair.thinkific.api.bundles.get({ path: {"id":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tagline` | `string` | No | — |
+| `banner_image_url` | `string` | No | — |
+| `course_ids` | `number[]` | Yes | — |
+| `bundle_card_image_url` | `string` | No | — |
+
+
+
+---
+
+## listCourses
+
+`bundles.listCourses`
+
+List Courses by bundle ID
+
+**Risk:** `read`
+
+```ts
+await corsair.thinkific.api.bundles.listCourses({ path: {"id":1}, query: {"page":1,"limit":25} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  name: string,
+  slug?: string,
+  subtitle?: string,
+  product_id: number,
+  description?: string,
+  course_card_text?: string,
+  intro_video_youtube?: string,
+  contact_information?: string,
+  keywords?: string,
+  duration?: string,
+  banner_image_url?: string,
+  course_card_image_url?: string,
+  intro_video_wistia_identifier?: string,
+  administrator_user_ids?: number[],
+  chapter_ids: number[],
+  reviews_enabled: boolean,
+  user_id?: number,
+  instructor_id: number
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    current_page?: number,
+    next_page?: number,
+    prev_page?: number,
+    total_pages?: number,
+    total_items?: number,
+    entries_info?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEnrollments
+
+`bundles.listEnrollments`
+
+List a enrollments in a bundle
+
+**Risk:** `read`
+
+```ts
+await corsair.thinkific.api.bundles.listEnrollments({ path: {"id":1}, query: {"page":1,"limit":25} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  limit?: number,
+  query[
+    user_id
+  ]?: number,
+  query[
+    email
+  ]?: string,
+  query[
+    completed
+  ]?: string,
+  query[
+    expired
+  ]?: string,
+  query[
+    created_after
+  ]?: string,
+  query[
+    created_before
+  ]?: string,
+  query[
+    created_on
+  ]?: string,
+  query[
+    created_on_or_after
+  ]?: string,
+  query[
+    created_on_or_before
+  ]?: string,
+  query[
+    updated_after
+  ]?: string,
+  query[
+    updated_before
+  ]?: string,
+  query[
+    updated_on
+  ]?: string,
+  query[
+    updated_on_or_after
+  ]?: string,
+  query[
+    updated_on_or_before
+  ]?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  user_email: string,
+  user_name: string,
+  user_id: number,
+  course_name: string,
+  course_id: number,
+  percentage_completed: number,
+  expired: boolean,
+  is_free_trial: boolean,
+  completed: boolean,
+  started_at: string,
+  activated_at: string,
+  completed_at: string,
+  updated_at: string,
+  expiry_date: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    current_page?: number,
+    next_page?: number,
+    prev_page?: number,
+    total_pages?: number,
+    total_items?: number,
+    entries_info?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEnrollments
+
+`bundles.updateEnrollments`
+
+Update Enrollments in a Bundle
+
+**Risk:** `write`
+
+```ts
+await corsair.thinkific.api.bundles.updateEnrollments({ path: {"id":1}, body: {"user_id":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  user_id: number,
+  activated_at?: string,
+  expiry_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+

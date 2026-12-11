@@ -1,0 +1,1995 @@
+---
+title: "Voiceflow API: Tools"
+sidebarTitle: "Tools"
+description: "Voiceflow API reference for Tools: 7 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tools.create`
+
+Adds a tool to the environment, or gives the agent a workflow tool. A tool is something a playbook can call during a conversation. Message text and default input values are plain strings, and the response carries the ID that later calls address it by.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.tools.create({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	target: { global: true },
+	type: 'api',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `description` | `string \| null \| string \| null` | No | — |
+| `target` | `object` | Yes | — |
+| `messages` | `object \| null` | No | — |
+| `captureInputVariables` | `object \| null` | No | A map of tool input names to the variables or entities whose values are captured into them. |
+| `toolSound` | `object \| null` | No | The sound played while the tool runs, as the editor sets it, or null for none. |
+| `asyncExecution` | `boolean` | No | When enabled, the tool runs in the background without blocking the conversation. |
+| `inputVariables` | `object` | No | — |
+| `captureResponse` | `object` | No | — |
+| `type` | `api \| function \| mcp \| integration \| workflow` | Yes | Discriminator indicating this tool executes a saved API request. |
+| `apiToolID` | `string` | No | The ID of the API resource this tool executes. |
+| `functionID` | `string` | No | The ID of the function resource this tool executes. |
+| `mcpToolID` | `string` | No | The ID of the MCP tool resource this tool calls. |
+| `extendedInputVariables` | `object \| null` | No | The refined schema of nested inputs the editor stores for some integrations, keyed by input. Copy it as read; null when there is none. |
+| `integrationToolID` | `string` | No | The ID of the integration tool resource this tool calls. |
+| `workflowID` | `string` | No | The workflow to attach, from voiceflow_workflow.list. |
+| `requiredVariables` | `object[]` | No | The variables or entities the model must fill when it calls the tool. Leave it out for none. |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  global?: boolean,
+  playbookID?: string
+}
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  generative?: {
+    execution?: {
+      enabled: boolean,
+      examples?: string[]
+    },
+    failure?: {
+      enabled: boolean,
+      examples?: string[]
+    },
+    delay?: {
+      enabled: boolean,
+      examples?: string[]
+    },
+    completion?: {
+      enabled: boolean,
+      examples?: string[]
+    }
+  },
+  delayMessageID: string | null,
+  failureMessageID: string | null,
+  executionMessageID: string | null,
+  completionMessageID: string | null,
+  delayMessageSeconds: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="captureInputVariables full type">
+
+```text
+Record<string, {
+  variableOrEntityID: string | null,
+  captureType?: variable | property
+}> | null
+```
+</Accordion>
+
+<Accordion title="toolSound full type">
+
+```text
+{
+  ref: string | null,
+  volume?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="inputVariables full type">
+
+```text
+Record<string, {
+  description?: string | null,
+  defaultValue?: string | null,
+  apiToolInputVariableID: string,
+  captureType?: variable | property,
+  required?: boolean
+}> | Record<string, {
+  description?: string | null,
+  defaultValue?: string | null,
+  functionInputVariableID: string,
+  captureType?: variable | property,
+  required?: boolean
+}> | Record<string, {
+  description?: string | null,
+  defaultValue?: string | null,
+  mcpIntegrationVariableName: string,
+  captureType?: variable | property,
+  required?: boolean
+}> | Record<string, {
+  description?: string | null,
+  defaultValue?: string | null,
+  integrationToolVariableName: string,
+  captureType?: variable | property,
+  required?: boolean
+}>
+```
+</Accordion>
+
+<Accordion title="captureResponse full type">
+
+```text
+Record<string, {
+  path: string,
+  variableOrEntityID: string | null,
+  captureType?: variable | property
+}> | Record<string, {
+  variableOrEntityID: string | null,
+  functionOutputVariableID: string,
+  captureType?: variable | property
+}> | Record<string, {
+  path: string,
+  variableOrEntityID: string | null,
+  captureType?: variable | property
+}> | Record<string, {
+  path: string,
+  variableOrEntityID: string | null,
+  captureType?: variable | property
+}>
+```
+</Accordion>
+
+<Accordion title="extendedInputVariables full type">
+
+```text
+Record<string, {
+  schema?: any,
+  metadata?: Record<string, any>,
+  draft?: {
+    schema?: any,
+    metadata?: Record<string, any>
+  }
+}> | null
+```
+</Accordion>
+
+<Accordion title="requiredVariables full type">
+
+```text
+{
+  variableOrEntityID: string,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool` | `object \| null` | No | — |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="tool full type">
+
+```text
+{
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      failure?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      delay?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      completion?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null
+    } | null,
+    delayMessageID?: string | null | null,
+    failureMessageID?: string | null | null,
+    executionMessageID?: string | null | null,
+    completionMessageID?: string | null | null,
+    delayMessageSeconds?: number | null | null
+  } | null | null,
+  toolSound?: {
+    ref?: string | null | null,
+    volume?: number | null
+  } | null | null,
+  description?: string | null | null,
+  captureInputVariables?: Record<string, {
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null | null,
+  type?: string | null,
+  apiToolID?: string | null,
+  asyncExecution?: boolean | null,
+  inputVariables?: Record<string, {
+    description?: string | null | null,
+    defaultValue?: string | null | null,
+    apiToolInputVariableID?: string | null,
+    captureType?: string | null,
+    required?: boolean | null
+  }> | null,
+  captureResponse?: Record<string, {
+    path?: string | null,
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null
+} | {
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      failure?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      delay?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      completion?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null
+    } | null,
+    delayMessageID?: string | null | null,
+    failureMessageID?: string | null | null,
+    executionMessageID?: string | null | null,
+    completionMessageID?: string | null | null,
+    delayMessageSeconds?: number | null | null
+  } | null | null,
+  toolSound?: {
+    ref?: string | null | null,
+    volume?: number | null
+  } | null | null,
+  description?: string | null | null,
+  captureInputVariables?: Record<string, {
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null | null,
+  type?: string | null,
+  functionID?: string | null,
+  asyncExecution?: boolean | null,
+  inputVariables?: Record<string, {
+    description?: string | null | null,
+    defaultValue?: string | null | null,
+    functionInputVariableID?: string | null,
+    captureType?: string | null,
+    required?: boolean | null
+  }> | null,
+  captureResponse?: Record<string, {
+    variableOrEntityID?: string | null | null,
+    functionOutputVariableID?: string | null,
+    captureType?: string | null
+  }> | null
+} | {
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      failure?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      delay?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      completion?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null
+    } | null,
+    delayMessageID?: string | null | null,
+    failureMessageID?: string | null | null,
+    executionMessageID?: string | null | null,
+    completionMessageID?: string | null | null,
+    delayMessageSeconds?: number | null | null
+  } | null | null,
+  toolSound?: {
+    ref?: string | null | null,
+    volume?: number | null
+  } | null | null,
+  description?: string | null | null,
+  captureInputVariables?: Record<string, {
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null | null,
+  type?: string | null,
+  mcpToolID?: string | null,
+  inputVariables?: Record<string, {
+    description?: string | null | null,
+    defaultValue?: string | null | null,
+    mcpIntegrationVariableName?: string | null,
+    captureType?: string | null,
+    required?: boolean | null
+  }> | null,
+  captureResponse?: Record<string, {
+    path?: string | null,
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null
+} | {
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      failure?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      delay?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      completion?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null
+    } | null,
+    delayMessageID?: string | null | null,
+    failureMessageID?: string | null | null,
+    executionMessageID?: string | null | null,
+    completionMessageID?: string | null | null,
+    delayMessageSeconds?: number | null | null
+  } | null | null,
+  toolSound?: {
+    ref?: string | null | null,
+    volume?: number | null
+  } | null | null,
+  description?: string | null | null,
+  captureInputVariables?: Record<string, {
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null | null,
+  type?: string | null,
+  integrationToolID?: string | null,
+  inputVariables?: Record<string, {
+    description?: string | null | null,
+    defaultValue?: string | null | null,
+    integrationToolVariableName?: string | null,
+    captureType?: string | null,
+    required?: boolean | null
+  }> | null,
+  captureResponse?: Record<string, {
+    path?: string | null,
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null,
+  extendedInputVariables?: Record<string, {
+    schema?: any | null,
+    metadata?: Record<string, any> | null,
+    draft?: {
+      schema?: any | null,
+      metadata?: Record<string, any> | null
+    } | null
+  }> | null | null
+} | {
+  id?: string | null,
+  type?: string | null,
+  workflowID?: string | null,
+  description?: string | null | null,
+  requiredVariables?: {
+    variableOrEntityID?: string | null | null,
+    description?: string | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`tools.createMany`
+
+Adds several tools to the environment in one request, each taking the fields the single-create call takes, with message text and default input values as plain strings. The response carries the created tools in the same shape the list call returns.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.tools.createMany({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	type: 'api',
+	target: { global: true },
+	tools: [{ apiToolID: '6745c1a9e3b0f2a1d4c8e903' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `type` | `api \| function \| mcp \| integration` | Yes | Discriminator indicating that API tools are being created. |
+| `target` | `object` | Yes | — |
+| `tools` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  global?: boolean,
+  playbookID?: string
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  description?: string | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      failure?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      delay?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      completion?: {
+        enabled: boolean,
+        examples?: string[]
+      }
+    },
+    delayMessageID: string | null,
+    failureMessageID: string | null,
+    executionMessageID: string | null,
+    completionMessageID: string | null,
+    delayMessageSeconds: number | null
+  } | null,
+  captureInputVariables?: Record<string, {
+    variableOrEntityID: string | null,
+    captureType?: variable | property
+  }> | null,
+  toolSound?: {
+    ref: string | null,
+    volume?: number
+  } | null,
+  asyncExecution?: boolean,
+  inputVariables?: Record<string, {
+    description?: string | null,
+    defaultValue?: string | null,
+    apiToolInputVariableID: string,
+    captureType?: variable | property,
+    required?: boolean
+  }>,
+  captureResponse?: Record<string, {
+    path: string,
+    variableOrEntityID: string | null,
+    captureType?: variable | property
+  }>,
+  apiToolID: string
+}[] | {
+  description?: string | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      failure?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      delay?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      completion?: {
+        enabled: boolean,
+        examples?: string[]
+      }
+    },
+    delayMessageID: string | null,
+    failureMessageID: string | null,
+    executionMessageID: string | null,
+    completionMessageID: string | null,
+    delayMessageSeconds: number | null
+  } | null,
+  captureInputVariables?: Record<string, {
+    variableOrEntityID: string | null,
+    captureType?: variable | property
+  }> | null,
+  toolSound?: {
+    ref: string | null,
+    volume?: number
+  } | null,
+  asyncExecution?: boolean,
+  inputVariables?: Record<string, {
+    description?: string | null,
+    defaultValue?: string | null,
+    functionInputVariableID: string,
+    captureType?: variable | property,
+    required?: boolean
+  }>,
+  captureResponse?: Record<string, {
+    variableOrEntityID: string | null,
+    functionOutputVariableID: string,
+    captureType?: variable | property
+  }>,
+  functionID: string
+}[] | {
+  description?: string | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      failure?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      delay?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      completion?: {
+        enabled: boolean,
+        examples?: string[]
+      }
+    },
+    delayMessageID: string | null,
+    failureMessageID: string | null,
+    executionMessageID: string | null,
+    completionMessageID: string | null,
+    delayMessageSeconds: number | null
+  } | null,
+  captureInputVariables?: Record<string, {
+    variableOrEntityID: string | null,
+    captureType?: variable | property
+  }> | null,
+  toolSound?: {
+    ref: string | null,
+    volume?: number
+  } | null,
+  inputVariables?: Record<string, {
+    description?: string | null,
+    defaultValue?: string | null,
+    mcpIntegrationVariableName: string,
+    captureType?: variable | property,
+    required?: boolean
+  }>,
+  captureResponse?: Record<string, {
+    path: string,
+    variableOrEntityID: string | null,
+    captureType?: variable | property
+  }>,
+  mcpToolID: string
+}[] | {
+  description?: string | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      failure?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      delay?: {
+        enabled: boolean,
+        examples?: string[]
+      },
+      completion?: {
+        enabled: boolean,
+        examples?: string[]
+      }
+    },
+    delayMessageID: string | null,
+    failureMessageID: string | null,
+    executionMessageID: string | null,
+    completionMessageID: string | null,
+    delayMessageSeconds: number | null
+  } | null,
+  captureInputVariables?: Record<string, {
+    variableOrEntityID: string | null,
+    captureType?: variable | property
+  }> | null,
+  toolSound?: {
+    ref: string | null,
+    volume?: number
+  } | null,
+  inputVariables?: Record<string, {
+    description?: string | null,
+    defaultValue?: string | null,
+    integrationToolVariableName: string,
+    captureType?: variable | property,
+    required?: boolean
+  }>,
+  captureResponse?: Record<string, {
+    path: string,
+    variableOrEntityID: string | null,
+    captureType?: variable | property
+  }>,
+  extendedInputVariables?: Record<string, {
+    schema?: any,
+    metadata?: Record<string, any>,
+    draft?: {
+      schema?: any,
+      metadata?: Record<string, any>
+    }
+  }> | null,
+  integrationToolID: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tools` | `object[] \| null` | No | — |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    id?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    messages?: {
+      generative?: {
+        execution?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        failure?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        delay?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        completion?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null
+      } | null,
+      delayMessageID?: string | null | null,
+      failureMessageID?: string | null | null,
+      executionMessageID?: string | null | null,
+      completionMessageID?: string | null | null,
+      delayMessageSeconds?: number | null | null
+    } | null | null,
+    toolSound?: {
+      ref?: string | null | null,
+      volume?: number | null
+    } | null | null,
+    description?: string | null | null,
+    captureInputVariables?: Record<string, {
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }> | null | null,
+    type?: string | null,
+    apiToolID?: string | null,
+    asyncExecution?: boolean | null,
+    inputVariables?: Record<string, {
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      apiToolInputVariableID?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }> | null,
+    captureResponse?: Record<string, {
+      path?: string | null,
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }> | null
+  } | {
+    id?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    messages?: {
+      generative?: {
+        execution?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        failure?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        delay?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        completion?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null
+      } | null,
+      delayMessageID?: string | null | null,
+      failureMessageID?: string | null | null,
+      executionMessageID?: string | null | null,
+      completionMessageID?: string | null | null,
+      delayMessageSeconds?: number | null | null
+    } | null | null,
+    toolSound?: {
+      ref?: string | null | null,
+      volume?: number | null
+    } | null | null,
+    description?: string | null | null,
+    captureInputVariables?: Record<string, {
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }> | null | null,
+    type?: string | null,
+    functionID?: string | null,
+    asyncExecution?: boolean | null,
+    inputVariables?: Record<string, {
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      functionInputVariableID?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }> | null,
+    captureResponse?: Record<string, {
+      variableOrEntityID?: string | null | null,
+      functionOutputVariableID?: string | null,
+      captureType?: string | null
+    }> | null
+  } | {
+    id?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    messages?: {
+      generative?: {
+        execution?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        failure?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        delay?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        completion?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null
+      } | null,
+      delayMessageID?: string | null | null,
+      failureMessageID?: string | null | null,
+      executionMessageID?: string | null | null,
+      completionMessageID?: string | null | null,
+      delayMessageSeconds?: number | null | null
+    } | null | null,
+    toolSound?: {
+      ref?: string | null | null,
+      volume?: number | null
+    } | null | null,
+    description?: string | null | null,
+    captureInputVariables?: Record<string, {
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }> | null | null,
+    type?: string | null,
+    mcpToolID?: string | null,
+    inputVariables?: Record<string, {
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      mcpIntegrationVariableName?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }> | null,
+    captureResponse?: Record<string, {
+      path?: string | null,
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }> | null
+  } | {
+    id?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    messages?: {
+      generative?: {
+        execution?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        failure?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        delay?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        completion?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null
+      } | null,
+      delayMessageID?: string | null | null,
+      failureMessageID?: string | null | null,
+      executionMessageID?: string | null | null,
+      completionMessageID?: string | null | null,
+      delayMessageSeconds?: number | null | null
+    } | null | null,
+    toolSound?: {
+      ref?: string | null | null,
+      volume?: number | null
+    } | null | null,
+    description?: string | null | null,
+    captureInputVariables?: Record<string, {
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }> | null | null,
+    type?: string | null,
+    integrationToolID?: string | null,
+    inputVariables?: Record<string, {
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      integrationToolVariableName?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }> | null,
+    captureResponse?: Record<string, {
+      path?: string | null,
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }> | null,
+    extendedInputVariables?: Record<string, {
+      schema?: any | null,
+      metadata?: Record<string, any> | null,
+      draft?: {
+        schema?: any | null,
+        metadata?: Record<string, any> | null
+      } | null
+    }> | null | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tools.delete`
+
+Deletes a single tool by ID, including a workflow tool. A tool is something a playbook can call during a conversation. The response carries only a confirmation message, so refetch the tools to see what is left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.tools.delete({
+	toolID: '6745c1a9e3b0f2a1d4c8e903',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	type: 'api',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolID` | `string` | Yes | The ID of the tool to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `type` | `api \| mcp \| function \| integration \| workflow` | Yes | The type of the tool to delete. `workflow` removes a workflow tool; the workflow stays. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## get
+
+`tools.get`
+
+Returns a single tool by ID, including a workflow tool, with the fields that define it. A tool is something a playbook can call during a conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.tools.get({
+	toolID: '6745c1a9e3b0f2a1d4c8e903',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	type: 'api',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolID` | `string` | Yes | The ID of the tool to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `type` | `api \| mcp \| function \| integration \| workflow` | Yes | The type of the tool to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tool full type">
+
+```text
+{
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      failure?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      delay?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      completion?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null
+    } | null,
+    delayMessageID?: string | null | null,
+    failureMessageID?: string | null | null,
+    executionMessageID?: string | null | null,
+    completionMessageID?: string | null | null,
+    delayMessageSeconds?: number | null | null
+  } | null | null,
+  toolSound?: {
+    ref?: string | null | null,
+    volume?: number | null
+  } | null | null,
+  description?: string | null | null,
+  captureInputVariables?: Record<string, {
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null | null,
+  type?: string | null,
+  apiToolID?: string | null,
+  asyncExecution?: boolean | null,
+  inputVariables?: Record<string, {
+    description?: string | null | null,
+    defaultValue?: string | null | null,
+    apiToolInputVariableID?: string | null,
+    captureType?: string | null,
+    required?: boolean | null
+  }> | null,
+  captureResponse?: Record<string, {
+    path?: string | null,
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null
+} | {
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      failure?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      delay?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      completion?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null
+    } | null,
+    delayMessageID?: string | null | null,
+    failureMessageID?: string | null | null,
+    executionMessageID?: string | null | null,
+    completionMessageID?: string | null | null,
+    delayMessageSeconds?: number | null | null
+  } | null | null,
+  toolSound?: {
+    ref?: string | null | null,
+    volume?: number | null
+  } | null | null,
+  description?: string | null | null,
+  captureInputVariables?: Record<string, {
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null | null,
+  type?: string | null,
+  functionID?: string | null,
+  asyncExecution?: boolean | null,
+  inputVariables?: Record<string, {
+    description?: string | null | null,
+    defaultValue?: string | null | null,
+    functionInputVariableID?: string | null,
+    captureType?: string | null,
+    required?: boolean | null
+  }> | null,
+  captureResponse?: Record<string, {
+    variableOrEntityID?: string | null | null,
+    functionOutputVariableID?: string | null,
+    captureType?: string | null
+  }> | null
+} | {
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      failure?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      delay?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      completion?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null
+    } | null,
+    delayMessageID?: string | null | null,
+    failureMessageID?: string | null | null,
+    executionMessageID?: string | null | null,
+    completionMessageID?: string | null | null,
+    delayMessageSeconds?: number | null | null
+  } | null | null,
+  toolSound?: {
+    ref?: string | null | null,
+    volume?: number | null
+  } | null | null,
+  description?: string | null | null,
+  captureInputVariables?: Record<string, {
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null | null,
+  type?: string | null,
+  mcpToolID?: string | null,
+  inputVariables?: Record<string, {
+    description?: string | null | null,
+    defaultValue?: string | null | null,
+    mcpIntegrationVariableName?: string | null,
+    captureType?: string | null,
+    required?: boolean | null
+  }> | null,
+  captureResponse?: Record<string, {
+    path?: string | null,
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null
+} | {
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      failure?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      delay?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      completion?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null
+    } | null,
+    delayMessageID?: string | null | null,
+    failureMessageID?: string | null | null,
+    executionMessageID?: string | null | null,
+    completionMessageID?: string | null | null,
+    delayMessageSeconds?: number | null | null
+  } | null | null,
+  toolSound?: {
+    ref?: string | null | null,
+    volume?: number | null
+  } | null | null,
+  description?: string | null | null,
+  captureInputVariables?: Record<string, {
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null | null,
+  type?: string | null,
+  integrationToolID?: string | null,
+  inputVariables?: Record<string, {
+    description?: string | null | null,
+    defaultValue?: string | null | null,
+    integrationToolVariableName?: string | null,
+    captureType?: string | null,
+    required?: boolean | null
+  }> | null,
+  captureResponse?: Record<string, {
+    path?: string | null,
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null,
+  extendedInputVariables?: Record<string, {
+    schema?: any | null,
+    metadata?: Record<string, any> | null,
+    draft?: {
+      schema?: any | null,
+      metadata?: Record<string, any> | null
+    } | null
+  }> | null | null
+} | {
+  id?: string | null,
+  type?: string | null,
+  workflowID?: string | null,
+  description?: string | null | null,
+  requiredVariables?: {
+    variableOrEntityID?: string | null | null,
+    description?: string | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tools.list`
+
+Returns every tool in the environment, including workflow tools. A tool is something a playbook can call during a conversation. The call takes no paging parameters, so one request yields the whole set. Pass `global: true` for the agent's own tools or a `playbookID` for a playbook's: with neither, Voiceflow answers 400 "Tool target does not exist" (live).
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.tools.list({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', global: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `global` | `boolean` | No | Target the agent. Cannot be used with playbookID. |
+| `playbookID` | `string` | No | Target a specific playbook. Cannot be used with global. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `type` | `api \| mcp \| function \| integration \| workflow` | No | When provided, only tools of this type are returned. `workflow` returns the workflow tools. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tools` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    id?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    messages?: {
+      generative?: {
+        execution?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        failure?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        delay?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        completion?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null
+      } | null,
+      delayMessageID?: string | null | null,
+      failureMessageID?: string | null | null,
+      executionMessageID?: string | null | null,
+      completionMessageID?: string | null | null,
+      delayMessageSeconds?: number | null | null
+    } | null | null,
+    toolSound?: {
+      ref?: string | null | null,
+      volume?: number | null
+    } | null | null,
+    description?: string | null | null,
+    captureInputVariables?: Record<string, {
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }> | null | null,
+    type?: string | null,
+    apiToolID?: string | null,
+    asyncExecution?: boolean | null,
+    inputVariables?: Record<string, {
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      apiToolInputVariableID?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }> | null,
+    captureResponse?: Record<string, {
+      path?: string | null,
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }> | null
+  } | {
+    id?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    messages?: {
+      generative?: {
+        execution?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        failure?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        delay?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        completion?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null
+      } | null,
+      delayMessageID?: string | null | null,
+      failureMessageID?: string | null | null,
+      executionMessageID?: string | null | null,
+      completionMessageID?: string | null | null,
+      delayMessageSeconds?: number | null | null
+    } | null | null,
+    toolSound?: {
+      ref?: string | null | null,
+      volume?: number | null
+    } | null | null,
+    description?: string | null | null,
+    captureInputVariables?: Record<string, {
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }> | null | null,
+    type?: string | null,
+    functionID?: string | null,
+    asyncExecution?: boolean | null,
+    inputVariables?: Record<string, {
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      functionInputVariableID?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }> | null,
+    captureResponse?: Record<string, {
+      variableOrEntityID?: string | null | null,
+      functionOutputVariableID?: string | null,
+      captureType?: string | null
+    }> | null
+  } | {
+    id?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    messages?: {
+      generative?: {
+        execution?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        failure?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        delay?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        completion?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null
+      } | null,
+      delayMessageID?: string | null | null,
+      failureMessageID?: string | null | null,
+      executionMessageID?: string | null | null,
+      completionMessageID?: string | null | null,
+      delayMessageSeconds?: number | null | null
+    } | null | null,
+    toolSound?: {
+      ref?: string | null | null,
+      volume?: number | null
+    } | null | null,
+    description?: string | null | null,
+    captureInputVariables?: Record<string, {
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }> | null | null,
+    type?: string | null,
+    mcpToolID?: string | null,
+    inputVariables?: Record<string, {
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      mcpIntegrationVariableName?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }> | null,
+    captureResponse?: Record<string, {
+      path?: string | null,
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }> | null
+  } | {
+    id?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    messages?: {
+      generative?: {
+        execution?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        failure?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        delay?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null,
+        completion?: {
+          enabled?: boolean | null,
+          examples?: string[] | null
+        } | null
+      } | null,
+      delayMessageID?: string | null | null,
+      failureMessageID?: string | null | null,
+      executionMessageID?: string | null | null,
+      completionMessageID?: string | null | null,
+      delayMessageSeconds?: number | null | null
+    } | null | null,
+    toolSound?: {
+      ref?: string | null | null,
+      volume?: number | null
+    } | null | null,
+    description?: string | null | null,
+    captureInputVariables?: Record<string, {
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }> | null | null,
+    type?: string | null,
+    integrationToolID?: string | null,
+    inputVariables?: Record<string, {
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      integrationToolVariableName?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }> | null,
+    captureResponse?: Record<string, {
+      path?: string | null,
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }> | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    workflowID?: string | null,
+    description?: string | null | null,
+    requiredVariables?: {
+      variableOrEntityID?: string | null | null,
+      description?: string | null | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`tools.move`
+
+Move a tool attachment to the agent or to a playbook. It keeps its ID, its fields and its messages.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.tools.move({
+	toolID: '6745c1a9e3b0f2a1d4c8e903',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	type: 'api',
+	target: { global: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolID` | `string` | Yes | — |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `type` | `api \| mcp \| function \| integration \| workflow` | Yes | The type of the tool to move. `workflow` is refused: a workflow tool stays on the agent. |
+| `target` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  global?: boolean,
+  playbookID?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tool full type">
+
+```text
+{
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      failure?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      delay?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      completion?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null
+    } | null,
+    delayMessageID?: string | null | null,
+    failureMessageID?: string | null | null,
+    executionMessageID?: string | null | null,
+    completionMessageID?: string | null | null,
+    delayMessageSeconds?: number | null | null
+  } | null | null,
+  toolSound?: {
+    ref?: string | null | null,
+    volume?: number | null
+  } | null | null,
+  description?: string | null | null,
+  captureInputVariables?: Record<string, {
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null | null,
+  type?: string | null,
+  apiToolID?: string | null,
+  asyncExecution?: boolean | null,
+  inputVariables?: Record<string, {
+    description?: string | null | null,
+    defaultValue?: string | null | null,
+    apiToolInputVariableID?: string | null,
+    captureType?: string | null,
+    required?: boolean | null
+  }> | null,
+  captureResponse?: Record<string, {
+    path?: string | null,
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null
+} | {
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      failure?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      delay?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      completion?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null
+    } | null,
+    delayMessageID?: string | null | null,
+    failureMessageID?: string | null | null,
+    executionMessageID?: string | null | null,
+    completionMessageID?: string | null | null,
+    delayMessageSeconds?: number | null | null
+  } | null | null,
+  toolSound?: {
+    ref?: string | null | null,
+    volume?: number | null
+  } | null | null,
+  description?: string | null | null,
+  captureInputVariables?: Record<string, {
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null | null,
+  type?: string | null,
+  functionID?: string | null,
+  asyncExecution?: boolean | null,
+  inputVariables?: Record<string, {
+    description?: string | null | null,
+    defaultValue?: string | null | null,
+    functionInputVariableID?: string | null,
+    captureType?: string | null,
+    required?: boolean | null
+  }> | null,
+  captureResponse?: Record<string, {
+    variableOrEntityID?: string | null | null,
+    functionOutputVariableID?: string | null,
+    captureType?: string | null
+  }> | null
+} | {
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      failure?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      delay?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      completion?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null
+    } | null,
+    delayMessageID?: string | null | null,
+    failureMessageID?: string | null | null,
+    executionMessageID?: string | null | null,
+    completionMessageID?: string | null | null,
+    delayMessageSeconds?: number | null | null
+  } | null | null,
+  toolSound?: {
+    ref?: string | null | null,
+    volume?: number | null
+  } | null | null,
+  description?: string | null | null,
+  captureInputVariables?: Record<string, {
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null | null,
+  type?: string | null,
+  mcpToolID?: string | null,
+  inputVariables?: Record<string, {
+    description?: string | null | null,
+    defaultValue?: string | null | null,
+    mcpIntegrationVariableName?: string | null,
+    captureType?: string | null,
+    required?: boolean | null
+  }> | null,
+  captureResponse?: Record<string, {
+    path?: string | null,
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null
+} | {
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  messages?: {
+    generative?: {
+      execution?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      failure?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      delay?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null,
+      completion?: {
+        enabled?: boolean | null,
+        examples?: string[] | null
+      } | null
+    } | null,
+    delayMessageID?: string | null | null,
+    failureMessageID?: string | null | null,
+    executionMessageID?: string | null | null,
+    completionMessageID?: string | null | null,
+    delayMessageSeconds?: number | null | null
+  } | null | null,
+  toolSound?: {
+    ref?: string | null | null,
+    volume?: number | null
+  } | null | null,
+  description?: string | null | null,
+  captureInputVariables?: Record<string, {
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null | null,
+  type?: string | null,
+  integrationToolID?: string | null,
+  inputVariables?: Record<string, {
+    description?: string | null | null,
+    defaultValue?: string | null | null,
+    integrationToolVariableName?: string | null,
+    captureType?: string | null,
+    required?: boolean | null
+  }> | null,
+  captureResponse?: Record<string, {
+    path?: string | null,
+    variableOrEntityID?: string | null | null,
+    captureType?: string | null
+  }> | null,
+  extendedInputVariables?: Record<string, {
+    schema?: any | null,
+    metadata?: Record<string, any> | null,
+    draft?: {
+      schema?: any | null,
+      metadata?: Record<string, any> | null
+    } | null
+  }> | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tools.update`
+
+Changes an existing tool attachment in place, taking message text and default input values as plain strings. The response lists any references that did not resolve; read the tool again to see its new values.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.tools.update({
+	toolID: '6745c1a9e3b0f2a1d4c8e903',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	type: 'api',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolID` | `string` | Yes | The ID of the tool to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `description` | `string \| null` | No | A description of what the tool does, used by the agent to decide when to call it. |
+| `messages` | `object \| null` | No | — |
+| `toolSound` | `object \| null` | No | The sound played while the tool runs. Replaces the stored one; null removes it; leave it out to keep it. |
+| `captureInputVariables` | `object \| null` | No | A map of tool input names to the variables or entities whose values are captured into them. Merged into the stored map by key: an entry you send replaces that entry, an entry you leave out stays, and an entry sent as null is removed. Null for the whole map removes every entry. |
+| `type` | `api \| function \| mcp \| integration` | Yes | Discriminator indicating this tool executes a saved API request. |
+| `asyncExecution` | `boolean` | No | When enabled, the tool runs in the background without blocking the conversation. |
+| `inputVariables` | `object` | No | — |
+| `captureResponse` | `object` | No | — |
+| `extendedInputVariables` | `object \| null` | No | Replaces the stored map whole; null removes it; leave it out to keep it. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  generative?: {
+    execution?: {
+      enabled: boolean,
+      examples?: string[]
+    },
+    failure?: {
+      enabled: boolean,
+      examples?: string[]
+    },
+    delay?: {
+      enabled: boolean,
+      examples?: string[]
+    },
+    completion?: {
+      enabled: boolean,
+      examples?: string[]
+    }
+  },
+  delayMessageID: string | null,
+  failureMessageID: string | null,
+  executionMessageID: string | null,
+  completionMessageID: string | null,
+  delayMessageSeconds: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="toolSound full type">
+
+```text
+{
+  ref: string | null,
+  volume?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="captureInputVariables full type">
+
+```text
+Record<string, {
+  variableOrEntityID: string | null,
+  captureType?: variable | property
+} | null> | null
+```
+</Accordion>
+
+<Accordion title="inputVariables full type">
+
+```text
+Record<string, {
+  description?: string | null,
+  defaultValue?: string | null,
+  apiToolInputVariableID: string,
+  captureType?: variable | property,
+  required?: boolean
+} | null> | Record<string, {
+  description?: string | null,
+  defaultValue?: string | null,
+  functionInputVariableID: string,
+  captureType?: variable | property,
+  required?: boolean
+} | null> | Record<string, {
+  description?: string | null,
+  defaultValue?: string | null,
+  mcpIntegrationVariableName: string,
+  captureType?: variable | property,
+  required?: boolean
+} | null> | Record<string, {
+  description?: string | null,
+  defaultValue?: string | null,
+  integrationToolVariableName: string,
+  captureType?: variable | property,
+  required?: boolean
+} | null>
+```
+</Accordion>
+
+<Accordion title="captureResponse full type">
+
+```text
+Record<string, {
+  path: string,
+  variableOrEntityID: string | null,
+  captureType?: variable | property
+} | null> | Record<string, {
+  variableOrEntityID: string | null,
+  functionOutputVariableID: string,
+  captureType?: variable | property
+} | null> | Record<string, {
+  path: string,
+  variableOrEntityID: string | null,
+  captureType?: variable | property
+} | null> | Record<string, {
+  path: string,
+  variableOrEntityID: string | null,
+  captureType?: variable | property
+} | null>
+```
+</Accordion>
+
+<Accordion title="extendedInputVariables full type">
+
+```text
+Record<string, {
+  schema?: any,
+  metadata?: Record<string, any>,
+  draft?: {
+    schema?: any,
+    metadata?: Record<string, any>
+  }
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

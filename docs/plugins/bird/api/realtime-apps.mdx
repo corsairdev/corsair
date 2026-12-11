@@ -1,0 +1,431 @@
+---
+title: "Bird API: Realtime Apps"
+sidebarTitle: "Realtime Apps"
+description: "Bird API reference for Realtime Apps: 9 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`realtimeApps.create`
+
+Create a Realtime app.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.realtimeApps.create({ name: 'March campaign', region: 'us1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `client_events` | `boolean` | No | Allow clients to trigger events directly (client events). |
+| `connection_counting` | `boolean` | No | Count the connections subscribed to each channel and expose the count on channel queries. |
+| `connection_count_events` | `boolean` | No | Broadcast connection-count events to public and private channel subscribers. Requires `connection_counting`. Presence channels do not emit these events; use a channel query to read their connection count. |
+| `watchlist_events` | `boolean` | No | Tell a signed-in member when the members on their watchlist come online or go offline. The watchlist is part of the identity your backend signs at signin. |
+| `authorized_connections` | `boolean` | No | Require every connection to be authorized. |
+| `name` | `string` | Yes | A label for the app, shown wherever it is listed. |
+| `region` | `us1 \| eu1` | Yes | The region this app runs in. Unlike other products, a Realtime app can be placed in a region other than the workspace's home region. Immutable after creation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `client_events` | `boolean \| null` | No | Allow clients to trigger events directly (client events). |
+| `connection_counting` | `boolean \| null` | No | Count the connections subscribed to each channel and expose the count on channel queries. |
+| `connection_count_events` | `boolean \| null` | No | Broadcast connection-count events to public and private channel subscribers. Requires `connection_counting`. Presence channels do not emit these events; use a channel query to read their connection count. |
+| `watchlist_events` | `boolean \| null` | No | Tell a signed-in member when the members on their watchlist come online or go offline. The watchlist is part of the identity your backend signs at signin. |
+| `authorized_connections` | `boolean \| null` | No | Require every connection to be authorized. |
+| `id` | `string \| null` | No | — |
+| `app_id` | `number \| null` | No | The numeric Realtime app id. Use it together with a key and secret to initialize a Realtime client/server SDK. Immutable. |
+| `name` | `string \| null` | No | A label for the app, shown wherever it is listed. |
+| `region` | `string \| null` | No | The region this app runs in. Unlike other products, a Realtime app can be placed in a region other than the workspace's home region. Immutable after creation. |
+| `status` | `string \| null` | No | Lifecycle state of the app. `active` apps serve connections; `suspended` apps are provisioned but reject connections. |
+| `key` | `object \| null` | No | The app's initial key, including its one-time secret. Present in this create response only; the secret is never returned again. |
+
+<AccordionGroup>
+<Accordion title="key full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  secret?: string | null,
+  revoked_at?: string | null | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createKey
+
+`realtimeApps.createKey`
+
+Create a Realtime app key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.realtimeApps.createKey({ realtime_app_id: 'rap_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realtime_app_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `key` | `string \| null` | No | The public app key clients use to connect. |
+| `secret` | `string \| null` | No | The key secret, used for server-side request signing. Returned only when the key is created, and never shown again: store it securely. If lost, create a new key and revoke this one. |
+| `revoked_at` | `string \| null \| null` | No | When the key was revoked, or `null` if still active. |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`realtimeApps.delete`
+
+Delete a Realtime app.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.realtimeApps.delete({ realtime_app_id: 'rap_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realtime_app_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`realtimeApps.get`
+
+Get a Realtime app using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.realtimeApps.get({ realtime_app_id: 'rap_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realtime_app_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `client_events` | `boolean \| null` | No | Allow clients to trigger events directly (client events). |
+| `connection_counting` | `boolean \| null` | No | Count the connections subscribed to each channel and expose the count on channel queries. |
+| `connection_count_events` | `boolean \| null` | No | Broadcast connection-count events to public and private channel subscribers. Requires `connection_counting`. Presence channels do not emit these events; use a channel query to read their connection count. |
+| `watchlist_events` | `boolean \| null` | No | Tell a signed-in member when the members on their watchlist come online or go offline. The watchlist is part of the identity your backend signs at signin. |
+| `authorized_connections` | `boolean \| null` | No | Require every connection to be authorized. |
+| `id` | `string \| null` | No | — |
+| `app_id` | `number \| null` | No | The numeric Realtime app id. Use it together with a key and secret to initialize a Realtime client/server SDK. Immutable. |
+| `name` | `string \| null` | No | A label for the app, shown wherever it is listed. |
+| `region` | `string \| null` | No | The region this app runs in. Unlike other products, a Realtime app can be placed in a region other than the workspace's home region. Immutable after creation. |
+| `status` | `string \| null` | No | Lifecycle state of the app. `active` apps serve connections; `suspended` apps are provisioned but reject connections. |
+
+
+
+---
+
+## list
+
+`realtimeApps.list`
+
+List Realtime apps using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.realtimeApps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Substring match against the app name (case-insensitive). |
+| `sort` | `created_at \| name` | No | Field to sort Realtime apps by. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `include_total` | `boolean` | No | When true, the response includes a `total` field with the total number of items matching the request's filters across all pages. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+| `total` | `number \| null \| null` | No | Total number of items matching the request's filters across all pages. Present only when `include_total=true` was passed, and omitted otherwise. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  updated_at?: string | null,
+  client_events?: boolean | null,
+  connection_counting?: boolean | null,
+  connection_count_events?: boolean | null,
+  watchlist_events?: boolean | null,
+  authorized_connections?: boolean | null,
+  id?: string | null,
+  app_id?: number | null,
+  name?: string | null,
+  region?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKeys
+
+`realtimeApps.listKeys`
+
+List a Realtime app's keys.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.realtimeApps.listKeys({ realtime_app_id: 'rap_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realtime_app_id` | `string` | Yes | — |
+| `include_revoked` | `boolean` | No | When true, include revoked keys in the response. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The app's keys, oldest first. Revoked keys are excluded unless `include_revoked`=`true`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  secret?: string | null,
+  revoked_at?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRegions
+
+`realtimeApps.listRegions`
+
+List Realtime regions.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.realtimeApps.listRegions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The regions a Realtime app can be created in. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokeKey
+
+`realtimeApps.revokeKey`
+
+Revoke a Realtime app key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.realtimeApps.revokeKey({ realtime_app_id: 'rap_01krdgeqcxet5s7t44vh8rt9mg', realtime_app_key_id: 'rak_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realtime_app_id` | `string` | Yes | — |
+| `realtime_app_key_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `key` | `string \| null` | No | The public app key clients use to connect. |
+| `secret` | `string \| null` | No | The key secret, used for server-side request signing. Returned only when the key is created, and never shown again: store it securely. If lost, create a new key and revoke this one. |
+| `revoked_at` | `string \| null \| null` | No | When the key was revoked, or `null` if still active. |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`realtimeApps.update`
+
+Update a Realtime app.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.realtimeApps.update({ realtime_app_id: 'rap_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realtime_app_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `name` | `string` | No | A label for the app, shown wherever it is listed. |
+| `client_events` | `boolean` | No | Allow clients to trigger events directly (client events). |
+| `connection_counting` | `boolean` | No | Count the connections subscribed to each channel and expose the count on channel queries. |
+| `connection_count_events` | `boolean` | No | Broadcast connection-count events to public and private channel subscribers. Requires `connection_counting`. Presence channels do not emit these events; use a channel query to read their connection count. |
+| `watchlist_events` | `boolean` | No | Tell a signed-in member when the members on their watchlist come online or go offline. The watchlist is part of the identity your backend signs at signin. |
+| `authorized_connections` | `boolean` | No | Require every connection to be authorized. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `client_events` | `boolean \| null` | No | Allow clients to trigger events directly (client events). |
+| `connection_counting` | `boolean \| null` | No | Count the connections subscribed to each channel and expose the count on channel queries. |
+| `connection_count_events` | `boolean \| null` | No | Broadcast connection-count events to public and private channel subscribers. Requires `connection_counting`. Presence channels do not emit these events; use a channel query to read their connection count. |
+| `watchlist_events` | `boolean \| null` | No | Tell a signed-in member when the members on their watchlist come online or go offline. The watchlist is part of the identity your backend signs at signin. |
+| `authorized_connections` | `boolean \| null` | No | Require every connection to be authorized. |
+| `id` | `string \| null` | No | — |
+| `app_id` | `number \| null` | No | The numeric Realtime app id. Use it together with a key and secret to initialize a Realtime client/server SDK. Immutable. |
+| `name` | `string \| null` | No | A label for the app, shown wherever it is listed. |
+| `region` | `string \| null` | No | The region this app runs in. Unlike other products, a Realtime app can be placed in a region other than the workspace's home region. Immutable after creation. |
+| `status` | `string \| null` | No | Lifecycle state of the app. `active` apps serve connections; `suspended` apps are provisioned but reject connections. |
+
+
+
+---
+

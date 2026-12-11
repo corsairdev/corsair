@@ -1,0 +1,686 @@
+---
+title: "FreeAgent API: Credit Notes"
+sidebarTitle: "Credit Notes"
+description: "FreeAgent API reference for Credit Notes: 9 `freeagent.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreeAgent API reference](/plugins/freeagent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`creditNotes.create`
+
+Create a draft credit note
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.creditNotes.create({
+	credit_note: {
+		contact: 'https://api.freeagent.com/v2/contacts/1',
+		dated_on: '2026-10-01',
+		payment_terms_in_days: 30,
+		credit_note_items: [{ description: 'Refund', price: '-10.0', quantity: '1.0' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_note` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit_note full type">
+
+```text
+{
+  contact: string,
+  project?: string,
+  property?: string,
+  reference?: string,
+  dated_on: string,
+  due_on?: string,
+  payment_terms_in_days: number,
+  currency?: string,
+  cis_rate?: string | null,
+  cis_deduction_rate?: string | number,
+  comments?: string,
+  discount_percent?: string | number,
+  client_contact_name?: string,
+  payment_terms?: string,
+  po_reference?: string,
+  bank_account?: string,
+  omit_header?: boolean,
+  show_project_name?: boolean,
+  ec_status?: UK/Non-EC | EC Goods | EC Services | Reverse Charge | EC VAT MOSS,
+  place_of_supply?: string,
+  credit_note_items?: {
+    position?: number,
+    item_type?: Hours | Days | Weeks | Months | Years | Products | Services | Training | Expenses | Comment | Bills | Discount | Credit | VAT,
+    quantity?: string | number,
+    description?: string,
+    price?: string | number,
+    sales_tax_rate?: string | number,
+    second_sales_tax_rate?: string | number,
+    sales_tax_status?: TAXABLE | EXEMPT | OUT_OF_SCOPE,
+    second_sales_tax_status?: string,
+    stock_item?: string,
+    category?: string,
+    project?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_note` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit_note full type">
+
+```text
+{
+  url?: string,
+  status?: Draft | Open | Overdue | Refunded | Written-off,
+  long_status?: string,
+  contact?: string,
+  project?: string,
+  property?: string,
+  reference?: string,
+  dated_on?: string,
+  due_on?: string | null,
+  payment_terms_in_days?: number,
+  currency?: string,
+  cis_rate?: string | null,
+  cis_deduction_rate?: string | number,
+  cis_deduction?: string | number,
+  cis_deduction_suffered?: string | number,
+  comments?: string,
+  discount_percent?: string | number,
+  client_contact_name?: string,
+  payment_terms?: string,
+  po_reference?: string,
+  bank_account?: string,
+  omit_header?: boolean,
+  show_project_name?: boolean,
+  ec_status?: string,
+  place_of_supply?: string,
+  net_value?: string | number,
+  exchange_rate?: string | number,
+  involves_sales_tax?: boolean,
+  sales_tax_value?: string | number,
+  second_sales_tax_value?: string | number,
+  total_value?: string | number,
+  refunded_value?: string | number,
+  due_value?: string | number,
+  is_interim_uk_vat?: boolean,
+  refunded_on?: string,
+  written_off_date?: string,
+  credit_note_items?: {
+    url?: string,
+    position?: string | number,
+    description?: string,
+    item_type?: string,
+    price?: string | number,
+    quantity?: string | number,
+    sales_tax_rate?: string | number,
+    second_sales_tax_rate?: string | number,
+    suffers_cis_deduction?: boolean,
+    sales_tax_status?: string,
+    second_sales_tax_status?: string,
+    stock_item?: string,
+    category?: string,
+    project?: string
+  }[],
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`creditNotes.delete`
+
+Delete a credit note
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.creditNotes.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`creditNotes.get`
+
+Get a credit note and its line items
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.creditNotes.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_note` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit_note full type">
+
+```text
+{
+  url?: string,
+  status?: Draft | Open | Overdue | Refunded | Written-off,
+  long_status?: string,
+  contact?: string,
+  project?: string,
+  property?: string,
+  reference?: string,
+  dated_on?: string,
+  due_on?: string | null,
+  payment_terms_in_days?: number,
+  currency?: string,
+  cis_rate?: string | null,
+  cis_deduction_rate?: string | number,
+  cis_deduction?: string | number,
+  cis_deduction_suffered?: string | number,
+  comments?: string,
+  discount_percent?: string | number,
+  client_contact_name?: string,
+  payment_terms?: string,
+  po_reference?: string,
+  bank_account?: string,
+  omit_header?: boolean,
+  show_project_name?: boolean,
+  ec_status?: string,
+  place_of_supply?: string,
+  net_value?: string | number,
+  exchange_rate?: string | number,
+  involves_sales_tax?: boolean,
+  sales_tax_value?: string | number,
+  second_sales_tax_value?: string | number,
+  total_value?: string | number,
+  refunded_value?: string | number,
+  due_value?: string | number,
+  is_interim_uk_vat?: boolean,
+  refunded_on?: string,
+  written_off_date?: string,
+  credit_note_items?: {
+    url?: string,
+    position?: string | number,
+    description?: string,
+    item_type?: string,
+    price?: string | number,
+    quantity?: string | number,
+    sales_tax_rate?: string | number,
+    second_sales_tax_rate?: string | number,
+    suffers_cis_deduction?: boolean,
+    sales_tax_status?: string,
+    second_sales_tax_status?: string,
+    stock_item?: string,
+    category?: string,
+    project?: string
+  }[],
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`creditNotes.list`
+
+List credit notes with filters, nested items and pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.creditNotes.list({
+	query: { page: 1, view: 'open', nested_credit_note_items: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  per_page?: number,
+  view?: all | recent_open_or_overdue | open | overdue | open_or_overdue | draft | refunded | string,
+  updated_since?: string,
+  sort?: created_at | -created_at | updated_at | -updated_at,
+  contact?: string,
+  project?: string,
+  nested_credit_note_items?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_notes` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit_notes full type">
+
+```text
+{
+  url?: string,
+  status?: Draft | Open | Overdue | Refunded | Written-off,
+  long_status?: string,
+  contact?: string,
+  project?: string,
+  property?: string,
+  reference?: string,
+  dated_on?: string,
+  due_on?: string | null,
+  payment_terms_in_days?: number,
+  currency?: string,
+  cis_rate?: string | null,
+  cis_deduction_rate?: string | number,
+  cis_deduction?: string | number,
+  cis_deduction_suffered?: string | number,
+  comments?: string,
+  discount_percent?: string | number,
+  client_contact_name?: string,
+  payment_terms?: string,
+  po_reference?: string,
+  bank_account?: string,
+  omit_header?: boolean,
+  show_project_name?: boolean,
+  ec_status?: string,
+  place_of_supply?: string,
+  net_value?: string | number,
+  exchange_rate?: string | number,
+  involves_sales_tax?: boolean,
+  sales_tax_value?: string | number,
+  second_sales_tax_value?: string | number,
+  total_value?: string | number,
+  refunded_value?: string | number,
+  due_value?: string | number,
+  is_interim_uk_vat?: boolean,
+  refunded_on?: string,
+  written_off_date?: string,
+  credit_note_items?: {
+    url?: string,
+    position?: string | number,
+    description?: string,
+    item_type?: string,
+    price?: string | number,
+    quantity?: string | number,
+    sales_tax_rate?: string | number,
+    second_sales_tax_rate?: string | number,
+    suffers_cis_deduction?: boolean,
+    sales_tax_status?: string,
+    second_sales_tax_status?: string,
+    stock_item?: string,
+    category?: string,
+    project?: string
+  }[],
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  link: string | null,
+  total_count: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markDraft
+
+`creditNotes.markDraft`
+
+Mark a credit note as draft
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.creditNotes.markDraft({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markSent
+
+`creditNotes.markSent`
+
+Mark a credit note as sent or reopen a cancelled one
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.creditNotes.markSent({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pdf
+
+`creditNotes.pdf`
+
+Get base64-encoded credit note PDF content
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.creditNotes.pdf({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdf` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pdf full type">
+
+```text
+{
+  content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendEmail
+
+`creditNotes.sendEmail`
+
+Email a credit note and optional attachments
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.creditNotes.sendEmail({
+	id: '1',
+	email: { use_template: true, email_to_sender: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `email` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="email full type">
+
+```text
+{
+  to?: string,
+  from?: string,
+  subject?: string,
+  body?: string,
+  email_to_sender?: boolean,
+  use_template?: boolean,
+  attachments?: {
+    content_type: string,
+    data: string,
+    file_name: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`creditNotes.update`
+
+Update credit note fields and items, including irreversible item deletion
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.creditNotes.update({
+	id: '1',
+	credit_note: {
+		credit_note_items: [{ id: 2, description: 'Updated refund' }, { id: 3, _destroy: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `credit_note` | `object` | Yes | — |
+
+Existing credit note items can be deleted with their id and _destroy: 1. This operation is classified as destructive because item deletion cannot be undone.
+
+<AccordionGroup>
+<Accordion title="credit_note full type">
+
+```text
+{
+  contact?: string,
+  project?: string,
+  property?: string,
+  reference?: string,
+  dated_on?: string,
+  due_on?: string,
+  payment_terms_in_days?: number,
+  currency?: string,
+  cis_rate?: string | null,
+  cis_deduction_rate?: string | number,
+  comments?: string,
+  discount_percent?: string | number,
+  client_contact_name?: string,
+  payment_terms?: string,
+  po_reference?: string,
+  bank_account?: string,
+  omit_header?: boolean,
+  show_project_name?: boolean,
+  ec_status?: UK/Non-EC | EC Goods | EC Services | Reverse Charge | EC VAT MOSS,
+  place_of_supply?: string,
+  credit_note_items?: (
+    {
+      position?: number,
+      item_type?: Hours | Days | Weeks | Months | Years | Products | Services | Training | Expenses | Comment | Bills | Discount | Credit | VAT,
+      quantity?: string | number,
+      description?: string,
+      price?: string | number,
+      sales_tax_rate?: string | number,
+      second_sales_tax_rate?: string | number,
+      sales_tax_status?: TAXABLE | EXEMPT | OUT_OF_SCOPE,
+      second_sales_tax_status?: string,
+      stock_item?: string,
+      category?: string,
+      project?: string,
+      id: string | number
+    } | {
+      id: string | number,
+      _destroy: 1
+    } | {
+      position?: number,
+      item_type?: Hours | Days | Weeks | Months | Years | Products | Services | Training | Expenses | Comment | Bills | Discount | Credit | VAT,
+      quantity?: string | number,
+      description: string,
+      price?: string | number,
+      sales_tax_rate?: string | number,
+      second_sales_tax_rate?: string | number,
+      sales_tax_status?: TAXABLE | EXEMPT | OUT_OF_SCOPE,
+      second_sales_tax_status?: string,
+      stock_item?: string,
+      category?: string,
+      project?: string
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,209 @@
+---
+title: "Greenhouse API: Candidate Educations"
+sidebarTitle: "Candidate Educations"
+description: "Greenhouse API reference for Candidate Educations: 3 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`candidateEducations.create`
+
+Adds an education entry to a candidate's profile and returns it. It also recomputes which of the candidate's educations is `latest`. Requires harvest:candidate_educations:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.candidateEducations.create({ candidate_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `number` | Yes | Id of the candidate the education entry belongs to. From `GET /v3/candidates`. |
+| `school_name_custom_field_option_id` | `number` | No | Id of the school option. From `GET /v3/custom_field_options` for the `school_name` custom field. |
+| `degree_custom_field_option_id` | `number` | No | Id of the degree option. From `GET /v3/custom_field_options` for the `degree` custom field. |
+| `discipline_custom_field_option_id` | `number` | No | Id of the discipline option. From `GET /v3/custom_field_options` for the `discipline` custom field. |
+| `start_date` | `string` | No | Exact start date. Send it instead of `start_date_month` and `start_date_year`, not with them. |
+| `end_date` | `string` | No | Exact end date. Send it instead of `end_date_month` and `end_date_year`, not with them. |
+| `start_date_month` | `number` | No | Start month when the exact date is unknown. Requires `start_date_year`. |
+| `start_date_year` | `number` | No | Start year when the exact date is unknown. |
+| `end_date_month` | `number` | No | End month when the exact date is unknown. Requires `end_date_year`. |
+| `end_date_year` | `number` | No | End year when the exact date is unknown. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `candidate_id` | `number \| null` | No | Id of the candidate (person) this education entry belongs to. |
+| `school_name_custom_field_option_id` | `number \| null \| null` | No | Id of the custom-field option representing the school. Resolve the display name via `GET /v3/custom_field_options?ids=<id>`; the school dictionary lives under the org's `school_name` custom field. |
+| `degree_custom_field_option_id` | `number \| null \| null` | No | Id of the custom-field option representing the degree (e.g. `Bachelor's`, `Master's`). Resolve the display name via `GET /v3/custom_field_options?ids=<id>`; the degree dictionary lives under the org's `degree` custom field. |
+| `discipline_custom_field_option_id` | `number \| null \| null` | No | Id of the custom-field option representing the field of study (e.g. `Computer Science`). Resolve the display name via `GET /v3/custom_field_options?ids=<id>`; the discipline dictionary lives under the org's `discipline` custom field. |
+| `start_at` | `string \| null \| null` | No | Start date the education entry covers, in ISO 8601. Only the month and year are surfaced on the candidate profile; any day/time component is stored but ignored by the Greenhouse UI. |
+| `end_at` | `string \| null \| null` | No | End date the education entry covers, in ISO 8601. `null` for in-progress education. Only the month and year are surfaced on the candidate profile. |
+| `latest` | `boolean \| null` | No | `true` when this is the candidate's most recent education (by `end_at`). Greenhouse maintains this flag automatically — at most one education per candidate has `latest: true`. |
+| `start_date_month` | `number \| null \| null` | No | Month component (1-12) of the education's start, when only month/year granularity is known. |
+| `start_date_year` | `number \| null \| null` | No | Year component (e.g. `2014`) of the education's start, when only month/year granularity is known. |
+| `end_date_month` | `number \| null \| null` | No | Month component (1-12) of the education's end, when only month/year granularity is known. |
+| `end_date_year` | `number \| null \| null` | No | Year component (e.g. `2018`) of the education's end, when only month/year granularity is known. |
+
+
+
+---
+
+## delete
+
+`candidateEducations.delete`
+
+Deletes an education entry from a candidate's profile and recomputes which remaining education is `latest`. It cannot be undone. V3 has no update endpoint for educations, so correct an entry by deleting it and calling `POST /v3/candidate_educations`. Requires harvest:candidate_educations:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.candidateEducations.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`candidateEducations.list`
+
+Lists education entries on candidate profiles, one row per entry, with school, degree and discipline as option ids. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:candidate_educations:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.candidateEducations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `candidate_ids` | `number[]` | No | Comma separated list |
+| `fields` | `(candidate_id \| created_at \| degree_custom_field_option_id \| discipline_custom_field_option_id \| end_at \| end_date_month \| end_date_year \| id \| latest \| school_name_custom_field_option_id \| start_at \| start_date_month \| start_date_year \| updated_at)[]` | No | Comma separated list of fields to return |
+| `start_at` | `object` | No | Filter by education start date. Pass any combination of `gte`, `lte`, `gt`, `lt` as ISO-8601 date-times (e.g. `start_at[gte]=2014-01-01T00:00:00Z`). |
+| `end_at` | `object` | No | Filter by education end date. Pass any combination of `gte`, `lte`, `gt`, `lt` as ISO-8601 date-times (e.g. `end_at[lte]=2018-12-31T00:00:00Z`). |
+| `latest` | `boolean` | No | When `true`, return only each candidate's most recent education entry; when `false`, exclude the most recent. Omit to include the full education history. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="start_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="end_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  candidate_id?: number | null,
+  school_name_custom_field_option_id?: number | null | null,
+  degree_custom_field_option_id?: number | null | null,
+  discipline_custom_field_option_id?: number | null | null,
+  start_at?: string | null | null,
+  end_at?: string | null | null,
+  latest?: boolean | null,
+  start_date_month?: number | null | null,
+  start_date_year?: number | null | null,
+  end_date_month?: number | null | null,
+  end_date_year?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

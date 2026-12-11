@@ -1,0 +1,95 @@
+---
+title: "Greenhouse API: Custom Field Dependencies"
+sidebarTitle: "Custom Field Dependencies"
+description: "Greenhouse API reference for Custom Field Dependencies: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`customFieldDependencies.list`
+
+Lists dependencies where a child custom field shows only while its parent holds a value in `parent_custom_field_option_ids` or `parent_boolean_values`. When both are empty, the child shows unless its parent is hidden, including by scoping in `/v3/custom_field_offices` or `/v3/custom_field_departments`. Only job, opening and offer field dependencies appear, and the list is empty if the organization uses no dependencies. A hidden child drops any value you write, so find its parent with `child_custom_field_ids` and set both in one request. When `option_mappings` has an entry for the parent's current option, a select child keeps only the options it lists. In organizations that use `option_mappings`, a select child's value is not kept while its single-select parent is unanswered. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:custom_field_dependencies:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.customFieldDependencies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `parent_custom_field_ids` | `number[]` | No | Return only dependencies whose parent (controlling) field is one of these custom field ids. Use this to find every field a given field shows or hides. |
+| `child_custom_field_ids` | `number[]` | No | Return only dependencies whose child (dependent) field is one of these custom field ids. A field has at most one parent, so this answers "what controls this field?" before you write to it. |
+| `fields` | `(child_custom_field_id \| created_at \| id \| option_mappings \| parent_boolean_values \| parent_custom_field_id \| parent_custom_field_option_ids \| updated_at)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  parent_custom_field_id?: number | null,
+  child_custom_field_id?: number | null,
+  parent_custom_field_option_ids?: number[] | null,
+  parent_boolean_values?: boolean[] | null,
+  option_mappings?: {
+    parent_custom_field_option_id?: number | null,
+    child_custom_field_option_ids?: number[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

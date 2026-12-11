@@ -1,0 +1,74 @@
+---
+title: "Personio API: Holidays"
+sidebarTitle: "Holidays"
+description: "Personio API reference for Holidays: 1 `personio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Personio API reference](/plugins/personio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`holidays.list`
+
+- This endpoint returns the holidays that apply to the given persons within a date range: one entry per person and date, from the holiday calendars assigned to each person (through their office or the company) on that date. - The `person.id`, `date.gte` and `date.lte` filters are required, except with `cursor`, which carries them to the next pages: recurring holidays have no end, so the date range bounds the result. It can start at most 2 years ago and end at most 1 year from today. Up to 50 persons per request. Filters are combined using the logical "AND" operator. - Results are grouped by person: sorted by person, then by date. - It supports cursor-based pagination. - This endpoint requires the personio:absences:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.holidays.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of holidays returned per request. |
+| `cursor` | `string` | No | The pagination cursor to navigate over to the next list of resources. If you pass a specific limit to your request, or you rely on the default value of the number of resources to be returned, then your subsequent call has to include the cursor in order to retrieve the next list of resources. If cursor is missing, the first page is returned. |
+| `person.id` | `string[]` | No | Filter results matching any of the provided persons' ids. Repeat the parameter for several persons, for example `person.id=123&person.id=456`. Up to 50 ids. Required unless `cursor` is given. |
+| `date.gte` | `string` | No | Matches holidays on or after (inclusive) the provided date, at most 2 years ago. Required unless `cursor` is given. |
+| `date.lte` | `string` | No | Matches holidays on or before (inclusive) the provided date, at most 1 year from today. Required unless `cursor` is given. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[] \| null` | No | The holidays on this page. |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | null,
+  person?: {
+    id?: string | null
+  } | null,
+  date?: string | null,
+  name?: string | null,
+  duration?: string | null,
+  category?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

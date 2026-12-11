@@ -1,0 +1,61 @@
+---
+title: "Cloudsmith API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Cloudsmith API reference for Workspaces: 1 `cloudsmith.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Cloudsmith API reference](/plugins/cloudsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listDomains
+
+`workspaces.listDomains`
+
+Lists the domains a workspace can serve packages from, in preference order: repository domains, then workspace domains, then Cloudsmith's shared ones. For a client setup, pass repository and domain_type and take the first. Seeing a domain does not grant access to a repository. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.workspaces.listDomains({ workspace: 'acme-corp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | No | Filter to the domain with this name. The match ignores case. |
+| `domain_scope` | `GLOBAL \| WORKSPACE \| REPOSITORY` | No | Filter by the scope of the domain. * `GLOBAL` - Global * `WORKSPACE` - Workspace * `REPOSITORY` - Repository |
+| `domain_type` | `DOWNLOAD \| UPLOAD \| CLOUDSMITH_API \| NATIVE_SKILLS \| NATIVE_CARGO \| NATIVE_COMPOSER \| NATIVE_CONAN \| NATIVE_CONDA \| NATIVE_DART \| NATIVE_DOCKER \| NATIVE_GENERIC \| NATIVE_GO \| NATIVE_HELM_OCI \| NATIVE_HEX \| NATIVE_HUGGINGFACE \| NATIVE_MAVEN \| NATIVE_NIX \| NATIVE_NPM \| NATIVE_NUGET \| NATIVE_PYTHON \| NATIVE_RUBY \| NATIVE_SWIFT \| NATIVE_TERRAFORM \| NATIVE_VSX` | No | Filter by the purpose the domain serves. * `DOWNLOAD` - Downloads * `UPLOAD` - Uploads * `CLOUDSMITH_API` - Cloudsmith API * `NATIVE_SKILLS` - Native API: AI skills * `NATIVE_CARGO` - Native API: Cargo * `NATIVE_COMPOSER` - Native API: Composer * `NATIVE_CONAN` - Native API: Conan * `NATIVE_CONDA` - Native API: Conda * `NATIVE_DART` - Native API: Dart * `NATIVE_DOCKER` - Native API: Docker * `NATIVE_GENERIC` - Native API: Generic * `NATIVE_GO` - Native API: Go * `NATIVE_HELM_OCI` - Native API: Helm (OCI) * `NATIVE_HEX` - Native API: Hex * `NATIVE_HUGGINGFACE` - Native API: HuggingFace * `NATIVE_MAVEN` - Native API: Maven * `NATIVE_NIX` - Native API: Nix * `NATIVE_NPM` - Native API: npm * `NATIVE_NUGET` - Native API: NuGet * `NATIVE_PYTHON` - Native API: Python * `NATIVE_RUBY` - Native API: Ruby * `NATIVE_SWIFT` - Native API: Swift * `NATIVE_TERRAFORM` - Native API: Terraform * `NATIVE_VSX` - Native API: VSX |
+| `fields` | `string` | No | Comma-separated fields to include in the response (e.g. `domain_name,domain_type`). |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `repository` | `string` | No | Filter to domains that serve this repository, plus the domains that serve the whole workspace. Omit to list domains for all repositories. |
+| `workspace` | `string` | Yes | The `name` of the Workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  domain_name?: string | null,
+  domain_type?: string | null,
+  repository?: string | null | null,
+  domain_scope?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,209 @@
+---
+title: "Mailcoach API: Suppressions"
+sidebarTitle: "Suppressions"
+description: "Mailcoach API reference for Suppressions: 4 `mailcoach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailcoach API reference](/plugins/mailcoach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`suppressions.create`
+
+Block an address across the team by adding a manual suppression.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.suppressions.create({ email: 'info@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+Creates a team-wide manual sending block.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  email?: string,
+  reason?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`suppressions.delete`
+
+Remove an allowed suppression; hosted Mailcoach forbids deleting spam complaints.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.suppressions.delete({ identifier: 'info@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| string` | Yes | — |
+
+Hosted Mailcoach forbids deleting spam-complaint suppressions. Removing an allowed suppression can permit future sends.
+
+
+
+**Output:** `void`
+
+
+---
+
+## get
+
+`suppressions.get`
+
+Get a suppression by UUID or URL-encoded email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.suppressions.get({ identifier: 'info@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  email?: string,
+  reason?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`suppressions.list`
+
+List sending suppressions with documented search and reason filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.suppressions.list({
+	query: {
+		filter: { reason: 'manual' },
+		sort: '-created_at',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `next` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  filter?: {
+    search?: string,
+    reason?: hard_bounce | spam_complaint | manual
+  },
+  sort?: created_at | -created_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  email?: string,
+  reason?: string,
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

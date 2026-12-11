@@ -1,0 +1,128 @@
+---
+title: "TikTok Ads API: Videos"
+sidebarTitle: "Videos"
+description: "TikTok Ads API reference for Videos: 2 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFixTask
+
+`videos.createFixTask`
+
+Use this endpoint to create a task to automatically detect and fix video issues. Permission scope: Creative Management &gt; Smart Fix &gt; Fix Task management.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.videos.createFixTask({
+	advertiser_id: '7012345678901234567',
+	tasks: [{ video_id: 'v10033g50000cp0trail0ridge0loop' }, { video_id: 'v10033g50000cp0trail0ridge0loop' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `tasks` | `object[]` | No | Task info. Max size is 10. |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  video_id: string,
+  auto_bind_enabled?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tasks?: (
+    {
+      video_id?: any | null,
+      fix_task_id?: any | null,
+      flaw_types?: any[] | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFixTask
+
+`videos.getFixTask`
+
+Use this endpoint to get the results of a Smart Fix task. Permission scope: Creative Management &gt; Smart Fix Fix &gt; Fix Task management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.videos.getFixTask({ advertiser_id: '7012345678901234567', task_id: '7089012345678901234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Fix task ID. Pass in the `fix_task_id` you get from the response of the /video/fix/task/create/ or /file/video/ad/upload/endpoint. |
+| `advertiser_id` | `string` | Yes | Advertiser ID. Note: If `task_id` and `advertiser_id` do not match, we will return an error message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: any | null,
+  error_msg?: any | null,
+  videos?: (
+    {
+      video_id?: any | null,
+      video_url?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

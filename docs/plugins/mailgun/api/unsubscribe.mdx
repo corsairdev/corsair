@@ -1,0 +1,267 @@
+---
+title: "Mailgun API: Unsubscribe"
+sidebarTitle: "Unsubscribe"
+description: "Mailgun API reference for Unsubscribe: 6 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## import.create
+
+`unsubscribe.import.create`
+
+Import unsubscribe list.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.unsubscribe.import.create({
+	domain_name: 'mg.northwind.test',
+	file: { base64: 'YWRkcmVzcyx0YWcKYWRhQG5vcnRod2luZC50ZXN0LG5ld3NsZXR0ZXIK', filename: 'unsubscribes.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to update unsubscribes for |
+| `file` | `string \| object \| custom` | Yes | CSV file to upload |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## unsubscribes.add
+
+`unsubscribe.unsubscribes.add`
+
+Add unsubscribes (POST /v3/&#123;domain_name&#125;/unsubscribes).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.unsubscribe.unsubscribes.add({
+	domain_name: 'test.com',
+	body: [{
+		address: 'foo@bar.com',
+		tags: ['my-tag-1'],
+		created_at: 'Tue, 09 Aug 2011 20:50:27 -0000',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to add the unsubscribe to |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address: string,
+  tags: string[],
+  created_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## unsubscribes.delete
+
+`unsubscribe.unsubscribes.delete`
+
+Remove unsubscribe (DELETE /v3/&#123;domain_name&#125;/unsubscribes/&#123;address&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.unsubscribe.unsubscribes.delete({ domain_name: 'test.com', address: 'foo@bar.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to delete the unsubscribe from |
+| `address` | `string` | Yes | The address to remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+| `address` | `string \| null` | No | Email address |
+
+
+
+---
+
+## unsubscribes.deleteAll
+
+`unsubscribe.unsubscribes.deleteAll`
+
+Clear all unsubscribes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.unsubscribe.unsubscribes.deleteAll({ domain_name: 'test.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to delete unsubscribes from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## unsubscribes.get
+
+`unsubscribe.unsubscribes.get`
+
+Lookup unsubscribe record.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.unsubscribe.unsubscribes.get({ domain_name: 'test.com', address: 'foo@bar.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to retrieve the unsubscribe from |
+| `address` | `string` | Yes | The address to search for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | Email address for the original recipient |
+| `tags` | `string[] \| null` | No | Any tags present on the message the user clicked Unsubscribe on |
+| `created_at` | `string \| null` | No | Timestamp for when the unsubscribe request was received in RFC822 format |
+
+
+
+---
+
+## unsubscribes.list
+
+`unsubscribe.unsubscribes.list`
+
+List all unsubscribes.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.unsubscribe.unsubscribes.list({ domain_name: 'test.com', address: 'foo@bar.com', term: 'Northwind' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to retrieve unsubscribes from |
+| `limit` | `number` | No | Maximum number of records to return (optional, default: 100, max: 1000) |
+| `page` | `string` | No | Page direction relative to the above address, can be `next`, `previous` or `last`, if empty, returns the first page |
+| `address` | `string` | Yes | address serving as a "divider" between pages |
+| `term` | `string` | Yes | Filter records based on addresses that start with the specified substring. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  address?: string | null,
+  tags?: string[] | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  previous?: string | null,
+  first?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

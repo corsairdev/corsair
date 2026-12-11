@@ -1,0 +1,219 @@
+---
+title: "Dify API: Child Chunks"
+sidebarTitle: "Child Chunks"
+description: "Dify API reference for Child Chunks: 4 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`childChunks.create`
+
+Create a child chunk under a parent chunk. Intended for documents that use the parent-child (`hierarchical_model`) chunking mode.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.childChunks.create({
+	dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a',
+	segment_id: 'b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e',
+	content: 'Refunds are issued to the original payment method within 5 business days.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `document_id` | `string` | Yes | Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+| `segment_id` | `string` | Yes | Parent chunk ID. Obtain it from [List Chunks](https://docs.dify.ai/en/api-reference/chunks/list-chunks). |
+| `content` | `string` | Yes | Child chunk text content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content?: string | null,
+  created_at?: number | null,
+  id?: string | null,
+  position?: number | null,
+  segment_id?: string | null,
+  type?: string | null,
+  updated_at?: number | null,
+  word_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`childChunks.delete`
+
+Permanently delete a child chunk from its parent chunk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.childChunks.delete({
+	dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a',
+	segment_id: 'b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e',
+	child_chunk_id: 'a3f1c2d4-5e6b-4c7d-8e9f-0a1b2c3d4e5f',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `document_id` | `string` | Yes | Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+| `segment_id` | `string` | Yes | Parent chunk ID. Obtain it from [List Chunks](https://docs.dify.ai/en/api-reference/chunks/list-chunks). |
+| `child_chunk_id` | `string` | Yes | Child chunk ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dify accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`childChunks.list`
+
+Returns a paginated list of child chunks under a specific parent chunk.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.childChunks.list({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a', segment_id: 'b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `document_id` | `string` | Yes | Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+| `segment_id` | `string` | Yes | Parent chunk ID. Obtain it from [List Chunks](https://docs.dify.ai/en/api-reference/chunks/list-chunks). |
+| `page` | `number` | No | Page number. |
+| `limit` | `number` | No | Number of items per page. Server caps at `100`. |
+| `keyword` | `string` | No | Search keyword. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of child chunks. |
+| `limit` | `number \| null` | No | Number of items per page. |
+| `page` | `number \| null` | No | Current page number. |
+| `total` | `number \| null` | No | Total number of child chunks. |
+| `total_pages` | `number \| null` | No | Total number of pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content?: string | null,
+  created_at?: number | null,
+  id?: string | null,
+  position?: number | null,
+  segment_id?: string | null,
+  type?: string | null,
+  updated_at?: number | null,
+  word_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`childChunks.update`
+
+Update the content of an existing child chunk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.childChunks.update({
+	dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a',
+	segment_id: 'b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e',
+	child_chunk_id: 'a3f1c2d4-5e6b-4c7d-8e9f-0a1b2c3d4e5f',
+	content: 'Refunds are issued to the original payment method within 5 business days.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `document_id` | `string` | Yes | Document ID. Obtain it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+| `segment_id` | `string` | Yes | Parent chunk ID. Obtain it from [List Chunks](https://docs.dify.ai/en/api-reference/chunks/list-chunks). |
+| `child_chunk_id` | `string` | Yes | Child chunk ID. |
+| `content` | `string` | Yes | Child chunk text content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content?: string | null,
+  created_at?: number | null,
+  id?: string | null,
+  position?: number | null,
+  segment_id?: string | null,
+  type?: string | null,
+  updated_at?: number | null,
+  word_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

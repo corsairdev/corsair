@@ -1,0 +1,315 @@
+---
+title: "Eden AI API: Messages"
+sidebarTitle: "Messages"
+description: "Eden AI API reference for Messages: 2 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countTokens
+
+`messages.countTokens`
+
+Count input tokens for an Anthropic-format request without running the model.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.messages.countTokens({
+	model: 'anthropic/claude-haiku-4-5',
+	messages: [{ role: 'user', content: 'Draft a two-sentence apology for a delayed shipment.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `messages` | `object[]` | Yes | — |
+| `system` | `string \| object[] \| null` | No | — |
+| `tools` | `object[] \| null` | No | — |
+| `tool_choice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role: user | assistant | system,
+  content: string | {
+    type: string,
+    text?: string | null,
+    id?: string | null,
+    name?: string | null,
+    input?: {
+    } | null,
+    tool_use_id?: string | null,
+    content?: string | any[] | null,
+    is_error?: boolean | null,
+    source?: {
+    } | null,
+    thinking?: string | null,
+    signature?: string | null
+  }[],
+  cache_control?: {
+    type: ephemeral,
+    ttl?: 5m | 1h | string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="system full type">
+
+```text
+string | {
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input_tokens` | `number \| null` | No | Number of input tokens the request would consume. |
+
+
+
+---
+
+## create
+
+`messages.create`
+
+Anthropic Messages API, native pass-through.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.messages.create({
+	model: 'anthropic/claude-haiku-4-5',
+	max_tokens: 300,
+	messages: [{ role: 'user', content: 'Draft a two-sentence apology for a delayed shipment.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace` | `object \| null` | No | Groups this call with others of your app in one trace, in Monitoring and in the traces exported to your tools, for an app that sends no W3C `traceparent` header. The header wins when both are sent. |
+| `tags` | `any` | No | Up to 10 key/value labels recorded with this call, for filtering and grouping usage. Merged with the `X-EdenAI-Tags` header. |
+| `routing` | `object \| null` | No | How to pick between the providers that serve the requested model. Applies when `model` is a model name with no provider prefix (e.g. 'gpt-5.5'); ignored for a concrete 'provider/model' id, which already names its provider, except `zero_data_retention`, which holds every model in the request to it. With model='@edenai' the platform chooses the model too: `quality_cost` steers that choice, and the provider fields hold the models it picks from as they hold any provider. Your own `router_candidates` are kept as you listed them. |
+| `fallbacks` | `string[] \| null` | No | List of fallback model IDs to try if the primary model fails. Models are tried in order. Example: ['anthropic/claude-3-opus', 'openai/gpt-4o'] |
+| `session_id` | `string \| null` | No | Identifies a conversation, so its requests keep reaching the provider that holds its prompt cache and are listed together as one session in Monitoring. Any stable string you choose: a thread id, a ticket number, an agent run. Also accepted as the `x-session-id` header, for clients that cannot add body fields, and read from the headers coding agents already send (`x-claude-code-session-id`, `x-session-affinity`, `session-id`, `session_id`, and `x-client-request-id` from pi and Codex); the body field wins if both are sent. Without one, a conversation is recognised from its opening messages instead. |
+| `router_candidates` | `string[] \| null` | No | Models the '@edenai' router may choose BETWEEN — it picks the model, whereas `routing` picks the provider for a model you already named. Used only when model='@edenai'. Each entry is a bare model name (e.g. 'gpt-5.5' — the winner's provider is then picked like any provider-less request) or a 'provider/model' id (e.g. 'openai/gpt-5-nano' — the winner is served by that exact provider). Entries the router cannot rank are skipped and listed under `edenai_metadata.routing.auto.dropped`; entries naming a model already in the list collapse into its earliest spelling, which decides how the winner is returned. The request fails only when no entry is left. If not provided, the router chooses from a default pool of eligible catalog models. At most 64 entries of up to 128 characters each. |
+| `pre_hooks` | `object[] \| null` | No | List of hooks to run before the LLM provider call. Each entry must have an 'action' key and optional 'params'. Example: [&#123;'action': 'pdf_text_extract', 'params': &#123;'method': 'default'&#125;&#125;] |
+| `post_hooks` | `object[] \| null` | No | List of hooks to run after the LLM provider call. Each entry must have an 'action' key and optional 'params'. Example: [&#123;'action': 'json_heal', 'params': &#123;'json_schema': &#123;...&#125;&#125;&#125;] |
+| `model` | `string` | Yes | — |
+| `messages` | `object[]` | Yes | — |
+| `max_tokens` | `number \| null` | No | — |
+| `system` | `string \| object[] \| null` | No | — |
+| `temperature` | `number \| null` | No | — |
+| `top_p` | `number \| null` | No | — |
+| `top_k` | `number \| null` | No | — |
+| `stream` | `false` | No | Streaming is off here: the call returns the whole response once the model finishes. |
+| `stop_sequences` | `string[] \| null` | No | — |
+| `tools` | `object[] \| null` | No | — |
+| `tool_choice` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `thinking` | `object \| null` | No | — |
+| `extra_headers` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trace full type">
+
+```text
+{
+  trace_id?: string | null,
+  parent_span_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  sort?: cost | speed | latency | exact | null,
+  sticky?: boolean | null,
+  allow_fallbacks?: boolean | null,
+  quality_cost?: number | null,
+  allowed_providers?: string[] | null,
+  zero_data_retention?: boolean | null,
+  ignored_providers?: string[] | null,
+  order?: string[] | null,
+  quantizations?: (int4 | int8 | fp4 | fp6 | fp8 | fp16 | bf16 | fp32 | unknown)[] | null,
+  max_price?: {
+    input?: number | null,
+    output?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pre_hooks full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="post_hooks full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  role: user | assistant | system,
+  content: string | {
+    type: string,
+    text?: string | null,
+    id?: string | null,
+    name?: string | null,
+    input?: {
+    } | null,
+    tool_use_id?: string | null,
+    content?: string | any[] | null,
+    is_error?: boolean | null,
+    source?: {
+    } | null,
+    thinking?: string | null,
+    signature?: string | null
+  }[],
+  cache_control?: {
+    type: ephemeral,
+    ttl?: 5m | 1h | string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="system full type">
+
+```text
+string | {
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="thinking full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the message. |
+| `type` | `string \| null` | No | Object type. Always 'message' for this endpoint. |
+| `role` | `string \| null` | No | Conversational role of the response. |
+| `model` | `string \| null` | No | Model that generated the message. |
+| `content` | `object[] \| null` | No | Ordered list of content blocks produced by the model. |
+| `stop_reason` | `string \| null \| null` | No | Reason generation stopped, if known. |
+| `stop_sequence` | `string \| null \| null` | No | Custom stop sequence that triggered the stop, if any. |
+| `usage` | `object \| null` | No | Token usage block returned by the Anthropic Messages API. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null | null,
+  id?: string | null | null,
+  name?: string | null | null,
+  input?: {
+  } | null | null,
+  tool_use_id?: string | null | null,
+  content?: string | any[] | null | null,
+  is_error?: boolean | null | null,
+  source?: {
+  } | null | null,
+  thinking?: string | null | null,
+  signature?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens?: number | null,
+  output_tokens?: number | null,
+  cache_creation_input_tokens?: number | null | null,
+  cache_read_input_tokens?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

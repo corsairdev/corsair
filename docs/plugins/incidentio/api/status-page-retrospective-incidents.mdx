@@ -1,0 +1,97 @@
+---
+title: "incident.io API: Status Page Retrospective Incidents"
+sidebarTitle: "Status Page Retrospective Incidents"
+description: "incident.io API reference for Status Page Retrospective Incidents: 1 `incidentio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`statusPageRetrospectiveIncidents.create`
+
+CreateStatusPageRetrospectiveIncident Status Pages V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.statusPageRetrospectiveIncidents.create({
+	idempotency_key: 'historical-incident-2021-08-17',
+	name: 'Checkout API',
+	status_page_id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	updates: [{ incident_status: 'investigating', message: 'We are currently investigating reports of elevated error rates affecting our API.', published_at: '2026-04-09T10:00:00Z' }, { incident_status: 'resolved', message: 'Checkout has recovered. We are monitoring for further errors.', published_at: '2026-04-09T11:00:00Z' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | Yes | A unique key to de-duplicate requests. If you send a request with an idempotency_key that was already used, the original response will be returned. |
+| `name` | `string` | Yes | A title for the incident |
+| `status_page_id` | `string` | Yes | ID of the status page. You can find this by calling the ListStatusPages endpoint. |
+| `updates` | `object[]` | Yes | The reconstructed timeline of updates for this incident, ordered chronologically (earliest first). The final update must set incident_status to "resolved". |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  component_statuses?: {
+    component_id: string,
+    component_status: operational | degraded_performance | partial_outage | full_outage
+  }[],
+  incident_status: investigating | identified | monitoring | resolved,
+  message: string,
+  published_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_incident` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_page_incident full type">
+
+```text
+{
+  component_impacts?: {
+    component_id?: string | null,
+    component_status?: string | null,
+    end_at?: string | null,
+    start_at?: string | null
+  }[] | null,
+  id?: string | null,
+  incident_status?: string | null,
+  name?: string | null,
+  published_at?: string | null,
+  status_page_id?: string | null,
+  updates?: {
+    component_statuses?: {
+      component_id?: string | null,
+      component_status?: string | null
+    }[] | null,
+    id?: string | null,
+    incident_status?: string | null,
+    message?: string | null,
+    published_at?: string | null,
+    status_page_incident_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

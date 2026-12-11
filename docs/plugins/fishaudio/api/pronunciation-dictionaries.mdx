@@ -1,0 +1,481 @@
+---
+title: "Fish Audio API: Pronunciation Dictionaries"
+sidebarTitle: "Pronunciation Dictionaries"
+description: "Fish Audio API reference for Pronunciation Dictionaries: 10 `fishaudio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fish Audio API reference](/plugins/fishaudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pronunciationDictionaries.create`
+
+Create a pronunciation dictionary.
+
+**Risk:** `write`
+
+```ts
+await corsair.fishaudio.api.pronunciationDictionaries.create({ name: 'Support agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name for the dictionary (1-128 characters). |
+| `description` | `string` | No | Optional free-form description (up to 1024 characters). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable dictionary identifier. |
+| `name` | `string \| null` | No | Display name for the dictionary. |
+| `description` | `string \| null` | No | Free-form description shown in the web app. |
+| `latest_version_id` | `string \| null \| null` | No | Identifier of the latest published version, or null when the dictionary has never been published. |
+| `item_count` | `number \| null` | No | Number of rules in the latest published version. |
+| `preview_voice_id` | `string \| null \| null` | No | Voice model last used by the dictionary's preview player, or null when it was never previewed. |
+| `preview_model` | `string \| null \| null` | No | TTS model last used by the dictionary's preview player, or null when it was never previewed. |
+| `created_at` | `string \| null` | No | Creation time (UTC). |
+| `updated_at` | `string \| null` | No | Last content or metadata update time (UTC). |
+
+
+
+---
+
+## delete
+
+`pronunciationDictionaries.delete`
+
+Delete (archive) a pronunciation dictionary.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.pronunciationDictionaries.delete({ dictionary_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dictionary_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fishaudio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`pronunciationDictionaries.get`
+
+Get a pronunciation dictionary.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.pronunciationDictionaries.get({ dictionary_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dictionary_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable dictionary identifier. |
+| `name` | `string \| null` | No | Display name for the dictionary. |
+| `description` | `string \| null` | No | Free-form description shown in the web app. |
+| `latest_version_id` | `string \| null \| null` | No | Identifier of the latest published version, or null when the dictionary has never been published. |
+| `item_count` | `number \| null` | No | Number of rules in the latest published version. |
+| `preview_voice_id` | `string \| null \| null` | No | Voice model last used by the dictionary's preview player, or null when it was never previewed. |
+| `preview_model` | `string \| null \| null` | No | TTS model last used by the dictionary's preview player, or null when it was never previewed. |
+| `created_at` | `string \| null` | No | Creation time (UTC). |
+| `updated_at` | `string \| null` | No | Last content or metadata update time (UTC). |
+
+
+
+---
+
+## list
+
+`pronunciationDictionaries.list`
+
+List pronunciation dictionaries.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.pronunciationDictionaries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | Opaque cursor from a previous `next_cursor`. |
+| `page` | `number \| null` | No | 1-based page number; mutually exclusive with cursor. |
+| `include_total` | `boolean` | No | Also count the filtered set on the cursor path. |
+| `page_size` | `number` | No | Rows per page (1-100, default 30). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dictionaries` | `object[] \| null` | No | Dictionaries in this page, newest updated first. |
+| `has_more` | `boolean \| null` | No | Whether another page exists after this one. |
+| `next_cursor` | `string \| null \| null` | No | Opaque cursor for the next page; pass it as `cursor`. Null when there is no next page. |
+| `total` | `number \| null \| null` | No | Rows matching the filters across all pages. Always set in page mode; set on the cursor path only with `include_total=true`. |
+
+<AccordionGroup>
+<Accordion title="dictionaries full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  latest_version_id?: string | null | null,
+  item_count?: number | null,
+  preview_voice_id?: string | null | null,
+  preview_model?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pronunciationDictionaries.update`
+
+Update a pronunciation dictionary.
+
+**Risk:** `write`
+
+```ts
+await corsair.fishaudio.api.pronunciationDictionaries.update({ dictionary_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dictionary_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | New display name; omitted or null leaves it unchanged. |
+| `description` | `string \| null` | No | New description; omitted or null leaves it unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable dictionary identifier. |
+| `name` | `string \| null` | No | Display name for the dictionary. |
+| `description` | `string \| null` | No | Free-form description shown in the web app. |
+| `latest_version_id` | `string \| null \| null` | No | Identifier of the latest published version, or null when the dictionary has never been published. |
+| `item_count` | `number \| null` | No | Number of rules in the latest published version. |
+| `preview_voice_id` | `string \| null \| null` | No | Voice model last used by the dictionary's preview player, or null when it was never previewed. |
+| `preview_model` | `string \| null \| null` | No | TTS model last used by the dictionary's preview player, or null when it was never previewed. |
+| `created_at` | `string \| null` | No | Creation time (UTC). |
+| `updated_at` | `string \| null` | No | Last content or metadata update time (UTC). |
+
+
+
+---
+
+## versions.compare
+
+`pronunciationDictionaries.versions.compare`
+
+Compare two versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.pronunciationDictionaries.versions.compare({ dictionary_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', version_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', base_version_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dictionary_id` | `string` | Yes | — |
+| `version_id` | `string` | Yes | — |
+| `base_version_id` | `string` | Yes | Version to compare the target version against. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version_id` | `string \| null` | No | Target (viewed) version. |
+| `base_version_id` | `string \| null` | No | Base version the target is compared against. |
+| `added` | `number \| null` | No | Number of added rows. |
+| `removed` | `number \| null` | No | Number of removed rows. |
+| `changed` | `number \| null` | No | Number of changed rows. |
+| `rows` | `object[] \| null` | No | Per-rule diff rows in target order, with removed rows last. |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  type?: string | null,
+  case_sensitive?: boolean | null,
+  order?: number | null | null,
+  status?: string | null,
+  base_key?: string | null | null,
+  base_value?: string | null | null,
+  base_type?: string | null | null,
+  base_case_sensitive?: boolean | null | null,
+  base_order?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.delete
+
+`pronunciationDictionaries.versions.delete`
+
+Delete (archive) a version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.pronunciationDictionaries.versions.delete({ dictionary_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', version_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dictionary_id` | `string` | Yes | — |
+| `version_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fishaudio accepted the call; it answered with no body. |
+
+
+
+---
+
+## versions.get
+
+`pronunciationDictionaries.versions.get`
+
+Get a version on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.pronunciationDictionaries.versions.get({ dictionary_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', version_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dictionary_id` | `string` | Yes | — |
+| `version_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable version identifier. |
+| `dictionary_id` | `string \| null` | No | Dictionary this version belongs to. |
+| `description` | `string \| null` | No | Version note entered when publishing. |
+| `version_number` | `number \| null \| null` | No | Monotonic version number within the dictionary. Null only for versions published before version numbers existed. |
+| `added_count` | `number \| null` | No | Rules added relative to the previous version. |
+| `removed_count` | `number \| null` | No | Rules removed relative to the previous version. |
+| `changed_count` | `number \| null` | No | Rules whose key, value, type or case sensitivity changed. |
+| `item_count` | `number \| null` | No | Total number of rules in this version. |
+| `created_at` | `string \| null` | No | Publish time (UTC). |
+| `items` | `object[] \| null` | No | Rules in application order. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  type?: string | null,
+  case_sensitive?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.list
+
+`pronunciationDictionaries.versions.list`
+
+List versions on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.pronunciationDictionaries.versions.list({ dictionary_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dictionary_id` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | Opaque cursor from a previous `next_cursor`. |
+| `page` | `number \| null` | No | 1-based page number; mutually exclusive with cursor. |
+| `include_total` | `boolean` | No | Also count the filtered set on the cursor path. |
+| `page_size` | `number` | No | Rows per page (1-100, default 30). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `object[] \| null` | No | Versions in this page, newest published first. |
+| `has_more` | `boolean \| null` | No | Whether another page exists after this one. |
+| `next_cursor` | `string \| null \| null` | No | Opaque cursor for the next page; pass it as `cursor`. Null when there is no next page. |
+| `total` | `number \| null \| null` | No | Rows matching the filters across all pages. Always set in page mode; set on the cursor path only with `include_total=true`. |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  id?: string | null,
+  dictionary_id?: string | null,
+  description?: string | null,
+  version_number?: number | null | null,
+  added_count?: number | null,
+  removed_count?: number | null,
+  changed_count?: number | null,
+  item_count?: number | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.publish
+
+`pronunciationDictionaries.versions.publish`
+
+Publish a version on the Fish Audio account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.pronunciationDictionaries.versions.publish({ dictionary_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dictionary_id` | `string` | Yes | — |
+| `expected_latest_version_id` | `string \| null` | No | Optimistic-concurrency guard: the latest version ID the caller believes is current, or null for the first publish. A mismatch returns 409. |
+| `description` | `string` | No | Optional version note (up to 1024 characters). |
+| `items` | `object[]` | No | Complete ordered rule list for the new version (up to 5000 rules). Keys must be unique within the version; order is the engine's application order. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  key: string,
+  value: string,
+  type?: phoneme | alias,
+  case_sensitive?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable version identifier. |
+| `dictionary_id` | `string \| null` | No | Dictionary this version belongs to. |
+| `description` | `string \| null` | No | Version note entered when publishing. |
+| `version_number` | `number \| null \| null` | No | Monotonic version number within the dictionary. Null only for versions published before version numbers existed. |
+| `added_count` | `number \| null` | No | Rules added relative to the previous version. |
+| `removed_count` | `number \| null` | No | Rules removed relative to the previous version. |
+| `changed_count` | `number \| null` | No | Rules whose key, value, type or case sensitivity changed. |
+| `item_count` | `number \| null` | No | Total number of rules in this version. |
+| `created_at` | `string \| null` | No | Publish time (UTC). |
+| `items` | `object[] \| null` | No | Rules in application order. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  type?: string | null,
+  case_sensitive?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

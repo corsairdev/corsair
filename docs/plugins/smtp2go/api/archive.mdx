@@ -1,0 +1,132 @@
+---
+title: "SMTP2GO API: Archive"
+sidebarTitle: "Archive"
+description: "SMTP2GO API reference for Archive: 2 `smtp2go.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SMTP2GO API reference](/plugins/smtp2go/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getEmail
+
+`archive.getEmail`
+
+View an archived email: fetch an archived email using the email_id
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.archive.getEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | The unique email_id of the archived email you wish to retrieve |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachment_count?: number | null,
+  attachments?: any[] | null,
+  byte_count?: number | null,
+  email_id?: string | null,
+  envelope_from?: string | null,
+  headers?: string | null,
+  recipient?: string | null,
+  sender?: string | null,
+  sent?: string | null,
+  subject?: string | null,
+  to?: string | null,
+  url?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`archive.search`
+
+Search archived content: retrieve a list of up to 5,000 archived emails matching the supplied parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.archive.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | ISO-8601 formatted datetime which defaults to current date at midnight. The range will be inclusive of start_date and exclusive of end_date. Timezone is UTC. |
+| `end_date` | `string` | No | ISO-8601 formatted datetime which defaults to now. Timezone is UTC. |
+| `limit` | `number` | No | The maximum number of emails to return (Default: 5,000) |
+| `username` | `string` | No | If passed, only return email details sent by this user |
+| `recipient` | `string` | No | If passed, only return emails with this recipient |
+| `sender` | `string` | No | If passed, only return emails with this sender |
+| `envelope_from` | `string` | No | If passed, only return emails with this envelope_from |
+| `subject` | `string` | No | If passed, only return emails with this subject |
+| `headers` | `string` | No | If passed, only return emails with this substring in the headers |
+| `continue_token` | `string` | No | If passed, will continue the previous search if too many results were found. |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email_count?: number | null,
+  emails?: {
+    attachment_count?: number | null,
+    attachments?: any[] | null,
+    byte_count?: number | null,
+    email_id?: string | null,
+    envelope_from?: string | null,
+    headers?: string | null,
+    recipient?: string | null,
+    sender?: string | null,
+    sent?: string | null,
+    subject?: string | null,
+    to?: string | null,
+    url?: string | null,
+    username?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

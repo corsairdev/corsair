@@ -1,0 +1,562 @@
+---
+title: "TikTok Ads API: Apps"
+sidebarTitle: "Apps"
+description: "TikTok Ads API reference for Apps: 8 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apps.create`
+
+Use this endpoint to create a mobile App. The created App can be used to Create ads. &gt; Important &gt; By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: App Management &gt; Create and Update Apps.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.apps.create({
+	advertiser_id: '7012345678901234567',
+	download_url: 'https://www.northwind-outfitters.com/trail-gear',
+	partner: 'AdBrix',
+	tracking_url: { click_url: 'https://www.northwind-outfitters.com/trail-gear' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `download_url` | `any` | Yes | Application download link |
+| `partner` | `string` | No | Third-party tracking partners. Enum values include: `AdBrix`, `Adjust`, `AppLink`, `AppsFlyer`, `DoubleClick`, `FlashTalking`, `Kochava`, `Other`, `ServingsSys`, `Singular`,`Tenjin`,`TlnkIo`. For more information, see Third Party Monitoring Partner. |
+| `tracking_url` | `object` | No | Required only in any of the following scenarios: - The `partner` for the App is `Adjust`. - SAN (Self-Attributing Network) is not enabled on the `partner` for the App. Third party tracking partners monitoring links. |
+
+<AccordionGroup>
+<Accordion title="tracking_url full type">
+
+```text
+{
+  click_url?: any,
+  impression_url?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInfo
+
+`apps.getInfo`
+
+Use this endpoint to obtain the details of an App. &gt; Important &gt; By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: App Management &gt; Read Apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.apps.getInfo({ advertiser_id: '7012345678901234567', app_id: '7012345678901230000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `app_id` | `string` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app?: {
+    advertiser_id?: any | null,
+    app_platform_id?: any | null,
+    app_name?: any | null,
+    self_attribution_enabled?: any | null,
+    skan_allowed?: any | null,
+    advanced_dedicated_campaign_allowed?: any | null,
+    is_attribution_flex_enable?: any | null,
+    download_url?: any | null,
+    icon?: {
+      height?: any | null,
+      web_uri?: any | null,
+      width?: any | null
+    } | null | null,
+    app_id?: any | null,
+    package_name?: any | null,
+    tiktok_apps?: (
+      {
+        tiktok_app_id?: any | null
+      } | null
+    )[] | null | null,
+    partner?: {
+      partner_id?: any | null,
+      partner_logo?: any | null,
+      partner_name?: any | null
+    } | null | null,
+    platform?: any | null,
+    enable_retargeting?: any | null,
+    tracking_url?: {
+      click_url?: any | null,
+      impression_url?: any | null,
+      retargeting_click_url?: any | null,
+      retargeting_impression_url?: any | null
+    } | null | null,
+    create_time?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOptimizationEvent
+
+`apps.getOptimizationEvent`
+
+Use this endpoint to obtain information about an app conversion event. &gt; Important &gt; By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: App Management &gt; Read Apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.apps.getOptimizationEvent({
+	advertiser_id: '7012345678901234567',
+	app_id: '9c0f9cff-952a-5cf2-a330-3dc1ab995191',
+	optimization_goal: 'CLICK',
+	objective: 'TRAFFIC',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `app_id` | `string` | Yes | Your App ID, obtained after successfully creating your app. |
+| `placement_type` | `string` | No | The placement strategy that decides where your ads will be shown. Enum values: `PLACEMENT_TYPE_AUTOMATIC` (Automatic placement), `PLACEMENT_TYPE_NORMAL` (Select placement). Default value: `PLACEMENT_TYPE_NORMAL`. |
+| `placement` | `string[]` | No | The apps where you want to deliver your ads. Required when `placement_type` is `PLACEMENT_TYPE_NORMAL`, and ignored when `placement_type` is `PLACEMENT_TYPE_AUTOMATIC`. Note : - Currently, we support `PLACEMENT_TIKTOK`, `PLACEMENT_PANGLE` and `PLACEMENT_GLOBAL_APP_BUNDLE`. |
+| `optimization_goal` | `string` | Yes | Optimization goal. For enum values, see Enumeration-Optimization Goal for more |
+| `objective` | `string` | Yes | Advertising Objective. For enum values, see Enumeration-Advertising Objective |
+| `app_promotion_type` | `string` | No | App promotion type. Required when `objective` is `APP_PROMOTION`. Enum values: `APP_INSTALL`, `APP_RETARGETING`. Note : `APP_INSTALL` can be used in an iOS14 Dedicated Campaign, while `APP_RETARGETING` cannot be used. |
+| `available_only` | `boolean` | No | Whether to return only available conversion events. The default value: `True` (only return available conversion events) |
+| `is_skan` | `boolean` | No | Whether the app is using Skan features. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  optimization_events?: (
+    {
+      optimization_event?: any | null,
+      statistic_type?: any | null,
+      availability_status?: any | null,
+      conversions?: any | null,
+      unlock_threshold?: any | null,
+      is_beta?: any | null,
+      bid_type_availability?: {
+        no_bid_enabled?: any | null,
+        auto_bid_enabled?: any | null,
+        multi_bid_enabled?: any | null
+      } | null | null,
+      deep_optimization_events?: {
+        optimization_event?: any | null,
+        statistic_type?: any | null,
+        availability_status?: any | null,
+        conversions?: any | null,
+        unlock_threshold?: any | null
+      } | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOptimizationEventRetargeting
+
+`apps.getOptimizationEventRetargeting`
+
+Use this endpoint to obtain information about an App Retargeting Event, which can be used to define Audience Rules. See Audience rules. &gt; Important &gt; By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: App Management &gt; Read Apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.apps.getOptimizationEventRetargeting({ advertiser_id: '7012345678901234567', app_id: '9c0f9cff-952a-5cf2-a330-3dc1ab995191' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `app_id` | `string` | Yes | Your App ID, obtained after successfully creating your app. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  optimization_events?: any[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apps.list`
+
+Use this endpoint to obtain the list of apps under your account. &gt; Important &gt; By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: App Management &gt; Read Apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.apps.list({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `app_platform_ids` | `string[]` | No | List of app platform ID for filter purpose. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  apps?: (
+    {
+      advertiser_id?: any | null,
+      app_platform_id?: any | null,
+      app_name?: any | null,
+      self_attribution_enabled?: any | null,
+      skan_allowed?: any | null,
+      advanced_dedicated_campaign_allowed?: any | null,
+      is_attribution_flex_enable?: any | null,
+      download_url?: any | null,
+      icon?: {
+        height?: any | null,
+        web_uri?: any | null,
+        width?: any | null
+      } | null | null,
+      app_id?: any | null,
+      package_name?: any | null,
+      tiktok_apps?: (
+        {
+          tiktok_app_id?: any | null
+        } | null
+      )[] | null | null,
+      partner?: {
+        partner_id?: any | null,
+        partner_logo?: any | null,
+        partner_name?: any | null
+      } | null | null,
+      platform?: any | null,
+      enable_retargeting?: any | null,
+      tracking_url?: {
+        click_url?: any | null,
+        impression_url?: any | null,
+        retargeting_click_url?: any | null,
+        retargeting_impression_url?: any | null
+      } | null | null,
+      create_time?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## track
+
+`apps.track`
+
+Use this endpoint to report a mobile (i.e. Android/iOS) app event (e.g. Launch APP, Purchase) to TikTok. &gt; Important &gt; By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: Measurement &gt; Report App Event.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.apps.track({
+	tiktok_app_id: 'ca0b57fb-bc88-5b1a-b3f4-552209e55671',
+	context: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tiktok_app_id` | `string` | Yes | TikTok App ID. A TikTok App ID is a unique code that is generated in TikTok Ads Manager. An advertiser can bind multiple TikTok App IDs to the same mobile app. To learn about how to generate a TikTok App ID, see TikTok App ID. |
+| `event` | `string` | No | App event name. Examples: `INSTALLAPP`, `PURCHASE`. For supported app events, see the Event name for event data connection column in the tables on the Supported event types. |
+| `timestamp` | `string` | No | Timestamp with ISO 8601 format. See wiki. |
+| `context` | `object` | Yes | Information about ad data connection in JSON format. For data fields in this object, see the Context object section below. |
+| `properties` | `object` | No | Properties associated with the event in JSON format. For data fields in this object, see the Properties object section. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trackBatch
+
+`apps.trackBatch`
+
+Use this endpoint to report app events in bulk to reduce traffic to the Marketing API. You can report up to 1000 events in one request. If a request contains more than 1000 events, the entire request will be rejected. Permission scope: Measurement &gt; Report App Event.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.apps.trackBatch({
+	tiktok_app_id: 'ca0b57fb-bc88-5b1a-b3f4-552209e55671',
+	batch: [{
+		type: 'ONLY_ONCE',
+		context: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tiktok_app_id` | `string` | Yes | TikTok App ID. TikTok App is created in event manager and linked to mobile app, which also makes it linked to the user as an asset. An advertiser can bind multiple TikTok App to a same mobile app. The ID can be generated by referring to this article. |
+| `batch` | `object[]` | Yes | An array of app events reported in batch. Length must be greater than 1 and smaller than 1000. |
+
+<AccordionGroup>
+<Accordion title="batch full type">
+
+```text
+{
+  type: string,
+  event?: string,
+  timestamp?: string,
+  context: {
+  },
+  properties?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  partial_failure?: any | null,
+  failed_events?: (
+    {
+      order_in_batch?: any | null,
+      error?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`apps.update`
+
+Use this endpoint to update a mobile App. App details like download links and third-party tracking links can be modified. &gt; Important &gt; By using Events API endpoints, you agree to the TikTok Business Products (Data) Terms and that you will not share sensitive data with TikTok. Permission scope: App Management &gt; Create and Update Apps.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.apps.update({ advertiser_id: '7012345678901234567', app_id: '9c0f9cff-952a-5cf2-a330-3dc1ab995191' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `download_url` | `any` | No | Application download link |
+| `platform` | `string` | No | Application platform. Enum: `ANDROID`, `IOS`. Required when updating the `download_url` field |
+| `app_id` | `string` | Yes | Application ID |
+| `partner` | `string` | No | Third-party tracking partners. Enum values include: `AdBrix`, `Adjust`, `AppLink`, `AppsFlyer`, `DoubleClick`, `FlashTalking`, `Kochava`, `Other`, `ServingsSys`, `Singular`,`Tenjin`,`TlnkIo`. For more information, see Third Party Monitoring Partner. |
+| `tracking_url` | `object` | No | Required only in any of the following scenarios: - The `partner` for the App is `Adjust`. - SAN (Self-Attributing Network) is not enabled on the `partner` for the App. Third party tracking partners monitoring links. |
+| `enable_retargeting` | `string` | No | Indicates whether you'd like to enable retargeting attribution. Enum values: `RETARGETING`, `NON_RETARGETING`. Note : Currently, regardless of the value specified for this field, the Enable Retargeting Attribution setting will not take effect on your App. |
+
+<AccordionGroup>
+<Accordion title="tracking_url full type">
+
+```text
+{
+  click_url?: any,
+  impression_url?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

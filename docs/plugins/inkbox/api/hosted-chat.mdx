@@ -1,0 +1,1088 @@
+---
+title: "Inkbox API: Hosted Chat"
+sidebarTitle: "Hosted Chat"
+description: "Inkbox API reference for Hosted Chat: 13 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## answerInteraction
+
+`hostedChat.answerInteraction`
+
+Answers a pending tool approval or question in a hosted-agent conversation with `response` (for example approve_once or deny) at `expected_version`; only the first valid answer counts.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.hostedChat.answerInteraction({
+	conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	interaction_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	agent_handle: 'support-agent',
+	expected_version: 1,
+	response: { kind: 'approval', decision: 'approve_once' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `interaction_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `expected_version` | `number` | Yes | — |
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  kind: approval,
+  decision: approve_once | deny
+} | {
+  kind: question,
+  answers: Record<string, string | string[]>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## conversations.create
+
+`hostedChat.conversations.create`
+
+Starts a new chat conversation with an identity's hosted agent, with an optional `title`.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.hostedChat.conversations.create({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `title` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permission_mode` | `string \| null` | No | — |
+| `created_at` | `string \| null \| null` | No | — |
+| `last_active_at` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `identity_id` | `string \| null \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `history_completeness` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  pause_resume?: boolean | null,
+  permission_mode_selection?: boolean | null,
+  model_selection?: boolean | null,
+  send_message?: boolean | null,
+  cancel_turn?: boolean | null,
+  approvals?: boolean | null,
+  questions?: boolean | null,
+  attachments?: boolean | null,
+  tool_activity?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## conversations.get
+
+`hostedChat.conversations.get`
+
+Returns a snapshot of a hosted-agent conversation: recent items, pending approvals, the current turn, and cursors for paging and events.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedChat.conversations.get({ conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permission_mode` | `string \| null` | No | — |
+| `created_at` | `string \| null \| null` | No | — |
+| `last_active_at` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `identity_id` | `string \| null \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `history_completeness` | `string \| null` | No | — |
+| `sequence` | `number \| null` | No | — |
+| `snapshot_token` | `string \| null` | No | — |
+| `event_cursor` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `pending_interactions` | `object[] \| null` | No | — |
+| `current_turn` | `object \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  pause_resume?: boolean | null,
+  permission_mode_selection?: boolean | null,
+  model_selection?: boolean | null,
+  send_message?: boolean | null,
+  cancel_turn?: boolean | null,
+  approvals?: boolean | null,
+  questions?: boolean | null,
+  attachments?: boolean | null,
+  tool_activity?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    revision?: number | null | null,
+    created_sequence?: number | null | null,
+    turn_id?: string | null | null,
+    resource_type?: string | null | null,
+    phase?: string | null | null,
+    role?: string | null,
+    content?: (
+      {
+        type?: string | null,
+        text?: string | null
+      } | {
+        type?: string | null,
+        file_id?: string | null,
+        name?: string | null,
+        media_type?: string | null,
+        size_bytes?: number | null,
+        availability?: string | null
+      }
+    )[] | null,
+    completed?: boolean | null
+  } | {
+    id?: string | null,
+    revision?: number | null | null,
+    created_sequence?: number | null | null,
+    turn_id?: string | null | null,
+    resource_type?: string | null | null,
+    status?: string | null,
+    terminal?: boolean | null,
+    conversation_id?: string | null | null,
+    blocker?: {
+      code?: string | null,
+      message?: string | null,
+      scope?: string | null,
+      retryable?: boolean | null,
+      actions?: string[] | null
+    } | null | null
+  } | {
+    id?: string | null,
+    revision?: number | null | null,
+    created_sequence?: number | null | null,
+    turn_id?: string | null | null,
+    resource_type?: string | null | null,
+    title?: string | null,
+    status?: string | null,
+    detail?: string | null | null
+  } | {
+    id?: string | null,
+    revision?: number | null | null,
+    created_sequence?: number | null | null,
+    turn_id?: string | null | null,
+    resource_type?: string | null | null,
+    auto_approve?: boolean | null,
+    decision?: string | null | null,
+    kind?: string | null,
+    version?: number | null,
+    status?: string | null,
+    expires_at?: string | null,
+    title?: string | null,
+    detail?: string | null | null,
+    effective_scope?: string | null | null,
+    tool_call_id?: string | null | null,
+    decisions?: string[] | null | null,
+    fields?: {
+      id?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      type?: string | null,
+      choices?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null,
+      allow_free_text?: boolean | null
+    }[] | null | null
+  } | {
+    id?: string | null,
+    revision?: number | null | null,
+    created_sequence?: number | null | null,
+    turn_id?: string | null | null,
+    resource_type?: string | null | null,
+    file_id?: string | null,
+    name?: string | null,
+    media_type?: string | null,
+    size_bytes?: number | null,
+    availability?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pending_interactions full type">
+
+```text
+{
+  id?: string | null,
+  revision?: number | null | null,
+  created_sequence?: number | null | null,
+  turn_id?: string | null | null,
+  resource_type?: string | null | null,
+  auto_approve?: boolean | null,
+  decision?: string | null | null,
+  kind?: string | null,
+  version?: number | null,
+  status?: string | null,
+  expires_at?: string | null,
+  title?: string | null,
+  detail?: string | null | null,
+  effective_scope?: string | null | null,
+  tool_call_id?: string | null | null,
+  decisions?: string[] | null | null,
+  fields?: {
+    id?: string | null,
+    label?: string | null,
+    required?: boolean | null,
+    type?: string | null,
+    choices?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    allow_free_text?: boolean | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="current_turn full type">
+
+```text
+{
+  id?: string | null,
+  revision?: number | null | null,
+  created_sequence?: number | null | null,
+  turn_id?: string | null | null,
+  resource_type?: string | null | null,
+  status?: string | null,
+  terminal?: boolean | null,
+  conversation_id?: string | null | null,
+  blocker?: {
+    code?: string | null,
+    message?: string | null,
+    scope?: string | null,
+    retryable?: boolean | null,
+    actions?: string[] | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## conversations.list
+
+`hostedChat.conversations.list`
+
+Lists chat conversations with an identity's hosted agent, optionally filtered by `origin` (`chat`, `communication` or `schedule`).
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedChat.conversations.list({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `after` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `origin` | `chat \| communication \| schedule \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  permission_mode?: string | null,
+  created_at?: string | null | null,
+  last_active_at?: string | null | null,
+  id?: string | null,
+  identity_id?: string | null | null,
+  title?: string | null,
+  origin?: string | null,
+  capabilities?: {
+    pause_resume?: boolean | null,
+    permission_mode_selection?: boolean | null,
+    model_selection?: boolean | null,
+    send_message?: boolean | null,
+    cancel_turn?: boolean | null,
+    approvals?: boolean | null,
+    questions?: boolean | null,
+    attachments?: boolean | null,
+    tool_activity?: boolean | null
+  } | null,
+  history_completeness?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## conversations.listMessages
+
+`hostedChat.conversations.listMessages`
+
+Lists older items of a hosted-agent conversation, paging with `after` and a `snapshot` token from the conversation snapshot.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedChat.conversations.listMessages({ conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `after` | `string \| null` | No | — |
+| `snapshot` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `sequence` | `number \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    revision?: number | null | null,
+    created_sequence?: number | null | null,
+    turn_id?: string | null | null,
+    resource_type?: string | null | null,
+    phase?: string | null | null,
+    role?: string | null,
+    content?: (
+      {
+        type?: string | null,
+        text?: string | null
+      } | {
+        type?: string | null,
+        file_id?: string | null,
+        name?: string | null,
+        media_type?: string | null,
+        size_bytes?: number | null,
+        availability?: string | null
+      }
+    )[] | null,
+    completed?: boolean | null
+  } | {
+    id?: string | null,
+    revision?: number | null | null,
+    created_sequence?: number | null | null,
+    turn_id?: string | null | null,
+    resource_type?: string | null | null,
+    status?: string | null,
+    terminal?: boolean | null,
+    conversation_id?: string | null | null,
+    blocker?: {
+      code?: string | null,
+      message?: string | null,
+      scope?: string | null,
+      retryable?: boolean | null,
+      actions?: string[] | null
+    } | null | null
+  } | {
+    id?: string | null,
+    revision?: number | null | null,
+    created_sequence?: number | null | null,
+    turn_id?: string | null | null,
+    resource_type?: string | null | null,
+    title?: string | null,
+    status?: string | null,
+    detail?: string | null | null
+  } | {
+    id?: string | null,
+    revision?: number | null | null,
+    created_sequence?: number | null | null,
+    turn_id?: string | null | null,
+    resource_type?: string | null | null,
+    auto_approve?: boolean | null,
+    decision?: string | null | null,
+    kind?: string | null,
+    version?: number | null,
+    status?: string | null,
+    expires_at?: string | null,
+    title?: string | null,
+    detail?: string | null | null,
+    effective_scope?: string | null | null,
+    tool_call_id?: string | null | null,
+    decisions?: string[] | null | null,
+    fields?: {
+      id?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      type?: string | null,
+      choices?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null,
+      allow_free_text?: boolean | null
+    }[] | null | null
+  } | {
+    id?: string | null,
+    revision?: number | null | null,
+    created_sequence?: number | null | null,
+    turn_id?: string | null | null,
+    resource_type?: string | null | null,
+    file_id?: string | null,
+    name?: string | null,
+    media_type?: string | null,
+    size_bytes?: number | null,
+    availability?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## conversations.rename
+
+`hostedChat.conversations.rename`
+
+Updates a hosted-agent conversation's `title` and/or tool `permission_mode` (ask or yolo, which auto-approves tool requests in future turns).
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.hostedChat.conversations.rename({ conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `permission_mode` | `ask \| yolo \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permission_mode` | `string \| null` | No | — |
+| `created_at` | `string \| null \| null` | No | — |
+| `last_active_at` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `identity_id` | `string \| null \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `history_completeness` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  pause_resume?: boolean | null,
+  permission_mode_selection?: boolean | null,
+  model_selection?: boolean | null,
+  send_message?: boolean | null,
+  cancel_turn?: boolean | null,
+  approvals?: boolean | null,
+  questions?: boolean | null,
+  attachments?: boolean | null,
+  tool_activity?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## files.download
+
+`hostedChat.files.download`
+
+Downloads a hosted-agent chat file (uploaded or produced by the agent) as base64 (`data_base64`).
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedChat.files.download({ file_id: 'F0123456789', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| null` | No | — |
+| `data_base64` | `string \| null` | No | — |
+
+
+
+---
+
+## files.get
+
+`hostedChat.files.get`
+
+Returns metadata for a hosted-agent chat file: name, media type, size and availability.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedChat.files.get({ file_id: 'F0123456789', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `size_bytes` | `number \| null` | No | — |
+| `availability` | `string \| null` | No | — |
+
+
+
+---
+
+## files.upload
+
+`hostedChat.files.upload`
+
+Uploads a file (`name`, `data_base64`, max 5 MB) for use as an attachment in a hosted-agent chat turn.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.hostedChat.files.upload({ agent_handle: 'support-agent', name: 'Support inbox', data_base64: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `media_type` | `string` | No | — |
+| `data_base64` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object \| null` | No | — |
+| `operation_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  type?: string | null,
+  file_id?: string | null,
+  name?: string | null,
+  media_type?: string | null,
+  size_bytes?: number | null,
+  availability?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`hostedChat.getStatus`
+
+Returns the hosted agent's workspace status for chat: computer state, agent readiness, capabilities, funding and allowed actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedChat.getStatus({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `string \| null` | No | — |
+| `machine_id` | `string \| null \| null` | No | — |
+| `observed_at` | `string \| null` | No | — |
+| `computer` | `object \| null` | No | — |
+| `agent` | `object \| null` | No | — |
+| `automation` | `object \| null` | No | — |
+| `funding` | `object \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `allowed_actions` | `string[] \| null` | No | — |
+| `hosting` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+| `unavailable_sections` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="computer full type">
+
+```text
+{
+  state?: string | null,
+  desired_state?: string | null,
+  pause_requested?: boolean | null,
+  shape_id?: string | null | null,
+  version?: number | null | null,
+  created_at?: string | null,
+  tier?: string | null,
+  vcpus?: number | null,
+  memory_bytes?: number | null,
+  disk_bytes?: number | null,
+  software?: Record<string, string | null> | null | null,
+  operation?: {
+    id?: string | null,
+    machine_id?: string | null | null,
+    kind?: string | null,
+    state?: string | null,
+    error_code?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="agent full type">
+
+```text
+{
+  last_delivery_failure?: {
+    event_id?: string | null | null,
+    code?: string | null,
+    finished_unix_ms?: number | null
+  } | null | null,
+  state?: string | null,
+  observed_at?: string | null | null,
+  stale?: boolean | null,
+  generation?: number | null,
+  applied_generation?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="automation full type">
+
+```text
+{
+  idle_stop_enabled?: boolean | null,
+  idle_timeout_seconds?: number | null,
+  schedules_may_start?: boolean | null,
+  selected_events_may_start?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="funding full type">
+
+```text
+{
+  applied?: {
+    source?: string | null,
+    binding_id?: string | null | null,
+    key_revoked?: boolean | null | null
+  } | null | null,
+  selected_binding_id?: string | null | null,
+  pending?: boolean | null,
+  credits?: {
+    currency?: string | null,
+    one_time?: boolean | null,
+    grant_microusd?: number | null,
+    settled_microusd?: number | null,
+    reserved_microusd?: number | null,
+    available_microusd?: number | null,
+    activated?: boolean | null,
+    eligible?: boolean | null,
+    exhausted?: boolean | null
+  } | null | null,
+  observed_at?: string | null,
+  blockers?: {
+    code?: string | null,
+    message?: string | null,
+    scope?: string | null,
+    retryable?: boolean | null,
+    actions?: string[] | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  environment_version?: number | null | null,
+  applied_environment_version?: number | null | null,
+  pending?: boolean | null,
+  last_error?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  pause_resume?: boolean | null,
+  permission_mode_selection?: boolean | null,
+  model_selection?: boolean | null,
+  send_message?: boolean | null,
+  cancel_turn?: boolean | null,
+  approvals?: boolean | null,
+  questions?: boolean | null,
+  attachments?: boolean | null,
+  tool_activity?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hosting full type">
+
+```text
+{
+  mode?: string | null,
+  identity_id?: string | null,
+  machine_id?: string | null | null,
+  harness?: string | null | null,
+  tier?: string | null | null,
+  shape_id?: string | null | null,
+  state?: string | null,
+  generation?: number | null,
+  applied_generation?: number | null,
+  default_model?: string | null,
+  instructions?: string | null,
+  trigger_events?: string[] | null,
+  default_trigger_events?: string[] | null,
+  follow_defaults?: boolean | null,
+  credential_binding_id?: string | null | null,
+  idle_stop_enabled?: boolean | null,
+  idle_timeout_seconds?: number | null,
+  last_error?: string | null | null,
+  quota_blocker?: {
+    resource?: string | null,
+    usage?: number | null,
+    limit?: number | null
+  } | null | null,
+  updated_at?: string | null | null,
+  url?: string | null | null,
+  delivery?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  resource?: string | null,
+  path?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## turns.cancel
+
+`hostedChat.turns.cancel`
+
+Requests cancellation of a running turn in a hosted-agent conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.hostedChat.turns.cancel({ conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', turn_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `turn_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `cancellation_requested` | `boolean \| null` | No | — |
+| `terminal` | `boolean \| null` | No | — |
+
+
+
+---
+
+## turns.create
+
+`hostedChat.turns.create`
+
+Sends a message (`content`: text and file parts) to an identity's hosted agent, starting a turn with an optional `model`; wakes a stopped computer, one turn at a time. Admin API key only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.hostedChat.turns.create({
+	conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	agent_handle: 'support-agent',
+	content: [{ text: 'Thanks, your order ships tomorrow.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `model` | `gpt-6-luna \| gpt-6.1-terra \| gpt-6.1-sol \| gpt-6-astra \| claude-haiku-5-5 \| claude-sonnet-5-5 \| claude-opus-5-5 \| claude-fable-5-2 \| deepseek-flash \| deepseek-v4-pro \| null` | No | — |
+| `content` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+(
+  {
+    type?: text,
+    text: string
+  } | {
+    type?: file,
+    file_id: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `terminal` | `boolean \| null` | No | — |
+| `created_at` | `string \| null \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `blocker` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="blocker full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  scope?: string | null,
+  retryable?: boolean | null,
+  actions?: string[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## turns.get
+
+`hostedChat.turns.get`
+
+Returns the status of one turn in a hosted-agent conversation (queued, running, waiting_for_input, completed, failed and so on) and any blocker.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedChat.turns.get({ conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', turn_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `turn_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `terminal` | `boolean \| null` | No | — |
+| `created_at` | `string \| null \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `blocker` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="blocker full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  scope?: string | null,
+  retryable?: boolean | null,
+  actions?: string[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

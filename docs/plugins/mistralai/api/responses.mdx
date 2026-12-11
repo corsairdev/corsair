@@ -1,0 +1,221 @@
+---
+title: "Mistral AI API: Responses"
+sidebarTitle: "Responses"
+description: "Mistral AI API reference for Responses: 2 `mistralai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mistral AI API reference](/plugins/mistralai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countInputTokens
+
+`responses.countInputTokens`
+
+Count the input tokens a responses.create call would use, without running it
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.responses.countInputTokens({ model: 'mistral-medium-latest', input: 'Draft a two-line release note for v2.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Model id, for example mistral-small-latest. models.list lists the ones this key can use. |
+| `input` | `string \| Record<string, any>[]` | Yes | A prompt, or a list of items such as &#123; role: "user", content: "…" &#125;. |
+| `instructions` | `string` | No | — |
+| `tools` | `object[]` | No | — |
+| `tool_choice` | `none \| auto \| required \| object` | No | — |
+| `parallel_tool_calls` | `boolean` | No | — |
+| `reasoning` | `object` | No | — |
+| `text` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+  type: function | namespace,
+  name: string,
+  description?: string,
+  parameters?: Record<string, any>,
+  strict?: boolean,
+  tools?: Record<string, any>[]
+}[]
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+none | auto | required | {
+  type: function,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+  effort?: none | minimal | low | medium | high | xhigh | max
+}
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+  format?: Record<string, any>,
+  verbosity?: low | medium | high
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input_tokens` | `number` | Yes | — |
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## create
+
+`responses.create`
+
+Generate a response with the Responses API (input items, tools, reasoning); spends Mistral credits
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mistralai.api.responses.create({ model: 'mistral-medium-latest', input: 'Draft a two-line release note for v2.1', max_output_tokens: 120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Model id, for example mistral-small-latest. models.list lists the ones this key can use. |
+| `input` | `string \| Record<string, any>[]` | Yes | A prompt, or a list of items such as &#123; role: "user", content: "…" &#125;. |
+| `instructions` | `string` | No | — |
+| `tools` | `object[]` | No | — |
+| `tool_choice` | `none \| auto \| required \| object` | No | — |
+| `parallel_tool_calls` | `boolean` | No | — |
+| `reasoning` | `object` | No | — |
+| `text` | `object` | No | — |
+| `max_output_tokens` | `number` | No | — |
+| `temperature` | `number` | No | — |
+| `top_p` | `number` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `max_tool_calls` | `number` | No | — |
+| `prompt_cache_key` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+  type: function | namespace,
+  name: string,
+  description?: string,
+  parameters?: Record<string, any>,
+  strict?: boolean,
+  tools?: Record<string, any>[]
+}[]
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+none | auto | required | {
+  type: function,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+  effort?: none | minimal | low | medium | high | xhigh | max
+}
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+  format?: Record<string, any>,
+  verbosity?: low | medium | high
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `output` | `Record<string, any>[]` | Yes | — |
+| `error` | `object \| null` | No | — |
+| `incomplete_details` | `object \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+
+<Accordion title="incomplete_details full type">
+
+```text
+{
+  reason?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens: number,
+  output_tokens: number,
+  total_tokens: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

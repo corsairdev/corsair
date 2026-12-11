@@ -1,0 +1,213 @@
+---
+title: "Files.com API: Clickwraps"
+sidebarTitle: "Clickwraps"
+description: "Files.com API reference for Clickwraps: 5 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`clickwraps.create`
+
+Create Clickwrap (POST /api/rest/v1/clickwraps).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.clickwraps.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.) |
+| `body` | `string` | No | Body text of Clickwrap (supports Markdown formatting). |
+| `use_with_bundles` | `none \| available \| require \| available_to_all_users` | No | Use this Clickwrap for Bundles? |
+| `use_with_inboxes` | `none \| available \| require \| available_to_all_users` | No | Use this Clickwrap for Inboxes? |
+| `use_with_users` | `none \| require \| require_all_users_once \| require_all_users_always` | No | Use this Clickwrap for Users? Values: `none`, `require` (new user signup via email invitation only), `require_all_users_once` (show to all users at their next web login; once accepted, not shown again), `require_all_users_always` (show to all users on every web login). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Clickwrap ID |
+| `name` | `string \| null` | No | Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.) |
+| `body` | `string \| null` | No | Body text of Clickwrap (supports Markdown formatting). |
+| `use_with_users` | `string \| null` | No | Use this Clickwrap for Users? Values: `none`, `require` (new user signup via email invitation only), `require_all_users_once` (show to all users at their next web login; once accepted, not shown again), `require_all_users_always` (show to all users on every web login). |
+| `use_with_bundles` | `string \| null` | No | Use this Clickwrap for Bundles? |
+| `use_with_inboxes` | `string \| null` | No | Use this Clickwrap for Inboxes? |
+
+
+
+---
+
+## delete
+
+`clickwraps.delete`
+
+Delete Clickwrap (DELETE /api/rest/v1/clickwraps/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.clickwraps.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Clickwrap ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`clickwraps.get`
+
+Show Clickwrap (GET /api/rest/v1/clickwraps/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.clickwraps.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Clickwrap ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Clickwrap ID |
+| `name` | `string \| null` | No | Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.) |
+| `body` | `string \| null` | No | Body text of Clickwrap (supports Markdown formatting). |
+| `use_with_users` | `string \| null` | No | Use this Clickwrap for Users? Values: `none`, `require` (new user signup via email invitation only), `require_all_users_once` (show to all users at their next web login; once accepted, not shown again), `require_all_users_always` (show to all users on every web login). |
+| `use_with_bundles` | `string \| null` | No | Use this Clickwrap for Bundles? |
+| `use_with_inboxes` | `string \| null` | No | Use this Clickwrap for Inboxes? |
+
+
+
+---
+
+## list
+
+`clickwraps.list`
+
+List Clickwraps (GET /api/rest/v1/clickwraps).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.clickwraps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are . |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  body?: string | null,
+  use_with_users?: string | null,
+  use_with_bundles?: string | null,
+  use_with_inboxes?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`clickwraps.update`
+
+Update Clickwrap (PATCH /api/rest/v1/clickwraps/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.clickwraps.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Clickwrap ID. |
+| `name` | `string` | No | Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.) |
+| `body` | `string` | No | Body text of Clickwrap (supports Markdown formatting). |
+| `use_with_bundles` | `none \| available \| require \| available_to_all_users` | No | Use this Clickwrap for Bundles? |
+| `use_with_inboxes` | `none \| available \| require \| available_to_all_users` | No | Use this Clickwrap for Inboxes? |
+| `use_with_users` | `none \| require \| require_all_users_once \| require_all_users_always` | No | Use this Clickwrap for Users? Values: `none`, `require` (new user signup via email invitation only), `require_all_users_once` (show to all users at their next web login; once accepted, not shown again), `require_all_users_always` (show to all users on every web login). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Clickwrap ID |
+| `name` | `string \| null` | No | Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.) |
+| `body` | `string \| null` | No | Body text of Clickwrap (supports Markdown formatting). |
+| `use_with_users` | `string \| null` | No | Use this Clickwrap for Users? Values: `none`, `require` (new user signup via email invitation only), `require_all_users_once` (show to all users at their next web login; once accepted, not shown again), `require_all_users_always` (show to all users on every web login). |
+| `use_with_bundles` | `string \| null` | No | Use this Clickwrap for Bundles? |
+| `use_with_inboxes` | `string \| null` | No | Use this Clickwrap for Inboxes? |
+
+
+
+---
+

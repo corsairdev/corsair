@@ -1,0 +1,1557 @@
+---
+title: "Square API: Invoices"
+sidebarTitle: "Invoices"
+description: "Square API reference for Invoices: 10 `square.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Square API reference](/plugins/square/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`invoices.cancel`
+
+Cancels an invoice. The seller cannot collect payments for the canceled invoice. Pass the invoice's current version; every committed change, including adding or removing an attachment, increments it. Read it with invoices.get. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.invoices.cancel({ invoice_id: '<invoice id>', version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number` | Yes | The version of the invoice to cancel. If you do not know the version, you can call GetInvoice or ListInvoices. |
+| `invoice_id` | `string` | Yes | The ID of the invoice to cancel. |
+
+Needs the invoice's current `version` from `invoices.get`; every committed change, including adding or removing an attachment, increments it.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  location_id?: string | null,
+  order_id?: string | null,
+  primary_recipient?: {
+    customer_id?: string | null,
+    given_name?: string | null,
+    family_name?: string | null,
+    email_address?: string | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      locality?: string | null,
+      sublocality?: string | null,
+      sublocality_2?: string | null,
+      sublocality_3?: string | null,
+      administrative_district_level_1?: string | null,
+      administrative_district_level_2?: string | null,
+      administrative_district_level_3?: string | null,
+      postal_code?: string | null,
+      country?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    phone_number?: string | null,
+    company_name?: string | null,
+    tax_ids?: {
+      eu_vat?: string | null
+    } | null
+  } | null,
+  payment_requests?: {
+    uid?: string | null,
+    request_method?: string | null,
+    request_type?: string | null,
+    due_date?: string | null,
+    fixed_amount_requested_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    percentage_requested?: string | null,
+    tipping_enabled?: boolean | null,
+    automatic_payment_source?: string | null,
+    card_id?: string | null,
+    reminders?: {
+      uid?: string | null,
+      relative_scheduled_days?: number | null,
+      message?: string | null,
+      status?: string | null,
+      sent_at?: string | null
+    }[] | null,
+    computed_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    total_completed_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    rounding_adjustment_included_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  delivery_method?: string | null,
+  invoice_number?: string | null,
+  title?: string | null,
+  description?: string | null,
+  scheduled_at?: string | null,
+  public_url?: string | null,
+  next_payment_amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  timezone?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  accepted_payment_methods?: {
+    card?: boolean | null,
+    square_gift_card?: boolean | null,
+    bank_account?: boolean | null,
+    buy_now_pay_later?: boolean | null,
+    cash_app_pay?: boolean | null
+  } | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null,
+    placement?: string | null
+  }[] | null,
+  subscription_id?: string | null,
+  sale_or_service_date?: string | null,
+  payment_conditions?: string | null,
+  store_payment_method_enabled?: boolean | null,
+  attachments?: {
+    id?: string | null,
+    filename?: string | null,
+    description?: string | null,
+    filesize?: number | null,
+    hash?: string | null,
+    mime_type?: string | null,
+    uploaded_at?: string | null
+  }[] | null,
+  creator_team_member_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`invoices.create`
+
+Creates a draft invoice for an order created using the Orders API. Give delivery_method (recommended) or the deprecated request_method on each payment request; the schema does not require delivery_method for that reason. Pass the same idempotency_key to retry safely.
+
+**Risk:** `write`
+
+```ts
+await corsair.square.api.invoices.create({
+	invoice: {
+		order_id: '<order id>',
+		payment_requests: [{ request_type: 'BALANCE', due_date: '2026-11-30' }],
+		accepted_payment_methods: { card: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object` | Yes | The invoice to create. |
+| `idempotency_key` | `string` | No | A unique string that identifies the `CreateInvoice` request. |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string,
+  version?: number,
+  location_id?: string | null,
+  order_id: string,
+  primary_recipient?: {
+    customer_id?: string | null,
+    given_name?: string,
+    family_name?: string,
+    email_address?: string,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      locality?: string | null,
+      sublocality?: string | null,
+      sublocality_2?: string | null,
+      sublocality_3?: string | null,
+      administrative_district_level_1?: string | null,
+      administrative_district_level_2?: string | null,
+      administrative_district_level_3?: string | null,
+      postal_code?: string | null,
+      country?: ZZ | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CU | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KP | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+      first_name?: string | null,
+      last_name?: string | null
+    },
+    phone_number?: string,
+    company_name?: string,
+    tax_ids?: {
+      eu_vat?: string
+    }
+  },
+  payment_requests: {
+    uid?: string | null,
+    request_method?: EMAIL | CHARGE_CARD_ON_FILE | SHARE_MANUALLY | CHARGE_BANK_ON_FILE | SMS | SMS_CHARGE_CARD_ON_FILE | SMS_CHARGE_BANK_ON_FILE,
+    request_type: BALANCE | DEPOSIT | INSTALLMENT,
+    due_date: string,
+    fixed_amount_requested_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    percentage_requested?: string | null,
+    tipping_enabled?: boolean | null,
+    automatic_payment_source?: NONE | CARD_ON_FILE | BANK_ON_FILE,
+    card_id?: string | null,
+    reminders?: {
+      uid?: string,
+      relative_scheduled_days?: number | null,
+      message?: string | null,
+      status?: PENDING | NOT_APPLICABLE | SENT,
+      sent_at?: string
+    }[] | null,
+    computed_amount_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    total_completed_amount_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    rounding_adjustment_included_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    }
+  }[],
+  delivery_method?: EMAIL | SHARE_MANUALLY | SMS,
+  invoice_number?: string | null,
+  title?: string | null,
+  description?: string | null,
+  scheduled_at?: string | null,
+  public_url?: string,
+  next_payment_amount_money?: {
+    amount?: number | null,
+    currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+  },
+  status?: DRAFT | UNPAID | SCHEDULED | PARTIALLY_PAID | PAID | PARTIALLY_REFUNDED | REFUNDED | CANCELED | FAILED | PAYMENT_PENDING,
+  timezone?: string,
+  created_at?: string,
+  updated_at?: string,
+  accepted_payment_methods: {
+    card?: boolean | null,
+    square_gift_card?: boolean | null,
+    bank_account?: boolean | null,
+    buy_now_pay_later?: boolean | null,
+    cash_app_pay?: boolean | null
+  },
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null,
+    placement?: ABOVE_LINE_ITEMS | BELOW_LINE_ITEMS
+  }[] | null,
+  subscription_id?: string,
+  sale_or_service_date?: string | null,
+  payment_conditions?: string | null,
+  store_payment_method_enabled?: boolean | null,
+  attachments?: {
+    id?: string,
+    filename?: string,
+    description?: string,
+    filesize?: number,
+    hash?: string,
+    mime_type?: string,
+    uploaded_at?: string
+  }[],
+  creator_team_member_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  location_id?: string | null,
+  order_id?: string | null,
+  primary_recipient?: {
+    customer_id?: string | null,
+    given_name?: string | null,
+    family_name?: string | null,
+    email_address?: string | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      locality?: string | null,
+      sublocality?: string | null,
+      sublocality_2?: string | null,
+      sublocality_3?: string | null,
+      administrative_district_level_1?: string | null,
+      administrative_district_level_2?: string | null,
+      administrative_district_level_3?: string | null,
+      postal_code?: string | null,
+      country?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    phone_number?: string | null,
+    company_name?: string | null,
+    tax_ids?: {
+      eu_vat?: string | null
+    } | null
+  } | null,
+  payment_requests?: {
+    uid?: string | null,
+    request_method?: string | null,
+    request_type?: string | null,
+    due_date?: string | null,
+    fixed_amount_requested_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    percentage_requested?: string | null,
+    tipping_enabled?: boolean | null,
+    automatic_payment_source?: string | null,
+    card_id?: string | null,
+    reminders?: {
+      uid?: string | null,
+      relative_scheduled_days?: number | null,
+      message?: string | null,
+      status?: string | null,
+      sent_at?: string | null
+    }[] | null,
+    computed_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    total_completed_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    rounding_adjustment_included_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  delivery_method?: string | null,
+  invoice_number?: string | null,
+  title?: string | null,
+  description?: string | null,
+  scheduled_at?: string | null,
+  public_url?: string | null,
+  next_payment_amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  timezone?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  accepted_payment_methods?: {
+    card?: boolean | null,
+    square_gift_card?: boolean | null,
+    bank_account?: boolean | null,
+    buy_now_pay_later?: boolean | null,
+    cash_app_pay?: boolean | null
+  } | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null,
+    placement?: string | null
+  }[] | null,
+  subscription_id?: string | null,
+  sale_or_service_date?: string | null,
+  payment_conditions?: string | null,
+  store_payment_method_enabled?: boolean | null,
+  attachments?: {
+    id?: string | null,
+    filename?: string | null,
+    description?: string | null,
+    filesize?: number | null,
+    hash?: string | null,
+    mime_type?: string | null,
+    uploaded_at?: string | null
+  }[] | null,
+  creator_team_member_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAttachment
+
+`invoices.createAttachment`
+
+Uploads a file and attaches it to an invoice. This endpoint accepts HTTP multipart/form-data file uploads with a JSON `request` part and a `file` part. Notifies the customer by email or text message when the invoice's delivery_method is EMAIL or SMS; the API has no option to skip this. Pass the same idempotency_key to retry safely.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.square.api.invoices.createAttachment({
+	invoice_id: '<invoice id>',
+	file_base64: '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=',
+	filename: 'receipt.jpg',
+	content_type: 'image/jpeg',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | A unique string that identifies the `CreateInvoiceAttachment` request. For more information, see Idempotency. |
+| `description` | `string` | No | The description of the attachment to display on the invoice. |
+| `invoice_id` | `string` | Yes | The ID of the invoice to attach the file to. |
+| `file_base64` | `string` | Yes | The file's bytes, base64-encoded (standard or URL-safe; a data: URL prefix is accepted). |
+| `filename` | `string` | No | File name sent with the upload, for example receipt.jpg. Defaults to attachment plus the extension of the content type. |
+| `content_type` | `string` | No | MIME type of the file, for example application/pdf or image/png. Defaults to the type Square's spec shows, image/jpeg. |
+
+`content_type` is the file's MIME type and defaults to `image/jpeg`. Sent as multipart: `request` is a plain form field and the file is in `image_file`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  description?: string | null,
+  filesize?: number | null,
+  hash?: string | null,
+  mime_type?: string | null,
+  uploaded_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`invoices.delete`
+
+Deletes the specified invoice. When an invoice is deleted, the associated order status changes to CANCELED. If you pass version, it must be the current one; every committed change, including adding or removing an attachment, increments it. Read it with invoices.get. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.invoices.delete({ invoice_id: '<invoice id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The ID of the invoice to delete. |
+| `version` | `number` | No | The version of the invoice to delete. If you do not know the version, you can call GetInvoice or ListInvoices. |
+
+Only a draft invoice can be deleted. `version` is optional; if you pass it, it must be the current one (read it with `invoices.get`, since every committed change, including adding or removing an attachment, increments it).
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAttachment
+
+`invoices.deleteAttachment`
+
+Removes an attachment from an invoice and permanently deletes the file. Attachments can be removed only from invoices in the `DRAFT`, `SCHEDULED`, `UNPAID`, or `PARTIALLY_PAID` state. Notifies the customer by email or text message when the invoice's delivery_method is EMAIL or SMS; the API has no option to skip this. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.invoices.deleteAttachment({ invoice_id: '<invoice id>', attachment_id: '<attachment id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The ID of the invoice to delete the attachment from. |
+| `attachment_id` | `string` | Yes | The ID of the attachment to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Retrieves an invoice by invoice ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.invoices.get({ invoice_id: '<invoice id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The ID of the invoice to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  location_id?: string | null,
+  order_id?: string | null,
+  primary_recipient?: {
+    customer_id?: string | null,
+    given_name?: string | null,
+    family_name?: string | null,
+    email_address?: string | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      locality?: string | null,
+      sublocality?: string | null,
+      sublocality_2?: string | null,
+      sublocality_3?: string | null,
+      administrative_district_level_1?: string | null,
+      administrative_district_level_2?: string | null,
+      administrative_district_level_3?: string | null,
+      postal_code?: string | null,
+      country?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    phone_number?: string | null,
+    company_name?: string | null,
+    tax_ids?: {
+      eu_vat?: string | null
+    } | null
+  } | null,
+  payment_requests?: {
+    uid?: string | null,
+    request_method?: string | null,
+    request_type?: string | null,
+    due_date?: string | null,
+    fixed_amount_requested_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    percentage_requested?: string | null,
+    tipping_enabled?: boolean | null,
+    automatic_payment_source?: string | null,
+    card_id?: string | null,
+    reminders?: {
+      uid?: string | null,
+      relative_scheduled_days?: number | null,
+      message?: string | null,
+      status?: string | null,
+      sent_at?: string | null
+    }[] | null,
+    computed_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    total_completed_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    rounding_adjustment_included_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  delivery_method?: string | null,
+  invoice_number?: string | null,
+  title?: string | null,
+  description?: string | null,
+  scheduled_at?: string | null,
+  public_url?: string | null,
+  next_payment_amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  timezone?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  accepted_payment_methods?: {
+    card?: boolean | null,
+    square_gift_card?: boolean | null,
+    bank_account?: boolean | null,
+    buy_now_pay_later?: boolean | null,
+    cash_app_pay?: boolean | null
+  } | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null,
+    placement?: string | null
+  }[] | null,
+  subscription_id?: string | null,
+  sale_or_service_date?: string | null,
+  payment_conditions?: string | null,
+  store_payment_method_enabled?: boolean | null,
+  attachments?: {
+    id?: string | null,
+    filename?: string | null,
+    description?: string | null,
+    filesize?: number | null,
+    hash?: string | null,
+    mime_type?: string | null,
+    uploaded_at?: string | null
+  }[] | null,
+  creator_team_member_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+Returns a list of invoices for a given location. The response is paginated. If truncated, the response includes a `cursor` that you use in a subsequent request to retrieve the next set of invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.invoices.list({ location_id: '<location id>', cursor: '<cursor>', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | The ID of the location for which to list invoices. |
+| `cursor` | `string` | No | A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for your original query. |
+| `limit` | `number` | No | The maximum number of invoices to return (200 is the maximum `limit`). If not provided, the server uses a default limit of 100 invoices. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  location_id?: string | null,
+  order_id?: string | null,
+  primary_recipient?: {
+    customer_id?: string | null,
+    given_name?: string | null,
+    family_name?: string | null,
+    email_address?: string | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      locality?: string | null,
+      sublocality?: string | null,
+      sublocality_2?: string | null,
+      sublocality_3?: string | null,
+      administrative_district_level_1?: string | null,
+      administrative_district_level_2?: string | null,
+      administrative_district_level_3?: string | null,
+      postal_code?: string | null,
+      country?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    phone_number?: string | null,
+    company_name?: string | null,
+    tax_ids?: {
+      eu_vat?: string | null
+    } | null
+  } | null,
+  payment_requests?: {
+    uid?: string | null,
+    request_method?: string | null,
+    request_type?: string | null,
+    due_date?: string | null,
+    fixed_amount_requested_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    percentage_requested?: string | null,
+    tipping_enabled?: boolean | null,
+    automatic_payment_source?: string | null,
+    card_id?: string | null,
+    reminders?: {
+      uid?: string | null,
+      relative_scheduled_days?: number | null,
+      message?: string | null,
+      status?: string | null,
+      sent_at?: string | null
+    }[] | null,
+    computed_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    total_completed_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    rounding_adjustment_included_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  delivery_method?: string | null,
+  invoice_number?: string | null,
+  title?: string | null,
+  description?: string | null,
+  scheduled_at?: string | null,
+  public_url?: string | null,
+  next_payment_amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  timezone?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  accepted_payment_methods?: {
+    card?: boolean | null,
+    square_gift_card?: boolean | null,
+    bank_account?: boolean | null,
+    buy_now_pay_later?: boolean | null,
+    cash_app_pay?: boolean | null
+  } | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null,
+    placement?: string | null
+  }[] | null,
+  subscription_id?: string | null,
+  sale_or_service_date?: string | null,
+  payment_conditions?: string | null,
+  store_payment_method_enabled?: boolean | null,
+  attachments?: {
+    id?: string | null,
+    filename?: string | null,
+    description?: string | null,
+    filesize?: number | null,
+    hash?: string | null,
+    mime_type?: string | null,
+    uploaded_at?: string | null
+  }[] | null,
+  creator_team_member_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`invoices.publish`
+
+Publishes the specified draft invoice. Sends the invoice to the customer and may charge the card on file; cancel with invoices.cancel. Pass the invoice's current version; every committed change, including adding or removing an attachment, increments it. Read it with invoices.get. Moves money. Pass the same idempotency_key to retry safely.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.square.api.invoices.publish({ invoice_id: '<invoice id>', version: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number` | Yes | The version of the invoice to publish. This must match the current version of the invoice; otherwise, the request is rejected. |
+| `idempotency_key` | `string \| null` | No | A unique string that identifies the `PublishInvoice` request. |
+| `invoice_id` | `string` | Yes | The ID of the invoice to publish. |
+
+Needs the invoice's current `version` from `invoices.get`; every committed change, including adding or removing an attachment, increments it. Square then emails the customer and/or charges the card on file, depending on the invoice.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  location_id?: string | null,
+  order_id?: string | null,
+  primary_recipient?: {
+    customer_id?: string | null,
+    given_name?: string | null,
+    family_name?: string | null,
+    email_address?: string | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      locality?: string | null,
+      sublocality?: string | null,
+      sublocality_2?: string | null,
+      sublocality_3?: string | null,
+      administrative_district_level_1?: string | null,
+      administrative_district_level_2?: string | null,
+      administrative_district_level_3?: string | null,
+      postal_code?: string | null,
+      country?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    phone_number?: string | null,
+    company_name?: string | null,
+    tax_ids?: {
+      eu_vat?: string | null
+    } | null
+  } | null,
+  payment_requests?: {
+    uid?: string | null,
+    request_method?: string | null,
+    request_type?: string | null,
+    due_date?: string | null,
+    fixed_amount_requested_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    percentage_requested?: string | null,
+    tipping_enabled?: boolean | null,
+    automatic_payment_source?: string | null,
+    card_id?: string | null,
+    reminders?: {
+      uid?: string | null,
+      relative_scheduled_days?: number | null,
+      message?: string | null,
+      status?: string | null,
+      sent_at?: string | null
+    }[] | null,
+    computed_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    total_completed_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    rounding_adjustment_included_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  delivery_method?: string | null,
+  invoice_number?: string | null,
+  title?: string | null,
+  description?: string | null,
+  scheduled_at?: string | null,
+  public_url?: string | null,
+  next_payment_amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  timezone?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  accepted_payment_methods?: {
+    card?: boolean | null,
+    square_gift_card?: boolean | null,
+    bank_account?: boolean | null,
+    buy_now_pay_later?: boolean | null,
+    cash_app_pay?: boolean | null
+  } | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null,
+    placement?: string | null
+  }[] | null,
+  subscription_id?: string | null,
+  sale_or_service_date?: string | null,
+  payment_conditions?: string | null,
+  store_payment_method_enabled?: boolean | null,
+  attachments?: {
+    id?: string | null,
+    filename?: string | null,
+    description?: string | null,
+    filesize?: number | null,
+    hash?: string | null,
+    mime_type?: string | null,
+    uploaded_at?: string | null
+  }[] | null,
+  creator_team_member_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`invoices.search`
+
+Searches for invoices from a location specified in the filter. You can optionally specify customers in the filter for whom to retrieve invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.invoices.search({
+	query: {
+		filter: {
+			location_ids: ['<location ids>'],
+		},
+	},
+	cursor: '<cursor>',
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | Describes the query criteria for searching invoices. |
+| `limit` | `number` | No | The maximum number of invoices to return (200 is the maximum `limit`). If not provided, the server uses a default limit of 100 invoices. |
+| `cursor` | `string` | No | A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for your original query. |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  filter: {
+    location_ids: string[],
+    customer_ids?: string[] | null
+  },
+  sort?: {
+    field: INVOICE_SORT_DATE,
+    order?: DESC | ASC
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  location_id?: string | null,
+  order_id?: string | null,
+  primary_recipient?: {
+    customer_id?: string | null,
+    given_name?: string | null,
+    family_name?: string | null,
+    email_address?: string | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      locality?: string | null,
+      sublocality?: string | null,
+      sublocality_2?: string | null,
+      sublocality_3?: string | null,
+      administrative_district_level_1?: string | null,
+      administrative_district_level_2?: string | null,
+      administrative_district_level_3?: string | null,
+      postal_code?: string | null,
+      country?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    phone_number?: string | null,
+    company_name?: string | null,
+    tax_ids?: {
+      eu_vat?: string | null
+    } | null
+  } | null,
+  payment_requests?: {
+    uid?: string | null,
+    request_method?: string | null,
+    request_type?: string | null,
+    due_date?: string | null,
+    fixed_amount_requested_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    percentage_requested?: string | null,
+    tipping_enabled?: boolean | null,
+    automatic_payment_source?: string | null,
+    card_id?: string | null,
+    reminders?: {
+      uid?: string | null,
+      relative_scheduled_days?: number | null,
+      message?: string | null,
+      status?: string | null,
+      sent_at?: string | null
+    }[] | null,
+    computed_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    total_completed_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    rounding_adjustment_included_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  delivery_method?: string | null,
+  invoice_number?: string | null,
+  title?: string | null,
+  description?: string | null,
+  scheduled_at?: string | null,
+  public_url?: string | null,
+  next_payment_amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  timezone?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  accepted_payment_methods?: {
+    card?: boolean | null,
+    square_gift_card?: boolean | null,
+    bank_account?: boolean | null,
+    buy_now_pay_later?: boolean | null,
+    cash_app_pay?: boolean | null
+  } | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null,
+    placement?: string | null
+  }[] | null,
+  subscription_id?: string | null,
+  sale_or_service_date?: string | null,
+  payment_conditions?: string | null,
+  store_payment_method_enabled?: boolean | null,
+  attachments?: {
+    id?: string | null,
+    filename?: string | null,
+    description?: string | null,
+    filesize?: number | null,
+    hash?: string | null,
+    mime_type?: string | null,
+    uploaded_at?: string | null
+  }[] | null,
+  creator_team_member_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Updates an invoice. This endpoint supports sparse updates, so you only need to specify the fields you want to change along with the required `version` field. Some restrictions apply to updating invoices. Notifies the customer by email or text message when the invoice's delivery_method is EMAIL or SMS; the API has no option to skip this. Pass the invoice's current version; every committed change, including adding or removing an attachment, increments it. Read it with invoices.get. Pass the same idempotency_key to retry safely.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.square.api.invoices.update({
+	invoice_id: '<invoice id>',
+	invoice: { version: 1, title: 'November services' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object` | Yes | The invoice fields to add, change, or clear. Fields can be cleared using null values or the `remove` field (for individual payment requests or reminders). |
+| `idempotency_key` | `string \| null` | No | A unique string that identifies the `UpdateInvoice` request. |
+| `fields_to_clear` | `string[] \| null` | No | The list of fields to clear. Although this field is currently supported, we recommend using null values or the `remove` field when possible. For examples, see Update an Invoice. |
+| `invoice_id` | `string` | Yes | The ID of the invoice to update. |
+
+Needs the invoice's current `version` from `invoices.get`; every committed change, including adding or removing an attachment, increments it. To remove a payment request or a reminder, send its `uid` with `remove: true` (Square's Update an Invoice guide).
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string,
+  version?: number,
+  location_id?: string | null,
+  order_id?: string | null,
+  primary_recipient?: {
+    customer_id?: string | null,
+    given_name?: string,
+    family_name?: string,
+    email_address?: string,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      locality?: string | null,
+      sublocality?: string | null,
+      sublocality_2?: string | null,
+      sublocality_3?: string | null,
+      administrative_district_level_1?: string | null,
+      administrative_district_level_2?: string | null,
+      administrative_district_level_3?: string | null,
+      postal_code?: string | null,
+      country?: ZZ | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CU | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KP | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+      first_name?: string | null,
+      last_name?: string | null
+    },
+    phone_number?: string,
+    company_name?: string,
+    tax_ids?: {
+      eu_vat?: string
+    }
+  },
+  payment_requests?: {
+    uid?: string | null,
+    request_method?: EMAIL | CHARGE_CARD_ON_FILE | SHARE_MANUALLY | CHARGE_BANK_ON_FILE | SMS | SMS_CHARGE_CARD_ON_FILE | SMS_CHARGE_BANK_ON_FILE,
+    request_type?: BALANCE | DEPOSIT | INSTALLMENT,
+    due_date?: string | null,
+    fixed_amount_requested_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    percentage_requested?: string | null,
+    tipping_enabled?: boolean | null,
+    automatic_payment_source?: NONE | CARD_ON_FILE | BANK_ON_FILE,
+    card_id?: string | null,
+    reminders?: {
+      uid?: string,
+      relative_scheduled_days?: number | null,
+      message?: string | null,
+      status?: PENDING | NOT_APPLICABLE | SENT,
+      sent_at?: string,
+      remove?: boolean
+    }[] | null,
+    computed_amount_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    total_completed_amount_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    rounding_adjustment_included_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    remove?: boolean
+  }[] | null,
+  delivery_method?: EMAIL | SHARE_MANUALLY | SMS,
+  invoice_number?: string | null,
+  title?: string | null,
+  description?: string | null,
+  scheduled_at?: string | null,
+  public_url?: string,
+  next_payment_amount_money?: {
+    amount?: number | null,
+    currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+  },
+  status?: DRAFT | UNPAID | SCHEDULED | PARTIALLY_PAID | PAID | PARTIALLY_REFUNDED | REFUNDED | CANCELED | FAILED | PAYMENT_PENDING,
+  timezone?: string,
+  created_at?: string,
+  updated_at?: string,
+  accepted_payment_methods?: {
+    card?: boolean | null,
+    square_gift_card?: boolean | null,
+    bank_account?: boolean | null,
+    buy_now_pay_later?: boolean | null,
+    cash_app_pay?: boolean | null
+  },
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null,
+    placement?: ABOVE_LINE_ITEMS | BELOW_LINE_ITEMS
+  }[] | null,
+  subscription_id?: string,
+  sale_or_service_date?: string | null,
+  payment_conditions?: string | null,
+  store_payment_method_enabled?: boolean | null,
+  attachments?: {
+    id?: string,
+    filename?: string,
+    description?: string,
+    filesize?: number,
+    hash?: string,
+    mime_type?: string,
+    uploaded_at?: string
+  }[],
+  creator_team_member_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  location_id?: string | null,
+  order_id?: string | null,
+  primary_recipient?: {
+    customer_id?: string | null,
+    given_name?: string | null,
+    family_name?: string | null,
+    email_address?: string | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      locality?: string | null,
+      sublocality?: string | null,
+      sublocality_2?: string | null,
+      sublocality_3?: string | null,
+      administrative_district_level_1?: string | null,
+      administrative_district_level_2?: string | null,
+      administrative_district_level_3?: string | null,
+      postal_code?: string | null,
+      country?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null,
+    phone_number?: string | null,
+    company_name?: string | null,
+    tax_ids?: {
+      eu_vat?: string | null
+    } | null
+  } | null,
+  payment_requests?: {
+    uid?: string | null,
+    request_method?: string | null,
+    request_type?: string | null,
+    due_date?: string | null,
+    fixed_amount_requested_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    percentage_requested?: string | null,
+    tipping_enabled?: boolean | null,
+    automatic_payment_source?: string | null,
+    card_id?: string | null,
+    reminders?: {
+      uid?: string | null,
+      relative_scheduled_days?: number | null,
+      message?: string | null,
+      status?: string | null,
+      sent_at?: string | null
+    }[] | null,
+    computed_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    total_completed_amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    rounding_adjustment_included_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  delivery_method?: string | null,
+  invoice_number?: string | null,
+  title?: string | null,
+  description?: string | null,
+  scheduled_at?: string | null,
+  public_url?: string | null,
+  next_payment_amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  timezone?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  accepted_payment_methods?: {
+    card?: boolean | null,
+    square_gift_card?: boolean | null,
+    bank_account?: boolean | null,
+    buy_now_pay_later?: boolean | null,
+    cash_app_pay?: boolean | null
+  } | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null,
+    placement?: string | null
+  }[] | null,
+  subscription_id?: string | null,
+  sale_or_service_date?: string | null,
+  payment_conditions?: string | null,
+  store_payment_method_enabled?: boolean | null,
+  attachments?: {
+    id?: string | null,
+    filename?: string | null,
+    description?: string | null,
+    filesize?: number | null,
+    hash?: string | null,
+    mime_type?: string | null,
+    uploaded_at?: string | null
+  }[] | null,
+  creator_team_member_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

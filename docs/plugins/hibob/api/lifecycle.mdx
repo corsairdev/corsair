@@ -1,0 +1,175 @@
+---
+title: "HiBob API: Lifecycle"
+sidebarTitle: "Lifecycle"
+description: "HiBob API reference for Lifecycle: 2 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`lifecycle.list`
+
+Returns a list of historical lifecycle entries from the lifecycle table for an employee.&lt;br /&gt; &lt;br /&gt; **&lt;b&gt;Required permissions&lt;/b&gt;** &lt;br /&gt; In order to access the lifecycle history, the service user making the call must have the following permissions: &lt;br /&gt; **For all the lifecycle table entries**: People's Data &gt; People's fields &gt; Lifecycle (Table) &gt; View history, and View on the table or required columns. &lt;br /&gt; **For the current effective lifecycle entry only**: People's Data &gt; People's fields &gt; Lifecycle (Table) &gt; View. &lt;br /&gt; **For the employees**: People's Data &gt; Access data for &gt; Make sure the employee is in the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.lifecycle.list({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee backend-id. |
+| `includeArchived` | `boolean` | No | By default (false), archived columns are excluded from the response. When set to true, archived columns are included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[] \| null` | No | — |
+| `restricted_columns` | `object \| null` | No | Indicates which columns were filtered from the response due to field-level permissions. This object is only present when the service user has partial column permissions. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/employee-data-api-field-level-permissions#detecting-restricted-columns-in-api-responses" target="_blank"&gt;Field level permissions&lt;/a&gt;. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  id?: number | null,
+  effectiveDate?: string | null,
+  status?: string | null,
+  employeeStatus?: string | null,
+  workChangeType?: string | null,
+  change?: {
+    reason?: string | null,
+    changedBy?: string | null,
+    changedById?: string | null
+  } | null,
+  creationDate?: string | null,
+  reasonType?: string | null,
+  isCurrent?: boolean | null,
+  modificationDate?: string | null,
+  leaveReason?: string | null,
+  endEffectiveDate?: string | null,
+  canBeDeleted?: boolean | null,
+  customColumns?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="restricted_columns full type">
+
+```text
+{
+  no_view_permission?: string[] | null,
+  no_view_history_permission?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForEmployees
+
+`lifecycle.listForEmployees`
+
+Returns a list of historical lifecycle entries from the lifecycle table for all employees or a specific list of employees.&lt;br /&gt; &lt;br /&gt; **&lt;b&gt;Required permissions&lt;/b&gt;** &lt;br /&gt; In order to access the lifecycle history of each requested employee, the service user making the call must have the following permissions: &lt;br /&gt; **For all the lifecycle table entries**: People's Data &gt; People's fields &gt; Lifecycle (Table) &gt; View history, and View on the table or required columns. &lt;br /&gt; **For the current effective lifecycle entry only**: People's Data &gt; People's fields &gt; Lifecycle (Table) &gt; View. &lt;br /&gt; **For the employees**: People's Data &gt; Access data for &gt; Make sure the employees are in the list. Employees that are not listed and were specifically requested will be listed under `errors` in the response. &lt;br /&gt; **&lt;b&gt;Pagination&lt;/b&gt;** &lt;br /&gt; This endpoint uses cursor-based pagination to handle large number of table entries. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" tar
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.lifecycle.listForEmployees({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Specifies the number of table entries to include on each page of the results. |
+| `cursor` | `string` | No | A marker representing the first item on the next page to read. Make sure to URL encode this value before you send it as a query parameter. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target=”_blank”&gt;Pagination in Bob's API&lt;/a&gt;. |
+| `employeeIds` | `string` | No | Comma separated list of employee ids. Maximum employees per request: 200. If this parameter is not passed, the API will return history records for all the employees for which the service user has the permission for. |
+| `includeArchived` | `boolean` | No | By default (false), archived columns are excluded from the response. When set to true, archived columns are included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `response_metadata` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  employeeId?: string | null,
+  values?: {
+    values?: {
+      id?: number | null,
+      effectiveDate?: string | null,
+      status?: string | null,
+      employeeStatus?: string | null,
+      workChangeType?: string | null,
+      change?: {
+        reason?: string | null,
+        changedBy?: string | null,
+        changedById?: string | null
+      } | null,
+      creationDate?: string | null,
+      reasonType?: string | null,
+      isCurrent?: boolean | null,
+      modificationDate?: string | null,
+      leaveReason?: string | null,
+      endEffectiveDate?: string | null,
+      canBeDeleted?: boolean | null,
+      customColumns?: {
+      } | null
+    }[] | null,
+    restricted_columns?: {
+      no_view_permission?: string[] | null,
+      no_view_history_permission?: string[] | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  employeeId?: {
+    error?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

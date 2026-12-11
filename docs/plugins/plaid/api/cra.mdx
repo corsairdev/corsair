@@ -1,0 +1,1482 @@
+---
+title: "Plaid API: Cra"
+sidebarTitle: "Cra"
+description: "Plaid API reference for Cra: 10 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkReport.create
+
+`cra.checkReport.create`
+
+Refresh or create a Consumer Report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.cra.checkReport.create({ webhook: 'https://portal.northwind.test/plaid/events', days_requested: 1, consumer_report_permissible_purpose: 'ACCOUNT_REVIEW_CREDIT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `user_token` | `string` | No | The user token associated with the user for which data is being requested. This field is used only by customers with pre-existing integrations that already use the `user_token` field. All other customers should use the `user_id` instead. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `webhook` | `string` | Yes | The destination URL to which webhooks will be sent |
+| `days_requested` | `number` | Yes | The number of days of data to request for the report. Maximum is 731; minimum is 180. If a value lower than 180 is provided, a minimum of 180 days of history will be requested. |
+| `days_required` | `number` | No | The minimum number of days of data required for the report to be successfully generated. |
+| `client_report_id` | `string \| null` | No | Client-generated identifier, which can be used by lenders to track loan applications. |
+| `products` | `(assets \| auth \| balance \| balance_plus \| beacon \| identity \| identity_match \| investments \| investments_auth \| liabilities \| payment_initiation \| identity_verification \| transactions \| credit_details \| income \| income_verification \| standing_orders \| transfer \| employment \| recurring_transactions \| transactions_refresh \| signal \| statements \| processor_payments \| processor_identity \| profile \| cra_base_report \| cra_income_insights \| cra_partner_insights \| cra_network_insights \| cra_cashflow_insights \| cra_monitoring \| cra_lend_score \| cra_plaid_credit_score \| cra_qualify \| cra_home_lending \| cra_lend_score_complete \| cra_income_complete \| cra_home_lending_voa \| layer \| pay_by_bank \| protect_linked_bank \| protect_transactions)[] \| null` | No | Specifies a list of products to generate when creating the report (in addition to the Base Report, which is always generated except for requests for only `cra_network_insights` or for FICO-only Partner Insights). These products will be made available before a success webhook is sent. Note that specifying `cra_partner_insights` in this field will trigger a billable event. Other products are not billed until the respective reports are retrieved via their product-specific `/get` endpoints. |
+| `base_report` | `object \| null` | No | Defines configuration options to generate a Base Report |
+| `cashflow_insights` | `object \| null` | No | Defines configuration options to generate Cashflow Insights |
+| `partner_insights` | `object \| null` | No | Defines configuration to generate Partner Insights. |
+| `lend_score` | `object \| null` | No | Defines configuration options to generate the LendScore |
+| `network_insights` | `object \| null` | No | Defines configuration options to generate Network Insights |
+| `include_investments` | `boolean \| null` | No | Indicates that investment data should be extracted from the linked account(s). |
+| `income_insights` | `object \| null` | No | Defines configuration options to generate Income Insights. |
+| `consumer_report_permissible_purpose` | `ACCOUNT_REVIEW_CREDIT \| ACCOUNT_REVIEW_NON_CREDIT \| EXTENSION_OF_CREDIT \| LEGITIMATE_BUSINESS_NEED_TENANT_SCREENING \| LEGITIMATE_BUSINESS_NEED_OTHER \| WRITTEN_INSTRUCTION_PREQUALIFICATION \| WRITTEN_INSTRUCTION_OTHER \| ELIGIBILITY_FOR_GOVT_BENEFITS \| INSURANCE_UNDERWRITING \| SECONDARY_INVESTOR` | Yes | Describes the reason you are generating a Consumer Report for this user. When calling `/link/token/create`, this field is required when using Plaid Check (CRA) products; invalid if not using Plaid Check (CRA) products. `ACCOUNT_REVIEW_CREDIT`: In connection with a consumer credit transaction for the review or collection of an account pursuant to FCRA Section 604(a)(3)(A). `ACCOUNT_REVIEW_NON_CREDIT`: For a legitimate business need of the information to review a non-credit account provided primarily for personal, family, or household purposes to determine whether the consumer continues to meet the terms of the account pursuant to FCRA Section 604(a)(3)(F)(ii). `EXTENSION_OF_CREDIT`: In connection with a credit transaction initiated by and involving the consumer pursuant to FCRA Section 604(a)(3)(A). `LEGITIMATE_BUSINESS_NEED_TENANT_SCREENING`: For a legitimate business need in connection with a business transaction initiated by the consumer primarily for personal, family, or household purposes in connection with a property rental assessment pursuant to FCRA Section 604(a)(3)(F)(i). `LEGITIMATE_BUSINESS_NEED_OTHER`: For a legitimate business need in connection with a business transaction made primarily for personal, family, or household initiated by the consumer pursuant to FCRA Section 604(a)(3)(F)(i). `WRITTEN_INSTRUCTION_PREQUALIFICATION`: In accordance with the written instructions of the consumer pursuant to FCRA Section 604(a)(2), to evaluate an application's profile to make an offer to the consumer. `WRITTEN_INSTRUCTION_OTHER`: In accordance with the written instructions of the consumer pursuant to FCRA Section 604(a)(2), such as when an individual agrees to act as a guarantor or assumes personal liability for a consumer, business, or commercial loan. `ELIGIBILITY_FOR_GOVT_BENEFITS`: In connection with an eligibility determination for a government benefit where the entity is required to consider an applicant's financial status pursuant to FCRA Section 604(a)(3)(D). `INSURANCE_UNDERWRITING`: In connection with the underwriting of insurance involving the consumer pursuant to FCRA Section 604(a)(3)(C). `SECONDARY_INVESTOR`: As a potential investor or servicer, or current insurer, in connection with a valuation of, or an assessment of the credit or prepayment risks associated with, an existing credit obligation pursuant to FCRA Section 604(a)(3)(E). |
+
+<AccordionGroup>
+<Accordion title="base_report full type">
+
+```text
+{
+  client_report_id?: string | null,
+  gse_options?: {
+    report_types: (VOA | EMPLOYMENT_REFRESH)[]
+  } | null,
+  require_identity?: boolean | null,
+  home_lending_report_options?: {
+    reports_requested: (VOA | EMPLOYMENT_REFRESH | INCOME)[],
+    employment_refresh_options?: {
+      days_requested: number
+    } | null
+  } | null,
+  exclude_transactions?: boolean | null,
+  base_report_version?: V1 | V2 | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cashflow_insights full type">
+
+```text
+{
+  attributes_version?: v1.0 | v2.0 | CFI1 | null
+} | null
+```
+</Accordion>
+
+<Accordion title="partner_insights full type">
+
+```text
+{
+  prism_versions?: {
+    firstdetect?: 3 | null,
+    detect?: 4 | 4.1 | null,
+    cashscore?: 3 | 4 | 4.1 | 3_lite | null,
+    extend?: 4 | 4.1 | null,
+    insights?: 3 | 4 | 4.1 | null
+  } | null,
+  fico?: {
+    fico_lender_id: string,
+    lender_application_id: string,
+    ultrafico_score_requests: {
+      ultrafico_score_version: 1.0,
+      fico_scoring_request_id?: string,
+      request_correlation_id?: string,
+      base_fico_score: {
+        bureau: EQUIFAX | EXPERIAN | TRANSUNION,
+        score: number,
+        reason_codes?: string[],
+        reason_code_1?: string | null,
+        reason_code_2?: string | null,
+        reason_code_3?: string | null,
+        reason_code_4?: string | null,
+        did_inquiries_adversely_affect_score?: boolean | null,
+        base_fico_score_version: 8 | 9 | 10 | 10T
+      }
+    }[]
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lend_score full type">
+
+```text
+{
+  lend_score_version?: v2.0 | LS1 | null
+} | null
+```
+</Accordion>
+
+<Accordion title="network_insights full type">
+
+```text
+{
+  network_insights_version?: NI1 | null
+} | null
+```
+</Accordion>
+
+<Accordion title="income_insights full type">
+
+```text
+{
+  income_insights_filter?: {
+    included_categories: string[],
+    excluded_categories?: string[]
+  } | null,
+  income_insights_version: II2 | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## checkReportBaseReport.get
+
+`cra.checkReportBaseReport.get`
+
+Retrieve a Base Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.cra.checkReportBaseReport.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `third_party_user_token` | `string` | No | The third-party user token associated with the requested User data. |
+| `item_ids` | `string[] \| null` | No | The Item IDs to include in the Base Report. If not provided, all Items associated with the user will be included. |
+| `user_token` | `string` | No | The user token associated with the user for which data is being requested. This field is used only by customers with pre-existing integrations that already use the `user_token` field. All other customers should use the `user_id` instead. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `user_tier` | `free \| paid \| null` | No | The tier of the user. |
+| `report_id` | `string` | No | The CRA report token (formatted `cra-report-<env>-<uuid>`) identifying a specific consumer report. When provided alongside `consumer_report_permissible_purpose`, pins retrieval to that report and stamps its permissible purpose. If omitted, the most recently generated report for the user is returned. |
+| `consumer_report_permissible_purpose` | `ACCOUNT_REVIEW_CREDIT \| ACCOUNT_REVIEW_NON_CREDIT \| WRITTEN_INSTRUCTION_OTHER \| SECONDARY_INVESTOR` | No | The permissible purpose under which the consumer report is being retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `object \| null` | No | An object representing a Base Report |
+| `warnings` | `object[] \| null` | No | This array contains any information about errors or alerts related to the Base Report that did not block generation of the report. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="report full type">
+
+```text
+{
+  report_id?: string | null,
+  date_generated?: string | null,
+  days_requested?: number | null,
+  client_report_id?: string | null | null,
+  items?: {
+    institution_name?: string | null,
+    institution_id?: string | null,
+    date_last_updated?: string | null,
+    item_id?: string | null,
+    accounts?: {
+      account_id?: string | null,
+      balances?: {
+        available?: number | null | null,
+        current?: number | null | null,
+        limit?: number | null | null,
+        iso_currency_code?: string | null | null,
+        unofficial_currency_code?: string | null | null,
+        last_updated_datetime?: string | null | null,
+        average_balance?: number | null | null,
+        average_monthly_balances?: {
+          start_date?: string | null,
+          end_date?: string | null,
+          average_balance?: {
+            amount?: number | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null
+          } | null
+        }[] | null,
+        most_recent_thirty_day_average_balance?: number | null | null
+      } | null,
+      consumer_disputes?: {
+        consumer_dispute_id?: string | null,
+        dispute_field_create_date?: string | null,
+        category?: string | null,
+        statement?: string | null
+      }[] | null,
+      mask?: string | null | null,
+      metadata?: {
+        start_date?: string | null | null,
+        end_date?: string | null | null
+      } | null,
+      name?: string | null,
+      official_name?: string | null | null,
+      type?: string | null,
+      subtype?: string | null | null,
+      days_available?: number | null,
+      transactions?: {
+        account_id?: string | null,
+        amount?: number | null,
+        iso_currency_code?: string | null | null,
+        unofficial_currency_code?: string | null | null,
+        name?: string | null | null,
+        original_description?: string | null | null,
+        credit_category?: {
+          primary?: string | null | null,
+          detailed?: string | null | null
+        } | null | null,
+        check_number?: string | null | null,
+        date?: string | null,
+        date_transacted?: string | null | null,
+        location?: {
+          address?: string | null | null,
+          city?: string | null | null,
+          region?: string | null | null,
+          postal_code?: string | null | null,
+          country?: string | null | null,
+          lat?: number | null | null,
+          lon?: number | null | null,
+          store_number?: string | null | null
+        } | null | null,
+        merchant_name?: string | null | null,
+        pending?: boolean | null,
+        account_owner?: string | null | null,
+        transaction_id?: string | null,
+        transaction_type?: string | null | null,
+        category?: string[] | null | null,
+        category_id?: string | null | null,
+        personal_finance_category?: {
+          primary?: string | null,
+          detailed?: string | null,
+          confidence_level?: string | null | null,
+          version?: string | null
+        } | null
+      }[] | null,
+      owners?: {
+        names?: string[] | null,
+        phone_numbers?: {
+          data?: string | null,
+          primary?: boolean | null,
+          type?: string | null
+        }[] | null,
+        emails?: {
+          data?: string | null,
+          primary?: boolean | null,
+          type?: string | null
+        }[] | null,
+        addresses?: {
+          data?: {
+            city?: string | null | null,
+            region?: string | null | null,
+            street?: string | null | null,
+            postal_code?: string | null | null,
+            country?: string | null | null
+          } | null,
+          primary?: boolean | null
+        }[] | null
+      }[] | null,
+      holder_category?: (string | null)& any | null | null,
+      ownership_type?: string | null | null,
+      investments?: {
+        holdings?: {
+          account_id?: string | null,
+          security_id?: string | null,
+          institution_price?: number | null,
+          institution_price_as_of?: string | null | null,
+          institution_value?: number | null,
+          cost_basis?: number | null | null,
+          quantity?: number | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null,
+          tax_lots?: {
+            institution_lot_id?: string | null | null,
+            original_purchase_datetime?: string | null | null,
+            quantity?: number | null | null,
+            purchase_price?: number | null | null,
+            cost_basis?: number | null | null,
+            current_value?: number | null | null,
+            position_type?: string | null | null
+          }[] | null
+        }[] | null,
+        securities?: {
+          security_id?: string | null,
+          name?: string | null | null,
+          isin?: string | null | null,
+          cusip?: string | null | null,
+          institution_security_id?: string | null | null,
+          institution_id?: string | null | null,
+          ticker_symbol?: string | null | null,
+          type?: string | null | null
+        }[] | null,
+        investment_transactions?: {
+          investment_transaction_id?: string | null,
+          account_id?: string | null,
+          security_id?: string | null | null,
+          date?: string | null,
+          name?: string | null,
+          quantity?: number | null,
+          amount?: number | null,
+          price?: number | null,
+          fees?: number | null | null,
+          type?: string | null,
+          subtype?: string | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null
+        }[] | null
+      } | null,
+      historical_balances?: {
+        date?: string | null,
+        current?: number | null,
+        iso_currency_code?: string | null | null,
+        unofficial_currency_code?: string | null | null
+      }[] | null,
+      account_insights?: {
+        oldest_transaction_date?: string | null | null,
+        most_recent_transaction_date?: string | null | null,
+        days_available?: number | null,
+        average_days_between_transactions?: number | null,
+        longest_gaps_between_transactions?: {
+          start_date?: string | null,
+          end_date?: string | null,
+          days?: number | null | null
+        }[] | null,
+        number_of_inflows?: {
+          start_date?: string | null,
+          end_date?: string | null,
+          count?: number | null
+        }[] | null,
+        average_inflow_amounts?: {
+          start_date?: string | null,
+          end_date?: string | null,
+          total_amount?: {
+            amount?: number | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null
+          } | null
+        }[] | null,
+        number_of_outflows?: {
+          start_date?: string | null,
+          end_date?: string | null,
+          count?: number | null
+        }[] | null,
+        average_outflow_amounts?: {
+          start_date?: string | null,
+          end_date?: string | null,
+          total_amount?: {
+            amount?: number | null,
+            iso_currency_code?: string | null | null,
+            unofficial_currency_code?: string | null | null
+          } | null
+        }[] | null,
+        number_of_days_no_transactions?: number | null
+      } | null,
+      attributes?: {
+        is_primary_account?: boolean | null | null,
+        primary_account_score?: number | null | null,
+        nsf_overdraft_transactions_count?: number | null | null,
+        nsf_overdraft_transactions_count_30d?: number | null | null,
+        nsf_overdraft_transactions_count_60d?: number | null | null,
+        nsf_overdraft_transactions_count_90d?: number | null | null,
+        total_inflow_amount?: {
+          amount?: number | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null
+        } | null | null,
+        total_inflow_amount_30d?: {
+          amount?: number | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null
+        } | null | null,
+        total_inflow_amount_60d?: {
+          amount?: number | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null
+        } | null | null,
+        total_inflow_amount_90d?: {
+          amount?: number | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null
+        } | null | null,
+        total_outflow_amount?: {
+          amount?: number | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null
+        } | null | null,
+        total_outflow_amount_30d?: {
+          amount?: number | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null
+        } | null | null,
+        total_outflow_amount_60d?: {
+          amount?: number | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null
+        } | null | null,
+        total_outflow_amount_90d?: {
+          amount?: number | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null
+        } | null | null
+      } | null
+    }[] | null
+  }[] | null,
+  attributes?: {
+    nsf_overdraft_transactions_count?: number | null | null,
+    nsf_overdraft_transactions_count_30d?: number | null | null,
+    nsf_overdraft_transactions_count_60d?: number | null | null,
+    nsf_overdraft_transactions_count_90d?: number | null | null,
+    total_inflow_amount?: {
+      amount?: number | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    } | null | null,
+    total_inflow_amount_30d?: {
+      amount?: number | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    } | null | null,
+    total_inflow_amount_60d?: {
+      amount?: number | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    } | null | null,
+    total_inflow_amount_90d?: {
+      amount?: number | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    } | null | null,
+    total_outflow_amount?: {
+      amount?: number | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    } | null | null,
+    total_outflow_amount_30d?: {
+      amount?: number | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    } | null | null,
+    total_outflow_amount_60d?: {
+      amount?: number | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    } | null | null,
+    total_outflow_amount_90d?: {
+      amount?: number | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    } | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  warning_type?: string | null,
+  warning_code?: string | null,
+  cause?: {
+    error_type?: string | null,
+    error_code?: string | null,
+    error_code_reason?: string | null | null,
+    error_message?: string | null,
+    display_message?: string | null | null,
+    request_id?: string | null,
+    causes?: any[] | null,
+    status?: number | null | null,
+    documentation_url?: string | null,
+    suggested_action?: string | null | null,
+    required_account_subtypes?: string[] | null,
+    provided_account_subtypes?: string[] | null,
+    item_id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkReportIncomeInsights.get
+
+`cra.checkReportIncomeInsights.get`
+
+Retrieve income insights from your user's banks.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.cra.checkReportIncomeInsights.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_token` | `string` | No | The user token associated with the user for which data is being requested. This field is used only by customers with pre-existing integrations that already use the `user_token` field. All other customers should use the `user_id` instead. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `third_party_user_token` | `string` | No | The third-party user token associated with the requested User data. |
+| `user_id` | `string` | No | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `options` | `object \| null` | No | Deprecated. This field is no longer accepted for new clients (created on or after 2026-07-01). New clients should specify required products when creating the Consumer Report. Existing integrations may continue to pass `options`. |
+| `report_id` | `string` | No | The CRA report token (formatted `cra-report-<env>-<uuid>`) identifying a specific consumer report. When provided alongside `consumer_report_permissible_purpose`, pins retrieval to that report and stamps its permissible purpose. If omitted, the most recently generated report for the user is returned. |
+| `consumer_report_permissible_purpose` | `ACCOUNT_REVIEW_CREDIT \| ACCOUNT_REVIEW_NON_CREDIT \| WRITTEN_INSTRUCTION_OTHER \| SECONDARY_INVESTOR` | No | The permissible purpose under which the consumer report is being retrieved. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  income_insights_filter?: {
+    included_categories: string[],
+    excluded_categories?: string[]
+  } | null,
+  income_insights_version: II2 | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `object \| null` | No | The Check Income Insights Report for an end user. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+| `warnings` | `object[] \| null` | No | If the Income Insights generation was successful but a subset of data could not be retrieved, this array will contain information about the errors causing information to be missing |
+
+<AccordionGroup>
+<Accordion title="report full type">
+
+```text
+{
+  report_id?: string | null,
+  generated_time?: string | null,
+  days_requested?: number | null,
+  client_report_id?: string | null | null,
+  items?: {
+    item_id?: string | null,
+    accounts?: {
+      account_id?: string | null,
+      mask?: string | null | null,
+      metadata?: {
+        start_date?: string | null | null,
+        end_date?: string | null | null
+      } | null,
+      name?: string | null,
+      official_name?: string | null | null,
+      subtype?: string | null,
+      type?: string | null,
+      owners?: {
+        names?: string[] | null,
+        phone_numbers?: {
+          data?: string | null,
+          primary?: boolean | null,
+          type?: string | null
+        }[] | null,
+        emails?: {
+          data?: string | null,
+          primary?: boolean | null,
+          type?: string | null
+        }[] | null,
+        addresses?: {
+          data?: {
+            city?: string | null | null,
+            region?: string | null | null,
+            street?: string | null | null,
+            postal_code?: string | null | null,
+            country?: string | null | null
+          } | null,
+          primary?: boolean | null
+        }[] | null
+      }[] | null,
+      consumer_disputes?: {
+        consumer_dispute_id?: string | null,
+        dispute_field_create_date?: string | null,
+        category?: string | null,
+        statement?: string | null
+      }[] | null
+    }[] | null,
+    bank_income_accounts?: {
+      account_id?: string | null,
+      mask?: string | null | null,
+      metadata?: {
+        start_date?: string | null | null,
+        end_date?: string | null | null
+      } | null,
+      name?: string | null,
+      official_name?: string | null | null,
+      subtype?: string | null,
+      type?: string | null,
+      owners?: {
+        names?: string[] | null,
+        phone_numbers?: {
+          data?: string | null,
+          primary?: boolean | null,
+          type?: string | null
+        }[] | null,
+        emails?: {
+          data?: string | null,
+          primary?: boolean | null,
+          type?: string | null
+        }[] | null,
+        addresses?: {
+          data?: {
+            city?: string | null | null,
+            region?: string | null | null,
+            street?: string | null | null,
+            postal_code?: string | null | null,
+            country?: string | null | null
+          } | null,
+          primary?: boolean | null
+        }[] | null
+      }[] | null,
+      consumer_disputes?: {
+        consumer_dispute_id?: string | null,
+        dispute_field_create_date?: string | null,
+        category?: string | null,
+        statement?: string | null
+      }[] | null
+    }[] | null,
+    bank_income_sources?: {
+      account_id?: string | null,
+      income_source_id?: string | null,
+      income_description?: string | null,
+      income_category?: string | null,
+      start_date?: string | null,
+      end_date?: string | null,
+      pay_frequency?: string | null,
+      total_amount?: number | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null,
+      transaction_count?: number | null,
+      next_payment_date?: string | null | null,
+      status?: string | null,
+      historical_average_monthly_gross_income?: number | null | null,
+      historical_average_monthly_income?: number | null | null,
+      forecasted_average_monthly_income?: number | null | null,
+      forecasted_average_monthly_income_prediction_intervals?: {
+        lower_bound?: number | null | null,
+        upper_bound?: number | null | null,
+        probability?: number | null | null
+      }[] | null,
+      employer?: {
+        name?: string | null | null
+      } | null,
+      income_provider?: {
+        name?: string | null,
+        is_normalized?: boolean | null
+      } | null | null,
+      historical_summary?: {
+        total_amounts?: {
+          amount?: number | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null
+        }[] | null,
+        start_date?: string | null,
+        end_date?: string | null,
+        transactions?: {
+          transaction_id?: string | null,
+          amount?: number | null,
+          date?: string | null,
+          name?: string | null,
+          original_description?: string | null | null,
+          pending?: boolean | null,
+          check_number?: string | null | null,
+          iso_currency_code?: string | null | null,
+          unofficial_currency_code?: string | null | null,
+          bonus_type?: string | null | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    last_updated_time?: string | null,
+    institution_id?: string | null,
+    institution_name?: string | null
+  }[] | null,
+  user_summary?: {
+    income_metrics?: {
+      current?: {
+        monthly?: {
+          gross_income?: number | null,
+          net_income?: number | null
+        } | null,
+        annual?: {
+          gross_income?: number | null,
+          net_income?: number | null
+        } | null
+      } | null | null,
+      projected?: {
+        monthly?: {
+          gross_income?: number | null,
+          net_income?: number | null
+        } | null,
+        annual?: {
+          gross_income?: number | null,
+          net_income?: number | null
+        } | null
+      } | null | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    }[] | null
+  } | null | null,
+  income_streams?: {
+    income_stream_id?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    description?: string | null,
+    insights?: {
+      income_category?: {
+        primary?: string | null,
+        secondary?: string | null
+      } | null,
+      pay_frequency?: string | null,
+      income_provider?: {
+        name?: string | null,
+        is_normalized?: boolean | null
+      } | null | null,
+      status?: string | null,
+      next_payment?: {
+        date?: string | null
+      } | null | null
+    } | null,
+    income_metrics?: {
+      current?: {
+        monthly?: {
+          gross_income?: number | null,
+          net_income?: number | null
+        } | null,
+        annual?: {
+          gross_income?: number | null,
+          net_income?: number | null
+        } | null
+      } | null | null,
+      projected?: {
+        monthly?: {
+          gross_income?: number | null,
+          net_income?: number | null
+        } | null,
+        annual?: {
+          gross_income?: number | null,
+          net_income?: number | null
+        } | null
+      } | null | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    } | null,
+    transactions?: {
+      transaction_id?: string | null,
+      item_id?: string | null,
+      account_id?: string | null,
+      amount?: number | null,
+      date?: string | null,
+      original_description?: string | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null,
+      outlier?: {
+        is_outlier?: boolean | null,
+        amount?: number | null | null
+      } | null
+    }[] | null
+  }[] | null,
+  bank_income_summary?: {
+    total_amounts?: {
+      amount?: number | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    }[] | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    income_sources_count?: number | null,
+    income_categories_count?: number | null,
+    income_transactions_count?: number | null,
+    historical_average_monthly_gross_income?: {
+      amount?: number | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    }[] | null,
+    historical_average_monthly_income?: {
+      amount?: number | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    }[] | null,
+    forecasted_average_monthly_income?: {
+      amount?: number | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    }[] | null,
+    historical_annual_gross_income?: {
+      amount?: number | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    }[] | null,
+    historical_annual_income?: {
+      amount?: number | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    }[] | null,
+    forecasted_annual_income?: {
+      amount?: number | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    }[] | null,
+    historical_summary?: {
+      total_amounts?: {
+        amount?: number | null,
+        iso_currency_code?: string | null | null,
+        unofficial_currency_code?: string | null | null
+      }[] | null,
+      start_date?: string | null,
+      end_date?: string | null,
+      transactions?: {
+        transaction_id?: string | null,
+        amount?: number | null,
+        date?: string | null,
+        name?: string | null,
+        original_description?: string | null | null,
+        pending?: boolean | null,
+        check_number?: string | null | null,
+        iso_currency_code?: string | null | null,
+        unofficial_currency_code?: string | null | null,
+        bonus_type?: string | null | null
+      }[] | null
+    }[] | null
+  } | null,
+  warnings?: {
+    warning_type?: string | null,
+    warning_code?: string | null,
+    cause?: {
+      error_type?: string | null,
+      error_code?: string | null,
+      error_message?: string | null,
+      display_message?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  warning_type?: string | null,
+  warning_code?: string | null,
+  cause?: {
+    error_type?: string | null,
+    error_code?: string | null,
+    error_code_reason?: string | null | null,
+    error_message?: string | null,
+    display_message?: string | null | null,
+    request_id?: string | null,
+    causes?: any[] | null,
+    status?: number | null | null,
+    documentation_url?: string | null,
+    suggested_action?: string | null | null,
+    required_account_subtypes?: string[] | null,
+    provided_account_subtypes?: string[] | null,
+    item_id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## report.create
+
+`cra.report.create`
+
+Generate an updated Consumer Report for your user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.cra.report.create({
+	user_id: 'usr_7eH3WnF8Gvvk5JJ',
+	products: [{ product: 'cra_base_report', version: '1.0.0' }],
+	scope: 'CLIENT_USER',
+	decision_stage: 'PREQUALIFICATION',
+	consumer_report_permissible_purpose: 'WRITTEN_INSTRUCTION_PREQUALIFICATION',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `products` | `object[]` | Yes | The Plaid Check products, versions, and options to generate for the report. |
+| `scope` | `(PLAID_NETWORK \| CLIENT_USER) & any` | Yes | — |
+| `decision_stage` | `PREQUALIFICATION \| DECISIONING \| SERVICING` | Yes | The stage in the credit or other eligibility decisioning lifecycle for which a given report will be utilized. Allowable permissible purposes for `PREQUALIFICATION`: - `WRITTEN_INSTRUCTION_PREQUALIFICATION` Allowable permissible purposes for `DECISIONING`: - `ELIGIBILITY_FOR_GOVT_BENEFITS` - `EXTENSION_OF_CREDIT` - `INSURANCE_UNDERWRITING` - `LEGITIMATE_BUSINESS_NEED_OTHER` - `LEGITIMATE_BUSINESS_NEED_TENANT_SCREENING` - `WRITTEN_INSTRUCTION_OTHER` If an incompatible `decision_stage` and `consumer_report_permissible_purpose` pairing is requested, an `INVALID_FIELD` error is returned. If your client isn't yet enabled for a given `decision_stage` on a product, a `DECISION_STAGE_NOT_ENABLED` error is returned instead (contact your Plaid account manager to enable it). |
+| `consumer_report_permissible_purpose` | `(ACCOUNT_REVIEW_CREDIT \| ACCOUNT_REVIEW_NON_CREDIT \| EXTENSION_OF_CREDIT \| LEGITIMATE_BUSINESS_NEED_TENANT_SCREENING \| LEGITIMATE_BUSINESS_NEED_OTHER \| WRITTEN_INSTRUCTION_PREQUALIFICATION \| WRITTEN_INSTRUCTION_OTHER \| ELIGIBILITY_FOR_GOVT_BENEFITS \| INSURANCE_UNDERWRITING \| SECONDARY_INVESTOR) & any` | Yes | — |
+| `client_report_id` | `string \| null` | No | Client-generated identifier, which can be used by lenders to track loan applications. |
+| `days_requested` | `number \| null` | No | The number of days of history to include in Plaid Check products. Maximum is 731. If a value lower than 180 is provided, a minimum of 180 days of history will be requested. |
+| `days_required` | `number \| null` | No | The minimum number of days of data required for the report to be successfully generated. |
+| `include_investments` | `boolean \| null` | No | Indicates that investment data should be extracted from the linked account(s). |
+| `include_identity_match` | `boolean \| null` | No | Indicates that identity match results should be included for all products in the report that contain identity information. Defaults to `false`. |
+| `webhook` | `string` | No | The destination URL to which the report's webhooks will be sent. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+(
+  {
+    product: cra_base_report,
+    version: string,
+    options?: {
+      require_identity?: boolean | null,
+      exclude_transactions?: boolean | null
+    } | null
+  } | {
+    product: cra_cashflow_insights,
+    version: string
+  } | {
+    product: cra_home_lending,
+    version: string
+  } | {
+    product: cra_home_lending_voa,
+    version: string,
+    options?: {
+      report_format?: VOA | EMPLOYMENT_REFRESH
+    } | null
+  } | {
+    product: cra_income_insights,
+    version: string,
+    options?: {
+      income_insights_filter?: {
+        included_categories: string[],
+        excluded_categories?: string[]
+      } | null
+    } | null
+  } | {
+    product: cra_lend_score,
+    version: string,
+    options?: {
+      variants?: (GENERALIST | AUTO | MORTGAGE | SHORT_TERM_LOANS | ARC)[]
+    } | null
+  } | {
+    product: cra_network_insights,
+    version: string
+  } | {
+    product: cra_prism,
+    version: string,
+    options: {
+      cashscore?: 3 | 4 | 4.1 | null,
+      insights?: 3 | 4 | 4.1 | null,
+      detect?: 4 | 4.1 | null,
+      extend?: 4 | 4.1 | null
+    }
+  } | {
+    product: cra_ultrafico,
+    version: string,
+    options: {
+      fico_lender_id: string,
+      lender_application_id: string,
+      ultrafico_score_requests: {
+        ultrafico_score_version: 1.0,
+        request_correlation_id?: string,
+        fico_scoring_request_id?: string,
+        base_fico_score: {
+          bureau: EQUIFAX | EXPERIAN | TRANSUNION,
+          score: number,
+          reason_codes: string[],
+          did_inquiries_adversely_affect_score?: boolean | null,
+          base_fico_score_version: 8 | 9 | 10 | 10T
+        }
+      }[]
+    }
+  } | {
+    product: cra_qualify,
+    version: string
+  } | {
+    product: cra_lend_score_complete,
+    version: string,
+    options?: {
+      variants?: (GENERALIST | AUTO | MORTGAGE | SHORT_TERM_LOANS | ARC)[]
+    } | null
+  } | {
+    product: cra_income_complete,
+    version: string,
+    options?: {
+      income_insights_filter?: {
+        included_categories: string[],
+        excluded_categories?: string[]
+      } | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string & any \| null` | No | — |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## report.get
+
+`cra.report.get`
+
+Retrieve a Consumer Report for your user.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.cra.report.get({
+	user_id: 'usr_7eH3WnF8Gvvk5JJ',
+	products: [{ product: 'cra_qualify', version: '1.0.0' }],
+	decision_stage: 'PREQUALIFICATION',
+	consumer_report_permissible_purpose: 'WRITTEN_INSTRUCTION_PREQUALIFICATION',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `products` | `object[]` | Yes | The requested products and their versions, e.g. `[{"product":"cra_income_insights","version":"V2"}]`. |
+| `scope` | `PLAID_NETWORK \| CLIENT_USER` | No | Determines whose items are used. `PLAID_NETWORK` (default) uses the Plaid Network view of the user's profile. `CLIENT_USER` uses only the items linked by this client. |
+| `decision_stage` | `PREQUALIFICATION \| DECISIONING \| SERVICING` | Yes | The stage in the credit or other eligibility decisioning lifecycle for which a given report will be utilized. Allowable permissible purposes for `PREQUALIFICATION`: - `WRITTEN_INSTRUCTION_PREQUALIFICATION` Allowable permissible purposes for `DECISIONING`: - `ELIGIBILITY_FOR_GOVT_BENEFITS` - `EXTENSION_OF_CREDIT` - `INSURANCE_UNDERWRITING` - `LEGITIMATE_BUSINESS_NEED_OTHER` - `LEGITIMATE_BUSINESS_NEED_TENANT_SCREENING` - `WRITTEN_INSTRUCTION_OTHER` If an incompatible `decision_stage` and `consumer_report_permissible_purpose` pairing is requested, an `INVALID_FIELD` error is returned. If your client isn't yet enabled for a given `decision_stage` on a product, a `DECISION_STAGE_NOT_ENABLED` error is returned instead (contact your Plaid account manager to enable it). |
+| `consumer_report_permissible_purpose` | `(ACCOUNT_REVIEW_CREDIT \| ACCOUNT_REVIEW_NON_CREDIT \| EXTENSION_OF_CREDIT \| LEGITIMATE_BUSINESS_NEED_TENANT_SCREENING \| LEGITIMATE_BUSINESS_NEED_OTHER \| WRITTEN_INSTRUCTION_PREQUALIFICATION \| WRITTEN_INSTRUCTION_OTHER \| ELIGIBILITY_FOR_GOVT_BENEFITS \| INSURANCE_UNDERWRITING \| SECONDARY_INVESTOR) & any` | Yes | — |
+| `report_id` | `string & any` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+(
+  {
+    product: cra_qualify,
+    version: string
+  } | {
+    product: cra_income_insights,
+    version: string
+  } | {
+    product: cra_home_lending,
+    version: string
+  } | {
+    product: cra_home_lending_voa,
+    version: string,
+    options?: {
+      report_format?: VOA | EMPLOYMENT_REFRESH
+    } | null
+  } | {
+    product: cra_base_report,
+    version: string
+  } | {
+    product: cra_lend_score,
+    version: string,
+    options?: {
+      variants?: (GENERALIST | AUTO | MORTGAGE | SHORT_TERM_LOANS | ARC)[]
+    } | null
+  } | {
+    product: cra_cashflow_insights,
+    version: string
+  } | {
+    product: cra_network_insights,
+    version: string
+  } | {
+    product: cra_lend_score_complete,
+    version: string,
+    options?: {
+      variants?: (GENERALIST | AUTO | MORTGAGE | SHORT_TERM_LOANS | ARC)[]
+    } | null
+  } | {
+    product: cra_income_complete,
+    version: string
+  } | {
+    product: cra_prism,
+    version: string
+  } | {
+    product: cra_ultrafico,
+    version: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `object \| null` | No | The Consumer Report returned by `/cra/report/get`. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+| `user_id` | `string \| null` | No | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `client_user_id` | `string \| null \| null` | No | The unique ID representing the end user that you supplied as `client_user_id` when creating the user via `/user/create`. `null` if the user has no `client_user_id` on record. |
+| `warnings` | `object[] \| null` | No | User or report-level errors that affected the overall report but do not map to a specific product failure. |
+
+<AccordionGroup>
+<Accordion title="report full type">
+
+```text
+{
+  report_id?: string & any | null | null,
+  client_report_id?: string | null | null,
+  retrieved_time?: string | null,
+  scope?: string | null,
+  decision_stage?: string | null,
+  consumer_report_permissible_purpose?: string & any | null,
+  products?: unknown[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  warning_type?: string | null,
+  warning_code?: string | null,
+  cause?: {
+    error_type?: string | null,
+    error_code?: string | null,
+    error_code_reason?: string | null | null,
+    error_message?: string | null,
+    display_message?: string | null | null,
+    request_id?: string | null,
+    causes?: any[] | null,
+    status?: number | null | null,
+    documentation_url?: string | null,
+    suggested_action?: string | null | null,
+    required_account_subtypes?: string[] | null,
+    provided_account_subtypes?: string[] | null,
+    item_id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## servicingSubscription.create
+
+`cra.servicingSubscription.create`
+
+Create a CRA servicing subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.cra.servicingSubscription.create({
+	user_id: 'usr_7eH3WnF8Gvvk5JJ',
+	scope: 'CLIENT_USER',
+	products: [{ product: 'cra_qualify', version: '1.0.0' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `scope` | `PLAID_NETWORK \| CLIENT_USER` | Yes | Determines whose items are used. `PLAID_NETWORK` (default) uses the Plaid Network view of the user's profile. `CLIENT_USER` uses only the items linked by this client. |
+| `cadence` | `DAILY \| null` | No | The cadence at which products are generated and webhooks are fired. Required when `scope` is `CLIENT_USER`; must be null or omitted when `scope` is `PLAID_NETWORK`. If the Qualify product is requested, cadence must be null or omitted, because Qualify's generation cadence is controlled by Plaid. |
+| `webhook` | `string` | No | The URL to which the webhook should be sent. If provided, this will override the URL set in the dashboard. |
+| `products` | `object[]` | Yes | The products included in this subscription. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+(
+  {
+    product: cra_qualify,
+    version: string
+  } | {
+    product: cra_base_report,
+    version: string
+  } | {
+    product: cra_income_insights,
+    version: string,
+    options?: {
+      income_insights_filter?: {
+        included_categories: string[],
+        excluded_categories?: string[]
+      } | null,
+      income_insights_version: II2 | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| null` | No | A CRA servicing subscription identifier, in the format `cra-sub-<environment>-<uuid>`. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## servicingSubscription.delete
+
+`cra.servicingSubscription.delete`
+
+Delete a CRA servicing subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.cra.servicingSubscription.delete({ subscription_id: 'cra-sub-sandbox-f17efbdd-caab-4278-8ece-963511cd3d51' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | A CRA servicing subscription identifier, in the format `cra-sub-<environment>-<uuid>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| null` | No | A CRA servicing subscription identifier, in the format `cra-sub-<environment>-<uuid>`. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## servicingSubscription.get
+
+`cra.servicingSubscription.get`
+
+Get a CRA servicing subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.cra.servicingSubscription.get({ subscription_id: 'cra-sub-sandbox-f17efbdd-caab-4278-8ece-963511cd3d51' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | A CRA servicing subscription identifier, in the format `cra-sub-<environment>-<uuid>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object \| null` | No | A single CRA servicing subscription. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  user_id?: string | null,
+  scope?: string | null,
+  cadence?: string | null | null,
+  webhook?: string | null | null,
+  products?: (
+    {
+      product?: string | null,
+      version?: string | null
+    } | {
+      product?: string | null,
+      version?: string | null
+    } | {
+      product?: string | null,
+      version?: string | null,
+      options?: {
+        income_insights_filter?: {
+          included_categories?: string[] | null,
+          excluded_categories?: string[] | null
+        } | null | null,
+        income_insights_version?: string | null | null
+      } | null | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## servicingSubscription.list
+
+`cra.servicingSubscription.list`
+
+List a user's CRA servicing subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.cra.servicingSubscription.list({ user_id: 'usr_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object[] \| null` | No | All CRA servicing subscriptions for the user, across scopes. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  subscription_id?: string | null,
+  user_id?: string | null,
+  scope?: string | null,
+  cadence?: string | null | null,
+  webhook?: string | null | null,
+  products?: (
+    {
+      product?: string | null,
+      version?: string | null
+    } | {
+      product?: string | null,
+      version?: string | null
+    } | {
+      product?: string | null,
+      version?: string | null,
+      options?: {
+        income_insights_filter?: {
+          included_categories?: string[] | null,
+          excluded_categories?: string[] | null
+        } | null | null,
+        income_insights_version?: string | null | null
+      } | null | null
+    }
+  )[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## servicingSubscription.update
+
+`cra.servicingSubscription.update`
+
+Update a CRA servicing subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.cra.servicingSubscription.update({ subscription_id: 'cra-sub-sandbox-f17efbdd-caab-4278-8ece-963511cd3d51' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | A CRA servicing subscription identifier, in the format `cra-sub-<environment>-<uuid>`. |
+| `webhook` | `string` | No | The URL to which the webhook should be sent. If provided, this will override the URL set in the dashboard. |
+| `products` | `object[]` | No | The products included in this subscription. If provided, this replaces the subscription's entire product list. |
+| `reset_fields` | `webhook[] \| null` | No | A list of fields to reset back to their default value. Fields named here take precedence over any value provided for the same field elsewhere in the request. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+(
+  {
+    product: cra_qualify,
+    version: string
+  } | {
+    product: cra_base_report,
+    version: string
+  } | {
+    product: cra_income_insights,
+    version: string,
+    options?: {
+      income_insights_filter?: {
+        included_categories: string[],
+        excluded_categories?: string[]
+      } | null,
+      income_insights_version: II2 | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| null` | No | A CRA servicing subscription identifier, in the format `cra-sub-<environment>-<uuid>`. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+

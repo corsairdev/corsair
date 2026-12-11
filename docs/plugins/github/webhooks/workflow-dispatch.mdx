@@ -1,0 +1,245 @@
+---
+title: "GitHub webhooks: Workflow Dispatch"
+sidebarTitle: "Workflow Dispatch"
+description: "GitHub webhooks for Workflow Dispatch: 1 event with payload and response types."
+---
+
+<Info>
+Part of the [GitHub webhooks reference](/plugins/github/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Dispatched
+
+`workflowDispatch.dispatched`
+
+A workflow was manually triggered
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputs` | `Record<string, any> \| null` | Yes | — |
+| `ref` | `string` | Yes | — |
+| `workflow` | `string` | Yes | — |
+| `repository` | `object` | Yes | — |
+| `sender` | `object` | Yes | — |
+| `installation` | `object` | No | — |
+| `organization` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="repository full type">
+
+```text
+{
+  id: number,
+  node_id: string,
+  name: string,
+  full_name: string,
+  private: boolean,
+  owner: {
+    login: string,
+    id: number,
+    node_id: string,
+    name?: string,
+    email?: string | null,
+    avatar_url: string,
+    gravatar_id: string,
+    url: string,
+    html_url: string,
+    followers_url: string,
+    following_url: string,
+    gists_url: string,
+    starred_url: string,
+    subscriptions_url: string,
+    organizations_url: string,
+    repos_url: string,
+    events_url: string,
+    received_events_url: string,
+    type: Bot | User | Organization,
+    site_admin: boolean
+  },
+  html_url: string,
+  description: string | null,
+  fork: boolean,
+  url: string,
+  created_at: number | string,
+  updated_at: string,
+  pushed_at: number | string | null,
+  default_branch: string
+}
+```
+</Accordion>
+
+<Accordion title="sender full type">
+
+```text
+{
+  login: string,
+  id: number,
+  node_id: string,
+  name?: string,
+  email?: string | null,
+  avatar_url: string,
+  gravatar_id: string,
+  url: string,
+  html_url: string,
+  followers_url: string,
+  following_url: string,
+  gists_url: string,
+  starred_url: string,
+  subscriptions_url: string,
+  organizations_url: string,
+  repos_url: string,
+  events_url: string,
+  received_events_url: string,
+  type: Bot | User | Organization,
+  site_admin: boolean
+}
+```
+</Accordion>
+
+<Accordion title="installation full type">
+
+```text
+{
+  id: number,
+  node_id: string
+}
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  login: string,
+  id: number,
+  node_id: string,
+  url: string,
+  html_url?: string,
+  repos_url: string,
+  events_url: string,
+  hooks_url: string,
+  issues_url: string,
+  members_url: string,
+  public_members_url: string,
+  avatar_url: string,
+  description: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  inputs: Record<string, any> | null,
+  ref: string,
+  workflow: string,
+  repository: {
+    id: number,
+    node_id: string,
+    name: string,
+    full_name: string,
+    private: boolean,
+    owner: {
+      login: string,
+      id: number,
+      node_id: string,
+      name?: string,
+      email?: string | null,
+      avatar_url: string,
+      gravatar_id: string,
+      url: string,
+      html_url: string,
+      followers_url: string,
+      following_url: string,
+      gists_url: string,
+      starred_url: string,
+      subscriptions_url: string,
+      organizations_url: string,
+      repos_url: string,
+      events_url: string,
+      received_events_url: string,
+      type: Bot | User | Organization,
+      site_admin: boolean
+    },
+    html_url: string,
+    description: string | null,
+    fork: boolean,
+    url: string,
+    created_at: number | string,
+    updated_at: string,
+    pushed_at: number | string | null,
+    default_branch: string
+  },
+  sender: {
+    login: string,
+    id: number,
+    node_id: string,
+    name?: string,
+    email?: string | null,
+    avatar_url: string,
+    gravatar_id: string,
+    url: string,
+    html_url: string,
+    followers_url: string,
+    following_url: string,
+    gists_url: string,
+    starred_url: string,
+    subscriptions_url: string,
+    organizations_url: string,
+    repos_url: string,
+    events_url: string,
+    received_events_url: string,
+    type: Bot | User | Organization,
+    site_admin: boolean
+  },
+  installation?: {
+    id: number,
+    node_id: string
+  },
+  organization?: {
+    login: string,
+    id: number,
+    node_id: string,
+    url: string,
+    html_url?: string,
+    repos_url: string,
+    events_url: string,
+    hooks_url: string,
+    issues_url: string,
+    members_url: string,
+    public_members_url: string,
+    avatar_url: string,
+    description: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+github({
+    webhookHooks: {
+        workflowDispatch: {
+            dispatched: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

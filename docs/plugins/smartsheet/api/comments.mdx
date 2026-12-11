@@ -1,0 +1,256 @@
+---
+title: "Smartsheet API: Comments"
+sidebarTitle: "Comments"
+description: "Smartsheet API reference for Comments: 4 `smartsheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Create a comment. Adds a comment to a discussion. To create a comment with an attachment please use "multipart/form-data" content type.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.comments.create({ sheetId: 4583173393803140, discussionId: 3962273862576004 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `discussionId` | `number \| string` | Yes | ID of the discussion being accessed. |
+| `text` | `string` | No | Comment body. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  attachments?: {
+    id?: number | null,
+    parentId?: number | null,
+    attachmentType?: string | null,
+    attachmentSubType?: string | null,
+    mimeType?: string | null,
+    parentType?: string | null,
+    createdAt?: string | number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null,
+    sizeInKb?: number | null,
+    url?: string | null,
+    urlExpiresInMillis?: number | null
+  }[] | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  discussionId?: number | null,
+  id?: number | null,
+  modifiedAt?: string | number | null,
+  text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Delete a comment. Deletes the comment specified in the URL.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.comments.delete({ sheetId: 4583173393803140, commentId: 7144101943502724 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `commentId` | `number \| string` | Yes | ID of the comment being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `version` | `number \| null \| null` | No | New version of the Sheet. Applicable only for operations which update sheet data. |
+
+
+
+---
+
+## get
+
+`comments.get`
+
+Get a comment. Gets the comment specified by commentId.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.comments.get({ sheetId: 4583173393803140, commentId: 7144101943502724 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `commentId` | `number \| string` | Yes | ID of the comment being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[] \| null` | No | Array of attachments on comments. |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `object \| null` | No | User object containing name and email of the creator of this comment. |
+| `discussionId` | `number \| null` | No | Discussion ID of discussion that contains comment. |
+| `id` | `number \| null` | No | Comment ID. |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `text` | `string \| null` | No | Comment body. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  parentId?: number | null,
+  attachmentType?: string | null,
+  attachmentSubType?: string | null,
+  mimeType?: string | null,
+  parentType?: string | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null,
+  sizeInKb?: number | null,
+  url?: string | null,
+  urlExpiresInMillis?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`comments.update`
+
+Edit a comment. Updates the text of a comment. NOTE: Only the user that created the comment is permitted to update it.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.comments.update({ sheetId: 4583173393803140, commentId: 7144101943502724 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `commentId` | `number \| string` | Yes | ID of the comment being accessed. |
+| `text` | `string` | No | Comment body. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | — |
+| `version` | `number \| null \| null` | No | New version of the Sheet. Applicable only for operations which update sheet data. |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  attachments?: {
+    id?: number | null,
+    parentId?: number | null,
+    attachmentType?: string | null,
+    attachmentSubType?: string | null,
+    mimeType?: string | null,
+    parentType?: string | null,
+    createdAt?: string | number | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null,
+    sizeInKb?: number | null,
+    url?: string | null,
+    urlExpiresInMillis?: number | null
+  }[] | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  discussionId?: number | null,
+  id?: number | null,
+  modifiedAt?: string | number | null,
+  text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

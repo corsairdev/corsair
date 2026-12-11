@@ -1,0 +1,547 @@
+---
+title: "MailerSend API: Dmarc Monitors"
+sidebarTitle: "Dmarc Monitors"
+description: "MailerSend API reference for Dmarc Monitors: 9 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFavoriteIp
+
+`dmarcMonitors.addFavoriteIp`
+
+Mark an IP address as a favorite for a monitor. Returns a JSON array.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailersend.api.dmarcMonitors.addFavoriteIp({ monitor_id: '9dnxr7qvdqg6pm0e', ip: '192.0.2.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `ip` | `string` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## create
+
+`dmarcMonitors.create`
+
+Create a new DMARC monitor for a domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailersend.api.dmarcMonitors.create({ domain_id: '7nxe3yjmeq28vp0k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | Must be a verified domain. Only one monitor can be created per domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  dmarc_record?: string | null,
+  wanted_dmarc_record?: string | null,
+  dmarc_valid?: boolean | null,
+  dmarc_record_checked_at?: any | null,
+  spf_record?: any | null,
+  spf_status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dmarcMonitors.delete`
+
+Delete a DMARC monitor. Answers 204 with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.dmarcMonitors.delete({ monitor_id: '9dnxr7qvdqg6pm0e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend accepted the call; it answered with no body. |
+
+
+
+---
+
+## getIpReport
+
+`dmarcMonitors.getIpReport`
+
+Retrieve detailed DMARC reports for a specific IP address.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.dmarcMonitors.getIpReport({ monitor_id: '9dnxr7qvdqg6pm0e', ip: '192.0.2.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `ip` | `string` | Yes | — |
+| `page` | `number` | No | Limits: Min: `1` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `1`, Max: `100` |
+| `date_from` | `string` | No | Filter by report date (from). Format: Unix timestamp (`1704067200`), `Y-m-d H:i:s` (`2024-01-01 00:00:00`) or ISO 8601 (`2024-01-01T00:00:00Z`) |
+| `date_to` | `string` | No | Filter by report date (to). Same format as `date_from`. Requires `date_from`, must be after it and not in the future |
+| `search` | `string` | No | Limits: Max: `255` |
+| `category` | `string` | No | — |
+| `report_source` | `string` | No | Filter by reporting organization Limits: Max: `255` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  ip_address?: string | null,
+  ip_domain?: string | null,
+  total_volume?: number | null,
+  passed_dmarc?: string | null,
+  passed_spf?: string | null,
+  spf_domain?: any | null,
+  aligned_spf?: boolean | null,
+  passed_dkim?: string | null,
+  aligned_dkim?: boolean | null,
+  dkim_domain?: any | null,
+  created_at?: string | null,
+  applied_policy?: string | null,
+  override_reason?: any | null,
+  override_comment?: any | null,
+  domain?: any | null,
+  country?: any | null,
+  country_code?: any | null,
+  city?: any | null,
+  report_source?: string | null,
+  spf_auth?: {
+    type?: string | null,
+    result?: string | null,
+    domain?: string | null,
+    selector?: any | null
+  }[] | null,
+  dkim_auth?: {
+    type?: string | null,
+    result?: string | null,
+    domain?: string | null,
+    selector?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    page?: number | null,
+    active?: boolean | null
+  }[] | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReport
+
+`dmarcMonitors.getReport`
+
+Retrieve aggregated DMARC reports for a monitor.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.dmarcMonitors.getReport({ monitor_id: '9dnxr7qvdqg6pm0e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `page` | `number` | No | Limits: Min: `1` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `1`, Max: `100` |
+| `date_from` | `string` | No | Filter by report date (from). Format: Unix timestamp (`1704067200`), `Y-m-d H:i:s` (`2024-01-01 00:00:00`) or ISO 8601 (`2024-01-01T00:00:00Z`) |
+| `date_to` | `string` | No | Filter by report date (to). Same format as `date_from`. Requires `date_from`, must be after it and not in the future |
+| `search` | `string` | No | Limits: Max: `255` |
+| `category` | `string` | No | — |
+| `report_source` | `string` | No | Filter by reporting organization Limits: Max: `255` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ip_address?: string | null,
+  total_volume?: number | null,
+  passed_dmarc?: string | null,
+  passed_spf?: string | null,
+  passed_dkim?: string | null,
+  domain?: string | null,
+  country?: string | null,
+  country_code?: string | null,
+  city?: any | null,
+  is_favorite?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    page?: number | null,
+    active?: boolean | null
+  }[] | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dmarcMonitors.list`
+
+Retrieve information about multiple DMARC monitors.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.dmarcMonitors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Limits: Min: `1` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `1`, Max: `100` |
+| `query` | `string` | No | Search/filter monitors Limits: Max: `255` |
+| `sort_by` | `string` | No | Allowed values: `created_at`, `updated_at`, `dmarc_valid`, `spf_status` |
+| `order` | `string` | No | Allowed values: `asc`, `desc` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  dmarc_record?: string | null,
+  wanted_dmarc_record?: string | null,
+  dmarc_valid?: boolean | null,
+  dmarc_record_checked_at?: string | null,
+  spf_record?: string | null,
+  spf_status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: any | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  current_page_url?: string | null,
+  from?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReportSources
+
+`dmarcMonitors.listReportSources`
+
+Retrieve a list of report sources for a monitor. Returns a list of items (`report_source`, `reports`).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.dmarcMonitors.listReportSources({ monitor_id: '9dnxr7qvdqg6pm0e', date_from: '2026-12-01T00:00:00Z', date_to: '2026-12-08T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `date_from` | `string` | Yes | Filter start date. Format: Unix timestamp (`1704067200`), `Y-m-d H:i:s` (`2024-01-01 00:00:00`) or ISO 8601 (`2024-01-01T00:00:00Z`) |
+| `date_to` | `string` | Yes | Filter end date. Same format as `date_from`. Must be after `date_from` and not in the future |
+| `status` | `string` | No | Filter by acceptance status. Allowed values: `accepted`, `rejected`, `quarantined` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  report_source?: string | null,
+  reports?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFavoriteIp
+
+`dmarcMonitors.removeFavoriteIp`
+
+Remove an IP address from favorites for a monitor. Answers 204 with no body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.dmarcMonitors.removeFavoriteIp({ monitor_id: '9dnxr7qvdqg6pm0e', ip: '192.0.2.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `ip` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`dmarcMonitors.update`
+
+Update a DMARC monitor. Requires `wanted_dmarc_record` in the body; returns the record: `id`, `dmarc_record`, `wanted_dmarc_record`, `dmarc_valid`, `dmarc_record_checked_at`, `spf_record` and more.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailersend.api.dmarcMonitors.update({ monitor_id: '9dnxr7qvdqg6pm0e', wanted_dmarc_record: 'v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `wanted_dmarc_record` | `string` | Yes | Must be a valid DMARC record format (e.g. `v=DMARC1; p=none; rua=mailto:...`). Limits: Max: `1000` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  dmarc_record?: string | null,
+  wanted_dmarc_record?: string | null,
+  dmarc_valid?: boolean | null,
+  dmarc_record_checked_at?: string | null,
+  spf_record?: any | null,
+  spf_status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

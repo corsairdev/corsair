@@ -1,0 +1,558 @@
+---
+title: "Zoho CRM API: Zia"
+sidebarTitle: "Zia"
+description: "Zoho CRM API reference for Zia: 8 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enrichment.create
+
+`zia.enrichment.create`
+
+Zia Data Enrichment Configuration. Creates Zia Enrichment Configurations for a specific module. Use the Get Fields Metadata API to get CRM field IDs and API names, and the Get Modules API to get module IDs and API names.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.zia.enrichment.create({
+	data_enrichment: [{
+		type: 'example',
+		module: { id: '4876876000000333001', api_name: 'example' },
+		input_data_field_mapping: [{
+			enrich_field: { name: 'example' },
+			crm_field: { id: '4876876000000333001', api_name: 'example' },
+		}],
+		output_data_field_mapping: [{
+			enrich_field: { name: 'example' },
+			crm_field: { id: '4876876000000333001', api_name: 'example' },
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_enrichment` | `object[]` | Yes | Array of data enrichment configurations. |
+
+<AccordionGroup>
+<Accordion title="data_enrichment full type">
+
+```text
+{
+  type: string,
+  module: {
+    id: string,
+    api_name: string
+  },
+  input_data_field_mapping: {
+    enrich_field: {
+      name: string
+    },
+    crm_field: {
+      id: string,
+      api_name: string
+    } | null
+  }[],
+  output_data_field_mapping: {
+    enrich_field: {
+      name: string
+    },
+    crm_field: {
+      id: string,
+      api_name: string
+    } | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_enrichment` | `object[] \| null` | No | Array of creation results for each configuration. |
+
+<AccordionGroup>
+<Accordion title="data_enrichment full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    created_time?: string | null,
+    id?: string | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enrichment.delete
+
+`zia.enrichment.delete`
+
+Delete Zia Enrichment Configuration for a specific module. Deletes a Zia Enrichment Configuration for a specific module by ID. Use the Get Modules API to retrieve module ID. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.zia.enrichment.delete({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Data Enrichment configuration ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_enrichment` | `object[] \| null` | No | Array of deletion results for each configuration. |
+
+<AccordionGroup>
+<Accordion title="data_enrichment full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enrichment.get
+
+`zia.enrichment.get`
+
+Get Zia Enrichment Configuration for a specific module. Retrieves a specific Zia Enrichment Configuration by ID. Use the Get Fields Metadata API to get CRM field IDs and API names, and the Get Modules API to get module IDs and API names for reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.zia.enrichment.get({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Data Enrichment configuration ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data_enrichment?: {
+    id?: string | null,
+    type?: string | null,
+    module?: {
+      id?: string | null,
+      api_name?: string | null
+    } | null,
+    status?: boolean | null,
+    input_data_field_mapping?: {
+      enrich_field?: {
+        name?: string | null,
+        display_label?: string | null
+      } | null,
+      crm_field?: {
+        id?: string | null,
+        api_name?: string | null,
+        name?: string | null
+      } | null | null
+    }[] | null,
+    output_data_field_mapping?: {
+      enrich_field?: {
+        name?: string | null,
+        display_label?: string | null
+      } | null,
+      crm_field?: {
+        id?: string | null,
+        api_name?: string | null,
+        name?: string | null
+      } | null | null
+    }[] | null,
+    created_time?: string | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    modified_time?: string | null,
+    modified_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enrichment.list
+
+`zia.enrichment.list`
+
+Data Enrichment. Use this API to get the details of configuration for data enrichment. This API gives you the mapping of the enrich fields with their corresponding CRM fields for enriching data. Use the Get Modules API to get module IDs and API names for filtering or reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.zia.enrichment.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data_enrichment?: {
+    id?: string | null,
+    type?: string | null,
+    module?: {
+      id?: string | null,
+      api_name?: string | null
+    } | null,
+    status?: boolean | null,
+    input_data_field_mapping?: {
+      enrich_field?: {
+        name?: string | null,
+        display_label?: string | null
+      } | null,
+      crm_field?: {
+        id?: string | null,
+        api_name?: string | null,
+        name?: string | null
+      } | null | null
+    }[] | null,
+    created_time?: string | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    modified_time?: string | null,
+    modified_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enrichment.update
+
+`zia.enrichment.update`
+
+Update Zia Enrichment Configurations for a specific module. Updates Zia Enrichment Configurations for a specific module by ID. Use the Get Fields Metadata API to get CRM field IDs and API names, and the Get Modules API to get module IDs and API names.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.zia.enrichment.update({
+	id: '4876876000000333001',
+	data_enrichment: [{
+		output_data_field_mapping: [{
+			enrich_field: { name: 'example' },
+			crm_field: { id: '4876876000000333001', api_name: 'example' },
+		}],
+		input_data_field_mapping: [{
+			enrich_field: { name: 'example' },
+			crm_field: { id: '4876876000000333001', api_name: 'example' },
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Data Enrichment configuration ID |
+| `data_enrichment` | `object[]` | Yes | Array of updated data enrichment configurations. |
+
+<AccordionGroup>
+<Accordion title="data_enrichment full type">
+
+```text
+{
+  status?: boolean,
+  output_data_field_mapping: {
+    enrich_field: {
+      name: string
+    },
+    crm_field: {
+      id: string,
+      api_name: string
+    } | null
+  }[],
+  input_data_field_mapping: {
+    enrich_field: {
+      name: string
+    },
+    crm_field: {
+      id: string,
+      api_name: string
+    } | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_enrichment` | `object[] \| null` | No | Array of update results for each configuration. |
+
+<AccordionGroup>
+<Accordion title="data_enrichment full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    id?: string | null,
+    modified_time?: string | null,
+    modified_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orgEnrichment.create
+
+`zia.orgEnrichment.create`
+
+Trigger organization-level enrichment for a CRM record. To submit a request that schedules a Zia organization enrichment job in your Zoho CRM organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocrm.api.zia.orgEnrichment.create({
+	module: 'Leads',
+	__zia_org_enrichment: [{
+		enrich_based_on: { name: 'example' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the CRM module for which enrichment is to be triggered. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the list of valid module API names. |
+| `record_id` | `string` | No | Specify the unique identifier of the record for which enrichment is to be triggered. When omitted, the job runs at the module level. Use the records API of the target module to retrieve record identifiers. |
+| `__zia_org_enrichment` | `object[]` | Yes | Specify the list of enrichment requests to schedule. You can supply up to 50 entries in a single call. |
+
+<AccordionGroup>
+<Accordion title="__zia_org_enrichment full type">
+
+```text
+{
+  enrich_based_on: {
+    name: string,
+    email?: string,
+    website?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__zia_org_enrichment` | `object[] \| null` | No | Contains the list of scheduling results, one entry per submitted enrichment request. |
+
+<AccordionGroup>
+<Accordion title="__zia_org_enrichment full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orgEnrichment.get
+
+`zia.orgEnrichment.get`
+
+Org Enrichment Details. Fetches the enrichment status and enriched organization data for a specific enrichment job using its unique ID. Returns completed, scheduled, or failed enrichment information along with enriched fields such as name, website, email, address, CEO, revenue, employees, social media, and industries.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.zia.orgEnrichment.get({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique identifier of the Zia organization enrichment job to retrieve. Obtain this value from the response of POST `/__zia_org_enrichment` or from the listing returned by GET `/__zia_org_enrichment`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __zia_org_enrichment?: {
+    id?: string | null,
+    status?: string | null,
+    enrich_based_on?: {
+      name?: string | null,
+      email?: string | null,
+      website?: string | null
+    } | null,
+    enriched_data?: {
+    } | null | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## orgEnrichment.list
+
+`zia.orgEnrichment.list`
+
+Get Zia Org Enrichment. To retrieve the paginated list of Zia organization enrichment jobs that have been scheduled in your Zoho CRM organization. Each entry includes the job identifier, current status, creation timestamp, and the user who triggered the job.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.zia.orgEnrichment.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `1 \| 2` | No | Specify the page number to retrieve the list of records from the paginated results. Default value is 1. Accepts only positive integer values. |
+| `per_page` | `number \| string` | No | Specify the number of records to retrieve per page. Default and maximum value is 100. |
+| `sort_by` | `string` | No | Specify the field to use for sorting the response based on created time. Accepts the literal value `created_time`. |
+| `sort_order` | `asc \| desc` | No | Specify the direction(ascending or descending) in which to sort the response. Possible values: **asc** - Sort results in ascending order. **desc** - Sort results in descending order. |
+| `status` | `COMPLETED \| FAILED \| DATA_NOT_FOUND \| SCHEDULED` | No | Filter the response by the status of the scheduled enrichment job, using the create org enrichment API. Possible values: **COMPLETED** - Returns jobs that finished and produced enriched data. **FAILED** - Returns jobs that ended with a failure. **DATA_NOT_FOUND** - Returns jobs that completed but could not locate any public data to enrich. **SCHEDULED** - Returns jobs that are queued and yet to run. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __zia_org_enrichment?: {
+    id?: string | null,
+    status?: string | null,
+    created_time?: string | null,
+    created_by?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

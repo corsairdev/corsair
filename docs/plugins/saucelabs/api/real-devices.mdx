@@ -1,0 +1,180 @@
+---
+title: "Sauce Labs API: Real Devices"
+sidebarTitle: "Real Devices"
+description: "Sauce Labs API reference for Real Devices: 3 `saucelabs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sauce Labs API reference](/plugins/saucelabs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`realDevices.get`
+
+Returns the specifications and capabilities of one device model, by its device id. The device id is the `id` field of Get Devices and the `device_descriptor.id` of a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.realDevices.get({ device_id: 'iPhone_14_real' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | The device id, as listed by [Get Devices](#tag/real-devices/GET/v1/rdc/devices). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The device id. Use it to refer to this device in other endpoints and in test configurations. |
+| `name` | `string \| null` | No | The device name shown in the Sauce Labs UI. |
+| `manufacturer` | `string[] \| null` | No | The manufacturer(s) of the device. |
+| `modelNumber` | `string \| null` | No | The manufacturer's model number. |
+| `os` | `string \| null` | No | The operating system. |
+| `osVersion` | `string \| null` | No | The installed OS version. |
+| `apiLevel` | `number \| null` | No | The Android API level. `0` on iOS. |
+| `abiType` | `string \| null` | No | The CPU architecture (ABI) apps must be built for, for example `arm64-v8a` on Android or `arm64` on iOS. |
+| `cpuType` | `string \| null` | No | The CPU family. |
+| `isArm` | `boolean \| null` | No | Whether the CPU is an ARM CPU. |
+| `cpuCores` | `number \| null` | No | The number of CPU cores. |
+| `cpuFrequency` | `number \| null` | No | The CPU frequency in MHz. |
+| `ramSize` | `number \| null` | No | The RAM size in MB. |
+| `internalStorageSize` | `number \| null` | No | The internal storage size in MB. |
+| `sdCardSize` | `number \| null` | No | The SD card size in MB. `0` when the device has none. |
+| `screenSize` | `number \| null` | No | The screen diagonal in inches. |
+| `resolutionWidth` | `number \| null` | No | The screen width in pixels. |
+| `resolutionHeight` | `number \| null` | No | The screen height in pixels. |
+| `dpi` | `number \| null` | No | The screen density in dots per inch. |
+| `dpiName` | `string \| null` | No | The Android density bucket of the screen (`mdpi`, `hdpi`, `xhdpi`, `xxhdpi`, `xxxhdpi`), or `unknown`. |
+| `pixelsPerPoint` | `number \| null` | No | The number of pixels per point (iOS scale factor); `1` on Android. |
+| `isTablet` | `boolean \| null` | No | Whether the device is a tablet. |
+| `deviceFamily` | `string \| null` | No | `IPHONE` or `IPAD` for iOS devices, `ANY` for Android devices. |
+| `defaultOrientation` | `string \| null` | No | The orientation the device starts a test in. |
+| `hasOnScreenButtons` | `boolean \| null` | No | Whether the navigation buttons are on screen rather than physical. |
+| `isPrivate` | `boolean \| null` | No | `true` for a private device of your organization, `false` for a public device. |
+| `supportsAppiumWebAppTesting` | `boolean \| null` | No | Whether Appium can test web apps in the device's browser. |
+| `supportsMockLocations` | `boolean \| null` | No | Whether the GPS location can be mocked. |
+| `supportsGlobalProxy` | `boolean \| null` | No | Whether a device-wide HTTP proxy can be set. |
+
+
+
+---
+
+## list
+
+`realDevices.list`
+
+Returns every real device model you can test on in this data center — the public devices of the cloud plus the private devices of your organization — with its specifications and capabilities. Each entry describes one device model and OS version (one device id), not one physical device; several identical devices behind an id are listed once. Use this list to find the device id for an exact device, to check an OS version or screen size, and to see whether a model supports what your test needs (`supportsMockLocations`, `supportsGlobalProxy`, …). It does not tell you whether a device is free right now: use Get Devices Status for that.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.realDevices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | No | Return only the devices whose id is exactly this value, or whose display name matches this pattern (a regular expression that must match the full name: `Samsung Galaxy S2[0-9].*`, `iPhone 1[5-6].*`). Leave it out to get all devices. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  manufacturer?: string[] | null,
+  modelNumber?: string | null,
+  os?: string | null,
+  osVersion?: string | null,
+  apiLevel?: number | null,
+  abiType?: string | null,
+  cpuType?: string | null,
+  isArm?: boolean | null,
+  cpuCores?: number | null,
+  cpuFrequency?: number | null,
+  ramSize?: number | null,
+  internalStorageSize?: number | null,
+  sdCardSize?: number | null,
+  screenSize?: number | null,
+  resolutionWidth?: number | null,
+  resolutionHeight?: number | null,
+  dpi?: number | null,
+  dpiName?: string | null,
+  pixelsPerPoint?: number | null,
+  isTablet?: boolean | null,
+  deviceFamily?: string | null,
+  defaultOrientation?: string | null,
+  hasOnScreenButtons?: boolean | null,
+  isPrivate?: boolean | null,
+  supportsAppiumWebAppTesting?: boolean | null,
+  supportsMockLocations?: boolean | null,
+  supportsGlobalProxy?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStatus
+
+`realDevices.listStatus`
+
+Returns every device model you can test on with its current state — free, in use, or (private devices only) cleaning, rebooting, in maintenance or offline — and whether it is a private device of your organization. Call it before starting a test to pick a device that is free, or to see what your team is using. A device model with several physical devices behind it gets one entry: it is `AVAILABLE` when at least one of them is free, otherwise `IN_USE` when they are in different busy states. | `state` | Meaning | |---|---| | `AVAILABLE` | At least one device of this model is free and can be allocated to a test. | | `IN_USE` | Every device of this model is running a test or a Live Testing session. | | `CLEANING` | The device is being reset after a session (private devices only). | | `REBOOTING` | The device is rebooting (private devices only).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.realDevices.listStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `(AVAILABLE \| IN_USE \| CLEANING \| REBOOTING \| MAINTENANCE \| OFFLINE)[]` | No | Return only devices in these states. Repeat the parameter for several states (`?state=AVAILABLE&state=IN_USE`). Values are matched regardless of case. A value that is not one of the six states returns `400`. |
+| `privateOnly` | `boolean` | No | `true` returns only the private devices of your organization. |
+| `deviceName` | `string` | No | Return only the devices whose id is exactly this value, or whose display name matches this pattern (a regular expression that must match the full name: `Samsung Galaxy S2[0-9].*`, `iPhone 1[5-6].*`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `devices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+{
+  descriptor?: string | null,
+  state?: string | null,
+  inUseBy?: {
+    username?: string | null
+  }[] | null,
+  isPrivateDevice?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

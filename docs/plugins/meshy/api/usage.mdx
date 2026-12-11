@@ -1,0 +1,72 @@
+---
+title: "Meshy API: Usage"
+sidebarTitle: "Usage"
+description: "Meshy API reference for Usage: 1 `meshy.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Meshy API reference](/plugins/meshy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listTasks
+
+`usage.listTasks`
+
+Returns one page of your team's finished tasks and the credits each one used, newest first by default, for billing exports and cost reports. Calling it is free. The API key must belong to an active member of a Studio or Enterprise team (any member, not only owners and admins); other keys get `403`. Listed: tasks that finished as `SUCCEEDED` or `FAILED` and were created inside the window, by every member of the team, and by people who have left it from the time they were in the team, including deleted and expired tasks. Not listed: `PENDING`, `IN_PROGRESS` and `CANCELED` tasks, Creative Lab tasks, and, unless you ask for them with `sources`, tasks run by Meshy's AI agents and work done in the Meshy web app. Desktop Agent LLM and search charges aren't included. If the team has a data retention period, the window starts no earlier than that period allows.
+
+**Risk:** `read`
+
+```ts
+await corsair.meshy.api.usage.listTasks({ page_size: 50, start_time: '2026-09-01T00:00:00Z', end_time: '2026-10-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | No | The start of the window, as an RFC 3339 timestamp such as `2026-09-01T00:00:00Z`. Tasks created at or after this time are included. Defaults to 30 days before `end_time`. The window can span at most 366 days. In a URL, encode the `+` of an offset such as `+08:00` as `%2B`, or use `Z`. |
+| `end_time` | `string` | No | The end of the window, as an RFC 3339 timestamp. Tasks created before this time are included. Defaults to now. Must be after `start_time`. |
+| `endpoints` | `string` | No | A comma-separated list of the endpoints to include, by the same names as the `type` values (see `TaskType`), for example `text-to-3d,image-to-3d`. `text-to-3d` covers preview, refine and one-call Text to 3D tasks. Leave it out to include every endpoint. An unknown name returns `400`. |
+| `status` | `SUCCEEDED \| FAILED` | No | Only tasks that finished with this status. Leave it out to include both. |
+| `page_num` | `number` | No | The page to return, from 1 to 255. `0` means the first page. |
+| `page_size` | `number` | No | Items per page, up to 100. A larger value, up to 255, returns 100 items, and `0` means the default. |
+| `sort_by` | `-created_at \| +created_at` | No | `-created_at` (newest first) or `+created_at` (oldest first). In a URL, encode `+` as `%2B`; otherwise it is read as a space and returns `400`. |
+| `sources` | `string` | No | A comma-separated list of where the tasks came from: `api` (tasks created through the API, with an API key, from Meshy CLI or MCP, or from another app signed in with a Meshy account), `web` (Meshy's own apps, such as the web app, the mobile apps and the browser extension) and `agent` (Meshy's AI agent, on the web or in the desktop app). Each task belongs to one source. With `web` or `agent`, `endpoints` returns `400`. Desktop Agent LLM and search charges aren't included. An unknown or empty value returns `400`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The usage records on this page. Empty, never `null`, when there are none. |
+| `has_more` | `boolean \| null` | No | `true` when there's another page. There's no total count. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  endpoint?: string | null | null,
+  status?: string | null,
+  created_at?: number | null,
+  finished_at?: number | null | null,
+  consumed_credits?: number | null,
+  api_key_name?: string | null | null,
+  api_key_suffix?: string | null | null,
+  metadata?: Record<string, string> | null,
+  source?: string | null,
+  user?: {
+    email?: string | null | null
+  } | null,
+  task_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,178 @@
+---
+title: "Kernel API: Reports"
+sidebarTitle: "Reports"
+description: "Kernel API reference for Reports: 3 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reports.create`
+
+Submit a typed report against a task (validated against the report type's schema).
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.reports.create({
+	task_id: 'task_123',
+	type: 'my-report-type',
+	data: { key: 'value' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Makes retrying the create safe. A retry with the same key and the same request returns the record the first call created, with status 200, instead of creating another. Reusing a key with a different request returns 422. Keys are scoped to the project and do not expire. The Kernel SDKs send a key automatically and reuse it when they retry. |
+| `data` | `object` | Yes | Report data. It must match the schema of the report type's version and encode to at most 16 KB of JSON. |
+| `occurred_at` | `string` | No | When the reported event happened. Defaults to the time the report is submitted. Must be no more than 5 minutes in the future or 30 days in the past. |
+| `schema_version` | `number` | No | Version of the report type's schema to validate data against. Defaults to the type's latest version, which the response returns. |
+| `session_id` | `string` | No | ID of the browser the report was observed in. It must belong to the task's project; deleted browsers are accepted. The browser is linked to the task if it is not already. |
+| `task_id` | `string` | Yes | ID of the task to report against. |
+| `type` | `string` | Yes | Report type name. List report types to see the available types and their schemas. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | When the report was submitted |
+| `data` | `object \| null` | No | Report data, matching the report type's schema |
+| `id` | `string \| null` | No | Unique identifier for the report |
+| `occurred_at` | `string \| null` | No | When the reported event happened |
+| `schema_version` | `number \| null` | No | Version of the report type's schema that data was validated against |
+| `session_id` | `string \| null \| null` | No | ID of the browser the report was observed in, if any |
+| `task_id` | `string \| null` | No | ID of the task the report belongs to |
+| `type` | `string \| null` | No | Report type name |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Get a report.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.reports.get({ id: 'report_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Report ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | When the report was submitted |
+| `data` | `object \| null` | No | Report data, matching the report type's schema |
+| `id` | `string \| null` | No | Unique identifier for the report |
+| `occurred_at` | `string \| null` | No | When the reported event happened |
+| `schema_version` | `number \| null` | No | Version of the report type's schema that data was validated against |
+| `session_id` | `string \| null \| null` | No | ID of the browser the report was observed in, if any |
+| `task_id` | `string \| null` | No | ID of the task the report belongs to |
+| `type` | `string \| null` | No | Report type name |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+List a task's reports, oldest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.reports.list({ task_id: 'task_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Task whose reports to list. |
+| `type` | `string` | No | Only return reports of this type. |
+| `limit` | `number` | No | Limit the number of reports to return. |
+| `offset` | `number` | No | Offset the number of reports to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  data?: {
+  } | null,
+  id?: string | null,
+  occurred_at?: string | null,
+  schema_version?: number | null,
+  session_id?: string | null | null,
+  task_id?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

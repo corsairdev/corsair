@@ -1,0 +1,202 @@
+---
+title: "Pinterest API: Lead Subscriptions"
+sidebarTitle: "Lead Subscriptions"
+description: "Pinterest API reference for Lead Subscriptions: 4 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leadSubscriptions.create`
+
+Create a lead ads webhook subscription. Subscriptions allow Pinterest to deliver lead data from Ads Manager directly to the subscriber. Subscriptions can exist for a specific lead form or at ad account level. - Only requests for the OWNER or ADMIN of the ad_account will be allowed. - Advertisers can set up multiple integrations using ad_account_id + lead_form_id but only one integration per unique records. - For data security, egress lead data is encrypted with AES-256-GCM.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.leadSubscriptions.create({ ad_account_id: '549755885175', webhook_url: 'https://www.northwind-outfitters.com/products/canvas-tote' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `lead_form_id` | `string` | No | Lead form ID. |
+| `webhook_url` | `string` | Yes | Standard HTTPS webhook URL. |
+| `partner_access_token` | `string` | No | Partner access token. Only for clients that requires authentication. We recommend to avoid this param. |
+| `partner_metadata` | `object` | No | Partner metadata. Only for clients that requires special handling. We recommend to avoid this param. |
+| `partner_refresh_token` | `string` | No | Partner refresh token. Only for clients that requires authentication. We recommend to avoid this param. |
+
+<AccordionGroup>
+<Accordion title="partner_metadata full type">
+
+```text
+{
+  subscriber_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string \| null` | No | The Ad Account ID that this lead form belongs to. |
+| `api_version` | `string \| null` | No | API version. |
+| `created_time` | `number \| null` | No | Subscription creation time. Unix timestamp in milliseconds. |
+| `cryptographic_algorithm` | `string \| null \| null` | No | Lead data encryption algorithm. |
+| `cryptographic_key` | `string \| null \| null` | No | Base64 encoded key for client to decrypt lead data. |
+| `id` | `string \| null` | No | Subscription ID. |
+| `lead_form_id` | `string \| null \| null` | No | Lead form ID. |
+| `user_account_id` | `string \| null` | No | User account used to subscribe lead data. |
+| `webhook_url` | `string \| null` | No | Standard HTTPS webhook URL. |
+
+
+
+---
+
+## delete
+
+`leadSubscriptions.delete`
+
+Delete an existing lead ads webhook subscription by ID. - Only requests for the OWNER or ADMIN of the ad_account will be allowed.'.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.leadSubscriptions.delete({ ad_account_id: '549755885175', subscription_id: '8078432025948590686' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `subscription_id` | `string` | Yes | Unique identifier of a subscription. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  api_version?: string | null,
+  created_time?: number | null,
+  cryptographic_algorithm?: string | null | null,
+  cryptographic_key?: string | null | null,
+  id?: string | null,
+  lead_form_id?: string | null | null,
+  user_account_id?: string | null,
+  webhook_url?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`leadSubscriptions.get`
+
+Get an existing lead ads webhook subscription by ID. - Only requests for the OWNER or ADMIN of the ad_account will be allowed.'.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinterest.api.leadSubscriptions.get({ ad_account_id: '549755885175', subscription_id: '8078432025948590686' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `subscription_id` | `string` | Yes | Unique identifier of a subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string \| null` | No | The Ad Account ID that this lead form belongs to. |
+| `api_version` | `string \| null` | No | API version. |
+| `created_time` | `number \| null` | No | Subscription creation time. Unix timestamp in milliseconds. |
+| `cryptographic_algorithm` | `string \| null \| null` | No | Lead data encryption algorithm. |
+| `cryptographic_key` | `string \| null \| null` | No | Base64 encoded key for client to decrypt lead data. |
+| `id` | `string \| null` | No | Subscription ID. |
+| `lead_form_id` | `string \| null \| null` | No | Lead form ID. |
+| `user_account_id` | `string \| null` | No | User account used to subscribe lead data. |
+| `webhook_url` | `string \| null` | No | Standard HTTPS webhook URL. |
+
+
+
+---
+
+## list
+
+`leadSubscriptions.list`
+
+Get the advertiser's list of lead ads subscriptions. Only requests for the OWNER or ADMIN of the ad_account will be allowed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pinterest.api.leadSubscriptions.list({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  api_version?: string | null,
+  created_time?: number | null,
+  cryptographic_algorithm?: string | null | null,
+  cryptographic_key?: string | null | null,
+  id?: string | null,
+  lead_form_id?: string | null | null,
+  user_account_id?: string | null,
+  webhook_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

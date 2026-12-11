@@ -1,0 +1,3538 @@
+---
+title: "MaintainX API: Work Orders"
+sidebarTitle: "Work Orders"
+description: "MaintainX API reference for Work Orders: 22 `maintainx.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MaintainX API reference](/plugins/maintainx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workOrders.create`
+
+Create new work order
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.workOrders.create({
+	body: { title: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  assetId?: number | null,
+  assignees?: {
+    type: USER | TEAM,
+    id: number | string
+  }[],
+  estimatedTime?: number | null,
+  requesterId?: number | null | string,
+  workRequestId?: number | null,
+  workOrderTemplateId?: number | null,
+  categories?: string[],
+  description?: string | null,
+  dueDate?: string | null,
+  externalData?: {
+  } | number | string | null,
+  externalId?: string | null,
+  isParent?: boolean | null,
+  startDate?: string | null,
+  locationId?: number | null,
+  priority?: NONE | LOW | MEDIUM | HIGH,
+  procedure?: {
+    id?: number,
+    title: string,
+    fields: {
+      label: string,
+      type: NUMBER | AMOUNT | TEXT | UNSUPPORTED | HEADING | FILE | SIGNATURE | MULTIPLE_CHOICE | INSPECTION_CHECK | YES_NO_NA | CHECKBOX | CHECKLIST | METER | DATE | CYCLE_COUNT,
+      description?: string | null,
+      choices?: string[],
+      urls?: {
+        label?: string,
+        link: string
+      }[],
+      meterId?: number | null,
+      isDateAndTime?: boolean,
+      index?: number
+    }[]
+  } | null,
+  procedureTemplateId?: number | null,
+  repeatability?: {
+    type: DAILY,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: WEEKLY,
+    interval?: number,
+    days: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: MONTHLY,
+    interval?: number,
+    day: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: YEARLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: PERIODICALLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | null,
+  skipRestHook?: boolean,
+  title: string,
+  type?: OTHER | REACTIVE | PREVENTIVE,
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  partsUsed?: {
+    partId: number,
+    quantityUsed: number,
+    locationId?: number | null,
+    copyOnRecurring?: NoCopy | Copy | Default
+  }[],
+  parentId?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+---
+
+## createCommentOnWorkOrder
+
+`workOrders.createCommentOnWorkOrder`
+
+Create new comment on a work order
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.workOrders.createCommentOnWorkOrder({
+	path: { id: 1 },
+	body: { content: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Global ID of the comment |
+
+
+
+---
+
+## createCostOnWorkOrder
+
+`workOrders.createCostOnWorkOrder`
+
+Create new cost on a work order
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.workOrders.createCostOnWorkOrder({
+	path: { id: 1 },
+	body: { type: 'EXPENSE', costType: 'LABOR', costPerUnit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  type: EXPENSE,
+  costType: LABOR | OTHER | TRAVEL,
+  costPerUnit: number | null,
+  userId?: number | null,
+  description?: string | null
+} | {
+  type: TIME,
+  costType: INSPECTION | OTHER | WORK,
+  durationTotal: number | null,
+  hourlyRate?: number | null,
+  userId?: number | null,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `EXPENSE \| PART \| TIME` | No | Type of the entry |
+| `costPerUnit` | `number \| null` | No | Cost per part in cents or cents per hour |
+| `description` | `string \| null` | No | Description of the expense or part description |
+| `quantity` | `number` | No | Number of parts or number of hours |
+| `rowTotal` | `number` | No | Total cost in cents |
+| `durationTotal` | `number` | No | Total duration in seconds |
+| `userId` | `number \| null` | No | ID of the user who logged the time entry |
+| `partId` | `number \| null` | No | ID of the part used in this cost entry |
+| `total` | `number` | Yes | Total cost in cents of the Work order |
+| `id` | `number` | Yes | Created cost Id |
+
+
+
+---
+
+## delete
+
+`workOrders.delete`
+
+Delete workOrder
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.workOrders.delete({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteByExternalId
+
+`workOrders.deleteByExternalId`
+
+Delete work order by external ID
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.workOrders.deleteByExternalId({
+	path: { externalId: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  externalId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteProcedureFieldAttachment
+
+`workOrders.deleteProcedureFieldAttachment`
+
+Delete procedure field attachment
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.workOrders.deleteProcedureFieldAttachment({
+	path: { id: 1, index: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  index: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## detachProcedureFromWorkOrder
+
+`workOrders.detachProcedureFromWorkOrder`
+
+Detach procedure from work order
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.workOrders.detachProcedureFromWorkOrder({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`workOrders.get`
+
+Get work order
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.workOrders.get({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  expand?: (assignees | asset | estimated_time | location | parts | times | time_items | expenditures | extra_fields | part_extra_fields | asset_extra_fields | location_extra_fields)[],
+  useSequentialId?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workOrder` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="workOrder full type">
+
+```text
+{
+  id: number,
+  sequentialId: number,
+  assetId?: number | null,
+  attachments?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  }[],
+  categories?: string[],
+  completedAt?: string | null,
+  completerId?: number | null,
+  createdAt: string,
+  creatorId: number | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  dueDateIsFullDay?: boolean | null,
+  dueDate?: string | null,
+  estimatedTime?: number | null,
+  externalData?: {
+  } | number | string | null,
+  isParent?: boolean | null,
+  lastMessageSentAt?: string | null,
+  startDate?: string | null,
+  locationId?: number | null,
+  nextId?: number | null,
+  organizationId: number,
+  parentId?: number | null,
+  partsAvailability?: PARTS_AVAILABLE | PARTS_UNAVAILABLE | PARTIAL_PARTS | PARTS_AVAILABLE_BUT_OVERCOMMITTED,
+  partStatus?: NO_PARTS | ASSIGNED | RESERVED | KITTED | STAGED | ISSUED,
+  previousId?: number | null,
+  priority?: NONE | LOW | MEDIUM | HIGH,
+  recurrenceInfo?: {
+    type: DAILY,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: WEEKLY,
+    interval?: number,
+    days: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: MONTHLY,
+    interval?: number,
+    day: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: YEARLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: PERIODICALLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | null,
+  requesterId?: number | null,
+  status: OPEN | IN_PROGRESS | ON_HOLD | DONE | CANCELED | SKIPPED,
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  title: string,
+  type?: CYCLE_COUNT | OTHER | PREVENTIVE | REACTIVE | null,
+  updatedAt: string,
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  assigneeIds?: number[],
+  teamIds?: number[],
+  customerId?: number | null,
+  procedure?: {
+    id?: number,
+    templateIds?: number[] | null,
+    title: string,
+    maxScore?: number,
+    score?: number,
+    fields: {
+      id: number,
+      parentId?: number | null,
+      procedureTemplateId?: number | null,
+      procedureTemplateFieldId?: number | null,
+      required: boolean,
+      description?: string | null,
+      type: NUMBER | AMOUNT | TEXT | UNSUPPORTED | HEADING | FILE | SIGNATURE | MULTIPLE_CHOICE | INSPECTION_CHECK | YES_NO_NA | CHECKBOX | CHECKLIST | METER | DATE | CYCLE_COUNT,
+      label: string,
+      maxScore?: number,
+      score?: number,
+      value: {
+        text?: string | null,
+        attachment?: {
+          id: number,
+          mimeType: string,
+          fileName: string,
+          url: string,
+          createdAt: string,
+          width?: number | null,
+          height?: number | null
+        },
+        attachments?: {
+          id: number,
+          mimeType: string,
+          fileName: string,
+          url: string,
+          createdAt: string,
+          width?: number | null,
+          height?: number | null
+        }[],
+        notes?: {
+          text?: string
+        } | null,
+        hasAttachments?: boolean | null
+      },
+      meter?: {
+        id?: number,
+        name?: string
+      } | null,
+      assignees?: {
+        userIds?: number[],
+        teamIds?: number[]
+      } | null,
+      isDateAndTime?: boolean | null
+    }[]
+  } | null,
+  externalId?: string | null,
+  progress?: {
+    openCount?: number,
+    inProgressCount?: number,
+    onHoldCount?: number,
+    doneCount?: number
+  } | null,
+  workOrderSummary?: {
+    content?: string,
+    summary?: string | null,
+    authorId?: number | null
+  } | null,
+  assignees?: {
+    type: USER | TEAM,
+    id: number | string
+  }[],
+  asset?: {
+    id: number,
+    name: string,
+    description: string | null,
+    parentId: number | null,
+    criticalityId: number | null,
+    locationId: number | null,
+    serialNumber: string | null,
+    createdAt: string,
+    updatedAt: string,
+    creatorId: number | null,
+    assetExtraFields?: Record<string, string>
+  } | null,
+  location?: {
+    id: number,
+    name: string,
+    description?: string | null,
+    address?: string | null,
+    parentId?: number | null,
+    createdAt?: string,
+    updatedAt?: string,
+    locationExtraFields?: Record<string, string>
+  } | null,
+  parts?: {
+    id: number,
+    name: string,
+    description: string | null,
+    area: string | null,
+    unitCost: number | null,
+    availableQuantity: number,
+    minimumQuantity: number,
+    barcode: string | null,
+    quantityUsed: number,
+    copyOnRecurring: NoCopy | Copy | Default,
+    locationId?: number | null,
+    extraFields?: Record<string, string>,
+    partExtraFields?: Record<string, string>
+  }[],
+  times?: {
+    type?: EXPENSE | PART | TIME,
+    costPerUnit?: number | null,
+    description?: string | null,
+    quantity?: number,
+    rowTotal?: number,
+    durationTotal?: number,
+    userId?: number | null,
+    partId?: number | null
+  }[],
+  timeItems?: {
+    type?: EXPENSE | PART | TIME,
+    costPerUnit?: number | null,
+    description?: string | null,
+    quantity?: number,
+    rowTotal?: number,
+    durationTotal?: number,
+    userId?: number | null,
+    partId?: number | null
+  }[],
+  expenditures?: {
+    type?: EXPENSE | PART | TIME,
+    costPerUnit?: number | null,
+    description?: string | null,
+    quantity?: number,
+    rowTotal?: number,
+    durationTotal?: number,
+    userId?: number | null,
+    partId?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByExternalId
+
+`workOrders.getByExternalId`
+
+Get work order by external ID
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.workOrders.getByExternalId({
+	path: { externalId: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  externalId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  expand?: (assignees | asset | estimated_time | location | parts | times | time_items | expenditures | extra_fields | part_extra_fields | asset_extra_fields | location_extra_fields)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workOrder` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="workOrder full type">
+
+```text
+{
+  id: number,
+  sequentialId: number,
+  assetId?: number | null,
+  attachments?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  }[],
+  categories?: string[],
+  completedAt?: string | null,
+  completerId?: number | null,
+  createdAt: string,
+  creatorId: number | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  dueDateIsFullDay?: boolean | null,
+  dueDate?: string | null,
+  estimatedTime?: number | null,
+  externalData?: {
+  } | number | string | null,
+  isParent?: boolean | null,
+  lastMessageSentAt?: string | null,
+  startDate?: string | null,
+  locationId?: number | null,
+  nextId?: number | null,
+  organizationId: number,
+  parentId?: number | null,
+  partsAvailability?: PARTS_AVAILABLE | PARTS_UNAVAILABLE | PARTIAL_PARTS | PARTS_AVAILABLE_BUT_OVERCOMMITTED,
+  partStatus?: NO_PARTS | ASSIGNED | RESERVED | KITTED | STAGED | ISSUED,
+  previousId?: number | null,
+  priority?: NONE | LOW | MEDIUM | HIGH,
+  recurrenceInfo?: {
+    type: DAILY,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: WEEKLY,
+    interval?: number,
+    days: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: MONTHLY,
+    interval?: number,
+    day: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: YEARLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: PERIODICALLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | null,
+  requesterId?: number | null,
+  status: OPEN | IN_PROGRESS | ON_HOLD | DONE | CANCELED | SKIPPED,
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  title: string,
+  type?: CYCLE_COUNT | OTHER | PREVENTIVE | REACTIVE | null,
+  updatedAt: string,
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  assigneeIds?: number[],
+  teamIds?: number[],
+  customerId?: number | null,
+  procedure?: {
+    id?: number,
+    templateIds?: number[] | null,
+    title: string,
+    maxScore?: number,
+    score?: number,
+    fields: {
+      id: number,
+      parentId?: number | null,
+      procedureTemplateId?: number | null,
+      procedureTemplateFieldId?: number | null,
+      required: boolean,
+      description?: string | null,
+      type: NUMBER | AMOUNT | TEXT | UNSUPPORTED | HEADING | FILE | SIGNATURE | MULTIPLE_CHOICE | INSPECTION_CHECK | YES_NO_NA | CHECKBOX | CHECKLIST | METER | DATE | CYCLE_COUNT,
+      label: string,
+      maxScore?: number,
+      score?: number,
+      value: {
+        text?: string | null,
+        attachment?: {
+          id: number,
+          mimeType: string,
+          fileName: string,
+          url: string,
+          createdAt: string,
+          width?: number | null,
+          height?: number | null
+        },
+        attachments?: {
+          id: number,
+          mimeType: string,
+          fileName: string,
+          url: string,
+          createdAt: string,
+          width?: number | null,
+          height?: number | null
+        }[],
+        notes?: {
+          text?: string
+        } | null,
+        hasAttachments?: boolean | null
+      },
+      meter?: {
+        id?: number,
+        name?: string
+      } | null,
+      assignees?: {
+        userIds?: number[],
+        teamIds?: number[]
+      } | null,
+      isDateAndTime?: boolean | null
+    }[]
+  } | null,
+  externalId?: string | null,
+  progress?: {
+    openCount?: number,
+    inProgressCount?: number,
+    onHoldCount?: number,
+    doneCount?: number
+  } | null,
+  workOrderSummary?: {
+    content?: string,
+    summary?: string | null,
+    authorId?: number | null
+  } | null,
+  assignees?: {
+    type: USER | TEAM,
+    id: number | string
+  }[],
+  asset?: {
+    id: number,
+    name: string,
+    description: string | null,
+    parentId: number | null,
+    criticalityId: number | null,
+    locationId: number | null,
+    serialNumber: string | null,
+    createdAt: string,
+    updatedAt: string,
+    creatorId: number | null,
+    assetExtraFields?: Record<string, string>
+  } | null,
+  location?: {
+    id: number,
+    name: string,
+    description?: string | null,
+    address?: string | null,
+    parentId?: number | null,
+    createdAt?: string,
+    updatedAt?: string,
+    locationExtraFields?: Record<string, string>
+  } | null,
+  parts?: {
+    id: number,
+    name: string,
+    description: string | null,
+    area: string | null,
+    unitCost: number | null,
+    availableQuantity: number,
+    minimumQuantity: number,
+    barcode: string | null,
+    quantityUsed: number,
+    copyOnRecurring: NoCopy | Copy | Default,
+    locationId?: number | null,
+    extraFields?: Record<string, string>,
+    partExtraFields?: Record<string, string>
+  }[],
+  times?: {
+    type?: EXPENSE | PART | TIME,
+    costPerUnit?: number | null,
+    description?: string | null,
+    quantity?: number,
+    rowTotal?: number,
+    durationTotal?: number,
+    userId?: number | null,
+    partId?: number | null
+  }[],
+  timeItems?: {
+    type?: EXPENSE | PART | TIME,
+    costPerUnit?: number | null,
+    description?: string | null,
+    quantity?: number,
+    rowTotal?: number,
+    durationTotal?: number,
+    userId?: number | null,
+    partId?: number | null
+  }[],
+  expenditures?: {
+    type?: EXPENSE | PART | TIME,
+    costPerUnit?: number | null,
+    description?: string | null,
+    quantity?: number,
+    rowTotal?: number,
+    durationTotal?: number,
+    userId?: number | null,
+    partId?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCostsInformation
+
+`workOrders.getCostsInformation`
+
+Get costs information
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.workOrders.getCostsInformation({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `costs` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="costs full type">
+
+```text
+{
+  total: number,
+  rows: {
+    type?: EXPENSE | PART | TIME,
+    costPerUnit?: number | null,
+    description?: string | null,
+    quantity?: number,
+    rowTotal?: number,
+    durationTotal?: number,
+    userId?: number | null,
+    partId?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workOrders.list`
+
+List work orders
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.workOrders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+| `organizationIds` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number,
+  title?: string,
+  assets?: number[],
+  notAssets?: number[],
+  locations?: number[],
+  notLocations?: number[],
+  parts?: number[],
+  notParts?: number[],
+  vendors?: number[],
+  notVendors?: number[],
+  assignees?: number[],
+  teams?: number[],
+  categories?: (string | number)[],
+  notCategories?: (string | number)[],
+  priorities?: (NONE | LOW | MEDIUM | HIGH)[],
+  statuses?: (OPEN | IN_PROGRESS | ON_HOLD | DONE | CANCELED | SKIPPED)[],
+  partStatuses?: (NO_PARTS | ASSIGNED | RESERVED | KITTED | STAGED | ISSUED)[],
+  parentSubWorkOrderTypes?: (PARENT | SUB_WORK_ORDER | STANDALONE)[],
+  show_upcoming?: boolean,
+  updatedAt[
+    gte
+  ]?: string,
+  updatedAt[
+    lte
+  ]?: string,
+  createdAt[
+    gte
+  ]?: string,
+  createdAt[
+    lte
+  ]?: string,
+  sortField?: updatedAt | lastMessageSentAt,
+  sort?: updatedAt | createdAt | dueDate | startedAt | completedAt | -updatedAt | -createdAt | -dueDate | -startedAt | -completedAt,
+  expand?: (thumbnail | assignees | categories | parts | asset | location | procedure | team_ids | vendor_ids | times | time_items | expenditures | extra_fields | part_extra_fields | asset_extra_fields | location_extra_fields | estimated_time)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workOrders` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | The cursor to retrieve the next page of Work Orders. |
+| `nextPageUrl` | `string \| null` | Yes | Path with query parameters that can be used to retrieve the next page of Work Orders. |
+
+<AccordionGroup>
+<Accordion title="workOrders full type">
+
+```text
+{
+  id: number,
+  sequentialId: number,
+  title: string,
+  updatedAt: string,
+  status: OPEN | IN_PROGRESS | ON_HOLD | DONE | CANCELED | SKIPPED,
+  completedAt?: string | null,
+  completerId?: number | null,
+  createdAt?: string,
+  creatorId?: number | null,
+  customerId?: number | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  dueDate?: string | null,
+  dueDateIsFullDay?: boolean | null,
+  externalId?: string | null,
+  lastMessageSentAt?: string | null,
+  startDate?: string | null,
+  locationId?: number | null,
+  nextId?: number | null,
+  organizationId?: number,
+  partsAvailability?: PARTS_AVAILABLE | PARTS_UNAVAILABLE | PARTIAL_PARTS | PARTS_AVAILABLE_BUT_OVERCOMMITTED,
+  partStatus?: NO_PARTS | ASSIGNED | RESERVED | KITTED | STAGED | ISSUED,
+  previousId?: number | null,
+  priority?: NONE | LOW | MEDIUM | HIGH,
+  recurrenceInfo?: {
+    type: DAILY,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: WEEKLY,
+    interval?: number,
+    days: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: MONTHLY,
+    interval?: number,
+    day: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: YEARLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: PERIODICALLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | null,
+  requesterId?: number | null,
+  type?: CYCLE_COUNT | OTHER | PREVENTIVE | REACTIVE | null,
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  workOrderSummary?: {
+    content?: string,
+    summary?: string | null,
+    authorId?: number | null
+  } | null,
+  assignees?: {
+    type: USER | TEAM,
+    id: number | string
+  }[],
+  categories?: string[],
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  },
+  asset?: {
+    id: number,
+    name: string,
+    description: string | null,
+    parentId: number | null,
+    criticalityId: number | null,
+    locationId: number | null,
+    serialNumber: string | null,
+    createdAt: string,
+    updatedAt: string,
+    creatorId: number | null,
+    assetExtraFields?: Record<string, string>
+  } | null,
+  location?: {
+    id: number,
+    name: string,
+    description?: string | null,
+    address?: string | null,
+    parentId?: number | null,
+    createdAt?: string,
+    updatedAt?: string,
+    locationExtraFields?: Record<string, string>
+  } | null,
+  parts?: {
+    id: number,
+    name: string,
+    description: string | null,
+    area: string | null,
+    unitCost: number | null,
+    availableQuantity: number,
+    minimumQuantity: number,
+    barcode: string | null,
+    quantityUsed: number,
+    copyOnRecurring: NoCopy | Copy | Default,
+    locationId?: number | null,
+    extraFields?: Record<string, string>,
+    partExtraFields?: Record<string, string>
+  }[],
+  procedure?: {
+    id?: number,
+    templateIds?: number[] | null,
+    title: string,
+    maxScore?: number,
+    score?: number,
+    fields: {
+      id: number,
+      parentId?: number | null,
+      procedureTemplateId?: number | null,
+      procedureTemplateFieldId?: number | null,
+      required: boolean,
+      description?: string | null,
+      type: NUMBER | AMOUNT | TEXT | UNSUPPORTED | HEADING | FILE | SIGNATURE | MULTIPLE_CHOICE | INSPECTION_CHECK | YES_NO_NA | CHECKBOX | CHECKLIST | METER | DATE | CYCLE_COUNT,
+      label: string,
+      maxScore?: number,
+      score?: number,
+      value: {
+        text?: string | null,
+        attachment?: {
+          id: number,
+          mimeType: string,
+          fileName: string,
+          url: string,
+          createdAt: string,
+          width?: number | null,
+          height?: number | null
+        },
+        attachments?: {
+          id: number,
+          mimeType: string,
+          fileName: string,
+          url: string,
+          createdAt: string,
+          width?: number | null,
+          height?: number | null
+        }[],
+        notes?: {
+          text?: string
+        } | null,
+        hasAttachments?: boolean | null
+      },
+      meter?: {
+        id?: number,
+        name?: string
+      } | null,
+      assignees?: {
+        userIds?: number[],
+        teamIds?: number[]
+      } | null,
+      isDateAndTime?: boolean | null
+    }[]
+  },
+  teamIds?: number[],
+  times?: {
+    type?: EXPENSE | PART | TIME,
+    costPerUnit?: number | null,
+    description?: string | null,
+    quantity?: number,
+    rowTotal?: number,
+    durationTotal?: number,
+    userId?: number | null,
+    partId?: number | null
+  }[],
+  timeItems?: {
+    type?: EXPENSE | PART | TIME,
+    costPerUnit?: number | null,
+    description?: string | null,
+    quantity?: number,
+    rowTotal?: number,
+    durationTotal?: number,
+    userId?: number | null,
+    partId?: number | null
+  }[],
+  expenditures?: {
+    type?: EXPENSE | PART | TIME,
+    costPerUnit?: number | null,
+    description?: string | null,
+    quantity?: number,
+    rowTotal?: number,
+    durationTotal?: number,
+    userId?: number | null,
+    partId?: number | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`workOrders.listComments`
+
+List work order comments
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.workOrders.listComments({
+	path: { id: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comments` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | The cursor to retrieve the next page of Comments. |
+| `nextPageUrl` | `string \| null` | Yes | Path with query parameters that can be used to retrieve the next page of Comments. |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id: number,
+  authorId: number,
+  content: string,
+  createdAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubWorkOrders
+
+`workOrders.listSubWorkOrders`
+
+List sub work orders
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.workOrders.listSubWorkOrders({
+	path: { id: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number,
+  expand?: (assignees | asset | categories | estimated_time | location | parts | procedure | times | time_items | expenditures | extra_fields | part_extra_fields | asset_extra_fields | location_extra_fields)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subworkorders` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | The cursor to retrieve the next page of Subworkorders. |
+| `nextPageUrl` | `string \| null` | Yes | Path with query parameters that can be used to retrieve the next page of Subworkorders. |
+
+<AccordionGroup>
+<Accordion title="subworkorders full type">
+
+```text
+{
+  id: number,
+  sequentialId: number,
+  assetId?: number | null,
+  completedAt?: string | null,
+  completerId?: number | null,
+  createdAt?: string,
+  creatorId?: number | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  dueDate?: string | null,
+  externalId?: string | null,
+  lastMessageSentAt?: string | null,
+  locationId?: number | null,
+  nextId?: number | null,
+  organizationId?: number,
+  partsAvailability?: PARTS_AVAILABLE | PARTS_UNAVAILABLE | PARTIAL_PARTS | PARTS_AVAILABLE_BUT_OVERCOMMITTED,
+  partStatus?: NO_PARTS | ASSIGNED | RESERVED | KITTED | STAGED | ISSUED,
+  previousId?: number | null,
+  priority?: NONE | LOW | MEDIUM | HIGH,
+  requesterId?: number | null,
+  startDate?: string | null,
+  status: OPEN | IN_PROGRESS | ON_HOLD | DONE | CANCELED | SKIPPED,
+  title: string,
+  updatedAt: string,
+  assignees?: {
+    type: USER | TEAM,
+    id: number | string
+  }[],
+  asset?: {
+    id: number,
+    name: string,
+    description: string | null,
+    parentId: number | null,
+    criticalityId: number | null,
+    locationId: number | null,
+    serialNumber: string | null,
+    createdAt: string,
+    updatedAt: string,
+    creatorId: number | null,
+    assetExtraFields?: Record<string, string>
+  } | null,
+  location?: {
+    id: number,
+    name: string,
+    description?: string | null,
+    address?: string | null,
+    parentId?: number | null,
+    createdAt?: string,
+    updatedAt?: string,
+    locationExtraFields?: Record<string, string>
+  } | null,
+  parts?: {
+    id: number,
+    name: string,
+    description: string | null,
+    area: string | null,
+    unitCost: number | null,
+    availableQuantity: number,
+    minimumQuantity: number,
+    barcode: string | null,
+    quantityUsed: number,
+    copyOnRecurring: NoCopy | Copy | Default,
+    locationId?: number | null,
+    extraFields?: Record<string, string>,
+    partExtraFields?: Record<string, string>
+  }[],
+  times?: {
+    type?: EXPENSE | PART | TIME,
+    costPerUnit?: number | null,
+    description?: string | null,
+    quantity?: number,
+    rowTotal?: number,
+    durationTotal?: number,
+    userId?: number | null,
+    partId?: number | null
+  }[],
+  timeItems?: {
+    type?: EXPENSE | PART | TIME,
+    costPerUnit?: number | null,
+    description?: string | null,
+    quantity?: number,
+    rowTotal?: number,
+    durationTotal?: number,
+    userId?: number | null,
+    partId?: number | null
+  }[],
+  expenditures?: {
+    type?: EXPENSE | PART | TIME,
+    costPerUnit?: number | null,
+    description?: string | null,
+    quantity?: number,
+    rowTotal?: number,
+    durationTotal?: number,
+    userId?: number | null,
+    partId?: number | null
+  }[],
+  categories?: string[],
+  estimatedTime?: number | null,
+  extraFields?: Record<string, string> | null,
+  procedure?: {
+    id?: number,
+    templateIds?: number[] | null,
+    title: string,
+    maxScore?: number,
+    score?: number,
+    fields: {
+      id: number,
+      parentId?: number | null,
+      procedureTemplateId?: number | null,
+      procedureTemplateFieldId?: number | null,
+      required: boolean,
+      description?: string | null,
+      type: NUMBER | AMOUNT | TEXT | UNSUPPORTED | HEADING | FILE | SIGNATURE | MULTIPLE_CHOICE | INSPECTION_CHECK | YES_NO_NA | CHECKBOX | CHECKLIST | METER | DATE | CYCLE_COUNT,
+      label: string,
+      maxScore?: number,
+      score?: number,
+      value: {
+        text?: string | null,
+        attachment?: {
+          id: number,
+          mimeType: string,
+          fileName: string,
+          url: string,
+          createdAt: string,
+          width?: number | null,
+          height?: number | null
+        },
+        attachments?: {
+          id: number,
+          mimeType: string,
+          fileName: string,
+          url: string,
+          createdAt: string,
+          width?: number | null,
+          height?: number | null
+        }[],
+        notes?: {
+          text?: string
+        } | null,
+        hasAttachments?: boolean | null
+      },
+      meter?: {
+        id?: number,
+        name?: string
+      } | null,
+      assignees?: {
+        userIds?: number[],
+        teamIds?: number[]
+      } | null,
+      isDateAndTime?: boolean | null
+    }[]
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAttachment
+
+`workOrders.removeAttachment`
+
+Remove work order attachment
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.workOrders.removeAttachment({
+	path: { id: 1, filename: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  filename: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## sendAsEmail
+
+`workOrders.sendAsEmail`
+
+Send work order as an email
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.workOrders.sendAsEmail({
+	path: { id: 1 },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  emails?: string[],
+  customMessage?: string | null,
+  exportOptions?: {
+    attachments?: boolean | null,
+    comments?: boolean | null,
+    costs?: DETAILED | NONE | SUMMARY | null,
+    history?: boolean | null,
+    procedureFormat?: DETAILED | FLAGS_FAILS | NONE | SUMMARY | null,
+    images?: FULL_SIZE | ORIGINAL_SIZE | REGULAR_SIZE | SHOW_AS_FILE | THUMBNAIL_SIZE | null,
+    includeBasicInformation?: boolean | null,
+    includeExportInformation?: boolean | null,
+    includeLocationAddress?: boolean | null,
+    includedCustomFields?: string[] | null,
+    priority?: boolean | null,
+    qrCode?: boolean | null,
+    signatureBox?: boolean | null,
+    vendorInformation?: boolean | null,
+    vendors?: boolean | null,
+    workOrderInfo?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | Global ID of the work order |
+
+
+
+---
+
+## update
+
+`workOrders.update`
+
+Update work order
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.workOrders.update({
+	path: { id: 1 },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  expand?: (assignees | asset | estimated_time | location | parts | times | time_items | expenditures | extra_fields)[],
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  assetId?: number | null,
+  assignees?: {
+    type: USER | TEAM,
+    id: number | string
+  }[],
+  requesterId?: number | null | string,
+  categories?: string[],
+  description?: string | null,
+  dueDate?: string | null,
+  estimatedTime?: number | null,
+  externalData?: {
+  } | number | string | null,
+  externalId?: string | null,
+  startDate?: string | null,
+  locationId?: number | null,
+  priority?: NONE | LOW | MEDIUM | HIGH,
+  procedure?: {
+    id?: number,
+    title: string,
+    fields: {
+      label: string,
+      type: NUMBER | AMOUNT | TEXT | UNSUPPORTED | HEADING | FILE | SIGNATURE | MULTIPLE_CHOICE | INSPECTION_CHECK | YES_NO_NA | CHECKBOX | CHECKLIST | METER | DATE | CYCLE_COUNT,
+      description?: string | null,
+      choices?: string[],
+      urls?: {
+        label?: string,
+        link: string
+      }[],
+      meterId?: number | null,
+      isDateAndTime?: boolean,
+      index?: number
+    }[]
+  } | null,
+  procedureTemplateId?: number | null,
+  recurrenceInfo?: {
+    type: DAILY,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: WEEKLY,
+    interval?: number,
+    days: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: MONTHLY,
+    interval?: number,
+    day: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: YEARLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: PERIODICALLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | null,
+  title?: string,
+  type?: OTHER | REACTIVE | PREVENTIVE,
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  partsUsed?: {
+    partId: number,
+    quantityUsed?: number,
+    locationId?: number | null,
+    copyOnRecurring?: NoCopy | Copy | Default
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workOrder` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="workOrder full type">
+
+```text
+{
+  id: number,
+  sequentialId: number,
+  assetId?: number | null,
+  attachments?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  }[],
+  categories?: string[],
+  completedAt?: string | null,
+  completerId?: number | null,
+  createdAt: string,
+  creatorId: number | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  dueDateIsFullDay?: boolean | null,
+  dueDate?: string | null,
+  estimatedTime?: number | null,
+  externalData?: {
+  } | number | string | null,
+  isParent?: boolean | null,
+  lastMessageSentAt?: string | null,
+  startDate?: string | null,
+  locationId?: number | null,
+  nextId?: number | null,
+  organizationId: number,
+  parentId?: number | null,
+  partsAvailability?: PARTS_AVAILABLE | PARTS_UNAVAILABLE | PARTIAL_PARTS | PARTS_AVAILABLE_BUT_OVERCOMMITTED,
+  partStatus?: NO_PARTS | ASSIGNED | RESERVED | KITTED | STAGED | ISSUED,
+  previousId?: number | null,
+  priority?: NONE | LOW | MEDIUM | HIGH,
+  recurrenceInfo?: {
+    type: DAILY,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: WEEKLY,
+    interval?: number,
+    days: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: MONTHLY,
+    interval?: number,
+    day: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: YEARLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: PERIODICALLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | null,
+  requesterId?: number | null,
+  status: OPEN | IN_PROGRESS | ON_HOLD | DONE | CANCELED | SKIPPED,
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  title: string,
+  type?: CYCLE_COUNT | OTHER | PREVENTIVE | REACTIVE | null,
+  updatedAt: string,
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  assigneeIds?: number[],
+  teamIds?: number[],
+  customerId?: number | null,
+  procedure?: {
+    id?: number,
+    templateIds?: number[] | null,
+    title: string,
+    maxScore?: number,
+    score?: number,
+    fields: {
+      id: number,
+      parentId?: number | null,
+      procedureTemplateId?: number | null,
+      procedureTemplateFieldId?: number | null,
+      required: boolean,
+      description?: string | null,
+      type: NUMBER | AMOUNT | TEXT | UNSUPPORTED | HEADING | FILE | SIGNATURE | MULTIPLE_CHOICE | INSPECTION_CHECK | YES_NO_NA | CHECKBOX | CHECKLIST | METER | DATE | CYCLE_COUNT,
+      label: string,
+      maxScore?: number,
+      score?: number,
+      value: {
+        text?: string | null,
+        attachment?: {
+          id: number,
+          mimeType: string,
+          fileName: string,
+          url: string,
+          createdAt: string,
+          width?: number | null,
+          height?: number | null
+        },
+        attachments?: {
+          id: number,
+          mimeType: string,
+          fileName: string,
+          url: string,
+          createdAt: string,
+          width?: number | null,
+          height?: number | null
+        }[],
+        notes?: {
+          text?: string
+        } | null,
+        hasAttachments?: boolean | null
+      },
+      meter?: {
+        id?: number,
+        name?: string
+      } | null,
+      assignees?: {
+        userIds?: number[],
+        teamIds?: number[]
+      } | null,
+      isDateAndTime?: boolean | null
+    }[]
+  } | null,
+  externalId?: string | null,
+  progress?: {
+    openCount?: number,
+    inProgressCount?: number,
+    onHoldCount?: number,
+    doneCount?: number
+  } | null,
+  workOrderSummary?: {
+    content?: string,
+    summary?: string | null,
+    authorId?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAttachment
+
+`workOrders.updateAttachment`
+
+Update work order attachment
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.workOrders.updateAttachment({
+	path: { id: 1, filename: 'x' },
+	body: {
+		file: { base64: 'Zg==', filename: 'maintainx-fixture.bin', contentType: 'application/octet-stream' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  filename: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicUrl` | `string` | No | — |
+| `filename` | `string` | No | — |
+| `fileKey` | `string` | No | — |
+
+
+
+---
+
+## updatePartStatus
+
+`workOrders.updatePartStatus`
+
+Update work order part status
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.workOrders.updatePartStatus({
+	path: { id: 1 },
+	body: { partStatus: 'NO_PARTS' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  partStatus: NO_PARTS | ASSIGNED | RESERVED | KITTED | STAGED | ISSUED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workOrder` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="workOrder full type">
+
+```text
+{
+  id: number,
+  sequentialId: number,
+  assetId?: number | null,
+  attachments?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  }[],
+  categories?: string[],
+  completedAt?: string | null,
+  completerId?: number | null,
+  createdAt: string,
+  creatorId: number | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  dueDateIsFullDay?: boolean | null,
+  dueDate?: string | null,
+  estimatedTime?: number | null,
+  externalData?: {
+  } | number | string | null,
+  isParent?: boolean | null,
+  lastMessageSentAt?: string | null,
+  startDate?: string | null,
+  locationId?: number | null,
+  nextId?: number | null,
+  organizationId: number,
+  parentId?: number | null,
+  partsAvailability?: PARTS_AVAILABLE | PARTS_UNAVAILABLE | PARTIAL_PARTS | PARTS_AVAILABLE_BUT_OVERCOMMITTED,
+  partStatus?: NO_PARTS | ASSIGNED | RESERVED | KITTED | STAGED | ISSUED,
+  previousId?: number | null,
+  priority?: NONE | LOW | MEDIUM | HIGH,
+  recurrenceInfo?: {
+    type: DAILY,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: WEEKLY,
+    interval?: number,
+    days: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: MONTHLY,
+    interval?: number,
+    day: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: YEARLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: PERIODICALLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | null,
+  requesterId?: number | null,
+  status: OPEN | IN_PROGRESS | ON_HOLD | DONE | CANCELED | SKIPPED,
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  title: string,
+  type?: CYCLE_COUNT | OTHER | PREVENTIVE | REACTIVE | null,
+  updatedAt: string,
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  assigneeIds?: number[],
+  teamIds?: number[],
+  customerId?: number | null,
+  procedure?: {
+    id?: number,
+    templateIds?: number[] | null,
+    title: string,
+    maxScore?: number,
+    score?: number,
+    fields: {
+      id: number,
+      parentId?: number | null,
+      procedureTemplateId?: number | null,
+      procedureTemplateFieldId?: number | null,
+      required: boolean,
+      description?: string | null,
+      type: NUMBER | AMOUNT | TEXT | UNSUPPORTED | HEADING | FILE | SIGNATURE | MULTIPLE_CHOICE | INSPECTION_CHECK | YES_NO_NA | CHECKBOX | CHECKLIST | METER | DATE | CYCLE_COUNT,
+      label: string,
+      maxScore?: number,
+      score?: number,
+      value: {
+        text?: string | null,
+        attachment?: {
+          id: number,
+          mimeType: string,
+          fileName: string,
+          url: string,
+          createdAt: string,
+          width?: number | null,
+          height?: number | null
+        },
+        attachments?: {
+          id: number,
+          mimeType: string,
+          fileName: string,
+          url: string,
+          createdAt: string,
+          width?: number | null,
+          height?: number | null
+        }[],
+        notes?: {
+          text?: string
+        } | null,
+        hasAttachments?: boolean | null
+      },
+      meter?: {
+        id?: number,
+        name?: string
+      } | null,
+      assignees?: {
+        userIds?: number[],
+        teamIds?: number[]
+      } | null,
+      isDateAndTime?: boolean | null
+    }[]
+  } | null,
+  externalId?: string | null,
+  progress?: {
+    openCount?: number,
+    inProgressCount?: number,
+    onHoldCount?: number,
+    doneCount?: number
+  } | null,
+  workOrderSummary?: {
+    content?: string,
+    summary?: string | null,
+    authorId?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProcedureFieldAttachment
+
+`workOrders.updateProcedureFieldAttachment`
+
+Update procedure field attachment
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.workOrders.updateProcedureFieldAttachment({
+	path: { id: 1, index: 1, filename: 'x' },
+	body: {
+		file: { base64: 'Zg==', filename: 'maintainx-fixture.bin', contentType: 'application/octet-stream' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  index: number,
+  filename: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicUrl` | `string` | No | — |
+| `filename` | `string` | No | — |
+| `fileKey` | `string` | No | — |
+
+
+
+---
+
+## updateStatus
+
+`workOrders.updateStatus`
+
+Update work order status
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.workOrders.updateStatus({
+	path: { id: 1 },
+	body: { status: 'OPEN' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  status: OPEN | IN_PROGRESS | ON_HOLD | DONE | CANCELED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workOrder` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="workOrder full type">
+
+```text
+{
+  id: number,
+  sequentialId: number,
+  assetId?: number | null,
+  attachments?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  }[],
+  categories?: string[],
+  completedAt?: string | null,
+  completerId?: number | null,
+  createdAt: string,
+  creatorId: number | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  dueDateIsFullDay?: boolean | null,
+  dueDate?: string | null,
+  estimatedTime?: number | null,
+  externalData?: {
+  } | number | string | null,
+  isParent?: boolean | null,
+  lastMessageSentAt?: string | null,
+  startDate?: string | null,
+  locationId?: number | null,
+  nextId?: number | null,
+  organizationId: number,
+  parentId?: number | null,
+  partsAvailability?: PARTS_AVAILABLE | PARTS_UNAVAILABLE | PARTIAL_PARTS | PARTS_AVAILABLE_BUT_OVERCOMMITTED,
+  partStatus?: NO_PARTS | ASSIGNED | RESERVED | KITTED | STAGED | ISSUED,
+  previousId?: number | null,
+  priority?: NONE | LOW | MEDIUM | HIGH,
+  recurrenceInfo?: {
+    type: DAILY,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: WEEKLY,
+    interval?: number,
+    days: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: MONTHLY,
+    interval?: number,
+    day: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: YEARLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: PERIODICALLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | null,
+  requesterId?: number | null,
+  status: OPEN | IN_PROGRESS | ON_HOLD | DONE | CANCELED | SKIPPED,
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  title: string,
+  type?: CYCLE_COUNT | OTHER | PREVENTIVE | REACTIVE | null,
+  updatedAt: string,
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  assigneeIds?: number[],
+  teamIds?: number[],
+  customerId?: number | null,
+  procedure?: {
+    id?: number,
+    templateIds?: number[] | null,
+    title: string,
+    maxScore?: number,
+    score?: number,
+    fields: {
+      id: number,
+      parentId?: number | null,
+      procedureTemplateId?: number | null,
+      procedureTemplateFieldId?: number | null,
+      required: boolean,
+      description?: string | null,
+      type: NUMBER | AMOUNT | TEXT | UNSUPPORTED | HEADING | FILE | SIGNATURE | MULTIPLE_CHOICE | INSPECTION_CHECK | YES_NO_NA | CHECKBOX | CHECKLIST | METER | DATE | CYCLE_COUNT,
+      label: string,
+      maxScore?: number,
+      score?: number,
+      value: {
+        text?: string | null,
+        attachment?: {
+          id: number,
+          mimeType: string,
+          fileName: string,
+          url: string,
+          createdAt: string,
+          width?: number | null,
+          height?: number | null
+        },
+        attachments?: {
+          id: number,
+          mimeType: string,
+          fileName: string,
+          url: string,
+          createdAt: string,
+          width?: number | null,
+          height?: number | null
+        }[],
+        notes?: {
+          text?: string
+        } | null,
+        hasAttachments?: boolean | null
+      },
+      meter?: {
+        id?: number,
+        name?: string
+      } | null,
+      assignees?: {
+        userIds?: number[],
+        teamIds?: number[]
+      } | null,
+      isDateAndTime?: boolean | null
+    }[]
+  } | null,
+  externalId?: string | null,
+  progress?: {
+    openCount?: number,
+    inProgressCount?: number,
+    onHoldCount?: number,
+    doneCount?: number
+  } | null,
+  workOrderSummary?: {
+    content?: string,
+    summary?: string | null,
+    authorId?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateThumbnail
+
+`workOrders.updateThumbnail`
+
+Update work order's thumbnail
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.workOrders.updateThumbnail({
+	path: { id: 1, filename: 'x' },
+	body: {
+		file: { base64: 'Zg==', filename: 'maintainx-fixture.bin', contentType: 'application/octet-stream' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  filename: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicUrl` | `string` | No | — |
+| `filename` | `string` | No | — |
+| `fileKey` | `string` | No | — |
+
+
+
+---
+
+## upsertByExternalId
+
+`workOrders.upsertByExternalId`
+
+Create or update work order by external ID
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.workOrders.upsertByExternalId({
+	path: { externalId: 'x' },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  externalId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  expand?: (assignees | asset | estimated_time | location | parts | times | time_items | expenditures | extra_fields)[],
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  assetId?: number | null,
+  assignees?: {
+    type: USER | TEAM,
+    id: number | string
+  }[],
+  requesterId?: number | null | string,
+  categories?: string[],
+  description?: string | null,
+  dueDate?: string | null,
+  estimatedTime?: number | null,
+  externalData?: {
+  } | number | string | null,
+  startDate?: string | null,
+  locationId?: number | null,
+  priority?: NONE | LOW | MEDIUM | HIGH,
+  procedure?: {
+    id?: number,
+    title: string,
+    fields: {
+      label: string,
+      type: NUMBER | AMOUNT | TEXT | UNSUPPORTED | HEADING | FILE | SIGNATURE | MULTIPLE_CHOICE | INSPECTION_CHECK | YES_NO_NA | CHECKBOX | CHECKLIST | METER | DATE | CYCLE_COUNT,
+      description?: string | null,
+      choices?: string[],
+      urls?: {
+        label?: string,
+        link: string
+      }[],
+      meterId?: number | null,
+      isDateAndTime?: boolean,
+      index?: number
+    }[]
+  } | null,
+  procedureTemplateId?: number | null,
+  recurrenceInfo?: {
+    type: DAILY,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: WEEKLY,
+    interval?: number,
+    days: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: MONTHLY,
+    interval?: number,
+    day: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: YEARLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: PERIODICALLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | null,
+  title?: string,
+  type?: OTHER | REACTIVE | PREVENTIVE,
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  partsUsed?: {
+    partId: number,
+    quantityUsed?: number,
+    locationId?: number | null,
+    copyOnRecurring?: NoCopy | Copy | Default
+  }[],
+  isParent?: boolean,
+  parentId?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workOrder` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="workOrder full type">
+
+```text
+{
+  id: number,
+  sequentialId: number,
+  assetId?: number | null,
+  attachments?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  }[],
+  categories?: string[],
+  completedAt?: string | null,
+  completerId?: number | null,
+  createdAt: string,
+  creatorId: number | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  dueDateIsFullDay?: boolean | null,
+  dueDate?: string | null,
+  estimatedTime?: number | null,
+  externalData?: {
+  } | number | string | null,
+  isParent?: boolean | null,
+  lastMessageSentAt?: string | null,
+  startDate?: string | null,
+  locationId?: number | null,
+  nextId?: number | null,
+  organizationId: number,
+  parentId?: number | null,
+  partsAvailability?: PARTS_AVAILABLE | PARTS_UNAVAILABLE | PARTIAL_PARTS | PARTS_AVAILABLE_BUT_OVERCOMMITTED,
+  partStatus?: NO_PARTS | ASSIGNED | RESERVED | KITTED | STAGED | ISSUED,
+  previousId?: number | null,
+  priority?: NONE | LOW | MEDIUM | HIGH,
+  recurrenceInfo?: {
+    type: DAILY,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: WEEKLY,
+    interval?: number,
+    days: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: MONTHLY,
+    interval?: number,
+    day: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: YEARLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | {
+    type: PERIODICALLY,
+    interval?: number,
+    automationMeterTrigger?: {
+      automationTriggerInput?: {
+        conditions: {
+          operator: increasedBy | decreasedBy,
+          value: number
+        }[],
+        meterId: number
+      },
+      lastTriggerValue?: number,
+      newDueDateOffsetSeconds?: number
+    } | null
+  } | null | null,
+  requesterId?: number | null,
+  status: OPEN | IN_PROGRESS | ON_HOLD | DONE | CANCELED | SKIPPED,
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  title: string,
+  type?: CYCLE_COUNT | OTHER | PREVENTIVE | REACTIVE | null,
+  updatedAt: string,
+  extraFields?: Record<string, string>,
+  vendorIds?: number[],
+  assigneeIds?: number[],
+  teamIds?: number[],
+  customerId?: number | null,
+  procedure?: {
+    id?: number,
+    templateIds?: number[] | null,
+    title: string,
+    maxScore?: number,
+    score?: number,
+    fields: {
+      id: number,
+      parentId?: number | null,
+      procedureTemplateId?: number | null,
+      procedureTemplateFieldId?: number | null,
+      required: boolean,
+      description?: string | null,
+      type: NUMBER | AMOUNT | TEXT | UNSUPPORTED | HEADING | FILE | SIGNATURE | MULTIPLE_CHOICE | INSPECTION_CHECK | YES_NO_NA | CHECKBOX | CHECKLIST | METER | DATE | CYCLE_COUNT,
+      label: string,
+      maxScore?: number,
+      score?: number,
+      value: {
+        text?: string | null,
+        attachment?: {
+          id: number,
+          mimeType: string,
+          fileName: string,
+          url: string,
+          createdAt: string,
+          width?: number | null,
+          height?: number | null
+        },
+        attachments?: {
+          id: number,
+          mimeType: string,
+          fileName: string,
+          url: string,
+          createdAt: string,
+          width?: number | null,
+          height?: number | null
+        }[],
+        notes?: {
+          text?: string
+        } | null,
+        hasAttachments?: boolean | null
+      },
+      meter?: {
+        id?: number,
+        name?: string
+      } | null,
+      assignees?: {
+        userIds?: number[],
+        teamIds?: number[]
+      } | null,
+      isDateAndTime?: boolean | null
+    }[]
+  } | null,
+  externalId?: string | null,
+  progress?: {
+    openCount?: number,
+    inProgressCount?: number,
+    onHoldCount?: number,
+    doneCount?: number
+  } | null,
+  workOrderSummary?: {
+    content?: string,
+    summary?: string | null,
+    authorId?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

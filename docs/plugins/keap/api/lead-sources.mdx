@@ -1,0 +1,827 @@
+---
+title: "Keap API: Lead Sources"
+sidebarTitle: "Lead Sources"
+description: "Keap API reference for Lead Sources: 16 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leadSources.create`
+
+Creates a new Lead Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.leadSources.create({
+	name: 'Spring webinar',
+	medium: 'Webinar',
+	status: 'ACTIVE',
+	lead_source_category_id: '2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of the lead source |
+| `description` | `string` | No | A description of the lead source |
+| `vendor` | `string` | No | The vendor of the lead source |
+| `medium` | `string` | No | The medium of the lead source |
+| `message` | `string` | No | A message on the lead source |
+| `status` | `ACTIVE \| INACTIVE` | No | The status of the lead source |
+| `lead_source_category_id` | `string` | No | The lead source category that the lead source belongs to |
+| `start_time` | `string` | No | When the lead source starts |
+| `end_time` | `string` | No | When the lead source ends |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for this lead source |
+| `name` | `string \| null` | No | The name of the lead source |
+| `description` | `string \| null` | No | The description of the lead source |
+| `vendor` | `string \| null` | No | The vendor of the lead source |
+| `medium` | `string \| null` | No | The medium of the lead source |
+| `message` | `string \| null` | No | The message/content of the lead source |
+| `status` | `string \| null` | No | The status of the lead source |
+| `lead_source_category_id` | `string \| null` | No | The ID of the category that the lead source belongs to |
+| `start_time` | `string \| null` | No | The time that this lead source started |
+| `end_time` | `string \| null` | No | The time that this lead source will end |
+| `create_time` | `string \| null` | No | The time that this lead source was created |
+| `update_time` | `string \| null` | No | The time that this lead source was last updated |
+
+
+
+---
+
+## createExpense
+
+`leadSources.createExpense`
+
+Creates a new Lead Source Expense.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.leadSources.createExpense({ lead_source_id: '8', amount: 22550 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_id` | `string` | Yes | The ID of the lead source this expense belongs to |
+| `title` | `string` | No | The title of the lead source expense |
+| `notes` | `string` | No | The notes for the lead source expense |
+| `amount` | `number` | Yes | The cost of the lead source expense. The value should be in the smallest unit of currency for your currency locale. For example, if your currency locale is USD, then the smallest unit of currency is in cents, $225.50 would be provided in the request as 22550. |
+| `incurred_time` | `string` | No | The time that the lead source expense was incurred. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the expense. |
+| `title` | `string \| null` | No | The title of the expense |
+| `notes` | `string \| null` | No | The notes for the expense |
+| `amount` | `object \| null` | No | — |
+| `lead_source_id` | `string \| null` | No | The ID of the lead source this expense belongs to |
+| `lead_source_recurring_expense_id` | `string \| null` | No | If this expense was incurred from a recurring expense, this is the ID of that recurring expense |
+| `create_time` | `string \| null` | No | The date the expense was created |
+| `update_time` | `string \| null` | No | The date the expense was last updated |
+| `incurred_time` | `string \| null` | No | The date the expense was incurred |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRecurringExpense
+
+`leadSources.createRecurringExpense`
+
+Creates a new Lead Source Recurring Expense.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.leadSources.createRecurringExpense({ lead_source_id: '8', amount: 22550 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_id` | `string` | Yes | The ID of the lead source this recurring expense belongs to |
+| `title` | `string` | No | The title of the lead source recurring expense |
+| `notes` | `string` | No | The notes for the lead source recurring expense |
+| `amount` | `number` | Yes | The monthly cost of the lead source recurring expense. The value should be in the smallest unit of currency for your currency locale. For example, if your currency locale is USD, then the smallest unit of currency is in cents, $225.50 would be provided in the request as 22550. |
+| `start_time` | `string` | No | The time the lead source recurring expense starts |
+| `end_time` | `string` | No | The time the lead source recurring expense ends |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the lead source recurring expense |
+| `title` | `string \| null` | No | The title of the lead source recurring expense |
+| `notes` | `string \| null` | No | The notes for the lead source recurring expense |
+| `amount` | `object \| null` | No | — |
+| `lead_source_id` | `string \| null` | No | The ID of the lead source the recurring expense belongs to |
+| `start_time` | `string \| null` | No | The time this lead source recurring expense starts |
+| `end_time` | `string \| null` | No | The time this lead source recurring expense ends |
+| `next_expense_time` | `string \| null` | No | The time this lead source recurring expense will incur a new expense |
+| `create_time` | `string \| null` | No | The time this lead source recurring expense was created |
+| `update_time` | `string \| null` | No | The time this lead source recurring expense was last updated |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`leadSources.delete`
+
+Deletes a Lead Source by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.leadSources.delete({ lead_source_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_id` | `string` | Yes | The ID of a lead source |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteExpense
+
+`leadSources.deleteExpense`
+
+Deletes a lead source expense by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.leadSources.deleteExpense({ lead_source_expense_id: '3', lead_source_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_expense_id` | `string` | Yes | The ID of a lead source expense |
+| `lead_source_id` | `string` | Yes | The ID of the lead source this expense belongs to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteRecurringExpense
+
+`leadSources.deleteRecurringExpense`
+
+Deletes a new Lead Source Recurring Expense that belongs to a Lead Source.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.leadSources.deleteRecurringExpense({ lead_source_id: '8', lead_source_recurring_expense_id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_id` | `string` | Yes | The ID of the lead source this recurring expense belongs to |
+| `lead_source_recurring_expense_id` | `string` | Yes | The ID of a lead source recurring expense |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`leadSources.get`
+
+Retrieves a Lead Source by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.leadSources.get({ lead_source_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_id` | `string` | Yes | The ID of a lead source |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for this lead source |
+| `name` | `string \| null` | No | The name of the lead source |
+| `description` | `string \| null` | No | The description of the lead source |
+| `vendor` | `string \| null` | No | The vendor of the lead source |
+| `medium` | `string \| null` | No | The medium of the lead source |
+| `message` | `string \| null` | No | The message/content of the lead source |
+| `status` | `string \| null` | No | The status of the lead source |
+| `lead_source_category_id` | `string \| null` | No | The ID of the category that the lead source belongs to |
+| `start_time` | `string \| null` | No | The time that this lead source started |
+| `end_time` | `string \| null` | No | The time that this lead source will end |
+| `create_time` | `string \| null` | No | The time that this lead source was created |
+| `update_time` | `string \| null` | No | The time that this lead source was last updated |
+
+
+
+---
+
+## getExpense
+
+`leadSources.getExpense`
+
+Retrieves a single Lead Source Expense for a given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.leadSources.getExpense({ lead_source_expense_id: '3', lead_source_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_expense_id` | `string` | Yes | The ID of a lead source expense |
+| `lead_source_id` | `string` | Yes | The ID of the lead source this expense belongs to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the expense. |
+| `title` | `string \| null` | No | The title of the expense |
+| `notes` | `string \| null` | No | The notes for the expense |
+| `amount` | `object \| null` | No | — |
+| `lead_source_id` | `string \| null` | No | The ID of the lead source this expense belongs to |
+| `lead_source_recurring_expense_id` | `string \| null` | No | If this expense was incurred from a recurring expense, this is the ID of that recurring expense |
+| `create_time` | `string \| null` | No | The date the expense was created |
+| `update_time` | `string \| null` | No | The date the expense was last updated |
+| `incurred_time` | `string \| null` | No | The date the expense was incurred |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecurringExpense
+
+`leadSources.getRecurringExpense`
+
+Retrieves a Lead Source Recurring Expense using leadSourceId and leadSourceRecurringExpenseId.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.leadSources.getRecurringExpense({ lead_source_id: '8', lead_source_recurring_expense_id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_id` | `string` | Yes | The ID of the lead source this recurring expense belongs to |
+| `lead_source_recurring_expense_id` | `string` | Yes | The ID of a lead source recurring expense |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the lead source recurring expense |
+| `title` | `string \| null` | No | The title of the lead source recurring expense |
+| `notes` | `string \| null` | No | The notes for the lead source recurring expense |
+| `amount` | `object \| null` | No | — |
+| `lead_source_id` | `string \| null` | No | The ID of the lead source the recurring expense belongs to |
+| `start_time` | `string \| null` | No | The time this lead source recurring expense starts |
+| `end_time` | `string \| null` | No | The time this lead source recurring expense ends |
+| `next_expense_time` | `string \| null` | No | The time this lead source recurring expense will incur a new expense |
+| `create_time` | `string \| null` | No | The time this lead source recurring expense was created |
+| `update_time` | `string \| null` | No | The time this lead source recurring expense was last updated |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`leadSources.list`
+
+Retrieves a list of Lead Sources.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.leadSources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `id` - Must be a positive integer. Allowable operators: "==", "&lt;=", "&lt;", "&gt;=", "&gt;", "!=". Values that are zero, negative, or non-integer return a 400. - (String) `name` - Wildcard matching allowed - (String) `status` - (String) `lead_source_category_id` - (String) `vendor` - Wildcard matching allowed - (String) `medium` - Wildcard matching allowed - (String) `message` - Wildcard matching allowed - (String) `description` - Wildcard matching allowed - (String) `start_time` - (String) `end_time` You will need to apply the `==` operator (or another supported operator) to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=name%3D%3Dexample` - `filter=name%3D%3DGoogle%2A` (name starts with "Google") - `filter=id%3E1000` (id &gt; 1000) - `filter=id%3E%3D1000` (id &gt;= 1000) - `filter=start_time%3D%3D2024-12-22T01:00:00.000Z` For fields which allow wildcard matching, you may use the `*` wildcard character (or its encoded form `%2A`) for case-insensitive prefix matching on text fields. Example of a valid wildcard pattern: - `field==foo*` finds anything in `field` that begins with `foo` The plugin refuses a term on any other field. |
+| `order_by` | `name \| name asc \| name desc \| status \| status asc \| status desc \| vendor \| vendor asc \| vendor desc \| medium \| medium asc \| medium desc \| start_time \| start_time asc \| start_time desc \| end_time \| end_time asc \| end_time desc \| create_time \| create_time asc \| create_time desc \| update_time \| update_time asc \| update_time desc` | No | Attribute and direction to order items. One of the following fields: - `name` - `status` - `vendor` - `medium` - `start_time` - `end_time` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_sources` | `object[] \| null` | No | The lead sources in the current page |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lead_sources full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  vendor?: string | null,
+  medium?: string | null,
+  message?: string | null,
+  status?: string | null,
+  lead_source_category_id?: string | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  create_time?: string | null,
+  update_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExpenses
+
+`leadSources.listExpenses`
+
+Retrieves a list of lead source expenses.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.leadSources.listExpenses({ lead_source_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `title` - (Long) `amount` - (String) `incurred_time` - (String) `create_time` - (String) `update_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=amount%3D%3D2500` - `filter=incurred_time%3D%3D2024-12-22T01:00:00.000Z` The plugin refuses a term on any other field. |
+| `lead_source_id` | `string` | Yes | The ID of the lead source this expense belongs to. Use '-' as a wildcard (e.g. /v2/leadSources/-/expenses). |
+| `order_by` | `title \| title asc \| title desc \| amount \| amount asc \| amount desc \| incurred_time \| incurred_time asc \| incurred_time desc \| create_time \| create_time asc \| create_time desc \| update_time \| update_time asc \| update_time desc` | No | Attribute and direction to order items. One of the following fields: - `title` - `amount` - `incurred_time` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_expenses` | `object[] \| null` | No | The lead source expenses in the current page |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lead_source_expenses full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  notes?: string | null,
+  amount?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  lead_source_id?: string | null,
+  lead_source_recurring_expense_id?: string | null,
+  create_time?: string | null,
+  update_time?: string | null,
+  incurred_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExpensesOfRecurringExpense
+
+`leadSources.listExpensesOfRecurringExpense`
+
+Retrieves a list of expenses incurred from a recurring expense.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.leadSources.listExpensesOfRecurringExpense({ lead_source_id: '8', lead_source_recurring_expense_id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `title` - (Long) `amount` - (String) `incurred_time` - (String) `create_time` - (String) `update_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=amount%3D%3D2500` - `filter=incurred_time%3D%3D2024-12-22T01:00:00.000Z` The plugin refuses a term on any other field. |
+| `lead_source_id` | `string` | Yes | The ID of the lead source this recurring expense belongs to |
+| `lead_source_recurring_expense_id` | `string` | Yes | The ID of a lead source recurring expense |
+| `order_by` | `title \| title asc \| title desc \| amount \| amount asc \| amount desc \| incurred_time \| incurred_time asc \| incurred_time desc \| create_time \| create_time asc \| create_time desc \| update_time \| update_time asc \| update_time desc` | No | Attribute and direction to order items. One of the following fields: - `title` - `amount` - `incurred_time` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_expenses` | `object[] \| null` | No | The lead source expenses in the current page |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lead_source_expenses full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  notes?: string | null,
+  amount?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  lead_source_id?: string | null,
+  lead_source_recurring_expense_id?: string | null,
+  create_time?: string | null,
+  update_time?: string | null,
+  incurred_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecurringExpenses
+
+`leadSources.listRecurringExpenses`
+
+Retrieves a list of recurring expenses with lead_source_id and optional 'filter' query param.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.leadSources.listRecurringExpenses({ lead_source_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `title` - (Long) `amount` - (String) `start_time` - (String) `end_time` - (String) `next_expense_time` - (String) `create_time` - (String) `update_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=amount%3D%3D2500` - `filter=next_expense_time%3D%3D2024-12-22T01:00:00.000Z` The plugin refuses a term on any other field. |
+| `lead_source_id` | `string` | Yes | The ID of the lead source this recurring expense belongs to. Use '-' as a wildcard to list recurring expenses across all lead sources. |
+| `order_by` | `title \| title asc \| title desc \| amount \| amount asc \| amount desc \| start_time \| start_time asc \| start_time desc \| end_time \| end_time asc \| end_time desc \| next_expense_time \| next_expense_time asc \| next_expense_time desc \| create_time \| create_time asc \| create_time desc \| update_time \| update_time asc \| update_time desc` | No | Attribute and direction to order items. One of the following fields: - `title` - `amount` - `start_time` - `end_time` - `next_expense_time` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_recurring_expenses` | `object[] \| null` | No | The lead source recurring expenses in the current page |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lead_source_recurring_expenses full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  notes?: string | null,
+  amount?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  lead_source_id?: string | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  next_expense_time?: string | null,
+  create_time?: string | null,
+  update_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`leadSources.update`
+
+Updates a Lead Source with only the values provided in the request.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.leadSources.update({
+	lead_source_id: '8',
+	update_mask: ['message'],
+	message: 'Registered for the spring webinar',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_id` | `string` | Yes | The ID of a lead source |
+| `update_mask` | `(name \| description \| vendor \| medium \| message \| start_time \| end_time \| status \| lead_source_category_id)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `name` | `string` | No | The name of the lead source |
+| `description` | `string` | No | A description of the lead source |
+| `vendor` | `string` | No | The vendor of the lead source |
+| `medium` | `string` | No | The medium of the lead source |
+| `message` | `string` | No | A message on the lead source |
+| `status` | `ACTIVE \| INACTIVE` | No | The status of the lead source |
+| `lead_source_category_id` | `string` | No | The lead source category that the lead source belongs to |
+| `start_time` | `string` | No | When the lead source starts |
+| `end_time` | `string` | No | When the lead source ends |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for this lead source |
+| `name` | `string \| null` | No | The name of the lead source |
+| `description` | `string \| null` | No | The description of the lead source |
+| `vendor` | `string \| null` | No | The vendor of the lead source |
+| `medium` | `string \| null` | No | The medium of the lead source |
+| `message` | `string \| null` | No | The message/content of the lead source |
+| `status` | `string \| null` | No | The status of the lead source |
+| `lead_source_category_id` | `string \| null` | No | The ID of the category that the lead source belongs to |
+| `start_time` | `string \| null` | No | The time that this lead source started |
+| `end_time` | `string \| null` | No | The time that this lead source will end |
+| `create_time` | `string \| null` | No | The time that this lead source was created |
+| `update_time` | `string \| null` | No | The time that this lead source was last updated |
+
+
+
+---
+
+## updateExpense
+
+`leadSources.updateExpense`
+
+Updates a new Lead Source Expense.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.leadSources.updateExpense({
+	lead_source_expense_id: '3',
+	lead_source_id: '8',
+	update_mask: ['amount'],
+	amount: 450,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_expense_id` | `string` | Yes | The ID of a lead source expense |
+| `lead_source_id` | `string` | Yes | The ID of the lead source this expense belongs to |
+| `update_mask` | `(title \| notes \| amount \| incurred_time)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `title` | `string` | No | The title of the lead source expense |
+| `notes` | `string` | No | The notes for the lead source expense |
+| `amount` | `number` | No | The cost of the lead source expense. The value should be in the smallest unit of currency for your currency locale. For example, if your currency locale is USD, then the smallest unit of currency is in cents, $225.50 would be provided in the request as 22550. |
+| `incurred_time` | `string` | No | The time that the lead source expense was incurred. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the expense. |
+| `title` | `string \| null` | No | The title of the expense |
+| `notes` | `string \| null` | No | The notes for the expense |
+| `amount` | `object \| null` | No | — |
+| `lead_source_id` | `string \| null` | No | The ID of the lead source this expense belongs to |
+| `lead_source_recurring_expense_id` | `string \| null` | No | If this expense was incurred from a recurring expense, this is the ID of that recurring expense |
+| `create_time` | `string \| null` | No | The date the expense was created |
+| `update_time` | `string \| null` | No | The date the expense was last updated |
+| `incurred_time` | `string \| null` | No | The date the expense was incurred |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRecurringExpense
+
+`leadSources.updateRecurringExpense`
+
+Updates a Lead Source Recurring Expense.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.leadSources.updateRecurringExpense({
+	lead_source_id: '8',
+	lead_source_recurring_expense_id: '2',
+	update_mask: ['amount'],
+	amount: 99,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_id` | `string` | Yes | The ID of the lead source this recurring expense belongs to |
+| `lead_source_recurring_expense_id` | `string` | Yes | The ID of a lead source recurring expense |
+| `update_mask` | `(title \| notes \| amount \| start_time \| end_time)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `title` | `string` | No | The title of the lead source recurring expense |
+| `notes` | `string` | No | The notes for the lead source recurring expense |
+| `amount` | `number` | No | The monthly cost of the lead source recurring expense. The value should be in the smallest unit of currency for your currency locale. For example, if your currency locale is USD, then the smallest unit of currency is in cents, $225.50 would be provided in the request as 22550. |
+| `start_time` | `string` | No | The time the lead source recurring expense starts |
+| `end_time` | `string` | No | The time the lead source recurring expense ends |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the lead source recurring expense |
+| `title` | `string \| null` | No | The title of the lead source recurring expense |
+| `notes` | `string \| null` | No | The notes for the lead source recurring expense |
+| `amount` | `object \| null` | No | — |
+| `lead_source_id` | `string \| null` | No | The ID of the lead source the recurring expense belongs to |
+| `start_time` | `string \| null` | No | The time this lead source recurring expense starts |
+| `end_time` | `string \| null` | No | The time this lead source recurring expense ends |
+| `next_expense_time` | `string \| null` | No | The time this lead source recurring expense will incur a new expense |
+| `create_time` | `string \| null` | No | The time this lead source recurring expense was created |
+| `update_time` | `string \| null` | No | The time this lead source recurring expense was last updated |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,274 @@
+---
+title: "AgentPhone API: Whatsapp"
+sidebarTitle: "Whatsapp"
+description: "AgentPhone API reference for Whatsapp: 8 `agentphone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AgentPhone API reference](/plugins/agentphone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connect
+
+`whatsapp.connect`
+
+Complete Embedded Signup: exchange the code, store the connection, and onboard the phone number (register + subscribe webhooks).
+
+**Risk:** `write`
+
+```ts
+await corsair.agentphone.api.whatsapp.connect({ code: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+| `code` | `string` | Yes | Exchangeable token code from Embedded Signup |
+| `waba_id` | `string \| null` | No | Customer WABA ID from the ES message event. Optional: when the browser handoff is blocked we discover it from the exchanged token. |
+| `phone_number_id` | `string \| null` | No | Customer business phone number ID (absent for WABA-only signups) |
+| `business_id` | `string \| null` | No | Customer business portfolio ID |
+| `agent_id` | `string \| null` | No | Optional agent to attach the number to |
+
+
+
+**Output:** `any`
+
+
+---
+
+## connectNumber
+
+`whatsapp.connectNumber`
+
+Connect an additional number from an already-connected WABA: validates the number belongs to the WABA, registers it for Cloud API use, and binds it (dual-channel when the E.164 already exists on this account).
+
+**Risk:** `write`
+
+```ts
+await corsair.agentphone.api.whatsapp.connectNumber({ connectionId: '123e4567-e89b-42d3-a456-426614174000', phone_number_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+| `phone_number_id` | `string` | Yes | Meta phone_number_id of a number on this WABA |
+| `agentId` | `string \| null` | No | Optional agent to attach the number to |
+
+
+
+**Output:** `any`
+
+
+---
+
+## createTemplate
+
+`whatsapp.createTemplate`
+
+Submit a template, authored or from Meta's Template Library.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentphone.api.whatsapp.createTemplate({
+	connectionId: '123e4567-e89b-42d3-a456-426614174000',
+	name: 'order_status_update',
+	category: 'UTILITY',
+	components: [{
+		type: 'BODY',
+		text: 'Your order {{1}} is ready for pickup.',
+		example: {
+			body_text: [['1042']],
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+| `name` | `string` | Yes | Template name. Meta requires lowercase letters, digits and underscores, and it must be unique on the WABA. |
+| `language` | `string` | No | Meta language code, e.g. en_US or es_MX. |
+| `category` | `string` | Yes | MARKETING, UTILITY, or AUTHENTICATION. Meta may recategorize based on the content. |
+| `parameter_format` | `string \| null` | No | How the body's placeholders are written: POSITIONAL for &#123;&#123;1&#125;&#125;, &#123;&#123;2&#125;&#125; or NAMED for &#123;&#123;first_name&#125;&#125;. Omit for Meta's default, POSITIONAL. A template's format also dictates the shape you must send: positional templates take an array of variables, named templates take an object keyed by parameter name. |
+| `components` | `object[] \| null` | No | Meta's component array, passed through as given. Must include a BODY. Required unless `library_template_name` is set, which supplies its own. Positional: [&#123;"type": "BODY", "text": "Your order &#123;&#123;1&#125;&#125; has shipped.", "example": &#123;"body_text": [["1234"]]&#125;&#125;]. Named: [&#123;"type": "BODY", "text": "Thanks &#123;&#123;first_name&#125;&#125;!", "example": &#123;"body_text_named_params": [&#123;"param_name": "first_name", "example": "Pablo"&#125;]&#125;&#125;]. Components containing variables require an `example` or Meta rejects the submission. |
+| `library_template_name` | `string \| null` | No | Build from Meta's Template Library instead of authoring one. Use the library entry's slug, e.g. "appointment_confirmation_1" (visible under each card in WhatsApp Manager &gt; Template library). A library template used unchanged skips Meta's review and is usable immediately, so this is the fastest route to a sendable template. Omit `components` when using it. |
+| `library_template_button_inputs` | `object[] \| null` | No | Library templates only: fills in the buttons the library entry ships with. Each entry takes &#123;"type", "phone_number", "url", "otp_type", "zero_tap_terms_accepted", "supported_apps"&#125; as the button requires — a URL button needs your url, a CALL button your phone number. |
+| `library_template_body_inputs` | `object \| null` | No | Library templates only: toggles the optional body lines a library entry offers. &#123;"add_contact_number", "add_learn_more_link", "add_security_recommendation", "add_track_package_link", "code_expiration_minutes"&#125;. |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="library_template_button_inputs full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="library_template_body_inputs full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteTemplate
+
+`whatsapp.deleteTemplate`
+
+Delete a template by name.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentphone.api.whatsapp.deleteTemplate({ connectionId: '123e4567-e89b-42d3-a456-426614174000', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `name` | `string` | Yes | Template name to delete. |
+| `hsm_id` | `string \| null` | No | Optional template id. Narrows the delete to that single language version instead of every variant under the name. Meta requires `name` alongside it. |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## disconnect
+
+`whatsapp.disconnect`
+
+Disconnect a WABA: mark the connection disconnected and release its numbers.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentphone.api.whatsapp.disconnect({ connectionId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getStatus
+
+`whatsapp.getStatus`
+
+Whatsapp Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.whatsapp.getStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## listAvailableNumbers
+
+`whatsapp.listAvailableNumbers`
+
+Whatsapp Available Numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.whatsapp.listAvailableNumbers({ connectionId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## listTemplates
+
+`whatsapp.listTemplates`
+
+List the WABA's message templates and their approval status.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.whatsapp.listTemplates({ connectionId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `name` | `string \| null` | No | Filter to one template name (all of its language variants). |
+| `status` | `string \| null` | No | Filter by approval status, e.g. APPROVED or PENDING. |
+| `category` | `string \| null` | No | Filter by category: MARKETING, UTILITY, or AUTHENTICATION. |
+| `language` | `string \| null` | No | Filter by language code, e.g. en_US. |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+

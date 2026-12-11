@@ -1,0 +1,404 @@
+---
+title: "Personio API: Employments"
+sidebarTitle: "Employments"
+description: "Personio API reference for Employments: 3 `personio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Personio API reference](/plugins/personio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`employments.get`
+
+Retrieves an employment for the provided ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.employments.get({ person_id: 'id1234', id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `person_id` | `string` | Yes | The identifier of the person. |
+| `id` | `string` | Yes | The identifier of the employment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the `employment`. |
+| `position` | `object \| null` | No | — |
+| `status` | `string \| null` | No | The status of the employment. Only listed values are valid. |
+| `weekly_working_hours` | `number \| null` | No | The total amount of weekly working hours. |
+| `full_time_weekly_working_hours` | `number \| null` | No | The number of hours per week that is considered full time for the employment. |
+| `probation_end_date` | `string \| null` | No | The date that marks the end of the probation period. |
+| `employment_start_date` | `string \| null` | No | The date that marks the start of the employment. |
+| `employment_end_date` | `string \| null` | No | The date that marks the end of the employment. |
+| `type` | `string \| null` | No | The employment type. Only listed values are valid. |
+| `contract_end_date` | `string \| null` | No | The date the contract ends for this employment. |
+| `created_at` | `string \| null` | No | The date and time this employment was created in Personio. |
+| `updated_at` | `string \| null` | No | The date and time this employment was last updated in Personio. |
+| `supervisor` | `object \| null` | No | — |
+| `office` | `object \| null` | No | — |
+| `org_units` | `object[] \| null` | No | All Org Units, i.e. department and team, directly associated with the employment. |
+| `person` | `object \| null` | No | — |
+| `termination` | `object \| null` | No | Termination schema |
+| `cost_centers` | `object[] \| null` | No | The list of cost centers this employment is attached to. |
+| `legal_entity` | `object \| null` | No | — |
+| `job` | `object \| null` | No | The `job` associated with the employment. |
+| `sub_company` | `object \| null` | No | This field is deprecated, use instead the legal entity. |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="position full type">
+
+```text
+{
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="supervisor full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="office full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="org_units full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="person full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="termination full type">
+
+```text
+{
+  termination_date?: string | null,
+  last_working_day?: string | null,
+  terminated_at?: string | null,
+  type?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_centers full type">
+
+```text
+{
+  id?: string | null,
+  weight?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="legal_entity full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sub_company full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`employments.list`
+
+Returns a list of employments of a given person. The employments are returned in sorted order, with the most recent employments appearing first.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.employments.list({ person_id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `person_id` | `string` | Yes | The identifier of the person. |
+| `limit` | `number` | No | The amount of resources to be returned per one request. It can range between 1 and 50, and the default is 10. |
+| `cursor` | `string` | No | The pagination cursor to navigate over to the next list of resources. If you pass a specific limit to your request, or you rely on the default value of the number of resources to be returned, then your subsequent call has to include the cursor in order to retrieve the next list of resources. If cursor is missing, the first page is returned. |
+| `id` | `string` | No | Filter results matching one or more provided employment ids. |
+| `updated_at` | `string` | No | Filter employments by updated date. |
+| `updated_at.gt` | `string` | No | Filter employments updated after the provided date. |
+| `updated_at.lt` | `string` | No | Filter employments updated before the provided date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[] \| null` | No | — |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | null,
+  position?: {
+    title?: string | null
+  } | null,
+  status?: string | null,
+  weekly_working_hours?: number | null,
+  full_time_weekly_working_hours?: number | null,
+  probation_end_date?: string | null,
+  employment_start_date?: string | null,
+  employment_end_date?: string | null,
+  type?: string | null,
+  contract_end_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  supervisor?: {
+    id?: string | null
+  } | null,
+  office?: {
+    id?: string | null
+  } | null,
+  org_units?: {
+    type?: string | null,
+    id?: string | null
+  }[] | null,
+  person?: {
+    id?: string | null
+  } | null,
+  termination?: {
+    termination_date?: string | null,
+    last_working_day?: string | null,
+    terminated_at?: string | null,
+    type?: string | null,
+    reason?: string | null
+  } | null,
+  cost_centers?: {
+    id?: string | null,
+    weight?: number | null
+  }[] | null,
+  legal_entity?: {
+    id?: string | null
+  } | null,
+  job?: {
+    id?: string | null
+  } | null,
+  sub_company?: {
+    id?: string | null
+  } | null,
+  _meta?: {
+    links?: Record<string, {
+      href?: string | null
+    }> | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`employments.update`
+
+- This endpoint enables the update of an Employment resource. - The endpoint requires the personio:persons:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.personio.api.employments.update({ person_id: 'id1234', employment_id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `person_id` | `string` | Yes | The ID of the target Person. |
+| `employment_id` | `string` | Yes | The ID of the target Employment. |
+| `supervisor` | `object \| null` | No | The `supervisor` object. |
+| `office` | `object \| null` | No | The `office` object. |
+| `org_units` | `object[] \| null` | No | All Org Units, i.e. department and team, that are to be associated with the Employment. |
+| `subcompany` | `object \| null` | No | — |
+| `legal_entity` | `object \| null` | No | — |
+| `job` | `object \| null` | No | The `job` to be associated with the Employment. |
+| `position` | `object \| null` | No | The `position` object. |
+| `status` | `ACTIVE \| INACTIVE \| ONBOARDING \| LEAVE` | No | Status of employment. |
+| `employment_start_date` | `string` | No | When the employment contract starts. |
+| `type` | `INTERNAL \| EXTERNAL` | No | The type of employment. |
+| `contract_end_date` | `string \| null` | No | When the employment contract ends, if the contract is for temporary employment. |
+| `probation_end_date` | `string \| null` | No | When the probation period ends. Only one of probation_period_length or probation_end_date should be set. |
+| `probation_period_length` | `number \| null` | No | Only one of probation_period_length or probation_end_date should be set. |
+| `weekly_working_hours` | `number \| null` | No | The number of hours worked weekly. |
+| `full_time_weekly_working_hours` | `number \| null` | No | The number of hours per week that is considered full time for the employment. |
+| `cost_centers` | `object[]` | No | The weight distribution of this employment between different cost centers, using percentages. |
+
+<AccordionGroup>
+<Accordion title="supervisor full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="office full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="org_units full type">
+
+```text
+{
+  type: string,
+  id: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subcompany full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="legal_entity full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="job full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="position full type">
+
+```text
+{
+  title: string
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_centers full type">
+
+```text
+{
+  id: string,
+  weight: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Personio accepted the call; it answered with no body. |
+
+
+
+---
+

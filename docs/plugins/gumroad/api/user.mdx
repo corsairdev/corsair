@@ -1,0 +1,262 @@
+---
+title: "Gumroad API: User"
+sidebarTitle: "User"
+description: "Gumroad API reference for User: 6 `gumroad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gumroad API reference](/plugins/gumroad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## customHtmlGet
+
+`user.customHtmlGet`
+
+Read the profile's custom HTML landing page plus a rendered fallback of the current storefront
+
+**Risk:** `read`
+
+```ts
+await corsair.gumroad.api.user.customHtmlGet({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `custom_html` | `string \| null` | No | — |
+| `rendered_html` | `string \| null` | No | — |
+| `has_landing_page` | `boolean \| null` | No | — |
+| `profile_url` | `string \| null` | No | — |
+
+
+
+---
+
+## customHtmlPreview
+
+`user.customHtmlPreview`
+
+Sanitize profile HTML and return the sanitized result without saving anything
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.user.customHtmlPreview({ custom_html: '<p>Hello</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_html` | `string` | Yes | The HTML to sanitize |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `custom_html` | `string \| null` | No | — |
+| `sanitization_report` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sanitization_report full type">
+
+```text
+{
+  removed_tags?: string[] | null,
+  removed_attributes?: string[] | null,
+  total_removed?: number | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customHtmlUpdate
+
+`user.customHtmlUpdate`
+
+Publish or clear the profile custom HTML landing page; the response carries a sanitization report and the previous HTML for rollback
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.user.customHtmlUpdate({ custom_html: '<p>Hello</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_html` | `string \| null` | Yes | The profile landing page HTML; null clears it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `custom_html` | `string \| null` | No | — |
+| `previous_custom_html` | `string \| null` | No | — |
+| `profile_url` | `string \| null` | No | — |
+| `sanitization_report` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sanitization_report full type">
+
+```text
+{
+  removed_tags?: string[] | null,
+  removed_attributes?: string[] | null,
+  total_removed?: number | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`user.get`
+
+Read the authenticated user's profile: name, bio, links and (with view_sales) email
+
+**Risk:** `read`
+
+```ts
+await corsair.gumroad.api.user.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  bio?: string | null,
+  name?: string | null,
+  twitter_handle?: string | null,
+  user_id?: string | null,
+  email?: string | null,
+  url?: string | null,
+  profile_picture_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refundPolicyGet
+
+`user.refundPolicyGet`
+
+Read the account-level refund policy
+
+**Risk:** `read`
+
+```ts
+await corsair.gumroad.api.user.refundPolicyGet({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `refund_policy` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="refund_policy full type">
+
+```text
+{
+  refund_period?: string | null,
+  title?: string | null,
+  fine_print?: string | null,
+  in_effect?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refundPolicyUpdate
+
+`user.refundPolicyUpdate`
+
+Update the account-level refund policy period and its fine print (max 3000 characters)
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.user.refundPolicyUpdate({ refund_period: '30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund_period` | `7 \| 14 \| 30 \| 183 \| none` | Yes | — |
+| `fine_print` | `string` | No | Send an empty value to clear it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `refund_policy` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="refund_policy full type">
+
+```text
+{
+  refund_period?: string | null,
+  title?: string | null,
+  fine_print?: string | null,
+  in_effect?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

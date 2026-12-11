@@ -1,0 +1,175 @@
+---
+title: "Phrase Strings API: Locale Downloads"
+sidebarTitle: "Locale Downloads"
+description: "Phrase Strings API reference for Locale Downloads: 2 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`localeDownloads.create`
+
+Prepare a locale for download in a specific file format.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.localeDownloads.create({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', locale_id: 'de', file_format: 'yml' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `locale_id` | `string` | Yes | Locale ID |
+| `file_format` | `string` | Yes | File format name. See the [format guide](https://support.phrase.com/hc/en-us/sections/6111343326364) for all supported file formats. |
+| `branch` | `string` | No | specify the branch to use |
+| `tags` | `string` | No | Limit results to keys tagged with a list of comma separated tag names. |
+| `include_empty_translations` | `boolean` | No | Indicates whether keys without translations should be included in the output as well. |
+| `exclude_empty_zero_forms` | `boolean` | No | Indicates whether zero forms should be included when empty in pluralized keys. |
+| `include_translated_keys` | `boolean` | No | Include translated keys in the locale file. Use in combination with include_empty_translations to obtain only untranslated keys. |
+| `keep_notranslate_tags` | `boolean` | No | Indicates whether [NOTRANSLATE] tags should be kept. |
+| `format_options` | `object` | No | Additional formatting and render options. See the [format guide](https://support.phrase.com/hc/en-us/sections/6111343326364) for a list of options available for each format. Pass format options as a JSON object with key-value pairs corresponding to the option name and value. For example, to include comments in a Gettext file, pass `{"include_comments": true}`. |
+| `encoding` | `string` | No | Enforces a specific encoding on the file contents. Valid options are "UTF-8", "UTF-16" and "ISO-8859-1". |
+| `include_unverified_translations` | `boolean` | No | if set to false unverified translations are excluded |
+| `use_last_reviewed_version` | `boolean` | No | If set to true the last reviewed version of a translation is used. This is only available if the review workflow is enabled for the project. |
+| `locale_ids` | `string[]` | No | Locale IDs or locale names |
+| `fallback_locale_id` | `string` | No | If a key has no translation in the locale being downloaded, the translation in the fallback locale will be used. Provide the ID of the locale that should be used as the fallback. Requires `include_empty_translations` to be set to `true` unless `fallback_for_unverified_translations` is also set to `true`. Mutually exclusive with `use_locale_fallback`. |
+| `use_locale_fallback` | `boolean` | No | If a key has no translation in the locale being downloaded, the translation in the fallback locale will be used. Fallback locale is defined in [locale's settings](/en/api/strings/locales/update-a-locale#body-fallback-locale-id). Requires `include_empty_translations` to be set to `true` unless `fallback_for_unverified_translations` is also set to `true`. Mutually exclusive with `fallback_locale_id`. |
+| `fallback_for_unverified_translations` | `boolean` | No | If set to `true`, translations in a non-final state are replaced by the fallback locale's translation at export time. In the simple workflow, "non-final" means `unverified`. In the review workflow, it additionally includes `translated` (awaiting review). No stored translations are modified. Requires `fallback_locale_id` or `use_locale_fallback` to be set; a `422` validation error is returned otherwise. |
+| `source_locale_id` | `string` | No | Provides the source language of a corresponding job as the source language of the generated locale file. This parameter will be ignored unless used in combination with a `tag` parameter indicating a specific job. |
+| `custom_metadata_filters` | `object` | No | Custom metadata filters. Provide the name of the metadata field and the value to filter by. Only keys with matching metadata will be included in the download. |
+| `translation_key_prefix` | `string` | No | Download all translation keys, and remove the specified prefix where possible. Warning: this may create duplicate key names if other keys share the same name after the prefix is removed. |
+| `filter_by_prefix` | `boolean` | No | Only download translation keys containing the prefix specified by `translation_key_prefix`, and remove that prefix from the generated file. Requires `translation_key_prefix` to be set. |
+| `updated_since` | `string` | No | Only include translations and keys that have been updated since the given date. The date must be in ISO 8601 format (e.g., `2023-01-01T00:00:00Z`). |
+
+<AccordionGroup>
+<Accordion title="format_options full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="custom_metadata_filters full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | The status of the download request. Possible values are `processing`, `completed`, and `error`. |
+| `result` | `object \| null` | No | — |
+| `params` | `object \| null` | No | The parameters of the download request. |
+| `error` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="params full type">
+
+```text
+{
+  file_format?: string | null,
+  locale_id?: string | null,
+  tags?: string | null,
+  branch?: string | null,
+  include_empty_translations?: boolean | null,
+  include_translated_keys?: boolean | null,
+  include_unverified_translations?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`localeDownloads.get`
+
+Show status of already started async locale download. If the download is finished, the download link will be returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.localeDownloads.get({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', locale_id: 'de', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `locale_id` | `string` | Yes | Locale ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | The status of the download request. Possible values are `processing`, `completed`, and `error`. |
+| `result` | `object \| null` | No | — |
+| `params` | `object \| null` | No | The parameters of the download request. |
+| `error` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="params full type">
+
+```text
+{
+  file_format?: string | null,
+  locale_id?: string | null,
+  tags?: string | null,
+  branch?: string | null,
+  include_empty_translations?: boolean | null,
+  include_translated_keys?: boolean | null,
+  include_unverified_translations?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

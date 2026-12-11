@@ -1,0 +1,87 @@
+---
+title: "Wistia API: Bulk Actions"
+sidebarTitle: "Bulk Actions"
+description: "Wistia API reference for Bulk Actions: 1 `wistia.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## submit
+
+`bulkActions.submit`
+
+Submits a batch of up to 1000 create, update, delete, move, add_tags, archive, and generate actions to be processed asynchronously.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.bulkActions.submit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[]` | No | An array of actions to process, one per record. Maximum 1000 actions per request, and the request body must stay under 2 MB -- whichever limit is reached first. An oversized body is rejected with a `413` and no action in it runs. Each action specifies an operation (create, update, delete, move, add_tags, or archive), a resource type, and the relevant payload or record ID. Actions run independently, so one request can mix operations and resource types, but no action can depend on another's result. Provide exactly one of `actions` or `job`; a request carrying both is rejected. Use `job` instead when every record takes the same payload. |
+| `job` | `object` | No | One change applied to many records, named by a parent (`scope`) or listed explicitly (`ids`). The server resolves the target and runs one action per record, so a folder of 400 media takes one job rather than 400 actions. Provide exactly one of `job` or `actions`; a request carrying both is rejected. A `scope` resolves to exactly what the matching list endpoint returns for that parent, including its defaults -- so a `folder` scope on `media` reaches media in that folder's subfolders, but not media already archived out of it. A job resolves to at most 5000 records. Beyond that it is rejected rather than truncated, so a job never silently acts on part of the set you named -- narrow the scope, or send the records as an actions array. Cannot be used with `create`, which has no record to address, and is not available to external contacts. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  operation: create | update | delete | move | add_tags | archive | generate,
+  resource_type: media | folder | subfolder | channel | channel_episode | captions | text_translation | media_speaker | customization_access | customization_accessibility | customization_appearance | customization_chapters | customization_engagement | customization_lead_capture | customization_playback | customization_related_media | customization_sharing | customization_thumbnail,
+  id?: string,
+  payload?: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="job full type">
+
+```text
+{
+  operation: update | delete | move | add_tags | archive | generate,
+  resource_type: media | folder | subfolder | channel | channel_episode | captions | text_translation | customization_access | customization_accessibility | customization_appearance | customization_chapters | customization_engagement | customization_lead_capture | customization_playback | customization_related_media | customization_sharing | customization_thumbnail,
+  scope?: {
+    type: account | folder | subfolder | channel | media,
+    id?: string
+  },
+  ids?: string[],
+  payload?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A confirmation message that the background job has been queued. |
+| `background_job_status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="background_job_status full type">
+
+```text
+{
+  id?: number | null,
+  hashed_id?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

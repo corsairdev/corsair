@@ -1,0 +1,103 @@
+---
+title: "Procore API: Budget Import"
+sidebarTitle: "Budget Import"
+description: "Procore API reference for Budget Import: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadDirectEntryTemplate
+
+`budgetImport.downloadDirectEntryTemplate`
+
+Download Direct Entry Import Template. Download an Excel template for importing direct entry values for a specific budget column. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetImport.downloadDirectEntryTemplate({ company_id: '8', project_id: '6778', budget_column_id: '229133' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `budget_column_id` | `string` | Yes | ID of the budget column to generate the direct entry import template for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## importDirectEntryColumn
+
+`budgetImport.importDirectEntryColumn`
+
+Import Direct Entry Column. Import direct entry values for a specific budget column from an Excel file. Procore marks this endpoint beta. Needs approval: its action (import) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.budgetImport.importDirectEntryColumn({
+	company_id: '8',
+	project_id: '6778',
+	file: { base64: 'JVBERi0xLjQK', contentType: 'application/pdf', filename: 'file.pdf' },
+	budget_column_id: '229133',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `file` | `string \| object \| custom` | Yes | Excel file containing direct entry data to import |
+| `budget_column_id` | `string` | Yes | ID of the budget column to import direct entry values for |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+

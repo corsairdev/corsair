@@ -1,0 +1,454 @@
+---
+title: "Notion API: Data Sources"
+sidebarTitle: "Data Sources"
+description: "Notion API reference for Data Sources: 7 `notion.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Notion API reference](/plugins/notion/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dataSources.create`
+
+Create a data source in an existing database.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.dataSources.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `object` | Yes | — |
+| `properties` | `Record<string, any>` | Yes | — |
+| `title` | `object[]` | No | — |
+| `icon` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  database_id: string,
+  type?: database_id
+}
+```
+</Accordion>
+
+<Accordion title="title full type">
+
+```text
+(
+  {
+    type?: text,
+    text: {
+      content: string,
+      link?: {
+        url: string
+      } | null
+    }
+  } | {
+    type?: mention,
+    mention: Record<string, any>
+  } | {
+    type?: equation,
+    equation: {
+      expression: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `data_source` | Yes | — |
+| `id` | `string` | Yes | — |
+| `properties` | `Record<string, any>` | No | — |
+| `title` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="title full type">
+
+```text
+{
+  type: string,
+  plain_text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPage
+
+`dataSources.createPage`
+
+Create a row with properties matching the selected data source.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.dataSources.createPage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_id` | `string` | Yes | — |
+| `properties` | `Record<string, any>` | Yes | — |
+| `children` | `Record<string, any>[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `page` | Yes | — |
+| `id` | `string` | Yes | — |
+| `properties` | `Record<string, any>` | No | — |
+
+
+
+---
+
+## get
+
+`dataSources.get`
+
+Retrieve a data source and its property schema.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.dataSources.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `data_source` | Yes | — |
+| `id` | `string` | Yes | — |
+| `properties` | `Record<string, any>` | No | — |
+| `title` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="title full type">
+
+```text
+{
+  type: string,
+  plain_text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`dataSources.listTemplates`
+
+List page templates for a data source.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.dataSources.listTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_id` | `string` | Yes | — |
+| `start_cursor` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+| `templates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id: string,
+  name: string,
+  is_default: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`dataSources.query`
+
+Query rows with filters, sorting and pagination. filter_properties limits which page properties are returned. Omitting it returns only the title on Notion API 2026-12-01.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.dataSources.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_id` | `string` | Yes | — |
+| `start_cursor` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `filter` | `Record<string, any>` | No | — |
+| `sorts` | `object[]` | No | — |
+| `filter_properties` | `string[]` | No | — |
+| `result_type` | `page \| data_source` | No | — |
+| `archive_status` | `active \| archived \| all` | No | — |
+
+<AccordionGroup>
+<Accordion title="sorts full type">
+
+```text
+(
+  {
+    timestamp: created_time | last_edited_time,
+    direction: ascending | descending
+  } | {
+    property: string,
+    direction: ascending | descending
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `results` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    object: page,
+    id: string,
+    properties?: Record<string, any>
+  } | {
+    object: data_source,
+    id: string,
+    properties?: Record<string, any>,
+    title?: {
+      type: string,
+      plain_text?: string
+    }[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`dataSources.search`
+
+Find accessible data sources by title, with cursor pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.dataSources.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `query` | `string` | No | — |
+| `sort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  timestamp: last_edited_time,
+  direction: ascending | descending
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `results` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object: data_source,
+  id: string,
+  properties?: Record<string, any>,
+  title?: {
+    type: string,
+    plain_text?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dataSources.update`
+
+Change a data source schema, move it, or send it to trash. Removing a property can discard stored values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.notion.api.dataSources.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_id` | `string` | Yes | — |
+| `title` | `object[]` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `icon` | `Record<string, any> \| null` | No | — |
+| `in_trash` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="title full type">
+
+```text
+(
+  {
+    type?: text,
+    text: {
+      content: string,
+      link?: {
+        url: string
+      } | null
+    }
+  } | {
+    type?: mention,
+    mention: Record<string, any>
+  } | {
+    type?: equation,
+    equation: {
+      expression: string
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  database_id: string,
+  type?: database_id
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `data_source` | Yes | — |
+| `id` | `string` | Yes | — |
+| `properties` | `Record<string, any>` | No | — |
+| `title` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="title full type">
+
+```text
+{
+  type: string,
+  plain_text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

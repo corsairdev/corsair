@@ -1,0 +1,761 @@
+---
+title: "Mailgun API: Mailing Lists"
+sidebarTitle: "Mailing Lists"
+description: "Mailgun API reference for Mailing Lists: 14 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## lists.create
+
+`mailingLists.lists.create`
+
+Create a mailing list.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.mailingLists.lists.create({ address: 'foo@bar.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | A valid email address for the mailing list, e.g. developers@mailgun.net, or Developers &lt;devs@mg.net&gt; |
+| `name` | `string` | No | Mailing list name, e.g. Developers |
+| `description` | `string` | No | A description |
+| `access_level` | `string` | No | List access level, one of: readonly, members, everyone. Defaults to readonly |
+| `reply_preference` | `string` | No | Set where replies should go: list or sender. Defaults to list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  address?: string | null,
+  name?: string | null,
+  description?: string | null,
+  access_level?: string | null,
+  reply_preference?: string | null,
+  created_at?: string | null,
+  members_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lists.delete
+
+`mailingLists.lists.delete`
+
+Delete a mailing list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.mailingLists.lists.delete({ list_address: 'subscribers@mg.northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_address` | `string` | Yes | The mailing list's address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | The email address of the mailing list |
+| `message` | `string \| null` | No | Success message |
+
+
+
+---
+
+## lists.get
+
+`mailingLists.lists.get`
+
+Get a mailing list by address.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.mailingLists.lists.get({ list_address: 'subscribers@mg.northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_address` | `string` | Yes | The mailing list's address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  address?: string | null,
+  name?: string | null,
+  description?: string | null,
+  access_level?: string | null,
+  reply_preference?: string | null,
+  created_at?: string | null,
+  members_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lists.list
+
+`mailingLists.lists.list`
+
+Get mailing lists (GET /v3/lists).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.mailingLists.lists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | Set limit for the list length returned. Defaults to 100. |
+| `skip` | `string` | No | Skip the first n values in the list. Defaults to 0. |
+| `address` | `string` | No | Filter mailing lists matching a specific address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  address?: string | null,
+  name?: string | null,
+  description?: string | null,
+  access_level?: string | null,
+  reply_preference?: string | null,
+  created_at?: string | null,
+  members_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lists.update
+
+`mailingLists.lists.update`
+
+Update a mailing list.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.mailingLists.lists.update({ list_address: 'subscribers@mg.northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_address` | `string` | Yes | The mailing list's address |
+| `address` | `string` | No | The new mailing list address. |
+| `description` | `string` | No | — |
+| `name` | `string` | No | — |
+| `access_level` | `string` | No | One of: readonly, members, everyone. Defaults to readonly. |
+| `reply_reference` | `string` | No | Set where replies should go. Can be list or sender. Defaults to list. |
+| `list-id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Success message |
+| `list` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  address?: string | null,
+  name?: string | null,
+  description?: string | null,
+  access_level?: string | null,
+  reply_preference?: string | null,
+  created_at?: string | null,
+  members_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## members.create
+
+`mailingLists.members.create`
+
+Create a mailing list member.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.mailingLists.members.create({ list_address: 'subscribers@mg.northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_address` | `string` | Yes | The mailing list's address |
+| `address` | `string` | No | Valid email address specification. |
+| `name` | `string` | No | An optional member name. |
+| `vars` | `object` | No | JSON-encoded dictionary string with arbitrary parameters. |
+| `subscribed` | `boolean` | No | Set the member as subscribed or not. Defaults to true. |
+| `upsert` | `boolean` | No | Set to True to update member if present, False to raise error in case of a duplicate member. Defaults to false. |
+
+<AccordionGroup>
+<Accordion title="vars full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `object \| null` | No | — |
+| `message` | `string \| null` | No | Success message |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  address?: string | null,
+  name?: string | null,
+  vars?: {
+  } | null,
+  subscribed?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## members.delete
+
+`mailingLists.members.delete`
+
+Delete a member (DELETE /v3/lists/&#123;list_address&#125;/members/&#123;member_address&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.mailingLists.members.delete({ list_address: 'subscribers@mg.northwind.test', member_address: 'ada@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_address` | `string` | Yes | The mailing list's address |
+| `member_address` | `string` | Yes | The member's address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  address?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## members.get
+
+`mailingLists.members.get`
+
+Get a member (GET /v3/lists/&#123;list_address&#125;/members/&#123;member_address&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.mailingLists.members.get({ list_address: 'subscribers@mg.northwind.test', member_address: 'ada@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_address` | `string` | Yes | The mailing list's address |
+| `member_address` | `string` | Yes | The member's address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | The email address of the mailing list |
+| `name` | `string \| null` | No | The name of the mailing list |
+| `vars` | `object \| null` | No | A JSON-encoded dictionary string with arbitrary parameters, e.g. &#123;"gender":"female","age":27&#125; |
+| `subscribed` | `boolean \| null` | No | Whether the member is subscribed or not |
+
+<AccordionGroup>
+<Accordion title="vars full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## members.list
+
+`mailingLists.members.list`
+
+Get mailing lists members.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.mailingLists.members.list({ list_address: 'subscribers@mg.northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | No | A valid email address specification. |
+| `subscribed` | `boolean` | No | Filtering list on whether the member is subscribed or not. |
+| `limit` | `number` | No | Maximum number of records to return. Max is 100. Defaults to 100. |
+| `skip` | `number` | No | — |
+| `list_address` | `string` | Yes | The mailing list's address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | Total number of members in the mailing list |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  address?: string | null,
+  name?: string | null,
+  vars?: {
+  } | null,
+  subscribed?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## members.update
+
+`mailingLists.members.update`
+
+Update a mailing list member.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.mailingLists.members.update({ list_address: 'subscribers@mg.northwind.test', member_address: 'ada@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_address` | `string` | Yes | The mailing list's address |
+| `member_address` | `string` | Yes | The member's address |
+| `address` | `string` | No | A valid email address specification. |
+| `name` | `string` | No | An optional member name. |
+| `vars` | `object` | No | JSON-encoded dictionary string with arbitrary parameters. |
+| `subscribed` | `boolean` | No | Set the member to subscribed or not. Defaults to True. |
+
+<AccordionGroup>
+<Accordion title="vars full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `object \| null` | No | — |
+| `message` | `string \| null` | No | Success message |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  address?: string | null,
+  name?: string | null,
+  vars?: {
+  } | null,
+  subscribed?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## membersCsv.create
+
+`mailingLists.membersCsv.create`
+
+Bulk upload members to a mailing list (CSV).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.mailingLists.membersCsv.create({
+	list_address: 'subscribers@mg.northwind.test',
+	members: { base64: 'YWRkcmVzcyxuYW1lCmFkYUBub3J0aHdpbmQudGVzdCxBZGEgTG92ZWxhY2UK', filename: 'members.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_address` | `string` | Yes | The mailing list's address |
+| `subscribed` | `boolean` | No | — |
+| `upsert` | `boolean` | No | — |
+| `members` | `string \| object \| custom` | No | CSV file to upload |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object \| null` | No | — |
+| `task-id` | `string \| null` | No | Unique identifier for the background upload task |
+| `message` | `string \| null` | No | Success message |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  address?: string | null,
+  name?: string | null,
+  description?: string | null,
+  access_level?: string | null,
+  reply_preference?: string | null,
+  created_at?: string | null,
+  members_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## membersJson.create
+
+`mailingLists.membersJson.create`
+
+Bulk upload members to a mailing list (JSON).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.mailingLists.membersJson.create({ list_address: 'subscribers@mg.northwind.test', members: '["ada@northwind.test"]' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_address` | `string` | Yes | The mailing list's address |
+| `members` | `string \| string[] \| object[]` | Yes | Mailing list recipients in JSON array format. Can be, either, an array of string addresses or an array of ListMemberRequest JSON objects. |
+| `upsert` | `boolean` | No | If true, an existing member will be updated. Defaults to false. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+string | string[] | {
+  name?: string,
+  address?: string,
+  subscribed?: boolean,
+  vars?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object \| null` | No | — |
+| `task-id` | `string \| null` | No | Unique identifier for the background upload task |
+| `message` | `string \| null` | No | Success message |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  address?: string | null,
+  name?: string | null,
+  description?: string | null,
+  access_level?: string | null,
+  reply_preference?: string | null,
+  created_at?: string | null,
+  members_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## membersPages.list
+
+`mailingLists.membersPages.list`
+
+Get members by page (GET /v3/lists/&#123;list_address&#125;/members/pages).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.mailingLists.membersPages.list({ list_address: 'subscribers@mg.northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribed` | `boolean` | No | Filtering list on whether the member is subscribed or not. |
+| `limit` | `number` | No | Set limit for the list length returned. Defaults to 100. |
+| `address` | `string` | No | Use as pivot for pagination. |
+| `page` | `string` | No | Could be either: first, last, next or prev |
+| `list_address` | `string` | Yes | The mailing list's address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null,
+  last?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  address?: string | null,
+  name?: string | null,
+  vars?: {
+  } | null,
+  subscribed?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pages.list
+
+`mailingLists.pages.list`
+
+Get mailing lists by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.mailingLists.pages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Set limit for the list length returned. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null,
+  previous?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  address?: string | null,
+  name?: string | null,
+  description?: string | null,
+  access_level?: string | null,
+  reply_preference?: string | null,
+  created_at?: string | null,
+  members_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

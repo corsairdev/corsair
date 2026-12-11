@@ -1,0 +1,133 @@
+---
+title: "Mercury API: Events"
+sidebarTitle: "Events"
+description: "Mercury API reference for Events: 2 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`events.get`
+
+Get event by ID. Mercury GET /api/v1/events/&#123;eventId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.events.get({ eventId: 'c1cbb946-647c-5bdb-8559-279a248ef901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | ID for the API event |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changedPaths` | `string[] \| null` | No | List of JSON paths that were modified in this event |
+| `id` | `string \| null` | No | ID for the API event |
+| `mergePatch` | `object \| null` | No | JSON object containing the fields that were changed and their new values |
+| `occurredAt` | `string \| null` | No | — |
+| `operationType` | `string \| null` | No | — |
+| `previousValues` | `object \| null` | No | JSON object containing the fields that were changed and their previous values before the update |
+| `resourceId` | `string \| null` | No | — |
+| `resourceType` | `string \| null` | No | — |
+| `resourceVersion` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mergePatch full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="previousValues full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+Get all events. Mercury GET /api/v1/events.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_after` | `string` | No | The ID of the event to start the page after (exclusive). When provided, results will begin with the event immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the event to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+| `resourceType` | `transaction \| checkingAccount \| savingsAccount \| treasuryAccount \| investmentAccount \| creditAccount \| approvalRequest` | No | — |
+| `resourceId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | List of events in the current page |
+| `page` | `object \| null` | No | Pagination information including cursors for navigating to next/previous pages |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  changedPaths?: string[] | null,
+  id?: string | null,
+  mergePatch?: {
+  } | null,
+  occurredAt?: string | null,
+  operationType?: string | null,
+  previousValues?: {
+  } | null | null,
+  resourceId?: string | null,
+  resourceType?: string | null,
+  resourceVersion?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

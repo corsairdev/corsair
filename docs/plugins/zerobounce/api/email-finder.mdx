@@ -1,0 +1,51 @@
+---
+title: "ZeroBounce API: Email Finder"
+sidebarTitle: "Email Finder"
+description: "ZeroBounce API reference for Email Finder: 1 `zerobounce.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [ZeroBounce API reference](/plugins/zerobounce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## find
+
+`emailFinder.find`
+
+Find a person’s email address from their first name (plus optional middle and last name) and their company’s domain or name. Answers the address and a confidence (high, medium, low), or a failure_reason when nothing was found. A hit spends 20 credits or one Email Finder query; a miss spends nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.emailFinder.find({ domain: 'example.com', first_name: 'John', last_name: 'Doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | The email domain, such as `example.com`. |
+| `company_name` | `string` | No | The company name, when you do not know its domain. |
+| `first_name` | `string` | Yes | The person’s first name. |
+| `middle_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+
+Give `domain` or `company_name`. When nothing is found, `failure_reason` says why and no credits are spent.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | The address found, if any. |
+| `email_confidence` | `string \| null` | No | `high`, `medium` or `low`. |
+| `domain` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `did_you_mean` | `string \| null` | No | — |
+| `failure_reason` | `string \| null` | No | Set when nothing was found, such as `NO_DATA_FOR_THIS_DOMAIN` or `FREE_DOMAIN_ERROR`. No credits are spent then. |
+
+
+
+---
+

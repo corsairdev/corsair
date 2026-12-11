@@ -1,0 +1,457 @@
+---
+title: "Microsoft Advertising API: Uet Tags"
+sidebarTitle: "Uet Tags"
+description: "Microsoft Advertising API reference for Uet Tags: 4 `microsoftadvertising.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Advertising API reference](/plugins/microsoftadvertising/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`uetTags.add`
+
+Adds new Universal Event Tracking (UET) tags that you can add to your website to allow Microsoft Advertising to collect actions people take on your website. After you create a UET tag, the next step is to add the UET tag tracking code to your website. We recommend that you, or your website administrator, add it to your entire website in either the head or body sections.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftadvertising.api.uetTags.add({
+	UetTags: [{ Name: 'contoso.com storewide tag', Description: 'Universal Event Tracking for contoso.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `UetTags` | `object[] \| null` | No | An array of UetTag objects to add to the customer's shared UET tag library. The customer is determined by the required *CustomerId* header element. |
+
+<AccordionGroup>
+<Accordion title="UetTags full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    Description?: string | null,
+    TrackingScript?: string | null,
+    TrackingNoScript?: string | null,
+    TrackingStatus?: Unverified | Active | Inactive | null,
+    CustomerShare?: {
+      OwnerCustomerId?: string | null,
+      CustomerAccountShares?: (
+        {
+          CustomerId?: string | null,
+          AccountId?: string | null,
+          Associations?: (
+            {
+              UsageType?: string | null,
+              AssociationCount?: string | null
+            } | null
+          )[] | null
+        } | null
+      )[] | null
+    } | null,
+    Industry?: AdultGambling | Autos | B2BServices | B2CServices | CPG | CareersEducation | CommunitySocialCharitableGroups | Entertainment | FinancialServicesInsurance | Government | HealthWellness | RealEstate | RestaurantsFood | Retail | ScienceSocialScienceOthers | TechnologyTelecommunications | TravelTransportation | Other | Unknown | null,
+    Id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UetTags` | `object[] \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="UetTags full type">
+
+```text
+(
+  {
+    Name?: string | null | null,
+    Description?: string | null | null,
+    TrackingScript?: string | null | null,
+    TrackingNoScript?: string | null | null,
+    TrackingStatus?: string | null | null,
+    CustomerShare?: {
+      OwnerCustomerId?: string | null | null,
+      CustomerAccountShares?: (
+        {
+          CustomerId?: string | null | null,
+          AccountId?: string | null | null,
+          Associations?: (
+            {
+              UsageType?: string | null | null,
+              AssociationCount?: string | null | null
+            } | null
+          )[] | null | null
+        } | null
+      )[] | null | null
+    } | null | null,
+    Industry?: string | null | null,
+    Id?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAuthKey
+
+`uetTags.getAuthKey`
+
+Gets an authentication key for a UET (Universal Event Tracking) tag. The key is used to authenticate server-side UET events sent through the Conversions API (CAPI). If a key already exists for the tag, it's returned. If not, a new key is generated and stored.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.uetTags.getAuthKey({ UetTagId: '121827959' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `UetTagId` | `string \| null` | No | The unique identifier of the UET tag used to retrieve or generate an authentication key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UetTagAuthKey` | `string \| null \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByIds
+
+`uetTags.listByIds`
+
+Gets the specified Universal Event Tracking (UET) tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.uetTags.listByIds({
+	ReturnAdditionalFields: 'Industry',
+	TagIds: ['260987650'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `ReturnAdditionalFields` | `string \| null` | No | The list of additional properties that you want included within each returned *UetTag* object. |
+| `TagIds` | `string[] \| null` | No | A maximum of 100 identifiers of the UET tags that you want to get. If *TagIds* is null or empty, then you are effectively requesting all UET tags that are available for the customer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UetTags` | `object[] \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="UetTags full type">
+
+```text
+(
+  {
+    Name?: string | null | null,
+    Description?: string | null | null,
+    TrackingScript?: string | null | null,
+    TrackingNoScript?: string | null | null,
+    TrackingStatus?: string | null | null,
+    CustomerShare?: {
+      OwnerCustomerId?: string | null | null,
+      CustomerAccountShares?: (
+        {
+          CustomerId?: string | null | null,
+          AccountId?: string | null | null,
+          Associations?: (
+            {
+              UsageType?: string | null | null,
+              AssociationCount?: string | null | null
+            } | null
+          )[] | null | null
+        } | null
+      )[] | null | null
+    } | null | null,
+    Industry?: string | null | null,
+    Id?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`uetTags.update`
+
+Updates the specified Universal Event Tracking (UET) tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftadvertising.api.uetTags.update({
+	UetTags: [{ Id: '121827959' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `UetTags` | `object[] \| null` | No | An array of UetTag objects to update within the customer's shared UET tag library. You can update a maximum of 100 UET tags in a single call. |
+
+<AccordionGroup>
+<Accordion title="UetTags full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    Description?: string | null,
+    TrackingScript?: string | null,
+    TrackingNoScript?: string | null,
+    TrackingStatus?: Unverified | Active | Inactive | null,
+    CustomerShare?: {
+      OwnerCustomerId?: string | null,
+      CustomerAccountShares?: (
+        {
+          CustomerId?: string | null,
+          AccountId?: string | null,
+          Associations?: (
+            {
+              UsageType?: string | null,
+              AssociationCount?: string | null
+            } | null
+          )[] | null
+        } | null
+      )[] | null
+    } | null,
+    Industry?: AdultGambling | Autos | B2BServices | B2CServices | CPG | CareersEducation | CommunitySocialCharitableGroups | Entertainment | FinancialServicesInsurance | Government | HealthWellness | RealEstate | RestaurantsFood | Retail | ScienceSocialScienceOthers | TechnologyTelecommunications | TravelTransportation | Other | Unknown | null,
+    Id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

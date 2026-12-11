@@ -1,0 +1,316 @@
+---
+title: "SendFox API: Transactional"
+sidebarTitle: "Transactional"
+description: "SendFox API reference for Transactional: 4 `sendfox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SendFox API reference](/plugins/sendfox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transactional.get`
+
+Get an email
+
+**Risk:** `read`
+
+```ts
+await corsair.sendfox.api.transactional.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+GET /transactional/emails/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Opaque message id (`tm_` and 24 hex characters). Store it as a string; it is random, not sequential. |
+| `status` | `string \| null` | No | — |
+| `mode` | `string \| null` | No | test for messages to the sandbox test addresses, which never reach a mailbox and are never counted. |
+| `from` | `string \| null` | No | — |
+| `to` | `string[] \| null` | No | — |
+| `cc` | `string[] \| null` | No | — |
+| `bcc` | `string[] \| null` | No | — |
+| `reply_to` | `string \| null \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `tag` | `string \| null \| null` | No | — |
+| `headers` | `Record<string, any> \| null` | No | The custom headers the email was sent with; `{}` when there were none. |
+| `attachments` | `object[] \| null` | No | Only on `GET /transactional/emails/{id}`. The files sent with the email (never their content). |
+| `idempotency_key` | `string \| null \| null` | No | — |
+| `failure` | `object \| null` | No | — |
+| `accepted_at` | `string \| null` | No | — |
+| `sent_at` | `string \| null \| null` | No | — |
+| `delivered_at` | `string \| null \| null` | No | — |
+| `failed_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `events` | `object[] \| null` | No | Present on GET /transactional/emails/&#123;id&#125; only. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename?: string | null,
+  content_type?: string | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failure full type">
+
+```text
+{
+  name?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  event?: string | null,
+  occurred_at?: string | null,
+  reason?: string | null | null,
+  status?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactional.list`
+
+List emails
+
+**Risk:** `read`
+
+```ts
+await corsair.sendfox.api.transactional.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `queued \| sent \| delivered \| bounced \| complained \| failed \| suppressed` | No | — |
+| `tag` | `string` | No | — |
+| `to` | `string` | No | Exact match on the first `to` address. |
+| `mode` | `live \| test` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+GET /transactional/emails
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  mode?: string | null,
+  from?: string | null,
+  to?: string[] | null,
+  cc?: string[] | null,
+  bcc?: string[] | null,
+  reply_to?: string | null | null,
+  subject?: string | null,
+  tag?: string | null | null,
+  headers?: Record<string, any> | null,
+  attachments?: {
+    filename?: string | null,
+    content_type?: string | null,
+    size?: number | null
+  }[] | null,
+  idempotency_key?: string | null | null,
+  failure?: {
+    name?: string | null,
+    message?: string | null
+  } | null,
+  accepted_at?: string | null,
+  sent_at?: string | null | null,
+  delivered_at?: string | null | null,
+  failed_at?: string | null | null,
+  created_at?: string | null,
+  events?: {
+    event?: string | null,
+    occurred_at?: string | null,
+    reason?: string | null | null,
+    status?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`transactional.send`
+
+Send one transactional email (up to 10 addresses across to, cc and bcc). The sandbox sender onboarding@sendfoxmail.com only delivers to the account's own addresses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendfox.api.transactional.send({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `from` | `string` | Yes | Sender. Either an address or a display name followed by one in angle brackets. The domain must be plain ASCII (for an internationalized domain, use its punycode form, starting xn--) and verified under Account &gt; Domains (a subdomain of a verified domain also works), or be the sandbox sender `onboa... |
+| `to` | `string[]` | Yes | 1 to 10 addresses. to, cc and bcc together may hold at most 10, and every address counts as one email against your plan's sends, so a message to three people uses three. |
+| `cc` | `string[]` | No | — |
+| `bcc` | `string[]` | No | At most 2 addresses; counts toward the 10-address total. |
+| `reply_to` | `string \| null` | No | — |
+| `subject` | `string` | Yes | — |
+| `html` | `string` | No | HTML body, at most 500 KB (UTF-8 bytes). Send html, text, or both. |
+| `text` | `string` | No | Plain-text body, at most 100 KB (UTF-8 bytes). Send html, text, or both. |
+| `tag` | `string \| null` | No | A label for grouping in the dashboard, for per-tag open/click tracking switches, and for per-tag alerts. Lowercase letters, digits, dots, dashes and underscores. Messages without a tag are grouped by subject. Tags that look like authentication mail (`login_code`, `password_reset`, `otp`, ...) can... |
+| `headers` | `Record<string, any> \| null` | No | Custom headers, at most 20, as `{"Name": "value"}`. Allowed: `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id`, `X-Entity-Ref-ID`, `References`, `In-Reply-To`, and any other `X-*` header except `X-SendFox-*` and `X-SG-*`. Headers SendFox or SendGrid set (`From`, `To`, `Cc`, `Bcc`, `Reply-To`... |
+| `attachments` | `object[] \| null` | No | Files to attach, at most 10 and 5 MB in total once decoded. Each is `{filename, content, content_type?}` with `content` the file in base64 (line breaks are fine). `content_type` is guessed from the extension when omitted and may carry parameters, like `text/calendar; method=REQUEST` for a calenda... |
+
+POST /transactional/emails
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  content: string,
+  content_type?: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## sendBatch
+
+`transactional.sendBatch`
+
+Send a batch of emails
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendfox.api.transactional.sendBatch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `emails` | `object[]` | Yes | 1 to 100 emails. Each item takes the same fields as `POST /transactional/emails` plus an optional `idempotency_key`. The `html` and `text` of all items together may total at most 5 MB. |
+
+POST /transactional/emails/batch
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  from: string,
+  to: string[],
+  cc?: string[],
+  bcc?: string[],
+  reply_to?: string | null,
+  subject: string,
+  html?: string,
+  text?: string,
+  tag?: string | null,
+  headers?: Record<string, any> | null,
+  attachments?: {
+    filename: string,
+    content: string,
+    content_type?: string
+  }[] | null,
+  idempotency_key?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  index?: number | null,
+  id?: string | null,
+  status?: string | null,
+  replayed?: boolean | null,
+  error?: {
+    status?: number | null,
+    name?: string | null,
+    message?: string | null,
+    fix?: string | null,
+    link?: string | null,
+    errors?: Record<string, any> | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
