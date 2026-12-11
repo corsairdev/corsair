@@ -126,7 +126,9 @@ it('scrubs embedded addresses and point coordinates in webhook strings', async (
 		payload: {
 			vehicle_id: 42,
 			location: 'POINT (-84.468697 33.739286)',
-			note: 'Contact operator@example.com',
+			address: '100 Example Lane',
+			address_components: { locality: 'Mock City' },
+			note: 'Contact operator@example.com or (415) 555-0132',
 		},
 	};
 	const result = await fleetioWebhooks.events.received.handler(
@@ -138,8 +140,9 @@ it('scrubs embedded addresses and point coordinates in webhook strings', async (
 			payload: {
 				vehicle_id: 42,
 				location: '[REDACTED]',
-				note: 'Contact [REDACTED]',
+				note: 'Contact [REDACTED] or [REDACTED]',
 			},
 		},
 	});
+	expect(JSON.stringify(result.data)).not.toMatch(/100 Example Lane|Mock City/);
 });

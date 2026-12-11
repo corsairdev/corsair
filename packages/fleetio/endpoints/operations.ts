@@ -93,6 +93,7 @@ function appendQuery(
 ) {
 	if (Array.isArray(value)) {
 		if (typeof join === 'string') query.append(name, value.join(join));
+		else if (name.startsWith('filter[')) query.append(name, value.join(','));
 		else for (const item of value) appendQuery(query, name, item);
 	} else if (value !== null && typeof value === 'object') {
 		for (const [key, field] of Object.entries(value))

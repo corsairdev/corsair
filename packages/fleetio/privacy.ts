@@ -5,10 +5,9 @@ const CREDENTIAL =
 const FINANCIAL_ID =
 	/^(?:(?:employee|employer|federal|national|bank|primary|secondary)*)(?:ssn|socialsecurity(?:number)?|(?:federal)?(?:employer)?identificationnumber|(?:bank)?(?:account|routing|routingtransit)(?:number|no)|aba(?:number)?|iban|(?:ein|tin|taxid)(?:number)?|passport(?:id|number)?|nationalid(?:number)?|driverslicense(?:number)?|accountnumberunmasked|driverlicensenumber|lat|lon|lng|latitude|longitude|polygoncoordinatesraw)$/i;
 const CONTACT_FIELD =
-	/(?:email|phone|pager|addressline|streetaddress|postaladdress|latitude|longitude)/i;
-const EMAIL_VALUE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
+	/(?:email|phone|pager|addressline|streetaddress|postaladdress|latitude|longitude)|^address(?:components)?$/i;
 const CONTACT_VALUE =
-	/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|(?<![\d-])(?:\+1[ .-]?)?(?:\(\d{3}\)[ .-]?|\d{3}[ .-]?)\d{3}[ .-]?\d{4}(?![\d-])|\b\d{3}-\d{2}-\d{4}\b/gi;
+	/\b[A-Z0-9._%+-]{1,64}@[A-Z0-9.-]{1,253}\.[A-Z]{2,63}\b|(?<![\d-])(?:\+1[ .-]?)?(?:\(\d{3}\)[ .-]?|\d{3}[ .-]?)\d{3}[ .-]?\d{4}(?![\d-])|\b\d{3}-\d{2}-\d{4}\b/gi;
 const SIGNED_LINK =
 	/https?:\/\/[^\s"'<>]+[?&](?:x-amz-[\w-]+|sig(?:nature)?|(?:access_)?token|access_key|secret|password|key)=\S+/gi;
 
@@ -40,7 +39,7 @@ export function maskOutput(
 		const sanitized = value.replace(SIGNED_LINK, REDACTED);
 		return webhook
 			? sanitized
-					.replace(EMAIL_VALUE, REDACTED)
+					.replace(CONTACT_VALUE, REDACTED)
 					.replace(
 						/\bPOINT\s*\(\s*-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s*\)/gi,
 						REDACTED,

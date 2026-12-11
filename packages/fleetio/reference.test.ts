@@ -279,3 +279,16 @@ it('uses configured credentials with an empty database and prefers saved credent
 		db.cleanup();
 	}
 });
+
+it('sends multiple nested Fleetio filter values as one comma-separated parameter', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ records: [] }));
+	await client().fleetio.api.imports.list({
+		filter: { status: { include: ['pending', 'completed'] } },
+	});
+	const query = new URL(String(fetch.mock.calls[0]?.[0])).searchParams;
+	expect(query.getAll('filter[status][include]')).toEqual([
+		'pending,completed',
+	]);
+});
