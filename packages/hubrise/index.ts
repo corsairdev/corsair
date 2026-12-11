@@ -119,21 +119,20 @@ export function hubrise<const T extends HubRiseOptions>(
 			DEFAULT: customDefault ?? DEFAULT,
 		},
 		keyBuilder: async (ctx: KeyContext, source) => {
+			const local =
+				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
 			if (source === 'webhook') {
-				const local =
-					!ctx.keys && (ctx.tenantId ?? 'default') === 'default'
-						? options
-						: undefined;
 				const route =
 					(await getKey(() => ctx.keys?.get_hubrise_route())) ??
 					local?.webhookRoute;
+				const inline = route === local?.webhookRoute ? local : undefined;
 				const secret =
 					(await getKey(() => ctx.keys?.get_hubrise_callback_secret())) ??
-					local?.webhookSecret;
+					inline?.webhookSecret;
 				const storedScope = await getKey(() =>
 					ctx.keys?.get_hubrise_callback_scope(),
 				);
-				let scope: unknown = local?.webhookScope;
+				let scope: unknown = inline?.webhookScope;
 				if (storedScope) {
 					try {
 						scope = JSON.parse(storedScope);
@@ -148,9 +147,7 @@ export function hubrise<const T extends HubRiseOptions>(
 			}
 			const key =
 				(await getKey(() => ctx.keys?.get_access_token())) ??
-				(!ctx.keys && (ctx.tenantId ?? 'default') === 'default'
-					? options.accessToken
-					: undefined);
+				local?.accessToken;
 			if (!key) throw new AuthMissingError('hubrise', 'oauth_2');
 			return key;
 		},

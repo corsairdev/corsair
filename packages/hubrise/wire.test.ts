@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import type { HubRiseOperationId } from './index';
 import { hubrise, hubriseEndpointSchemas } from './index';
 import cases from './wire-cases.json';
@@ -244,4 +245,24 @@ it('redacts a short customer name echoed by HubRise', async () => {
 			body: { first_name: 'Jo' },
 		}),
 	).rejects.toThrow('HubRise HTTP 400: Name [REDACTED] is invalid.');
+});
+
+it('uses the factory credential when the default database account has no stored key', async () => {
+	const database = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(database.db, 'hubrise');
+		const corsair = createCorsair({
+			database: database.db,
+			kek: '0123456789abcdef0123456789abcdef',
+			plugins: [hubrise({ accessToken })],
+		});
+		const { keys, api } = corsair.hubrise;
+		await keys.issue_new_dek();
+		expect(await keys.get_access_token()).toBeNull();
+		reply({ id: 'loc1' });
+		await api.locations.current({});
+		request('GET', '/location');
+	} finally {
+		await database.cleanup();
+	}
 });
