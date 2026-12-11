@@ -1,0 +1,184 @@
+---
+title: "Factorial API: Allowance Stats"
+sidebarTitle: "Allowance Stats"
+description: "Factorial API reference for Allowance Stats: 2 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`allowanceStats.get`
+
+Retrieves the employee time off counters for a specific allowance with a reference date. Read without employee_ids it pages by employee with a cursor: limit and meta.total count employees rather than stats, so a page carries every stat those employees have, and the page parameter is not supported there - follow meta.end_cursor instead.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.allowanceStats.get({ id: '1/2/2023-10-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A virtual ID for the allowance stat, composed of employee_id/allowance_id/reference_date. Cannot be used to fetch this resource. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  allowance_id?: string | null,
+  employee_id?: string | null,
+  year?: number | null,
+  cycles?: {
+    id?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    regular_start_at?: string | null,
+    regular_end_at?: string | null,
+    allowance_id?: string | null
+  }[] | null,
+  cycle_carry_overs?: {
+    from_cycle_ending_on?: string | null,
+    expire_in_months?: number | null,
+    non_expire?: boolean | null,
+    total?: string | null,
+    used?: {
+      date?: string | null,
+      amount?: string | null
+    }[] | null,
+    accumulated?: string | null,
+    expired?: string | null,
+    taken?: string | null
+  }[] | null,
+  accumulated_carry_over?: string | null,
+  available_days?: string | null,
+  total_accrued_units?: string | null,
+  total?: string | null,
+  incidences?: string | null,
+  accrued_incidences?: string | null,
+  available_incidences?: string | null,
+  max_balance_cap?: string | null,
+  policy_allowance?: string | null,
+  prorated_allowance_days?: string | null,
+  total_in_decimal?: string | null,
+  used_carry_over?: string | null,
+  used_days?: string | null,
+  used_units_until_reference_date?: string | null,
+  outstanding_units?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`allowanceStats.list`
+
+Retrieves the employee time off counters for a specific allowance with a reference date. Read without employee_ids it pages by employee with a cursor: limit and meta.total count employees rather than stats, so a page carries every stat those employees have, and the page parameter is not supported there - follow meta.end_cursor instead. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.allowanceStats.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | A virtual ID for the allowance stat, composed of employee_id/allowance_id/reference_date. Cannot be used to fetch this resource. |
+| `employee_ids` | `string[]` | No | IDs of the employees to read allowance stats for, at most 25 per request. Leave it empty to read every employee you have access to. Naming an employee you cannot access returns an empty page rather than the stats for the others. |
+| `allowance_ids` | `string[]` | No | Filter the stats by these allowance IDs |
+| `reference_date` | `string` | No | The reference date to calculate the allowance stats. If not provided, it will use today's date. |
+| `simulate_policy_change_to_id` | `string` | No | When provided, computes the stats as if the employee were moved to this target time off policy effective the day AFTER reference_date, so pass the day before the change date - for a change effective on 2026-08-03, send reference_date=2026-08-02. This truncates the source policy's current cycle at that boundary so available_days reflects the prorated balance that would actually transfer or be discarded on the change, rather than the full entitlement. Purely a read - nothing is persisted. Requires the policy timeline feature; without it the result is identical to an un-simulated read. Can only be used together with employee_ids, because a simulation needs every employee in the read to belong to the target policy's company - which a company-wide read cannot guarantee. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    allowance_id?: string | null,
+    employee_id?: string | null,
+    year?: number | null,
+    cycles?: {
+      id?: string | null,
+      start_at?: string | null,
+      end_at?: string | null,
+      regular_start_at?: string | null,
+      regular_end_at?: string | null,
+      allowance_id?: string | null
+    }[] | null,
+    cycle_carry_overs?: {
+      from_cycle_ending_on?: string | null,
+      expire_in_months?: number | null,
+      non_expire?: boolean | null,
+      total?: string | null,
+      used?: {
+        date?: string | null,
+        amount?: string | null
+      }[] | null,
+      accumulated?: string | null,
+      expired?: string | null,
+      taken?: string | null
+    }[] | null,
+    accumulated_carry_over?: string | null,
+    available_days?: string | null,
+    total_accrued_units?: string | null,
+    total?: string | null,
+    incidences?: string | null,
+    accrued_incidences?: string | null,
+    available_incidences?: string | null,
+    max_balance_cap?: string | null,
+    policy_allowance?: string | null,
+    prorated_allowance_days?: string | null,
+    total_in_decimal?: string | null,
+    used_carry_over?: string | null,
+    used_days?: string | null,
+    used_units_until_reference_date?: string | null,
+    outstanding_units?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

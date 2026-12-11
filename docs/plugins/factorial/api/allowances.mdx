@@ -1,0 +1,681 @@
+---
+title: "Factorial API: Allowances"
+sidebarTitle: "Allowances"
+description: "Factorial API reference for Allowances: 6 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`allowances.create`
+
+Creates a new Time off allowance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.allowances.create({
+	accrued_denominator_in_cents: 1000,
+	accrued_factor_in_cents: 10,
+	accrued_units_availability: 'current_cycle',
+	allowance_type: 'days',
+	available_days: 'all_days',
+	carry_over_units_in_cents: 1500,
+	count_holiday_as_workable: false,
+	cycle_length: 12,
+	cycle_start: 'jan',
+	days_type: 'working_days',
+	expire_in_months: 6,
+	frequency: 'yearly',
+	holiday_allowance_in_cents: 2300,
+	leave_type_ids: ['REG'],
+	maximum_amount_in_cents: 2800,
+	name: 'Holiday Allowance',
+	negative_counter_type: 'negative_counter_disabled',
+	position: 0,
+	proration_type: 'proration_enabled',
+	pto_proratio_enabled: false,
+	range_type: 'exact_range',
+	rounding: 'half_day',
+	source_units: 'base_units',
+	tenure_period_transition: 'beginning_of_cycle',
+	tenure_periods_enabled: false,
+	tenure_periods: [{ balance_type: 'fixed_balance', period_length: 1, period_type: 'months' }],
+	timeoff_policy_id: '1',
+	unlimited_accrued_hours: false,
+	unlimited_carry_over: false,
+	unlimited_carry_over_expiration: false,
+	unlimited_holidays: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accrued_denominator_in_cents` | `number` | No | Only for Allowances based on worked time. It represents how many units you need to work to be granted allowance units |
+| `accrued_factor_in_cents` | `number` | No | Only for Allowances based on worked time. It represents how many units you are given per unit of time worked |
+| `accrued_units_availability` | `current_cycle \| next_cycle` | Yes | When can the accrued units be spent. |
+| `allowance_type` | `days \| hours` | Yes | Sets the allowance units. Can be "days" or "hours" |
+| `available_days` | `all_days \| generated_days \| generated_days_monthly \| generated_days_monthly_first_day \| monthly_fifteenth \| mensiversary \| bimonthly_first_and_fifteenth \| bimonthly_fifteenth_and_last` | Yes | Indicates how the allowance units are accrued. For example all_days means all allowance days are given on the first day of the cycle. |
+| `carry_over_units_in_cents` | `number` | No | How many units can carry over between cycles multiplied by 100 |
+| `count_holiday_as_workable` | `boolean` | Yes | This setting flags if units taken during a bank holiday should be deducted or not from allowance. |
+| `cycle_length` | `number` | No | How many months does each allowance cycle last |
+| `cycle_start` | `jan \| feb \| mar \| apr \| may \| jun \| jul \| aug \| sep \| oct \| nov \| dec \| employee_hired_date` | Yes | When does the cycle start. |
+| `days_type` | `working_days \| natural_days \| natural_days_only_range \| french_calendar_days \| french_ouvres` | Yes | Indicates if the allowance is based on working on calendar days. |
+| `expire_in_months` | `number` | No | When does the carryover expire in months. |
+| `frequency` | `monthly_flexible \| yearly \| lifetime` | No | Defines duration of the allowance cycles. Can be "yearly", "monthly_flexible" or "lifetime" |
+| `holiday_allowance_in_cents` | `number` | Yes | Base amount of holiday allowance units multiplied by 100 |
+| `leave_type_ids` | `string[]` | Yes | An array of leave type ids associated with that allowance |
+| `maximum_amount_in_cents` | `number` | No | Maximum the allowance can reach on accrued |
+| `name` | `string` | Yes | Allowance name set by the user |
+| `negative_counter_type` | `negative_counter_disabled \| negative_counter_enabled` | Yes | Whether the allowance allows to request more days than available. |
+| `position` | `number` | No | Indicates the position in the allowance when rendering them in UI |
+| `proration_type` | `proration_enabled \| proration_disabled` | Yes | Whether the allowance has proration enabled or not. |
+| `pto_proratio_enabled` | `boolean` | Yes | Whether the allowance days are prorated or not |
+| `range_type` | `exact_range \| extra_non_working_days_at_end` | No | Configures how leaves duration is handled. |
+| `rounding` | `half_day \| decimals \| quarters \| round_up` | Yes | How the accrued units of the allowance are rounded. It depends if the allowance is set in hours or days. |
+| `source_units` | `base_units \| overtime_units \| by_worked_time` | Yes | This field configures the type of allowance (fixed balance, based on worked time) |
+| `tenure_period_transition` | `beginning_of_cycle \| end_of_cycle \| after_milestone` | No | In case the allowance has tenure periods, when is this tenure applied. |
+| `tenure_periods_enabled` | `boolean` | No | Whether the allowance has tenure periods enabled or not. |
+| `tenure_periods` | `object[]` | Yes | The tenure periods associated with the allowance. |
+| `timeoff_policy_id` | `string` | Yes | The Id of the policy to which the allowance belongs to |
+| `unlimited_accrued_hours` | `boolean` | Yes | Flag to indicate if there is unlimited accrual. |
+| `unlimited_carry_over` | `boolean` | Yes | Flag to indicate if there is unlimited carry over. |
+| `unlimited_carry_over_expiration` | `boolean` | Yes | Boolean to flag if carryover does not expire |
+| `unlimited_holidays` | `boolean` | Yes | Flag to indicate that the allowance has unlimited available days |
+
+<AccordionGroup>
+<Accordion title="tenure_periods full type">
+
+```text
+{
+  adjustment_in_cents?: number,
+  balance_type: fixed_balance | time_worked_based,
+  max_cap_in_cents?: number,
+  period_length: number,
+  period_type: months | years,
+  temp_id?: string,
+  time_worked_based_hours_accrued_in_cents?: number,
+  time_worked_based_per_hours_worked_in_cents?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  accrued_denominator_in_cents?: number | null,
+  accrued_factor_in_cents?: number | null,
+  accrued_units_availability?: string | null,
+  allowance_type?: string | null,
+  available_days?: string | null,
+  carry_over_days?: number | null,
+  carry_over_units_in_cents?: number | null,
+  count_holiday_as_workable?: boolean | null,
+  cycle_length?: number | null,
+  cycle_start?: string | null,
+  days_type?: string | null,
+  employee_carry_over_starting_year?: number | null,
+  expire_in_months?: number | null,
+  frequency?: string | null,
+  holiday_allowance_in_cents?: number | null,
+  leave_type_ids?: string[] | null,
+  maximum_amount_in_cents?: number | null,
+  name?: string | null,
+  negative_counter_type?: string | null,
+  position?: number | null,
+  proration_type?: string | null,
+  pto_proratio_enabled?: boolean | null,
+  range_type?: string | null,
+  rounding?: string | null,
+  send_notification?: boolean | null,
+  source_units?: string | null,
+  tenure_period_transition?: string | null,
+  tenure_periods?: {
+    id?: string | null,
+    period_type?: string | null,
+    period_length?: number | null,
+    adjustment_in_cents?: number | null,
+    balance_type?: string | null,
+    time_worked_based_hours_accrued_in_cents?: number | null,
+    time_worked_based_per_hours_worked_in_cents?: number | null,
+    max_cap_in_cents?: number | null
+  }[] | null,
+  tenure_periods_enabled?: boolean | null,
+  timeoff_cycle?: string | null,
+  timeoff_policy_id?: string | null,
+  unlimited_accrued_hours?: boolean | null,
+  unlimited_carry_over?: boolean | null,
+  unlimited_carry_over_expiration?: boolean | null,
+  unlimited_holidays?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`allowances.delete`
+
+Deletes an allowance.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.allowances.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  accrued_denominator_in_cents?: number | null,
+  accrued_factor_in_cents?: number | null,
+  accrued_units_availability?: string | null,
+  allowance_type?: string | null,
+  available_days?: string | null,
+  carry_over_days?: number | null,
+  carry_over_units_in_cents?: number | null,
+  count_holiday_as_workable?: boolean | null,
+  cycle_length?: number | null,
+  cycle_start?: string | null,
+  days_type?: string | null,
+  employee_carry_over_starting_year?: number | null,
+  expire_in_months?: number | null,
+  frequency?: string | null,
+  holiday_allowance_in_cents?: number | null,
+  leave_type_ids?: string[] | null,
+  maximum_amount_in_cents?: number | null,
+  name?: string | null,
+  negative_counter_type?: string | null,
+  position?: number | null,
+  proration_type?: string | null,
+  pto_proratio_enabled?: boolean | null,
+  range_type?: string | null,
+  rounding?: string | null,
+  send_notification?: boolean | null,
+  source_units?: string | null,
+  tenure_period_transition?: string | null,
+  tenure_periods?: {
+    id?: string | null,
+    period_type?: string | null,
+    period_length?: number | null,
+    adjustment_in_cents?: number | null,
+    balance_type?: string | null,
+    time_worked_based_hours_accrued_in_cents?: number | null,
+    time_worked_based_per_hours_worked_in_cents?: number | null,
+    max_cap_in_cents?: number | null
+  }[] | null,
+  tenure_periods_enabled?: boolean | null,
+  timeoff_cycle?: string | null,
+  timeoff_policy_id?: string | null,
+  unlimited_accrued_hours?: boolean | null,
+  unlimited_carry_over?: boolean | null,
+  unlimited_carry_over_expiration?: boolean | null,
+  unlimited_holidays?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteWithAltAllowance
+
+`allowances.deleteWithAltAllowance`
+
+Deletes an allowance and migrate the existing incidences in the alternative allowance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.allowances.deleteWithAltAllowance({ id: 'REG', alt_allowance_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `alt_allowance_id` | `string` | Yes | Allowance id sent to migrate existing incidences from the deleted allowance to the alternative allowance |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  accrued_denominator_in_cents?: number | null,
+  accrued_factor_in_cents?: number | null,
+  accrued_units_availability?: string | null,
+  allowance_type?: string | null,
+  available_days?: string | null,
+  carry_over_days?: number | null,
+  carry_over_units_in_cents?: number | null,
+  count_holiday_as_workable?: boolean | null,
+  cycle_length?: number | null,
+  cycle_start?: string | null,
+  days_type?: string | null,
+  employee_carry_over_starting_year?: number | null,
+  expire_in_months?: number | null,
+  frequency?: string | null,
+  holiday_allowance_in_cents?: number | null,
+  leave_type_ids?: string[] | null,
+  maximum_amount_in_cents?: number | null,
+  name?: string | null,
+  negative_counter_type?: string | null,
+  position?: number | null,
+  proration_type?: string | null,
+  pto_proratio_enabled?: boolean | null,
+  range_type?: string | null,
+  rounding?: string | null,
+  send_notification?: boolean | null,
+  source_units?: string | null,
+  tenure_period_transition?: string | null,
+  tenure_periods?: {
+    id?: string | null,
+    period_type?: string | null,
+    period_length?: number | null,
+    adjustment_in_cents?: number | null,
+    balance_type?: string | null,
+    time_worked_based_hours_accrued_in_cents?: number | null,
+    time_worked_based_per_hours_worked_in_cents?: number | null,
+    max_cap_in_cents?: number | null
+  }[] | null,
+  tenure_periods_enabled?: boolean | null,
+  timeoff_cycle?: string | null,
+  timeoff_policy_id?: string | null,
+  unlimited_accrued_hours?: boolean | null,
+  unlimited_carry_over?: boolean | null,
+  unlimited_carry_over_expiration?: boolean | null,
+  unlimited_holidays?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`allowances.get`
+
+Retrieves allowances.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.allowances.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Return only the allowances with these ids. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  accrued_denominator_in_cents?: number | null,
+  accrued_factor_in_cents?: number | null,
+  accrued_units_availability?: string | null,
+  allowance_type?: string | null,
+  available_days?: string | null,
+  carry_over_days?: number | null,
+  carry_over_units_in_cents?: number | null,
+  count_holiday_as_workable?: boolean | null,
+  cycle_length?: number | null,
+  cycle_start?: string | null,
+  days_type?: string | null,
+  employee_carry_over_starting_year?: number | null,
+  expire_in_months?: number | null,
+  frequency?: string | null,
+  holiday_allowance_in_cents?: number | null,
+  leave_type_ids?: string[] | null,
+  maximum_amount_in_cents?: number | null,
+  name?: string | null,
+  negative_counter_type?: string | null,
+  position?: number | null,
+  proration_type?: string | null,
+  pto_proratio_enabled?: boolean | null,
+  range_type?: string | null,
+  rounding?: string | null,
+  send_notification?: boolean | null,
+  source_units?: string | null,
+  tenure_period_transition?: string | null,
+  tenure_periods?: {
+    id?: string | null,
+    period_type?: string | null,
+    period_length?: number | null,
+    adjustment_in_cents?: number | null,
+    balance_type?: string | null,
+    time_worked_based_hours_accrued_in_cents?: number | null,
+    time_worked_based_per_hours_worked_in_cents?: number | null,
+    max_cap_in_cents?: number | null
+  }[] | null,
+  tenure_periods_enabled?: boolean | null,
+  timeoff_cycle?: string | null,
+  timeoff_policy_id?: string | null,
+  unlimited_accrued_hours?: boolean | null,
+  unlimited_carry_over?: boolean | null,
+  unlimited_carry_over_expiration?: boolean | null,
+  unlimited_holidays?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`allowances.list`
+
+Retrieves allowances. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.allowances.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Return only the allowances with these ids. |
+| `timeoff_policy_id` | `string` | No | Return only the allowances belonging to this time-off policy. It takes one id, not a list. |
+| `by_overtime` | `boolean` | No | Set to true to return only the allowances funded by overtime hours, leaving out those accrued from a base entitlement or from worked time. Passing false has no effect. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    accrued_denominator_in_cents?: number | null,
+    accrued_factor_in_cents?: number | null,
+    accrued_units_availability?: string | null,
+    allowance_type?: string | null,
+    available_days?: string | null,
+    carry_over_days?: number | null,
+    carry_over_units_in_cents?: number | null,
+    count_holiday_as_workable?: boolean | null,
+    cycle_length?: number | null,
+    cycle_start?: string | null,
+    days_type?: string | null,
+    employee_carry_over_starting_year?: number | null,
+    expire_in_months?: number | null,
+    frequency?: string | null,
+    holiday_allowance_in_cents?: number | null,
+    leave_type_ids?: string[] | null,
+    maximum_amount_in_cents?: number | null,
+    name?: string | null,
+    negative_counter_type?: string | null,
+    position?: number | null,
+    proration_type?: string | null,
+    pto_proratio_enabled?: boolean | null,
+    range_type?: string | null,
+    rounding?: string | null,
+    send_notification?: boolean | null,
+    source_units?: string | null,
+    tenure_period_transition?: string | null,
+    tenure_periods?: {
+      id?: string | null,
+      period_type?: string | null,
+      period_length?: number | null,
+      adjustment_in_cents?: number | null,
+      balance_type?: string | null,
+      time_worked_based_hours_accrued_in_cents?: number | null,
+      time_worked_based_per_hours_worked_in_cents?: number | null,
+      max_cap_in_cents?: number | null
+    }[] | null,
+    tenure_periods_enabled?: boolean | null,
+    timeoff_cycle?: string | null,
+    timeoff_policy_id?: string | null,
+    unlimited_accrued_hours?: boolean | null,
+    unlimited_carry_over?: boolean | null,
+    unlimited_carry_over_expiration?: boolean | null,
+    unlimited_holidays?: boolean | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`allowances.update`
+
+Updates an existing Time Off Allowance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.allowances.update({
+	id: '1',
+	accrued_denominator_in_cents: 1000,
+	accrued_factor_in_cents: 10,
+	available_days: 'all_days',
+	carry_over_units_in_cents: 1500,
+	count_holiday_as_workable: false,
+	days_type: 'working_days',
+	expire_in_months: 6,
+	frequency: 'yearly',
+	holiday_allowance_in_cents: 2300,
+	leave_type_ids: ['REG'],
+	maximum_amount_in_cents: 2800,
+	name: 'Holiday Allowance',
+	negative_counter_type: 'negative_counter_disabled',
+	position: 0,
+	proration_type: 'proration_enabled',
+	pto_proratio_enabled: false,
+	range_type: 'exact_range',
+	rounding: 'half_day',
+	tenure_period_transition: 'beginning_of_cycle',
+	tenure_periods_enabled: false,
+	tenure_periods: [{ id: 'REG' }],
+	unlimited_accrued_hours: false,
+	unlimited_carry_over: false,
+	unlimited_carry_over_expiration: false,
+	unlimited_holidays: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the allowance to update |
+| `accrued_denominator_in_cents` | `number` | No | Only for Allowances based on worked time. It represents how many units you need to work to be granted allowance units |
+| `accrued_factor_in_cents` | `number` | No | Only for Allowances based on worked time. It represents how many units you are given per unit of time worked |
+| `available_days` | `all_days \| generated_days \| generated_days_monthly \| generated_days_monthly_first_day \| monthly_fifteenth \| mensiversary \| bimonthly_first_and_fifteenth \| bimonthly_fifteenth_and_last` | No | Indicates how the allowance units are accrued. For example all_days means all allowance days are given on the first day of the cycle. |
+| `carry_over_units_in_cents` | `number` | No | How many units can carry over between cycles multiplied by 100 |
+| `count_holiday_as_workable` | `boolean` | No | This setting flags if units taken during a bank holiday should be deducted or not from allowance. |
+| `days_type` | `working_days \| natural_days \| natural_days_only_range \| french_calendar_days \| french_ouvres` | No | Indicates if the allowance is based on working on calendar days. |
+| `expire_in_months` | `number` | No | When does the carryover expire in months. |
+| `frequency` | `monthly_flexible \| yearly \| lifetime` | No | Defines duration of the allowance cycles. Can be "yearly", "monthly_flexible" or "lifetime" |
+| `holiday_allowance_in_cents` | `number` | No | Base amount of holiday allowance units multiplied by 100 |
+| `leave_type_ids` | `string[]` | No | An array of leave type ids associated with that allowance |
+| `maximum_amount_in_cents` | `number` | No | Maximum the allowance can reach on accrued |
+| `name` | `string` | No | Allowance name set by the user |
+| `negative_counter_type` | `negative_counter_disabled \| negative_counter_enabled` | No | Whether the allowance allows to request more days than available. |
+| `position` | `number` | No | Indicates the position in the allowance when rendering them in UI |
+| `proration_type` | `proration_enabled \| proration_disabled` | No | Whether the allowance has proration enabled or not. |
+| `pto_proratio_enabled` | `boolean` | No | Whether the allowance days are prorated or not |
+| `range_type` | `exact_range \| extra_non_working_days_at_end` | No | Configures how leaves duration is handled. |
+| `rounding` | `half_day \| decimals \| quarters \| round_up` | No | How the accrued units of the allowance are rounded. It depends if the allowance is set in hours or days. |
+| `tenure_period_transition` | `beginning_of_cycle \| end_of_cycle \| after_milestone` | No | In case the allowance has tenure periods, when is this tenure applied. |
+| `tenure_periods_enabled` | `boolean` | No | Whether the allowance has tenure periods enabled or not. |
+| `tenure_periods` | `object[]` | No | The tenure periods associated with the allowance. |
+| `unlimited_accrued_hours` | `boolean` | No | Flag to indicate if there is unlimited accrual. |
+| `unlimited_carry_over` | `boolean` | No | Flag to indicate if there is unlimited carry over. |
+| `unlimited_carry_over_expiration` | `boolean` | No | Boolean to flag if carryover does not expire |
+| `unlimited_holidays` | `boolean` | No | Flag to indicate that the allowance has unlimited available days |
+
+<AccordionGroup>
+<Accordion title="tenure_periods full type">
+
+```text
+{
+  id?: string,
+  adjustment_in_cents?: number,
+  balance_type?: fixed_balance | time_worked_based,
+  max_cap_in_cents?: number,
+  period_length?: number,
+  period_type?: months | years,
+  temp_id?: string,
+  time_worked_based_hours_accrued_in_cents?: number,
+  time_worked_based_per_hours_worked_in_cents?: number,
+  _destroy?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  accrued_denominator_in_cents?: number | null,
+  accrued_factor_in_cents?: number | null,
+  accrued_units_availability?: string | null,
+  allowance_type?: string | null,
+  available_days?: string | null,
+  carry_over_days?: number | null,
+  carry_over_units_in_cents?: number | null,
+  count_holiday_as_workable?: boolean | null,
+  cycle_length?: number | null,
+  cycle_start?: string | null,
+  days_type?: string | null,
+  employee_carry_over_starting_year?: number | null,
+  expire_in_months?: number | null,
+  frequency?: string | null,
+  holiday_allowance_in_cents?: number | null,
+  leave_type_ids?: string[] | null,
+  maximum_amount_in_cents?: number | null,
+  name?: string | null,
+  negative_counter_type?: string | null,
+  position?: number | null,
+  proration_type?: string | null,
+  pto_proratio_enabled?: boolean | null,
+  range_type?: string | null,
+  rounding?: string | null,
+  send_notification?: boolean | null,
+  source_units?: string | null,
+  tenure_period_transition?: string | null,
+  tenure_periods?: {
+    id?: string | null,
+    period_type?: string | null,
+    period_length?: number | null,
+    adjustment_in_cents?: number | null,
+    balance_type?: string | null,
+    time_worked_based_hours_accrued_in_cents?: number | null,
+    time_worked_based_per_hours_worked_in_cents?: number | null,
+    max_cap_in_cents?: number | null
+  }[] | null,
+  tenure_periods_enabled?: boolean | null,
+  timeoff_cycle?: string | null,
+  timeoff_policy_id?: string | null,
+  unlimited_accrued_hours?: boolean | null,
+  unlimited_carry_over?: boolean | null,
+  unlimited_carry_over_expiration?: boolean | null,
+  unlimited_holidays?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

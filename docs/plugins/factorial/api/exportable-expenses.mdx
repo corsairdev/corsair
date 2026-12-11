@@ -1,0 +1,79 @@
+---
+title: "Factorial API: Exportable Expenses"
+sidebarTitle: "Exportable Expenses"
+description: "Factorial API reference for Exportable Expenses: 1 `factorial.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`exportableExpenses.list`
+
+###### **What does it do?** This will generate an export of the type **"Project's expenses"**. You will have to pass the start and end date to determine the range for which htis information will be exported; as well as the projects ids to get the information of specifically given projects. ###### **What params does it accept?** - `start_date`: It's mandatory to pass this data, being start date to delimit the range of information exported. - `end_date`: It's mandatory to pass this data, corresponding to an end date for the date range of data to be exported. - `project_ids`: Mandatory data to pass to the export, specifying the projects to be exported from. ###### **Who can use it?** Only companies who have enabled the `projects_management` feature and users with the permission of read projects. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.exportableExpenses.list({
+	start_date: '2025-01-01',
+	end_date: '2025-01-31',
+	project_ids: ['1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Export only the expenses with an effective date on or after this date |
+| `end_date` | `string` | Yes | Export only the expenses with an effective date on or before this date |
+| `project_ids` | `string[]` | Yes | Export only the expenses of these projects |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    date?: string | null,
+    project_name?: string | null,
+    subproject_name?: string | null,
+    employee_name?: string | null,
+    preferred_name?: string | null,
+    amount?: string | null,
+    currency?: string | null,
+    expense_category?: string | null,
+    expense_subcategory?: string | null,
+    expense_status?: string | null,
+    expense_link?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

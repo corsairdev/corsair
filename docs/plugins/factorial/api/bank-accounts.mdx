@@ -1,0 +1,211 @@
+---
+title: "Factorial API: Bank Accounts"
+sidebarTitle: "Bank Accounts"
+description: "Factorial API reference for Bank Accounts: 3 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createManual
+
+`bankAccounts.createManual`
+
+Create a manual bank account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.bankAccounts.createManual({
+	legal_entity_id: '11',
+	currency: 'EUR',
+	account_alias: 'My Bank Account',
+	ledger_account_id: '135',
+	external_id: 'ext_135',
+	account_number_type: 'iban',
+	account_number: 'ES0000001111222233334444',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | Factorial unique identifier of the legal entity. |
+| `currency` | `string` | Yes | Currency of bank account. |
+| `account_number` | `string` | Yes | Account number. |
+| `account_number_type` | `iban \| sort_code_and_account_number \| routing_number_and_account_number \| clabe \| bank_name_and_account_number \| other` | Yes | Account number type. |
+| `account_alias` | `string` | No | Alias for the bank account. |
+| `ledger_account_id` | `string` | No | Factorial unique identifier of the ledger account. |
+| `bank_account_membership_employee_ids` | `string[]` | No | An array of bank account membership employee IDs. |
+| `external_id` | `string` | No | External ID for the bank account. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  external_id?: string | null,
+  currency?: string | null,
+  country?: string | null,
+  account_number?: string | null,
+  account_number_type?: string | null,
+  sort_code?: string | null,
+  bic?: string | null,
+  iban?: string | null,
+  routing_number?: string | null,
+  account_balance_cents?: number | null,
+  available_balance_cents?: number | null,
+  pending_balance_cents?: number | null,
+  beneficiary_name?: string | null,
+  bank_name?: string | null,
+  account_alias?: string | null,
+  updated_at?: string | null,
+  legal_entity_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`bankAccounts.get`
+
+Fetch one or all bank accounts for the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.bankAccounts.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An array of bank account IDs to filter by. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  external_id?: string | null,
+  currency?: string | null,
+  country?: string | null,
+  account_number?: string | null,
+  account_number_type?: string | null,
+  sort_code?: string | null,
+  bic?: string | null,
+  iban?: string | null,
+  routing_number?: string | null,
+  account_balance_cents?: number | null,
+  available_balance_cents?: number | null,
+  pending_balance_cents?: number | null,
+  beneficiary_name?: string | null,
+  bank_name?: string | null,
+  account_alias?: string | null,
+  updated_at?: string | null,
+  legal_entity_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`bankAccounts.list`
+
+Fetch one or all bank accounts for the company. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.bankAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | An array of bank account IDs to filter by. |
+| `currency` | `string` | No | A currency to filter by. |
+| `legal_entity_ids` | `string[]` | No | An array of legal entity IDs to filter by. |
+| `updated_from` | `string` | No | Filter by accounts updated from a specific date. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    external_id?: string | null,
+    currency?: string | null,
+    country?: string | null,
+    account_number?: string | null,
+    account_number_type?: string | null,
+    sort_code?: string | null,
+    bic?: string | null,
+    iban?: string | null,
+    routing_number?: string | null,
+    account_balance_cents?: number | null,
+    available_balance_cents?: number | null,
+    pending_balance_cents?: number | null,
+    beneficiary_name?: string | null,
+    bank_name?: string | null,
+    account_alias?: string | null,
+    updated_at?: string | null,
+    legal_entity_id?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

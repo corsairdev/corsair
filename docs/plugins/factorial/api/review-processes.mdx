@@ -1,0 +1,1347 @@
+---
+title: "Factorial API: Review Processes"
+sidebarTitle: "Review Processes"
+description: "Factorial API reference for Review Processes: 21 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reviewProcesses.create`
+
+Create a new review process.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.reviewProcesses.create({
+	author_access_id: '1',
+	name: 'Performance Review - Q1 2024',
+	description: 'The performance review for the first quarter of 2024 has started!',
+	reviewer_strategies: 'self',
+	target_strategy: 'all_employees',
+	ends_at: '2024-04-01T00:00:00Z',
+	agreements_enabled: true,
+	employee_score_enabled: true,
+	employee_potential_score_enabled: true,
+	competencies_assessments_enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_access_id` | `string` | Yes | Access identifier of the author of the review process |
+| `name` | `string` | No | Name of the review process |
+| `description` | `string` | No | A brief description of the review process |
+| `reviewer_strategies` | `self \| manager \| direct_reports \| peers` | No | Review types that will be assigned to the review process. It'll be used to create the evaluations when the process starts |
+| `target_strategy` | `all_employees \| by_locations \| by_teams \| by_employees \| manual_selection` | No | Condition that defines the employees that will be evaluated (participants). Calculated when the review process starts |
+| `arguments` | `string[]` | No | IDs of target strategy groups selected |
+| `ends_at` | `string` | No | Date when the review process should end |
+| `agreements_enabled` | `boolean` | No | Action plans help track goal progress, and facilitate performance review discussions. |
+| `employee_score_enabled` | `boolean` | No | Include one question at the end of the review to rate participants' performance. This rating will be reflected on the results page. |
+| `employee_potential_score_enabled` | `boolean` | No | Include one question at the end of the review to rate participants' potential. This rating will be reflected in the 9 box grid. |
+| `competencies_assessments_enabled` | `boolean` | No | Assess employees based on their assigned competencies through both manager and self-reviews. Ensure roles with designated competencies are properly set up. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createFromTemplate
+
+`reviewProcesses.createFromTemplate`
+
+Create a new review process from a template. Use a company API key for this operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewProcesses.createFromTemplate({
+	author_access_id: '1',
+	template_id: '1',
+	template_type: 'predefined',
+	name: 'Performance Review - Q2 2024',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_access_id` | `string` | Yes | Access ID to be set as author of the new review process |
+| `template_id` | `string` | Yes | Review process template ID |
+| `template_type` | `predefined \| custom` | Yes | Type of the template, custom or predefined |
+| `name` | `string` | No | Name of the new review process |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`reviewProcesses.delete`
+
+Delete an existing review process.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.reviewProcesses.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## duplicate
+
+`reviewProcesses.duplicate`
+
+Duplicate an existing review process.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewProcesses.duplicate({ id: '1', author_access_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID to duplicate |
+| `author_access_id` | `string` | Yes | Access ID to be set as author of the new review process |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`reviewProcesses.get`
+
+Reads a single Review process.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.reviewProcesses.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Filter by review process IDs |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`reviewProcesses.list`
+
+Reads all Review processes. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.reviewProcesses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter by review process IDs |
+| `search` | `string` | No | Filter by review process name |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    target_strategy?: {
+      strategy?: string | null,
+      arguments?: string[] | null
+    } | null,
+    reviewer_strategies?: string | null,
+    starts_at?: string | null,
+    ends_at?: string | null,
+    start_validation_errors?: string | null,
+    archived?: boolean | null,
+    agreements_configuration?: {
+      enabled?: boolean | null,
+      esignature_enabled?: boolean | null
+    } | null,
+    competencies_assessments_configuration?: {
+      enabled?: boolean | null
+    } | null,
+    last_bulk_reminder?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remindInBulk
+
+`reviewProcesses.remindInBulk`
+
+Send bulk reminders to the reviewers that haven't answered their evaluations in a review process.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewProcesses.remindInBulk({ id: '1', evaluation_types: 'self' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+| `evaluation_types` | `self \| manager \| direct_reports \| peers` | No | Reviewer strategies to remind about |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeSchedule
+
+`reviewProcesses.removeSchedule`
+
+Removes the schedule job for a review process. This is only allowed if the process is scheduled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.reviewProcesses.removeSchedule({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reopen
+
+`reviewProcesses.reopen`
+
+Reopen a finished review process.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewProcesses.reopen({ id: '1', ends_at: '2024-04-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+| `ends_at` | `string` | Yes | New deadline of the review process |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## schedule
+
+`reviewProcesses.schedule`
+
+Schedule a review process to start at a given date. This is only allowed if the process is in draft.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.reviewProcesses.schedule({ id: '1', starts_at: '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+| `starts_at` | `string` | Yes | Date when the review process should start |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## start
+
+`reviewProcesses.start`
+
+Start a review process. This is only allowed if the process is in draft or scheduled.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewProcesses.start({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stop
+
+`reviewProcesses.stop`
+
+Stop a review process.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewProcesses.stop({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## toggleArchive
+
+`reviewProcesses.toggleArchive`
+
+Archive or unarchive a review process.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewProcesses.toggleArchive({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAgreementsConfiguration
+
+`reviewProcesses.updateAgreementsConfiguration`
+
+Enable or disable action plans in a review process.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewProcesses.updateAgreementsConfiguration({ id: '1', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+| `enabled` | `boolean` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateBasicInfo
+
+`reviewProcesses.updateBasicInfo`
+
+Update the basic information of an existing review process.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewProcesses.updateBasicInfo({ id: '1', name: 'Performance Review - Q2 2024', description: 'The performance review for the first quarter of 2024 has started!' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+| `name` | `string` | No | New name of the review process |
+| `description` | `string` | No | New description of the review process |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateCompetenciesAssessmentsConfiguration
+
+`reviewProcesses.updateCompetenciesAssessmentsConfiguration`
+
+Allows to assess employees based on their assigned competencies through both manager and self-reviews.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewProcesses.updateCompetenciesAssessmentsConfiguration({ id: '1', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+| `enabled` | `boolean` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDeadline
+
+`reviewProcesses.updateDeadline`
+
+Update the deadline of a review process.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewProcesses.updateDeadline({ id: '1', ends_at: '2024-04-01T00:00:00.000+00:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+| `ends_at` | `string` | Yes | New deadline of the review process |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateEmployeeScoreConfiguration
+
+`reviewProcesses.updateEmployeeScoreConfiguration`
+
+Includes or not one question at the end of the review to rate participants' performance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.reviewProcesses.updateEmployeeScoreConfiguration({ id: '1', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+| `enabled` | `boolean` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateReviewerStrategies
+
+`reviewProcesses.updateReviewerStrategies`
+
+Update the review types of a review process. This is only allowed while the process is in draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewProcesses.updateReviewerStrategies({ id: '1', reviewer_strategies: 'self' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+| `reviewer_strategies` | `self \| manager \| direct_reports \| peers` | Yes | New review types to be applied |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSchedule
+
+`reviewProcesses.updateSchedule`
+
+Update the starting date of a scheduled review process. This is only allowed if the process is scheduled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.reviewProcesses.updateSchedule({ id: '1', starts_at: '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+| `starts_at` | `string` | Yes | Date when the review process should start |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTargetStrategy
+
+`reviewProcesses.updateTargetStrategy`
+
+Update the criteria for calculating the participants of a review process. This is only allowed while the process is in draft.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.reviewProcesses.updateTargetStrategy({ id: '1', target_strategy: 'all_employees' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+| `target_strategy` | `all_employees \| by_locations \| by_teams \| by_employees \| manual_selection` | No | Condition that defines the employees that will be evaluated (participants) |
+| `arguments` | `string[]` | No | IDs of target strategy groups selected |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  target_strategy?: {
+    strategy?: string | null,
+    arguments?: string[] | null
+  } | null,
+  reviewer_strategies?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  start_validation_errors?: string | null,
+  archived?: boolean | null,
+  agreements_configuration?: {
+    enabled?: boolean | null,
+    esignature_enabled?: boolean | null
+  } | null,
+  competencies_assessments_configuration?: {
+    enabled?: boolean | null
+  } | null,
+  last_bulk_reminder?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

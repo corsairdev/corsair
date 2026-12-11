@@ -1,0 +1,270 @@
+---
+title: "Factorial API: Training Memberships"
+sidebarTitle: "Training Memberships"
+description: "Factorial API reference for Training Memberships: 5 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`trainingMemberships.bulkCreate`
+
+Creates training memberships in bulk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.trainingMemberships.bulkCreate({
+	employee_ids: ['REG'],
+	training_id: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_ids` | `string[]` | No | ids for the accesses to be assigned in a training |
+| `training_id` | `string` | Yes | Training id to be assigned |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  access_id?: string | null,
+  employee_id?: string | null,
+  training_id?: string | null,
+  status?: string | null,
+  training_due_date?: string | null,
+  training_completed_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkDestroy
+
+`trainingMemberships.bulkDestroy`
+
+Deletes training memberships in bulk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.trainingMemberships.bulkDestroy({
+	ids: ['REG'],
+	training_id: '1',
+	all: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | IDs of training memberships to delete. When 'all' is true, these IDs are excluded from deletion. |
+| `training_id` | `string` | No | Training ID. Required when 'all' is true to identify which training's memberships to delete. |
+| `all` | `boolean` | No | When true, deletes all memberships for the given training_id, excluding those in the 'ids' array. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  access_id?: string | null,
+  employee_id?: string | null,
+  training_id?: string | null,
+  status?: string | null,
+  training_due_date?: string | null,
+  training_completed_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`trainingMemberships.get`
+
+Reads a single Training membership.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.trainingMemberships.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | This field is used to filter those trainings memberships whose id match with the given. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  access_id?: string | null,
+  employee_id?: string | null,
+  training_id?: string | null,
+  status?: string | null,
+  training_due_date?: string | null,
+  training_completed_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`trainingMemberships.list`
+
+Reads all Training memberships. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.trainingMemberships.list({ due_date: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_id` | `string` | No | This field is used to filter those trainings memberships that belongs to this training. |
+| `ids` | `string[]` | No | This field is used to filter those trainings memberships whose id match with the given. |
+| `search` | `string` | No | This field is used to filter those trainings memberships whose employee name include some of the text written. |
+| `team_id` | `string` | No | This field is used to filter those memberships whose employees belongs to this team. |
+| `status` | `string` | No | This field is used to filter those trainings memberships whose attendance status is the given. |
+| `class_id` | `string` | No | This field is used to filter those trainings memberships whose employees belongs to this group. |
+| `employee_id` | `string` | No | Get the training memberships by passing the employee id |
+| `due_date` | `string` | Yes | This field is used to filter training memberships by due date. Values can be 'overdue', 'no_due_date', or a number of days (e.g., '7', '30', '90'). |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    access_id?: string | null,
+    employee_id?: string | null,
+    training_id?: string | null,
+    status?: string | null,
+    training_due_date?: string | null,
+    training_completed_at?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`trainingMemberships.update`
+
+Update a training membership. Use a company API key for this operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.trainingMemberships.update({ id: '1', training_completed_at: '2022-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the training membership. Only used to identify the training membership to update. |
+| `training_completed_at` | `string` | No | The date on which the employee completed the training. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  access_id?: string | null,
+  employee_id?: string | null,
+  training_id?: string | null,
+  status?: string | null,
+  training_due_date?: string | null,
+  training_completed_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

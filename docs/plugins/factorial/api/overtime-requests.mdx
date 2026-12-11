@@ -1,0 +1,403 @@
+---
+title: "Factorial API: Overtime Requests"
+sidebarTitle: "Overtime Requests"
+description: "Factorial API reference for Overtime Requests: 7 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`overtimeRequests.approve`
+
+Approves an Overtime request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.overtimeRequests.approve({ id: 'REG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reason` | `string` | No | — |
+| `approver_id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  employee_id?: string | null,
+  approver_id?: string | null,
+  author_id?: string | null,
+  status?: string | null,
+  description?: string | null,
+  reason?: string | null,
+  date?: string | null,
+  hours_amount_in_cents?: number | null,
+  created_at?: string | null,
+  approver?: boolean | null,
+  approver_full_name?: string | null,
+  is_editable?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`overtimeRequests.create`
+
+Creates an Overtime request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.overtimeRequests.create({ date: '2024-01-01', employee_id: 'REG', author_id: 'REG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `hours_amount` | `number` | No | — |
+| `employee_id` | `string` | Yes | — |
+| `author_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  employee_id?: string | null,
+  approver_id?: string | null,
+  author_id?: string | null,
+  status?: string | null,
+  description?: string | null,
+  reason?: string | null,
+  date?: string | null,
+  hours_amount_in_cents?: number | null,
+  created_at?: string | null,
+  approver?: boolean | null,
+  approver_full_name?: string | null,
+  is_editable?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`overtimeRequests.delete`
+
+Deletes an Overtime request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.overtimeRequests.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  employee_id?: string | null,
+  approver_id?: string | null,
+  author_id?: string | null,
+  status?: string | null,
+  description?: string | null,
+  reason?: string | null,
+  date?: string | null,
+  hours_amount_in_cents?: number | null,
+  created_at?: string | null,
+  approver?: boolean | null,
+  approver_full_name?: string | null,
+  is_editable?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`overtimeRequests.get`
+
+Reads a single Overtime request.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.overtimeRequests.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Return only the overtime requests with these ids. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  employee_id?: string | null,
+  approver_id?: string | null,
+  author_id?: string | null,
+  status?: string | null,
+  description?: string | null,
+  reason?: string | null,
+  date?: string | null,
+  hours_amount_in_cents?: number | null,
+  created_at?: string | null,
+  approver?: boolean | null,
+  approver_full_name?: string | null,
+  is_editable?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`overtimeRequests.list`
+
+Reads all Overtime requests. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.overtimeRequests.list({ include_approval_flow: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Return only the overtime requests with these ids. |
+| `employee_ids` | `string[]` | No | Return only the overtime requests of these employees. |
+| `start_on` | `string` | No | Return only the requests for an overtime day on or after this date. Given without `end_on` it matches that single day. |
+| `end_on` | `string` | No | Return only the requests for an overtime day on or before this date. Given without `start_on` it matches every request up to that day. |
+| `status` | `pending \| approved \| rejected \| none` | No | Return only the requests in this state: `pending` (the state of a newly created request), `approved`, `rejected` or `none`. |
+| `include_approval_flow` | `boolean` | Yes | — |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    employee_id?: string | null,
+    approver_id?: string | null,
+    author_id?: string | null,
+    status?: string | null,
+    description?: string | null,
+    reason?: string | null,
+    date?: string | null,
+    hours_amount_in_cents?: number | null,
+    created_at?: string | null,
+    approver?: boolean | null,
+    approver_full_name?: string | null,
+    is_editable?: boolean | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reject
+
+`overtimeRequests.reject`
+
+Rejects an Overtime request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.overtimeRequests.reject({ id: 'REG', reason: 'REG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reason` | `string` | Yes | — |
+| `approver_id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  employee_id?: string | null,
+  approver_id?: string | null,
+  author_id?: string | null,
+  status?: string | null,
+  description?: string | null,
+  reason?: string | null,
+  date?: string | null,
+  hours_amount_in_cents?: number | null,
+  created_at?: string | null,
+  approver?: boolean | null,
+  approver_full_name?: string | null,
+  is_editable?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`overtimeRequests.update`
+
+Updates an Overtime request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.overtimeRequests.update({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `date` | `string` | No | — |
+| `description` | `string` | No | — |
+| `hours_amount` | `number` | No | — |
+| `reason` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  employee_id?: string | null,
+  approver_id?: string | null,
+  author_id?: string | null,
+  status?: string | null,
+  description?: string | null,
+  reason?: string | null,
+  date?: string | null,
+  hours_amount_in_cents?: number | null,
+  created_at?: string | null,
+  approver?: boolean | null,
+  approver_full_name?: string | null,
+  is_editable?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

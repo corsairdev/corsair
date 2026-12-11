@@ -1,0 +1,436 @@
+---
+title: "Factorial API: Shift Management Shifts"
+sidebarTitle: "Shift Management Shifts"
+description: "Factorial API reference for Shift Management Shifts: 6 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`shiftManagementShifts.bulkCreate`
+
+Bulk creates a Shift.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.shiftManagementShifts.bulkCreate({
+	shifts: [{
+		start_at: 'REG',
+		end_at: 'REG',
+		state: 'draft',
+		creation_mode: 'manual',
+		employee_id: 'REG',
+		company_id: 'REG',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shifts` | `object[]` | Yes | Array of shift objects to create. Each shift object represents a scheduled work period for an employee |
+| `planned_breaks` | `object[]` | No | An array of planned breaks to be added to the shifts created. |
+
+<AccordionGroup>
+<Accordion title="shifts full type">
+
+```text
+{
+  name?: string,
+  start_at: string,
+  end_at: string,
+  notes?: string,
+  extra_hours?: boolean,
+  state: draft | published | backup,
+  creation_mode: manual | automatic,
+  employee_id: string,
+  location_id?: string,
+  work_area_id?: string,
+  company_id: string,
+  default_shift_id?: string,
+  template_week_id?: string,
+  unassigned_shift_id?: string,
+  leave_id?: string,
+  author_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="planned_breaks full type">
+
+```text
+{
+  id?: string,
+  start_at?: string,
+  end_at?: string,
+  duration?: number,
+  break_type?: string,
+  break_configuration_id: string,
+  default_shift_id?: string,
+  shift_id?: string,
+  day_configuration_id?: string,
+  shift_configuration_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  state?: string | null,
+  location_id?: string | null,
+  locations_work_area_id?: string | null,
+  employee_id?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  notes?: string | null,
+  extra_hours?: boolean | null,
+  default_shift_title?: string | null,
+  timezone?: string | null,
+  local_start_at?: string | null,
+  local_end_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkDelete
+
+`shiftManagementShifts.bulkDelete`
+
+Bulk deletes a Shift.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.shiftManagementShifts.bulkDelete({
+	ids: ['REG'],
+	start_at: '2020-01-01T15:00:00.000+00:00',
+	end_at: '2020-12-31T15:00:00.000+00:00',
+	employee_ids: ['REG'],
+	destroy_backup_shifts: true,
+	author_id: '1781',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter shifts by their unique identifiers. Deletes only shifts matching the provided IDs. If not provided, uses other filters to determine which shifts to delete |
+| `start_at` | `string` | No | Filter shifts that end on or after this date. Only the date (calendar day) is used; the time part is ignored (treated as start of day, 00:00:00). Shifts are included if their end time is at or after the start of the specified day |
+| `end_at` | `string` | No | Filter shifts that start before this date. Only the date (calendar day) is used; the time part is ignored (treated as end of day, 23:59:59). Shifts are included if their start time is before the end of the specified day |
+| `employee_ids` | `string[]` | No | Filter shifts by employee identifiers. Deletes only shifts assigned to the specified employees. Can be combined with start_at and end_at for precise bulk deletion |
+| `destroy_backup_shifts` | `boolean` | No | Also destroys shifts with status backup when true, which by default are being kept |
+| `author_id` | `string` | Yes | Identifier of the user/access who is performing the bulk delete operation. Used for audit purposes and tracking who deleted the shifts |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  state?: string | null,
+  location_id?: string | null,
+  locations_work_area_id?: string | null,
+  employee_id?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  notes?: string | null,
+  extra_hours?: boolean | null,
+  default_shift_title?: string | null,
+  timezone?: string | null,
+  local_start_at?: string | null,
+  local_end_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`shiftManagementShifts.create`
+
+Creates a Shift.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.shiftManagementShifts.create({
+	name: 'Morning shift',
+	start_at: '2020-09-07T06:00:00.000+00:00',
+	end_at: '2020-09-07T15:00:00.000+00:00',
+	notes: 'This is a shift note',
+	employee_id: '1',
+	location_id: '3',
+	work_area_id: '5',
+	company_id: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Display name of the shift. If not explicitly set, falls back to the default shift title or template week name |
+| `start_at` | `string` | Yes | Timestamp indicating when the shift starts. Required parameter |
+| `end_at` | `string` | Yes | Timestamp indicating when the shift ends. Required parameter |
+| `notes` | `string` | No | Optional notes or comments about the shift, visible to managers and schedulers |
+| `employee_id` | `string` | Yes | Identifier of the employee assigned to this shift. Required parameter |
+| `location_id` | `string` | No | Identifier of the location where the shift takes place. Can be null if the shift uses the employee's default location |
+| `work_area_id` | `string` | No | Identifier of the specific work area within the location where the shift occurs. Work areas allow further subdivision of locations |
+| `company_id` | `string` | Yes | Identifier of the company that owns this shift. Required parameter |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  state?: string | null,
+  location_id?: string | null,
+  locations_work_area_id?: string | null,
+  employee_id?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  notes?: string | null,
+  extra_hours?: boolean | null,
+  default_shift_title?: string | null,
+  timezone?: string | null,
+  local_start_at?: string | null,
+  local_end_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`shiftManagementShifts.delete`
+
+Deletes a Shift.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.shiftManagementShifts.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Shift identifier to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  state?: string | null,
+  location_id?: string | null,
+  locations_work_area_id?: string | null,
+  employee_id?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  notes?: string | null,
+  extra_hours?: boolean | null,
+  default_shift_title?: string | null,
+  timezone?: string | null,
+  local_start_at?: string | null,
+  local_end_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`shiftManagementShifts.get`
+
+Reads a single Shift.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.shiftManagementShifts.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Filter shifts by their unique identifiers. Returns only shifts matching the provided IDs. If an empty array is provided, returns no results |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  name?: string | null,
+  state?: string | null,
+  location_id?: string | null,
+  locations_work_area_id?: string | null,
+  employee_id?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  notes?: string | null,
+  extra_hours?: boolean | null,
+  default_shift_title?: string | null,
+  timezone?: string | null,
+  local_start_at?: string | null,
+  local_end_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`shiftManagementShifts.list`
+
+Reads all Shifts. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.shiftManagementShifts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter shifts by their unique identifiers. Returns only shifts matching the provided IDs. If an empty array is provided, returns no results |
+| `without_ids` | `string[]` | No | Exclude shifts with these identifiers from the results. Useful for filtering out specific shifts while keeping others |
+| `employee_ids` | `string[]` | No | Filter shifts by employee identifiers. Returns only shifts assigned to the specified employees. If not provided, returns shifts for all accessible employees |
+| `location_ids` | `string[]` | No | Filter shifts by location identifiers. Returns shifts that occur at the specified locations. Can be combined with employee_ids for more precise filtering |
+| `start_at` | `string` | No | Filter shifts that end on or after this date. Only the date (calendar day) is used; the time part is ignored (treated as start of day, 00:00:00). Shifts are included if their end time is at or after the start of the specified day |
+| `end_at` | `string` | No | Filter shifts that start before this date. Only the date (calendar day) is used; the time part is ignored (treated as end of day, 23:59:59). Shifts are included if their start time is before the end of the specified day |
+| `only_published` | `boolean` | No | When true, returns only shifts with state 'published' (visible to employees). When false, returns shifts in all states (draft, published, backup) based on your permissions |
+| `only_states` | `(draft \| published \| backup)[]` | No | Filter shifts by their state. Provide an array of states ('draft', 'published', 'backup') to include. Can be combined with other filters for precise control |
+| `split_overnight_shifts` | `boolean` | No | When true, shifts that span across midnight (overnight shifts) are split into two separate shift objects - one for each calendar day. This makes it easier to display shifts in day-based views |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    name?: string | null,
+    state?: string | null,
+    location_id?: string | null,
+    locations_work_area_id?: string | null,
+    employee_id?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    notes?: string | null,
+    extra_hours?: boolean | null,
+    default_shift_title?: string | null,
+    timezone?: string | null,
+    local_start_at?: string | null,
+    local_end_at?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,607 @@
+---
+title: "Factorial API: Tasks"
+sidebarTitle: "Tasks"
+description: "Factorial API reference for Tasks: 10 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`tasks.bulkCreate`
+
+This endpoint creates a new task for each assignee. Use author_employee_id to set who authors the tasks, otherwise the first active employee of the company is used.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.tasks.bulkCreate({
+	name: 'My task',
+	content: 'Complete your performance review before Friday',
+	due_on: '2024-06-06',
+	assignee_ids: ['REG'],
+	author_employee_id: '1',
+	status: 'todo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name of the task. |
+| `content` | `string` | No | description of the task |
+| `due_on` | `string` | No | expiration date of the task. |
+| `assignee_ids` | `string[]` | No | Employees assigned to the task, assignee_id references to access_id. |
+| `author_employee_id` | `string` | No | employee that will be set as the author of the tasks. Only taken into account when authenticating with an API key, requests performed on behalf of a user always use that user as the author. When omitted, the tasks are authored by the first active employee of the company. |
+| `status` | `todo \| in_progress \| done \| discarded` | Yes | status of the task (todo \| in_progress \| done \| discarded). |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  company_id?: string | null,
+  content?: string | null,
+  due_on?: string | null,
+  assignee_ids?: string[] | null,
+  author_employee_id?: string | null,
+  completed_at?: string | null,
+  completed_by_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkDelete
+
+`tasks.bulkDelete`
+
+This endpoint allows to delete a list of tasks given the ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.tasks.bulkDelete({
+	ids: ['REG'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | a list of task ids. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  company_id?: string | null,
+  content?: string | null,
+  due_on?: string | null,
+  assignee_ids?: string[] | null,
+  author_employee_id?: string | null,
+  completed_at?: string | null,
+  completed_by_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkUpdate
+
+`tasks.bulkUpdate`
+
+Bulk updates a Task.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.tasks.bulkUpdate({
+	tasks: [{ id: 'REG' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[]` | Yes | a list of tasks to update. |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  content?: string,
+  starts_on?: string,
+  due_on?: string,
+  assignee_ids?: string[],
+  identifier?: single | workflow | project | shared_and_single | inbox,
+  status?: todo | in_progress | done | discarded
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  company_id?: string | null,
+  content?: string | null,
+  due_on?: string | null,
+  assignee_ids?: string[] | null,
+  author_employee_id?: string | null,
+  completed_at?: string | null,
+  completed_by_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## copy
+
+`tasks.copy`
+
+This endpoint duplicates a task.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.tasks.copy({ id: '1', name: 'My task' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the task. |
+| `name` | `string` | No | name of the task |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  company_id?: string | null,
+  content?: string | null,
+  due_on?: string | null,
+  assignee_ids?: string[] | null,
+  author_employee_id?: string | null,
+  completed_at?: string | null,
+  completed_by_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`tasks.create`
+
+This endpoint creates a new task. Use author_employee_id to set who authors the task, otherwise the first active employee of the company is used.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.tasks.create({
+	name: 'My task',
+	content: 'Complete your performance review before Friday',
+	due_on: '2024-06-06',
+	assignee_ids: ['REG'],
+	author_employee_id: '1',
+	status: 'todo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name of the task. |
+| `content` | `string` | No | description of the task |
+| `due_on` | `string` | No | expiration date of the task. |
+| `assignee_ids` | `string[]` | No | Employees assigned to the task, assignee_id references to access_id. |
+| `author_employee_id` | `string` | No | employee that will be set as the author of the task. Only taken into account when authenticating with an API key, requests performed on behalf of a user always use that user as the author. When omitted, the task is authored by the first active employee of the company. |
+| `status` | `todo \| in_progress \| done \| discarded` | Yes | status of the task (todo \| in_progress \| done \| discarded). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  company_id?: string | null,
+  content?: string | null,
+  due_on?: string | null,
+  assignee_ids?: string[] | null,
+  author_employee_id?: string | null,
+  completed_at?: string | null,
+  completed_by_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createComment
+
+`tasks.createComment`
+
+Create comments a Task.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.tasks.createComment({
+	content: 'REG',
+	author_id: 'REG',
+	resource_id: 'REG',
+	company_id: 'REG',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string` | Yes | — |
+| `author_id` | `string` | Yes | — |
+| `resource_id` | `string` | Yes | — |
+| `company_id` | `string` | Yes | — |
+| `mentioned_access_ids` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  company_id?: string | null,
+  content?: string | null,
+  due_on?: string | null,
+  assignee_ids?: string[] | null,
+  author_employee_id?: string | null,
+  completed_at?: string | null,
+  completed_by_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+This endpoint deletes a task.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.tasks.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the task. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  company_id?: string | null,
+  content?: string | null,
+  due_on?: string | null,
+  assignee_ids?: string[] | null,
+  author_employee_id?: string | null,
+  completed_at?: string | null,
+  completed_by_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`tasks.get`
+
+This endpoint retrieves all tasks created.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.tasks.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | retrieve only the tasks that match the IDs passed in the request. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  company_id?: string | null,
+  content?: string | null,
+  due_on?: string | null,
+  assignee_ids?: string[] | null,
+  author_employee_id?: string | null,
+  completed_at?: string | null,
+  completed_by_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`tasks.list`
+
+This endpoint retrieves all tasks created. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | retrieve only the tasks that match the IDs passed in the request. |
+| `company_id` | `string` | No | retrieve the tasks that have a company_id associated |
+| `assignee_id` | `string` | No | retrieve the tasks that have an assignee_id associated, assignee_id references to access_id. |
+| `due_on` | `string` | No | filter by tasks that have a due date. |
+| `already_due` | `boolean` | No | filter by tasks that have expired or are still due. |
+| `task_status` | `todo \| in_progress \| done \| discarded` | No | filter by tasks that with an especific status (todo \| in_progress \| done \| discarded). |
+| `involvee_id` | `string` | No | retrieve tasks where the user is affectee or assignee |
+| `category` | `benefits \| complaints \| compensation \| documents \| engagement \| finance \| organization \| performance \| policies \| recruitment \| software \| spending \| surveys \| timeoff \| time_planning \| time_tracking \| training` | No | filter by tasks that have a specific category |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    company_id?: string | null,
+    content?: string | null,
+    due_on?: string | null,
+    assignee_ids?: string[] | null,
+    author_employee_id?: string | null,
+    completed_at?: string | null,
+    completed_by_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    status?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tasks.update`
+
+This endpoint updates an existing task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.tasks.update({
+	id: '1',
+	name: 'My task',
+	content: 'Complete your performance review before Friday',
+	due_on: '2024-06-06',
+	assignee_ids: ['REG'],
+	status: 'todo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of a task. |
+| `name` | `string` | No | name of task. |
+| `content` | `string` | No | description of the task. |
+| `due_on` | `string` | No | expiration date of the task. |
+| `assignee_ids` | `string[]` | No | employees assigned to the task, assignee_id references to access_id. |
+| `status` | `todo \| in_progress \| done \| discarded` | No | status of the task (todo \| in_progress \| done \| discarded). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  company_id?: string | null,
+  content?: string | null,
+  due_on?: string | null,
+  assignee_ids?: string[] | null,
+  author_employee_id?: string | null,
+  completed_at?: string | null,
+  completed_by_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

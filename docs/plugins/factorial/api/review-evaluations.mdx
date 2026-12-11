@@ -1,0 +1,187 @@
+---
+title: "Factorial API: Review Evaluations"
+sidebarTitle: "Review Evaluations"
+description: "Factorial API reference for Review Evaluations: 3 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`reviewEvaluations.get`
+
+Retrieves the pending and published review evaluations. The evaluations are created based on the participants and the review types when the review process is started. For example, if the defined review types are "self-review" and "manager review," two evaluations will be created for each participant when the review process starts. One will be for the self-review, where the participant is both the target and the reviewer. The other will be for the manager review, where the participant is the target, and the manager is the reviewer.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.reviewEvaluations.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Filter by evaluation IDs |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  performance_review_process_id?: string | null,
+  target_access_id?: string | null,
+  reviewer_access_id?: string | null,
+  evaluation_type?: string | null,
+  published?: boolean | null,
+  status?: string | null,
+  review_process_target_id?: string | null,
+  published_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`reviewEvaluations.list`
+
+Retrieves the pending and published review evaluations. The evaluations are created based on the participants and the review types when the review process is started. For example, if the defined review types are "self-review" and "manager review," two evaluations will be created for each participant when the review process starts. One will be for the self-review, where the participant is both the target and the reviewer. The other will be for the manager review, where the participant is the target, and the manager is the reviewer. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.reviewEvaluations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter by evaluation IDs |
+| `performance_review_process_ids` | `string[]` | No | Filter by review process IDs |
+| `published` | `boolean` | No | Only published or unpublished evaluations |
+| `reviewer_ids` | `string[]` | No | Filter by reviewer access IDs |
+| `reviewer_strategies` | `(self \| manager \| direct_reports \| peers)[]` | No | Filter by reviewer strategies |
+| `target_access_ids` | `string[]` | No | Filter by participant access IDs |
+| `review_process_target_ids` | `string[]` | No | Filter by review process target IDs. Composite key format: review_process_id-target_access_id |
+| `with_targets_managed_by_filter` | `object` | No | Only evaluations where the participant is managed by the specified employee ID |
+| `exclude_ids` | `string[]` | No | Exclude evaluations by IDs |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+<AccordionGroup>
+<Accordion title="with_targets_managed_by_filter full type">
+
+```text
+{
+  manager_employee_id: string,
+  only_direct_reports: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    performance_review_process_id?: string | null,
+    target_access_id?: string | null,
+    reviewer_access_id?: string | null,
+    evaluation_type?: string | null,
+    published?: boolean | null,
+    status?: string | null,
+    review_process_target_id?: string | null,
+    published_at?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceReviewer
+
+`reviewEvaluations.replaceReviewer`
+
+Define a new reviewer for the evaluation that will only be able to leave feedback about the employee. This can only be done if the process is active, the evaluation is not published and the evaluation type is not "self".
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewEvaluations.replaceReviewer({ id: '1', new_reviewer_access_id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Evaluation ID |
+| `new_reviewer_access_id` | `string` | Yes | New reviewer access ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  performance_review_process_id?: string | null,
+  target_access_id?: string | null,
+  reviewer_access_id?: string | null,
+  evaluation_type?: string | null,
+  published?: boolean | null,
+  status?: string | null,
+  review_process_target_id?: string | null,
+  published_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

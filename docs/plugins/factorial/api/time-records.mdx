@@ -1,0 +1,480 @@
+---
+title: "Factorial API: Time Records"
+sidebarTitle: "Time Records"
+description: "Factorial API reference for Time Records: 8 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDelete
+
+`timeRecords.bulkDelete`
+
+###### **What does it do?** This endpoint is used to bulk delete all the time records in a particular `date` for a specific `project_worker_id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.timeRecords.bulkDelete({ date: '2024-01-01', project_worker_id: 'REG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | — |
+| `project_worker_id` | `string` | Yes | — |
+| `subproject_id` | `string` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  project_worker_id?: string | null,
+  employee_id?: string | null,
+  project_id?: string | null,
+  attendance_shift_id?: string | null,
+  subproject_id?: string | null,
+  project_task_id?: string | null,
+  date?: string | null,
+  imputed_minutes?: number | null,
+  clock_in?: string | null,
+  clock_out?: string | null,
+  observations?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkProcess
+
+`timeRecords.bulkProcess`
+
+###### **What does it do?** This versatile endpoint allows for the creation, update, or deletion of a time record associated with an `attendance_shift_id`. To achieve this, provide an array of items with the following structure: ```json [{ "time_record_id": number | null, "attendance_shift_id": number | null, "project_worker_id": number | null, "subproject_id": number | null }] ``` - If no `time_record_id` provided, a created will be performed with the other data that will be required (except for `subproject_id`, that is always optional). - If `time_record_id but no other data provided, then the action will be a **delete**. - If `time_record_id` and more data, then it's an **update**. Please note: The relationship between `time_record` and `attendance_shift` is unique. In the provided array of items, if two items have exactly the same `attendance_shift_id`, only the last action specified will be executed, **unless the first action is a delete and the second one an update**. ###### **Who can use it?** Only companies who have enabled the `projects_management` feature.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.timeRecords.bulkProcess({
+	items: [{ time_record_id: 'REG' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  time_record_id?: string,
+  attendance_shift_id?: string,
+  project_worker_id?: string,
+  subproject_id?: string,
+  project_task_id?: string,
+  imputed_minutes?: number,
+  date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  project_worker_id?: string | null,
+  employee_id?: string | null,
+  project_id?: string | null,
+  attendance_shift_id?: string | null,
+  subproject_id?: string | null,
+  project_task_id?: string | null,
+  date?: string | null,
+  imputed_minutes?: number | null,
+  clock_in?: string | null,
+  clock_out?: string | null,
+  observations?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`timeRecords.create`
+
+###### **What does it do?** "This endpoint is used to create time records. A time record is an entity that establishes a mandatory relationship between `project_worker` and `attendance_shift_id`, and optionally with `subproject`. For a successful creation of a `time_record`, the `project_worker` must be **assigned**, and the associated `project` must be **active**." ###### **Who can use it?** Only companies who have enabled the `projects_management` feature and users with the permission to create `time_records`.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.timeRecords.create({
+	project_worker_id: '1',
+	attendance_shift_id: '1',
+	subproject_id: '1',
+	project_task_id: '1',
+	imputed_minutes: 480,
+	date: '2021-01-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_worker_id` | `string` | Yes | Id of the project worker |
+| `attendance_shift_id` | `string` | No | Id of the attendance shift |
+| `subproject_id` | `string` | No | Id of the subproject |
+| `project_task_id` | `string` | No | Id of the project task assigned to the time record. Refers to project_management/project_tasks endpoint. |
+| `imputed_minutes` | `number` | No | Imputed minutes for the time record (used when no attendance shift is provided) |
+| `date` | `string` | No | Reference date for the time record (used when no attendance shift is provided) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  project_worker_id?: string | null,
+  employee_id?: string | null,
+  project_id?: string | null,
+  attendance_shift_id?: string | null,
+  subproject_id?: string | null,
+  project_task_id?: string | null,
+  date?: string | null,
+  imputed_minutes?: number | null,
+  clock_in?: string | null,
+  clock_out?: string | null,
+  observations?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`timeRecords.delete`
+
+Deletes a Time record.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.timeRecords.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  project_worker_id?: string | null,
+  employee_id?: string | null,
+  project_id?: string | null,
+  attendance_shift_id?: string | null,
+  subproject_id?: string | null,
+  project_task_id?: string | null,
+  date?: string | null,
+  imputed_minutes?: number | null,
+  clock_in?: string | null,
+  clock_out?: string | null,
+  observations?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`timeRecords.get`
+
+###### **What does it do?** This endpoint reads and retrieves a list of time records. You can utilize URL parameters to filter the results. ###### **What params does it accept?** - `ids`: retrieve only the time records that matches the `ids` passed in the request. - `project_workers_ids`: Retrieve only the time records assigned to any `project_workers_ids` passed in the request. - `subproject_ids`: retrieve only the time records related with any `subproject_ids` passed in the request. - `attendance_shift_ids`: retrieve only the time records related with any `attendance_shift_ids` passed in the request. - `employee_ids`: ⚠️ This param, will be deprecated soon. **Please use `project_worker_ids` param instead.** - `month`: Filter time records created in a specific month of the year. - `year`: To be used with the `month` parameter to filter time records created in a particular period. - `updated_after`: this parameter is needed to filter time records created or updated after a date. ###### **Is it related to other entities?** A `time_record` is mandatory related to a `project_worker_id` and an `attendance_shift_id`. Optionally, it can be related to a subproject. ###### **Who can use it?** Only companies who have enabled the `projects_management` feature and users with the permission to read time_records.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.timeRecords.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Time record ids to retrieve |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  project_worker_id?: string | null,
+  employee_id?: string | null,
+  project_id?: string | null,
+  attendance_shift_id?: string | null,
+  subproject_id?: string | null,
+  project_task_id?: string | null,
+  date?: string | null,
+  imputed_minutes?: number | null,
+  clock_in?: string | null,
+  clock_out?: string | null,
+  observations?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`timeRecords.list`
+
+###### **What does it do?** This endpoint reads and retrieves a list of time records. You can utilize URL parameters to filter the results. ###### **What params does it accept?** - `ids`: retrieve only the time records that matches the `ids` passed in the request. - `project_workers_ids`: Retrieve only the time records assigned to any `project_workers_ids` passed in the request. - `subproject_ids`: retrieve only the time records related with any `subproject_ids` passed in the request. - `attendance_shift_ids`: retrieve only the time records related with any `attendance_shift_ids` passed in the request. - `employee_ids`: ⚠️ This param, will be deprecated soon. **Please use `project_worker_ids` param instead.** - `month`: Filter time records created in a specific month of the year. - `year`: To be used with the `month` parameter to filter time records created in a particular period. - `updated_after`: this parameter is needed to filter time records created or updated after a date. ###### **Is it related to other entities?** A `time_record` is mandatory related to a `project_worker_id` and an `attendance_shift_id`. Optionally, it can be related to a subproject. ###### **Who can use it?** Only companies who have enabled the `projects_management` feature and users with the permission to read time_records. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.timeRecords.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Time record ids to retrieve |
+| `project_worker_ids` | `string[]` | No | Project worker ids to retrieve |
+| `subproject_ids` | `string[]` | No | Subproject ids to retrieve |
+| `project_task_ids` | `string[]` | No | Project task ids to retrieve |
+| `attendance_shift_ids` | `string[]` | No | Attendance shift ids to retrieve |
+| `employee_ids` | `string[]` | No | Employee ids to retrieve |
+| `month` | `number` | No | Month to filter |
+| `year` | `number` | No | Year to filter |
+| `updated_after` | `string` | No | Retrieve only the time records created or updated after the date provided. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    project_worker_id?: string | null,
+    employee_id?: string | null,
+    project_id?: string | null,
+    attendance_shift_id?: string | null,
+    subproject_id?: string | null,
+    project_task_id?: string | null,
+    date?: string | null,
+    imputed_minutes?: number | null,
+    clock_in?: string | null,
+    clock_out?: string | null,
+    observations?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateObservations
+
+`timeRecords.updateObservations`
+
+###### **What does it do?** Sets or clears the comment (observations) for a flexible time record (one without an attendance shift). Pass `observations: null` to delete the comment. ###### **What params does it accept?** - `observations`: the comment content, or `null` to remove the comment. ###### **Who can use it?** Only companies who have enabled the `projects_management` feature.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.timeRecords.updateObservations({ id: '1', observations: 'Comment for the time record' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the time record |
+| `observations` | `string` | No | Comment for the time record |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  project_worker_id?: string | null,
+  employee_id?: string | null,
+  project_id?: string | null,
+  attendance_shift_id?: string | null,
+  subproject_id?: string | null,
+  project_task_id?: string | null,
+  date?: string | null,
+  imputed_minutes?: number | null,
+  clock_in?: string | null,
+  clock_out?: string | null,
+  observations?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateProjectWorker
+
+`timeRecords.updateProjectWorker`
+
+###### **What does it do?** This endpoint is used to change the project that an employee (`project_worker`) has assigned to an `attendance_shift`.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.timeRecords.updateProjectWorker({
+	id: '1',
+	project_worker_id: '1',
+	subproject_id: '1',
+	project_task_id: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the time record |
+| `project_worker_id` | `string` | Yes | Id of the project worker |
+| `subproject_id` | `string` | No | Id of the subproject |
+| `project_task_id` | `string` | No | Id of the project task assigned to the time record. Refers to project_management/project_tasks endpoint. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  project_worker_id?: string | null,
+  employee_id?: string | null,
+  project_id?: string | null,
+  attendance_shift_id?: string | null,
+  subproject_id?: string | null,
+  project_task_id?: string | null,
+  date?: string | null,
+  imputed_minutes?: number | null,
+  clock_in?: string | null,
+  clock_out?: string | null,
+  observations?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

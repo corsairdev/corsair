@@ -1,0 +1,313 @@
+---
+title: "Factorial API: Memberships"
+sidebarTitle: "Memberships"
+description: "Factorial API reference for Memberships: 6 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`memberships.create`
+
+Assign an employee to a team, meaning create a membership. For companies with nested teams, two extra semantics apply. Propagation: memberships are inherited upwards, so after adding an employee to a sub-team, inherited membership rows for its ancestor teams are materialized asynchronously — rows you did not create will appear in later reads. Reuse: if the employee already has a membership row on that team (typically an inherited one), no new row is created — the employee becomes a direct member of the team, the `lead` flag is applied when you send one, and the existing row (with its existing id) is returned instead of a new resource. Omitting `lead` leaves a reused row's leadership as it was, so replaying an addition never demotes a current lead; a genuinely new row is created without it. The response is still `201` when an existing row is reused, so compare the returned `id` against what you already hold to tell the two cases apart.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.memberships.create({ team_id: '3', employee_id: '12', lead: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team id. |
+| `employee_id` | `string` | Yes | Employee id. |
+| `lead` | `boolean` | No | Makes the employee a lead of the team. Omit it to leave an existing row's flag untouched; a new row is created without leadership. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  employee_id?: string | null,
+  team_id?: string | null,
+  lead?: boolean | null,
+  source_team_ids?: string[] | null,
+  parent_team_ids?: string[] | null,
+  direct?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`memberships.delete`
+
+Delete the membership to remove the employee from the team. For companies with nested teams what actually gets deleted depends on the kind of row: deleting a direct membership removes it, and the inherited copies it produced in the ancestor teams are cleaned up asynchronously. Deleting an INHERITED membership instead removes the employee's direct membership in EVERY sub-team that row originates from — rows with other ids, in teams you did not name — and the request is rejected altogether if you cannot manage one of those sub-teams. The inherited row you named also disappears asynchronously rather than in the request, so an immediate re-read may still return it; repeating the DELETE is safe rather than an error. A row that no sub-team and no direct membership accounts for any more is deleted on its own, without touching any team's member list. Read that employee's memberships with `with_source_attribution` before deleting to see what is at stake: `direct` indicates which kind of row it is, and `source_team_ids` where the deletion would land. Both are advisory — the read and the delete resolve their answers independently, so re-read after deleting rather than assuming which branch ran.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.memberships.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Membership id. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  employee_id?: string | null,
+  team_id?: string | null,
+  lead?: boolean | null,
+  source_team_ids?: string[] | null,
+  parent_team_ids?: string[] | null,
+  direct?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`memberships.get`
+
+Get all memberships.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.memberships.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Return only the memberships with these ids. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  employee_id?: string | null,
+  team_id?: string | null,
+  lead?: boolean | null,
+  source_team_ids?: string[] | null,
+  parent_team_ids?: string[] | null,
+  direct?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`memberships.list`
+
+Get all memberships. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.memberships.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Return only the memberships with these ids. |
+| `lead` | `boolean` | No | Whether the employee is a lead of the team or not |
+| `team_ids` | `string[]` | No | Return only the memberships of these teams. |
+| `employee_ids` | `string[]` | No | Return only the memberships of these employees. |
+| `with_source_attribution` | `boolean` | No | Populate `direct`, `source_team_ids` and `parent_team_ids` on each returned membership (nested teams). Only honoured when filtering by a single `employee_ids` value without `team_ids` — the read that attributes one employee's own memberships. Reads filtered by a single team already return all three without this flag; bulk reads ignore it entirely. Unsupported filter combinations return `200` with empty attribution rather than an error. Attribution is resolved per employee and is significantly more expensive than a plain read: intended for per-profile lookups, not bulk synchronization. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    employee_id?: string | null,
+    team_id?: string | null,
+    lead?: boolean | null,
+    source_team_ids?: string[] | null,
+    parent_team_ids?: string[] | null,
+    direct?: boolean | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## move
+
+`memberships.move`
+
+Move a membership to a different team in one operation (the employee is removed from the current team and added to the destination). Requires the nested teams feature and permission to manage both teams. Only direct memberships can be moved — moving an inherited row is rejected.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.memberships.move({ id: '1', destination_team_id: '5', lead: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the membership to move (must be a direct membership) |
+| `destination_team_id` | `string` | Yes | ID of the destination team |
+| `lead` | `boolean` | No | Whether the employee should be a lead in the destination team. Omit it to keep the membership's current lead flag; pass false to move the employee and drop their leadership. Worth being explicit when restructuring: omitting it carries leadership across, so a lead of a small team who lands in a large one leads the large one. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  employee_id?: string | null,
+  team_id?: string | null,
+  lead?: boolean | null,
+  source_team_ids?: string[] | null,
+  parent_team_ids?: string[] | null,
+  direct?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`memberships.update`
+
+Update the membership to either make the employee a lead of the team or remove them as a lead. For companies with nested teams, promoting an inherited membership (`lead: true`) first converts the employee into a direct member of the team (leads must be direct members), so the row becomes direct as a side effect. Demoting (`lead: false`) only removes the lead flag and keeps the membership.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.memberships.update({ id: '1', lead: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Membership id. |
+| `lead` | `boolean` | No | Assign an employee as a lead for their respective team. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  employee_id?: string | null,
+  team_id?: string | null,
+  lead?: boolean | null,
+  source_team_ids?: string[] | null,
+  parent_team_ids?: string[] | null,
+  direct?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

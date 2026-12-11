@@ -1,0 +1,188 @@
+---
+title: "Factorial API: Ledger Account Resources"
+sidebarTitle: "Ledger Account Resources"
+description: "Factorial API reference for Ledger Account Resources: 3 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`ledgerAccountResources.get`
+
+Fetch one or all ledger account resource for the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.ledgerAccountResources.get({ id: '135' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Search ledger account resources by ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null,
+  account_id?: string | null,
+  balance_type?: string | null,
+  updated_at?: string | null,
+  external_id?: string | null,
+  legal_entity_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`ledgerAccountResources.list`
+
+Fetch one or all ledger account resource for the company. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.ledgerAccountResources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Search ledger account resources by ID |
+| `resource_ids` | `string[]` | No | Filter ledger account resources by resource ID |
+| `resource_type` | `bankaccount \| vendor \| taxtype \| payrollconcept \| customcategory \| invoice` | No | Filter ledger account resources by resource type |
+| `legal_entity_ids` | `string[]` | No | Filter ledger account resources by legal entity ID |
+| `updated_from` | `string` | No | Filter ledger account resources by updated at |
+| `finance_account_ids` | `string[]` | No | Filter ledger account resources by finance account ID |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    resource_type?: string | null,
+    resource_id?: string | null,
+    account_id?: string | null,
+    balance_type?: string | null,
+    updated_at?: string | null,
+    external_id?: string | null,
+    legal_entity_id?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsert
+
+`ledgerAccountResources.upsert`
+
+Create or update a ledger account resource. Use a company API key for this operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.ledgerAccountResources.upsert({
+	id: '135',
+	name: 'Tax Type',
+	number: '1234567890',
+	external_id: 'ext_123',
+	legal_entity_id: '13',
+	account_id: '15',
+	resource_id: '155',
+	resource_type: 'taxtype',
+	balance_type: 'debit',
+	operation_type: 'purchase',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Factorial unique identifier. |
+| `name` | `string` | No | Name of the ledger account resource. |
+| `number` | `string` | No | Number of the ledger account resource. |
+| `external_id` | `string` | No | External identifier. |
+| `legal_entity_id` | `string` | Yes | Legal entity identifier. |
+| `account_id` | `string` | No | Finance account identifier. |
+| `resource_id` | `string` | No | Factorial unique identifier of the resource associated to the ledger account resource. |
+| `resource_type` | `customcategory \| bankaccount \| vendor \| taxtype \| invoice \| payrollconcept` | Yes | Ledger account resource type. |
+| `balance_type` | `credit \| debit` | No | Ledger account balance type. |
+| `operation_type` | `purchase \| sale` | No | Ledger account operation type. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null,
+  account_id?: string | null,
+  balance_type?: string | null,
+  updated_at?: string | null,
+  external_id?: string | null,
+  legal_entity_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

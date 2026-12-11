@@ -1,0 +1,209 @@
+---
+title: "Factorial API: Journal Entries"
+sidebarTitle: "Journal Entries"
+description: "Factorial API reference for Journal Entries: 3 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`journalEntries.create`
+
+Creates a Journal entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.journalEntries.create({
+	external_id: 'EXT-001',
+	legal_entity_id: '1001',
+	type: 'external',
+	lines: [{ debit_amount_cents: 1, credit_amount_cents: 1, account_id: 'REG' }],
+	reference_date: '2025-01-01',
+	description: 'Payment for invoice',
+	status: 'published',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | No | External identifier for the journal entry |
+| `legal_entity_id` | `string` | Yes | The associated Legal Entity ID |
+| `type` | `bank \| bill \| invoice \| credit_note \| merged_ledger_account \| reconciliation \| tax \| receipt \| payroll_result \| external` | No | Journal entry type (e.g. bank, invoice, tax) |
+| `lines` | `object[]` | Yes | Array of journal lines for this entry, example: [&#123;"account_id": 9876, "debit_amount_cents": 0, "credit_amount_cents": 100, "external_id": "LINE-001"&#125;, &#123;"account_id": 9876, "debit_amount_cents": 100, "credit_amount_cents": 0, "external_id": "LINE-002"&#125;] |
+| `reference_date` | `string` | Yes | Date of the associate source |
+| `description` | `string` | No | Description of the journal entry |
+| `status` | `published \| reversed` | No | Status of the journal entry (reversed, published, etc.) |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  debit_amount_cents: number,
+  credit_amount_cents: number,
+  external_id?: string,
+  account_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  number?: number | null,
+  published_at?: string | null,
+  type?: string | null,
+  source_id?: string | null,
+  source_type?: string | null,
+  reference_date?: string | null,
+  description?: string | null,
+  legal_entity_id?: string | null,
+  external_id?: string | null,
+  status?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`journalEntries.get`
+
+Reads a single Journal entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.journalEntries.get({ id: '4321' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Filter by JournalEntry IDs |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  number?: number | null,
+  published_at?: string | null,
+  type?: string | null,
+  source_id?: string | null,
+  source_type?: string | null,
+  reference_date?: string | null,
+  description?: string | null,
+  legal_entity_id?: string | null,
+  external_id?: string | null,
+  status?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`journalEntries.list`
+
+Reads all Journal entries. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.journalEntries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter by JournalEntry IDs |
+| `legal_entity_ids` | `string[]` | No | Filter by Legal Entity IDs |
+| `source_ids` | `string[]` | No | Filter by Source IDs |
+| `source_type` | `bank_transaction \| invoice \| reconciliation \| finance_reconciliation \| account \| expense \| payroll_result \| journal_entry` | No | Filter by related source type |
+| `types` | `(bank \| bill \| invoice \| credit_note \| merged_ledger_account \| reconciliation \| tax \| receipt \| payroll_result \| external)[]` | No | Filter by entry type |
+| `status` | `published \| reversed` | No | Filter by Journal Entry Status |
+| `updated_from` | `string` | No | Start date for filtering journal entries records based on their last update. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    number?: number | null,
+    published_at?: string | null,
+    type?: string | null,
+    source_id?: string | null,
+    source_type?: string | null,
+    reference_date?: string | null,
+    description?: string | null,
+    legal_entity_id?: string | null,
+    external_id?: string | null,
+    status?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

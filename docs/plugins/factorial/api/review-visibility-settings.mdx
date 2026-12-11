@@ -1,0 +1,120 @@
+---
+title: "Factorial API: Review Visibility Settings"
+sidebarTitle: "Review Visibility Settings"
+description: "Factorial API reference for Review Visibility Settings: 2 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`reviewVisibilitySettings.list`
+
+Retrieves the visibility settings of review processes. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.reviewVisibilitySettings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `performance_review_process_ids` | `string[]` | No | Filter by review process IDs |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    performance_review_process_id?: string | null,
+    restrict_answers_visibility_to_reportees?: boolean | null,
+    early_access_to_answers_for_managers?: boolean | null,
+    anonymous_peer_evaluation_for_target?: boolean | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`reviewVisibilitySettings.update`
+
+Modifiy the visibility settings of the review process.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.reviewVisibilitySettings.update({
+	id: '1',
+	performance_review_process_id: '1',
+	restrict_answers_visibility_to_reportees: false,
+	early_access_to_answers_for_managers: true,
+	anonymous_peer_evaluation_for_target: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process ID |
+| `performance_review_process_id` | `string` | No | Review process ID |
+| `restrict_answers_visibility_to_reportees` | `boolean` | Yes | When enabled, employees don't have access to their results |
+| `early_access_to_answers_for_managers` | `boolean` | Yes | When enabled, managers can access the results of their reports before deadline |
+| `anonymous_peer_evaluation_for_target` | `boolean` | Yes | When enabled, peer evaluations are anonymous so employees don't know who reviewed them |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  performance_review_process_id?: string | null,
+  restrict_answers_visibility_to_reportees?: boolean | null,
+  early_access_to_answers_for_managers?: boolean | null,
+  anonymous_peer_evaluation_for_target?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

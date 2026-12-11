@@ -1,0 +1,281 @@
+---
+title: "Factorial API: Planning Versions"
+sidebarTitle: "Planning Versions"
+description: "Factorial API reference for Planning Versions: 5 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`planningVersions.bulkCreate`
+
+Bulk creates a Planning version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.planningVersions.bulkCreate({
+	effective_at: '2020-09-07',
+	planning_tool: 'shift_management',
+	number_of_rest_days_in_cents: 200,
+	employee_ids: ['REG'],
+	schedule_id: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `effective_at` | `string` | Yes | Start date of the planning version |
+| `planning_tool` | `string` | Yes | Type of planning tool (shift_management, work_schedule, contract_hours) |
+| `number_of_rest_days_in_cents` | `number` | No | Amount of rest days per week if applicable (in cents) |
+| `employee_ids` | `string[]` | Yes | List of employee identifiers |
+| `schedule_id` | `string` | No | Work schedule identifier to include if applicable |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  effective_at?: string | null,
+  planning_tool?: string | null,
+  number_of_rest_days_in_cents?: number | null,
+  employee_id?: string | null,
+  work_schedule_schedule_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`planningVersions.create`
+
+Creates a Planning version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.planningVersions.create({
+	effective_at: '2020-09-07',
+	planning_tool: 'shift_management',
+	number_of_rest_days_in_cents: 200,
+	employee_id: '1',
+	schedule_id: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `effective_at` | `string` | Yes | Planning version start date |
+| `planning_tool` | `string` | Yes | Type of planning tool (shift_management, work_schedule, contract_hours) |
+| `number_of_rest_days_in_cents` | `number` | No | Amount of rest days per week if applicable (in cents) |
+| `employee_id` | `string` | Yes | Employee identifier |
+| `schedule_id` | `string` | No | Work schedule identifier to include if applicable |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  effective_at?: string | null,
+  planning_tool?: string | null,
+  number_of_rest_days_in_cents?: number | null,
+  employee_id?: string | null,
+  work_schedule_schedule_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`planningVersions.delete`
+
+Deletes a Planning version.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.planningVersions.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  effective_at?: string | null,
+  planning_tool?: string | null,
+  number_of_rest_days_in_cents?: number | null,
+  employee_id?: string | null,
+  work_schedule_schedule_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`planningVersions.list`
+
+Reads all Planning versions. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.planningVersions.list({ only_active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_ids` | `string[]` | No | List of employee identifiers |
+| `for_shifts` | `boolean` | No | Filter by shift management planning tool |
+| `only_active` | `boolean` | Yes | Filter by active planning versions only |
+| `planning_tool` | `shift_management \| work_schedule \| contract_hours` | No | Type of planning tool (shift_management, work_schedule, contract_hours) |
+| `schedule_ids` | `string[]` | No | List of work schedule identifiers to include |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    effective_at?: string | null,
+    planning_tool?: string | null,
+    number_of_rest_days_in_cents?: number | null,
+    employee_id?: string | null,
+    work_schedule_schedule_id?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`planningVersions.update`
+
+Updates a Planning version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.planningVersions.update({
+	id: '1',
+	effective_at: '2020-09-07',
+	number_of_rest_days_in_cents: 200,
+	planning_tool: 'shift_management',
+	schedule_id: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Planning version identifier |
+| `effective_at` | `string` | Yes | Planning version start date |
+| `number_of_rest_days_in_cents` | `number` | No | Amount of rest days per week if applicable (in cents) |
+| `planning_tool` | `string` | Yes | Type of planning tool (shift_management, work_schedule, contract_hours) |
+| `schedule_id` | `string` | No | Work schedule identifier to include if applicable |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  effective_at?: string | null,
+  planning_tool?: string | null,
+  number_of_rest_days_in_cents?: number | null,
+  employee_id?: string | null,
+  work_schedule_schedule_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,153 @@
+---
+title: "Factorial API: Legal Entity Changes"
+sidebarTitle: "Legal Entity Changes"
+description: "Factorial API reference for Legal Entity Changes: 1 `factorial.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`legalEntityChanges.create`
+
+Creates a new contract under the target legal entity, plus its first contract version, effective on the given date. The employee's own legal entity follows on that date, when the new version becomes their reference contract version — so the employee still belongs to the previous legal entity until then. The country data of the new version is resolved against the target legal entity's template, so fields that only existed under the previous one are dropped. Requires the legal entity change feature to be enabled for the company.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.legalEntityChanges.create({
+	target_legal_entity_id: '1',
+	contract_details: { effective_on: 'REG', employee_id: 'REG' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_legal_entity_id` | `string` | Yes | The legal entity the employee is moving to. A new contract and contract version are created under this legal entity. |
+| `contract_details` | `object` | Yes | The terms of the contract version that opens the new contract. Same fields as the contract version create endpoint. |
+
+<AccordionGroup>
+<Accordion title="contract_details full type">
+
+```text
+{
+  effective_on: string,
+  employee_id: string,
+  ends_on?: string,
+  has_trial_period?: boolean,
+  job_catalog_tree_node_uuid?: string,
+  job_title?: string,
+  salary_amount?: number,
+  salary_frequency?: string,
+  trial_period_ends_on?: string,
+  working_hours?: number,
+  working_hours_frequency?: string,
+  working_week_days?: string,
+  max_legal_yearly_hours?: number,
+  maximum_weekly_hours?: number,
+  bank_holiday_treatment?: workable | non_workable,
+  working_time_percentage_in_cents?: number,
+  annual_working_time_distribution?: limit_workdays | limit_daily_hours,
+  de_base_salary_type_id?: string,
+  country_data_inputs?: {
+    field_name: string,
+    value_id: string,
+    integration_source?: string,
+    label?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  contract_version_id?: string | null,
+  contracts_contract_id?: string | null,
+  employee_id?: string | null,
+  effective_on?: string | null,
+  country?: string | null,
+  job_title?: string | null,
+  job_catalog_level_id?: string | null,
+  job_catalog_tree_node_uuid?: string | null,
+  starts_on?: string | null,
+  ends_on?: string | null,
+  has_payroll?: boolean | null,
+  has_trial_period?: boolean | null,
+  trial_period_ends_on?: string | null,
+  salary_amount?: number | null,
+  salary_frequency?: string | null,
+  working_week_days?: string | null,
+  working_hours?: number | null,
+  working_hours_frequency?: string | null,
+  max_legal_yearly_hours?: number | null,
+  maximum_weekly_hours?: number | null,
+  bank_holiday_treatment?: string | null,
+  working_time_percentage_in_cents?: number | null,
+  annual_working_time_distribution?: string | null,
+  min_rest_minutes_between_days?: number | null,
+  max_work_minutes_per_day?: number | null,
+  max_work_days_in_row?: number | null,
+  min_rest_hours_in_row?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  version_data?: {
+    country_data?: {
+      country?: string | null,
+      fields?: {
+        name?: string | null,
+        field_name?: string | null,
+        value_label?: string | null,
+        value_id?: string | null
+      }[] | null,
+      template_fragments?: {
+        company_fragment_id?: string | null,
+        country_fragment_id?: string | null,
+        legal_entity_fragment_id?: string | null
+      } | null
+    } | null
+  } | null,
+  es_has_teleworking_contract?: boolean | null,
+  contracts_es_tariff_group_id?: string | null,
+  es_cotization_group?: number | null,
+  es_contract_observations?: string | null,
+  es_job_description?: string | null,
+  es_contract_type_id?: string | null,
+  es_working_day_type_id?: string | null,
+  es_education_level_id?: string | null,
+  es_professional_category_id?: string | null,
+  fr_employee_type?: string | null,
+  fr_forfait_jours?: boolean | null,
+  fr_jours_par_an?: number | null,
+  fr_coefficient?: string | null,
+  fr_contract_type_id?: string | null,
+  fr_level_id?: string | null,
+  fr_step_id?: string | null,
+  fr_mutual_id?: string | null,
+  fr_professional_category_id?: string | null,
+  fr_work_type_id?: string | null,
+  de_contract_type_id?: string | null,
+  de_base_salary_type_id?: string | null,
+  pt_contract_type_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

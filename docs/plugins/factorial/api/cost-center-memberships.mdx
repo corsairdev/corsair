@@ -1,0 +1,139 @@
+---
+title: "Factorial API: Cost Center Memberships"
+sidebarTitle: "Cost Center Memberships"
+description: "Factorial API reference for Cost Center Memberships: 2 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreateUpdate
+
+`costCenterMemberships.bulkCreateUpdate`
+
+###### **What does it do?** Performs an update of cost center memberships for an employee. The action creates new memberships starting from today, terminating any pre-existing memberships for the employee. This ensures a history of cost center memberships is preserved. ###### **What does the `memberships` array look like?** An array of objects with these properties: - `cost_center_id` - `percentage`: A float between 0 and 1 representing the percentage that the employee is assigned to the cost center. For multiple assignments, the sum of percentages must equal 1.0. For example, for an employee assigned to cost center 1 during 30% of their time and cost center 2 during 70% of their time, the request parameters would look like: `memberships: [{"cost_center_id": 1, "percentage": 0.3} ,{"cost_center_id": 2, "percentage": 0.7}]`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.costCenterMemberships.bulkCreateUpdate({
+	employee_id: 'REG',
+	memberships: [{ cost_center_id: 'REG', start_date: '2024-01-01', percentage: 1 }],
+	company_id: 'REG',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | — |
+| `memberships` | `object[]` | Yes | — |
+| `company_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="memberships full type">
+
+```text
+{
+  id?: string,
+  cost_center_id: string,
+  start_date: string,
+  end_date?: string,
+  percentage: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  employee_id?: string | null,
+  cost_center_id?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  percentage?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`costCenterMemberships.list`
+
+Reads all Cost center memberships. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.costCenterMemberships.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cost_center_id` | `string` | No | To retreive active cost center memberships for a specific cost center |
+| `employee_id` | `string` | No | To retreive active cost center memberships for a specific employee |
+| `active_on` | `string` | No | To retreive active cost center memberships for a specific date |
+| `only_active` | `boolean` | No | To retreive only active cost center memberships, this is the default behavior |
+| `applying_on` | `string` | No | To retreive cost center memberships applying on a specific date |
+| `company_id` | `string` | No | retrieve the cost center memberships for a specific company |
+| `cost_center_ids` | `string[]` | No | retrieve the cost center memberships for a list of cost centers |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    employee_id?: string | null,
+    cost_center_id?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    percentage?: number | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

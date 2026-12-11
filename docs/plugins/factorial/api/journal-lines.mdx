@@ -1,0 +1,124 @@
+---
+title: "Factorial API: Journal Lines"
+sidebarTitle: "Journal Lines"
+description: "Factorial API reference for Journal Lines: 2 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`journalLines.get`
+
+Reads a single Journal line.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.journalLines.get({ id: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Filter by specific JournalLine IDs |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  number?: number | null,
+  debit_amount_cents?: number | null,
+  credit_amount_cents?: number | null,
+  journal_entry_id?: string | null,
+  account_id?: string | null,
+  fully_reconciled_at?: string | null,
+  external_id?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`journalLines.list`
+
+Reads all Journal lines. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.journalLines.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter by specific JournalLine IDs |
+| `journal_entry_ids` | `string[]` | No | Filter by specific JournalEntry IDs |
+| `account_ids` | `string[]` | No | Filter by specific Account IDs |
+| `journal_entry_types` | `(bank \| bill \| invoice \| credit_note \| merged_ledger_account \| reconciliation \| tax \| receipt \| payroll_result \| external)[]` | No | Filter by JournalEntry types, accepted values: bank, bill, invoice, credit_note, merged_ledger_account, reconciliation, tax, receipt, payroll_result, external |
+| `reconciliation_status` | `pending \| reconciled \| snoozed` | No | The reconciliation status of the journal line |
+| `description` | `string` | No | — |
+| `updated_from` | `string` | No | Start date for filtering journal line records based on their last update. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    number?: number | null,
+    debit_amount_cents?: number | null,
+    credit_amount_cents?: number | null,
+    journal_entry_id?: string | null,
+    account_id?: string | null,
+    fully_reconciled_at?: string | null,
+    external_id?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

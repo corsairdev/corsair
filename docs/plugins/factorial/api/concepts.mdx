@@ -1,0 +1,258 @@
+---
+title: "Factorial API: Concepts"
+sidebarTitle: "Concepts"
+description: "Factorial API reference for Concepts: 4 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`concepts.create`
+
+Creates a new custom compensation concept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.concepts.create({
+	category: 'earnings_fixed_salary',
+	company_id: '1',
+	description: 'Fixed Comission',
+	label: 'Fixed comission',
+	unit_type: 'money',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `earnings_fixed_salary \| earnings_variable \| earnings_benefits_in_kind \| earnings_others \| deductions \| company_contribution \| summarized_values` | Yes | Concept category |
+| `company_id` | `string` | Yes | Company id that owns the concept |
+| `description` | `string` | No | Concept description |
+| `label` | `string` | Yes | Display label |
+| `unit_type` | `distance \| money \| time \| unit` | No | Unit type |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  category?: string | null,
+  company_id?: string | null,
+  default?: boolean | null,
+  description?: string | null,
+  label?: string | null,
+  name?: string | null,
+  translated_name?: string | null,
+  unit_name?: string | null,
+  unit_type?: string | null,
+  enabled?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`concepts.get`
+
+Retrieves compensation concepts (custom and default).
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.concepts.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Filter by concept ids |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  category?: string | null,
+  company_id?: string | null,
+  default?: boolean | null,
+  description?: string | null,
+  label?: string | null,
+  name?: string | null,
+  translated_name?: string | null,
+  unit_name?: string | null,
+  unit_type?: string | null,
+  enabled?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`concepts.list`
+
+Retrieves compensation concepts (custom and default). Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.concepts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter by concept ids |
+| `categories` | `(earnings_fixed_salary \| earnings_variable \| earnings_benefits_in_kind \| earnings_others \| deductions \| company_contribution \| summarized_values)[]` | No | Return only the concepts in these categories: `earnings_fixed_salary`, `earnings_variable`, `earnings_benefits_in_kind`, `earnings_others`, `deductions`, `company_contribution` or `summarized_values`. |
+| `with_active_status` | `boolean` | No | When true, returns only active concepts |
+| `enabled` | `boolean` | No | When true, returns active concepts only; when false, only inactive |
+| `default` | `boolean` | No | Set to true to return only the concepts Factorial ships by default, leaving out the ones the company created itself. Passing false has no effect. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    category?: string | null,
+    company_id?: string | null,
+    default?: boolean | null,
+    description?: string | null,
+    label?: string | null,
+    name?: string | null,
+    translated_name?: string | null,
+    unit_name?: string | null,
+    unit_type?: string | null,
+    enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`concepts.update`
+
+Updates an existing concept. For default concepts, only the `enabled` flag may be changed. The unit type can't be changed once the concept is created; send the current one or leave it out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.concepts.update({
+	id: '1',
+	category: 'earnings_fixed_salary',
+	description: 'Fixed Comission',
+	label: 'Fixed comission',
+	unit_type: 'money',
+	labor_cost: false,
+	enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the concept to update |
+| `category` | `earnings_fixed_salary \| earnings_variable \| earnings_benefits_in_kind \| earnings_others \| deductions \| company_contribution \| summarized_values` | No | Concept category (custom concepts only) |
+| `description` | `string` | No | Concept description (custom concepts only) |
+| `label` | `string` | No | Display label (custom concepts only) |
+| `unit_type` | `distance \| money \| time \| unit` | No | Unit type (custom concepts only). It can't be changed once the concept is created, so a different value is rejected |
+| `labor_cost` | `boolean` | No | Marks the concept as labor cost (custom concepts only) |
+| `enabled` | `boolean` | No | Activates / deactivates the concept (default and custom concepts) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  category?: string | null,
+  company_id?: string | null,
+  default?: boolean | null,
+  description?: string | null,
+  label?: string | null,
+  name?: string | null,
+  translated_name?: string | null,
+  unit_name?: string | null,
+  unit_type?: string | null,
+  enabled?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

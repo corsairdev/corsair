@@ -1,0 +1,138 @@
+---
+title: "Factorial API: Po Template Field Definitions"
+sidebarTitle: "Po Template Field Definitions"
+description: "Factorial API reference for Po Template Field Definitions: 2 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`poTemplateFieldDefinitions.get`
+
+Fetch the field definitions of a PO template version. Together these describe the schema a purchase order created against that version must comply with: which fields exist, their keys, types, whether they are required, and the allowed values for select fields. Filter by po_template_version_ids to introspect the schema of a specific version (active or historical).
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.poTemplateFieldDefinitions.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An array of field definition IDs to filter by. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  po_template_version_id?: string | null,
+  company_id?: string | null,
+  section_type?: string | null,
+  label?: string | null,
+  field_type?: string | null,
+  field_key?: string | null,
+  predefined?: boolean | null,
+  visible?: boolean | null,
+  required?: boolean | null,
+  position?: number | null,
+  computed?: boolean | null,
+  locked?: boolean | null,
+  visible_in_pdf?: boolean | null,
+  options?: string[] | null,
+  default_value?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`poTemplateFieldDefinitions.list`
+
+Fetch the field definitions of a PO template version. Together these describe the schema a purchase order created against that version must comply with: which fields exist, their keys, types, whether they are required, and the allowed values for select fields. Filter by po_template_version_ids to introspect the schema of a specific version (active or historical). Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.poTemplateFieldDefinitions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | An array of field definition IDs to filter by. |
+| `po_template_version_ids` | `string[]` | No | An array of PO template version IDs to filter fields for. This is the primary way to introspect a version's schema: pass the id of the active version (or a historical one) to obtain all its fields. |
+| `section_type` | `(general_information \| vendor_contact \| notes_and_delivery \| line_item_columns)[]` | No | Filter by section type. "general_information", "vendor_contact" and "notes_and_delivery" are header-level (one value per PO); "line_item_columns" describes the per-line-item columns. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    po_template_version_id?: string | null,
+    company_id?: string | null,
+    section_type?: string | null,
+    label?: string | null,
+    field_type?: string | null,
+    field_key?: string | null,
+    predefined?: boolean | null,
+    visible?: boolean | null,
+    required?: boolean | null,
+    position?: number | null,
+    computed?: boolean | null,
+    locked?: boolean | null,
+    visible_in_pdf?: boolean | null,
+    options?: string[] | null,
+    default_value?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

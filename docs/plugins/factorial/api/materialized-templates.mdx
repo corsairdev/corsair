@@ -1,0 +1,95 @@
+---
+title: "Factorial API: Materialized Templates"
+sidebarTitle: "Materialized Templates"
+description: "Factorial API reference for Materialized Templates: 1 `factorial.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`materializedTemplates.list`
+
+Reads all Materialized templates. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.materializedTemplates.list({ company_id: '1', template_type: 'legal_entity', include_archived: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The identifier of the company whose templates you want to retrieve. All results are scoped to this company. |
+| `legal_entity_ids` | `string[]` | No | Optional list of legal entity identifiers to filter results. When provided alongside template_type: legal_entity, returns only the materialized templates for those legal entities. Ignored for company and country template types. |
+| `countries` | `string[]` | No | Optional list of ISO 3166-1 alpha-2 country codes to filter results. When provided alongside template_type: country, returns only templates for those countries. When used with template_type: legal_entity, narrows results to legal entities operating in those countries. |
+| `template_type` | `company \| country \| legal_entity \| contract_type` | Yes | The template level to retrieve. Use company to get the organization-wide base field definitions. Use country to get country-specific overrides merged with company defaults. Use legal_entity to get the final effective template for a specific legal entity, which is the most common use case when building contract creation or editing flows. |
+| `field_ids` | `string[]` | No | Optional list of field identifiers to filter the template fields returned. When provided, each materialized template will only include fields whose field_id matches one of the values in this list. Use this to retrieve a specific subset of fields (e.g. ["contract_type"]) without fetching the full template structure. |
+| `include_archived` | `boolean` | Yes | When true, archived options are included in the response alongside active ones. Defaults to false, which returns only active options. Set to true when you need to display contracts that reference options that have since been archived. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    legal_entity_id?: string | null,
+    country_code?: string | null,
+    template_type?: string | null,
+    template?: {
+      id?: string | null,
+      field_id?: string | null,
+      label?: string | null,
+      field_type?: string | null,
+      edit_mode?: string | null,
+      source_level?: string | null,
+      options?: {
+        id?: string | null,
+        option_id?: string | null,
+        fragment_id?: string | null,
+        label?: string | null,
+        raw_label?: string | null,
+        translation_string?: string | null,
+        archived_at?: string | null,
+        default?: boolean | null,
+        integration_source?: string | null
+      }[] | null,
+      dependencies?: {
+        field?: string | null,
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

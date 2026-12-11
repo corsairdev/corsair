@@ -1,0 +1,223 @@
+import type { CorsairEndpoint } from 'corsair/core';
+import { createCorsair } from 'corsair/core';
+import { createFactorialOperation } from './endpoints';
+import {
+	FactorialManifestSchema,
+	factorialManifest,
+} from './endpoints/manifest';
+import type { FactorialOperationId } from './endpoints/operation-types';
+import type { FactorialContext } from './index';
+import { factorial } from './index';
+import wire from './wire-fixtures.json';
+
+const BASE = 'https://api.factorialhr.com';
+const ROOT = '/api/2026-10-01/resources';
+const KEY = 'mock-factorial-api-key';
+const CHALLENGE = 'mock-factorial-webhook-challenge';
+const client = () => createCorsair({ plugins: [factorial({ key: KEY })] });
+
+describe('published Factorial routes', () => {
+	it('has a wire fixture for every operation', () => {
+		expect(
+			FactorialManifestSchema.parse(factorialManifest)
+				.operations.map(({ id }) => id)
+				.sort(),
+		).toEqual(wire.map(({ id }) => id).sort());
+	});
+
+	it.each(wire)(
+		'sends $method $url',
+		async ({ id, input, method, url, body }) => {
+			const fetch = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(new Response(null, { status: 204 }));
+			const invoke = createFactorialOperation(
+				id as FactorialOperationId,
+			) as CorsairEndpoint<FactorialContext, unknown, unknown>;
+			const context = {
+				key: JSON.stringify(['production', 'api_key', KEY, CHALLENGE]),
+			} as FactorialContext;
+			await expect(invoke(context, input)).resolves.toEqual({
+				ok: true,
+				status: 204,
+			});
+			expect(fetch).toHaveBeenCalledTimes(1);
+			const [address, request] = fetch.mock.calls[0] ?? [];
+			expect(address).toBe(`${BASE}${url}`);
+			expect(request?.method).toBe(method);
+			expect(new Headers(request?.headers).get('x-api-key')).toBe(KEY);
+			expect(
+				request?.body === undefined ? null : JSON.parse(String(request.body)),
+			).toEqual(body);
+		},
+	);
+});
+
+describe('Factorial wire examples', () => {
+	it('uses the bracketed array filter and follows the documented cursor', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({
+					data: [{ id: '2', company_id: '1', first_name: 'Ana' }],
+					meta: {
+						end_cursor: '2',
+						has_next_page: true,
+						has_previous_page: false,
+						total: 2,
+					},
+				}),
+			)
+			.mockResolvedValueOnce(
+				Response.json({
+					data: [{ id: '3', company_id: '1' }],
+					meta: { end_cursor: '3', has_next_page: false, total: 2 },
+				}),
+			);
+		const api = client().factorial.api;
+		await expect(
+			api.employees.list({ ids: ['2', '3'], limit: 1 }),
+		).resolves.toMatchObject({
+			data: [{ id: '2' }],
+			meta: { end_cursor: '2', has_next_page: true },
+		});
+		await expect(
+			api.employees.list({ ids: ['2', '3'], limit: 1, after_id: '2' }),
+		).resolves.toMatchObject({
+			data: [{ id: '3' }],
+			meta: { has_next_page: false },
+		});
+		expect(fetch.mock.calls[0]?.[0]).toBe(
+			`${BASE}${ROOT}/employees/employees?ids%5B%5D=2&ids%5B%5D=3&limit=1`,
+		);
+		expect(fetch.mock.calls[1]?.[0]).toBe(
+			`${BASE}${ROOT}/employees/employees?ids%5B%5D=2&ids%5B%5D=3&limit=1&after_id=2`,
+		);
+	});
+
+	it('sends the employee id and update fields in the documented JSON body', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response(null, { status: 200 }));
+		await expect(
+			client().factorial.api.employees.update({ id: '2', first_name: 'Ana' }),
+		).resolves.toEqual({ ok: true, status: 200 });
+		const [url, request] = fetch.mock.calls[0] ?? [];
+		expect(url).toBe(`${BASE}${ROOT}/employees/employees/2`);
+		expect(request?.method).toBe('PUT');
+		expect(JSON.parse(String(request?.body))).toEqual({
+			id: '2',
+			first_name: 'Ana',
+		});
+	});
+
+	it('deletes a webhook subscription without sending a body', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response(null, { status: 204 }));
+		await expect(
+			client().factorial.api.webhookSubscriptions.delete({ id: '1' }),
+		).resolves.toEqual({ ok: true, status: 204 });
+		expect(fetch).toHaveBeenCalledWith(
+			`${BASE}${ROOT}/api_public/webhook_subscriptions/1`,
+			expect.objectContaining({ method: 'DELETE', body: undefined }),
+		);
+	});
+
+	it('uses bearer authentication in the Factorial demo environment', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ id: '2', first_name: 'Ana' }));
+		const corsair = createCorsair({
+			plugins: [
+				factorial({
+					authType: 'oauth_2',
+					key: 'mock-factorial-bearer',
+					environment: 'demo',
+				}),
+			],
+		});
+		await expect(
+			corsair.factorial.api.employees.get({ id: '2' }),
+		).resolves.toMatchObject({ id: '2' });
+		expect(fetch).toHaveBeenCalledWith(
+			`https://api.eu2.demo.factorial.dev${ROOT}/employees/employees/2`,
+			expect.objectContaining({
+				headers: expect.objectContaining({
+					Authorization: 'Bearer mock-factorial-bearer',
+				}),
+			}),
+		);
+	});
+
+	it.each(['', ' '])(
+		'keeps the validation reason intact for blank identifier and name fields (%j)',
+		async (value) => {
+			jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(
+					Response.json(
+						{ errors: { identifier: ["can't be blank"] } },
+						{ status: 422 },
+					),
+				);
+			await expect(
+				client().factorial.api.employees.update({
+					id: '2',
+					identifier: value,
+					first_name: value,
+				}),
+			).rejects.toThrow("Factorial HTTP 422: identifier: can't be blank");
+		},
+	);
+
+	it('refuses unknown write fields before fetch', async () => {
+		const fetch = jest.spyOn(globalThis, 'fetch');
+		const input = { id: '2', first_name: 'Ana', first_nmae: 'Ana' };
+		await expect(
+			client().factorial.api.employees.update(input),
+		).rejects.toThrow(/Accepted fields: .*first_name/);
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('strips identifiers, bank details and challenges from output including an unexpected write answer', async () => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({
+					id: '2',
+					birthday_on: '1990-06-06',
+					identifier: 'X9001123M',
+					bank_number: 'ES0000001111222233334444',
+					self_service: { challenge: CHALLENGE, password: 'mock-password' },
+				}),
+			)
+			.mockResolvedValueOnce(
+				Response.json([{ identifier: 'X9001123M', challenge: CHALLENGE }]),
+			);
+		const api = client().factorial.api;
+		await expect(api.employees.get({ id: '2' })).resolves.toEqual({
+			id: '2',
+			birthday_on: '1990-06-06',
+			self_service: {},
+		});
+		await expect(
+			api.employees.update({ id: '2', first_name: 'Ana' }),
+		).resolves.toEqual({ ok: true, status: 200, body: [{}] });
+	});
+
+	it('keeps rate limit metadata if retrying would exceed the retry budget', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ message: 'Too Many Requests' },
+					{ status: 429, headers: { 'Retry-After': '60' } },
+				),
+			);
+		await expect(
+			client().factorial.api.employees.get({ id: '2' }),
+		).rejects.toMatchObject({ status: 429, retryAfter: 60_000 });
+		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+});

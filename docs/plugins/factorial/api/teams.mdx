@@ -1,0 +1,321 @@
+---
+title: "Factorial API: Teams"
+sidebarTitle: "Teams"
+description: "Factorial API reference for Teams: 6 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teams.create`
+
+Create a team with a given name. Passing `parent_team_id` creates it as a sub-team of that parent (nested teams): it requires the nested teams feature — companies without it get a validation error — plus permission to manage the parent team, and the hierarchy is capped at 4 levels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.teams.create({ name: 'Management', description: 'Management team description', parent_team_id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the team. |
+| `description` | `string` | No | Description of the team |
+| `parent_team_id` | `string` | No | ID of the parent team to nest the new team under (omit or null for a root team). Requires the nested teams feature and permission to manage the parent team; the hierarchy is capped at 4 levels. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  avatar?: string | null,
+  employee_ids?: string[] | null,
+  lead_ids?: string[] | null,
+  company_id?: string | null,
+  depth?: number | null,
+  parent_team_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Delete a team. Its memberships are deleted with it. For companies with nested teams, a team that still has sub-teams cannot be deleted: the request fails and lists them, so move them to another parent team (or to the root) first. Deletion never cascades — sub-teams are never deleted along with their parent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.teams.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the team |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  avatar?: string | null,
+  employee_ids?: string[] | null,
+  lead_ids?: string[] | null,
+  company_id?: string | null,
+  depth?: number | null,
+  parent_team_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`teams.get`
+
+Gets all the teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.teams.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Return only the teams with these ids. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  avatar?: string | null,
+  employee_ids?: string[] | null,
+  lead_ids?: string[] | null,
+  company_id?: string | null,
+  depth?: number | null,
+  parent_team_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`teams.list`
+
+Gets all the teams. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Return only the teams with these ids. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    avatar?: string | null,
+    employee_ids?: string[] | null,
+    lead_ids?: string[] | null,
+    company_id?: string | null,
+    depth?: number | null,
+    parent_team_id?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## move
+
+`teams.move`
+
+Move a team under a different parent team, or to the root of the hierarchy. Requires the nested teams feature — companies without it get a forbidden error — plus permission to manage the moved team and both parents involved; the hierarchy is capped at 4 levels. The team keeps its direct members; inherited memberships are re-propagated asynchronously to the new ancestors.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.teams.move({ id: '1', destination_parent_team_id: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the team to move |
+| `destination_parent_team_id` | `string` | No | ID of the new parent team (required); null moves the team to the root of the hierarchy. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  avatar?: string | null,
+  employee_ids?: string[] | null,
+  lead_ids?: string[] | null,
+  company_id?: string | null,
+  depth?: number | null,
+  parent_team_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`teams.update`
+
+Update a team.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.teams.update({
+	id: '1',
+	name: 'Engineering',
+	description: 'Engineering team description',
+	avatar: 'https://api.factorialhr.com/rails/active_storage/representations/redirect/bob.png',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the team |
+| `name` | `string` | No | name of the team |
+| `description` | `string` | No | Description of the team |
+| `avatar` | `string` | No | Avatar of the team |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  avatar?: string | null,
+  employee_ids?: string[] | null,
+  lead_ids?: string[] | null,
+  company_id?: string | null,
+  depth?: number | null,
+  parent_team_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

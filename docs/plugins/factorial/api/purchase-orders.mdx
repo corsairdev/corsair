@@ -1,0 +1,412 @@
+---
+title: "Factorial API: Purchase Orders"
+sidebarTitle: "Purchase Orders"
+description: "Factorial API reference for Purchase Orders: 4 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`purchaseOrders.create`
+
+Create a standalone purchase order (e.g. pushed by an ERP integrator), not linked to any purchase request. The purchase order is pinned to the company's ACTIVE purchase order template version; template fields are addressed by their stable field_key and validated against that version: unknown field keys, missing required fields and reference values that do not resolve in the company are all rejected with a field-keyed 422. A vendor_id or legal_entity_id that does not exist or is not visible to the credential is rejected earlier by the platform resource check (400).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.purchaseOrders.create({
+	company_id: '1',
+	legal_entity_id: '3456',
+	vendor_id: '9012',
+	currency: 'EUR',
+	date: '2025-01-15',
+	deadline: '2025-02-15',
+	status: 'draft',
+	description: 'Office supplies for Q1 2025',
+	preferred_payment_method: 'banktransfer',
+	header_field_values: [{ field_key: 'REG' }],
+	line_items: [{
+		position: 1,
+		fields: [{ field_key: 'REG' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Company identifier, refers to /api/me endpoint. |
+| `legal_entity_id` | `string` | Yes | Identifier of the legal entity that owns the purchase order. Must belong to the company. |
+| `vendor_id` | `string` | No | Identifier of the vendor (Finance contact) by internal Factorial id. Vendors synced from an external system must be resolved to their Factorial id first (e.g. via the vendors read endpoint). |
+| `currency` | `string` | Yes | Currency code in ISO 4217 format. |
+| `date` | `string` | No | Purchase order date. Defaults to today when omitted. |
+| `deadline` | `string` | No | Deadline date for the purchase order delivery or completion. |
+| `status` | `draft \| pending \| ordered \| partial \| received \| closed` | No | Status of the purchase order. Defaults to `draft`. `processing` is an internal transient status and is rejected. |
+| `description` | `string` | No | Description or notes about the purchase order. |
+| `preferred_payment_method` | `banktransfer \| cash \| virtualcard` | No | Preferred payment method for this purchase order. |
+| `header_field_values` | `object[]` | No | Header field values of the ACTIVE purchase order template version, as an array of `{field_key, value}` pairs. Only custom (non-predefined, non-computed) field keys are accepted; predefined fields (vendor, order_date, currency, due_date, payment_method, legal_entity) are populated from the corresponding top-level parameters. Reference fields (employee, cost_center, project, tax_rate, team) take the referenced internal id as the value. If a field_key appears more than once, the last occurrence wins. |
+| `line_items` | `object[]` | No | Line items of the purchase order, each carrying its values as an array of `{field_key, value}` pairs addressed by the line-item field keys of the ACTIVE template version (e.g. concept, quantity, unit_price, tax_rate). Computed keys (subtotal, tax_amount, total, discount_amount) are derived server-side and rejected as input. |
+
+<AccordionGroup>
+<Accordion title="header_field_values full type">
+
+```text
+{
+  field_key: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  position: number,
+  fields: {
+    field_key: string,
+    value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  po_number?: number | null,
+  description?: string | null,
+  status?: string | null,
+  cost?: {
+    cents?: number | null,
+    currency?: string | null
+  } | null,
+  date?: string | null,
+  deadline?: string | null,
+  vendor_id?: string | null,
+  purchase_request_id?: string | null,
+  legal_entity_id?: string | null,
+  company_id?: string | null,
+  formatted_po_number?: string | null,
+  preferred_payment_method?: string | null,
+  po_template_version_id?: string | null,
+  header_field_values_by_key?: {
+    field_key?: string | null,
+    value?: string | null
+  }[] | null,
+  line_items_by_key?: {
+    id?: string | null,
+    position?: number | null,
+    fields?: {
+      field_key?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`purchaseOrders.get`
+
+Fetch one or all purchase orders for the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.purchaseOrders.get({ id: '678432' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An array of purchase order IDs to filter by. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  po_number?: number | null,
+  description?: string | null,
+  status?: string | null,
+  cost?: {
+    cents?: number | null,
+    currency?: string | null
+  } | null,
+  date?: string | null,
+  deadline?: string | null,
+  vendor_id?: string | null,
+  purchase_request_id?: string | null,
+  legal_entity_id?: string | null,
+  company_id?: string | null,
+  formatted_po_number?: string | null,
+  preferred_payment_method?: string | null,
+  po_template_version_id?: string | null,
+  header_field_values_by_key?: {
+    field_key?: string | null,
+    value?: string | null
+  }[] | null,
+  line_items_by_key?: {
+    id?: string | null,
+    position?: number | null,
+    fields?: {
+      field_key?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`purchaseOrders.list`
+
+Fetch one or all purchase orders for the company. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.purchaseOrders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | An array of purchase order IDs to filter by. |
+| `purchase_request_ids` | `string[]` | No | An array of purchase request IDs to filter by. |
+| `status` | `processing \| draft \| pending \| ordered \| partial \| received \| closed` | No | Status to filter by. |
+| `vendor_ids` | `string[]` | No | Vendor IDs to filter by. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    po_number?: number | null,
+    description?: string | null,
+    status?: string | null,
+    cost?: {
+      cents?: number | null,
+      currency?: string | null
+    } | null,
+    date?: string | null,
+    deadline?: string | null,
+    vendor_id?: string | null,
+    purchase_request_id?: string | null,
+    legal_entity_id?: string | null,
+    company_id?: string | null,
+    formatted_po_number?: string | null,
+    preferred_payment_method?: string | null,
+    po_template_version_id?: string | null,
+    header_field_values_by_key?: {
+      field_key?: string | null,
+      value?: string | null
+    }[] | null,
+    line_items_by_key?: {
+      id?: string | null,
+      position?: number | null,
+      fields?: {
+        field_key?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`purchaseOrders.update`
+
+Update a purchase order with PUT semantics: read the purchase order, modify it, and send the complete resource back. Template fields are addressed by their stable field_key and validated against the template version the purchase order was created with. Line items are addressed by id. Omission semantics: `status`, `date` and `deadline` omitted or null keep their current value; `header_field_values_by_key` and `line_items_by_key` omitted keep the current values, while an empty array `[]` deletes them all (full replace). Within a sent block, what you send is what remains. Errors: validation problems are a 422 with `{"errors": { : [messages]}}` (unknown/computed/predefined keys, missing required fields, unresolvable reference values, foreign line-item ids, mixing by_key and legacy addressing). A vendor_id or legal_entity_id that does not exist or is not visible to the credential is rejected by the platform resource check with a 400 (`{"errors": [{"error": ...}]}`). Lifecycle conflicts are a 409: purchase orders in `closed` or `processing` (still being generated — retry later) status cannot be updated. `processing` is not accepted as a new status (422). Purchase orders without a template only accept data edits while in `draft` status (409 afterwards).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.purchaseOrders.update({
+	id: '678432',
+	company_id: '1',
+	formatted_po_number: 'PO-02131',
+	description: 'Office supplies for Q1 2025',
+	preferred_payment_method: 'banktransfer',
+	status: 'pending',
+	legal_entity_id: '3456',
+	cost: { cents: 1, currency: 'REG' },
+	vendor_id: '9012',
+	date: '2025-01-15',
+	deadline: '2025-02-15',
+	header_field_values_by_key: [{ field_key: 'REG' }],
+	line_items_by_key: [{
+		position: 1,
+		fields: [{ field_key: 'REG' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Identifier of the purchase order to update. |
+| `company_id` | `string` | Yes | Company identifier, as returned by the credentials endpoint (`/resources/api_public/credentials`). |
+| `formatted_po_number` | `string` | Yes | Formatted purchase order number with prefix, as returned by the read endpoint — send back the value you read. |
+| `description` | `string` | Yes | Description or notes about the purchase order. |
+| `preferred_payment_method` | `banktransfer \| cash \| virtualcard \| null` | No | Preferred payment method for this purchase order. Send null to clear it. |
+| `status` | `draft \| pending \| ordered \| partial \| received \| closed` | No | Status of the purchase order. Omitted or null keeps the current status; send a new one to transition. Once closed, the purchase order becomes immutable. |
+| `legal_entity_id` | `string` | Yes | Identifier of the legal entity that owns the purchase order. Must belong to the company. |
+| `cost` | `object` | Yes | Total cost of the purchase order, as returned by the read endpoint — send back what you read. The currency is applied as sent; on template-versioned purchase orders the amounts are owned by the line items and recomputed server-side. |
+| `vendor_id` | `string` | No | Identifier of the vendor (Finance contact) by internal Factorial id. Null clears the vendor on template-versioned purchase orders. |
+| `date` | `string \| null` | No | Purchase order date. Omit or send null to keep the current one. |
+| `deadline` | `string` | No | Deadline date for the purchase order delivery or completion. Omitted or null keeps the current deadline (clearing a deadline through this endpoint is not supported). |
+| `header_field_values_by_key` | `object[]` | No | Header field values of the purchase order's template version, as an array of `{field_key, value}` pairs — the same shape the read returns. Replaced as sent: send the complete set; an empty array deletes all custom header values, and omitting the field leaves them untouched. Only custom field keys are accepted; predefined fields (vendor, order_date, currency, due_date, payment_method, legal_entity) come from the corresponding top-level parameters. Reference fields take the referenced id as the value. If a field_key appears more than once, the last occurrence wins. |
+| `line_items_by_key` | `object[]` | No | Line items of the purchase order, replaced as sent — the same shape the read returns. Rows with an id update the matching line item, rows without an id create new ones, and persisted rows missing from the set are deleted. Send an empty array to remove all line items, or omit the field to leave them untouched. Values travel as `{field_key, value}` pairs; computed keys (subtotal, tax_amount, total, discount_amount) are derived server-side and rejected as input. |
+
+<AccordionGroup>
+<Accordion title="cost full type">
+
+```text
+{
+  cents: number,
+  currency: string
+}
+```
+</Accordion>
+
+<Accordion title="header_field_values_by_key full type">
+
+```text
+{
+  field_key: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="line_items_by_key full type">
+
+```text
+{
+  id?: string,
+  position: number,
+  fields: {
+    field_key: string,
+    value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  po_number?: number | null,
+  description?: string | null,
+  status?: string | null,
+  cost?: {
+    cents?: number | null,
+    currency?: string | null
+  } | null,
+  date?: string | null,
+  deadline?: string | null,
+  vendor_id?: string | null,
+  purchase_request_id?: string | null,
+  legal_entity_id?: string | null,
+  company_id?: string | null,
+  formatted_po_number?: string | null,
+  preferred_payment_method?: string | null,
+  po_template_version_id?: string | null,
+  header_field_values_by_key?: {
+    field_key?: string | null,
+    value?: string | null
+  }[] | null,
+  line_items_by_key?: {
+    id?: string | null,
+    position?: number | null,
+    fields?: {
+      field_key?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

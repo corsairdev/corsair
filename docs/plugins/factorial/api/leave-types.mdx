@@ -1,0 +1,353 @@
+---
+title: "Factorial API: Leave Types"
+sidebarTitle: "Leave Types"
+description: "Factorial API reference for Leave Types: 4 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leaveTypes.create`
+
+Creates a Leave type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.leaveTypes.create({
+	accrues: true,
+	approval_required: true,
+	identifier: 'custom',
+	attachment: true,
+	color: 'red',
+	name: 'Sick Leave',
+	visibility: true,
+	workable: false,
+	payable: true,
+	is_attachment_mandatory: false,
+	half_days_units_enabled: true,
+	max_days_in_cents: 5000,
+	min_days_in_cents: 1000,
+	company_id: '1',
+	editable: true,
+	allow_endless: false,
+	restricted: false,
+	description: 'Leave for sick days',
+	details_required: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accrues` | `boolean` | Yes | Whether the leave type accrues over time |
+| `approval_required` | `boolean` | Yes | Whether approval is required for this leave type |
+| `identifier` | `string` | Yes | A unique identifier for the leave type |
+| `attachment` | `boolean` | No | Whether an attachment is required for this leave type |
+| `color` | `string` | Yes | The color associated with this leave type |
+| `name` | `string` | Yes | The name of the leave type |
+| `visibility` | `boolean` | No | Whether the leave type is visible to employees |
+| `workable` | `boolean` | Yes | Whether the leave type is workable (can be worked on during leave) |
+| `payable` | `boolean` | No | Whether the leave type is payable |
+| `is_attachment_mandatory` | `boolean` | No | Whether the attachment is mandatory |
+| `half_days_units_enabled` | `boolean` | No | Whether half-day units are enabled for this leave type |
+| `max_days_in_cents` | `number` | No | Maximum days in cents that can be taken |
+| `min_days_in_cents` | `number` | No | Minimum days in cents that must be taken |
+| `company_id` | `string` | Yes | Identifier of the company associated with this leave type |
+| `editable` | `boolean` | No | Whether the leave type is editable |
+| `allow_endless` | `boolean` | No | Whether endless leave is allowed |
+| `restricted` | `boolean` | No | Whether the leave type is restricted |
+| `description` | `string` | No | Description of the leave type |
+| `details_required` | `boolean` | Yes | Whether additional details are required for the leave type |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  translated_name?: string | null,
+  identifier?: string | null,
+  color?: string | null,
+  active?: boolean | null,
+  editable?: boolean | null,
+  approval_required?: boolean | null,
+  accrues?: boolean | null,
+  attachment?: boolean | null,
+  allow_endless?: boolean | null,
+  restricted?: boolean | null,
+  visibility?: boolean | null,
+  workable?: boolean | null,
+  payable?: boolean | null,
+  company_id?: string | null,
+  is_attachment_mandatory?: boolean | null,
+  allowance_ids?: string[] | null,
+  half_days_units_enabled?: boolean | null,
+  max_days_in_cents?: number | null,
+  min_days_in_cents?: number | null,
+  description?: string | null,
+  details_required?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`leaveTypes.get`
+
+Reads a single Leave type.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.leaveTypes.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Return only the leave types with these ids. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  translated_name?: string | null,
+  identifier?: string | null,
+  color?: string | null,
+  active?: boolean | null,
+  editable?: boolean | null,
+  approval_required?: boolean | null,
+  accrues?: boolean | null,
+  attachment?: boolean | null,
+  allow_endless?: boolean | null,
+  restricted?: boolean | null,
+  visibility?: boolean | null,
+  workable?: boolean | null,
+  payable?: boolean | null,
+  company_id?: string | null,
+  is_attachment_mandatory?: boolean | null,
+  allowance_ids?: string[] | null,
+  half_days_units_enabled?: boolean | null,
+  max_days_in_cents?: number | null,
+  min_days_in_cents?: number | null,
+  description?: string | null,
+  details_required?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`leaveTypes.list`
+
+Reads all Leave types. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.leaveTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Return only the leave types with these ids. |
+| `company_ids` | `string[]` | No | Return only the leave types of these companies. |
+| `active` | `boolean` | No | Set to true for the leave types currently in use, false for the retired ones. Leave it unset to get both. |
+| `payable` | `boolean` | No | Set to true for the leave types that are paid, false for the unpaid ones. Leave it unset to get both. |
+| `identifier` | `any` | No | A unique identifier for the leave type, or an array of identifiers |
+| `employee_id` | `string` | No | Return only the leave types the time-off policy in force for this employee grants. It REQUIRES `reference_date`, which says on which date to resolve that policy: without it the read raises. |
+| `reference_date` | `string` | No | The date on which to resolve the employee's time-off policy. Only meaningful alongside `employee_id`, and mandatory whenever that is given. |
+| `leave_type_id` | `string` | No | Identifier of a specific leave type |
+| `allow_endless` | `boolean` | No | Whether the leave type allows for no end date |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    translated_name?: string | null,
+    identifier?: string | null,
+    color?: string | null,
+    active?: boolean | null,
+    editable?: boolean | null,
+    approval_required?: boolean | null,
+    accrues?: boolean | null,
+    attachment?: boolean | null,
+    allow_endless?: boolean | null,
+    restricted?: boolean | null,
+    visibility?: boolean | null,
+    workable?: boolean | null,
+    payable?: boolean | null,
+    company_id?: string | null,
+    is_attachment_mandatory?: boolean | null,
+    allowance_ids?: string[] | null,
+    half_days_units_enabled?: boolean | null,
+    max_days_in_cents?: number | null,
+    min_days_in_cents?: number | null,
+    description?: string | null,
+    details_required?: boolean | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`leaveTypes.update`
+
+Updates a Leave type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.leaveTypes.update({
+	id: '5',
+	accrues: true,
+	approval_required: true,
+	identifier: 'custom',
+	attachment: true,
+	color: 'red',
+	name: 'Sick Leave',
+	visibility: true,
+	workable: false,
+	payable: true,
+	half_days_units_enabled: true,
+	max_days_in_cents: 5000,
+	min_days_in_cents: 1000,
+	active: true,
+	allow_endless: false,
+	restricted: false,
+	description: 'Leave for sick days',
+	details_required: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Identifier of the leave type to update |
+| `accrues` | `boolean` | No | Whether the leave type accrues over time |
+| `approval_required` | `boolean` | No | Whether approval is required for this leave type |
+| `identifier` | `string` | No | A unique identifier for the leave type |
+| `attachment` | `boolean` | No | Whether an attachment is required for this leave type |
+| `color` | `string` | No | The color associated with this leave type (hex code) |
+| `name` | `string` | No | The name of the leave type |
+| `visibility` | `boolean` | No | Whether the leave type is visible to employees |
+| `workable` | `boolean` | No | Whether the leave type is workable (can be worked on during leave) |
+| `payable` | `boolean` | No | Whether the leave type is payable |
+| `is_attachment_mandatory` | `any` | No | Whether the attachment is mandatory or a status description (boolean or string) |
+| `half_days_units_enabled` | `boolean` | No | Whether half-day units are enabled for this leave type |
+| `max_days_in_cents` | `number` | No | Maximum days in cents that can be taken |
+| `min_days_in_cents` | `number` | No | Minimum days in cents that must be taken |
+| `active` | `boolean` | No | Whether the leave type is active |
+| `allow_endless` | `boolean` | No | Whether endless leave is allowed |
+| `restricted` | `boolean` | No | Whether the leave type is restricted |
+| `description` | `string` | No | Description of the leave type |
+| `details_required` | `boolean` | No | Whether additional details are required for the leave type |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  translated_name?: string | null,
+  identifier?: string | null,
+  color?: string | null,
+  active?: boolean | null,
+  editable?: boolean | null,
+  approval_required?: boolean | null,
+  accrues?: boolean | null,
+  attachment?: boolean | null,
+  allow_endless?: boolean | null,
+  restricted?: boolean | null,
+  visibility?: boolean | null,
+  workable?: boolean | null,
+  payable?: boolean | null,
+  company_id?: string | null,
+  is_attachment_mandatory?: boolean | null,
+  allowance_ids?: string[] | null,
+  half_days_units_enabled?: boolean | null,
+  max_days_in_cents?: number | null,
+  min_days_in_cents?: number | null,
+  description?: string | null,
+  details_required?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

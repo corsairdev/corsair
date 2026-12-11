@@ -373,6 +373,7 @@ export const BaseProviders = [
 	'exist',
 	'extractaai',
 	'facebook',
+	'factorial',
 	'fal',
 	'faraday',
 	'fathom',
@@ -1547,6 +1548,7 @@ export const ProviderDisplayNames = {
 	exist: 'Exist',
 	extractaai: 'Extracta.ai',
 	facebook: 'Facebook',
+	factorial: 'Factorial',
 	fal: 'fal',
 	faraday: 'Faraday',
 	fathom: 'Fathom',
@@ -2728,6 +2730,7 @@ export type AllProviders =
 	| 'exist'
 	| 'extractaai'
 	| 'facebook'
+	| 'factorial'
 	| 'fal'
 	| 'faraday'
 	| 'fathom'

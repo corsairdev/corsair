@@ -1,0 +1,311 @@
+---
+title: "Factorial API: Review Process Targets"
+sidebarTitle: "Review Process Targets"
+description: "Factorial API reference for Review Process Targets: 6 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPeers
+
+`reviewProcessTargets.addPeers`
+
+Assign peers to evaluate a specific participant.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewProcessTargets.addPeers({
+	id: '1-3',
+	peer_access_ids: ['REG'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review process target ID |
+| `peer_access_ids` | `string[]` | Yes | List of access IDs to be added as peers for the participant |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  access_id?: string | null,
+  performance_review_process_id?: string | null,
+  materialized_process_target_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkCreate
+
+`reviewProcessTargets.bulkCreate`
+
+Add multiple participants to the active review process and create the evaluations for them.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewProcessTargets.bulkCreate({
+	performance_review_process_id: '1',
+	targets_access_ids: ['REG'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `performance_review_process_id` | `string` | Yes | Review process ID |
+| `targets_access_ids` | `string[]` | Yes | List of access IDs to be added as participants |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  access_id?: string | null,
+  performance_review_process_id?: string | null,
+  materialized_process_target_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`reviewProcessTargets.delete`
+
+Delete a participant from the active review process. This will also remove all previously submitted evaluations about the participant.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.reviewProcessTargets.delete({ id: '1-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Process Target ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  access_id?: string | null,
+  performance_review_process_id?: string | null,
+  materialized_process_target_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`reviewProcessTargets.get`
+
+Retrieves the participants of active review processes.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.reviewProcessTargets.get({ id: '1-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Filter by review process target IDs |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  access_id?: string | null,
+  performance_review_process_id?: string | null,
+  materialized_process_target_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`reviewProcessTargets.list`
+
+Retrieves the participants of active review processes. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.reviewProcessTargets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter by review process target IDs |
+| `access_ids` | `string[]` | No | Filter by access IDs |
+| `only_for_peer_assignment` | `boolean` | No | Only participants for peer assignment |
+| `without_manager` | `boolean` | No | Only participants with no manager assigned |
+| `performance_review_process_ids` | `string[]` | No | Filter by reviewer process IDs |
+| `agreement_completion_status` | `canbeinitiated \| notinitiated \| haspendingagreement \| hassignedagreement \| haspendingesignaturesagreement \| haspartiallyesignedagreement \| hasesignedagreement \| hasdeclinedagreement \| hasbouncedemailagreement \| hascancelledagreement \| haserroragreement \| hasexpiredagreement` | No | Filter by agreement status |
+| `pending_peer_evaluations` | `boolean` | No | Only participants with no peer evaluations |
+| `managed_by_filter` | `object` | No | Only participants managed by the specified employee ID |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+<AccordionGroup>
+<Accordion title="managed_by_filter full type">
+
+```text
+{
+  manager_employee_id: string,
+  only_direct_reports: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    access_id?: string | null,
+    performance_review_process_id?: string | null,
+    materialized_process_target_id?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removePeerEvaluations
+
+`reviewProcessTargets.removePeerEvaluations`
+
+Remove peers and their evaluations from a specific participant.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewProcessTargets.removePeerEvaluations({
+	id: 'REG',
+	evaluation_ids: ['REG'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `evaluation_ids` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  access_id?: string | null,
+  performance_review_process_id?: string | null,
+  materialized_process_target_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

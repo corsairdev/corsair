@@ -1,0 +1,240 @@
+---
+title: "Factorial API: Accounts"
+sidebarTitle: "Accounts"
+description: "Factorial API reference for Accounts: 4 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accounts.create`
+
+Create a ledger account for the company legal_entity. To avoid duplicates use the external_id field to set the ID of the ledger account in the external system.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.accounts.create({
+	name: 'Bank Account',
+	number: '1000',
+	type: 'bank',
+	currency: 'EUR',
+	legal_entity_id: '11',
+	external_id: 'ext_123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name of the ledger account |
+| `number` | `string` | Yes | Number of the ledger account |
+| `type` | `equity \| non_current_asset \| current_asset \| bank \| non_current_liability \| current_liability \| expense \| income` | Yes | Type of the ledger account |
+| `currency` | `string` | Yes | Currency of the ledger account |
+| `legal_entity_id` | `string` | Yes | Legal entity ID of the ledger account |
+| `external_id` | `string` | No | Id of the ledger account on the external system. This field is important to avoid having duplicated ledger accounts |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  legal_entity_id?: string | null,
+  number?: string | null,
+  disabled?: boolean | null,
+  type?: string | null,
+  external_id?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`accounts.get`
+
+Fetch one or all ledger accounts for the company legal_entities.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.accounts.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Search ledger accounts by ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  legal_entity_id?: string | null,
+  number?: string | null,
+  disabled?: boolean | null,
+  type?: string | null,
+  external_id?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`accounts.list`
+
+Fetch one or all ledger accounts for the company legal_entities. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Search ledger accounts by ID |
+| `legal_entity_ids` | `string[]` | No | Search ledger accounts by legal_entity_id |
+| `types` | `string[]` | No | Search ledger accounts by type |
+| `number` | `string` | No | Search ledger accounts by number |
+| `updated_from` | `string` | No | Start date for filtering ledger accounts based on their last update. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    legal_entity_id?: string | null,
+    number?: string | null,
+    disabled?: boolean | null,
+    type?: string | null,
+    external_id?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`accounts.update`
+
+Update a ledger account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.accounts.update({
+	id: '1',
+	name: 'Bank Account',
+	number: '1000',
+	type: 'bank',
+	currency: 'EUR',
+	legal_entity_id: '11',
+	external_id: 'ext_123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier in factorial for the ledger account |
+| `name` | `string` | No | Name of the ledger account |
+| `number` | `string` | No | Number of the ledger account |
+| `type` | `equity \| non_current_asset \| current_asset \| bank \| non_current_liability \| current_liability \| expense \| income` | No | Type of the ledger account |
+| `currency` | `string` | No | Currency of the ledger account |
+| `legal_entity_id` | `string` | No | Legal entity ID of the ledger account |
+| `external_id` | `string` | No | Id of the ledger account on the external system |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  legal_entity_id?: string | null,
+  number?: string | null,
+  disabled?: boolean | null,
+  type?: string | null,
+  external_id?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,211 @@
+---
+title: "Factorial API: Planned Breaks"
+sidebarTitle: "Planned Breaks"
+description: "Factorial API reference for Planned Breaks: 3 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`plannedBreaks.bulkCreate`
+
+Bulk creates a Planned break.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.plannedBreaks.bulkCreate({
+	planned_breaks: [{ break_configuration_id: 'REG' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planned_breaks` | `object[]` | Yes | List of planned breaks to create |
+
+<AccordionGroup>
+<Accordion title="planned_breaks full type">
+
+```text
+{
+  id?: string,
+  start_at?: string,
+  end_at?: string,
+  duration?: number,
+  break_type?: string,
+  break_configuration_id: string,
+  default_shift_id?: string,
+  shift_id?: string,
+  day_configuration_id?: string,
+  shift_configuration_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  duration?: number | null,
+  break_type?: string | null,
+  break_configuration_id?: string | null,
+  break_configuration_name?: string | null,
+  break_configuration_paid?: boolean | null,
+  default_shift_id?: string | null,
+  shift_configuration_id?: string | null,
+  shift_id?: string | null,
+  day_configuration_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`plannedBreaks.get`
+
+Reads a single Planned break.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.plannedBreaks.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | List of planned break identifiers |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  duration?: number | null,
+  break_type?: string | null,
+  break_configuration_id?: string | null,
+  break_configuration_name?: string | null,
+  break_configuration_paid?: boolean | null,
+  default_shift_id?: string | null,
+  shift_configuration_id?: string | null,
+  shift_id?: string | null,
+  day_configuration_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`plannedBreaks.list`
+
+Reads all Planned breaks. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.plannedBreaks.list({
+	ids: ['REG'],
+	paid: false,
+	default_shift_ids: ['REG'],
+	shift_ids: ['REG'],
+	day_configuration_ids: ['REG'],
+	shift_configuration_ids: ['REG'],
+	active_break_configuration: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List of planned break identifiers |
+| `paid` | `boolean` | Yes | Filter by paid or unpaid breaks |
+| `default_shift_ids` | `string[]` | Yes | List of default shift identifiers |
+| `shift_ids` | `string[]` | Yes | List of shift identifiers |
+| `day_configuration_ids` | `string[]` | Yes | List of day configuration identifiers |
+| `shift_configuration_ids` | `string[]` | Yes | List of shift configuration identifiers |
+| `active_break_configuration` | `boolean` | Yes | Filter by active break configurations only |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    duration?: number | null,
+    break_type?: string | null,
+    break_configuration_id?: string | null,
+    break_configuration_name?: string | null,
+    break_configuration_paid?: boolean | null,
+    default_shift_id?: string | null,
+    shift_configuration_id?: string | null,
+    shift_id?: string | null,
+    day_configuration_id?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,152 @@
+---
+title: "Factorial API: Review Owners"
+sidebarTitle: "Review Owners"
+description: "Factorial API reference for Review Owners: 3 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`reviewOwners.bulkCreate`
+
+Add multiple owners to a review process.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.reviewOwners.bulkCreate({
+	review_process_id: '1',
+	owner_access_ids: ['REG'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_process_id` | `string` | Yes | Review process ID |
+| `owner_access_ids` | `string[]` | Yes | List of access IDs to be added as owners |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  access_id?: string | null,
+  performance_review_process_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`reviewOwners.delete`
+
+Remove an owner from a review process. The review process must have at least one owner.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.reviewOwners.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Review owner ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  access_id?: string | null,
+  performance_review_process_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`reviewOwners.list`
+
+Retrieves the review owners of review processes (each process has at least one owner). The owners can edit the review process and access its results. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.reviewOwners.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `performance_review_process_ids` | `string[]` | No | Filter by review process IDs |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    access_id?: string | null,
+    performance_review_process_id?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

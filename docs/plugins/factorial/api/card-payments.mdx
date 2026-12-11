@@ -1,0 +1,132 @@
+---
+title: "Factorial API: Card Payments"
+sidebarTitle: "Card Payments"
+description: "Factorial API reference for Card Payments: 2 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`cardPayments.get`
+
+Reads a single Card payment. Use a company API key for this operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.cardPayments.get({ id: '135' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An array of card payment IDs to filter by. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  card_id?: string | null,
+  amount_cents?: number | null,
+  currency?: string | null,
+  merchant_name?: string | null,
+  merchant_amount_cents?: number | null,
+  merchant_currency?: string | null,
+  approved?: boolean | null,
+  external_created_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  exchange_rate?: number | null,
+  rejected_reason?: string | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`cardPayments.list`
+
+Reads all Card payments. Follow the next cursor using after_id. Use a company API key for this operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.cardPayments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | An array of card payment IDs to filter by. |
+| `account_ids` | `string[]` | No | An array of banking accounts ID to filter |
+| `status` | `pending \| closed \| reversed \| rejected` | No | The status of the card payment. |
+| `from` | `string` | No | Date from which the card payment was created in factorial. |
+| `to` | `string` | No | Date until which the card payment was created in factorial. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    card_id?: string | null,
+    amount_cents?: number | null,
+    currency?: string | null,
+    merchant_name?: string | null,
+    merchant_amount_cents?: number | null,
+    merchant_currency?: string | null,
+    approved?: boolean | null,
+    external_created_at?: string | null,
+    status?: string | null,
+    type?: string | null,
+    exchange_rate?: number | null,
+    rejected_reason?: string | null,
+    created_at?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

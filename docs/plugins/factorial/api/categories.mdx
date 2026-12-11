@@ -1,0 +1,126 @@
+---
+title: "Factorial API: Categories"
+sidebarTitle: "Categories"
+description: "Factorial API reference for Categories: 2 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`categories.get`
+
+Fetch expense categories and subcategories for the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.categories.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Search categories by ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  label?: string | null,
+  default_label?: string | null,
+  parent_category_id?: string | null,
+  identifier?: string | null,
+  visible?: boolean | null,
+  enabled?: boolean | null,
+  position?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`categories.list`
+
+Fetch expense categories and subcategories for the company. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.categories.list({
+	category_level: 'all',
+	type: 'expense',
+	statuses: ['enabled'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Search categories by ID |
+| `company_ids` | `string[]` | No | Search categories by company IDs |
+| `parent_category_ids` | `string[]` | No | Search subcategories by parent category ID |
+| `category_level` | `category \| subcategory \| all` | Yes | Filter by category level |
+| `type` | `mileage \| expense \| perdiem \| all` | Yes | Filter by category type |
+| `statuses` | `(deleted \| disabled \| enabled)[]` | Yes | Filter by category status |
+| `search` | `string` | No | Search by category label or identifier |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    label?: string | null,
+    default_label?: string | null,
+    parent_category_id?: string | null,
+    identifier?: string | null,
+    visible?: boolean | null,
+    enabled?: boolean | null,
+    position?: number | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

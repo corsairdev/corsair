@@ -1,0 +1,399 @@
+---
+title: "Factorial API: Documents"
+sidebarTitle: "Documents"
+description: "Factorial API reference for Documents: 6 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`documents.delete`
+
+Deletes a Document.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.documents.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  author_id?: string | null,
+  company_id?: string | null,
+  content_type?: string | null,
+  created_at?: string | null,
+  employee_id?: string | null,
+  extension?: string | null,
+  file_size?: number | null,
+  filename?: string | null,
+  folder_id?: string | null,
+  id?: string | null,
+  is_company_document?: boolean | null,
+  is_management_document?: boolean | null,
+  is_pending_assignment?: boolean | null,
+  leave_id?: string | null,
+  public?: boolean | null,
+  signature_status?: string | null,
+  signees?: string[] | null,
+  space?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`documents.get`
+
+Reads a single Document.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.documents.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | list of document identifiers. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  author_id?: string | null,
+  company_id?: string | null,
+  content_type?: string | null,
+  created_at?: string | null,
+  employee_id?: string | null,
+  extension?: string | null,
+  file_size?: number | null,
+  filename?: string | null,
+  folder_id?: string | null,
+  id?: string | null,
+  is_company_document?: boolean | null,
+  is_management_document?: boolean | null,
+  is_pending_assignment?: boolean | null,
+  leave_id?: string | null,
+  public?: boolean | null,
+  signature_status?: string | null,
+  signees?: string[] | null,
+  space?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`documents.list`
+
+Reads all Documents. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.documents.list({ by_pending_assignment: true, by_trash_bin: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `by_bookkeeper_documents` | `boolean` | No | flag to indicate if the document belongs to a bookkeeper. |
+| `by_pending_assignment` | `boolean` | Yes | flag to indicate if the document is pending assignment. |
+| `by_trash_bin` | `boolean` | Yes | flag to indicate if the document is in the trash bin. |
+| `by_without_folder` | `boolean` | No | flag to indicate if the document doesn't have a folder. |
+| `employee_ids` | `string[]` | No | list of employee identifiers. |
+| `folder_id` | `string` | No | folder identifier. |
+| `ids` | `string[]` | No | list of document identifiers. |
+| `leave_id` | `string` | No | leave identifier associated to the document, refers to /timeoff/leaves endpoint. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    author_id?: string | null,
+    company_id?: string | null,
+    content_type?: string | null,
+    created_at?: string | null,
+    employee_id?: string | null,
+    extension?: string | null,
+    file_size?: number | null,
+    filename?: string | null,
+    folder_id?: string | null,
+    id?: string | null,
+    is_company_document?: boolean | null,
+    is_management_document?: boolean | null,
+    is_pending_assignment?: boolean | null,
+    leave_id?: string | null,
+    public?: boolean | null,
+    signature_status?: string | null,
+    signees?: string[] | null,
+    space?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## moveToTrashBin
+
+`documents.moveToTrashBin`
+
+This endpoint moves the documents to the trash bin, after 30 days they will be deleted from the system.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.documents.moveToTrashBin({
+	document_ids: ['REG'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_ids` | `string[]` | Yes | list of document identifiers. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  author_id?: string | null,
+  company_id?: string | null,
+  content_type?: string | null,
+  created_at?: string | null,
+  employee_id?: string | null,
+  extension?: string | null,
+  file_size?: number | null,
+  filename?: string | null,
+  folder_id?: string | null,
+  id?: string | null,
+  is_company_document?: boolean | null,
+  is_management_document?: boolean | null,
+  is_pending_assignment?: boolean | null,
+  leave_id?: string | null,
+  public?: boolean | null,
+  signature_status?: string | null,
+  signees?: string[] | null,
+  space?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restoreFromTrashBin
+
+`documents.restoreFromTrashBin`
+
+This endpoint restores the documents from the trash bin, remember that a document in the trash bin will be deleted from the system after 30 days.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.documents.restoreFromTrashBin({
+	document_ids: ['REG'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_ids` | `string[]` | Yes | list of document identifiers. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  author_id?: string | null,
+  company_id?: string | null,
+  content_type?: string | null,
+  created_at?: string | null,
+  employee_id?: string | null,
+  extension?: string | null,
+  file_size?: number | null,
+  filename?: string | null,
+  folder_id?: string | null,
+  id?: string | null,
+  is_company_document?: boolean | null,
+  is_management_document?: boolean | null,
+  is_pending_assignment?: boolean | null,
+  leave_id?: string | null,
+  public?: boolean | null,
+  signature_status?: string | null,
+  signees?: string[] | null,
+  space?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`documents.update`
+
+Updates a Document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.documents.update({
+	id: '1',
+	public: true,
+	employee_id: '1',
+	folder_id: '1',
+	request_esignature: true,
+	signee_ids: ['REG'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | document identifiers. |
+| `public` | `boolean` | Yes | flag to indicate if the document is public. |
+| `employee_id` | `string` | No | employee identifier associated to the document. |
+| `folder_id` | `string` | No | folder identifier, references to documents/folders endpoint. |
+| `request_esignature` | `boolean` | Yes | flag to indicate if the document requires an electronic signature. |
+| `signee_ids` | `string[]` | Yes | list of user access identifiers associated to the document, refers to /employees/employees endpoint. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  author_id?: string | null,
+  company_id?: string | null,
+  content_type?: string | null,
+  created_at?: string | null,
+  employee_id?: string | null,
+  extension?: string | null,
+  file_size?: number | null,
+  filename?: string | null,
+  folder_id?: string | null,
+  id?: string | null,
+  is_company_document?: boolean | null,
+  is_management_document?: boolean | null,
+  is_pending_assignment?: boolean | null,
+  leave_id?: string | null,
+  public?: boolean | null,
+  signature_status?: string | null,
+  signees?: string[] | null,
+  space?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
