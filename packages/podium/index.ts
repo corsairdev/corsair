@@ -10,7 +10,7 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { getOAuthAccessToken } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { tryGetStoredKey } from './client';
 import {
 	podiumEndpointMeta as generatedEndpointMeta,
@@ -30,6 +30,12 @@ import {
 	podiumWebhooks,
 } from './webhooks';
 
+type AfterHooks<T> = {
+	[K in keyof T]?: 'after' extends keyof NonNullable<T[K]>
+		? Pick<NonNullable<T[K]>, 'after'>
+		: AfterHooks<NonNullable<T[K]>>;
+};
+
 export type PodiumPluginOptions = {
 	authType?: PickAuth<'oauth_2'>;
 	/** Use an OAuth 2 access token authorized by a Podium user. */
@@ -42,7 +48,7 @@ export type PodiumPluginOptions = {
 	webhookSecret?: string;
 	/** Podium location or organization UID used by the supported event family. */
 	webhookScopeUid?: string;
-	webhookHooks?: InternalPodiumPlugin['webhookHooks'];
+	webhookHooks?: AfterHooks<NonNullable<InternalPodiumPlugin['webhookHooks']>>;
 	hooks?: InternalPodiumPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof podiumEndpointsNested>;
@@ -115,7 +121,24 @@ export function podium<const T extends PodiumPluginOptions>(
 		hooks: options.hooks,
 		endpoints: podiumEndpointsNested,
 		webhooks: podiumWebhooks,
-		webhookHooks: options.webhookHooks,
+		// Caller hooks receive an event only after the handler authenticates it.
+		webhookHooks: {
+			contacts: {
+				changed: { after: options.webhookHooks?.contacts?.changed?.after },
+			},
+			messages: {
+				delivery: { after: options.webhookHooks?.messages?.delivery?.after },
+			},
+			invoices: {
+				changed: { after: options.webhookHooks?.invoices?.changed?.after },
+			},
+			reviews: {
+				changed: { after: options.webhookHooks?.reviews?.changed?.after },
+			},
+			calls: {
+				changed: { after: options.webhookHooks?.calls?.changed?.after },
+			},
+		},
 		webhookSchemas: podiumWebhookSchemas,
 		authConfig: podiumAuthConfig,
 		endpointMeta: podiumEndpointMeta,
@@ -148,12 +171,16 @@ export function podium<const T extends PodiumPluginOptions>(
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_secret(),
 				);
-				return JSON.stringify({
-					scope: scope ?? (isDefault ? options.webhookScopeUid : undefined),
-					secret: secret ?? (isDefault ? options.webhookSecret : undefined),
-				});
+				if (scope || secret) return JSON.stringify({ scope, secret });
+				return isDefault
+					? JSON.stringify({
+							scope: options.webhookScopeUid,
+							secret: options.webhookSecret,
+						})
+					: '{}';
 			}
-			if (isDefault && options.key) return options.key;
+			if (isDefault && !ctx.keys && options.key) return options.key;
+			if (!ctx.keys) throw new AuthMissingError('podium', 'oauth_2');
 			return getOAuthAccessToken(ctx, {
 				plugin: 'podium',
 				tokenUrl: 'https://api.podium.com/oauth/token',

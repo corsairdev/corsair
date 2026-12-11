@@ -284,7 +284,7 @@ function withoutEmailAddresses(text: string): string {
 
 /** International (`+34 666 666 666`, `+14155550100`) and North American (`(415) 555-0100`) numbers. */
 const PHONE =
-	/\+\d[\d ().-]{5,18}\d|(?<![\w])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\w])/g;
+	/\+\d[\d ().-]{5,18}\d|(?<![\w])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\w])|(?<![\w])\d{10}(?![\w])/g;
 
 /**
  * Emails and phone numbers in an error body are people's data even when this

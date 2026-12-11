@@ -265,3 +265,41 @@ it('sends nested multipart fields using the provider’s documented bracket name
 	expect(form.get('data[locationUid]')).toBe(scopeA);
 	expect(form.get('attachment')).toMatchObject({ name: 'notes.txt', size: 5 });
 });
+
+it('does not expose a rejected direct event to caller hooks', async () => {
+	const unexpectedBefore = jest.fn();
+	const after = jest.fn();
+	const webhookHooks = {
+		messages: {
+			delivery: {
+				before: unexpectedBefore,
+				after: async () => {
+					after();
+				},
+			},
+		},
+	};
+	const corsair = createCorsair({
+		plugins: [
+			podium({
+				webhookScopeUid: scopeA,
+				webhookSecret: 'fixture-secret',
+				webhookHooks,
+			}),
+		],
+	});
+	const raw = event(scopeA);
+	await expect(
+		processWebhook(corsair, signed(raw, 'incorrect'), raw),
+	).resolves.toMatchObject({
+		response: { success: false, statusCode: 401 },
+	});
+	expect(unexpectedBefore).not.toHaveBeenCalled();
+	expect(after).not.toHaveBeenCalled();
+	await expect(
+		processWebhook(corsair, signed(raw, 'fixture-secret'), raw),
+	).resolves.toMatchObject({
+		response: { success: true },
+	});
+	expect(after).toHaveBeenCalledTimes(1);
+});

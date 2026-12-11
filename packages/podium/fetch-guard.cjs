@@ -6,7 +6,7 @@ beforeEach(() => {
 	unexpectedFetch = undefined;
 	if (
 		basename(expect.getState().testPath) === 'api.test.ts' &&
-		process.env.PODIUM_API_KEY
+		process.env.PODIUM_ACCESS_TOKEN
 	) {
 		return;
 	}
