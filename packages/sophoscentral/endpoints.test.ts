@@ -1,0 +1,284 @@
+import { createCorsair } from 'corsair/core';
+import { sophoscentralApiError } from './client';
+import {
+	createSophosCentralOperation,
+	SOPHOSCENTRAL_OPERATION_IDS,
+} from './endpoints';
+import type { SophosCentralOperationId } from './endpoints/operation-types';
+import type { SophosCentralContext } from './index';
+import { sophoscentral } from './index';
+import contracts from './reference-fixtures.json';
+
+const key = 'mock-sophos-token';
+const host = 'https://api-us03.central.sophos.com';
+const tenantId = '57ca9a6b-885f-4e36-95ec-290548c26059';
+const ctx = {
+	key: JSON.stringify({ token: key, tenantId, origin: host }),
+	options: {},
+	db: {},
+} as SophosCentralContext;
+
+it('covers every registered operation in the reference cases', () => {
+	expect(contracts.map(({ id }) => id).sort()).toEqual(
+		[...SOPHOSCENTRAL_OPERATION_IDS].sort(),
+	);
+});
+
+it.each(contracts)(
+	'sends the documented wire request for $id and parses each example',
+	async (contract) => {
+		const execute = createSophosCentralOperation(
+			contract.id as SophosCentralOperationId,
+		) as (ctx: SophosCentralContext, args: object) => Promise<unknown>;
+		for (const example of contract.examples) {
+			const fetcher = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(
+					Response.json(example, { status: contract.status }),
+				);
+			expect(await execute(ctx, contract.args)).toEqual(example);
+			const query = new URLSearchParams();
+			for (const [name, value] of Object.entries(contract.query))
+				query.set(name, String(value));
+			const [url, request] = fetcher.mock.calls[0] ?? [];
+			expect(String(url)).toBe(
+				host + contract.path + (query.size ? `?${query}` : ''),
+			);
+			expect(request?.method).toBe(contract.method);
+			expect(new Headers(request?.headers).get('authorization')).toBe(
+				`Bearer ${key}`,
+			);
+			expect(new Headers(request?.headers).get('x-tenant-id')).toBe(tenantId);
+			expect(
+				request?.body === undefined ? null : JSON.parse(String(request.body)),
+			).toEqual(contract.body);
+			fetcher.mockRestore();
+		}
+	},
+);
+
+const endpointPage = {
+	items: [
+		{
+			id: '4f725e46-a174-45a7-a352-49ed15840ab1',
+			type: 'computer',
+			hostname: 'DESKTOP-F82003',
+			health: { overall: 'good' },
+		},
+	],
+	pages: { size: 50, maxSize: 100, nextKey: 'next-page-2' },
+};
+const clientId = 'example-client-id';
+const clientSecret = 'example-client-secret';
+
+function mockExchange(
+	fetcher: jest.SpiedFunction<typeof fetch>,
+	regionalOrigin = host,
+) {
+	fetcher
+		.mockResolvedValueOnce(
+			Response.json({ access_token: key, expires_in: 3600 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				id: tenantId,
+				idType: 'tenant',
+				apiHosts: { dataRegion: regionalOrigin },
+			}),
+		);
+}
+
+it('exchanges client credentials, discovers the regional host and reuses the token for the next page', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	mockExchange(fetcher);
+	fetcher
+		.mockResolvedValueOnce(Response.json(endpointPage))
+		.mockResolvedValueOnce(Response.json({ items: [] }));
+	const corsair = createCorsair({
+		plugins: [sophoscentral({ clientId, clientSecret })],
+	});
+	const first = await corsair.sophoscentral.api.endpoints.list({
+		pageSize: 50,
+	});
+	expect(first).toEqual(endpointPage);
+	expect(
+		await corsair.sophoscentral.api.endpoints.list({
+			pageFromKey: endpointPage.pages.nextKey,
+		}),
+	).toEqual({ items: [] });
+	expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([
+		'https://id.sophos.com/api/v2/oauth2/token',
+		'https://api.central.sophos.com/whoami/v1',
+		host + '/endpoint/v1/endpoints?pageSize=50',
+		host + '/endpoint/v1/endpoints?pageFromKey=next-page-2',
+	]);
+	expect(
+		new URLSearchParams(String(fetcher.mock.calls[0]?.[1]?.body)).toString(),
+	).toBe(
+		'grant_type=client_credentials&client_id=example-client-id&client_secret=example-client-secret&scope=token',
+	);
+	expect(
+		new Headers(fetcher.mock.calls[1]?.[1]?.headers).get('x-tenant-id'),
+	).toBeNull();
+	expect(
+		new Headers(fetcher.mock.calls[2]?.[1]?.headers).get('x-tenant-id'),
+	).toBe(tenantId);
+});
+
+it.each([
+	'https://api-us03.central.sophos.com.example.com',
+	'http://api-us03.central.sophos.com',
+])(
+	'rejects an untrusted regional host before using a bearer token at %s',
+	async (regionalOrigin) => {
+		const fetcher = jest.spyOn(globalThis, 'fetch');
+		mockExchange(fetcher, regionalOrigin);
+		const corsair = createCorsair({
+			plugins: [sophoscentral({ clientId, clientSecret })],
+		});
+		await expect(corsair.sophoscentral.api.endpoints.list({})).rejects.toThrow(
+			'HTTPS Sophos regional API origin',
+		);
+		expect(fetcher).toHaveBeenCalledTimes(2);
+	},
+);
+
+it.each(['', ' '])(
+	'preserves a documented error with the caller value %p',
+	(value) => {
+		const error = sophoscentralApiError(
+			{ method: 'GET', url: '/endpoint/v1/endpoints' },
+			new Response(null, { status: 403 }),
+			{ error: 'forbidden', message: 'Forbidden' },
+			[value],
+		);
+		expect(error.message).toBe('Sophos Central 403: Forbidden (forbidden)');
+	},
+);
+
+it('acknowledges an accepted scan with no response body and leaves retries to the caller', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 201 }))
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: 'tooManyRequests', message: 'Too many requests' },
+				{ status: 429 },
+			),
+		);
+	const endpointId = endpointPage.items[0]?.id ?? '';
+	expect(
+		await createSophosCentralOperation('endpoints.scan')(ctx, { endpointId }),
+	).toEqual({ ok: true, status: 201 });
+	await expect(
+		createSophosCentralOperation('endpoints.scan')(ctx, { endpointId }),
+	).rejects.toMatchObject({ status: 429 });
+	expect(fetcher).toHaveBeenCalledTimes(2);
+	expect(fetcher.mock.calls[0]?.[1]?.body).toBe('{}');
+});
+
+it('omits personal and credential fields from device inventory', async () => {
+	const device = endpointPage.items[0];
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			...device,
+			assignedUser: 'user@example.com',
+			associatedPerson: { name: 'Example' },
+			serialNumber: 'private',
+			password: 'secret',
+			ipv4Addresses: ['192.0.2.25'],
+		}),
+	);
+	expect(
+		await createSophosCentralOperation('endpoints.get')(ctx, {
+			endpointId: device?.id ?? '',
+		}),
+	).toEqual(device);
+});
+
+it('rejects an empty endpoint group update before sending a request', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		createSophosCentralOperation('endpointGroups.update')(ctx, {
+			groupId: tenantId,
+		}),
+	).rejects.toThrow('new endpoint group name or description');
+	expect(fetcher).not.toHaveBeenCalled();
+});
+
+it('acknowledges an empty successful endpoint read', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	expect(await createSophosCentralOperation('endpoints.list')(ctx, {})).toEqual(
+		{ ok: true, status: 200 },
+	);
+});
+
+it('uses the selected account credentials inside the default tenant', async () => {
+	const configured = sophoscentral({ clientId, clientSecret });
+	const scopedKeys = {
+		get_client_id: jest.fn().mockResolvedValue('selected-client'),
+		get_client_secret: jest.fn().mockResolvedValue('selected-secret'),
+	};
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	mockExchange(fetcher);
+	await configured.keyBuilder?.(
+		{
+			authType: 'api_key',
+			tenantId: 'default',
+			options: configured.options,
+			keys: scopedKeys,
+		} as never,
+		'endpoint',
+	);
+	const form = new URLSearchParams(String(fetcher.mock.calls[0]?.[1]?.body));
+	expect(form.get('client_id')).toBe('selected-client');
+	expect(form.get('client_secret')).toBe('selected-secret');
+});
+
+it('keeps short group names out of provider errors and checks page size locally', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: 'badRequest', message: 'Name Li already exists.' },
+				{ status: 400 },
+			),
+		);
+	await expect(
+		createSophosCentralOperation('endpointGroups.create')(ctx, {
+			name: 'Li',
+			type: 'server',
+		}),
+	).rejects.toThrow('Name [REDACTED] already exists.');
+	await expect(
+		createSophosCentralOperation('endpointGroups.list')(ctx, { pageSize: 501 }),
+	).rejects.toThrow('Invalid input');
+	expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+it('uses factory credentials for an empty default key manager only', async () => {
+	const plugin = sophoscentral({ clientId, clientSecret });
+	const scoped = {
+		authType: 'api_key',
+		tenantId: 'default',
+		options: plugin.options,
+		keys: {
+			get_client_id: jest.fn().mockResolvedValue(null),
+			get_client_secret: jest.fn().mockResolvedValue(null),
+		},
+	};
+	const send = jest.spyOn(globalThis, 'fetch');
+	mockExchange(send);
+	await plugin.keyBuilder?.(scoped as never, 'endpoint');
+	const form = new URLSearchParams(String(send.mock.calls[0]?.[1]?.body));
+	expect(form.get('client_id')).toBe(clientId);
+	expect(form.get('client_secret')).toBe(clientSecret);
+	await expect(
+		plugin.keyBuilder?.(
+			{ ...scoped, tenantId: 'another-tenant' } as never,
+			'endpoint',
+		),
+	).rejects.toThrow();
+});

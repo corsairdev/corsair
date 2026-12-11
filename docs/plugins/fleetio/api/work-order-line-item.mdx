@@ -1,0 +1,135 @@
+---
+title: "Fleetio API: Work Order Line Item"
+sidebarTitle: "Work Order Line Item"
+description: "Fleetio API reference for Work Order Line Item: 1 `fleetio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workOrderLineItem.create`
+
+Creates a new Work Order Line Item.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.workOrderLineItem.create({ work_order_id: '42', type: 'WorkOrderServiceTaskLineItem' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `work_order_id` | `string` | Yes | The id of the associated Work Order |
+| `type` | `WorkOrderServiceTaskLineItem \| WorkOrderFreeTextLineItem` | No | — |
+| `item_type` | `Issue \| ServiceTask` | No | The Type of the item associated with the Work Order Line Item |
+| `item_id` | `number` | No | The ID of the item associated with this Work Order Line Item. |
+| `description` | `string` | No | — |
+| `issue_ids` | `number[]` | No | The IDs of any `Issues` associated with this Work Order Line Item. |
+| `labor_cost` | `number` | No | The cost of labor of this line item. |
+| `parts_cost` | `number` | No | The cost of `Parts` of this line item. |
+| `subtotal` | `number` | No | The subtotal of this line item. |
+| `vmrs_reason_for_repair_id` | `number` | No | The ID of the VMRS Reason for Repair associated with this Work Order Line Item. |
+| `vmrs_system_group_id` | `number` | No | The ID of the VMRS System Group associated with this Work Order Line Item. |
+| `vmrs_system_id` | `number` | No | The ID of the VMRS System associated with this Work Order Line Item. |
+| `vmrs_assembly_id` | `number` | No | The ID of the VMRS Assembly associated with this Work Order Line Item. |
+| `vmrs_component_id` | `number` | No | The ID of the VMRS Component associated with this Work Order Line Item. |
+| `work_order_sub_line_items_attributes` | `object[]` | No | The sub line items associated with this Work Order Line Item. May be used for parts or labor. |
+| `work_order_part_line_items_attributes` | `object[]` | No | The part line items associated with this Work Order Line Item. May be used instead of `work_order_sub_line_items_attributes`. |
+| `work_order_labor_line_items_attributes` | `object[]` | No | The labor line items associated with this Work Order Line Item. May be used instead of `work_order_sub_line_items_attributes`. |
+| `auto_link_inspection_line_items` | `boolean` | No | When `true`, any new `Service Task Line Item` in the request whose [Service Task](/docs/api/service-tasks) has a linked [Inspection Form](/docs/api/inspection-forms) automatically gets a corresponding `Inspection Form Sub Line Item`, provided the work order's asset has an active [Inspection Schedule](/docs/api/inspection-schedules) for that form. Auto-linked inspections are returned under `work_order_sub_line_items`. |
+
+<AccordionGroup>
+<Accordion title="work_order_sub_line_items_attributes full type">
+
+```text
+{
+  id?: number,
+  work_order_id?: number,
+  item_id?: number,
+  item_type?: Part | Contact,
+  quantity?: number,
+  unit_cost?: number,
+  subtotal?: number,
+  position?: number,
+  _destroy?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="work_order_part_line_items_attributes full type">
+
+```text
+{
+  work_order_id?: number,
+  item_id?: number,
+  item_type?: Part,
+  quantity?: number,
+  unit_cost?: number,
+  subtotal?: number,
+  position?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="work_order_labor_line_items_attributes full type">
+
+```text
+{
+  work_order_id?: number,
+  item_id?: number,
+  item_type?: Contact,
+  quantity?: number,
+  unit_cost?: number,
+  subtotal?: number,
+  position?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  position?: number | null | null,
+  item_id?: number | null,
+  item_type?: string | null,
+  work_order_id?: number | null,
+  parts_cost_cents?: number | null,
+  labor_cost_cents?: number | null,
+  service_reminder_id?: number | null | null,
+  subtotal_cents?: string | null,
+  work_order_line_item_id?: number | null | null,
+  vehicle_id?: number | null | null,
+  vehicle_archived_at?: string | null | null,
+  vmrs_system_id?: number | null | null,
+  vmrs_assembly_id?: number | null | null,
+  vmrs_component_id?: number | null | null,
+  vmrs_reason_for_repair_id?: number | null | null,
+  vmrs_system_group_id?: number | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
