@@ -439,7 +439,12 @@ it('uses the inline key for an empty default account and prefers its stored key'
 	try {
 		await createIntegrationAndAccount(db.db, 'zendesksell', 'default');
 		const corsair = createCorsair({
-			plugins: [zendesksell({ key: 'mock-inline' })],
+			plugins: [
+				zendesksell({
+					key: 'mock-inline',
+					baseUrl: 'https://override.example.com',
+				}),
+			],
 			database: db.db,
 			kek: Buffer.alloc(32, 51).toString('base64'),
 		});
@@ -459,6 +464,11 @@ it('uses the inline key for an empty default account and prefers its stored key'
 				new Headers(init?.headers).get('authorization'),
 			),
 		).toEqual(['Bearer mock-inline', 'Bearer mock-stored']);
+		expect(
+			mock.mock.calls
+				.map(([url]) => new URL(String(url)))
+				.map((url) => url.origin),
+		).toEqual(['https://override.example.com', 'https://override.example.com']);
 	} finally {
 		db.cleanup();
 	}
