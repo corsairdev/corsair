@@ -237,3 +237,24 @@ it('preserves the result of an accepted mutation with unexpected JSON while mask
 		body: { data: { deletePost: { status: 'accepted' } } },
 	});
 });
+
+it('requires destructive permission for each operation that can publish immediately', () => {
+	expect(buffer({ key }).endpointMeta).toMatchObject({
+		'posts.create': { riskLevel: 'destructive' },
+		'posts.update': { riskLevel: 'destructive' },
+		'posts.publishNow': { riskLevel: 'destructive' },
+	});
+});
+it('rejects public template visibility before sending a write', async () => {
+	await expect(
+		api().templates.create({
+			input: {
+				organizationId: 'org_1',
+				title: 'Example',
+				body: 'Example',
+				visibility: 'public',
+			},
+		} as never),
+	).rejects.toThrow('Invalid Buffer input.');
+	expect(fetch).not.toHaveBeenCalled();
+});

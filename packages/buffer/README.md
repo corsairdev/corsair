@@ -20,15 +20,15 @@ pnpm add @corsair-dev/buffer
 | `ideas.list` | `buffer.api.ideas.list` | `read` | List ideas for an organization with cursor pagination. |
 | `ideas.listGroups` | `buffer.api.ideas.listGroups` | `read` | List idea groups for an organization. |
 | `links.shorten` | `buffer.api.links.shorten` | `write` | Create a shortened link. |
-| `posts.create` | `buffer.api.posts.create` | `write` | Create a Buffer draft, schedule a post, or publish it. |
+| `posts.create` | `buffer.api.posts.create` | `destructive` | Create a Buffer draft, schedule a post, or publish it. |
 | `posts.dailyLimits` | `buffer.api.posts.dailyLimits` | `read` | Read the daily publishing limits for social channels. |
 | `posts.delete` | `buffer.api.posts.delete` | `destructive` | Delete a Buffer post. |
 | `posts.get` | `buffer.api.posts.get` | `read` | Read a Buffer post and its publication state. |
 | `posts.list` | `buffer.api.posts.list` | `read` | List Buffer posts with filters and cursor pagination. |
 | `posts.metrics` | `buffer.api.posts.metrics` | `read` | Read aggregate metrics for eligible posts. |
 | `posts.moveInQueue` | `buffer.api.posts.moveInQueue` | `write` | Move a queued post to the top or bottom. Experimental. |
-| `posts.publishNow` | `buffer.api.posts.publishNow` | `write` | Send an eligible post for immediate publishing. Experimental. |
-| `posts.update` | `buffer.api.posts.update` | `write` | Edit a Buffer post and its schedule. |
+| `posts.publishNow` | `buffer.api.posts.publishNow` | `destructive` | Send an eligible post for immediate publishing. Experimental. |
+| `posts.update` | `buffer.api.posts.update` | `destructive` | Edit a Buffer post and its schedule. |
 | `tags.create` | `buffer.api.tags.create` | `write` | Create an organization tag. Experimental. |
 | `tags.delete` | `buffer.api.tags.delete` | `destructive` | Delete an organization tag. Experimental. |
 | `tags.get` | `buffer.api.tags.get` | `read` | Read an organization tag. Experimental. |

@@ -1357,11 +1357,11 @@ export const meta = {
 		description: 'Read the daily publishing limits for social channels.',
 	},
 	'posts.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a Buffer draft, schedule a post, or publish it.',
 	},
 	'posts.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Edit a Buffer post and its schedule.',
 	},
 	'posts.delete': {
@@ -1373,7 +1373,7 @@ export const meta = {
 		description: 'Move a queued post to the top or bottom. Experimental.',
 	},
 	'posts.publishNow': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Send an eligible post for immediate publishing. Experimental.',
 	},

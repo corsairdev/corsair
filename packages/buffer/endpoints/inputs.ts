@@ -19,7 +19,7 @@ export const TagsInput = z.strictObject({
 	organizationId: z.string().min(1),
 });
 export const TagToCreateInput = z.strictObject({
-	color: z.string(),
+	color: z.string().regex(/^#[A-Fa-f0-9]{6}$/),
 	name: z.string(),
 });
 export const CreateTagInput = z.strictObject({
@@ -27,7 +27,7 @@ export const CreateTagInput = z.strictObject({
 	tag: TagToCreateInput,
 });
 export const TagToUpdateInput = z.strictObject({
-	color: z.string(),
+	color: z.string().regex(/^#[A-Fa-f0-9]{6}$/),
 	name: z.string(),
 });
 export const UpdateTagInput = z.strictObject({
@@ -477,7 +477,7 @@ export const CreateIdeaInput = z.strictObject({
 	templateId: z.string().nullish(),
 });
 export const AssetsInput = z.strictObject({
-	ids: z.array(z.string().min(1)),
+	ids: z.array(z.string().min(1)).min(1).max(100),
 	organizationId: z.string().min(1),
 });
 export const PostTemplateInput = z.strictObject({ id: z.string().min(1) });
@@ -513,7 +513,7 @@ export const CreatePostTemplateInput = z.strictObject({
 	emoji: z.string().nullish(),
 	organizationId: z.string().min(1),
 	title: z.string(),
-	visibility: z.enum(['internal', 'private', 'public']).nullish(),
+	visibility: z.enum(['internal', 'private']).nullish(),
 });
 export const UpdatePostTemplateInput = z.strictObject({
 	id: z.string().min(1),
@@ -521,7 +521,7 @@ export const UpdatePostTemplateInput = z.strictObject({
 	description: z.string().nullish(),
 	emoji: z.string().nullish(),
 	title: z.string().nullish(),
-	visibility: z.enum(['internal', 'private', 'public']).nullish(),
+	visibility: z.enum(['internal', 'private']).nullish(),
 });
 export const DeletePostTemplateInput = z.strictObject({
 	id: z.string().min(1),

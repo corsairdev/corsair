@@ -59,7 +59,11 @@ export async function requestBuffer(
 		},
 		op.read,
 	);
-	const raw = await response.text().catch(() => '');
+	const raw = await response.text().catch(() => {
+		if (response.ok && op.read)
+			throw new Error('Unable to read the Buffer response.');
+		return '';
+	});
 	let data: unknown;
 	try {
 		data = JSON.parse(raw);
@@ -69,7 +73,7 @@ export async function requestBuffer(
 	const envelope = record(data);
 	const scrub = errorRedactor([key], variables);
 	const safe = (message: unknown) =>
-		typeof message === 'string' ? scrub(message.slice(0, 4096)) : undefined;
+		typeof message === 'string' ? scrub(message).slice(0, 4096) : undefined;
 	const errors = (Array.isArray(envelope.errors) ? envelope.errors : [])
 		.slice(0, 20)
 		.map((error: unknown) => {
