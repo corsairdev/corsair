@@ -18,7 +18,7 @@ const event = {
 		event_user_id: '8765432',
 		client_id: null,
 	},
-	request_info: {},
+	request_info: { id: 'order-ref-123', source: 'partner@example.org' },
 };
 
 it('routes envelope completion and self-signing to the stored owner and rejects cross-tenant secrets', async () => {
@@ -70,6 +70,7 @@ it('routes envelope completion and self-signing to the stored owner and rejects 
 			metadata: { event_type: 'rs.completed' },
 		});
 		expect(JSON.stringify(delivered.data)).not.toContain('owner_first_name');
+		expect(delivered.data).not.toHaveProperty('request_info');
 		const selfSigned = {
 			data: { id: 110565575, user_id: 1234568 },
 			metadata: {

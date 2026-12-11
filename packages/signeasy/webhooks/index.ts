@@ -21,7 +21,7 @@ const data = z.looseObject({
 const payload = z.object({
 	data,
 	metadata,
-	request_info: z.looseObject({ id: providerId.optional() }).optional(),
+	request_info: z.record(z.string(), z.unknown()).nullish(),
 });
 const credentials = z.object({ owner: z.string(), token: z.string().min(1) });
 const callbackToken = z.object({
@@ -92,6 +92,7 @@ function event<const Type extends string>(type: Type, description: string) {
 					};
 				}
 			}
+			const requestId = providerId.safeParse(event.data.request_info?.id);
 			return {
 				success: true,
 				data: {
@@ -104,8 +105,8 @@ function event<const Type extends string>(type: Type, description: string) {
 						event_type: event.data.metadata.event_type,
 						event_user_id: event.data.metadata.event_user_id,
 					},
-					...(event.data.request_info?.id !== undefined
-						? { request_info: { id: event.data.request_info.id } }
+					...(requestId.success
+						? { request_info: { id: requestId.data } }
 						: {}),
 				},
 			};
