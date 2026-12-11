@@ -6,6 +6,13 @@ import {
 	sharefileOperations,
 } from './endpoints/manifest';
 import type { SharefileContext } from './index';
+
+// The binder copies this request-local snapshot to the context passed to hooks.
+export const sharefileBoundKeyMatches = Symbol('sharefileBoundKeyMatches');
+export type SharefileBoundKeySnapshot = {
+	[sharefileBoundKeyMatches]?: (current: string | undefined) => boolean;
+};
+
 import { maskSharefileOutput } from './privacy';
 
 export const SHAREFILE_DEFAULT_TIMEOUT_MS = 60_000;
@@ -99,7 +106,11 @@ async function originFor(ctx: SharefileContext): Promise<string> {
 	const selectedKey =
 		storedKey ||
 		((ctx.tenantId ?? 'default') === 'default' ? ctx.options.key : undefined);
-	if (ctx.database && selectedKey !== ctx.key) {
+	const matchesBoundKey = ctx[sharefileBoundKeyMatches];
+	if (
+		ctx.database &&
+		!(matchesBoundKey?.(selectedKey) ?? selectedKey === ctx.key)
+	) {
 		throw new Error(
 			'The Sharefile account credential changed during request setup',
 		);
@@ -179,7 +190,12 @@ export async function makeSharefileRequest(
 		headers: Object.fromEntries(headers),
 		body: options.body,
 	};
+	let attempted = false;
 	const execute = async (): Promise<SharefileResponse> => {
+		if (attempted && (await originFor(ctx)) !== base) {
+			throw new Error('The ShareFile API origin changed before a retry');
+		}
+		attempted = true;
 		const answer = await fetch(url.href, {
 			method: options.method,
 			headers,

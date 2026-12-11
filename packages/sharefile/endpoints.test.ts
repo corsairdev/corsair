@@ -227,6 +227,7 @@ it('resolves the stored credential and regional origin independently', async () 
 	);
 	const { sharefile } = await import('./index');
 	const testDb = createTestDatabase();
+	let overrideKey = false;
 	try {
 		await createIntegrationAndAccount(testDb.db, 'sharefile', 'default');
 		const corsair = createCorsair({
@@ -234,6 +235,20 @@ it('resolves the stored credential and regional origin independently', async () 
 				sharefile({
 					apiOrigin: 'https://acme.sf-api.com',
 					key: 'mock-options-credential',
+					hooks: {
+						users: {
+							getCurrent: {
+								before: (ctx, args) => ({
+									ctx: {
+										...ctx,
+										key: overrideKey ? 'mock-hook-credential' : ctx.key,
+									},
+									args,
+									continue: true,
+								}),
+							},
+						},
+					},
 				}),
 			],
 			database: testDb.db,
@@ -247,6 +262,7 @@ it('resolves the stored credential and regional origin independently', async () 
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(response())
 			.mockResolvedValueOnce(response())
+			.mockResolvedValueOnce(response())
 			.mockResolvedValueOnce(response());
 		await corsair.sharefile.api.users.getCurrent({});
 		const keys = corsair.sharefile.keys;
@@ -255,20 +271,39 @@ it('resolves the stored credential and regional origin independently', async () 
 		await corsair.sharefile.api.users.getCurrent({});
 		await keys.set_api_origin('https://other.sf-api.com');
 		await corsair.sharefile.api.users.getCurrent({});
-		const expected = (kind: 'options' | 'stored') =>
+		overrideKey = true;
+		await corsair.sharefile.api.users.getCurrent({});
+		const expected = (kind: 'options' | 'stored' | 'hook') =>
 			'Bearer mock-' + kind + '-credential';
 		expect(
 			outgoing.mock.calls.map(([, init]) =>
 				new Headers(init?.headers).get('authorization'),
 			),
-		).toEqual([expected('options'), expected('stored'), expected('stored')]);
+		).toEqual([
+			expected('options'),
+			expected('stored'),
+			expected('stored'),
+			expected('hook'),
+		]);
 		expect(
 			outgoing.mock.calls.map(([target]) => new URL(String(target)).origin),
 		).toEqual([
 			'https://acme.sf-api.com',
 			'https://acme.sf-api.com',
 			'https://other.sf-api.com',
+			'https://other.sf-api.com',
 		]);
+		outgoing.mockImplementationOnce(async () => {
+			await keys.set_api_key('mock-rotated-credential');
+			return new Response(null, {
+				status: 429,
+				headers: { 'Retry-After': '1' },
+			});
+		});
+		await expect(corsair.sharefile.api.users.getCurrent({})).rejects.toThrow(
+			/credential changed/,
+		);
+		expect(outgoing).toHaveBeenCalledTimes(5);
 	} finally {
 		testDb.cleanup();
 	}

@@ -51,6 +51,9 @@ function header(headers: RawWebhookRequest['headers'], name: string) {
 		: value;
 }
 
+const receivedAt = Symbol('sharefileReceivedAt');
+type SharefileWebhookRequest = WebhookRequest & { [receivedAt]?: number };
+
 const timestampHeader = 'sf-webhook-timestamp';
 const primaryHeader = 'sf-webhook-signature-primary';
 const secondaryHeader = 'sf-webhook-signature-secondary';
@@ -103,7 +106,7 @@ export function matchSharefileTenant(request: RawWebhookRequest) {
 /** Authenticate before any plugin consumer's webhook hook observes the request. */
 function authenticDelivery(
 	ctx: SharefileContext,
-	request: WebhookRequest,
+	request: SharefileWebhookRequest,
 ): boolean {
 	if (request.hubVerified === true) return true;
 	const received = payload.safeParse(parse(request.rawBody ?? request.payload));
@@ -114,16 +117,29 @@ function authenticDelivery(
 		stored.success &&
 		received.data.WebhookSubscriptionId === stored.data.subscriptionId &&
 		received.data.AccountInfo.AccountId === stored.data.accountId &&
-		verifySharefileSignature(request.headers, request.rawBody, stored.data)
+		verifySharefileSignature(
+			request.headers,
+			request.rawBody,
+			stored.data,
+			request[receivedAt],
+		)
 	);
 }
 
-export function guardSharefileHooks<T extends object>(hooks: T): T {
+export function guardSharefileHooks<T extends object>(
+	hooks: T,
+	path: string[] = [],
+): T {
 	return Object.fromEntries(
 		Object.entries(hooks).map(([name, node]) => {
 			if (!node || typeof node !== 'object') return [name, node];
+			const eventPath = [...path, name];
 			if (typeof node.before !== 'function')
-				return [name, guardSharefileHooks(node)];
+				return [name, guardSharefileHooks(node, eventPath)];
+			const rule =
+				sharefileWebhookSchemas[
+					eventPath.join('.') as keyof typeof sharefileWebhookSchemas
+				];
 			const before = node.before as (
 				ctx: SharefileContext,
 				request: WebhookRequest,
@@ -132,10 +148,18 @@ export function guardSharefileHooks<T extends object>(hooks: T): T {
 				name,
 				{
 					...node,
-					before: (ctx: SharefileContext, request: WebhookRequest) =>
-						authenticDelivery(ctx, request)
-							? before(ctx, request)
-							: { ctx, args: request, continue: true as const },
+					before: (ctx: SharefileContext, request: WebhookRequest) => {
+						const observed = { ...request, [receivedAt]: Date.now() };
+						if (
+							!rule?.payload.safeParse(
+								parse(request.rawBody ?? request.payload),
+							).success ||
+							!authenticDelivery(ctx, observed)
+						) {
+							return { ctx, args: request, continue: true as const };
+						}
+						return before(ctx, observed);
+					},
 				},
 			];
 		}),

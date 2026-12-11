@@ -92,11 +92,15 @@ it('accepts rotation keys only for their corresponding header and original paylo
 });
 
 it('routes signed events by subscription and uses the matching tenant’s OData host and token', async () => {
+	let advanceClock: (() => void) | undefined;
 	const before = jest.fn(
 		(
 			ctx: import('../index').SharefileContext,
 			args: import('corsair/core').WebhookRequest,
-		) => ({ ctx, args, continue: true as const }),
+		) => {
+			advanceClock?.();
+			return { ctx, args, continue: true as const };
+		},
 	);
 
 	const database = createTestDatabase();
@@ -161,6 +165,48 @@ it('routes signed events by subscription and uses the matching tenant’s OData 
 			processWebhook(client, wrong.headers, wrong.body),
 		).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
 		expect(before).toHaveBeenCalledTimes(1);
+		const bound = client.withTenant('second').sharefile.webhooks.files.deleted;
+		const unrelated = {
+			...other,
+			Event: { ...other.Event, OperationName: 'Upload' },
+		};
+		const signedUnrelated = delivery(unrelated, accounts.second.key);
+		await expect(
+			bound.handler({
+				headers: signedUnrelated.headers,
+				rawBody: signedUnrelated.body,
+				payload: unrelated,
+			}),
+		).resolves.toMatchObject({ success: false, statusCode: 400 });
+		expect(before).toHaveBeenCalledTimes(1);
+		const nowMs = Date.now();
+		const clock = jest.spyOn(Date, 'now').mockReturnValue(nowMs);
+		try {
+			advanceClock = () => clock.mockReturnValue(nowMs + 2_000);
+			const aging = delivery(
+				other,
+				accounts.second.key,
+				'primary',
+				new Date(nowMs - 899_000).toISOString(),
+			);
+			const incoming = {
+				headers: aging.headers,
+				rawBody: aging.body,
+				payload: other,
+			};
+			await expect(bound.handler(incoming)).resolves.toMatchObject({
+				success: true,
+			});
+			expect(before).toHaveBeenCalledTimes(2);
+			await expect(bound.handler(incoming)).resolves.toMatchObject({
+				success: false,
+				statusCode: 401,
+			});
+			expect(before).toHaveBeenCalledTimes(2);
+		} finally {
+			clock.mockRestore();
+		}
+
 		const request = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			new Response(JSON.stringify({ Id: 'u123' }), {
 				headers: { 'content-type': 'application/json' },
