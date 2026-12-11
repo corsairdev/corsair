@@ -18,15 +18,25 @@ import { PermissionRequiredError } from './errors/permission-required';
 /** Per-account modes: plugin id → account (its id, ref or label) → mode. */
 export type AccountModes = Record<string, Record<string, PermissionMode>>;
 
-/** A caller's mode: one for every call, or a default with modes per account. */
+/** Per-plugin modes: plugin id → mode. */
+export type PluginModes = Record<string, PermissionMode>;
+
+/**
+ * A caller's mode: one for every call, or a default with modes per plugin and
+ * per account.
+ */
 export type ModeScope =
 	| PermissionMode
-	| { mode?: PermissionMode; accounts?: AccountModes };
+	| { mode?: PermissionMode; plugins?: PluginModes; accounts?: AccountModes };
 
 /** The names an account answers to, any of which a mode can be keyed by. */
 export type AccountNames = { id: string; ref?: string; label?: string };
 
-type ScopeEntry = { mode?: PermissionMode; accounts?: AccountModes };
+type ScopeEntry = {
+	mode?: PermissionMode;
+	plugins?: PluginModes;
+	accounts?: AccountModes;
+};
 
 /**
  * The modes the caller set for the current call, outermost first. Applies to
@@ -102,20 +112,22 @@ export function strictestMode(
 	);
 }
 
-// Without the account, the strictest mode any of its accounts could get.
+// A plugin's mode stands in for the default on its calls, and an account's
+// own mode stands in for its plugin's. Without the account, the strictest
+// mode any of its accounts could get.
 function entryMode(
 	entry: ScopeEntry,
 	plugin: string | undefined,
 	names: AccountNames | undefined,
 ): PermissionMode | undefined {
-	if (names && plugin) {
-		return accountMode(entry.accounts?.[plugin], names) ?? entry.mode;
+	if (plugin) {
+		const base = entry.plugins?.[plugin] ?? entry.mode;
+		if (names) return accountMode(entry.accounts?.[plugin], names) ?? base;
+		return strictestMode(entry.accounts?.[plugin], base);
 	}
-	const maps = plugin
-		? [entry.accounts?.[plugin]]
-		: Object.values(entry.accounts ?? {});
-	return maps
-		.flatMap((m) => Object.values(m ?? {}))
+	return Object.values(entry.accounts ?? {})
+		.flatMap((m) => Object.values(m))
+		.concat(Object.values(entry.plugins ?? {}))
 		.reduce<PermissionMode | undefined>(stricterMode, entry.mode);
 }
 

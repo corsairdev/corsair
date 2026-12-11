@@ -93,12 +93,14 @@ export async function cloudRequest<T>(
 	path: string,
 	body?: unknown,
 ): Promise<T> {
-	// Without the account, the strictest mode any account could get: a server
-	// that predates per-account modes reads only this one.
+	// Without the account, the strictest mode any account or plugin could get: a
+	// server that predates per-account modes reads only this one.
 	const mode = activeMode();
 	const scopes = currentModeScopes();
 	const perAccount = scopes.some(
-		(s) => typeof s !== 'string' && s.accounts !== undefined,
+		(s) =>
+			typeof s !== 'string' &&
+			(s.accounts !== undefined || s.plugins !== undefined),
 	);
 	const doFetch = transport.fetch ?? globalThis.fetch;
 	const timeoutMs = transport.timeoutMs ?? DEFAULT_TIMEOUT_MS;
