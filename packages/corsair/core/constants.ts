@@ -797,6 +797,7 @@ export const BaseProviders = [
 	'phantombuster',
 	'phrase',
 	'piggy',
+	'pigment',
 	'pinata',
 	'pingdom',
 	'pinecone',
@@ -1990,6 +1991,7 @@ export const ProviderDisplayNames = {
 	phantombuster: 'PhantomBuster',
 	phrase: 'Phrase Strings',
 	piggy: 'Piggy',
+	pigment: 'Pigment',
 	pinata: 'Pinata',
 	pingdom: 'Pingdom',
 	pinecone: 'Pinecone',
@@ -3190,6 +3192,7 @@ export type AllProviders =
 	| 'phantombuster'
 	| 'phrase'
 	| 'piggy'
+	| 'pigment'
 	| 'pinata'
 	| 'pinecone'
 	| 'pingdom'
