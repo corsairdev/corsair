@@ -1,0 +1,293 @@
+---
+title: "ModMed API: Tasks"
+sidebarTitle: "Tasks"
+description: "ModMed API reference for Tasks: 5 `modmed.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ModMed API reference](/plugins/modmed/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Create an EMA task with a configured task type and an assignee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modmed.api.tasks.create({
+	resource: {
+		resourceType: 'Task',
+		description: 'Follow-up: Review scheduling request',
+		location: { reference: 'Location/location-fixture' },
+		priority: 'routine',
+		input: [{
+			type: { text: 'Assigned clinician' },
+			valueReference: { reference: 'Practitioner/provider-fixture' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  resourceType: Task,
+  id?: string,
+  description: string,
+  location: {
+  },
+  priority: string,
+  input: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get one task resource by its ModMed ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.modmed.api.tasks.get({ id: 'TASK|101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The resource ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNames
+
+`tasks.listNames`
+
+List configured task types for the firm.
+
+**Risk:** `read`
+
+```ts
+await corsair.modmed.api.tasks.listNames({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`tasks.search`
+
+Search task resources for the connected firm with the documented filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.modmed.api.tasks.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | Number of records to use as the page size for paginated search. The maximum page size for this Resource is 50 |
+| `lastUpdated` | `string` | No | This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd. For EMA tasks this searches the task's last-modified date; for PM Recalls it also matches against recall activity timestamps. |
+| `authoredOn` | `string` | No | Search by the date the task was created (Task.authoredOn). |
+| `basedOn` | `string` | No | Search by the ServiceRequest (lab order) this task is based on. The ServiceRequest must resolve to a lab request/order belonging to the authenticated firm; if it doesn't, the search returns zero results. |
+| `code` | `string` | No | Selects which task type to search: TASK (default) for general EMA tasks, or PMRECALL for PM Recalls. Does not filter within a type. Any other value returns an OperationOutcome error (400/422) listing the valid values. |
+| `encounter` | `string` | No | Search by the visit (Encounter) associated with the task. |
+| `location` | `string` | No | Search by the facility (Location) assigned to the task. |
+| `modified` | `string` | No | Search by the task's last-modified timestamp. Distinct from _lastUpdated. |
+| `page` | `number` | No | Page to be used for paginated search |
+| `patient` | `string` | No | Search by the patient (Task.for). |
+| `performer` | `string` | No | Search by assignee. Accepts either a Practitioner reference (an individual assignee) or a CT-GRP\|&#123;id&#125; CareTeam identifier (a staff-group assignee). |
+| `period` | `string` | No | Search by the task's due date (Task.executionPeriod.end). This is a single due-date match, not a start/end range. |
+| `requester` | `string` | No | Search by the staff member who created or last modified the task (Task.requester). |
+| `status` | `string` | No | ready \| received \| completed \| cancelled |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null,
+  type?: string | null,
+  total?: number | null,
+  link?: {
+    relation?: string | null,
+    url?: string | null
+  }[] | null,
+  entry?: {
+    resource?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tasks.update`
+
+Update an EMA task by its TASK identifier. ModMed requires an assignee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modmed.api.tasks.update({
+	id: 'TASK|101',
+	resource: {
+		resourceType: 'Task',
+		id: 'TASK|101',
+		description: 'Follow-up: Review scheduling request',
+		location: { reference: 'Location/location-fixture' },
+		priority: 'routine',
+		input: [{
+			type: { text: 'Assigned clinician' },
+			valueReference: { reference: 'Practitioner/provider-fixture' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The resource ID, in the form TASK\|&lt;integer&gt; |
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  resourceType: Task,
+  id: string,
+  description: string,
+  location?: {
+  },
+  priority?: string,
+  input: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

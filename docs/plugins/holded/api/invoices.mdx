@@ -1,0 +1,1091 @@
+---
+title: "Holded API: Invoices"
+sidebarTitle: "Invoices"
+description: "Holded API reference for Invoices: 18 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`invoices.approve`
+
+Required permission: `sales:invoices.write` Approves the invoice by setting the approval date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.invoices.approve({ invoiceId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | Invoice ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## attachInvoiceFile
+
+`invoices.attachInvoiceFile`
+
+Required permission: `sales:invoices.write` Attaches a file to an invoice. Send the file as `multipart/form-data`. Maximum file size is 10 MB. Attached files are visible in the invoice detail view and can be downloaded by your team. They are not included in emails sent to the contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.invoices.attachInvoiceFile({
+	invoiceId: '507f1f77bcf86cd799439011',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | Invoice ID (24-char hex ObjectId) |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkApprove
+
+`invoices.bulkApprove`
+
+Required permission: `sales:invoices.write` Approve multiple invoices in a single request. Provide either `filter` — the server resolves and approves every matching invoice still pending approval (use for "approve all pending", optionally narrowed by date range or contact; no need to list ids) — or an explicit list of `ids` (1–100). Each invoice is approved independently: a failure on one does not block the others. Returns 204 when all succeed, 207 (with the failed ids) when some could not be approved, 422 when none could.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.invoices.bulkApprove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object \| null` | No | Optional scoping filter for the invoices to approve. This endpoint ALREADY targets only invoices pending approval, so for "approve all pending" pass an EMPTY object `{}` — do NOT add a payment status. Narrow only by date range (start_date/end_date) and/or contact (contact_id). The server resolves and approves every matching unapproved invoice (up to 200 per call). Provide either `filter` or `ids`, not both. |
+| `ids` | `string[] \| null` | No | Explicit invoice ids to approve (alternative to `filter`, for a specific selection). Max 100. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  start_date?: string,
+  end_date?: string,
+  contact_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null,
+  errors?: string[] | null,
+  success_count?: number | null,
+  total_count?: number | null,
+  truncated?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkCancel
+
+`invoices.bulkCancel`
+
+Required permission: `sales:invoices.write` Cancels multiple invoices (facturas) in a single request; returns 207 when some could not be cancelled (e.g. drafts or already cancelled) and 422 when all fail. Use when the user asks to cancel several invoices at once, or "cancelar facturas en bloque". See the single-invoice cancel endpoint for individual cancellations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.invoices.bulkCancel({
+	ids: ['507f1f77bcf86cd799439011'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List of invoice IDs to cancel |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkDelete
+
+`invoices.bulkDelete`
+
+Required permission: `sales:invoices.write` Deletes up to 100 invoices in a single request. Returns 207 when some could not be deleted and 422 when all fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.invoices.bulkDelete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | List of invoice IDs to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## cancel
+
+`invoices.cancel`
+
+Required permission: `sales:invoices.write` Cancels a sales invoice, preventing further edits or payments. Returns 200 on success and 422 when the invoice state does not allow cancellation (e.g. already paid or voided). Use when the user asks to cancel or void an invoice, or says "quiero anular esta factura" or "cancelar factura".
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.invoices.cancel({ invoiceId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | Invoice ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## create
+
+`invoices.create`
+
+Required permission: `sales:invoices.write` Creates a new sales invoice for an existing contact. Invoices track amounts owed to you by customers and are the primary document for revenue recognition. You must provide a `contact_id` referring to an existing contact. Include line items in the `items` array with product/service details, quantities, and prices. Taxes are calculated automatically based on the tax keys provided. The response returns the new invoice `id`. The invoice is created in draft status unless your account settings auto-approve new documents. Use the numbering series (`number_line_id`) to control the document number format.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.invoices.create({
+	contact_id: '507f1f77bcf86cd799439011',
+	items: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | Identifier of an existing contact |
+| `contact_name` | `string` | No | Name of the contact |
+| `description` | `string \| null` | No | Free-text description of the invoice |
+| `date` | `string` | No | Issue date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `due_date` | `string \| null` | No | Payment due date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `notes` | `string \| null` | No | Internal notes visible only to your team |
+| `default_taxes` | `boolean` | No | When true, a line with no taxes of its own, not linked to a catalog product or service, for a contact without default taxes takes the account's default taxes: its sales taxes on a sales document, its purchases taxes on a purchase document. When false or omitted, such a line is created untaxed. |
+| `body` | `string \| null` | No | Rich-text content printed on the invoice |
+| `language` | `string \| null` | No | ISO 639-1 language code for the invoice |
+| `currency` | `string \| null` | No | ISO 4217 currency code |
+| `currency_change` | `number \| null` | No | Exchange rate to apply when the currency differs from your account currency |
+| `items` | `object[]` | Yes | Line items to include in the invoice |
+| `tags` | `string[]` | No | Tags to attach to the invoice |
+| `custom_fields` | `object[]` | No | Custom field values to set on the invoice |
+| `number` | `string \| null` | No | Custom document number. Use only if you do not want to assign the number via one of the numbering series created in Holded (e.g. to replicate exactly the number from another platform). The value is saved as-is, without correlativity validation. If this field is sent, number_line_id is ignored. Warning: do not use a value that matches the format of an existing numbering series. The series keeps its own counter regardless of manually assigned numbers -- e.g. if a series is at number 24 and you manually create a document with 27, the series will keep issuing 25, 26, and when it reaches 27 it will try to create a number that already exists: the request will fail and the series will have lost its correlativity and order. If you need custom numbering, use a prefix or format that does not match any active series, or manage every document in that series with number_line_id. |
+| `number_line_id` | `string \| null` | No | Identifier of the numbering series used to automatically assign the next correlative number. This is the recommended option, as it preserves the document order and correlativity. If both fields are sent, number takes priority and number_line_id is ignored. |
+| `warehouse_id` | `string \| null` | No | Identifier of the warehouse for stock movements |
+| `sales_channel_id` | `string \| null` | No | Identifier of the sales channel |
+| `discount` | `number \| null` | No | Global discount percentage to apply |
+| `payment_method_id` | `string \| null` | No | Identifier of the default payment method |
+| `direct_debit_provider` | `gocardless \| null` | No | Direct debit provider used to collect the document. Requires `contact_id` and a `payment_method_id` matching the provider connection, and the contact must have an active mandate. The payment is requested when the document is approved; on accounts without sales draft mode, saving approves the document, so sending this field requests the payment at once, with no confirmation step: it means you accept the charge. |
+| `design_id` | `string \| null` | No | Identifier of the design template to apply to the document |
+| `shipping_address` | `object \| null` | No | Structured shipping address. Omit to leave unchanged (update) or unset (create). Pass null to clear it. The address fields (name, address_line_1, city, ...) are only used with type=manual; with billing, hidden or contact they are ignored. Use type=contact with contact_address_id to point to an address saved on the contact. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  type?: product | service | title | null,
+  description?: string | null,
+  product_id?: string | null,
+  variant_id?: string | null,
+  service_id?: string | null,
+  units?: number | null,
+  price?: number | string | null,
+  discount?: number | null,
+  taxes?: string[] | null,
+  tags?: string[] | null,
+  sku?: string | null,
+  weight?: number | null,
+  cost_price?: number | null,
+  account?: string | null,
+  project_id?: string | null,
+  unit_type?: string | null,
+  supplied?: boolean | null,
+  retention?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  field?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  type: billing | hidden | manual | contact,
+  name?: string | null,
+  family_name?: string | null,
+  organization?: string | null,
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  province?: string | null,
+  country?: string | null,
+  country_code?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile?: string | null,
+  contact_address_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createInvoicePayment
+
+`invoices.createInvoicePayment`
+
+Required permission: `sales:invoices.write` Records a payment against the invoice. The payment amount is deducted from the pending balance. You can record partial payments by specifying an amount less than the total outstanding. A payment can be linked to a treasury account (`treasury_id`) for cash-flow tracking; if omitted, the account's default treasury is used. The response carries the invoice's status once the payment is applied: `completed` when nothing is left pending, `partial` while part is.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.invoices.createInvoicePayment({ invoiceId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | Invoice ID (24-char hex ObjectId) |
+| `amount` | `string \| null` | No | Payment amount, with a dot as decimal separator, in the currency given in `currency` (the account base currency if omitted). If omitted, the document total is recorded. |
+| `currency` | `string \| null` | No | ISO 4217 code of the currency `amount` is in: the document's own currency (the one the API returns its amounts in), converted with the document's `currency_change`, or the account base currency, recorded as is. Any other currency is rejected. If omitted, `amount` is in the account base currency. Without `amount` the currency is still checked. |
+| `treasury_id` | `string \| null` | No | Identifier of the treasury account. If omitted, the account default treasury is used. |
+| `date` | `string` | No | Payment date in ISO 8601 format |
+| `description` | `string \| null` | No | Free-text description of the payment |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`invoices.delete`
+
+Required permission: `sales:invoices.write` Permanently deletes an invoice. This action cannot be undone. If the invoice has recorded payments, they will also be removed. Deleting an invoice does not affect the contact or any other documents. The document number will not be reused by the numbering series.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.invoices.delete({ invoiceId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | Invoice ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## findInvoicesByDocumentNumber
+
+`invoices.findInvoicesByDocumentNumber`
+
+Required permission: `sales:invoices.read` Returns invoices in your account whose document number matches the given value. The match is fuzzy autocomplete: partial prefixes (e.g. `F260`) return all invoices that start with that token, and minor typos are tolerated. Results are scored by relevance and limited to the authenticated account. Draft, deleted and cancelled invoices are excluded. Results are cursor-paginated: the response includes a `cursor` value and a `has_more` boolean. Pass the `cursor` to the next request to fetch the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.invoices.findInvoicesByDocumentNumber({ document_number: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_number` | `string` | Yes | Document number to look up. Supports prefixes (e.g. `F260`) and tolerates minor typos. |
+| `limit` | `number` | No | Maximum number of invoices to return per page. |
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    document_number?: string | null | null,
+    contact_id?: string | null | null,
+    contact_name?: string | null | null,
+    description?: string | null | null,
+    date?: string | null | null,
+    due_date?: string | null | null,
+    subtotal?: string | null,
+    discount?: string | null,
+    total?: string | null,
+    tax?: string | null,
+    currency?: string | null,
+    currency_change?: string | null,
+    status?: string | null,
+    tags?: string[] | null,
+    pipeline_id?: string | null | null,
+    lines?: {
+      line_id?: string | null | null,
+      name?: string | null,
+      description?: string | null,
+      price?: string | null,
+      units?: string | null,
+      discount?: string | null,
+      tax?: string | null,
+      taxes?: string[] | null,
+      tags?: string[] | null,
+      product_id?: string | null | null,
+      variant_id?: string | null | null,
+      service_id?: string | null | null,
+      sku?: string | null | null,
+      weight?: string | null,
+      cost_price?: string | null | null,
+      account?: string | null | null,
+      project_id?: string | null | null,
+      retention?: string | null,
+      unit_type?: string | null | null,
+      supplied?: boolean | null
+    }[] | null,
+    payment_method_id?: string | null | null,
+    payments_total?: string | null,
+    payments_pending?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`invoices.get`
+
+Required permission: `sales:invoices.read` Retrieves the full details of a single invoice by its unique identifier. The response includes line items, payment status and breakdown, custom fields, pipeline stage, and the source document if the invoice was converted from an estimate or sales order. A signed-in user with limited access to invoices only reaches the invoices assigned to them or created by them; any other is reported as not found. API keys still need the scope of this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.invoices.get({ invoiceId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | Invoice ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  document_number?: string | null | null,
+  contact_id?: string | null | null,
+  contact_name?: string | null | null,
+  description?: string | null | null,
+  date?: string | null | null,
+  due_date?: string | null | null,
+  subtotal?: string | null,
+  discount?: string | null,
+  total?: string | null,
+  tax?: string | null,
+  currency?: string | null,
+  currency_change?: string | null,
+  status?: string | null,
+  tags?: string[] | null,
+  pipeline_id?: string | null | null,
+  lines?: {
+    line_id?: string | null | null,
+    name?: string | null,
+    description?: string | null,
+    price?: string | null,
+    units?: string | null,
+    discount?: string | null,
+    tax?: string | null,
+    taxes?: string[] | null,
+    tags?: string[] | null,
+    product_id?: string | null | null,
+    variant_id?: string | null | null,
+    service_id?: string | null | null,
+    sku?: string | null | null,
+    weight?: string | null,
+    cost_price?: string | null | null,
+    account?: string | null | null,
+    project_id?: string | null | null,
+    retention?: string | null,
+    unit_type?: string | null | null,
+    supplied?: boolean | null
+  }[] | null,
+  notes?: string | null | null,
+  language?: string | null | null,
+  accounting_date?: string | null | null,
+  approved_at?: string | null | null,
+  draft?: boolean | null | null,
+  custom_fields?: {
+    field?: string | null,
+    value?: string | null
+  }[] | null,
+  projects_summary?: {
+    project_id?: string | null,
+    amount?: string | null
+  }[] | null,
+  warehouse_id?: string | null | null,
+  shipping?: string | null | null,
+  shipping_data?: string | null | null,
+  shipping_address?: {
+    type?: string | null,
+    name?: string | null | null,
+    family_name?: string | null | null,
+    organization?: string | null | null,
+    address_line_1?: string | null | null,
+    address_line_2?: string | null | null,
+    city?: string | null | null,
+    postal_code?: string | null | null,
+    province?: string | null | null,
+    country?: string | null | null,
+    country_code?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    contact_address_id?: string | null | null,
+    full_address?: string | null | null
+  } | null | null,
+  payment_method_id?: string | null | null,
+  payments_total?: string | null,
+  payments_pending?: string | null,
+  payments_refunds?: string | null,
+  payments_detail?: {
+    id?: string | null,
+    amount?: string | null,
+    date?: string | null | null,
+    bank_id?: string | null
+  }[] | null,
+  body?: string | null | null,
+  multiple_due_dates?: {
+    date?: string | null,
+    amount?: string | null
+  }[] | null | null,
+  forecast_date?: string | null | null,
+  from?: {
+    id?: string | null,
+    doc_type?: string | null
+  } | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getInvoiceAttachment
+
+`invoices.getInvoiceAttachment`
+
+Required permission: `sales:invoices.read` Downloads a specific attachment from an invoice. The response contains the raw binary content of the file.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.invoices.getInvoiceAttachment({ invoiceId: '507f1f77bcf86cd799439011', attachmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | Invoice ID (24-char hex ObjectId) |
+| `attachmentId` | `string` | Yes | Attachment identifier (filename) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getInvoicePdf
+
+`invoices.getInvoicePdf`
+
+Required permission: `sales:invoices.read` Downloads the invoice as a PDF file. The response Content-Type is `application/pdf`. The PDF is generated using the template configured in your account settings. It reflects the current state of the invoice, including any updates made after creation.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.invoices.getInvoicePdf({ invoiceId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | Invoice ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+Required permission: `sales:invoices.read` Returns a paginated list of invoices in your account. Results are cursor-paginated: the response includes a `cursor` value and a `has_more` boolean. Pass the `cursor` to the next request to fetch the following page. The list includes payment summary fields (`payments_total`, `payments_pending`) so you can display outstanding balances without fetching each invoice individually. Payment status: an invoice with no payment recorded is `pending`, one collected in part is `partial`, and both still owe a balance. `status=outstanding` returns the two together; `status=overdue` narrows that set to invoices whose due date has passed. Date parameters (`start_date`, `end_date`) filter by ISSUE date; `due_date_start`/`due_date_end` filter by DUE date; all are optional and unfiltered means the whole account. Use `status=overdue` to list all unpaid invoices (pending or partial) whose due date has passed. All date parameters accept RFC 3339 (e.g. `2026-01-01T00:00:00+00:00`) or date-only (`2026-01-01`). A signed-in user with limited access to invoices gets only the invoices assigned to them. API keys still need the scope of this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of invoices to return per page. Defaults to 50, maximum 200. |
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+| `contact_id` | `string` | No | Filter invoices by contact identifier |
+| `status` | `pending \| completed \| partial \| cancelled \| failed \| overdue \| outstanding` | No | Filter invoices by payment status. "pending" matches invoices with no payment recorded and "partial" those collected in part; both still owe a balance. "outstanding" returns the two together, "overdue" narrows that set to a due date already past, and "completed" returns the settled ones. |
+| `start_date` | `string` | No | Filter invoices from this date. Accepts ISO 8601 datetime (e.g. 2026-01-01T00:00:00+00:00) or date only (e.g. 2026-01-01) |
+| `end_date` | `string` | No | Filter invoices up to this date. Accepts ISO 8601 datetime (e.g. 2026-12-31T23:59:59+00:00) or date only (e.g. 2026-12-31). A date without a time (YYYY-MM-DD) includes that whole day; a value with a time is applied exactly as sent. |
+| `due_date_start` | `string` | No | Filter invoices whose DUE date is on or after this date. Accepts ISO 8601 datetime or date only (e.g. 2026-01-01). |
+| `due_date_end` | `string` | No | Filter invoices whose DUE date is on or before this date. Accepts ISO 8601 datetime or date only (e.g. 2026-03-12). A date without a time (YYYY-MM-DD) includes that whole day; a value with a time is applied exactly as sent. |
+| `sort` | `date \| -date \| dueDate \| -dueDate \| total \| -total` | No | Sort order for results. Prefix with - for descending. |
+| `approval_status` | `draft \| approved` | No | Filter by approval status. Use "draft" for unapproved invoices, "approved" for approved ones. |
+| `accounting_account_num` | `number` | No | Filter invoices that have at least one line booked to this accounting account, identified by its numeric PGC code (e.g. 70000000 for "Ventas de mercaderias"). Only the numeric code is accepted; a non-numeric value returns 400. Returns 404 if no accounting account with that number exists in the tenant. When called through the AI assistant, an account name is resolved to its code automatically before the request reaches this endpoint. |
+| `convert_to_account_currency` | `boolean` | No | Internal. `true` answers every amount as stored, in the account base currency, instead of in each document's own currency (aggregates then return ONE bucket under the account currency). Default `false`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    document_number?: string | null | null,
+    contact_id?: string | null | null,
+    contact_name?: string | null | null,
+    description?: string | null | null,
+    date?: string | null | null,
+    due_date?: string | null | null,
+    subtotal?: string | null,
+    discount?: string | null,
+    total?: string | null,
+    tax?: string | null,
+    currency?: string | null,
+    currency_change?: string | null,
+    status?: string | null,
+    tags?: string[] | null,
+    pipeline_id?: string | null | null,
+    lines?: {
+      line_id?: string | null | null,
+      name?: string | null,
+      description?: string | null,
+      price?: string | null,
+      units?: string | null,
+      discount?: string | null,
+      tax?: string | null,
+      taxes?: string[] | null,
+      tags?: string[] | null,
+      product_id?: string | null | null,
+      variant_id?: string | null | null,
+      service_id?: string | null | null,
+      sku?: string | null | null,
+      weight?: string | null,
+      cost_price?: string | null | null,
+      account?: string | null | null,
+      project_id?: string | null | null,
+      retention?: string | null,
+      unit_type?: string | null | null,
+      supplied?: boolean | null
+    }[] | null,
+    payment_method_id?: string | null | null,
+    payments_total?: string | null,
+    payments_pending?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInvoiceAttachments
+
+`invoices.listInvoiceAttachments`
+
+Required permission: `sales:invoices.read` Returns the list of files attached to an invoice. Each attachment includes its identifier, file name, and size. Use the attachment ID to download or delete individual files.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.invoices.listInvoiceAttachments({ invoiceId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | Invoice ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`invoices.send`
+
+Required permission: `sales:invoices.write` Sends the invoice by email to the contact, with an optional custom subject and message; without them, the template configured in your account settings is used. Leave `emails` out to send it to the addresses on the document's contact, as the app's send dialog fills them in; if the contact has none, the request is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.invoices.send({ invoiceId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | Invoice ID (24-char hex ObjectId) |
+| `emails` | `string[] \| null` | No | List of recipient email addresses. Leave it out to send to the email addresses on the document's contact; an empty list is refused. |
+| `subject` | `string \| null` | No | Custom email subject line |
+| `message` | `string \| null` | No | Custom email body message |
+| `mail_template_id` | `string \| null` | No | Identifier of the email template to use |
+| `cc` | `string[] \| null` | No | List of CC email addresses |
+| `bcc` | `string[] \| null` | No | List of BCC email addresses |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## setInvoicePipeline
+
+`invoices.setInvoicePipeline`
+
+Required permission: `sales:invoices.write` Moves the invoice to a specific pipeline stage. Pipelines let you track invoices through custom workflows (e.g. Draft → Sent → Paid). You must provide the `pipeline_id` of the target stage. The invoice's status is updated accordingly.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.invoices.setInvoicePipeline({ invoiceId: '507f1f77bcf86cd799439011', pipeline_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | Invoice ID (24-char hex ObjectId) |
+| `pipeline_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Required permission: `sales:invoices.write` Replaces all mutable fields of an existing invoice. This is a full replacement — any field you omit from the request body will be reset to its default value. To avoid accidentally clearing data, first fetch the invoice with GET, modify the fields you need, and send back the full object. Partial updates are not supported. Updating an invoice does not affect payments already recorded against it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.invoices.update({ invoiceId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | Invoice ID (24-char hex ObjectId) |
+| `contact_id` | `string` | No | Identifier of an existing contact |
+| `contact_name` | `string` | No | Name of the contact |
+| `description` | `string \| null` | No | Free-text description of the invoice |
+| `date` | `string` | No | Issue date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `due_date` | `string \| null` | No | Payment due date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `notes` | `string \| null` | No | Internal notes visible only to your team |
+| `body` | `string \| null` | No | Rich-text content printed on the invoice |
+| `language` | `string \| null` | No | ISO 639-1 language code for the invoice |
+| `currency` | `string \| null` | No | ISO 4217 currency code |
+| `currency_change` | `number \| null` | No | Exchange rate to apply when the currency differs from your account currency |
+| `items` | `object[]` | No | Line items to include in the invoice |
+| `tags` | `string[]` | No | Tags to attach to the invoice |
+| `custom_fields` | `object[]` | No | Custom field values to set on the invoice |
+| `number_line_id` | `string \| null` | No | Identifier of the numbering series to use |
+| `warehouse_id` | `string \| null` | No | Identifier of the warehouse for stock movements |
+| `sales_channel_id` | `string \| null` | No | Identifier of the sales channel |
+| `discount` | `number \| null` | No | Global discount percentage to apply |
+| `payment_method_id` | `string \| null` | No | Identifier of the default payment method |
+| `design_id` | `string \| null` | No | Identifier of the design template to apply to the document |
+| `shipping_address` | `object \| null` | No | Structured shipping address. Omit to leave unchanged (update) or unset (create). Pass null to clear it. The address fields (name, address_line_1, city, ...) are only used with type=manual; with billing, hidden or contact they are ignored. Use type=contact with contact_address_id to point to an address saved on the contact. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  type?: product | shipping | title | rounding | refund | ecotax | wrapping | service | null,
+  description?: string | null,
+  product_id?: string | null,
+  variant_id?: string | null,
+  service_id?: string | null,
+  units?: number | null,
+  price?: number | string | null,
+  discount?: number | null,
+  taxes?: string[] | null,
+  tags?: string[] | null,
+  sku?: string | null,
+  weight?: number | null,
+  cost_price?: number | null,
+  account?: string | null,
+  project_id?: string | null,
+  unit_type?: string | null,
+  supplied?: boolean | null,
+  retention?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  field?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  type: billing | hidden | manual | contact,
+  name?: string | null,
+  family_name?: string | null,
+  organization?: string | null,
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  province?: string | null,
+  country?: string | null,
+  country_code?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile?: string | null,
+  contact_address_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

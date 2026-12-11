@@ -1,0 +1,177 @@
+---
+title: "Adtraction API: Advertiser Transactions"
+sidebarTitle: "Advertiser Transactions"
+description: "Adtraction API reference for Advertiser Transactions: 2 `adtraction.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adtraction API reference](/plugins/adtraction/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`advertiserTransactions.list`
+
+Events that generate commission are tracked in your Adtraction account. Lists transactions tracked in your account during a specified time period.
+
+**Risk:** `read`
+
+```ts
+await corsair.adtraction.api.advertiserTransactions.list({
+	body: {
+		fromDate: '2019-03-01T00:00:00+0200',
+		toDate: '2019-03-01T23:59:59+0200',
+		transactionStatus: 1,
+		orderId: '4880538909',
+		channelId: 1070058671,
+		paymentStatus: 4,
+		uniqueId: '25862d1e-dc51-4fb2-82ae-24b8533ef417',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromDate: string,
+  toDate: string,
+  transactionStatus: 1 | 2 | 3 | 4 | 5,
+  orderId?: string,
+  channelId?: number,
+  paymentStatus?: 1 | 2 | 3 | 4,
+  uniqueId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  click?: {
+    adId?: number | null,
+    adName?: string | null,
+    adType?: string | null,
+    channelId?: number | null,
+    channelName?: string | null,
+    clickDate?: string | null,
+    status?: string | null
+  } | null,
+  cost?: number | null,
+  currency?: string | null,
+  paymentStatus?: number | null,
+  orderId?: string | null,
+  orderValue?: number | null,
+  reasonText?: string | null,
+  transactionDate?: string | null,
+  lastUpdated?: string | null,
+  autoApprovalDate?: string | null,
+  transactionName?: string | null,
+  transactionStatus?: number | null,
+  uniqueId?: string | null,
+  device?: string | null,
+  operatingSystem?: string | null,
+  geoLocation?: string | null,
+  productCategoryData?: {
+    categoryId?: string | null,
+    categoryName?: string | null,
+    orderValue?: number | null,
+    cost?: number | null
+  }[] | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`advertiserTransactions.update`
+
+Events that generate commission are tracked in your Adtraction account. Approves or rejects a pending transaction or open claim, or changes its order value. The transaction is identified by its orderId .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adtraction.api.advertiserTransactions.update({
+	body: {
+		orderId: 'abcd123',
+		transactionStatus: 5,
+		rejectReason: 5,
+		orderValue: 1000,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  orderId: string,
+  transactionStatus?: 1 | 5,
+  rejectReason?: number,
+  orderValue?: number,
+  productCategoryData?: {
+    categoryId: string,
+    orderValue: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  errors?: string[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

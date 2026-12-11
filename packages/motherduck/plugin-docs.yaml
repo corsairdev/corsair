@@ -1,0 +1,42 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from MotherDuck's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: MotherDuck
+domain: motherduck.com
+description: "Manage MotherDuck service accounts, access tokens, and Duckling configuration through the Admin REST API."
+category: databases
+recommendedAuth: api_key
+overviewNote: |
+  Create a read/write token in MotherDuck. Organization Admin and member-management privileges are required for organization-wide operations. Reads do not return bearer secrets. Minting an access token or Dive session requires destructive approval and returns its credential.
+examples:
+  read:
+    path: users.list
+    title: List organization users
+    args: {"limit": 1}
+  write:
+    path: users.createServiceAccount
+    title: Create an analytics service account
+    args: {"username": "analytics_reader", "description": "Reads the analytics workspace"}
+apiExamples:
+  accounts.listActive:
+    args: {}
+  dives.createEmbedSession:
+    args: {"dive_id": "ab406466-e9cb-4d83-9e90-b16a4a8a1054", "username": "analytics_reader", "session_name": "sales_dashboard"}
+  ducklings.get:
+    args: {"username": "analytics_reader"}
+  ducklings.update:
+    args: {"username": "analytics_reader", "config": {"read_write": {"instance_size": "pulse", "cooldown_seconds": 60}, "read_scaling": {"instance_size": "pulse", "flock_size": 1}}}
+  tokens.create:
+    args: {"username": "analytics_reader", "name": "Development read access", "token_type": "read_scaling", "ttl": 3600}
+  tokens.createShortLived:
+    args: {"token_type": "read_scaling"}
+  tokens.list:
+    args: {"username": "analytics_reader"}
+  tokens.revoke:
+    args: {"username": "analytics_reader", "token_id": "20ec933a-b1ec-46ce-9937-dc76dfe37208"}
+  users.createServiceAccount:
+    args: {"username": "analytics_reader", "description": "Reads the analytics workspace"}
+  users.delete:
+    args: {"username": "analytics_reader"}
+  users.list:
+    args: {"limit": 25, "is_service_account": true}

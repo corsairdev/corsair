@@ -1,0 +1,137 @@
+---
+title: "Holded API: Remittances"
+sidebarTitle: "Remittances"
+description: "Holded API reference for Remittances: 2 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`remittances.get`
+
+Required permission: `accounting:remittances.read` Retrieves the full details of a remittance by its unique identifier. A remittance groups multiple invoices or purchases into a single SEPA direct debit or credit transfer for batch processing. The response includes the list of documents bundled in the remittance, each with its contact, amount, and payment status.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.remittances.get({ remittanceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remittanceId` | `string` | Yes | Remittance ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  treasury_id?: string | null,
+  description?: string | null | null,
+  date?: string | null | null,
+  mode?: string | null | null,
+  iban?: string | null,
+  swift?: string | null | null,
+  creditor_id?: string | null | null,
+  issuer_id?: string | null | null,
+  total?: string | null,
+  status?: string | null,
+  documents?: {
+    id?: string | null,
+    type?: string | null,
+    contact_id?: string | null,
+    contact_name?: string | null,
+    number?: string | null,
+    description?: string | null,
+    pending?: string | null,
+    total?: string | null,
+    date?: string | null | null,
+    due_date?: string | null | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`remittances.list`
+
+Required permission: `accounting:remittances.read` Returns a paginated list of bank remittances for the account, filterable by direction (`type`), processing `status`, date range, treasury bank account, creditor (SWIFT/IBAN/SEPA id) or issuer. Use when the user asks to list, view, or filter their remittances. This endpoint returns remittance batches only; for individual invoices use the invoices list, and for individual payments not grouped into a remittance use the payments list.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.remittances.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `inbound \| outbound` | No | Filter by remittance direction. `inbound` returns collection remittances received from customers. `outbound` returns payment remittances issued to suppliers. |
+| `status` | `pending \| completed \| processing` | No | Filter by processing status |
+| `start_date` | `string` | No | Inclusive lower bound on the remittance date (ISO 8601 date, e.g. 2026-01-01) |
+| `end_date` | `string` | No | Inclusive upper bound on the remittance date (ISO 8601 date, e.g. 2026-12-31) |
+| `bank_id` | `string` | No | Filter by treasury bank account identifier |
+| `creditor_swift` | `string` | No | Filter by creditor SWIFT/BIC code (8 or 11 alphanumeric characters) |
+| `creditor_iban` | `string` | No | Filter by creditor IBAN |
+| `creditor_id` | `string` | No | Filter by SEPA creditor identifier |
+| `issuer_id` | `string` | No | Filter by issuer identifier |
+| `cursor` | `string` | No | Opaque cursor for pagination |
+| `limit` | `number` | No | Maximum number of remittances to return per page. Defaults to 50, maximum 200. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    type?: string | null,
+    treasury_id?: string | null,
+    description?: string | null | null,
+    date?: string | null | null,
+    mode?: string | null | null,
+    iban?: string | null,
+    swift?: string | null | null,
+    creditor_id?: string | null | null,
+    issuer_id?: string | null | null,
+    total?: string | null,
+    status?: string | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

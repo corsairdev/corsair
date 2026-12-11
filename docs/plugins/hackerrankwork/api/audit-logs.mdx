@@ -1,0 +1,130 @@
+---
+title: "HackerRank Work API: Audit Logs"
+sidebarTitle: "Audit Logs"
+description: "HackerRank Work API reference for Audit Logs: 2 `hackerrankwork.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HackerRank Work API reference](/plugins/hackerrankwork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`auditLogs.list`
+
+List audit changes with offset pagination. Raw before and after values are omitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.auditLogs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of records to return, from 1 to 100. |
+| `offset` | `number` | No | Number of matching records to skip. |
+| `user` | `string` | No | Return records for changes made by this company user ID. |
+| `sourceType` | `attempt \| company \| interview \| interview_attendant \| library \| question \| team \| test \| test_candidate \| user \| user_membership` | No | Return records for this type of changed object. |
+| `sourceId` | `string` | No | Return records for this changed object ID. source_type is required when source_id is provided. |
+| `createdAt` | `string` | No | Return records within an ISO 8601 date or timestamp range using from..to. Date-only values are interpreted as midnight UTC: 2026-10-01..2026-10-02 means after 2026-10-01T00:00:00Z and before 2026-10-02T00:00:00Z. For precise ranges, include a timezone on both timestamps: Z for UTC or a numeric offset such as +05:00; URL-encode the plus sign as %2B when necessary. Numeric offsets are honored and represent the corresponding UTC instant. Both range boundaries are exclusive. |
+| `sort` | `created_at \| -created_at` | No | Sort by created_at. Use created_at for descending order or -created_at for ascending order. |
+| `expand` | `user` | No | Set to user to expand the user field in returned Audit Log records. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    source_id?: number | null,
+    source_type?: string | null,
+    user?: string | null,
+    action?: string | null,
+    modified_fields?: string[] | null,
+    created_at?: string | null
+  }[] | null,
+  page_total?: number | null,
+  offset?: number | null,
+  previous?: string | null,
+  next?: string | null,
+  first?: string | null,
+  last?: string | null,
+  total?: string | number | null,
+  offset_window_limit?: number | null,
+  offset_window_exhausted?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByCursor
+
+`auditLogs.listByCursor`
+
+List audit changes with cursor pagination. Pass next_cursor from the previous page. Raw before and after values are omitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerrankwork.api.auditLogs.listByCursor({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeTotal` | `boolean` | No | Set to true on the first request to include the exact number of matching records. Exact counting may increase response time for large result sets. |
+| `user` | `string` | No | Return records for changes made by this company user ID. |
+| `sourceType` | `attempt \| company \| interview \| interview_attendant \| library \| question \| team \| test \| test_candidate \| user \| user_membership` | No | Return records for this type of changed object. |
+| `sourceId` | `string` | No | Return records for this changed object ID. source_type is required when source_id is provided. |
+| `createdAt` | `string` | No | Return records within an ISO 8601 date or timestamp range using from..to. Date-only values are interpreted as midnight UTC: 2026-10-01..2026-10-02 means after 2026-10-01T00:00:00Z and before 2026-10-02T00:00:00Z. For precise ranges, include a timezone on both timestamps: Z for UTC or a numeric offset such as +05:00; URL-encode the plus sign as %2B when necessary. Numeric offsets are honored and represent the corresponding UTC instant. Both range boundaries are exclusive. |
+| `sort` | `created_at \| -created_at` | No | Sort by created_at. Use created_at for descending order or -created_at for ascending order. |
+| `expand` | `user` | No | Set to user to expand the user field in returned Audit Log records. |
+| `cursor` | `string` | No | Opaque next_cursor returned by the previous page. When provided, other query parameters are ignored and the traversal continues with its original filters and page size. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    source_id?: number | null,
+    source_type?: string | null,
+    user?: string | null,
+    action?: string | null,
+    modified_fields?: string[] | null,
+    created_at?: string | null
+  }[] | null,
+  page_total?: number | null,
+  has_more?: boolean | null,
+  next_cursor?: string | null | null,
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

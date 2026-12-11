@@ -1,0 +1,375 @@
+---
+title: "SHOPLINE API: Collection Relationship"
+sidebarTitle: "Collection Relationship"
+description: "SHOPLINE API reference for Collection Relationship: 7 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addProductsToAManualCollection
+
+`collectionRelationship.addProductsToAManualCollection`
+
+Add multiple products to a specified manual collection. Required access scope * `write_products`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.collectionRelationship.addProductsToAManualCollection({
+	collection_id: '5703943240925324252',
+	product_ids: ['5703943240925324252'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string` | Yes | The unique identifier for the product collection. Maximum length：64 |
+| `product_ids` | `string[]` | Yes | IDs of the products to be added, with multiple IDs separated by commas. Maximum size: 50 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Shopline accepted the call. |
+| `status` | `number` | Yes | — |
+| `pageInfo` | `object` | No | — |
+| `body` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  next?: string,
+  previous?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAProductCollectionRelationship
+
+`collectionRelationship.createAProductCollectionRelationship`
+
+Create a relationship between a product and a collection. Required access scope * `write_products`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.collectionRelationship.createAProductCollectionRelationship({
+	collect: { collection_id: '5703943240925324252', product_id: '5703943240925324252' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collect` | `object` | Yes | The relationship between a product and a collection. |
+
+<AccordionGroup>
+<Accordion title="collect full type">
+
+```text
+{
+  collection_id: string,
+  product_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  collect?: {
+    collection_id?: string | null,
+    created_at?: string | null,
+    id?: number | null,
+    product_id?: string | null,
+    product_priority?: number | null,
+    sort_value?: string | null,
+    updated_at?: string | null
+  } | null
+} | {
+  errors?: string | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAProductCollectionRelationship
+
+`collectionRelationship.deleteAProductCollectionRelationship`
+
+Delete a relationship between a product and a collection. Required access scope * `write_products`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.collectionRelationship.deleteAProductCollectionRelationship({ collect_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collect_id` | `string` | Yes | The unique identifier for the product collection relationship. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Shopline accepted the call. |
+| `status` | `number` | Yes | — |
+| `pageInfo` | `object` | No | — |
+| `body` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  next?: string,
+  previous?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAProductCollectionRelationship
+
+`collectionRelationship.getAProductCollectionRelationship`
+
+Get a product collection relationship. SHOPLINE applies this operation to the authenticated store. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.collectionRelationship.getAProductCollectionRelationship({ collect_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collect_id` | `string` | Yes | The unique identifier for the product collection relationship. |
+| `fields` | `string` | No | Specify the fields to be returned, with multiple fields separated by commas. For available fields, refer to the top-level child parameters under the `collect` object in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  collect?: {
+    collection_id?: string | null,
+    created_at?: string | null,
+    id?: number | null,
+    product_id?: string | null,
+    product_priority?: number | null,
+    sort_value?: string | null,
+    updated_at?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProductCollectionRelationships
+
+`collectionRelationship.getProductCollectionRelationships`
+
+Get a list of relationships between products and collections. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.collectionRelationship.getProductCollectionRelationships({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | The quantity limit of relationships to be queried. Value range: 1-250 Default Value: 50 |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+| `product_id` | `string` | No | The unique identifier for the product. Maximum length：64 |
+| `since_id` | `string` | No | The ID of a specific product collection relationship. Start querying product collection relationships from this specified ID. |
+| `collection_id` | `string` | No | The unique identifier for the collection. Maximum length: 64 |
+| `fields` | `string` | No | Specify the fields to be returned, with multiple fields separated by commas. For available fields, refer to the top-level child parameters under the `collects` object in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  collects?: {
+    product_id?: string | null,
+    product_priority?: number | null,
+    sort_value?: string | null,
+    updated_at?: string | null,
+    collection_id?: string | null,
+    created_at?: string | null,
+    id?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTheCountOfProductCollectionRelationships
+
+`collectionRelationship.getTheCountOfProductCollectionRelationships`
+
+Get the count of product collection relationships. This API supports: - Specifying a product to get the number of relationships linked to it. - Specifying a collection to get the number of relationships linked to it. - Specifying both a product and a collection to check if their relationship exists. The returned count will be either `1` or `0`. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.collectionRelationship.getTheCountOfProductCollectionRelationships({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string` | No | The unique identifier for the collection. Maximum length: 64 |
+| `product_id` | `string` | No | The unique identifier for the product. Maximum length：64 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeProductsFromAManualCollection
+
+`collectionRelationship.removeProductsFromAManualCollection`
+
+Remove products from a manual collection. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_products`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.collectionRelationship.removeProductsFromAManualCollection({
+	collection_id: '5703943240925324252',
+	product_ids: ['5703943240925324252'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string` | Yes | The unique identifier for the product collection. Maximum length：64 |
+| `product_ids` | `string[]` | Yes | IDs of the products to be removed, with multiple IDs separated by commas. Maximum size: 50 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Shopline accepted the call. |
+| `status` | `number` | Yes | — |
+| `pageInfo` | `object` | No | — |
+| `body` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  next?: string,
+  previous?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
