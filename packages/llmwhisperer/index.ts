@@ -85,10 +85,14 @@ const destructive = (description: string) =>
 export const llmwhispererEndpointMeta = {
 	'usage.get': read('Read account page usage'),
 	'usage.stats': read('Read page usage for one tag'),
-	'whisper.start': write('Start text extraction for a document URL'),
+	'whisper.start': destructive(
+		'Start text extraction for a document URL; billed per converted page',
+	),
 	'whisper.status': read('Read extraction status'),
 	'whisper.detail': read('Read extraction page counts'),
-	'whisper.text': read('Read extracted text once'),
+	'whisper.text': destructive(
+		'Read extracted text; the cloud API returns it only once, then it is gone',
+	),
 	'highlights.get': read('Read line highlight boxes'),
 	'webhooks.register': write('Register a conversion webhook'),
 	'webhooks.get': read('Read a webhook URL'),

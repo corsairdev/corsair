@@ -1,5 +1,5 @@
 import { ApiError, request } from 'corsair/http';
-import { llmwhisperer } from '.';
+import { llmwhisperer, llmwhispererEndpointMeta } from '.';
 
 jest.mock('corsair/http', () => {
 	const actual = jest.requireActual('corsair/http');
@@ -198,5 +198,16 @@ describe('llmwhisperer endpoints', () => {
 		expect(api.url).toBe('');
 		expect(api.body).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain('test-key');
+	});
+});
+
+describe('llmwhisperer risk levels', () => {
+	it('marks billed conversions and one-time text reads destructive', () => {
+		expect(llmwhispererEndpointMeta['whisper.start'].riskLevel).toBe(
+			'destructive',
+		);
+		expect(llmwhispererEndpointMeta['whisper.text'].riskLevel).toBe(
+			'destructive',
+		);
 	});
 });
