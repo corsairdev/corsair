@@ -582,6 +582,7 @@ export const BaseProviders = [
 	'judgeme',
 	'jumpcloud',
 	'junglescout',
+	'justworks',
 	'kadoa',
 	'kaggle',
 	'kalshi',
@@ -1798,6 +1799,7 @@ export const ProviderDisplayNames = {
 	judgeme: 'Judge.me',
 	jumpcloud: 'JumpCloud',
 	junglescout: 'Jungle Scout',
+	justworks: 'Justworks',
 	kadoa: 'Kadoa',
 	kaggle: 'Kaggle',
 	kalshi: 'Kalshi',
@@ -3021,6 +3023,7 @@ export type AllProviders =
 	| 'judgeme'
 	| 'jumpcloud'
 	| 'junglescout'
+	| 'justworks'
 	| 'kadoa'
 	| 'kaggle'
 	| 'kalshi'
