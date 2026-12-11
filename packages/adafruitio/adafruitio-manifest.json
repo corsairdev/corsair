@@ -1,0 +1,1775 @@
+{
+  "source": "https://io.adafruit.com/api/docs/v2.json",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "account.get",
+      "method": "GET",
+      "path": "/user",
+      "tag": "Users",
+      "summary": "Get information about the current user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "User"
+      }
+    },
+    {
+      "id": "account.getThrottle",
+      "method": "GET",
+      "path": "/throttle",
+      "tag": "Users",
+      "summary": "Get the user's data rate limit and current activity level",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data_rate_limit": {
+            "type": "integer",
+            "description": "Max possible actions inside the time window (usually 1 minute)."
+          },
+          "active_data_rate": {
+            "type": "integer",
+            "description": "Actions taken inside the time window."
+          }
+        }
+      }
+    },
+    {
+      "id": "dashboards.create",
+      "method": "POST",
+      "path": "/dashboards",
+      "tag": "Dashboards",
+      "summary": "Create a new Dashboard",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dashboard": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              },
+              "visibility": {
+                "type": "string",
+                "enum": ["private", "public"]
+              },
+              "color_mode": {
+                "type": "string",
+                "enum": ["light", "dark"]
+              },
+              "show_header": {
+                "type": "boolean"
+              },
+              "block_borders": {
+                "type": "boolean"
+              },
+              "allow_overlap": {
+                "type": "boolean"
+              }
+            },
+            "required": ["name"]
+          }
+        },
+        "required": ["dashboard"]
+      },
+      "output": {
+        "$ref": "Dashboard"
+      }
+    },
+    {
+      "id": "dashboards.delete",
+      "method": "DELETE",
+      "path": "/dashboards/{dashboard_key}",
+      "tag": "Dashboards",
+      "summary": "Delete an existing Dashboard",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dashboard_key": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["dashboard_key"]
+      }
+    },
+    {
+      "id": "dashboards.get",
+      "method": "GET",
+      "path": "/dashboards/{dashboard_key}",
+      "tag": "Dashboards",
+      "summary": "Returns Dashboard based on ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dashboard_key": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["dashboard_key"]
+      },
+      "output": {
+        "$ref": "Dashboard"
+      }
+    },
+    {
+      "id": "dashboards.list",
+      "method": "GET",
+      "path": "/dashboards",
+      "tag": "Dashboards",
+      "summary": "All dashboards for current user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Dashboard"
+        }
+      }
+    },
+    {
+      "id": "dashboards.update",
+      "method": "PUT",
+      "path": "/dashboards/{dashboard_key}",
+      "tag": "Dashboards",
+      "summary": "Replace an existing Dashboard",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dashboard_key": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "dashboard": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              },
+              "visibility": {
+                "type": "string",
+                "enum": ["private", "public"]
+              },
+              "color_mode": {
+                "type": "string",
+                "enum": ["light", "dark"]
+              },
+              "show_header": {
+                "type": "boolean"
+              },
+              "block_borders": {
+                "type": "boolean"
+              },
+              "allow_overlap": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "required": ["dashboard_key", "dashboard"]
+      },
+      "output": {
+        "$ref": "Dashboard"
+      }
+    },
+    {
+      "id": "data.chart",
+      "method": "GET",
+      "path": "/feeds/{feed_key}/data/chart",
+      "tag": "Data",
+      "summary": "Chart data for current feed",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "feed_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a valid feed key",
+            "x-corsair-in": "path"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Start time for filtering, returns records created after given time.",
+            "x-corsair-in": "query"
+          },
+          "end_time": {
+            "type": "string",
+            "description": "End time for filtering, returns records created before give time.",
+            "x-corsair-in": "query"
+          },
+          "resolution": {
+            "type": "integer",
+            "description": "A resolution size in minutes. By giving a resolution value you will get back grouped data points aggregated over resolution-sized intervals. NOTE: time span is preferred over resolution, so if you request a span of time that includes more than max limit points you may get a larger resolution than you requested. Valid resolutions are 1, 5, 10, 30, 60, and 120.",
+            "x-corsair-in": "query"
+          },
+          "hours": {
+            "type": "integer",
+            "description": "The number of hours the chart should cover.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["feed_key"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "feed": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "key": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          },
+          "columns": {
+            "type": "array",
+            "description": "The names of the columns returned as data.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "data": {
+            "type": "array",
+            "description": "The actual chart data.",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "data.create",
+      "method": "POST",
+      "path": "/feeds/{feed_key}/data",
+      "tag": "Data",
+      "summary": "Create new Data",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "feed_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a valid feed key",
+            "x-corsair-in": "path"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "ele": {
+            "type": "number"
+          }
+        },
+        "required": ["feed_key", "value"]
+      },
+      "output": {
+        "$ref": "Data"
+      }
+    },
+    {
+      "id": "data.createBatch",
+      "method": "POST",
+      "path": "/feeds/{feed_key}/data/batch",
+      "tag": "Data",
+      "summary": "Create multiple new Data records",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "feed_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a valid feed key",
+            "x-corsair-in": "path"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "lat": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                "lon": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                "ele": {
+                  "type": "number"
+                }
+              },
+              "required": ["value"]
+            },
+            "minItems": 1
+          }
+        },
+        "required": ["feed_key", "data"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "DataResponse"
+        }
+      }
+    },
+    {
+      "id": "data.delete",
+      "method": "DELETE",
+      "path": "/feeds/{feed_key}/data/{id}",
+      "tag": "Data",
+      "summary": "Delete existing Data",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "feed_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a valid feed key",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["feed_key", "id"]
+      }
+    },
+    {
+      "id": "data.get",
+      "method": "GET",
+      "path": "/feeds/{feed_key}/data/{id}",
+      "tag": "Data",
+      "summary": "Returns data based on feed key",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "feed_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a valid feed key",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "include": {
+            "type": "string",
+            "description": "List of Data record fields to include in response as comma separated list. Acceptable values are: `value`, `lat`, `lon`, `ele`, `id`, and `created_at`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["feed_key", "id"]
+      },
+      "output": {
+        "$ref": "DataResponse"
+      }
+    },
+    {
+      "id": "data.getLatest",
+      "method": "GET",
+      "path": "/feeds/{feed_key}/data/last",
+      "tag": "Data",
+      "summary": "Last Data in Queue",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "feed_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a valid feed key",
+            "x-corsair-in": "path"
+          },
+          "include": {
+            "type": "string",
+            "description": "List of Data record fields to include in response as comma separated list. Acceptable values are: `value`, `lat`, `lon`, `ele`, `id`, and `created_at`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["feed_key"]
+      },
+      "output": {
+        "$ref": "DataResponse"
+      }
+    },
+    {
+      "id": "data.getOldest",
+      "method": "GET",
+      "path": "/feeds/{feed_key}/data/first",
+      "tag": "Data",
+      "summary": "First Data in Queue",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "feed_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a valid feed key",
+            "x-corsair-in": "path"
+          },
+          "include": {
+            "type": "string",
+            "description": "List of Data record fields to include in response as comma separated list. Acceptable values are: `value`, `lat`, `lon`, `ele`, `id`, and `created_at`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["feed_key"]
+      },
+      "output": {
+        "$ref": "DataResponse"
+      }
+    },
+    {
+      "id": "data.list",
+      "method": "GET",
+      "path": "/feeds/{feed_key}/data",
+      "tag": "Data",
+      "summary": "Get all data for the given feed",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "feed_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a valid feed key",
+            "x-corsair-in": "path"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Start time for filtering, returns records created after given time.",
+            "x-corsair-in": "query"
+          },
+          "end_time": {
+            "type": "string",
+            "description": "End time for filtering, returns records created before give time.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Limit the number of records returned.",
+            "x-corsair-in": "query"
+          },
+          "include": {
+            "type": "string",
+            "description": "List of Data record fields to include in response as comma separated list. Acceptable values are: `value`, `lat`, `lon`, `ele`, `id`, and `created_at`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["feed_key"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "DataResponse"
+            }
+          },
+          "nextEndTime": {
+            "type": "string"
+          }
+        },
+        "required": ["records"]
+      }
+    },
+    {
+      "id": "data.update",
+      "method": "PUT",
+      "path": "/feeds/{feed_key}/data/{id}",
+      "tag": "Data",
+      "summary": "Replace existing Data",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "feed_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a valid feed key",
+            "x-corsair-in": "path"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "ele": {
+            "type": "number"
+          }
+        },
+        "required": ["feed_key", "id", "value"]
+      },
+      "output": {
+        "$ref": "DataResponse"
+      }
+    },
+    {
+      "id": "feeds.create",
+      "method": "POST",
+      "path": "/feeds",
+      "tag": "Feeds",
+      "summary": "Create a new Feed",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group_key": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "feed": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "key": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "license": {
+                "type": "string"
+              },
+              "visibility": {
+                "type": "string",
+                "enum": ["private", "public"]
+              },
+              "history": {
+                "type": "boolean"
+              },
+              "status_notify": {
+                "type": "boolean"
+              },
+              "status_timeout": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": ["name"]
+          }
+        },
+        "required": ["feed"]
+      },
+      "output": {
+        "$ref": "Feed"
+      }
+    },
+    {
+      "id": "feeds.delete",
+      "method": "DELETE",
+      "path": "/feeds/{feed_key}",
+      "tag": "Feeds",
+      "summary": "Delete an existing Feed",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "feed_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a valid feed key",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["feed_key"]
+      }
+    },
+    {
+      "id": "feeds.get",
+      "method": "GET",
+      "path": "/feeds/{feed_key}",
+      "tag": "Feeds",
+      "summary": "Get feed by feed key",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "feed_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a valid feed key",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["feed_key"]
+      },
+      "output": {
+        "$ref": "Feed"
+      }
+    },
+    {
+      "id": "feeds.getDetails",
+      "method": "GET",
+      "path": "/feeds/{feed_key}/details",
+      "tag": "Feeds",
+      "summary": "Get detailed feed by feed key",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "feed_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a valid feed key",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["feed_key"]
+      },
+      "output": {
+        "$ref": "Feed"
+      }
+    },
+    {
+      "id": "feeds.list",
+      "method": "GET",
+      "path": "/feeds",
+      "tag": "Feeds",
+      "summary": "All feeds for current user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "public": {
+            "type": "boolean",
+            "description": "Return only public resources.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Feed"
+        }
+      }
+    },
+    {
+      "id": "feeds.update",
+      "method": "PUT",
+      "path": "/feeds/{feed_key}",
+      "tag": "Feeds",
+      "summary": "Replace an existing Feed",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "feed_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a valid feed key",
+            "x-corsair-in": "path"
+          },
+          "feed": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "license": {
+                "type": "string"
+              },
+              "visibility": {
+                "type": "string",
+                "enum": ["private", "public"]
+              },
+              "history": {
+                "type": "boolean"
+              },
+              "status_notify": {
+                "type": "boolean"
+              },
+              "status_timeout": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "required": ["feed_key", "feed"]
+      },
+      "output": {
+        "$ref": "Feed"
+      }
+    },
+    {
+      "id": "groups.addFeed",
+      "method": "POST",
+      "path": "/groups/{group_key}/add",
+      "tag": "Groups",
+      "summary": "Add an existing Feed to a Group",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group_key": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "feed_key": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["group_key", "feed_key"]
+      },
+      "output": {
+        "$ref": "Group"
+      }
+    },
+    {
+      "id": "groups.create",
+      "method": "POST",
+      "path": "/groups",
+      "tag": "Groups",
+      "summary": "Create a new Group",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": ["name"]
+      },
+      "output": {
+        "$ref": "Group"
+      }
+    },
+    {
+      "id": "groups.createData",
+      "method": "POST",
+      "path": "/groups/{group_key}/data",
+      "tag": "Data",
+      "summary": "Create new data for multiple feeds in a group",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group_key": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "location": {
+            "type": "object",
+            "description": "A location record with `lat`, `lon`, and [optional] `ele` properties.",
+            "required": ["lat", "lon"],
+            "properties": {
+              "lat": {
+                "type": "number"
+              },
+              "lon": {
+                "type": "number"
+              },
+              "ele": {
+                "type": "number"
+              }
+            }
+          },
+          "feeds": {
+            "description": "An array of feed data records with `key` and `value` properties.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["key", "value"],
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            },
+            "minItems": 1
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Optional created_at timestamp which will be applied to all feed values created."
+          }
+        },
+        "required": ["group_key", "feeds"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "DataResponse"
+        }
+      }
+    },
+    {
+      "id": "groups.createFeed",
+      "method": "POST",
+      "path": "/groups/{group_key}/feeds",
+      "tag": "Feeds",
+      "summary": "Create a new Feed in a Group",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group_key": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "feed": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "key": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "license": {
+                "type": "string"
+              },
+              "visibility": {
+                "type": "string",
+                "enum": ["private", "public"]
+              },
+              "history": {
+                "type": "boolean"
+              },
+              "status_notify": {
+                "type": "boolean"
+              },
+              "status_timeout": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": ["name"]
+          }
+        },
+        "required": ["group_key", "feed"]
+      },
+      "output": {
+        "$ref": "Feed"
+      }
+    },
+    {
+      "id": "groups.createFeedData",
+      "method": "POST",
+      "path": "/groups/{group_key}/feeds/{feed_key}/data",
+      "tag": "Data",
+      "summary": "Create new Data in a feed belonging to a particular group",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group_key": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "feed_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a valid feed key",
+            "x-corsair-in": "path"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "ele": {
+            "type": "number"
+          }
+        },
+        "required": ["group_key", "feed_key", "value"]
+      },
+      "output": {
+        "$ref": "DataResponse"
+      }
+    },
+    {
+      "id": "groups.createFeedDataBatch",
+      "method": "POST",
+      "path": "/groups/{group_key}/feeds/{feed_key}/data/batch",
+      "tag": "Data",
+      "summary": "Create multiple new Data records in a feed belonging to a particular group",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group_key": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "feed_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a valid feed key",
+            "x-corsair-in": "path"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "lat": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                "lon": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                "ele": {
+                  "type": "number"
+                }
+              },
+              "required": ["value"]
+            },
+            "minItems": 1
+          }
+        },
+        "required": ["group_key", "feed_key", "data"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "DataResponse"
+        }
+      }
+    },
+    {
+      "id": "groups.delete",
+      "method": "DELETE",
+      "path": "/groups/{group_key}",
+      "tag": "Groups",
+      "summary": "Delete an existing Group",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group_key": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["group_key"]
+      }
+    },
+    {
+      "id": "groups.get",
+      "method": "GET",
+      "path": "/groups/{group_key}",
+      "tag": "Groups",
+      "summary": "Returns Group based on ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group_key": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["group_key"]
+      },
+      "output": {
+        "$ref": "Group"
+      }
+    },
+    {
+      "id": "groups.list",
+      "method": "GET",
+      "path": "/groups",
+      "tag": "Groups",
+      "summary": "All groups for current user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "public": {
+            "type": "boolean",
+            "description": "Return only public resources.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Group"
+        }
+      }
+    },
+    {
+      "id": "groups.listFeedData",
+      "method": "GET",
+      "path": "/groups/{group_key}/feeds/{feed_key}/data",
+      "tag": "Data",
+      "summary": "All data for current feed in a specific group",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group_key": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "feed_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a valid feed key",
+            "x-corsair-in": "path"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "Start time for filtering data. Returns data created after given time.",
+            "x-corsair-in": "query"
+          },
+          "end_time": {
+            "type": "string",
+            "description": "End time for filtering data. Returns data created before give time.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Limit the number of records returned.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["group_key", "feed_key"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "DataResponse"
+            }
+          },
+          "nextEndTime": {
+            "type": "string"
+          }
+        },
+        "required": ["records"]
+      }
+    },
+    {
+      "id": "groups.listFeeds",
+      "method": "GET",
+      "path": "/groups/{group_key}/feeds",
+      "tag": "Groups",
+      "summary": "All feeds for current user in a given group",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group_key": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["group_key"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Feed"
+        }
+      }
+    },
+    {
+      "id": "groups.removeFeed",
+      "method": "POST",
+      "path": "/groups/{group_key}/remove",
+      "tag": "Groups",
+      "summary": "Remove a Feed from a Group",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group_key": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "feed_key": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["group_key", "feed_key"]
+      },
+      "output": {
+        "$ref": "Group"
+      }
+    },
+    {
+      "id": "groups.update",
+      "method": "PUT",
+      "path": "/groups/{group_key}",
+      "tag": "Groups",
+      "summary": "Replace an existing Group",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group_key": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": ["group_key"]
+      },
+      "output": {
+        "$ref": "Group"
+      }
+    }
+  ],
+  "definitions": {
+    "Block": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "visual_type": {
+          "type": "string"
+        },
+        "column": {
+          "type": "number"
+        },
+        "row": {
+          "type": "number"
+        },
+        "size_x": {
+          "type": "number"
+        },
+        "size_y": {
+          "type": "number"
+        },
+        "block_feeds": {
+          "type": "array",
+          "readOnly": true,
+          "items": {
+            "$ref": "BlockFeed"
+          }
+        }
+      }
+    },
+    "BlockFeed": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "feed": {
+          "$ref": "Feed"
+        },
+        "group": {
+          "$ref": "Group"
+        }
+      }
+    },
+    "Dashboard": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "blocks": {
+          "type": "array",
+          "readOnly": true,
+          "items": {
+            "$ref": "Block"
+          }
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["private", "public"]
+        },
+        "color_mode": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "show_header": {
+          "type": "boolean"
+        },
+        "block_borders": {
+          "type": "boolean"
+        },
+        "allow_overlap": {
+          "type": "boolean"
+        },
+        "id": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        }
+      }
+    },
+    "Data": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "readOnly": true
+        },
+        "value": {
+          "type": "string"
+        },
+        "feed_id": {
+          "type": "number"
+        },
+        "group_id": {
+          "readOnly": true,
+          "type": "number"
+        },
+        "expiration": {
+          "type": "string",
+          "nullable": true
+        },
+        "lat": {
+          "type": "number",
+          "nullable": true
+        },
+        "lon": {
+          "type": "number",
+          "nullable": true
+        },
+        "ele": {
+          "type": "number",
+          "nullable": true
+        },
+        "completed_at": {
+          "readOnly": true,
+          "type": "string",
+          "nullable": true
+        },
+        "created_at": {
+          "readOnly": true,
+          "type": "string"
+        },
+        "updated_at": {
+          "readOnly": true,
+          "type": "string"
+        },
+        "created_epoch": {
+          "readOnly": true,
+          "type": "number"
+        },
+        "feed_key": {
+          "type": "string"
+        },
+        "location": {
+          "type": "object",
+          "nullable": true
+        }
+      }
+    },
+    "DataResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "feed_id": {
+          "type": "number"
+        },
+        "group_id": {
+          "type": "number"
+        },
+        "expiration": {
+          "type": "string",
+          "nullable": true
+        },
+        "lat": {
+          "type": "number",
+          "nullable": true
+        },
+        "lon": {
+          "type": "number",
+          "nullable": true
+        },
+        "ele": {
+          "type": "number",
+          "nullable": true
+        },
+        "completed_at": {
+          "type": "string",
+          "nullable": true
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "created_epoch": {
+          "type": "number"
+        },
+        "feed_key": {
+          "type": "string"
+        },
+        "location": {
+          "type": "object",
+          "nullable": true
+        }
+      }
+    },
+    "Feed": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "readOnly": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "group": {
+          "$ref": "ShallowGroup"
+        },
+        "groups": {
+          "type": "array",
+          "readOnly": true,
+          "items": {
+            "$ref": "ShallowGroup"
+          }
+        },
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "details": {
+          "type": "object",
+          "description": "Additional details about this feed.",
+          "readOnly": true,
+          "properties": {
+            "shared_with": {
+              "type": "array",
+              "description": "Access control list for this feed",
+              "items": {
+                "type": "object"
+              },
+              "nullable": true
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "first": {
+                  "allOf": [
+                    {
+                      "$ref": "Data"
+                    }
+                  ],
+                  "nullable": true
+                },
+                "last": {
+                  "allOf": [
+                    {
+                      "$ref": "Data"
+                    }
+                  ],
+                  "nullable": true
+                },
+                "count": {
+                  "type": "integer",
+                  "description": "Number of data points stored by this feed."
+                }
+              }
+            }
+          }
+        },
+        "unit_type": {
+          "type": "string",
+          "nullable": true
+        },
+        "unit_symbol": {
+          "type": "string",
+          "nullable": true
+        },
+        "history": {
+          "type": "boolean"
+        },
+        "visibility": {
+          "type": "string",
+          "default": "private",
+          "enum": ["private", "public"]
+        },
+        "license": {
+          "type": "string",
+          "nullable": true
+        },
+        "enabled": {
+          "type": "boolean",
+          "readOnly": true
+        },
+        "last_value": {
+          "type": "string",
+          "readOnly": true,
+          "nullable": true
+        },
+        "status": {
+          "type": "string",
+          "readOnly": true,
+          "nullable": true
+        },
+        "status_notify": {
+          "type": "boolean",
+          "description": "Is status notification active?"
+        },
+        "status_timeout": {
+          "type": "integer",
+          "description": "Status notification timeout in minutes."
+        },
+        "created_at": {
+          "type": "string",
+          "readOnly": true
+        },
+        "updated_at": {
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    },
+    "Group": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "readOnly": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "feeds": {
+          "type": "array",
+          "readOnly": true,
+          "items": {
+            "$ref": "Feed"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "readOnly": true
+        },
+        "updated_at": {
+          "readOnly": true,
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        }
+      }
+    },
+    "ShallowGroup": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "readOnly": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "readOnly": true
+        },
+        "updated_at": {
+          "readOnly": true,
+          "type": "string"
+        }
+      }
+    },
+    "User": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "readOnly": true
+        },
+        "name": {
+          "type": "string",
+          "readOnly": true
+        },
+        "color": {
+          "type": "string",
+          "readOnly": true
+        },
+        "username": {
+          "type": "string",
+          "readOnly": true
+        },
+        "time_zone": {
+          "type": "string",
+          "readOnly": true
+        },
+        "created_at": {
+          "type": "string",
+          "readOnly": true
+        },
+        "updated_at": {
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    }
+  }
+}
