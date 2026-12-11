@@ -89,15 +89,13 @@ it('loads stored handle and token independently, falling back only for the defau
 });
 
 it('adjusts inventory using the documented path, field names and numeric delta', async () => {
-	const mock = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			reply({
-				inventory_item_id: itemId,
-				location_id: locationId,
-				available_adjustment: -10,
-			}),
-		);
+	const mock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		reply({
+			inventory_item_id: itemId,
+			location_id: locationId,
+			available_adjustment: -10,
+		}),
+	);
 	await connector().api.inventory.adjust({
 		inventory_item_id: itemId,
 		location_id: locationId,

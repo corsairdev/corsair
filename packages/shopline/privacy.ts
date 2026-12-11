@@ -35,3 +35,24 @@ export function protectShoplineOutput(
 			.map(([key, item]) => [key, protectShoplineOutput(item, giftCard)]),
 	);
 }
+
+// Webhook receivers need resource identifiers and state. Keep identifying
+// contact fields out of the results forwarded to downstream hooks.
+const webhookPersonalField =
+	/^(?:name|firstname|lastname|fullname|displayname|contactname|contactemail|contactphone|customername|customeremail|customerphone|recipientname|recipientemail|recipientphone|email|emailaddress|phone|phonenumber|mobile|mobilenumber|address|addresses|billingaddress|shippingaddress|street|streetaddress|addressline[12]|postalcode|zipcode|taxidnumber|nationalidnumber|recipient|billingcontact|shippingcontact|latitude|longitude|browserip|ipaddress)$/i;
+
+export function protectShoplineWebhookOutput(
+	value: unknown,
+	giftCard = false,
+): unknown {
+	const redact = (item: unknown): unknown => {
+		if (Array.isArray(item)) return item.map(redact);
+		if (item === null || typeof item !== 'object') return item;
+		return Object.fromEntries(
+			Object.entries(item)
+				.filter(([key]) => !webhookPersonalField.test(key.replace(/[_-]/g, '')))
+				.map(([key, child]) => [key, redact(child)]),
+		);
+	};
+	return redact(protectShoplineOutput(value, giftCard));
+}

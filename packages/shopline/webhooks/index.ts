@@ -3,7 +3,7 @@ import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
 import { storeHandle, tryGetStoredKey } from '../client';
 import type { ShoplineContext } from '../index';
-import { protectShoplineOutput } from '../privacy';
+import { protectShoplineWebhookOutput } from '../privacy';
 
 const payload = z.looseObject({
 	id: z.union([z.string(), z.number()]).nullish(),
@@ -88,7 +88,7 @@ function register(topic: string, description: string) {
 					}
 				}
 				const parsed = payload.safeParse(
-					protectShoplineOutput(
+					protectShoplineWebhookOutput(
 						request.payload,
 						topic.startsWith('gift_card/'),
 					),
