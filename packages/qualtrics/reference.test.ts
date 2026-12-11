@@ -1,6 +1,7 @@
 import { createCorsair } from 'corsair/core';
 import type { QualtricsOperationId } from './index';
 import { qualtrics, qualtricsEndpointSchemas } from './index';
+import { cleanQualtricsOutput } from './privacy';
 import fixtures from './reference-fixtures.json';
 
 it.each(fixtures)(
@@ -35,7 +36,8 @@ it.each(fixtures)(
 		);
 		const result = await action?.(args);
 		expect(result).toBeDefined();
-		if (value && !isBinary) expect(result).toEqual(value);
+		if (value && !isBinary)
+			expect(result).toEqual(cleanQualtricsOutput(value, []));
 		const [requestUrl, request] = jest.mocked(fetch).mock.lastCall ?? [];
 		const expected = new URL('https://yul1.qualtrics.com/API/v3' + path);
 		for (const [field, item] of Object.entries(query))

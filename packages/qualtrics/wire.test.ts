@@ -24,6 +24,38 @@ function wire(method: string, url: string, body?: object) {
 	expect(request?.body).toBe(body && JSON.stringify(body));
 }
 
+it('hides Qualtrics block passwords and SSO token keys in survey definitions', async () => {
+	queue({
+		result: {
+			Blocks: {
+				BL_sample: {
+					Options: {
+						BlockPassword: 'example-block-password',
+						NextButton: 'Continue',
+					},
+				},
+			},
+			Flow: [
+				{
+					SSOOptions: {
+						token: { Key: 'example-sso-key', EncryptionMethod: 'AES128' },
+					},
+				},
+			],
+			Reference: { Key: 'ordinary-field' },
+		},
+		meta,
+	});
+	await expect(api().definitions.get({ surveyId })).resolves.toEqual({
+		result: {
+			Blocks: { BL_sample: { Options: { NextButton: 'Continue' } } },
+			Flow: [{ SSOOptions: { token: { EncryptionMethod: 'AES128' } } }],
+			Reference: { Key: 'ordinary-field' },
+		},
+		meta,
+	});
+});
+
 it('continues a list using the offset from nextPage', async () => {
 	const first = {
 		result: {

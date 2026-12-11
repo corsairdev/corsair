@@ -1,6 +1,6 @@
 const alphanumeric = /[\p{L}\p{N}]/u;
 const secretField =
-	/^(?:authorization|sharedKey|x-api-token|api[_-]?key|(?:access|refresh|preview|delivery|management)[_-]?token|client[_-]?secret|webhook[_-]?secret|password|headers|requestHeaders|mailingListId|recipientEmail|recipientPhone|recipientFirstName|recipientLastName|ipAddress|locationLatitude|locationLongitude)$/i;
+	/^(?:authorization|sharedKey|x-api-token|api[_-]?key|(?:access|refresh|preview|delivery|management)[_-]?token|client[_-]?secret|webhook[_-]?secret|(?:block)?password|headers|requestHeaders|mailingListId|recipientEmail|recipientPhone|recipientFirstName|recipientLastName|ipAddress|locationLatitude|locationLongitude)$/i;
 const email = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
 const phone =
 	/(?:\+\d{7,15}|(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)[-. ]?|\d{3}[-. ])\d{3}[-. ]\d{4})\b/g;
@@ -89,14 +89,29 @@ export function errorRedactor(
 export function cleanQualtricsOutput(
 	value: unknown,
 	credentials: readonly string[],
+	section?: 'sso-options' | 'sso-token',
 ): unknown {
 	if (Array.isArray(value))
-		return value.map((item) => cleanQualtricsOutput(item, credentials));
+		return value.map((item) =>
+			cleanQualtricsOutput(item, credentials, section),
+		);
 	if (value !== null && typeof value === 'object') {
 		return Object.fromEntries(
 			Object.entries(value)
-				.filter(([key]) => !secretField.test(key))
-				.map(([key, item]) => [key, cleanQualtricsOutput(item, credentials)]),
+				.filter(
+					([key]) =>
+						!secretField.test(key) &&
+						!(section === 'sso-token' && /^key$/i.test(key)),
+				)
+				.map(([key, item]) => {
+					// Qualtrics exposes the token encryption key at SSOOptions.token.Key.
+					const child = /^ssooptions$/i.test(key)
+						? 'sso-options'
+						: section === 'sso-options' && /^token$/i.test(key)
+							? 'sso-token'
+							: undefined;
+					return [key, cleanQualtricsOutput(item, credentials, child)];
+				}),
 		);
 	}
 	if (typeof value !== 'string') return value;
