@@ -108,7 +108,7 @@ export type DattoRmmOperationInputs = {
 	};
 	'devices.setWarranty': {
 		deviceUid: string;
-		warrantyDate: string;
+		warrantyDate: string | null;
 	};
 	'patches.listForDevice': {
 		deviceUid: string;

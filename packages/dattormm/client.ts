@@ -47,8 +47,16 @@ function scrub(value: string, sensitive: readonly string[]): string {
 	);
 	const ranges: [number, number][] = [];
 	const mark = (start: number, end: number) => {
-		if (vendorSpans.some(([left, right]) => left <= start && end <= right))
-			return;
+		let low = 0;
+		let high = vendorSpans.length;
+		while (low < high) {
+			const mid = Math.floor((low + high) / 2);
+			const span = vendorSpans[mid];
+			if (span && span[0] <= start) low = mid + 1;
+			else high = mid;
+		}
+		const span = vendorSpans[low - 1];
+		if (span && end <= span[1]) return;
 		ranges.push([start, end]);
 	};
 	for (const match of value.matchAll(contact))
@@ -56,7 +64,7 @@ function scrub(value: string, sensitive: readonly string[]): string {
 	for (const item of new Set(sensitive)) {
 		// Empty or punctuation-only input can never enter the matching loop.
 		if (!/[\p{L}\p{N}]/u.test(item)) continue;
-		const encoded = encodeURIComponent(item);
+		const encoded = encodeURIComponent(item.toWellFormed());
 		for (const spelling of new Set([
 			item,
 			encoded,
@@ -188,7 +196,9 @@ export async function makeDattoRmmRequest(
 		if (response.status === 401) await invalidate?.(token);
 		if (input.method !== 'GET' || response.status !== 429 || attempt >= 3)
 			throw error;
-		const wait = error.retryAfter ?? 1000 * 2 ** attempt;
+		// Datto recommends waiting one request-rate window when throttled.
+		// https://rmm.datto.com/help/en/Content/2SETUP/APIv2.htm
+		const wait = error.retryAfter ?? 60_000;
 		waited += wait;
 		if (waited > retryBudget) throw error;
 		await new Promise((resolve) => setTimeout(resolve, wait));

@@ -26,7 +26,7 @@ pnpm add @corsair-dev/dattormm
 | `devices.get` | `dattormm.api.devices.get` | `read` | Read a device record with OS, connection and patch health. |
 | `devices.list` | `dattormm.api.devices.list` | `read` | List managed devices across the account, with numbered pagination. |
 | `devices.listForSite` | `dattormm.api.devices.listForSite` | `read` | List managed device metadata for a site with numbered pagination. |
-| `devices.setWarranty` | `dattormm.api.devices.setWarranty` | `write` | Record the warranty date of one managed device in Datto RMM. |
+| `devices.setWarranty` | `dattormm.api.devices.setWarranty` | `destructive` | Set a device warranty date in yyyy-mm-dd format or clear the date with null. Clearing removes the previous value. |
 | `patches.listForDevice` | `dattormm.api.patches.listForDevice` | `read` | List patch IDs and installation states for one device. |
 | `patches.listForSite` | `dattormm.api.patches.listForSite` | `read` | List patch statuses and affected device counts for a site. |
 | `sites.get` | `dattormm.api.sites.get` | `read` | Read site metadata and aggregate device counts by site UUID. |

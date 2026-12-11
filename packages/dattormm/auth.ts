@@ -120,6 +120,7 @@ async function connect(
 }
 
 export function createDattoRmmConnectionResolver() {
+	const resolved = new WeakMap<Promise<Connection>, Connection>();
 	const cache = new Map<
 		string,
 		{
@@ -131,9 +132,7 @@ export function createDattoRmmConnectionResolver() {
 	>();
 	return {
 		async resolve(tenant: string, options: DattoRmmCredentials, keys?: Keys) {
-			const direct =
-				tenant === 'default' &&
-				(options.apiAccessKey || options.apiSecretKey || options.platform);
+			const direct = tenant === 'default' && !keys;
 			const [platform, apiAccessKey, apiSecretKey] = direct
 				? [options.platform, options.apiAccessKey, options.apiSecretKey]
 				: await Promise.all([
@@ -141,7 +140,9 @@ export function createDattoRmmConnectionResolver() {
 						stored(keys?.get_api_access_key),
 						stored(keys?.get_api_secret_key),
 					]);
-			const parsedPlatform = platformSchema.safeParse(platform);
+			const parsedPlatform = platformSchema.safeParse(
+				platform ?? (tenant === 'default' ? options.platform : undefined),
+			);
 			if (!parsedPlatform.success)
 				throw new AuthMissingError(
 					'dattormm',
@@ -182,6 +183,7 @@ export function createDattoRmmConnectionResolver() {
 			}
 			try {
 				const found = await pending;
+				resolved.set(pending, found);
 				return JSON.stringify({
 					token: found.token,
 					origin: found.origin,
@@ -193,8 +195,7 @@ export function createDattoRmmConnectionResolver() {
 		},
 		async invalidate(tenant: string, rejected: string) {
 			const entry = cache.get(tenant);
-			const value = await entry?.pending.catch(() => undefined);
-			if (cache.get(tenant) === entry && value?.token === rejected)
+			if (entry && resolved.get(entry.pending)?.token === rejected)
 				cache.delete(tenant);
 		},
 	};

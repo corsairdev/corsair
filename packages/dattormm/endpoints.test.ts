@@ -1,6 +1,9 @@
 import { createCorsair } from 'corsair/core';
+import { createDattoRmmConnectionResolver } from './auth';
 import { dattormmApiError } from './client';
+import manifest from './dattormm-manifest.json';
 import { createDattoRmmOperation, DATTORMM_OPERATION_IDS } from './endpoints';
+import { DattoRmmManifestSchema } from './endpoints/manifest';
 import type { DattoRmmOperationId } from './endpoints/operation-types';
 import type { DattoRmmContext } from './index';
 import { dattormm } from './index';
@@ -177,4 +180,86 @@ it('acknowledges an empty successful device read', async () => {
 			deviceUid: 'bb8b0c2e-4002-4ecf-8e61-6a2de2a3724a',
 		}),
 	).toEqual({ ok: true, status: 200 });
+});
+
+it('rejects an invalid warranty date and sends the documented null to clear it', async () => {
+	const deviceUid = 'bb8b0c2e-4002-4ecf-8e61-6a2de2a3724a';
+	const send = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	await expect(
+		createDattoRmmOperation('devices.setWarranty')(ctx, {
+			deviceUid,
+			warrantyDate: '2026-02-31',
+		}),
+	).rejects.toThrow('Invalid input');
+	expect(
+		await createDattoRmmOperation('devices.setWarranty')(ctx, {
+			deviceUid,
+			warrantyDate: null,
+		}),
+	).toEqual({ ok: true, status: 200 });
+	expect(send).toHaveBeenCalledTimes(1);
+	expect(send.mock.calls[0]?.[1]?.body).toBe('{"warrantyDate":null}');
+	expect(DattoRmmManifestSchema.parse(manifest).operations).toHaveLength(22);
+});
+
+it('returns a rejection without waiting for a concurrent replacement exchange', async () => {
+	const resolver = createDattoRmmConnectionResolver();
+	const auth = {
+		apiAccessKey: 'first',
+		apiSecretKey: 'mock',
+		platform: 'merlot' as const,
+	};
+	let reply: (value: Response) => void = () => {};
+	const pending = new Promise<Response>((complete) => {
+		reply = complete;
+	});
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ access_token: key, expires_in: 360000 }),
+		)
+		.mockReturnValueOnce(pending);
+	await resolver.resolve('default', auth);
+	const replacement = resolver.resolve('default', {
+		...auth,
+		apiAccessKey: 'second',
+	});
+	await resolver.invalidate('default', key);
+	reply(
+		Response.json({ access_token: 'replacement-token', expires_in: 360000 }),
+	);
+	expect(JSON.parse(await replacement).token).toBe('replacement-token');
+}, 1000);
+
+it('keeps the vendor reason when the query contains an unpaired surrogate', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ message: 'Invalid site name.' }, { status: 400 }),
+		);
+	await expect(
+		createDattoRmmOperation('sites.list')(ctx, { siteName: 'AB\ud800' }),
+	).rejects.toThrow('Invalid site name.');
+});
+
+it('waits the documented request window when 429 has no retry header', async () => {
+	jest.useFakeTimers();
+	try {
+		const fetcher = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ message: 'Too many requests' }, { status: 429 }),
+			)
+			.mockResolvedValueOnce(Response.json({ sites: [] }));
+		const result = createDattoRmmOperation('sites.list')(ctx, {});
+		await jest.advanceTimersByTimeAsync(59_999);
+		expect(fetcher).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(1);
+		expect(await result).toEqual({ sites: [] });
+		expect(fetcher).toHaveBeenCalledTimes(2);
+	} finally {
+		jest.useRealTimers();
+	}
 });

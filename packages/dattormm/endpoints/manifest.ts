@@ -55,7 +55,7 @@ export type DattoRmmOpenApiSchema = z.infer<typeof OpenApiSchemaDocument>;
 type DattoRmmManifest = z.infer<typeof DattoRmmManifestSchema>;
 
 export const dattormmManifest =
-	// `unknown` is necessary because a JSON import's inferred type is too wide to assign directly; schema.test.ts parses the file with DattoRmmManifestSchema.
+	// `unknown` is necessary because a JSON import's inferred type is too wide to assign directly; endpoints.test.ts parses the file with DattoRmmManifestSchema.
 	dattormmManifestJson as unknown as DattoRmmManifest;
 
 export const dattormmOperations: readonly DattoRmmOperationDefinition[] =

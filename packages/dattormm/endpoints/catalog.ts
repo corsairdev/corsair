@@ -147,8 +147,9 @@ export const dattormmEndpointMeta = {
 			'List managed device metadata for a site with numbered pagination.',
 	},
 	'devices.setWarranty': {
-		riskLevel: 'write',
-		description: 'Record the warranty date of one managed device in Datto RMM.',
+		riskLevel: 'destructive',
+		description:
+			'Set a device warranty date in yyyy-mm-dd format or clear the date with null. Clearing removes the previous value.',
 	},
 	'patches.listForDevice': {
 		riskLevel: 'read',
