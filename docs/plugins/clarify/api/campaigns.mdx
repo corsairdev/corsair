@@ -1,0 +1,147 @@
+---
+title: "Clarify API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Clarify API reference for Campaigns: 1 `clarify.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Clarify API reference](/plugins/clarify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listRecipients
+
+`campaigns.listRecipients`
+
+Returns the people enrolled in a campaign as an offset-paginated JSON:API collection, each with their per-recipient engagement: whether they opened, clicked, replied, or unsubscribed, and when each last happened. Filter by engagement with `filter[event]` (for example `filter[event]=clicked` to build a retargeting audience), by delivery state with `filter[status]`, by why a failed run ended with `filter[exit_reason]`, or by name/email with `filter[q]`. Recipients are collapsed to one row per person, preferring their active run.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.campaigns.listRecipients({ campaignId: 'a1b2c3d4-e5f6-4890-8bcd-1234567890ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | The unique ID of the campaign. |
+| `page` | `object` | No | Offset pagination, e.g. `page[offset]=0&page[limit]=100`. |
+| `sortOrder` | `object` | No | Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`. |
+| `filter` | `object` | No | Nested filter object, e.g. `filter[event]=clicked&filter[status]=completed`. |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="sortOrder full type">
+
+```text
+{
+  column?: string,
+  dir?: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  status?: scheduled | completed | paused | failed | ended_early | unsubscribed,
+  event?: (opened | clicked | replied | accepted)[],
+  exit_reason?: (on:email:bounce | on:email:validation-failure | on:linkedin:no-profile | on:linkedin:inmail-unavailable | on:linkedin:not-connected | on:linkedin:invite-not-accepted | on:linkedin:already-connected | on:linkedin:shared-profile)[],
+  q?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    next?: string | null | null,
+    prev?: string | null | null
+  } | null,
+  meta?: {
+    total_records?: number | null,
+    total_pages?: number | null,
+    total_unfiltered?: number | null,
+    campaign_enabled?: boolean | null,
+    list_evaluation_status?: string | null | null,
+    list_member_count?: number | null | null,
+    list_recipient_count?: number | null | null
+  } | null,
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      workflow_run_id?: string | null,
+      person?: {
+        _id?: string | null,
+        name?: {
+          first_name?: string | null | null,
+          last_name?: string | null | null,
+          full_name?: string | null | null
+        } | null | null,
+        email_addresses?: {
+          items?: string[] | null
+        } | null | null,
+        avatar_url?: string | null | null,
+        job_title?: string | null | null,
+        company_id?: string | null | null,
+        linkedin?: string | null | null
+      } | null | null,
+      status?: string | null,
+      resume_at?: number | null | null,
+      current_block_id?: string | null | null,
+      linkedin_wait?: {
+        reason?: string | null,
+        detail?: string | null | null,
+        code?: string | null | null
+      } | null | null,
+      held_by_daily_limit?: boolean | null,
+      has_unsent_step?: boolean | null,
+      started_at?: string | null | null,
+      ended_at?: string | null | null,
+      exit_reason?: string | null | null,
+      exit_block_id?: string | null | null,
+      is_bespoke?: boolean | null,
+      has_opened?: boolean | null,
+      has_clicked?: boolean | null,
+      has_replied?: boolean | null,
+      has_unsubscribed?: boolean | null,
+      has_accepted?: boolean | null,
+      last_opened_at?: string | null | null,
+      last_clicked_at?: string | null | null,
+      last_replied_at?: string | null | null,
+      last_accepted_at?: string | null | null,
+      _created_at?: string | null,
+      _updated_at?: string | null
+    } | null,
+    relationships?: {
+    } | null
+  }[] | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

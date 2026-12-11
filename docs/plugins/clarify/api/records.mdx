@@ -1,0 +1,869 @@
+---
+title: "Clarify API: Records"
+sidebarTitle: "Records"
+description: "Clarify API reference for Records: 12 `clarify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clarify API reference](/plugins/clarify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autofill
+
+`records.autofill`
+
+Fills fields on records by running each field's autofill: enrichment, AI or a formula. Pick records by `record_ids` and fields by `fields` (all autofill fields when left out). Fills run in the background and write to the records. Set `max_credits` to cap what AI fields may spend. Provide a budget cap for the operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clarify.api.records.autofill({
+	object: 'person',
+	data: {
+		type: 'autofill',
+		attributes: {
+			record_ids: ['5f8b7d2e-9c4a-4e1b-8f3d-2a6c9e0b4d71'],
+			fields: ['email', 'icp_fit'],
+			only_empty: true,
+			max_credits: 10,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `data` | `object` | Yes | The resource to create. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: autofill,
+  attributes: {
+    record_ids: string[],
+    fields?: string[],
+    only_empty?: boolean,
+    max_credits: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    credits?: number | null,
+    enrichment_records?: number | null,
+    fields?: {
+      field?: string | null,
+      type?: string | null,
+      record_count?: number | null,
+      credits?: number | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`records.create`
+
+Creates a record of the given object type. Pass `match_on` with the name of a unique field to upsert: when an incoming value matches exactly one existing record, that record is updated instead of a new one being created. Set `meta.autofill` to choose which enrichment, AI and formula fills this write starts: `false` for none, a list of the types to start, or a map of field names to hold back. Set `meta.triggers` to `false` to start no workflows or agents from this write. Any other `meta` key names a field and its write rule, such as `"domains": { "collection": "append" }` to add to a list the write would otherwise replace. Calls default to disabling autofill and workflow triggers. Set the meta options explicitly to opt in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clarify.api.records.create({
+	object: 'person',
+	data: {
+		type: 'person',
+		attributes: {
+			name: { first_name: 'Jane', last_name: 'Doe' },
+			email_addresses: {
+				items: ['jane@acme.com'],
+			},
+			job_title: 'VP of Marketing',
+			company_id: 'c0a80121-7ac0-4b1c-8b6d-3e5f9a2d4c88',
+		},
+	},
+	meta: { autofill: false, triggers: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `data` | `object` | Yes | The resource to create. |
+| `match_on` | `string` | No | Enables upsert mode: the name of a unique field (marked unique in the schema, e.g. "domains" for companies, "email_addresses" for people) to match incoming records against existing ones. When a value matches exactly one existing record, the attributes are merged into it and its ID is returned instead of inserting a new row. A list field sent, including the match field, replaces the stored list unless `meta` sets a rule for it, such as `{ "domains": { "collection": "append" } }`; a value that matches multiple existing records errors. Scalar unique fields match exactly; collection fields match case-insensitively. Non-unique fields are rejected. |
+| `meta` | `object` | No | Options for this write. `autofill` chooses which enrichment, AI and formula fills this write starts: `false` for none, an array of the types to start, or an object keyed by field name holding back each field set to `false`. `triggers: false` starts no workflows or agents from this write. `autofill` is reserved and never names a field; `triggers` is the option when it is a boolean and a field name otherwise. Every other key is a field name mapped to its write strategy, which controls how array, collection, and object values are merged instead of replaced. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  attributes: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+Record<string, boolean | (ai | computation | enrichment)[] | Record<string, boolean> | {
+  collection?: append | remove | replace,
+  array?: append,
+  object?: merge
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: Record<string, any> | null,
+    relationships?: Record<string, {
+      data?: {
+        type?: string | null,
+        id?: string | null
+      } | {
+        type?: string | null,
+        id?: string | null
+      }[] | null | null,
+      meta?: {
+        count?: number | null
+      } | null
+    }> | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMany
+
+`records.createMany`
+
+Creates multiple records of the given object type in one request. The request is validated as a whole: if any record fails validation, none are created. Pass `match_on` with the name of a unique field to upsert matching records instead of creating duplicates. The response lists one record per input, in input order. Set `meta.autofill` to choose which enrichment, AI and formula fills this write starts: `false` for none, a list of the types to start, or a map of field names to hold back. Set `meta.triggers` to `false` to start no workflows or agents from this write. Any other `meta` key names a field and its write rule, such as `"domains": { "collection": "append" }` to add to a list the write would otherwise replace. Calls default to disabling autofill and workflow triggers. Set the meta options explicitly to opt in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clarify.api.records.createMany({
+	object: 'person',
+	data: [{
+		type: 'person',
+		attributes: {
+			name: { first_name: 'Jane', last_name: 'Doe' },
+			email_addresses: {
+				items: ['jane@acme.com'],
+			},
+			job_title: 'VP of Marketing',
+			company_id: 'c0a80121-7ac0-4b1c-8b6d-3e5f9a2d4c88',
+		},
+	}, {
+		type: 'person',
+		attributes: {
+			name: { first_name: 'John', last_name: 'Smith' },
+			email_addresses: {
+				items: ['john@acme.com'],
+			},
+			company_id: 'c0a80121-7ac0-4b1c-8b6d-3e5f9a2d4c88',
+		},
+	}],
+	meta: { autofill: false, triggers: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `data` | `object[]` | Yes | The resources to create. |
+| `match_on` | `string` | No | Enables upsert mode: the name of a unique field (marked unique in the schema, e.g. "domains" for companies, "email_addresses" for people) to match incoming records against existing ones. When a value matches exactly one existing record, the attributes are merged into it and its ID is returned instead of inserting a new row. A list field sent, including the match field, replaces the stored list unless `meta` sets a rule for it, such as `{ "domains": { "collection": "append" } }`; a value that matches multiple existing records errors. Scalar unique fields match exactly; collection fields match case-insensitively. Non-unique fields are rejected. |
+| `meta` | `object` | No | Options for this write. `autofill` chooses which enrichment, AI and formula fills this write starts: `false` for none, an array of the types to start, or an object keyed by field name holding back each field set to `false`. `triggers: false` starts no workflows or agents from this write. `autofill` is reserved and never names a field; `triggers` is the option when it is a boolean and a field name otherwise. Every other key is a field name mapped to its write strategy, which controls how array, collection, and object values are merged instead of replaced. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  attributes: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+Record<string, boolean | (ai | computation | enrichment)[] | Record<string, boolean> | {
+  collection?: append | remove | replace,
+  array?: append,
+  object?: merge
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    next?: string | null | null,
+    prev?: string | null | null
+  } | null,
+  meta?: {
+    total_records?: number | null,
+    total_pages?: number | null
+  } | null,
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+    } | null,
+    relationships?: {
+    } | null
+  }[] | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`records.delete`
+
+Permanently deletes a record. This cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clarify.api.records.delete({ object: 'person', id: 'a1b2c3d4-e5f6-4890-8bcd-1234567890ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `id` | `string` | Yes | The unique ID of the record. |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMany
+
+`records.deleteMany`
+
+Permanently deletes the records listed in `items`. This cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clarify.api.records.deleteMany({
+	object: 'person',
+	items: ['5f8b7d2e-9c4a-4e1b-8f3d-2a6c9e0b4d71'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `items` | `string[]` | Yes | The IDs of the records to delete. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`records.get`
+
+Returns a single record as a JSON:API resource. Use `include` to embed related records under `relationships`.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.records.get({ object: 'person', id: 'a1b2c3d4-e5f6-4890-8bcd-1234567890ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `id` | `string` | Yes | The unique ID of the record. |
+| `include` | `string` | No | Comma-separated list of relationship names to resolve and embed under `relationships`, e.g. `include=companies,deals`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: Record<string, any> | null,
+    relationships?: Record<string, {
+      data?: {
+        type?: string | null,
+        id?: string | null
+      } | {
+        type?: string | null,
+        id?: string | null
+      }[] | null | null,
+      meta?: {
+        count?: number | null
+      } | null
+    }> | null,
+    meta?: {
+      effective_access_level?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## merge
+
+`records.merge`
+
+Merges the source records listed in `sources` into the target record. Field values and relationships are combined onto the target, and the source records are deleted. This cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clarify.api.records.merge({
+	object: 'person',
+	record: 'a1b2c3d4-e5f6-4890-8bcd-1234567890ab',
+	data: {
+		type: 'company',
+		attributes: {
+			sources: ['c0a80121-7ac0-4b1c-8b6d-3e5f9a2d4c88'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `record` | `string` | Yes | The unique ID of the record. |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `data` | `object` | Yes | The resource to create. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  attributes: {
+    sources: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clarify accepted the call; it answered with no body. |
+
+
+
+---
+
+## relationships.delete
+
+`records.relationships.delete`
+
+Removes the links to the records in `data` from the given relationship. The records themselves are not deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clarify.api.records.relationships.delete({
+	object: 'person',
+	id: 'a1b2c3d4-e5f6-4890-8bcd-1234567890ab',
+	relationship: 'company',
+	data: [{ type: 'deal', id: 'e7c9a1f4-2b8d-4c6e-9f0a-5d3b7e1c8a42' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `id` | `string` | Yes | The unique ID of the record. |
+| `relationship` | `string` | Yes | The relationship field name as defined in the object’s schema, e.g. `people` or `companies`. |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `data` | `object[]` | Yes | The related records to link. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## relationships.get
+
+`records.relationships.get`
+
+Returns one page of the records linked to a record through the given relationship, e.g. the deals related to a person. Page with `page[offset]` and `page[limit]`; the response carries `links` and `meta.total_records`.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.records.relationships.get({ object: 'person', id: 'a1b2c3d4-e5f6-4890-8bcd-1234567890ab', relationship: 'company' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `id` | `string` | Yes | The unique ID of the record. |
+| `relationship` | `string` | Yes | The relationship field name as defined in the object’s schema, e.g. `people` or `companies`. |
+| `page` | `object` | No | Offset pagination, e.g. `page[offset]=0&page[limit]=100`. |
+| `sortOrder` | `object` | No | Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`. |
+| `include` | `string` | No | Comma-separated list of nested relationship paths to resolve, relative to the parent record, e.g. `include=companies.deals`. |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="sortOrder full type">
+
+```text
+{
+  column?: string,
+  dir?: ASC | DESC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    next?: string | null | null,
+    prev?: string | null | null
+  } | null,
+  meta?: {
+    total_records?: number | null,
+    total_pages?: number | null
+  } | null,
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+    } | null,
+    relationships?: {
+    } | null
+  }[] | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## relationships.update
+
+`records.relationships.update`
+
+Replaces the linked records for to-one and many-to-many relationships with the records in `data`: links not listed are removed. For one-to-many relationships the listed records are linked additively; pass `id: null` to unlink every related record first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clarify.api.records.relationships.update({
+	object: 'person',
+	id: 'a1b2c3d4-e5f6-4890-8bcd-1234567890ab',
+	relationship: 'company',
+	data: [{ type: 'deal', id: 'e7c9a1f4-2b8d-4c6e-9f0a-5d3b7e1c8a42' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `id` | `string` | Yes | The unique ID of the record. |
+| `relationship` | `string` | Yes | The relationship field name as defined in the object’s schema, e.g. `people` or `companies`. |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `data` | `object[]` | Yes | The related records to link. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`records.update`
+
+Applies a partial update to a record: only the fields present in `attributes` are changed, all other fields keep their current values. Set `meta.autofill` to choose which enrichment, AI and formula fills this write starts: `false` for none, a list of the types to start, or a map of field names to hold back. Set `meta.triggers` to `false` to start no workflows or agents from this write. Calls default to disabling autofill and workflow triggers. Set the meta options explicitly to opt in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clarify.api.records.update({
+	object: 'person',
+	id: 'a1b2c3d4-e5f6-4890-8bcd-1234567890ab',
+	data: {
+		type: 'person',
+		id: 'a1b2c3d4-e5f6-4890-8bcd-1234567890ab',
+		attributes: { job_title: 'CMO' },
+	},
+	meta: { autofill: false, triggers: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `id` | `string` | Yes | The unique ID of the record. |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `data` | `object` | Yes | The changes to apply. |
+| `meta` | `object` | No | Options for this write. `autofill` chooses which enrichment, AI and formula fills this write starts: `false` for none, an array of the types to start, or an object keyed by field name holding back each field set to `false`. `triggers: false` starts no workflows or agents from this write. `autofill` is reserved and never names a field; `triggers` is the option when it is a boolean and a field name otherwise. Every other key is a field name mapped to its write strategy, which controls how array, collection, and object values are merged instead of replaced. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+Record<string, boolean | (ai | computation | enrichment)[] | Record<string, boolean> | {
+  collection?: append | remove | replace,
+  array?: append,
+  object?: merge
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: Record<string, any> | null,
+    relationships?: Record<string, {
+      data?: {
+        type?: string | null,
+        id?: string | null
+      } | {
+        type?: string | null,
+        id?: string | null
+      }[] | null | null,
+      meta?: {
+        count?: number | null
+      } | null
+    }> | null,
+    meta?: {
+      effective_access_level?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMany
+
+`records.updateMany`
+
+Applies partial updates to multiple records in one request. Each entry names the record by `id` and lists only the fields to change. Set `meta.autofill` to choose which enrichment, AI and formula fills this write starts: `false` for none, a list of the types to start, or a map of field names to hold back. Set `meta.triggers` to `false` to start no workflows or agents from this write. Calls default to disabling autofill and workflow triggers. Set the meta options explicitly to opt in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clarify.api.records.updateMany({
+	object: 'person',
+	data: [{
+		type: 'person',
+		id: '5f8b7d2e-9c4a-4e1b-8f3d-2a6c9e0b4d71',
+		attributes: { job_title: 'CMO' },
+	}],
+	meta: { autofill: false, triggers: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `data` | `object[]` | Yes | The per-resource changes to apply. |
+| `meta` | `object` | No | Options for this write. `autofill` chooses which enrichment, AI and formula fills this write starts: `false` for none, an array of the types to start, or an object keyed by field name holding back each field set to `false`. `triggers: false` starts no workflows or agents from this write. `autofill` is reserved and never names a field; `triggers` is the option when it is a boolean and a field name otherwise. Every other key is a field name mapped to its write strategy, which controls how array, collection, and object values are merged instead of replaced. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+Record<string, boolean | (ai | computation | enrichment)[] | Record<string, boolean> | {
+  collection?: append | remove | replace,
+  array?: append,
+  object?: merge
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    next?: string | null | null,
+    prev?: string | null | null
+  } | null,
+  meta?: {
+    total_records?: number | null,
+    total_pages?: number | null
+  } | null,
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+    } | null,
+    relationships?: {
+    } | null
+  }[] | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

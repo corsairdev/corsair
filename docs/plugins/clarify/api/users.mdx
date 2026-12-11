@@ -1,0 +1,227 @@
+---
+title: "Clarify API: Users"
+sidebarTitle: "Users"
+description: "Clarify API reference for Users: 3 `clarify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clarify API reference](/plugins/clarify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Returns a single workspace user as a JSON:API resource, including their roles and the time they were last active.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.users.get({ userId: 'a1b2c3d4-e5f6-4890-8bcd-1234567890ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The unique ID of the user. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      _id?: string | null,
+      name?: {
+        first_name?: string | null,
+        last_name?: string | null,
+        full_name?: string | null
+      } | null,
+      roles?: {
+        items?: string[] | null
+      } | null,
+      email?: string | null | null,
+      profile_picture?: string | null,
+      is_service_account?: boolean | null,
+      _created_at?: string | string | {
+      } | null,
+      _updated_at?: string | string | {
+      } | null,
+      last_active_at?: string | string | {
+      } | null | null
+    } | null,
+    relationships?: {
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCurrent
+
+`users.getCurrent`
+
+Returns the user the request authenticates as, in the same JSON:API shape as getting a user by ID. A workspace API key that is not bound to a person has no current user.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.users.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      _id?: string | null,
+      name?: {
+        first_name?: string | null,
+        last_name?: string | null,
+        full_name?: string | null
+      } | null,
+      roles?: {
+        items?: string[] | null
+      } | null,
+      email?: string | null | null,
+      profile_picture?: string | null,
+      is_service_account?: boolean | null,
+      _created_at?: string | string | {
+      } | null,
+      _updated_at?: string | string | {
+      } | null,
+      last_active_at?: string | string | {
+      } | null | null
+    } | null,
+    relationships?: {
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`users.list`
+
+Returns the workspace’s users as a paginated JSON:API list. Each user includes their roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | Offset pagination, e.g. `page[offset]=0&page[limit]=100`. |
+| `sortOrder` | `object` | No | Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`. |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="sortOrder full type">
+
+```text
+{
+  column?: string,
+  dir?: ASC | DESC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    next?: string | null | null,
+    prev?: string | null | null
+  } | null,
+  meta?: {
+    total_records?: number | null,
+    total_pages?: number | null
+  } | null,
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      _id?: string | null,
+      name?: {
+        first_name?: string | null,
+        last_name?: string | null,
+        full_name?: string | null
+      } | null,
+      roles?: {
+        items?: string[] | null
+      } | null,
+      email?: string | null | null,
+      profile_picture?: string | null,
+      is_service_account?: boolean | null,
+      _created_at?: string | string | {
+      } | null,
+      _updated_at?: string | string | {
+      } | null,
+      last_active_at?: string | string | {
+      } | null | null
+    } | null,
+    relationships?: {
+    } | null
+  }[] | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,137 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Clarify's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Clarify
+domain: clarify.ai
+category: crm
+docsUrl: https://developer.clarify.ai/docs
+description: "Manage Clarify CRM records, lists, relationships, schemas, and workspace data."
+recommendedAuth: api_key
+factory:
+  note: Set workspace to the Clarify slug with an inline key, or save workspace_slug on the connected account.
+overviewNote: |
+  Save a Clarify API key and workspace slug on each connection. Partner applications can set authType to oauth_2 and register a private OAuth client. The transport uses the 2026-10 API contract. Use an API key pinned to 2026-10 or earlier.
+
+  To route an Outbound webhook workflow action, send a POST with Content-Type application/json and the X-Corsair-Clarify-Token header set to the same secret stored as workflow_secret on the account. Set workspace_slug on the account. The action body must include provider set to clarify, workspace set to that slug, and event set to a name you choose. Optionally include resourceId and resourceType. Hooks receive these fields after verification.
+examples:
+  read:
+    path: workspaces.get
+    title: Read the connected workspace
+    args: {}
+  write:
+    path: records.create
+    title: Create a person without triggering autofill
+    args: {"object": "person", "data": {"type": "person", "attributes": {"name": {"first_name": "Jane", "last_name": "Doe"}, "email_addresses": {"items": ["jane@acme.com"]}, "job_title": "VP of Marketing", "company_id": "c0a80121-7ac0-4b1c-8b6d-3e5f9a2d4c88"}}, "meta": {"autofill": false, "triggers": false}}
+apiExamples:
+  activities.list:
+    args: {"object": "person", "record": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab"}
+  campaigns.listRecipients:
+    args: {"campaignId": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab"}
+  comments.create:
+    args: {"entity": "person", "owner_id": "5f8b7d2e-9c4a-4e1b-8f3d-2a6c9e0b4d71", "message": [{"id": "1", "type": "paragraph", "children": [], "content": [{"type": "text", "text": "Followed up after the QBR — Jane wants pricing by Friday.", "styles": {}}]}]}
+  comments.delete:
+    args: {"id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab"}
+  comments.get:
+    args: {"id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab"}
+  comments.update:
+    args: {"id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "message": [{"id": "1", "type": "paragraph", "children": [], "content": [{"type": "text", "text": "Followed up after the QBR — Jane signed off on pricing.", "styles": {}}]}]}
+  credits.getStats:
+    args: {}
+  credits.listPeriods:
+    args: {}
+  credits.listUsage:
+    args: {}
+  layouts.get:
+    args: {"id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab"}
+  layouts.reset:
+    args: {"id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab"}
+  layouts.update:
+    args: {"id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "data": {"type": "layout", "id": "list__deal", "attributes": {"tree": {"version": 1, "children": [{"id": "views", "type": "NavGroup", "props": {"name": "Views"}, "children": [{"id": "all-deals", "type": "NavLink", "props": {"entity": "deal", "listId": "9d2c4e6f-8a1b-4c3d-9e5f-7a9b1c3d5e7f"}}]}]}}}}
+  lists.create:
+    args: {"object": "person", "title": "Enterprise deals", "emoji": "🏢", "description": "Open deals with enterprise accounts.", "layout": "table", "type": "dynamic", "query": {"sql": "SELECT * FROM deal WHERE amount >= 50000"}}
+  lists.delete:
+    args: {"object": "person", "list": "priority-accounts"}
+  lists.exportRows:
+    args: {"object": "person", "list": "priority-accounts", "sql": "SELECT * FROM deal WHERE amount >= 50000"}
+  lists.get:
+    args: {"object": "person", "list": "priority-accounts"}
+  lists.list:
+    args: {"object": "person"}
+  lists.listWorkspace:
+    args: {}
+  lists.publish:
+    args: {"object": "person", "list": "priority-accounts"}
+  lists.unpublish:
+    args: {"object": "person", "list": "priority-accounts"}
+  lists.versions.apply:
+    args: {"object": "person", "list": "priority-accounts", "version": "42", "publish": true}
+  lists.versions.create:
+    args: {"object": "person", "list": "priority-accounts", "query": {"sql": "SELECT * FROM deal WHERE amount >= 50000"}, "layout": "table", "options": {}}
+  lists.versions.get:
+    args: {"object": "person", "list": "priority-accounts", "version": "42"}
+  lists.versions.update:
+    args: {"object": "person", "list": "priority-accounts", "version": "42", "layout": "board"}
+  query.run:
+    args: {"sql": "SELECT stage, COUNT(*) AS deals, SUM(amount) AS amount FROM deal GROUP BY stage ORDER BY amount DESC"}
+  records.autofill:
+    args: {"object": "person", "data": {"type": "autofill", "attributes": {"record_ids": ["5f8b7d2e-9c4a-4e1b-8f3d-2a6c9e0b4d71"], "fields": ["email", "icp_fit"], "only_empty": true, "max_credits": 10}}}
+  records.create:
+    args: {"object": "person", "data": {"type": "person", "attributes": {"name": {"first_name": "Jane", "last_name": "Doe"}, "email_addresses": {"items": ["jane@acme.com"]}, "job_title": "VP of Marketing", "company_id": "c0a80121-7ac0-4b1c-8b6d-3e5f9a2d4c88"}}, "meta": {"autofill": false, "triggers": false}}
+  records.createMany:
+    args: {"object": "person", "data": [{"type": "person", "attributes": {"name": {"first_name": "Jane", "last_name": "Doe"}, "email_addresses": {"items": ["jane@acme.com"]}, "job_title": "VP of Marketing", "company_id": "c0a80121-7ac0-4b1c-8b6d-3e5f9a2d4c88"}}, {"type": "person", "attributes": {"name": {"first_name": "John", "last_name": "Smith"}, "email_addresses": {"items": ["john@acme.com"]}, "company_id": "c0a80121-7ac0-4b1c-8b6d-3e5f9a2d4c88"}}], "meta": {"autofill": false, "triggers": false}}
+  records.delete:
+    args: {"object": "person", "id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab"}
+  records.deleteMany:
+    args: {"object": "person", "items": ["5f8b7d2e-9c4a-4e1b-8f3d-2a6c9e0b4d71"]}
+  records.get:
+    args: {"object": "person", "id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab"}
+  records.merge:
+    args: {"object": "person", "record": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "data": {"type": "company", "attributes": {"sources": ["c0a80121-7ac0-4b1c-8b6d-3e5f9a2d4c88"]}}}
+  records.relationships.delete:
+    args: {"object": "person", "id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "relationship": "company", "data": [{"type": "deal", "id": "e7c9a1f4-2b8d-4c6e-9f0a-5d3b7e1c8a42"}]}
+  records.relationships.get:
+    args: {"object": "person", "id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "relationship": "company"}
+  records.relationships.update:
+    args: {"object": "person", "id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "relationship": "company", "data": [{"type": "deal", "id": "e7c9a1f4-2b8d-4c6e-9f0a-5d3b7e1c8a42"}]}
+  records.update:
+    args: {"object": "person", "id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "data": {"type": "person", "id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab", "attributes": {"job_title": "CMO"}}, "meta": {"autofill": false, "triggers": false}}
+  records.updateMany:
+    args: {"object": "person", "data": [{"type": "person", "id": "5f8b7d2e-9c4a-4e1b-8f3d-2a6c9e0b4d71", "attributes": {"job_title": "CMO"}}], "meta": {"autofill": false, "triggers": false}}
+  resources.create:
+    args: {"object": "person", "data": {"type": "person", "attributes": {"name": {"first_name": "Jane", "last_name": "Doe"}, "email_addresses": {"items": ["jane@acme.com"]}, "job_title": "VP of Marketing", "company_id": "c0a80121-7ac0-4b1c-8b6d-3e5f9a2d4c88"}}}
+  resources.get:
+    args: {"object": "person", "id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab"}
+  resources.list:
+    args: {"object": "person", "page": {"limit": 50, "offset": 0}}
+  resources.listDeleted:
+    args: {"object": "person"}
+  resources.listFromList:
+    args: {"object": "person", "list": "priority-accounts"}
+  schemas.createFields:
+    args: {"object": "person", "fields": {"budget": {"type": ["number", "null"], "title": "Budget"}}}
+  schemas.createObject:
+    args: {"name": "Project", "plural": "Projects", "description": "A customer project tracked alongside deals and companies.", "icon": "Briefcase", "backgroundColor": "blue"}
+  schemas.deleteObject:
+    args: {"object": "person"}
+  schemas.getObject:
+    args: {"object": "person"}
+  schemas.getObjectRules:
+    args: {"object": "person"}
+  schemas.list:
+    args: {}
+  schemas.listActivities:
+    args: {"object": "person"}
+  schemas.listObjects:
+    args: {}
+  tasks.getStatus:
+    args: {"id": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab"}
+  users.get:
+    args: {"userId": "a1b2c3d4-e5f6-4890-8bcd-1234567890ab"}
+  users.getCurrent:
+    args: {}
+  users.list:
+    args: {}
+  workspaces.get:
+    args: {}
+  workspaces.list:
+    args: {}

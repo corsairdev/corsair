@@ -208,6 +208,7 @@ export const BaseProviders = [
 	'cincopa',
 	'circleci',
 	'claidai',
+	'clarify',
 	'classmarker',
 	'clay',
 	'clearout',
@@ -1441,6 +1442,7 @@ export const ProviderDisplayNames = {
 	cincopa: 'Cincopa',
 	circleci: 'CircleCI',
 	claidai: 'Claid.ai',
+	clarify: 'Clarify',
 	classmarker: 'ClassMarker',
 	clay: 'Clay',
 	clearout: 'Clearout',
@@ -2681,6 +2683,7 @@ export type AllProviders =
 	| 'cincopa'
 	| 'circleci'
 	| 'claidai'
+	| 'clarify'
 	| 'classmarker'
 	| 'clay'
 	| 'clearout'
