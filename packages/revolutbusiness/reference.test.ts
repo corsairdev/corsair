@@ -1,5 +1,6 @@
 import { generateKeyPairSync, verify } from 'node:crypto';
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { revolutbusiness } from './index';
 
 const apiKey = 'mock-business-credential';
@@ -238,4 +239,46 @@ it('rejects non-object account-name input before sending a request', async () =>
 		business().accountNames.validate({ details: 42 } as never),
 	).rejects.toThrow('Invalid input');
 	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('signs requests with the option signing key when only the API key is stored', async () => {
+	const db = createTestDatabase();
+	const fetch = respond([]);
+	try {
+		await createIntegrationAndAccount(db.db, 'revolutbusiness');
+		const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+		const corsair = createCorsair({
+			plugins: [
+				revolutbusiness({
+					signingPrivateKey: privateKey
+						.export({ format: 'pem', type: 'pkcs8' })
+						.toString(),
+				}),
+			],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const { api, keys } = corsair.revolutbusiness;
+		await keys.issue_new_dek();
+		await keys.set_api_key(apiKey);
+		expect(await keys.get_signing_private_key()).toBeNull();
+		await api.accounts.list({});
+
+		const [url, init] = fetch.mock.calls[0] ?? [];
+		expect(url).toBe('https://b2b.revolut.com/api/1.0/accounts');
+		const headers = new Headers(init?.headers);
+		expect(headers.get('authorization')).toBe('Bearer ' + apiKey);
+		const message =
+			headers.get('revolut-api-timestamp') + 'GET/api/1.0/accounts';
+		expect(
+			verify(
+				null,
+				Buffer.from(message),
+				publicKey,
+				Buffer.from(headers.get('revolut-api-signature') ?? '', 'base64'),
+			),
+		).toBe(true);
+	} finally {
+		db.cleanup();
+	}
 });
