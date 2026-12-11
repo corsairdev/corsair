@@ -1,0 +1,62 @@
+displayName: "YouCanBookMe"
+description: "Manage booking pages, appointments, team members, and appointment types."
+category: calendar
+docsUrl: https://ycbm.stoplight.io/
+recommendedAuth: api_key
+domain: youcanbook.me
+overviewNote: |
+  Use your YouCanBookMe v1 Team account ID and API key. Get both from My Account → Security as the account owner. The API uses the ID as the Basic username and the API key as the password.
+
+  For webhook notifications, use a separate random secret for each account. In the YouCanBookMe workflow, set an HTTPS callback with method POST, add the headers `X-YouCanBookMe-Account-Id` and `X-YouCanBookMe-Webhook-Secret`, and set a JSON payload containing `type` and `bookingId` with the `{BOOKING-ID}` shorthand. For example, set the body to `{"type":"booking.created","bookingId":"{BOOKING-ID}"}` for new bookings. Use `booking.created`, `booking.rescheduled`, `booking.canceled`, `booking.reminder`, `booking.followUp` or `booking.noShow` for the corresponding trigger. Store the same account ID and secret in Corsair's encrypted account settings and use `account_id` as the webhook tenant link.
+examples:
+  read:
+    path: profiles.list
+    title: List booking pages
+    args: {}
+  write:
+    path: profiles.create
+    title: Create a booking page
+    args: {"fields": "id,title", "body": {"title": "Sample availability", "subdomain": "sample-booking"}}
+exampleWebhook:
+  path: bookings.created
+apiExamples:
+  profiles.list:
+    args: {}
+  profiles.create:
+    args: {"fields": "id,title", "body": {"title": "Sample availability", "subdomain": "sample-booking"}}
+  teamMembers.create:
+    args: {"profileId": "example-profile", "fields": "id", "body": {"name": "Sample member"}}
+  appointmentTypes.create:
+    args: {"profileId": "example-profile", "fields": "id", "body": {"name": "Sample appointment"}}
+  bookings.create:
+    args: {"fields": "id,title", "body": {"startsAt": "2026-12-18T18:00:00Z", "timeZone": "UTC", "units": 1, "answers": [{"code": "EMAIL", "string": "sample@example.com"}]}}
+  teamMembers.delete:
+    args: {"profileId": "example-profile", "teamMemberId": "example-teammember"}
+  teamMembers.update:
+    args: {"profileId": "example-profile", "teamMemberId": "example-teammember", "fields": "id", "body": {"name": "Sample member"}}
+  appointmentTypes.delete:
+    args: {"profileId": "example-profile", "appointmentTypeId": "example-appointmenttype"}
+  appointmentTypes.update:
+    args: {"profileId": "example-profile", "appointmentTypeId": "example-appointmenttype", "fields": "id", "body": {"name": "Sample appointment"}}
+  profiles.get:
+    args: {"profileId": "example-profile", "fields": "id,title"}
+  profiles.update:
+    args: {"profileId": "example-profile", "fields": "id,title", "body": {"title": "Sample schedule"}}
+  bookings.get:
+    args: {"bookingId": "example-booking", "fields": "id,title"}
+  bookings.delete:
+    args: {"bookingId": "example-booking"}
+  bookings.update:
+    args: {"bookingId": "example-booking", "fields": "id,title", "body": {"cancelled": true}}
+  bookings.list:
+    args: {"boundaryStartsAt": "2026-12-18T18:00:00Z", "boundaryId": "example-booking", "direction": "forwards"}
+  bookings.query:
+    args: {"from": "2026-12-18T18:00:00Z", "statuses": ["upcoming", "finished"], "pageSize": 20}
+  permissions.create:
+    args: {"body": {"fromAccount": {"email": "sample@example.com"}, "toAccount": {"email": "owner@example.com"}, "type": "ORG_CONTRIBUTOR"}}
+  permissions.createMany:
+    args: {"body": [{"fromAccount": {"email": "sample@example.com"}, "toAccount": {"email": "owner@example.com"}, "type": "ORG_CONTRIBUTOR"}]}
+  permissions.send:
+    args: {"permissionId": "prm-example", "body": {"requestedAction": "pushRequest"}}
+  permissions.sendMany:
+    args: {"permissionIds": ["prm-example", "prm-other"], "body": {"requestedAction": "pushRequest"}}
