@@ -70,3 +70,67 @@ it('retains the OAuth error and removes echoed credentials', async () => {
 		'OAuth 2.0 Parameter: grant_type invalid_client',
 	);
 });
+
+it('re-exchanges a rejected token and retries a read once', async () => {
+	const corsair = createCorsair({
+		plugins: [
+			jamf({
+				instanceUrl: 'https://sandbox.jamfcloud.com',
+				clientId: 'mock-client-id',
+				clientSecret: 'mock-client-secret',
+			}),
+		],
+	});
+	const send = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'mock-old-token', expires_in: 1200 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ message: 'Invalid token' }, { status: 401 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'mock-fresh-token', expires_in: 1200 }),
+		)
+		.mockResolvedValueOnce(Response.json({ version: '10.9.0' }));
+	expect(await corsair.jamf.api.version.get({})).toEqual({ version: '10.9.0' });
+	expect(send).toHaveBeenCalledTimes(4);
+	expect(
+		new Headers(send.mock.calls[1]?.[1]?.headers).get('authorization'),
+	).toBe('Bearer mock-old-token');
+	expect(
+		new Headers(send.mock.calls[3]?.[1]?.headers).get('authorization'),
+	).toBe('Bearer mock-fresh-token');
+});
+
+it('invalidates a rejected write token and only sends the write on an explicit retry', async () => {
+	const corsair = createCorsair({
+		plugins: [
+			jamf({
+				instanceUrl: 'https://sandbox.jamfcloud.com',
+				clientId: 'mock-client-id',
+				clientSecret: 'mock-client-secret',
+			}),
+		],
+	});
+	const send = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'mock-old-token', expires_in: 1200 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ message: 'Invalid token' }, { status: 401 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ access_token: 'mock-fresh-token', expires_in: 1200 }),
+		)
+		.mockResolvedValueOnce(Response.json({ id: '1' }, { status: 201 }));
+	await expect(
+		corsair.jamf.api.buildings.create({ name: 'Apple Park' }),
+	).rejects.toMatchObject({ status: 401 });
+	expect(send).toHaveBeenCalledTimes(2);
+	expect(
+		await corsair.jamf.api.buildings.create({ name: 'Apple Park' }),
+	).toEqual({ id: '1' });
+	expect(send).toHaveBeenCalledTimes(4);
+});

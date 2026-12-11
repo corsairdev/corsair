@@ -75,13 +75,20 @@ export function createJamfOperation<Id extends JamfOperationId>(
 					break;
 			}
 		}
-		const result = await makeJamfRequest(ctx.key, {
-			method: operation.method,
-			path: operation.path,
-			pathParameters,
-			query,
-			body: operation.request === 'json' ? body : undefined,
-		});
+		const { invalidateJamfToken } = ctx as JamfContext & {
+			invalidateJamfToken?: (token: string) => Promise<void>;
+		};
+		const result = await makeJamfRequest(
+			ctx.key,
+			{
+				method: operation.method,
+				path: operation.path,
+				pathParameters,
+				query,
+				body: operation.request === 'json' ? body : undefined,
+			},
+			invalidateJamfToken,
+		);
 		if (result.body === undefined || operation.response === 'empty')
 			return { ok: true, status: result.status };
 		const output = getJamfProviderSchema(operation).safeParse(result.body);

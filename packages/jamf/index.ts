@@ -136,7 +136,16 @@ export function jamf<const T extends JamfPluginOptions>(
 				if (!secret) throw new AuthMissingError('jamf', 'webhook_secret');
 				return secret;
 			}
-			return resolveToken(ctx.tenantId ?? 'default', options, ctx.keys);
+			const tenant = ctx.tenantId ?? 'default';
+			const endpointCtx = ctx as JamfKeyBuilderContext & {
+				_refreshAuth?: () => Promise<string>;
+				invalidateJamfToken?: (token: string) => Promise<void>;
+			};
+			endpointCtx._refreshAuth = () =>
+				resolveToken.resolve(tenant, options, ctx.keys);
+			endpointCtx.invalidateJamfToken = (token) =>
+				resolveToken.invalidate(tenant, token);
+			return resolveToken.resolve(tenant, options, ctx.keys);
 		},
 	} satisfies InternalJamfPlugin;
 }

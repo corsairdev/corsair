@@ -107,7 +107,11 @@ export function createJamfTokenResolver() {
 		string,
 		{ credentials: Credentials; exchange: Promise<Token> }
 	>();
-	return async (tenant: string, options: JamfAuthOptions, keys?: Keys) => {
+	const resolve = async (
+		tenant: string,
+		options: JamfAuthOptions,
+		keys?: Keys,
+	) => {
 		const useOptions =
 			tenant === 'default' &&
 			Boolean(options.instanceUrl || options.clientId || options.clientSecret);
@@ -157,5 +161,15 @@ export function createJamfTokenResolver() {
 			if (cache.get(tenant)?.exchange === pending) cache.delete(tenant);
 			throw error;
 		}
+	};
+	return {
+		resolve,
+		async invalidate(tenant: string, rejected: string) {
+			const current = cache.get(tenant);
+			if (!current) return;
+			const token = await current.exchange.catch(() => undefined);
+			if (cache.get(tenant) === current && token?.token === rejected)
+				cache.delete(tenant);
+		},
 	};
 }

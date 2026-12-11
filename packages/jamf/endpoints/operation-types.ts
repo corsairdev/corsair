@@ -137,9 +137,6 @@ export type JamfComputerInventoryV4 = {
 
 export type JamfComputerMdmCapability = {
 	capable?: boolean | null;
-	/** Deprecated. Use userManagementInfo instead. */
-	capableUsers?: Array<string> | null;
-	userManagementInfo?: Array<JamfComputerUserManagementInfo> | null;
 };
 
 export type JamfComputerOperatingSystem = {
@@ -173,11 +170,6 @@ export type JamfComputerSecurity = {
 export type JamfComputerSite = {
 	id?: string | null;
 	name?: string | null;
-};
-
-export type JamfComputerUserManagementInfo = {
-	capableUser?: string | null;
-	managementId?: string | null;
 };
 
 export type JamfDepartment = {

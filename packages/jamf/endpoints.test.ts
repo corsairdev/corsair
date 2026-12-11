@@ -538,3 +538,59 @@ it('handles a large error message without runaway regex work', () => {
 	expect(error.status).toBe(400);
 	expect(Date.now() - start).toBeLessThan(process.env.CI ? 10_000 : 2_000);
 });
+
+it('omits legacy and current MDM account identities on list and get', async () => {
+	const raw = {
+		general: {
+			mdmCapable: {
+				capable: true,
+				capableUsers: ['first-user'],
+				userManagementInfo: [{ capableUser: 'second-user' }],
+			},
+		},
+	};
+	const result = { general: { mdmCapable: { capable: true } } };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(raw))
+		.mockResolvedValueOnce(Response.json({ totalCount: 1, results: [raw] }));
+	expect(await createJamfOperation('computers.get')(ctx, { id: '1' })).toEqual(
+		result,
+	);
+	expect(await createJamfOperation('computers.list')(ctx, {})).toEqual({
+		totalCount: 1,
+		results: [result],
+	});
+});
+
+it('preserves a rejection when bulk IDs exceed JavaScript argument limits', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ message: 'Record 150000 could not be deleted.' },
+				{ status: 400 },
+			),
+		);
+	const ids = Array.from({ length: 160_000 }, (_, index) => String(index + 1));
+	await expect(
+		createJamfOperation('buildings.deleteMany')(ctx, { ids }),
+	).rejects.toMatchObject({
+		status: 400,
+		message: 'Jamf Pro 400: Record [REDACTED] could not be deleted.',
+	});
+});
+
+it('keeps the original provider error when a caller string contains a lone surrogate', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ message: 'Invalid building name' }, { status: 400 }),
+		);
+	await expect(
+		createJamfOperation('buildings.create')(ctx, { name: '\ud800x' }),
+	).rejects.toMatchObject({
+		status: 400,
+		message: 'Jamf Pro 400: Invalid building name',
+	});
+});

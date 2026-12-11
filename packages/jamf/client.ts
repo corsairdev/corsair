@@ -39,10 +39,9 @@ function requestValues(input: JamfRequest): string[] {
 				(value.length >= 3 || /address|postal/i.test(field))
 			)
 				values.push(value);
-			if (field === 'ids' && Array.isArray(value))
-				values.push(
-					...value.filter((item): item is string => typeof item === 'string'),
-				);
+			if (field === 'ids' && Array.isArray(value)) {
+				for (const id of value) if (typeof id === 'string') values.push(id);
+			}
 		}
 	}
 	return values;
@@ -60,10 +59,20 @@ function scrub(value: string, sensitive: readonly string[]): string {
 	};
 	for (const match of value.matchAll(contact))
 		mark(match.index, match.index + match[0].length);
-	for (const item of new Set(sensitive)) {
+	const values = new Set(sensitive);
+	const ids = new Set([...values].filter((item) => /^\d+$/.test(item)));
+	if (ids.size) {
+		for (const match of value.matchAll(
+			/(?<![\p{L}\p{N}_])\d+(?![\p{L}\p{N}_])/gu,
+		)) {
+			if (ids.has(match[0])) mark(match.index, match.index + match[0].length);
+		}
+	}
+	for (const item of values) {
+		if (ids.has(item) || item.length > value.length) continue;
 		// Empty or punctuation-only input can never enter the matching loop.
 		if (!/[\p{L}\p{N}]/u.test(item)) continue;
-		const encoded = encodeURIComponent(item);
+		const encoded = encodeURIComponent(item.toWellFormed());
 		for (const spelling of new Set([
 			item,
 			encoded,
@@ -168,7 +177,11 @@ export async function readJamfBody(response: Response): Promise<unknown> {
 
 const retryBudget = 60_000;
 
-export async function makeJamfRequest(key: string, input: JamfRequest) {
+export async function makeJamfRequest(
+	key: string,
+	input: JamfRequest,
+	invalidateToken?: (token: string) => Promise<void>,
+) {
 	let connection: unknown;
 	try {
 		connection = JSON.parse(key);
@@ -214,6 +227,7 @@ export async function makeJamfRequest(key: string, input: JamfRequest) {
 			});
 			return { status: response.status, body };
 		}
+		if (response.status === 401) await invalidateToken?.(token);
 		const body = await readJamfBody(response).catch(() => undefined);
 		const error = jamfApiError(request, response, body, [
 			token,
