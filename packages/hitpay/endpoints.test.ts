@@ -156,21 +156,19 @@ it('preserves the provider reason with empty names and punctuation-only values',
 });
 
 it('strips nested bank identifiers from an unexpected successful transfer response', async () => {
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			reply(
-				[
-					{
-						beneficiary: {
-							account_number: '0000000000',
-							bank_routing_number: '0000',
-						},
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		reply(
+			[
+				{
+					beneficiary: {
+						account_number: '0000000000',
+						bank_routing_number: '0000',
 					},
-				],
-				201,
-			),
-		);
+				},
+			],
+			201,
+		),
+	);
 	const { hitpay: c } = createCorsair({ plugins: [hitpay({ key })] });
 	await expect(
 		c.api.transfers.create({
