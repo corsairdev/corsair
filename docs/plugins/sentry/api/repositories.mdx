@@ -1,0 +1,405 @@
+---
+title: "Sentry API: Repositories"
+sidebarTitle: "Repositories"
+description: "Sentry API reference for Repositories: 5 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## linkToProject
+
+`repositories.linkToProject`
+
+Link a Repository to a Project. Link a repository to a project. The repository must already exist in the organization (connected via a VCS integration). Idempotent: returns 200 if the link already exists, 201 if created. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.repositories.linkToProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `repositoryId` | `number` | Yes | The ID of the repository to link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the link between the project and the repository. |
+| `projectId` | `string \| null` | No | ID of the project. |
+| `repositoryId` | `string \| null` | No | ID of the repository. |
+| `source` | `string \| null` | No | How the link was made: manual, scm_onboarding, auto_event, auto_name_match or seer_preference. |
+| `created` | `boolean \| null` | No | Whether the request created the link. False when it already existed. |
+
+
+
+---
+
+## list
+
+`repositories.list`
+
+List an Organization's Repositories. Return a list of version control repositories for a given organization. Token scopes (any one): org:admin, org:ci, org:integrations, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.repositories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `query` | `string` | No | Filter repositories by name. |
+| `status` | `active \| deleted` | No | Filter repositories by status. Defaults to `active`. |
+| `integration_id` | `string` | No | Filter repositories by integration ID. |
+| `expand` | `string[] \| string` | No | Optional repository fields to expand, such as `settings`. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+| `per_page` | `number \| string` | No | The maximum number of repositories to return per page (1–100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    url?: string | null | null,
+    provider?: {
+    } | null,
+    status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+    integrationId?: string | null | null,
+    externalSlug?: string | null | null,
+    externalId?: string | null | null,
+    settings?: {
+      enabledCodeReview?: boolean | null,
+      codeReviewTriggers?: (string | null)[] | null
+    } | null | null,
+    id?: string | null,
+    name?: string | null,
+    dateCreated?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCommits
+
+`repositories.listCommits`
+
+List a Repository's Commits. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.repositories.listCommits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `repo_id` | `string` | Yes | The repository ID. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    message?: string | null | null,
+    dateCreated?: string | null,
+    pullRequest?: {
+      id?: string | null,
+      title?: string | null | null,
+      message?: string | null | null,
+      dateCreated?: string | null,
+      mergedAt?: string | null | null,
+      status?: merged | open | closed | draft | unknown | string | null | null | null,
+      repository?: {
+        url?: string | null | null,
+        provider?: {
+        } | null,
+        status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+        integrationId?: string | null | null,
+        externalSlug?: string | null | null,
+        externalId?: string | null | null,
+        settings?: {
+          enabledCodeReview?: boolean | null,
+          codeReviewTriggers?: (string | null)[] | null
+        } | null | null,
+        id?: string | null,
+        name?: string | null,
+        dateCreated?: string | null
+      } | null,
+      author?: {
+        identities?: (
+          {
+            id?: string | null,
+            name?: string | null,
+            organization?: {
+              slug?: string | null,
+              name?: string | null
+            } | null,
+            provider?: {
+              id?: string | null,
+              name?: string | null
+            } | null,
+            dateVerified?: string | null,
+            dateSynced?: string | null
+          } | null
+        )[] | null,
+        avatar?: {
+          avatarType?: letter_avatar | upload | gravatar | string | null,
+          avatarUuid?: string | null | null,
+          avatarUrl?: string | null | null
+        } | null,
+        authenticators?: (
+          {
+            id?: string | null,
+            type?: string | null,
+            name?: string | null,
+            dateCreated?: string | null,
+            dateUsed?: string | null | null
+          } | null
+        )[] | null,
+        canReset2fa?: boolean | null,
+        id?: string | null,
+        name?: string | null,
+        username?: string | null,
+        email?: string | null,
+        avatarUrl?: string | null,
+        isActive?: boolean | null,
+        isSuspended?: boolean | null,
+        hasPasswordAuth?: boolean | null,
+        isManaged?: boolean | null,
+        dateJoined?: string | null,
+        lastLogin?: string | null | null,
+        has2fa?: boolean | null,
+        lastActive?: string | null | null,
+        isSuperuser?: boolean | null,
+        isStaff?: boolean | null,
+        experiments?: {
+        } | null,
+        emails?: (
+          {
+            id?: string | null,
+            email?: string | null,
+            is_verified?: boolean | null
+          } | null
+        )[] | null
+      } | {
+        name?: string | null | null,
+        email?: string | null
+      } | {
+      } | null,
+      externalUrl?: string | null | null
+    } | null | null,
+    suspectCommitType?: string | null,
+    repository?: {
+      url?: string | null | null,
+      provider?: {
+      } | null,
+      status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+      integrationId?: string | null | null,
+      externalSlug?: string | null | null,
+      externalId?: string | null | null,
+      settings?: {
+        enabledCodeReview?: boolean | null,
+        codeReviewTriggers?: (string | null)[] | null
+      } | null | null,
+      id?: string | null,
+      name?: string | null,
+      dateCreated?: string | null
+    } | null,
+    author?: {
+      identities?: (
+        {
+        } | null
+      )[] | null,
+      avatar?: {
+      } | null,
+      authenticators?: (
+        {
+        } | null
+      )[] | null,
+      canReset2fa?: boolean | null,
+      id?: string | null,
+      name?: string | null,
+      username?: string | null,
+      email?: string | null,
+      avatarUrl?: string | null,
+      isActive?: boolean | null,
+      isSuspended?: boolean | null,
+      hasPasswordAuth?: boolean | null,
+      isManaged?: boolean | null,
+      dateJoined?: string | null,
+      lastLogin?: string | null | null,
+      has2fa?: boolean | null,
+      lastActive?: string | null | null,
+      isSuperuser?: boolean | null,
+      isStaff?: boolean | null,
+      experiments?: {
+      } | null,
+      emails?: (
+        {
+          id?: string | null,
+          email?: string | null,
+          is_verified?: boolean | null
+        } | null
+      )[] | null
+    } | {
+      name?: string | null | null,
+      email?: string | null
+    } | {
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProject
+
+`repositories.listForProject`
+
+List Repositories Linked to a Project. List all repositories linked to a project. Pass `?includeMappingCount=1` to include the number of code path mappings per repository. Omitting it keeps the query cheaper for callers that only need the list of connections. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.repositories.listForProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `includeMappingCount` | `string` | No | When set to `1`, each row includes a `mappingCount` field with the number of code path mappings for that repository. Omitted by default to keep the response lightweight. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    integrationId?: string | null | null,
+    externalId?: string | null | null,
+    projectId?: string | null,
+    repositoryId?: string | null,
+    repoName?: string | null,
+    source?: string | null,
+    providerKey?: string | null | null,
+    mappingCount?: number | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSettings
+
+`repositories.updateSettings`
+
+Update Settings for Organization Repositories. Update code review settings for one or more repositories in the organization. Provide at least one of `enabledCodeReview` or `codeReviewTriggers`. Token scopes (any one): org:admin, org:integrations, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.repositories.updateSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `repositoryIds` | `number[]` | Yes | List of repository IDs to update settings for. Maximum 1000 repositories. |
+| `enabledCodeReview` | `boolean` | No | Whether code review is enabled for these repositories |
+| `codeReviewTriggers` | `(on_new_commit \| on_ready_for_review)[]` | No | List of triggers for code review |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    url?: string | null | null,
+    provider?: {
+    } | null,
+    status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+    integrationId?: string | null | null,
+    externalSlug?: string | null | null,
+    externalId?: string | null | null,
+    settings?: {
+      enabledCodeReview?: boolean | null,
+      codeReviewTriggers?: (string | null)[] | null
+    } | null | null,
+    id?: string | null,
+    name?: string | null,
+    dateCreated?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

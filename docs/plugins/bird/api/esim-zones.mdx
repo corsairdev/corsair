@@ -1,0 +1,105 @@
+---
+title: "Bird API: Esim Zones"
+sidebarTitle: "Esim Zones"
+description: "Bird API reference for Esim Zones: 2 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`esimZones.get`
+
+Get an eSIM coverage zone.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esimZones.get({ zone_id: 'ezn_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Human-readable zone name. |
+| `revision` | `number \| null` | No | Increments whenever the country list changes. |
+| `type` | `string \| null` | No | Zone breadth: a single country, a multi-country region, or worldwide. |
+| `countries` | `string[] \| null` | No | Countries covered by the zone, as ISO 3166-1 alpha-2 codes. |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`esimZones.list`
+
+List eSIM coverage zones.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esimZones.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `created_at` | No | Field to sort zones by. Only `created_at` is supported. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `include_total` | `boolean` | No | When true, the response includes a `total` field with the total number of items matching the request's filters across all pages. |
+| `country` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Zones, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+| `total` | `number \| null \| null` | No | Total number of items matching the request's filters across all pages. Present only when `include_total=true` was passed, and omitted otherwise. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  revision?: number | null,
+  type?: string | null,
+  countries?: string[] | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

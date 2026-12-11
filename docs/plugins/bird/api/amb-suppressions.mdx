@@ -1,0 +1,210 @@
+---
+title: "Bird API: Amb Suppressions"
+sidebarTitle: "Amb Suppressions"
+description: "Bird API reference for Amb Suppressions: 4 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`ambSuppressions.create`
+
+Create an Apple Messages for Business suppression.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.ambSuppressions.create({ address: '+15551234567', address_type: 'phone_number' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `business_account_id` | `string` | No | — |
+| `address` | `string` | Yes | The customer to stop messaging: a phone number in E.164 format with a leading plus sign, or the exact opaque identifier Apple supplied. `address_type` says which. |
+| `address_type` | `phone_number \| opaque_user_id` | Yes | What kind of value `address` holds. - `phone_number` means `address` is the customer's phone number. Apple's CloseSession event carries a phone number rather than an opaque identifier, so a suppression opened by a close on a conversation identified by phone number takes this kind. - `opaque_user_id` means `address` is the opaque identifier Apple assigns to the customer's conversation with the business, stable across a close and a later re-initiation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `business_account_id` | `string \| null \| null` | No | The business account this stops. Null when it stops the address for every account in the workspace. A workspace-wide suppression covers the same address everywhere; it does not link the different opaque identifiers one person holds with different accounts. |
+| `address` | `string \| null` | No | The customer: a phone number in E.164 format, or the exact opaque identifier Apple supplied. `address_type` says which. |
+| `address_type` | `string \| null` | No | What kind of value `address` holds. - `phone_number` means `address` is the customer's phone number. Apple's CloseSession event carries a phone number rather than an opaque identifier, so a suppression opened by a close on a conversation identified by phone number takes this kind. - `opaque_user_id` means `address` is the opaque identifier Apple assigns to the customer's conversation with the business, stable across a close and a later re-initiation. |
+| `reason` | `string \| null` | No | Why messages are stopped. `manual` means your workspace added it through this API or the dashboard. `opted_out` means the customer or Apple signaled they should not be contacted, such as a close of the conversation. This list grows over time, so treat an unknown value as informational rather than rejecting the record. |
+| `origin` | `string \| null` | No | How the suppression came to exist: - `user`: someone acting in the dashboard. - `api_key`: an API call. - `close_session`: Apple reporting that the customer closed the conversation. - `gone`: Apple refusing a send because the customer had closed the conversation. `user` and `api_key` are the manual suppressions, the ones you can end. The two closes are the customer's own statement and end when they return. A customer declining or opting out of invitations by phone number is recorded as a preference rather than here. |
+| `applies_to` | `string \| null` | No | What this stops. `all` stops every outbound path to the address: operator and automated replies, API sends, typing indicators and invitations. `invitations` stops invitations to the phone number and leaves an open conversation reachable. Treat unrecognized values as stopping everything. |
+| `blocking` | `boolean \| null` | No | Whether this is stopping messages right now; `applies_to` says what it stops. Always true in a list, which carries only the suppressions in force; false when you fetch one by ID that has since ended, which is also when `ended_at` is set. |
+| `source_message_id` | `string \| null \| null` | No | The outbound message Apple refused because the customer had closed the conversation, when that is what opened this. Null for a close Apple reported and for a manual suppression. |
+| `source_event_id` | `string \| null \| null` | No | The conversation event recording the close Apple reported, when that is what opened this. Null for a refused send and for a manual suppression. |
+| `effective_at` | `string \| null` | No | When the customer closed the conversation, as reported by Apple; when Apple refused a send because the conversation was closed; or when a manual suppression was added. This is what orders the list, and it can differ from `created_at`: earlier when a close reached us late, later when the customer closed the conversation again while this was in force, which moves it to that later close. |
+| `created_at` | `string \| null` | No | When we recorded it. |
+| `last_asserted_at` | `string \| null` | No | When we last recorded this suppression being stated. Later than `created_at` when it was stated again while already in force: your workspace adding it again, or the customer closing the conversation again. A repeat adds no new record. |
+| `ended_at` | `string \| null \| null` | No | When this stopped applying. Null while it is still stopping messages. |
+| `ended_reason` | `string \| null \| null` | No | What ended it: - `user`: someone acting in the dashboard. - `api_key`: an API call. - `reinitiated`: the customer returning to the conversation they had closed. A user or an API call can end a `manual` suppression and nothing else; a close is the customer's own statement and ends when they return. Null while the suppression is in force. |
+| `ended_effective_at` | `string \| null \| null` | No | When the customer returned to the conversation, as reported by Apple, or when your workspace ended it. Null while it is still stopping messages. |
+| `source_end_message_id` | `string \| null \| null` | No | The message the customer returned with, when there was one. Null while it is still stopping messages, and when something other than a customer message ended it: your workspace ending it, or the customer returning by accepting an invitation. |
+
+
+
+---
+
+## delete
+
+`ambSuppressions.delete`
+
+End an Apple Messages for Business suppression.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.ambSuppressions.delete({ suppression_id: 'asp_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppression_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`ambSuppressions.get`
+
+Get an Apple Messages for Business suppression.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambSuppressions.get({ suppression_id: 'asp_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppression_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `business_account_id` | `string \| null \| null` | No | The business account this stops. Null when it stops the address for every account in the workspace. A workspace-wide suppression covers the same address everywhere; it does not link the different opaque identifiers one person holds with different accounts. |
+| `address` | `string \| null` | No | The customer: a phone number in E.164 format, or the exact opaque identifier Apple supplied. `address_type` says which. |
+| `address_type` | `string \| null` | No | What kind of value `address` holds. - `phone_number` means `address` is the customer's phone number. Apple's CloseSession event carries a phone number rather than an opaque identifier, so a suppression opened by a close on a conversation identified by phone number takes this kind. - `opaque_user_id` means `address` is the opaque identifier Apple assigns to the customer's conversation with the business, stable across a close and a later re-initiation. |
+| `reason` | `string \| null` | No | Why messages are stopped. `manual` means your workspace added it through this API or the dashboard. `opted_out` means the customer or Apple signaled they should not be contacted, such as a close of the conversation. This list grows over time, so treat an unknown value as informational rather than rejecting the record. |
+| `origin` | `string \| null` | No | How the suppression came to exist: - `user`: someone acting in the dashboard. - `api_key`: an API call. - `close_session`: Apple reporting that the customer closed the conversation. - `gone`: Apple refusing a send because the customer had closed the conversation. `user` and `api_key` are the manual suppressions, the ones you can end. The two closes are the customer's own statement and end when they return. A customer declining or opting out of invitations by phone number is recorded as a preference rather than here. |
+| `applies_to` | `string \| null` | No | What this stops. `all` stops every outbound path to the address: operator and automated replies, API sends, typing indicators and invitations. `invitations` stops invitations to the phone number and leaves an open conversation reachable. Treat unrecognized values as stopping everything. |
+| `blocking` | `boolean \| null` | No | Whether this is stopping messages right now; `applies_to` says what it stops. Always true in a list, which carries only the suppressions in force; false when you fetch one by ID that has since ended, which is also when `ended_at` is set. |
+| `source_message_id` | `string \| null \| null` | No | The outbound message Apple refused because the customer had closed the conversation, when that is what opened this. Null for a close Apple reported and for a manual suppression. |
+| `source_event_id` | `string \| null \| null` | No | The conversation event recording the close Apple reported, when that is what opened this. Null for a refused send and for a manual suppression. |
+| `effective_at` | `string \| null` | No | When the customer closed the conversation, as reported by Apple; when Apple refused a send because the conversation was closed; or when a manual suppression was added. This is what orders the list, and it can differ from `created_at`: earlier when a close reached us late, later when the customer closed the conversation again while this was in force, which moves it to that later close. |
+| `created_at` | `string \| null` | No | When we recorded it. |
+| `last_asserted_at` | `string \| null` | No | When we last recorded this suppression being stated. Later than `created_at` when it was stated again while already in force: your workspace adding it again, or the customer closing the conversation again. A repeat adds no new record. |
+| `ended_at` | `string \| null \| null` | No | When this stopped applying. Null while it is still stopping messages. |
+| `ended_reason` | `string \| null \| null` | No | What ended it: - `user`: someone acting in the dashboard. - `api_key`: an API call. - `reinitiated`: the customer returning to the conversation they had closed. A user or an API call can end a `manual` suppression and nothing else; a close is the customer's own statement and ends when they return. Null while the suppression is in force. |
+| `ended_effective_at` | `string \| null \| null` | No | When the customer returned to the conversation, as reported by Apple, or when your workspace ended it. Null while it is still stopping messages. |
+| `source_end_message_id` | `string \| null \| null` | No | The message the customer returned with, when there was one. Null while it is still stopping messages, and when something other than a customer message ended it: your workspace ending it, or the customer returning by accepting an invitation. |
+
+
+
+---
+
+## list
+
+`ambSuppressions.list`
+
+List Apple Messages for Business suppressions.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambSuppressions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_account_id` | `string` | No | — |
+| `address` | `string` | No | Return only suppressions for this exact address: a complete phone number, which is normalized to E.164 first, or an opaque identifier exactly as Apple supplied it. Prefix matching is unsupported, so a partial value returns an empty page. |
+| `address_type` | `phone_number \| opaque_user_id` | No | What kind of value `address` holds. - `phone_number` means `address` is the customer's phone number. Apple's CloseSession event carries a phone number rather than an opaque identifier, so a suppression opened by a close on a conversation identified by phone number takes this kind. - `opaque_user_id` means `address` is the opaque identifier Apple assigns to the customer's conversation with the business, stable across a close and a later re-initiation. |
+| `reason` | `manual \| opted_out` | No | — |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of suppressions in force, most recent first by `effective_at`. Ended suppressions are left out; fetch one by ID to read it. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  business_account_id?: string | null | null,
+  address?: string | null,
+  address_type?: string | null,
+  reason?: string | null,
+  origin?: string | null,
+  applies_to?: string | null,
+  blocking?: boolean | null,
+  source_message_id?: string | null | null,
+  source_event_id?: string | null | null,
+  effective_at?: string | null,
+  created_at?: string | null,
+  last_asserted_at?: string | null,
+  ended_at?: string | null | null,
+  ended_reason?: string | null | null,
+  ended_effective_at?: string | null | null,
+  source_end_message_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

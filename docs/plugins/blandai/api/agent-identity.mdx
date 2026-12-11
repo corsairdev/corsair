@@ -1,0 +1,338 @@
+---
+title: "Bland AI API: Agent Identity"
+sidebarTitle: "Agent Identity"
+description: "Bland AI API reference for Agent Identity: 5 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadContactCard
+
+`agentIdentity.downloadContactCard`
+
+Download the agent's contact card as a vCard file. Returns the contact card as a vCard file.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentIdentity.downloadContactCard({ agent_id: 'ec74c83e-5370-450b-9aa0-59757ec25a81' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`agentIdentity.get`
+
+Read the agent's branded contact card and its delivery settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentIdentity.get({ agent_id: 'ec74c83e-5370-450b-9aa0-59757ec25a81' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  agent_id?: string | null,
+  display_name?: string | null,
+  tagline?: string | null,
+  support_email?: string | null,
+  website?: string | null,
+  address?: string | null,
+  logo_file_id?: string | null | null,
+  vcf_file_id?: string | null | null,
+  vcf_delivery_enabled?: boolean | null,
+  rcs_enabled?: boolean | null,
+  bcid_enabled?: boolean | null,
+  bcid_status?: string | null,
+  bcid_submission?: {
+  } | null | null,
+  phone_numbers?: string[] | null,
+  logo_url?: string | null | null,
+  vcf_url?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTestContactCard
+
+`agentIdentity.sendTestContactCard`
+
+Send the agent's contact card to one number to check how it arrives. Sends the contact card to one phone number as a real message, billed like any outbound message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agentIdentity.sendTestContactCard({ agent_id: 'ec74c83e-5370-450b-9aa0-59757ec25a81', to: '+14155550100', channel: 'sms' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `to` | `string` | Yes | Destination number in E.164, for example `+15550000000`. Anything that does not normalize to E.164 returns `400 BAD_REQUEST`. |
+| `channel` | `string` | Yes | One of `sms`, `imessage`, or `rcs`. Any other value returns `400 BAD_REQUEST` listing the accepted values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. Returns `402 PAYMENT_REQUIRED` when the organization's balance will not cover a message. Returns `409` when the channel cannot carry the card, with `error` set to `NO_BOUND_NUMBER`, `NO_RCS_SENDER`, `RCS_SENDER_NOT_READY`, or `IMESSAGE_NOT_CONFIGURED`. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  channel?: string | null,
+  to?: string | null,
+  from?: string | null,
+  delivered_via?: string | null,
+  message_sid?: string | null | null,
+  note?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`agentIdentity.update`
+
+Change the agent's contact card fields and delivery settings. Marked destructive (X24): `vcf_delivery_enabled` sends the contact card to callers automatically, like agentIdentity.sendTestContactCard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agentIdentity.update({ agent_id: 'ec74c83e-5370-450b-9aa0-59757ec25a81' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `display_name` | `string` | No | The name shown to the recipient. At most 80 characters, and it cannot be set to an empty value once you send the key. |
+| `tagline` | `string` | No | Short line describing the agent. At most 140 characters. |
+| `support_email` | `string` | No | Contact email. At most 254 characters and must be a valid address. |
+| `website` | `string` | No | Website. At most 2048 characters and must be a valid `http` or `https` URL. |
+| `address` | `string` | No | Postal address. At most 300 characters. |
+| `vcf_delivery_enabled` | `boolean` | No | Whether to deliver the contact card automatically. |
+| `rcs_enabled` | `boolean` | No | Whether rich messaging is allowed for this agent. |
+| `bcid_enabled` | `boolean` | No | Whether verified caller display is switched on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated identity. See [Get Agent Identity](https://docs.bland.ai/api-v2/get/agents-id-identity) for every field. |
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. Validation failures return `400 BAD_REQUEST` with a message naming the field. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  agent_id?: string | null,
+  display_name?: string | null,
+  tagline?: string | null,
+  support_email?: string | null,
+  website?: string | null,
+  address?: string | null,
+  logo_file_id?: any | null | null,
+  vcf_file_id?: string | null,
+  vcf_delivery_enabled?: boolean | null,
+  rcs_enabled?: boolean | null,
+  bcid_enabled?: boolean | null,
+  bcid_status?: string | null,
+  bcid_submission?: any | null | null,
+  phone_numbers?: any[] | null,
+  logo_url?: any | null | null,
+  vcf_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadLogo
+
+`agentIdentity.uploadLogo`
+
+Upload the logo shown on the agent's contact card.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agentIdentity.uploadLogo({
+	agent_id: 'ec74c83e-5370-450b-9aa0-59757ec25a81',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `file` | `string \| object \| custom` | Yes | The logo image. PNG or JPEG only, at most 2 MB, one file per request. A request with no file returns `400 BAD_REQUEST`, and any other image type is rejected with `Logo must be a PNG or JPEG image`. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated identity. See [Get Agent Identity](https://docs.bland.ai/api-v2/get/agents-id-identity) for every field. |
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  agent_id?: string | null,
+  display_name?: string | null,
+  tagline?: string | null,
+  support_email?: string | null,
+  website?: string | null,
+  address?: string | null,
+  logo_file_id?: string | null,
+  vcf_file_id?: string | null,
+  vcf_delivery_enabled?: boolean | null,
+  rcs_enabled?: boolean | null,
+  bcid_enabled?: boolean | null,
+  bcid_status?: string | null,
+  bcid_submission?: any | null | null,
+  phone_numbers?: any[] | null,
+  logo_url?: string | null,
+  vcf_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

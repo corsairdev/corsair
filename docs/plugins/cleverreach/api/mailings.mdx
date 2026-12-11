@@ -1,0 +1,608 @@
+---
+title: "CleverReach API: Mailings"
+sidebarTitle: "Mailings"
+description: "CleverReach API reference for Mailings: 14 `cleverreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CleverReach API reference](/plugins/cleverreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mailings.create`
+
+Creates a draft mailing: `name`, `subject`, `sender_name` and `sender_email` are required; `content` holds the type (html, text or html/text) and bodies, `receivers` the group IDs or a filter ID, and `settings` the editor and tracking options. It doesn't send.
+
+**Risk:** `write`
+
+```ts
+await corsair.cleverreach.api.mailings.create({
+	name: 'my internal name',
+	subject: 'subject line',
+	sender_name: 'Bruce Wayne (Wayne corp.)',
+	sender_email: 'bruce.wayne@gotham.com',
+	content: { type: 'html/text', html: '<html><body>The two faces of Harvey Dent</body></html>', text: 'The two faces of Harvey Dent' },
+	receivers: {
+		groups: ['1939'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | internal name of the mailing |
+| `subject` | `string` | Yes | subject of the mail |
+| `sender_name` | `string` | Yes | name of the sender |
+| `sender_email` | `string` | Yes | sender email |
+| `content` | `object` | No | definition object for mail content (see example) |
+| `receivers` | `object` | No | definition object for receivers (see example) |
+| `settings` | `object` | No | definition object for settings (see example) |
+| `tags` | `string[]` | No | tags for the mail |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="receivers full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `success` | `any \| null` | No | — |
+
+
+
+---
+
+## createTemplate
+
+`mailings.createTemplate`
+
+Creates a mailing template from `name` and `html`, with optional `tags`.
+
+**Risk:** `write`
+
+```ts
+await corsair.cleverreach.api.mailings.createTemplate({ name: 'Batnews template', html: '<html><body><h1>Batnews</h1></body></html>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | internal name of the template |
+| `html` | `string` | Yes | html code of the template |
+| `tags` | `string[]` | No | tags for the template |
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteChannel
+
+`mailings.deleteChannel`
+
+Deletes a mailing channel (category). It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.mailings.deleteChannel({ id: '512' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`mailings.get`
+
+Returns one mailing by ID: name, subject, sender, HTML and text bodies, groups, tags, and its created, changed, scheduled and sent times.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.mailings.get({ id: '9481523' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | mailing id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body_html` | `any \| null` | No | — |
+| `body_text` | `any \| null` | No | — |
+| `category_id` | `any \| null` | No | — |
+| `external_id` | `any \| null` | No | — |
+| `finished` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `is_campaign` | `any \| null` | No | — |
+| `is_dynamic` | `any \| null` | No | — |
+| `is_fixed` | `any \| null` | No | — |
+| `is_html` | `any \| null` | No | — |
+| `is_mailing` | `any \| null` | No | — |
+| `is_splittest` | `any \| null` | No | — |
+| `is_text` | `any \| null` | No | — |
+| `is_trackable` | `any \| null` | No | — |
+| `last_changed` | `any \| null` | No | — |
+| `last_version_id` | `any \| null` | No | — |
+| `m_type` | `any \| null` | No | — |
+| `mailing_groups` | `object \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `position` | `any \| null` | No | — |
+| `ready` | `any \| null` | No | — |
+| `send_on` | `any \| null` | No | — |
+| `sender_email` | `any \| null` | No | — |
+| `sender_name` | `any \| null` | No | — |
+| `stamp` | `any \| null` | No | — |
+| `started` | `any \| null` | No | — |
+| `subject` | `any \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+| `type_name` | `any \| null` | No | — |
+| `unsubscribe_link` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mailing_groups full type">
+
+```text
+{
+  group_ids?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChannel
+
+`mailings.getChannel`
+
+Returns one mailing channel (category) by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.mailings.getChannel({ id: '512' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+
+
+
+---
+
+## getRandomReceiver
+
+`mailings.getRandomReceiver`
+
+Returns one random receiver from a mailing's recipients, for a preview with real data.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.mailings.getRandomReceiver({ id: '9481523' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | mailing id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activated` | `any \| null` | No | — |
+| `active` | `any \| null` | No | — |
+| `attributes` | `any \| null` | No | — |
+| `bounced` | `any \| null` | No | — |
+| `click_rate` | `any \| null` | No | — |
+| `conversion_rate` | `any \| null` | No | — |
+| `deactivated` | `any \| null` | No | — |
+| `email` | `any \| null` | No | — |
+| `global_attributes` | `any \| null` | No | — |
+| `group_id` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `imported` | `any \| null` | No | — |
+| `last_client` | `any \| null` | No | — |
+| `last_ip` | `any \| null` | No | — |
+| `last_location` | `any \| null` | No | — |
+| `open_rate` | `any \| null` | No | — |
+| `points` | `any \| null` | No | — |
+| `registered` | `any \| null` | No | — |
+| `source` | `any \| null` | No | — |
+| `stars` | `any \| null` | No | — |
+| `tags` | `any \| null` | No | — |
+
+
+
+---
+
+## list
+
+`mailings.list`
+
+Lists mailings by `state` (all, finished, draft, waiting, running, automation); `start` and `end` filter by the time that fits the state (finished, created, scheduled or started), `channel_id` by channel, and `omit_body` leaves out the HTML and text.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.mailings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | number of items (max 1000; max 100 when state is not 'all') |
+| `state` | `all \| finished \| draft \| waiting \| running \| automation` | No | state of mailing |
+| `channel_id` | `string` | No | (optional): if specified, it will only return matching results |
+| `start` | `number` | No | (optional) Filter by start time (see note) |
+| `end` | `number` | No | (optional) Filter by end time (see note) |
+| `page` | `number` | No | (optional) page number, 0-based; only effective when state is not 'all' |
+| `omit_body` | `boolean` | No | (optional) skip loading body_html and body_text - both fields remain present in the response but as empty strings; use when only listing/meta fields are needed |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  body_html?: any | null,
+  body_text?: any | null,
+  category_id?: any | null,
+  external_id?: any | null,
+  finished?: any | null,
+  id?: any | null,
+  is_campaign?: any | null,
+  is_dynamic?: any | null,
+  is_fixed?: any | null,
+  is_html?: any | null,
+  is_mailing?: any | null,
+  is_splittest?: any | null,
+  is_text?: any | null,
+  is_trackable?: any | null,
+  last_changed?: any | null,
+  last_version_id?: any | null,
+  m_type?: any | null,
+  mailing_groups?: {
+    group_ids?: any[] | null
+  } | null,
+  name?: any | null,
+  position?: any | null,
+  ready?: any | null,
+  send_on?: any | null,
+  sender_email?: any | null,
+  sender_name?: any | null,
+  stamp?: any | null,
+  started?: any | null,
+  subject?: any | null,
+  tags?: any[] | null,
+  type_name?: any | null,
+  unsubscribe_link?: any | null
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAgencyTemplates
+
+`mailings.listAgencyTemplates`
+
+Lists the templates the account's agency shares, with their categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.mailings.listAgencyTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `any \| null` | No | — |
+| `templates` | `any \| null` | No | — |
+
+
+
+---
+
+## listChannels
+
+`mailings.listChannels`
+
+Lists the account's mailing channels (categories that group mailings, used by mailings.list `channel_id`).
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.mailings.listChannels({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: any | null,
+  name?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLinks
+
+`mailings.listLinks`
+
+Lists the links in a mailing with their IDs, for click reports (reports.listReceivers with `linkid`).
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.mailings.listLinks({ id: '9481523' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | mailing id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  blocked?: any | null,
+  comment?: any | null,
+  created?: any | null,
+  display_name?: any | null,
+  id?: any | null,
+  link?: any | null,
+  mailings_id?: any | null,
+  name?: any | null,
+  preview_url?: any | null,
+  url?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOrders
+
+`mailings.listOrders`
+
+Lists the orders attributed to a mailing (conversion tracking).
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.mailings.listOrders({ id: '9481523' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Report/MailingID |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listUserTemplates
+
+`mailings.listUserTemplates`
+
+Lists the account's own mailing templates, with their categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.mailings.listUserTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `any \| null` | No | — |
+| `templates` | `any \| null` | No | — |
+
+
+
+---
+
+## sendPreview
+
+`mailings.sendPreview`
+
+Sends a preview of a mailing to `receivers`, which must be email addresses of users of this CleverReach account; `previewText` is added to the subject (" - PREVIEW" if left out).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.mailings.sendPreview({
+	id: '9481523',
+	receivers: ['bruce.wayne@gotham.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the mailing |
+| `receivers` | `string[]` | Yes | emails of receivers |
+| `previewText` | `string` | No | text to be added to the subject |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## update
+
+`mailings.update`
+
+Changes a mailing's name, subject, sender, content, receivers or settings. The content sent replaces the old one, which isn't kept.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.mailings.update({ id: '9481523', subject: 'The two faces of Harvey Dent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the mailing |
+| `name` | `string` | No | internal name of the mailing |
+| `subject` | `string` | No | subject of the mail |
+| `sender_name` | `string` | No | name of the sender |
+| `sender_email` | `string` | No | sender email |
+| `content` | `object` | No | definition object for mail content (see example) |
+| `receivers` | `object` | No | definition object for receivers (see example) |
+| `settings` | `object` | No | definition object for settings (see example) |
+| `tags` | `string[]` | No | tags for the mail |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="receivers full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `success` | `any \| null` | No | — |
+
+
+
+---
+

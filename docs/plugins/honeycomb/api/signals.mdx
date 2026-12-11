@@ -1,0 +1,365 @@
+---
+title: "Honeycomb API: Signals"
+sidebarTitle: "Signals"
+description: "Honeycomb API reference for Signals: 5 `honeycomb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeycomb API reference](/plugins/honeycomb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`signals.get`
+
+Get a Signal (GET /1/signals/&#123;signalId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.signals.get({ signalId: 'sgTDR3YCrx7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signalId` | `string` | Yes | The unique identifier (ID) of a Signal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier (ID) of the Signal. |
+| `service_name` | `string \| null` | No | The name of the service the Signal monitors. |
+| `dataset_slug` | `string \| null` | No | The slug of the dataset the Signal's service reports to. |
+| `environment_slug` | `string \| null` | No | The slug of the environment the Signal belongs to. |
+| `measured_signal` | `string \| null` | No | The kind of measurement the Signal is trained on. |
+| `enabled` | `boolean \| null` | No | Whether the Signal is currently enabled. Disabled Signals do not fire. |
+| `status` | `string \| null` | No | The lifecycle status of the Signal. |
+| `sensitivity` | `string \| null \| null` | No | How far a measurement must deviate from the trained normal band before the Signal fires. Always `null` for `presence` Signals, and `null` for any Signal that has not yet trained. |
+| `auto_investigate` | `boolean \| null` | No | When `true`, Honeycomb will automatically start an investigation when this Signal fires. |
+| `currently_anomalous` | `boolean \| null` | No | Whether the Signal is currently in an anomalous state. |
+| `last_anomaly_started_at` | `number \| null \| null` | No | The start time of the most recent anomaly, in seconds since UNIX epoch. `null` when the Signal has never been anomalous. |
+| `last_anomaly_ended_at` | `number \| null \| null` | No | The end time of the most recent anomaly, in seconds since UNIX epoch. `null` when no anomaly has ended yet, or the Signal is currently anomalous. |
+| `created_at` | `string \| null` | No | The ISO8601-formatted time when the Signal was created. |
+| `updated_at` | `string \| null` | No | The ISO8601-formatted time when the Signal was last updated. |
+| `recipients` | `object[] \| null` | No | The Recipients notified when this Signal fires. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  target?: string | null,
+  details?: {
+    pagerduty_severity?: string | null,
+    variables?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    muted?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## historicalAnomalies.list
+
+`signals.historicalAnomalies.list`
+
+List Historical Anomalies.
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.signals.historicalAnomalies.list({ signalId: 'sgTDR3YCrx7', start_time: 1764547200, end_time: 1764550800 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signalId` | `string` | Yes | The unique identifier (ID) of a Signal. |
+| `start_time` | `number` | Yes | Start of the query window, in seconds since UNIX epoch. |
+| `end_time` | `number` | Yes | End of the query window, in seconds since UNIX epoch. Must be after `start_time` and within 30 days of it. |
+| `pageAfter` | `string` | No | The string value of the `next` attribute from a previous result page. The cursor value must be empty or omitted for the first request of a cursor-paginated query. |
+| `pageSize` | `number` | No | The number of entries to include per response. Maximum value is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `historical_anomalies` | `object[] \| null` | No | The anomalies in this page, most recent first. |
+| `links` | `object \| null` | No | Links to iterate through the pages of results. |
+
+<AccordionGroup>
+<Accordion title="historical_anomalies full type">
+
+```text
+{
+  id?: string | null,
+  started_at?: number | null,
+  ended_at?: number | null,
+  measurement?: number | null,
+  normal_range?: {
+    lower?: number | null,
+    upper?: number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`signals.list`
+
+List All Signals (GET /1/signals).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.signals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageAfter` | `string` | No | The string value of the `next` attribute from a previous result page. The cursor value must be empty or omitted for the first request of a cursor-paginated query. |
+| `pageSize` | `number` | No | The number of entries to include per response. Maximum value is 100. |
+| `service_name` | `string` | No | Restrict results to Signals for a single service. |
+| `dataset_slug` | `string` | No | Restrict results to Signals in a single dataset. |
+| `measured_signal` | `error_rate \| presence` | No | The kind of measurement the Signal is trained on. - `error_rate`: The fraction of erroring requests for the service. - `presence`: Whether the service is producing spans. |
+| `status` | `onboarding \| normal \| anomalous \| ineligible \| off` | No | Restrict results to Signals in the given status. When `status` is provided, it takes precedence over `currently_anomalous`. |
+| `currently_anomalous` | `boolean` | No | When `true`, only return Signals that are currently in an anomalous state. This parameter is ignored when `status` is provided (use `status=anomalous` instead). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signals` | `object[] \| null` | No | The Signals in this page. |
+| `links` | `object \| null` | No | Links to iterate through the pages of results. |
+
+<AccordionGroup>
+<Accordion title="signals full type">
+
+```text
+{
+  id?: string | null,
+  service_name?: string | null,
+  dataset_slug?: string | null,
+  environment_slug?: string | null,
+  measured_signal?: string | null,
+  enabled?: boolean | null,
+  status?: string | null,
+  sensitivity?: string | null | null,
+  auto_investigate?: boolean | null,
+  currently_anomalous?: boolean | null,
+  last_anomaly_started_at?: number | null | null,
+  last_anomaly_ended_at?: number | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recipientAssignments.create
+
+`signals.recipientAssignments.create`
+
+Assign Recipients in Bulk.
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.signals.recipientAssignments.create({
+	selector: {
+		signal_ids: ['sgTDR3YCrx7'],
+	},
+	recipients: [{ id: 'hcxik_01jbr4k2m7n8p9q0r1s2t3v4wx' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selector` | `object` | Yes | Chooses which Signals to act on. |
+| `recipients` | `object[]` | Yes | The Recipients to assign to every selected Signal. Each must be referenced by its `id` from the [Recipients API](/api/recipients/). |
+
+<AccordionGroup>
+<Accordion title="selector full type">
+
+```text
+{
+  signal_ids: string[]
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id: string,
+  details?: {
+    pagerduty_severity?: critical | error | warning | info,
+    muted?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `string[] \| null` | No | The Signals whose Recipient set was updated. |
+| `unchanged` | `string[] \| null` | No | The Signals that already had every requested Recipient. |
+| `failed` | `object[] \| null` | No | The Signals that were not updated, each with the reason. |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  signal_id?: string | null,
+  code?: string | null,
+  detail?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`signals.replace`
+
+Update a Signal (PUT /1/signals/&#123;signalId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.signals.replace({ signalId: 'sgTDR3YCrx7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signalId` | `string` | Yes | The unique identifier (ID) of a Signal. |
+| `enabled` | `boolean` | No | Turn the Signal on (`true`) or off (`false`). |
+| `sensitivity` | `low \| medium \| high` | No | Set the sensitivity bucket for `error_rate` Signals. Cannot be set on `presence` Signals or on Signals that have not yet trained. |
+| `recipients` | `object[]` | No | Replace the Signal's Recipient set with the given list. An empty array clears all Recipients. Each Recipient must be referenced by its `id` from the [Recipients API](/api/recipients/). Requires the **Manage Recipients** permission in addition to **Manage Signals**. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  id: string,
+  details?: {
+    pagerduty_severity?: critical | error | warning | info,
+    muted?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier (ID) of the Signal. |
+| `service_name` | `string \| null` | No | The name of the service the Signal monitors. |
+| `dataset_slug` | `string \| null` | No | The slug of the dataset the Signal's service reports to. |
+| `environment_slug` | `string \| null` | No | The slug of the environment the Signal belongs to. |
+| `measured_signal` | `string \| null` | No | The kind of measurement the Signal is trained on. |
+| `enabled` | `boolean \| null` | No | Whether the Signal is currently enabled. Disabled Signals do not fire. |
+| `status` | `string \| null` | No | The lifecycle status of the Signal. |
+| `sensitivity` | `string \| null \| null` | No | How far a measurement must deviate from the trained normal band before the Signal fires. Always `null` for `presence` Signals, and `null` for any Signal that has not yet trained. |
+| `auto_investigate` | `boolean \| null` | No | When `true`, Honeycomb will automatically start an investigation when this Signal fires. |
+| `currently_anomalous` | `boolean \| null` | No | Whether the Signal is currently in an anomalous state. |
+| `last_anomaly_started_at` | `number \| null \| null` | No | The start time of the most recent anomaly, in seconds since UNIX epoch. `null` when the Signal has never been anomalous. |
+| `last_anomaly_ended_at` | `number \| null \| null` | No | The end time of the most recent anomaly, in seconds since UNIX epoch. `null` when no anomaly has ended yet, or the Signal is currently anomalous. |
+| `created_at` | `string \| null` | No | The ISO8601-formatted time when the Signal was created. |
+| `updated_at` | `string \| null` | No | The ISO8601-formatted time when the Signal was last updated. |
+| `recipients` | `object[] \| null` | No | The Recipients notified when this Signal fires. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  target?: string | null,
+  details?: {
+    pagerduty_severity?: string | null,
+    variables?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    muted?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

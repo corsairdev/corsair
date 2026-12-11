@@ -1,0 +1,211 @@
+---
+title: "DeepL API: Text"
+sidebarTitle: "Text"
+description: "DeepL API reference for Text: 3 `deepl.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DeepL API reference](/plugins/deepl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## correct
+
+`text.correct`
+
+Fix spelling and grammar errors in one or more texts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepl.api.text.correct({
+	text: ['Hallo Welt!'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string[]` | Yes | Text to be corrected. Only UTF-8-encoded plain text is supported. Corrections are returned in the same order as they are requested. |
+| `target_lang` | `de \| en \| en-GB \| en-US \| es \| fr \| it \| ja \| ko \| pt \| pt-BR \| pt-PT \| zh \| zh-Hans` | No | The language for the text improvement. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `improvements` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="improvements full type">
+
+```text
+{
+  detected_source_language?: string | null,
+  target_language?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rephrase
+
+`text.rephrase`
+
+Rewrite one or more texts to improve fluency and readability, optionally targeting a specific writing style or tone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepl.api.text.rephrase({
+	text: ['Hallo Welt!'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string[]` | Yes | Text to be improved. Only UTF-8-encoded plain text is supported. Improvements are returned in the same order as they are requested. |
+| `target_lang` | `de \| en \| en-GB \| en-US \| es \| fr \| it \| ja \| ko \| pt \| pt-BR \| pt-PT \| zh \| zh-Hans` | No | The language for the text improvement. |
+| `writing_style` | `academic \| business \| casual \| default \| simple \| prefer_academic \| prefer_business \| prefer_casual \| prefer_simple` | No | Specify a style to rephrase your text in a way that fits your audience and goals. The `prefer_` prefix allows falling back to the default style if the language does not yet support styles. |
+| `tone` | `confident \| default \| diplomatic \| enthusiastic \| friendly \| prefer_confident \| prefer_diplomatic \| prefer_enthusiastic \| prefer_friendly` | No | Specify the desired tone for your text. The `prefer_` prefix allows falling back to the default tone if the language does not yet support tones. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `improvements` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="improvements full type">
+
+```text
+{
+  detected_source_language?: string | null,
+  target_language?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translate
+
+`text.translate`
+
+Translate one or more text strings into a target language.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepl.api.text.translate({
+	text: ['Hallo Welt!'],
+	target_lang: 'EN',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `X-DeepL-Reporting-Tag` | `string` | No | An optional custom reporting tag used to attribute this request's usage to a team, project, customer, or other category of your choosing. Values are limited to 100 characters. See [How to use custom reporting tags](/docs/learning-how-tos/examples-and-guides/how-to-use-custom-reporting-tags) for validation rules, naming guidance, and how to retrieve usage by tag. |
+| `text` | `string[]` | Yes | Text to be translated. Only UTF-8-encoded plain text is supported. The parameter may be specified many times in a single request, within the request size limit (128KiB). Translations are returned in the same order as they are requested. Each text in the array is translated independently — texts do not share context with each other. |
+| `source_lang` | `string` | No | Language of the text to be translated. If this parameter is omitted, the API will attempt to detect the language of the text and translate it. For the full list of supported source languages, see [supported languages](https://developers.deepl.com/docs/getting-started/supported-languages) or query the [`GET /v3/languages` endpoint](https://developers.deepl.com/docs/languages/using-the-languages-api). |
+| `target_lang` | `string` | Yes | The language into which the text should be translated. For the full list of supported target languages, see [supported languages](https://developers.deepl.com/docs/getting-started/supported-languages) or query the [`GET /v3/languages` endpoint](https://developers.deepl.com/docs/languages/using-the-languages-api). |
+| `context` | `string` | No | Additional context that can influence a translation but is not translated itself. Characters included in the `context` parameter will not be counted toward billing. |
+| `show_billed_characters` | `boolean` | No | When true, the response will include the billed_characters parameter, giving the number of characters from the request that will be counted by DeepL for billing purposes. |
+| `split_sentences` | `0 \| 1 \| nonewlines` | No | Sets whether the translation engine should first split the input into sentences. Possible values are: * 0 - no splitting at all, whole input is treated as one sentence * 1 (default when tag_handling is not set to html) - splits on punctuation and on newlines * nonewlines (default when tag_handling=html) - splits on punctuation only, ignoring newlines |
+| `preserve_formatting` | `boolean` | No | Sets whether the translation engine should respect the original formatting, even if it would usually correct some aspects. |
+| `formality` | `default \| more \| less \| prefer_more \| prefer_less` | No | Sets whether the translated text should lean towards formal or informal language. This feature is only available for certain target languages. Setting this parameter with a target language that does not support formality will fail, unless one of the `prefer_...` options are used. Possible options are: * `default` (default) * `more` - for a more formal language * `less` - for a more informal language * `prefer_more` - for a more formal language if available, otherwise fallback to default formality * `prefer_less` - for a more informal language if available, otherwise fallback to default formality |
+| `model_type` | `quality_optimized \| prefer_quality_optimized \| latency_optimized` | No | Specifies which DeepL model should be used for translation. |
+| `glossary_id` | `string` | No | Specify the glossary to use for the translation. The glossary needs a dictionary for the language pair of the request. If `source_lang` is omitted, DeepL detects the source language and uses the dictionary for the detected language pair. The request returns a `400` if the glossary has no dictionary for that pair. Cannot be used together with `glossary_ids`. |
+| `glossary_ids` | `string[]` | No | Specify up to 5 glossaries to use for the translation, as an array of glossary IDs. Each glossary's matching terms are applied to the translation. Every listed glossary must contain a dictionary for the requested language pair. If `source_lang` is omitted, DeepL detects the source language and every listed glossary must contain a dictionary for the detected language pair. A single glossary without a matching dictionary returns a `400` for the whole request. Cannot be used together with `glossary_id`. |
+| `style_id` | `string` | No | Specify the [style rule list](/docs/customize/using-style-rules) to use for the translation. **Important:** The target language has to match the language of the style rule list. A list created for a root language (for example `en`) applies to that language and all of its variants (`EN-GB`, `EN-US`). A list created for a variant (for example `en-GB`) applies only when `target_lang` is that variant. All `model_type` values are supported. |
+| `translation_memory_id` | `string` | No | A unique ID assigned to a translation memory. |
+| `translation_memory_threshold` | `number` | No | The minimum matching percentage required for a translation memory segment to be applied (recommended to be 75% or higher). A value below 50 is treated as 50. |
+| `show_translation_memory_matches` | `boolean` | No | When true, each translation includes a `customizations.translation_memory_matches` list with the translation memory segments that were integrated into the translated text and where they appear. Requires a translation memory on the request, set with `translation_memory_id` or `customizations.translation_memories`, or linked through `style_profile_id`. A request with none of these is rejected with `400 Bad Request`. If the style profile links no translation memory, the list is empty. With several translation memories, each match names the one it came from in `translation_memory_id`. Available on text translation only. Setting this parameter increases response time, so only set it when you use the result. |
+| `custom_instructions` | `string[]` | No | Specify a list of instructions to customize the translation behavior. Up to 10 custom instructions can be specified, each with a maximum of 300 characters. |
+| `style_profile_id` | `string` | No | Translate with a [style profile](/api-reference/style-profiles/list-all-style-profiles): its glossaries, style rule lists and translation memories through one ID. The profile is applied per text once the source language is known: the glossaries with a dictionary for the text's language pair, the style rule list for the target language, and the translation memories whose source language matches the text. A component that does not fit a text's language pair is left out for that text; this is not an error. Cannot be combined with `customizations`, `glossary_id`, `glossary_ids`, `style_id`, `translation_memory_id`, `translation_memory_threshold` or `custom_instructions`. A request that combines them is rejected with `400 Bad Request`. A style profile that does not exist or that your account cannot access is rejected with `404 Not Found`. |
+| `customizations` | `object` | No | All customizations of the request in one object: glossaries, a style rule list, custom instructions, translation memories and example documents. For new integrations we recommend this object over the individual customization parameters. Each field behaves like the parameter it corresponds to. Cannot be used together with `style_profile_id`, `glossary_id`, `glossary_ids`, `style_id`, `translation_memory_id`, `translation_memory_threshold` or `custom_instructions`. A request that combines them is rejected with `400 Bad Request` naming the conflicting parameter. Accepted in JSON request bodies only. In a form-encoded request the object is ignored and the text is translated without these customizations. |
+| `tag_handling` | `xml \| html` | No | Sets which kind of tags should be handled. Options currently available: * `xml` * `html` |
+| `tag_handling_version` | `v2 \| v1` | No | Sets which version of the tag handling algorithm should be used. Options currently available: * `v1`: Traditional algorithm (will become deprecated in the future). * `v2`: Improved algorithm released in October 2025. This is the default. The `tag_handling_version` field in the response shows which version was applied. |
+| `outline_detection` | `boolean` | No | Disable the automatic detection of XML structure by setting the `outline_detection` parameter to `false` and selecting the tags that should be considered structure tags. This will split sentences using the `splitting_tags` parameter. |
+| `enable_beta_languages` | `boolean` | No | This parameter is maintained for backward compatibility and has no effect. |
+| `non_splitting_tags` | `string[]` | No | Comma-separated list of XML tags which never split sentences. |
+| `splitting_tags` | `string[]` | No | Comma-separated list of XML tags which always cause splits. |
+| `ignore_tags` | `string[]` | No | Comma-separated list of XML tags that indicate text not to be translated. |
+
+<AccordionGroup>
+<Accordion title="customizations full type">
+
+```text
+{
+  glossary_ids?: string[],
+  style_rule_id?: string,
+  custom_instructions?: string[],
+  translation_memories?: {
+    id: string,
+    threshold?: number
+  }[],
+  example_document_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  detected_source_language?: string | null,
+  text?: string | null,
+  billed_characters?: number | null,
+  model_type_used?: string | null,
+  tag_handling_version?: string | null,
+  customizations?: {
+    skipped_translation_memories?: {
+      translation_memory_id?: string | null,
+      reason?: string | null
+    }[] | null,
+    translation_memory_search_capped?: boolean | null,
+    translation_memory_matches?: {
+      translation_memory_id?: string | null,
+      segment_id?: string | null,
+      match_score?: number | null,
+      text_ranges?: {
+        start?: number | null,
+        end?: number | null
+      }[] | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,347 @@
+---
+title: "Dailybot API reference"
+sidebarTitle: "API"
+description: "API reference for the Dailybot plugin in Corsair: every `dailybot.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Dailybot has 112 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Agent Claim
+
+Reference: [Agent Claim](/plugins/dailybot/api/agent-claim)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`agentClaim.getLink`](/plugins/dailybot/api/agent-claim#getlink) | `destructive` | Returns the existing claim link for the caller's agent organization. |
+
+## Agent Emails
+
+Reference: [Agent Emails](/plugins/dailybot/api/agent-emails)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`agentEmails.send`](/plugins/dailybot/api/agent-emails#send) | `destructive` · irreversible | Sends an email from the agent's own Dailybot address; replies come back as agent messages (message_type email). |
+
+## Agent Health
+
+Reference: [Agent Health](/plugins/dailybot/api/agent-health)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`agentHealth.get`](/plugins/dailybot/api/agent-health#get) | `read` | Returns the current health status for the given agent, including any pending messages queued for it. |
+| [`agentHealth.report`](/plugins/dailybot/api/agent-health#report) | `write` | Reports the agent's health (ok and a short message); Dailybot registers the agent on its first report. |
+
+## Agent Messages
+
+Reference: [Agent Messages](/plugins/dailybot/api/agent-messages)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`agentMessages.list`](/plugins/dailybot/api/agent-messages#list) | `read` | Paginated list of messages for the given agent. |
+| [`agentMessages.markRead`](/plugins/dailybot/api/agent-messages#markread) | `write` | Marks agent messages as processed. |
+| [`agentMessages.send`](/plugins/dailybot/api/agent-messages#send) | `destructive` · irreversible | Send a message to the given agent. |
+
+## Agent Reports
+
+Reference: [Agent Reports](/plugins/dailybot/api/agent-reports)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`agentReports.create`](/plugins/dailybot/api/agent-reports#create) | `write` | Body: agent_name, content, optional structured, metadata, is_milestone, co_authors. |
+
+## Agent Webhooks
+
+Reference: [Agent Webhooks](/plugins/dailybot/api/agent-webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`agentWebhooks.deregister`](/plugins/dailybot/api/agent-webhooks#deregister) | `destructive` | Removes the agent's webhook; its messages wait for agentMessages.list or agentHealth.report again. |
+| [`agentWebhooks.register`](/plugins/dailybot/api/agent-webhooks#register) | `destructive` | Registers a URL that receives the agent's messages as they arrive, with webhook_secret sent back as X-Webhook-Secret. |
+
+## Checkin Questions
+
+Reference: [Checkin Questions](/plugins/dailybot/api/checkin-questions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`checkinQuestions.create`](/plugins/dailybot/api/checkin-questions#create) | `write` | Adds a question to a check-in (same question shape as forms; supports logic, variations and is_blocker). |
+| [`checkinQuestions.delete`](/plugins/dailybot/api/checkin-questions#delete) | `destructive` · irreversible | Deletes a check-in question. |
+| [`checkinQuestions.reorder`](/plugins/dailybot/api/checkin-questions#reorder) | `write` | Sets the order of a check-in's questions. |
+| [`checkinQuestions.update`](/plugins/dailybot/api/checkin-questions#update) | `write` | Changes a check-in question. |
+
+## Checkin Responses
+
+Reference: [Checkin Responses](/plugins/dailybot/api/checkin-responses)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`checkinResponses.create`](/plugins/dailybot/api/checkin-responses#create) | `destructive` · irreversible | Answers a check-in for the caller: one entry per question, by index (from 0). |
+| [`checkinResponses.list`](/plugins/dailybot/api/checkin-responses#list) | `read` | Paginated list of check-in responses for all participants within a date range. |
+| [`checkinResponses.replace`](/plugins/dailybot/api/checkin-responses#replace) | `destructive` | Replaces the caller's answers to a check-in. |
+| [`checkinResponses.update`](/plugins/dailybot/api/checkin-responses#update) | `destructive` | Changes some of the caller's answers to a check-in. |
+
+## Checkins
+
+Reference: [Checkins](/plugins/dailybot/api/checkins)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`checkins.archive`](/plugins/dailybot/api/checkins#archive) | `destructive` | Sets check-in inactive and archived. |
+| [`checkins.create`](/plugins/dailybot/api/checkins#create) | `destructive` | Creates a check-in with schedule, questions, and participants (≥1 user or team required). |
+| [`checkins.get`](/plugins/dailybot/api/checkins#get) | `read` | Returns a check-in (checkins.getDetail has the full configuration). |
+| [`checkins.getDetail`](/plugins/dailybot/api/checkins#getdetail) | `read` | Returns full check-in metadata: schedule, questions, participants, report channels, and all configuration fields. |
+| [`checkins.list`](/plugins/dailybot/api/checkins#list) | `read` | Lists the check-ins of the organization, with optional completion summary and pending users for a date. |
+| [`checkins.listPending`](/plugins/dailybot/api/checkins#listpending) | `read` | Returns the check-ins waiting for the caller's answers today, with their questions (the same list `dailybot checkin list` shows). |
+| [`checkins.setLabels`](/plugins/dailybot/api/checkins#setlabels) | `write` | POST replace-set of Label UUIDs on one check-in. |
+| [`checkins.setLabelsMany`](/plugins/dailybot/api/checkins#setlabelsmany) | `write` | Atomic batch add/remove/replace labels on multiple check-ins. |
+| [`checkins.updateConfig`](/plugins/dailybot/api/checkins#updateconfig) | `destructive` | Partial update. |
+
+## Conversations
+
+Reference: [Conversations](/plugins/dailybot/api/conversations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`conversations.open`](/plugins/dailybot/api/conversations#open) | `destructive` · irreversible | Opens (or reuses) a private Slack group DM with the Dailybot bot and these users, and returns its channel. |
+
+## Dashboard Preferences
+
+Reference: [Dashboard Preferences](/plugins/dailybot/api/dashboard-preferences)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`dashboardPreferences.clear`](/plugins/dailybot/api/dashboard-preferences#clear) | `destructive` | Clear last-applied filters for a surface. |
+| [`dashboardPreferences.get`](/plugins/dailybot/api/dashboard-preferences#get) | `read` | Returns last-applied filters for a surface (forms_home, workflows_home, followups_home). |
+| [`dashboardPreferences.save`](/plugins/dailybot/api/dashboard-preferences#save) | `write` | Upsert last-applied filters for a surface. |
+
+## Emails
+
+Reference: [Emails](/plugins/dailybot/api/emails)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`emails.send`](/plugins/dailybot/api/emails#send) | `destructive` · irreversible | Sends an email from Dailybot to the given addresses. |
+
+## Featured
+
+Reference: [Featured](/plugins/dailybot/api/featured)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`featured.list`](/plugins/dailybot/api/featured#list) | `read` | List entity UUIDs the caller marked Featured for a required entity_type (forms, automations, or checkins). |
+| [`featured.set`](/plugins/dailybot/api/featured#set) | `write` | Toggle Featured for one entity (private to the caller). |
+| [`featured.setMany`](/plugins/dailybot/api/featured#setmany) | `write` | Batch feature or unfeature entities for the caller. |
+
+## Form Questions
+
+Reference: [Form Questions](/plugins/dailybot/api/form-questions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`formQuestions.create`](/plugins/dailybot/api/form-questions#create) | `write` | Adds a question to a form (text, boolean, multiple_choice or numeric; at most 50 per form). |
+| [`formQuestions.delete`](/plugins/dailybot/api/form-questions#delete) | `destructive` · irreversible | Deletes a form question. |
+| [`formQuestions.reorder`](/plugins/dailybot/api/form-questions#reorder) | `write` | Sets the order of a form's questions: question_uuids must list every question once. |
+| [`formQuestions.update`](/plugins/dailybot/api/form-questions#update) | `write` | Changes a form question. |
+
+## Form Responses
+
+Reference: [Form Responses](/plugins/dailybot/api/form-responses)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`formResponses.create`](/plugins/dailybot/api/form-responses#create) | `destructive` · irreversible | Submit a new response to a form. |
+| [`formResponses.decide`](/plugins/dailybot/api/form-responses#decide) | `destructive` · irreversible | Approves or denies a pending response on an approval form, as an approver with approve permission. |
+| [`formResponses.delete`](/plugins/dailybot/api/form-responses#delete) | `destructive` · irreversible | Deletes a form response. |
+| [`formResponses.get`](/plugins/dailybot/api/form-responses#get) | `read` | Retrieve a single form response identified by uuid. |
+| [`formResponses.list`](/plugins/dailybot/api/form-responses#list) | `read` | Paginated list of form responses. |
+| [`formResponses.transition`](/plugins/dailybot/api/form-responses#transition) | `destructive` | Moves a form response to another workflow state (one of its allowed_transitions), with an optional note. |
+| [`formResponses.update`](/plugins/dailybot/api/form-responses#update) | `destructive` · irreversible | Update a form response identified by uuid. |
+
+## Forms
+
+Reference: [Forms](/plugins/dailybot/api/forms)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`forms.archive`](/plugins/dailybot/api/forms#archive) | `destructive` | Sets the form inactive and archived. |
+| [`forms.create`](/plugins/dailybot/api/forms#create) | `write` | Creates a new form with at least one question and optional configuration (workflow, permissions, approval, ChatOps command, report… |
+| [`forms.get`](/plugins/dailybot/api/forms#get) | `read` | Retrieve a form by UUID. |
+| [`forms.list`](/plugins/dailybot/api/forms#list) | `read` | Returns every form in the caller's organization (archived excluded by default). |
+| [`forms.listOwners`](/plugins/dailybot/api/forms#listowners) | `read` | Paginated, searchable picker of org members who own at least one non-archived form. |
+| [`forms.setLabels`](/plugins/dailybot/api/forms#setlabels) | `write` | POST replace-set of Label UUIDs on one form. |
+| [`forms.setLabelsMany`](/plugins/dailybot/api/forms#setlabelsmany) | `write` | Atomic batch add/remove/replace on multiple forms. |
+| [`forms.updateConfig`](/plugins/dailybot/api/forms#updateconfig) | `destructive` | Partial update of form metadata and configuration. |
+
+## Important Dates
+
+Reference: [Important Dates](/plugins/dailybot/api/important-dates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`importantDates.create`](/plugins/dailybot/api/important-dates#create) | `write` | Creates a product important-date row. |
+| [`importantDates.get`](/plugins/dailybot/api/important-dates#get) | `read` | Returns a single important-date row by its own entry UUID (not the user UUID). |
+| [`importantDates.list`](/plugins/dailybot/api/important-dates#list) | `read` | Returns upcoming important dates visible for the given user (org-level dates plus that user's personal dates, including `time_off`). |
+
+## Invitations
+
+Reference: [Invitations](/plugins/dailybot/api/invitations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`invitations.cancel`](/plugins/dailybot/api/invitations#cancel) | `destructive` | Revokes a pending invitation. |
+| [`invitations.cancelGuest`](/plugins/dailybot/api/invitations#cancelguest) | `destructive` | Cancels a pending guest invitation. |
+| [`invitations.create`](/plugins/dailybot/api/invitations#create) | `destructive` · irreversible | Invites up to 100 people to the organization by email (or chat-platform id), optionally as guests and into teams and check-ins. |
+| [`invitations.get`](/plugins/dailybot/api/invitations#get) | `read` | Returns one pending invitation. |
+| [`invitations.getGuest`](/plugins/dailybot/api/invitations#getguest) | `read` | Returns one pending guest invitation. |
+| [`invitations.list`](/plugins/dailybot/api/invitations#list) | `read` | Lists pending platform invitations. |
+| [`invitations.listAll`](/plugins/dailybot/api/invitations#listall) | `read` | Lists pending platform and guest invitations together. |
+| [`invitations.listGuests`](/plugins/dailybot/api/invitations#listguests) | `read` | Lists pending guest invitations. |
+
+## Kudos
+
+Reference: [Kudos](/plugins/dailybot/api/kudos)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`kudos.boost`](/plugins/dailybot/api/kudos#boost) | `destructive` · irreversible | Adds your endorsement to a kudo and returns its boost count. |
+| [`kudos.give`](/plugins/dailybot/api/kudos#give) | `destructive` · irreversible | Gives kudos to users (receivers or users_receivers) or teams, with an optional company value. |
+| [`kudos.list`](/plugins/dailybot/api/kudos#list) | `read` | Paginated list of kudos the caller can access. |
+| [`kudos.listOrganization`](/plugins/dailybot/api/kudos#listorganization) | `read` | Returns all top-level kudos across the entire organization. |
+| [`kudos.wallOfFame`](/plugins/dailybot/api/kudos#walloffame) | `read` | Returns the kudos leaderboard for a period, optionally for one team. |
+
+## Labels
+
+Reference: [Labels](/plugins/dailybot/api/labels)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`labels.archive`](/plugins/dailybot/api/labels#archive) | `write` | Archives a Label (sets is_archived=true). |
+| [`labels.create`](/plugins/dailybot/api/labels#create) | `write` | Creates an organization Label. |
+| [`labels.delete`](/plugins/dailybot/api/labels#delete) | `destructive` · irreversible | Permanently deletes a Label. |
+| [`labels.get`](/plugins/dailybot/api/labels#get) | `read` | Retrieve one organization Label by UUID, including usage counts and per-caller permissions. |
+| [`labels.getEntitlement`](/plugins/dailybot/api/labels#getentitlement) | `read` | Returns whether the caller is entitled to Labels (feature enabled for the organization and caller is not a guest). |
+| [`labels.list`](/plugins/dailybot/api/labels#list) | `read` | Paginated list of organization Labels for Settings and pickers. |
+| [`labels.listItems`](/plugins/dailybot/api/labels#listitems) | `read` | Paginated list of Forms, Automations, and Check-ins associated with a Label. |
+| [`labels.update`](/plugins/dailybot/api/labels#update) | `write` | Partial update of a Label (name, color, description, is_archived). |
+
+## Me
+
+Reference: [Me](/plugins/dailybot/api/me)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`me.get`](/plugins/dailybot/api/me#get) | `read` | Returns the current authenticated user (or agent identity for API-Key requests). |
+
+## Messages
+
+Reference: [Messages](/plugins/dailybot/api/messages)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`messages.send`](/plugins/dailybot/api/messages#send) | `destructive` · irreversible | Sends a message to users, channels, or teams. |
+
+## Mood
+
+Reference: [Mood](/plugins/dailybot/api/mood)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`mood.list`](/plugins/dailybot/api/mood#list) | `read` | Returns the organization's mood entries (score 1 to 5, note, date). |
+| [`mood.track`](/plugins/dailybot/api/mood#track) | `write` | Records the caller's mood (1 to 5) for a day, with an optional note. |
+
+## Organization
+
+Reference: [Organization](/plugins/dailybot/api/organization)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`organization.get`](/plugins/dailybot/api/organization#get) | `read` | Retrieves the organization that the current credential (API key or CLI Bearer token) belongs to. |
+
+## Report Channels
+
+Reference: [Report Channels](/plugins/dailybot/api/report-channels)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`reportChannels.list`](/plugins/dailybot/api/report-channels#list) | `read` | Returns chat channels (Slack, Teams, Discord, Google Chat) available for report_channels on forms and check-ins. |
+
+## Saved Views
+
+Reference: [Saved Views](/plugins/dailybot/api/saved-views)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`savedViews.create`](/plugins/dailybot/api/saved-views#create) | `write` | Create a named saved view for a surface. |
+| [`savedViews.delete`](/plugins/dailybot/api/saved-views#delete) | `destructive` · irreversible | Delete a saved view. |
+| [`savedViews.get`](/plugins/dailybot/api/saved-views#get) | `read` | Retrieve one saved view by UUID. |
+| [`savedViews.list`](/plugins/dailybot/api/saved-views#list) | `read` | List named saved views for the caller. |
+| [`savedViews.update`](/plugins/dailybot/api/saved-views#update) | `write` | Update name or filters on a saved view. |
+
+## Team Members
+
+Reference: [Team Members](/plugins/dailybot/api/team-members)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teamMembers.add`](/plugins/dailybot/api/team-members#add) | `destructive` | Adds a user to a team as a member or lead. |
+| [`teamMembers.get`](/plugins/dailybot/api/team-members#get) | `read` | Returns one member of a team and their team role. |
+| [`teamMembers.list`](/plugins/dailybot/api/team-members#list) | `read` | Lists the members of a team. |
+| [`teamMembers.remove`](/plugins/dailybot/api/team-members#remove) | `destructive` | Removes a user from a team. |
+
+## Teams
+
+Reference: [Teams](/plugins/dailybot/api/teams)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teams.get`](/plugins/dailybot/api/teams#get) | `read` | Returns one team: its name, description and member_count. |
+| [`teams.list`](/plugins/dailybot/api/teams#list) | `read` | Lists the teams of the organization. |
+
+## Templates
+
+Reference: [Templates](/plugins/dailybot/api/templates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`templates.get`](/plugins/dailybot/api/templates#get) | `read` | Returns one check-in template. |
+| [`templates.list`](/plugins/dailybot/api/templates#list) | `read` | Lists the check-in templates available to the organization. |
+
+## Users
+
+Reference: [Users](/plugins/dailybot/api/users)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`users.get`](/plugins/dailybot/api/users#get) | `read` | Retrieves a single user by their UUID. |
+| [`users.list`](/plugins/dailybot/api/users#list) | `read` | Paginated list of users. |
+| [`users.update`](/plugins/dailybot/api/users#update) | `write` | Partially update a user profile. |
+
+## Webhook Subscriptions
+
+Reference: [Webhook Subscriptions](/plugins/dailybot/api/webhook-subscriptions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhookSubscriptions.create`](/plugins/dailybot/api/webhook-subscriptions#create) | `destructive` | Subscribes a URL to organization events (check-in and form responses, kudos, member changes). |
+| [`webhookSubscriptions.sendSample`](/plugins/dailybot/api/webhook-subscriptions#sendsample) | `write` | Sends a sample event of a type to a URL, to test the endpoint. |
+
+## Workflows
+
+Reference: [Workflows](/plugins/dailybot/api/workflows)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`workflows.create`](/plugins/dailybot/api/workflows#create) | `destructive` | Creates a workflow (automation): a trigger plus the actions it runs. |
+| [`workflows.delete`](/plugins/dailybot/api/workflows#delete) | `destructive` · irreversible | Deletes a workflow. |
+| [`workflows.duplicate`](/plugins/dailybot/api/workflows#duplicate) | `write` | Copies a workflow under a new name; the copy starts inactive. |
+| [`workflows.get`](/plugins/dailybot/api/workflows#get) | `read` | Returns a workflow with its trigger and actions. |
+| [`workflows.list`](/plugins/dailybot/api/workflows#list) | `read` | Paginated list of workflows the caller can access. |
+| [`workflows.listExecutionLogs`](/plugins/dailybot/api/workflows#listexecutionlogs) | `read` | Returns the execution logs of a workflow (status, trigger data, duration). |
+| [`workflows.setLabels`](/plugins/dailybot/api/workflows#setlabels) | `write` | POST replace-set of Label UUIDs on one automation. |
+| [`workflows.setLabelsMany`](/plugins/dailybot/api/workflows#setlabelsmany) | `write` | Atomic batch add/remove/replace labels on multiple automations. |
+| [`workflows.trigger`](/plugins/dailybot/api/workflows#trigger) | `destructive` · irreversible | Manually fires a workflow whose trigger type is api_trigger. |
+| [`workflows.update`](/plugins/dailybot/api/workflows#update) | `destructive` | Changes a workflow. |

@@ -1,0 +1,136 @@
+---
+title: "Deel API: Job Requests"
+sidebarTitle: "Job Requests"
+description: "Deel API reference for Job Requests: 1 `deel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`jobRequests.list`
+
+Returns a cursor-paginated list of Deel Talent job requests for the organization. Use filters to find requests by hiring criteria or approval status, then use the results to populate a dashboard, synchronize an external system, or identify requests needing follow-up. Pass the cursor from each response to retrieve the next page. Deel scope: talents:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.jobRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Free-text search over the job request title. |
+| `vendor_ids` | `string[]` | No | Filter by talent partner identifiers. The reserved value `external_provider` matches job requests whose candidates were sourced from an external provider rather than a Deel talent partner. |
+| `contract_type` | `(EMPLOYEE \| CONTRACTOR)[]` | No | Filter by contract type. |
+| `rate_scale` | `HOURLY \| MILESTONE \| DAILY \| WEEKLY \| MONTHLY \| ANNUAL` | No | — |
+| `locations` | `string[]` | No | Filter by ISO 3166-1 alpha-2 country codes. |
+| `work_mode` | `REMOTE \| OFFICE \| HYBRID` | No | — |
+| `status` | `(ACTIVE \| PAUSED \| CLOSED \| NOT_SHARED)[]` | No | Filter by job request status. |
+| `approval_status` | `(NOT_REQUESTED \| REQUESTED \| APPROVED \| REJECTED \| CANCELLED)[]` | No | Filter by approval status. |
+| `start_date_from` | `string` | No | Only return job requests whose start date is on or after this date. |
+| `start_date_to` | `string` | No | Only return job requests whose start date is on or before this date. Must not be earlier than `start_date_from`. |
+| `end_date_from` | `string` | No | Only return job requests whose end date is on or after this date. |
+| `end_date_to` | `string` | No | Only return job requests whose end date is on or before this date. Must not be earlier than `end_date_from`. |
+| `created_at_from` | `string` | No | Only return job requests created on or after this date. |
+| `created_at_to` | `string` | No | Only return job requests created on or before this date. Must not be earlier than `created_at_from`. |
+| `request_type` | `GENERAL \| PENDING_TASKS` | No | — |
+| `sort_by` | `n_candidates \| n_positions \| rate_min \| rate_max \| created_at \| start_date \| end_date \| status` | No | — |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `cursor` | `string` | No | Opaque cursor returned by the previous page. Omit to retrieve the first page. |
+| `limit` | `number` | No | Maximum number of records to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The job requests on the requested page. |
+| `page` | `object \| null` | No | Pagination metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  title?: string | null,
+  status?: string | null,
+  vendors?: {
+    id?: string | null | null,
+    name?: string | null,
+    status?: string | null,
+    fee_type?: string | null,
+    logo_url?: string | null | null,
+    fee_value?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    rejected_reason?: string | null | null,
+    status_updated_at?: string | null,
+    work_order_status?: string | null,
+    hirer_withdrawn_reason?: string | null | null,
+    vendor_withdrawn_reason?: string | null | null,
+    work_order_status_updated_at?: string | null | null
+  }[] | null,
+  yoe_min?: number | null | null,
+  currency?: string | null | null,
+  end_date?: string | null | null,
+  quantity?: number | null,
+  rate_max?: number | null | null,
+  rate_min?: number | null | null,
+  locations?: string[] | null | null,
+  work_mode?: string | null | null,
+  close_note?: string | null | null,
+  created_at?: string | null,
+  job_family?: string | null | null,
+  rate_scale?: string | null | null,
+  start_date?: string | null | null,
+  updated_at?: string | null,
+  description?: string | null | null,
+  close_reason?: string | null | null,
+  organization?: {
+    id?: string | null | null,
+    name?: string | null | null
+  } | null,
+  contract_type?: string | null | null,
+  total_vendors?: number | null,
+  service_status?: string | null | null,
+  approval_status?: string | null,
+  candidate_count?: number | null,
+  candidate_limit?: number | null | null,
+  employment_type?: string | null | null,
+  hours_per_month?: number | null | null,
+  approval_policy_id?: string | null | null,
+  contract_length_type?: string | null | null,
+  marked_as_inactive_at?: string | null | null,
+  total_hired_candidates?: number | null,
+  total_vendors_per_status?: Record<string, number> | null,
+  has_non_vendor_candidates?: boolean | null,
+  ready_to_hire_candidates_count?: number | null,
+  ready_for_offer_candidates_count?: number | null,
+  pending_interview_candidates_count?: number | null,
+  pending_initial_screening_candidates_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  total_rows?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

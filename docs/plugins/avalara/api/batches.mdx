@@ -1,0 +1,2060 @@
+---
+title: "Avalara API: Batches"
+sidebarTitle: "Batches"
+description: "Avalara API reference for Batches: 10 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`batches.cancel`
+
+Marks the in progress batch identified by this URL as cancelled. Only JSON batches can be cancelled. If you attempt to cancel a file batch, you will receive an error message. Only in progress batches can be cancelled. If you attempt to cancel a batch that its status is not Waiting or Processing, you will receive an error message. Cancelling an in progress batch does not delete any transactions that were created before the cancellation. Because the batch system processes with a degree of concurrency, and because of batch sizes in the queue vary, AvaTax API is unable to accurately predict when a batch will complete.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.batches.cancel({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this batch. |
+| `id` | `number` | Yes | The ID of the batch to cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The type of this batch. |
+| `batchAgent` | `string \| null` | No | The agent used to create this batch |
+| `id` | `number \| null` | No | The unique ID number of this batch. |
+| `options` | `string \| null` | No | Any optional flags provided for this batch |
+| `name` | `string \| null` | No | The user-friendly readable name for this batch. |
+| `accountId` | `number \| null` | No | The Account ID number of the account that owns this batch. |
+| `companyId` | `number \| null` | No | The Company ID number of the company that owns this batch. |
+| `status` | `string \| null` | No | This batch's current processing status |
+| `startedDate` | `string \| null` | No | The date/time when this batch started processing |
+| `recordCount` | `number \| null` | No | The number of records in this batch; determined by the server |
+| `currentRecord` | `number \| null` | No | The current record being processed |
+| `completedDate` | `string \| null` | No | The date/time when this batch was completely processed |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `files` | `object[] \| null` | No | The list of files contained in this batch. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id?: number | null,
+  batchId?: number | null,
+  name?: string | null,
+  content?: string | null,
+  contentLength?: number | null,
+  contentType?: string | null,
+  fileExtension?: string | null,
+  filePath?: string | null,
+  errorCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`batches.create`
+
+Create one or more new batch objects attached to this company. Each batch object may have one or more file objects (currently only one file is supported). When a batch is created, it is added to the AvaTax Batch Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. Because the batch system processes with a degree of concurrency, and because of batch sizes in the queue vary, AvaTax API is unable to accurately predict when a batch will complete. If high performance processing is required, please use the `transactions.create` API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.batches.create({
+	companyId: 1,
+	items: [{
+		type: 'TransactionImport',
+		batchAgent: 'manual',
+		name: 'TestBatch',
+		files: [{
+			name: 'samplebatch.csv',
+			content: 'UHJvY2Vzc0NvZGUsRG9jQ29kZSxEb2NUeXBlLERvY0RhdGUsQ29tcGFueUNvZGUsQ3VzdG9tZXJDb2RlLEVudGl0eVVzZUNvZGUsTGluZU5vLFRheENvZGUsVGF4RGF0ZSxJdGVtQ29kZSxEZXNjcmlwdGlvbixRdHksQW1vdW50LERpc2NvdW50LFJlZjEsUmVmMixFeGVtcHRpb25ObyxSZXZBY2N0LERlc3RBZGRyZXNzLERlc3RDaXR5LERlc3RSZWdpb24sRGVzdFBvc3RhbENvZGUsRGVzdENvdW50cnksT3JpZ0FkZHJlc3MsT3JpZ0NpdHksT3JpZ1JlZ2lvbixPcmlnUG9zdGFsQ29kZSxPcmlnQ291bnRyeSxMb2NhdGlvbkNvZGUsU2FsZXNQZXJzb25Db2RlLFB1cmNoYXNlT3JkZXJObyxDdXJyZW5jeUNvZGUsRXhjaGFuZ2VSYXRlLEV4Y2hhbmdlUmF0ZUVmZkRhdGUsUGF5bWVudERhdGUsVGF4SW5jbHVkZWQsRGVzdFRheFJlZ2lvbixPcmlnVGF4UmVnaW9uLFRheGFibGUsVGF4VHlwZSxUb3RhbFRheCxDb3VudHJ5TmFtZSxDb3VudHJ5Q29kZSxDb3VudHJ5UmF0ZSxDb3VudHJ5VGF4LFN0YXRlTmFtZSxTdGF0ZUNvZGUsU3RhdGVSYXRlLFN0YXRlVGF4LENvdW50eU5hbWUsQ291bnR5Q29kZSxDb3VudHlSYXRlLENvdW50eVRheCxDaXR5TmFtZSxDaXR5Q29kZSxDaXR5UmF0ZSxDaXR5VGF4LE90aGVyMU5hbWUsT3RoZXIxQ29kZSxPdGhlcjFSYXRlLE90aGVyMVRheCxPdGhlcjJOYW1lLE90aGVyMkNvZGUsT3RoZXIyUmF0ZSxPdGhlcjJUYXgsT3RoZXIzTmFtZSxPdGhlcjNDb2RlLE90aGVyM1JhdGUsT3RoZXIzVGF4LE90aGVyNE5hbWUsT3RoZXI0Q29kZSxPdGhlcjRSYXRlLE90aGVyNFRheCxSZWZlcmVuY2VDb2RlLEJ1eWVyc1ZBVE5vLElzU2VsbGVySW1wb3J0ZXJPZlJlY29yZCxCUkJ1eWVyVHlwZSxCUkJ1eWVyX0lzRXhlbXB0T3JDYW5ub3RXSF9JUlJGLEJSQnV5ZXJfSXNFeGVtcHRPckNhbm5vdFdIX1BJU1JGLEJSQnV5ZXJfSXNFeGVtcHRPckNhbm5vdFdIX0NPRklOU1JGLEJSQnV5ZXJfSXNFeGVtcHRPckNhbm5vdFdIX0NTTExSRixCUkJ1eWVyX0lzRXhlbXB0X1BJUyxCUkJ1eWVyX0lzRXhlbXB0X0NPRklOUyxCUkJ1eWVyX0lzRXhlbXB0X0NTTEwsSGVhZGVyX0Rlc2NyaXB0aW9uLEVtYWlsDQozLDlhYzI4MGMzLTNhNTUtNGEzNS1iZWQyLWE4M2RiNTNiMDUxZSwxLDEvMS8yMDE0LERFRkFVTFQsQ3VzdDEsLDEsLCwsLCwxMDAwLCwsLCwsMjM1IEUgNDJuZCBTdCAsTmV3IFlvcmssTlksMTAwMTctNTcwMyAgLFVTLDkwMCBXaW5zbG93IFdheSxCYWluYnJpZGdlIElzbGFuZCxXQSw5ODExMCxVUywsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwNCg==',
+			contentType: 'text/csv',
+			fileExtension: '.csv',
+			filePath: 'samplebatch.csv',
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this batch. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  type: AvaCertUpdate | AvaCertUpdateAll | BatchMaintenance | CompanyLocationImport | DocumentImport | ExemptCertImport | ItemImport | SalesAuditExport | SstpTestDeckImport | TaxRuleImport | TransactionImport | UPCBulkImport | UPCValidationImport | CustomerSupplierImport | VarianceImport | CostCenterImport | GLAccountImport | AdvancedRulesImport | ItemImportV2 | VatValidationImport | TxnWithDynamicParamBag | CustomRuleImport,
+  batchAgent?: string,
+  options?: string,
+  name: string,
+  accountId?: number,
+  companyId?: number,
+  files?: {
+    name?: string,
+    content: string,
+    contentType?: string,
+    fileExtension?: string,
+    filePath?: string,
+    errorCount?: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  batchAgent?: string | null,
+  id?: number | null,
+  options?: string | null,
+  name?: string | null,
+  accountId?: number | null,
+  companyId?: number | null,
+  status?: string | null,
+  startedDate?: string | null,
+  recordCount?: number | null,
+  currentRecord?: number | null,
+  completedDate?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  files?: {
+    id?: number | null,
+    batchId?: number | null,
+    name?: string | null,
+    content?: string | null,
+    contentLength?: number | null,
+    contentType?: string | null,
+    fileExtension?: string | null,
+    filePath?: string | null,
+    errorCount?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAdvancedRules
+
+`batches.createAdvancedRules`
+
+Create a new Advanced Rules batch objects attached to this company. When an Advanced Rules batch is created, it is added to the AvaTax Batch v2 Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. The maximum content length of the request body is limited to 28.6 MB. If this limit is exceeded, a 404 Not Found status will be returned (possibly with a CORS error if the API is called from a browser). In this situation, please split the request into smaller batches. Needs approval: the imported advanced rules change every future tax calculation they match.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.batches.createAdvancedRules({
+	companyId: 1,
+	name: 'TestBatch-639324666562619735',
+	replaceExisting: false,
+	executions: [{
+		startDate: '2026-12-10T00:00:00Z',
+		endDate: '9999-12-31T00:00:00',
+		enabled: true,
+		continueOnError: false,
+		ruleId: 'ea109e552e91400682d3d429149b91bb',
+		rule: {
+			ruleId: '4d12ff61e1804a1c838635faf1dd7b56',
+			name: 'Generic replace rule',
+			description: 'Replaces a target value on the transaction with a replacement value',
+			arEntitlementRequired: false,
+		},
+		name: 'Replace description 1',
+	}, {
+		startDate: '2026-12-10T00:00:00Z',
+		endDate: '9999-12-31T00:00:00',
+		enabled: true,
+		continueOnError: false,
+		ruleId: '5d35f52822c5421e8d44cfbf9cd43986',
+		rule: {
+			ruleId: '492a777f34be4d7297dd26c17d259068',
+			name: 'Generic replace rule',
+			description: 'Replaces a target value on the transaction with a replacement value',
+			arEntitlementRequired: false,
+		},
+		name: 'Replace description 2',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this batch. |
+| `name` | `string` | Yes | The user-friendly readable name for this batch. |
+| `replaceExisting` | `boolean` | No | Flag to try updating existing rules instead of just append |
+| `options` | `string` | No | Any optional flags provided for this batch |
+| `executions` | `object[]` | Yes | List of rule executions to import |
+
+<AccordionGroup>
+<Accordion title="executions full type">
+
+```text
+{
+  name: string,
+  startDate?: string,
+  endDate?: string,
+  enabled?: boolean,
+  continueOnError?: boolean,
+  ruleId: string,
+  rule?: {
+    ruleId?: string,
+    name: string,
+    description?: string,
+    arEntitlementRequired?: boolean,
+    executionPosition?: string
+  },
+  customerData?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this batch. |
+| `options` | `string \| null` | No | Any optional flags provided for this batch |
+| `name` | `string \| null` | No | The user-friendly readable name for this batch. |
+| `accountId` | `number \| null` | No | The Account ID number of the account that owns this batch. |
+| `companyId` | `number \| null` | No | The Company ID number of the company that owns this batch. |
+| `status` | `string \| null` | No | This batch's current processing status |
+| `startedDate` | `string \| null` | No | The date/time when this batch started processing |
+| `recordCount` | `number \| null` | No | The number of records in this batch; determined by the server |
+| `currentRecord` | `number \| null` | No | The current record being processed |
+| `completedDate` | `string \| null` | No | The date/time when this batch was completely processed |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `files` | `object[] \| null` | No | The list of files contained in this batch. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id?: number | null,
+  batchId?: number | null,
+  name?: string | null,
+  content?: string | null,
+  contentLength?: number | null,
+  contentType?: string | null,
+  fileExtension?: string | null,
+  filePath?: string | null,
+  errorCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomRules
+
+`batches.createCustomRules`
+
+Create a new custom rules import batch object attached to this company. The batch payload is the Custom Rules export envelope (tax rules, custom rules, and advanced rules). It is stored as JSON and processed downstream by BatchV2. When a custom rules import batch is created, it is added to the AvaTax Batch v2 Queue and will be processed in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. The maximum content length of the request body is limited to 28.6 MB. If this limit exceeds then a 404 Not Found status is returned (possibly with a CORS error if the API is called from a browser). Needs approval: the imported custom rules modify the default AvaTax behavior in every future tax calculation they match (same level as `customRules.create`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.batches.createCustomRules({
+	companyId: 1,
+	name: 'CustomRulesImportDemo',
+	kind: 'CustomRulesExport',
+	schemaVersion: '1.0',
+	exportedAt: '2026-12-10T02:30:56.405136Z',
+	top: 0,
+	skip: 0,
+	totalCount: 1,
+	customRuleCount: 1,
+	taxRules: [],
+	customRules: [{
+		id: 123,
+		definition: {
+			variables: [{
+				id: 'VariableName',
+				type: 'Variable',
+				subtype: 'Expression',
+				data: '{"value":"{{Document.Description}} + 34"}',
+				next: [],
+			}],
+			nodes: [{
+				id: '1',
+				type: 'Condition',
+				subtype: 'MatchCustomerCode',
+				data: '{"values":["ABC"]}',
+				next: ['2'],
+			}, {
+				id: '2',
+				type: 'Action',
+				subtype: 'UpdateLocationCode',
+				data: '{"locationCode":"XYZ"}',
+				next: [],
+			}],
+		},
+		name: 'Sample Custom Rule Execution',
+		description: 'This is a sample rule execution',
+		effectiveDate: '2026-12-10',
+		endDate: '2027-12-10',
+		enabled: true,
+		continueOnError: false,
+		isDraft: false,
+	}],
+	advancedRules: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this batch. |
+| `name` | `string` | No | The user-friendly readable name for this batch. Optional - when omitted it is derived from Avalara.AvaTax.AccountServices.Models.v2.CreateCustomRulesBatchRequestModel.kind and Avalara.AvaTax.AccountServices.Models.v2.CreateCustomRulesBatchRequestModel.exportedAt. |
+| `kind` | `string` | No | The kind of export this payload represents (e.g. "CustomRulesExport"). |
+| `schemaVersion` | `string` | No | The schema version of the export payload. |
+| `exportedAt` | `string` | No | The UTC timestamp when the source rules were exported. |
+| `exportedBy` | `object` | No | Identity of the user that produced an export, captured at request time. |
+| `sourceAccountId` | `number` | No | The account the rules were exported from. |
+| `sourceCompanyId` | `number` | No | The company the rules were exported from. |
+| `filter` | `string` | No | The overall filter used to produce the export, if any. |
+| `taxRuleFilter` | `string` | No | The tax-rule-specific filter used to produce the export, if any. |
+| `advancedRuleFilter` | `string` | No | The advanced-rule-specific filter used to produce the export, if any. |
+| `customRuleFilter` | `string` | No | The custom-rule-specific filter used to produce the export, if any. |
+| `orderBy` | `string` | No | The order-by clause used to produce the export, if any. |
+| `top` | `number` | No | The page size used when producing the export. |
+| `skip` | `number` | No | The number of records skipped when producing the export. |
+| `totalCount` | `number` | No | The total number of rules contained in this payload. |
+| `taxRuleCount` | `number` | No | The number of traditional tax rules contained in this payload. |
+| `customRuleCount` | `number` | No | The number of custom rules contained in this payload. |
+| `advancedRuleCount` | `number` | No | The number of advanced rules contained in this payload. |
+| `taxRules` | `object[]` | No | The traditional tax rules to import. Stored verbatim so downstream processing receives the exact exported shape. |
+| `customRules` | `object[]` | No | The custom (graph-based) rules to import. Stored verbatim so downstream processing receives the exact exported shape. |
+| `advancedRules` | `object[]` | No | The advanced rules to import. Stored verbatim so downstream processing receives the exact exported shape. |
+
+<AccordionGroup>
+<Accordion title="exportedBy full type">
+
+```text
+{
+  userId?: number,
+  userName?: string
+}
+```
+</Accordion>
+
+<Accordion title="taxRules full type">
+
+```text
+{
+  id: number,
+  companyId?: number,
+  taxCodeId?: number,
+  taxCode?: string,
+  stateFIPS?: string,
+  jurisName?: string,
+  jurisCode: string,
+  jurisTypeId?: STA | CTY | CIT | STJ | CNT,
+  jurisdictionTypeId?: Country | State | County | City | Special,
+  customerUsageType?: string,
+  entityUseCode?: string,
+  taxTypeId?: E | Lodging | Bottle | RentToOwn | BikeTax | LandedCost | CheckoutBag | Alcohol | Amusement | Hospitality | RentalLeasing | GrossReceipts | Mattress | Lumber | Paint | Tires | EI | All | BothSalesAndUseTax | ConsumerUseTax | ConsumersUseAndSellersUseTax | ConsumerUseAndSalesTax | Fee | VATInputTax | LightBulbs | Meals | VATNonrecoverableInputTax | VATOutputTax | PIF | Rental | SalesTax | UseTax | EWaste | Batteries,
+  taxTypeCode?: string,
+  taxRuleProductDetail?: {
+    taxRuleProductDetailId?: number,
+    taxRuleId?: number,
+    productCode?: string,
+    effectiveDate?: string,
+    endDate?: string,
+    systemId?: number
+  }[],
+  rateTypeId?: ReducedA | ReducedB | Food | General | IncreasedStandard | LinenRental | Medical | Construction | Parking | SuperReduced | ReducedR | Standard | Leasing | LeasingLow | Services | Zero,
+  rateTypeCode?: string,
+  taxRuleTypeId: RateRule | RateOverrideRule | BaseRule | ExemptEntityRule | ProductTaxabilityRule | NexusRule | RateCapRule | TaxOverrideRule | FeeRule | OtherRule,
+  isAllJuris?: boolean,
+  value?: number,
+  cap?: number,
+  threshold?: number,
+  options?: string,
+  effectiveDate?: string,
+  endDate?: string,
+  description?: string,
+  countyFIPS?: string,
+  isSTPro?: boolean,
+  country: string,
+  region?: string,
+  sourcing?: Mixed | Destination | Origin,
+  taxTypeGroup?: string,
+  taxSubType?: string,
+  nonPassthroughExpression?: string,
+  currencyCode?: string,
+  preferredProgramId?: number,
+  uomId?: number,
+  unitOfBasis?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customRules full type">
+
+```text
+{
+  id?: number,
+  definition: {
+    variables?: {
+      id: string,
+      type: Unknown | Condition | Action | Variable,
+      subtype: Unknown | Condition | MatchExpression | MatchField | MatchCustomerCode | MatchDocumentType | MatchUserDefinedField | MatchParameter | MatchTaxOverride | MatchAddress | MatchTariffCode | MatchTaxCode | MatchTax | CustomTax | MatchJurisdiction | MatchEntityUseCode | MatchMessage | MatchSellerRemits | Action | UpdateField | CopyField | UpdateAddress | CopyAddress | UpdateParameter | UpdateUserDefinedField | UpdateTaxOverride | UpdateLocationCode | UpdateMarketplace | AllocateByField | AllocateByAddress | AllocateConsumerUse | AggregateLines | TaxRuleRateOverride | TaxRuleBaseOverride | TaxRuleProductTaxability | TaxRuleExemptEntity | UpdateLiabilityDecision | AddMessage | AddLine | AdvancedRule | Variable | Expression | Aggregation,
+      data: string,
+      next: string[]
+    }[],
+    nodes: {
+      id: string,
+      type: Unknown | Condition | Action | Variable,
+      subtype: Unknown | Condition | MatchExpression | MatchField | MatchCustomerCode | MatchDocumentType | MatchUserDefinedField | MatchParameter | MatchTaxOverride | MatchAddress | MatchTariffCode | MatchTaxCode | MatchTax | CustomTax | MatchJurisdiction | MatchEntityUseCode | MatchMessage | MatchSellerRemits | Action | UpdateField | CopyField | UpdateAddress | CopyAddress | UpdateParameter | UpdateUserDefinedField | UpdateTaxOverride | UpdateLocationCode | UpdateMarketplace | AllocateByField | AllocateByAddress | AllocateConsumerUse | AggregateLines | TaxRuleRateOverride | TaxRuleBaseOverride | TaxRuleProductTaxability | TaxRuleExemptEntity | UpdateLiabilityDecision | AddMessage | AddLine | AdvancedRule | Variable | Expression | Aggregation,
+      data: string,
+      next: string[]
+    }[]
+  },
+  name: string,
+  description?: string,
+  effectiveDate: string,
+  endDate: string,
+  enabled: boolean,
+  continueOnError: boolean,
+  isDraft?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="advancedRules full type">
+
+```text
+{
+  name: string,
+  startDate?: string,
+  endDate?: string,
+  enabled?: boolean,
+  continueOnError?: boolean,
+  ruleId: string,
+  rule?: {
+    ruleId?: string,
+    name: string,
+    description?: string,
+    arEntitlementRequired?: boolean,
+    executionPosition?: string
+  },
+  customerData?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this batch. |
+| `options` | `string \| null` | No | Any optional flags provided for this batch |
+| `name` | `string \| null` | No | The user-friendly readable name for this batch. |
+| `accountId` | `number \| null` | No | The Account ID number of the account that owns this batch. |
+| `companyId` | `number \| null` | No | The Company ID number of the company that owns this batch. |
+| `status` | `string \| null` | No | This batch's current processing status |
+| `startedDate` | `string \| null` | No | The date/time when this batch started processing |
+| `recordCount` | `number \| null` | No | The number of records in this batch; determined by the server |
+| `currentRecord` | `number \| null` | No | The current record being processed |
+| `completedDate` | `string \| null` | No | The date/time when this batch was completely processed |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `files` | `object[] \| null` | No | The list of files contained in this batch. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id?: number | null,
+  batchId?: number | null,
+  name?: string | null,
+  content?: string | null,
+  contentLength?: number | null,
+  contentType?: string | null,
+  fileExtension?: string | null,
+  filePath?: string | null,
+  errorCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createItemImport
+
+`batches.createItemImport`
+
+Create a new item import batch objects attached to this company. When an item import batch is created, it is added to the AvaTax Batch v2 Queue and will be processed in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. The maximum content length of the request body is limited to 28.6 MB. If this limit exceeds then a 404 Not Found status is returned (possibly with a CORS error if the API is called from a browser). In this situation, please split the request into smaller batches.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.batches.createItemImport({
+	companyId: 1,
+	name: 'ItemImportDemo',
+	items: [{
+		id: 0,
+		itemCode: 'CERMUG',
+		taxCode: 'P0000000',
+		description: 'Ceramic Mug',
+		itemGroup: 'Mugs',
+		category: 'Home > Kitchen > Mugs',
+		source: 'MTCC',
+		classifications: [{
+			id: 12212,
+			productCode: '9011900000',
+			systemCode: 'TARIC',
+			country: 'DE',
+			isPremium: false,
+		}],
+		parameters: [{ name: 'ScreenSize', value: '24', unit: 'inch' }, { name: 'UPC', value: '123456789012' }, { name: 'Summary', value: 'Ceramic mugs are popular vessels for enjoying hot beverages like coffee, tea, or hot chocolate. They\'re made from clay that\'s fired at high temperatures, which gives them durability and heat retention properties' }],
+		customParameters: [{ name: 'Material Used', value: 'Nylon' }],
+		properties: { color: 'white' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this batch. |
+| `name` | `string` | Yes | The user-friendly readable name for this batch |
+| `items` | `object[]` | Yes | List of items to import |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  itemCode: string,
+  taxCodeId?: number,
+  taxCode?: string,
+  description: string,
+  itemGroup?: string,
+  category?: string,
+  source?: string,
+  sourceEntityId?: string,
+  itemType?: string,
+  upc?: string,
+  summary?: string,
+  classifications?: {
+    id?: number,
+    productCode: string,
+    systemCode?: string,
+    country?: string,
+    isPremium?: boolean
+  }[],
+  parameters?: {
+    name: string,
+    value: string,
+    unit?: string,
+    itemId?: number
+  }[],
+  customParameters?: {
+    name: string,
+    value: string
+  }[],
+  tags?: {
+    tagName: string,
+    itemId?: number,
+    companyId?: number
+  }[],
+  properties?: Record<string, string>,
+  itemStatus?: {
+    status?: string,
+    modifiedDate?: string
+  }[],
+  taxCodeRecommendationStatus?: {
+    status?: string,
+    message?: string
+  },
+  taxCodeRecommendations?: {
+    taxCode?: string,
+    level?: string,
+    dqLabel?: string,
+    dqIssues?: {
+      code?: string,
+      description?: string
+    }[],
+    modifiedDate?: string
+  }[],
+  taxCodeDetails?: {
+    taxCode?: string,
+    description?: string,
+    isActive?: boolean
+  },
+  hsCodeClassificationStatus?: {
+    country?: string,
+    status: string,
+    details?: string
+  }[],
+  image?: {
+    itemImageId?: string,
+    itemImageDetailId?: number,
+    companyId?: number,
+    itemId?: number,
+    createdAt?: string,
+    createdUserId?: number,
+    modifiedAt?: string,
+    modifiedUserId?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this batch. |
+| `options` | `string \| null` | No | Any optional flags provided for this batch |
+| `name` | `string \| null` | No | The user-friendly readable name for this batch. |
+| `accountId` | `number \| null` | No | The Account ID number of the account that owns this batch. |
+| `companyId` | `number \| null` | No | The Company ID number of the company that owns this batch. |
+| `status` | `string \| null` | No | This batch's current processing status |
+| `startedDate` | `string \| null` | No | The date/time when this batch started processing |
+| `recordCount` | `number \| null` | No | The number of records in this batch; determined by the server |
+| `currentRecord` | `number \| null` | No | The current record being processed |
+| `completedDate` | `string \| null` | No | The date/time when this batch was completely processed |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `files` | `object[] \| null` | No | The list of files contained in this batch. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id?: number | null,
+  batchId?: number | null,
+  name?: string | null,
+  content?: string | null,
+  contentLength?: number | null,
+  contentType?: string | null,
+  fileExtension?: string | null,
+  filePath?: string | null,
+  errorCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransaction
+
+`batches.createTransaction`
+
+Create a new transaction batch objects attached to this company. When a transaction batch is created, it is added to the AvaTax Batch v2 Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. Because the batch system processes with a degree of concurrency, and because of batch sizes in the queue vary, AvaTax API is unable to accurately predict when a batch will complete. If high performance processing is required, please use the `transactions.create` API. Each call calculates tax, and Avalara counts it against the plan's yearly transaction volume (one call, any number of lines, is one transaction), estimates included.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.batches.createTransaction({
+	companyId: 1,
+	name: 'TestBatch-639324666562270310',
+	transactions: [{
+		createTransactionModel: {
+			code: 'MyTransaction-639324666562270179',
+			lines: [{
+				number: '1',
+				quantity: 1,
+				amount: 100,
+				taxCode: 'PS081282',
+				itemCode: 'Y0001',
+				description: 'Yarn',
+			}],
+			type: 'SalesInvoice',
+			companyCode: 'DEFAULT',
+			date: '2026-12-10',
+			customerCode: 'ABC',
+			purchaseOrderNo: '2026-12-10-001',
+			addresses: {
+				singleLocation: {
+					line1: '2000 Main Street',
+					city: 'Irvine',
+					region: 'CA',
+					country: 'US',
+					postalCode: '92614',
+				},
+			},
+			commit: true,
+			currencyCode: 'USD',
+			description: 'Yarn',
+		},
+	}, {
+		adjustTransactionModel: {
+			companyCode: 'DEFAULT',
+			transactionCode: 'MyTransaction-639324666562270179',
+			documentType: 'SalesInvoice',
+			adjustmentReason: 'PriceAdjusted',
+			adjustmentDescription: 'Price drop before shipping',
+			newTransaction: {
+				code: 'MyTransaction-639324666562270179',
+				lines: [{
+					number: '1',
+					quantity: 1,
+					amount: 90,
+					taxCode: 'PS081282',
+					itemCode: 'Y0001',
+					description: 'Yarn',
+				}],
+				type: 'SalesInvoice',
+				companyCode: 'DEFAULT',
+				date: '2026-12-10',
+				customerCode: 'ABC',
+				purchaseOrderNo: '2026-12-10-001',
+				addresses: {
+					singleLocation: {
+						line1: '2000 Main Street',
+						city: 'Irvine',
+						region: 'CA',
+						country: 'US',
+						postalCode: '92614',
+					},
+				},
+				commit: true,
+				currencyCode: 'USD',
+				description: 'Yarn',
+			},
+		},
+	}, {
+		createOrAdjustTransactionModel: {
+			adjustmentReason: 'Other',
+			adjustmentDescription: 'Test Description',
+			createTransactionModel: {
+				code: 'MyTransaction-639324666562270179',
+				lines: [{
+					number: '1',
+					quantity: 1,
+					amount: 80,
+					taxCode: 'PS081282',
+					itemCode: 'Y0001',
+					description: 'Yarn',
+				}],
+				type: 'SalesInvoice',
+				companyCode: 'DEFAULT',
+				date: '2026-12-10',
+				customerCode: 'ABC',
+				purchaseOrderNo: '2026-12-10-001',
+				addresses: {
+					singleLocation: {
+						line1: '2000 Main Street',
+						city: 'Irvine',
+						region: 'CA',
+						country: 'US',
+						postalCode: '92614',
+					},
+				},
+				commit: true,
+				currencyCode: 'USD',
+				description: 'Yarn',
+			},
+		},
+	}, {
+		voidTransactionModel: {
+			companyCode: 'DEFAULT',
+			transactionCode: 'MyTransaction-639324666562270179',
+			documentType: 'SalesInvoice',
+			code: 'DocVoided',
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this batch. |
+| `name` | `string` | Yes | The user-friendly readable name for this batch. |
+| `transactions` | `object[]` | Yes | The list of transactions contained in this batch. |
+| `options` | `string` | No | Any optional flags provided for this batch |
+| `skipTransactionValidation` | `boolean` | No | Skips upload-time transaction type, company code existence, and nested model validation when true. The transactions are instead validated individually while BatchV2 processes the batch, and transaction validation failures are written to the batch error file. This only defers validation. Transactions that omit a company code still inherit the company from the batch URL regardless of this setting. An explicit value overrides the BatchProcessing configuration default. If omitted, the configured SkipTransactionValidation value is used. |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  memo?: string,
+  createTransactionModel?: {
+    code?: string,
+    lines: {
+      number?: string,
+      quantity?: number,
+      amount: number,
+      addresses?: {
+        singleLocation?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        shipFrom?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        shipTo?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        pointOfOrderOrigin?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        pointOfOrderAcceptance?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        goodsPlaceOrServiceRendered?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        import?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        billTo?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        }
+      },
+      taxCode?: string,
+      customerUsageType?: string,
+      entityUseCode?: string,
+      itemCode?: string,
+      exemptionCode?: string,
+      discounted?: boolean,
+      taxIncluded?: boolean,
+      revenueAccount?: string,
+      ref1?: string,
+      ref2?: string,
+      description?: string,
+      businessIdentificationNo?: string,
+      taxOverride?: {
+        type?: None | TaxAmount | Exemption | TaxDate | AccruedTaxAmount | DeriveTaxable | OutOfHarbor | TaxAmountByTaxType | VendorChargedTax,
+        taxAmount?: number,
+        taxDate?: string,
+        reason?: string,
+        taxAmountByTaxTypes?: {
+          taxTypeId?: string,
+          taxAmount?: number
+        }[]
+      },
+      parameters?: {
+        name?: string,
+        value?: string,
+        unit?: string
+      }[],
+      userDefinedFields?: {
+        name?: string,
+        value?: string
+      }[],
+      hsCode?: string,
+      merchantSellerId?: number,
+      merchantSellerIdentifier?: string,
+      marketplaceLiabilityType?: Marketplace | Seller,
+      originationDocumentId?: string,
+      originationSite?: string,
+      category?: string,
+      summary?: string
+    }[],
+    type?: SalesOrder | SalesInvoice | PurchaseOrder | PurchaseInvoice | ReturnOrder | ReturnInvoice | InventoryTransferOrder | InventoryTransferInvoice | ReverseChargeOrder | ReverseChargeInvoice | CustomsInvoice | CustomsOrder | InventoryTransferOutboundInvoice | InventoryTransferOutboundOrder | Any,
+    companyCode?: string,
+    date: string,
+    salespersonCode?: string,
+    customerCode: string,
+    customerUsageType?: string,
+    entityUseCode?: string,
+    discount?: number,
+    purchaseOrderNo?: string,
+    exemptionNo?: string,
+    addresses?: {
+      singleLocation?: {
+        locationCode?: string,
+        line1?: string,
+        line2?: string,
+        line3?: string,
+        city?: string,
+        region?: string,
+        country?: string,
+        postalCode?: string,
+        latitude?: number,
+        longitude?: number
+      },
+      shipFrom?: {
+        locationCode?: string,
+        line1?: string,
+        line2?: string,
+        line3?: string,
+        city?: string,
+        region?: string,
+        country?: string,
+        postalCode?: string,
+        latitude?: number,
+        longitude?: number
+      },
+      shipTo?: {
+        locationCode?: string,
+        line1?: string,
+        line2?: string,
+        line3?: string,
+        city?: string,
+        region?: string,
+        country?: string,
+        postalCode?: string,
+        latitude?: number,
+        longitude?: number
+      },
+      pointOfOrderOrigin?: {
+        locationCode?: string,
+        line1?: string,
+        line2?: string,
+        line3?: string,
+        city?: string,
+        region?: string,
+        country?: string,
+        postalCode?: string,
+        latitude?: number,
+        longitude?: number
+      },
+      pointOfOrderAcceptance?: {
+        locationCode?: string,
+        line1?: string,
+        line2?: string,
+        line3?: string,
+        city?: string,
+        region?: string,
+        country?: string,
+        postalCode?: string,
+        latitude?: number,
+        longitude?: number
+      },
+      goodsPlaceOrServiceRendered?: {
+        locationCode?: string,
+        line1?: string,
+        line2?: string,
+        line3?: string,
+        city?: string,
+        region?: string,
+        country?: string,
+        postalCode?: string,
+        latitude?: number,
+        longitude?: number
+      },
+      import?: {
+        locationCode?: string,
+        line1?: string,
+        line2?: string,
+        line3?: string,
+        city?: string,
+        region?: string,
+        country?: string,
+        postalCode?: string,
+        latitude?: number,
+        longitude?: number
+      },
+      billTo?: {
+        locationCode?: string,
+        line1?: string,
+        line2?: string,
+        line3?: string,
+        city?: string,
+        region?: string,
+        country?: string,
+        postalCode?: string,
+        latitude?: number,
+        longitude?: number
+      }
+    },
+    parameters?: {
+      name?: string,
+      value?: string,
+      unit?: string
+    }[],
+    userDefinedFields?: {
+      name?: string,
+      value?: string
+    }[],
+    referenceCode?: string,
+    reportingLocationCode?: string,
+    commit?: boolean,
+    batchCode?: string,
+    taxOverride?: {
+      type?: None | TaxAmount | Exemption | TaxDate | AccruedTaxAmount | DeriveTaxable | OutOfHarbor | TaxAmountByTaxType | VendorChargedTax,
+      taxAmount?: number,
+      taxDate?: string,
+      reason?: string,
+      taxAmountByTaxTypes?: {
+        taxTypeId?: string,
+        taxAmount?: number
+      }[]
+    },
+    taxReconciliation?: {
+      collectedTax: number,
+      originalTransactionDate?: string,
+      originalTransactionCode?: string
+    },
+    currencyCode?: string,
+    serviceMode?: Automatic | Local | Remote,
+    exchangeRate?: number,
+    exchangeRateEffectiveDate?: string,
+    exchangeRateCurrencyCode?: string,
+    posLaneCode?: string,
+    businessIdentificationNo?: string,
+    isSellerImporterOfRecord?: boolean,
+    description?: string,
+    email?: string,
+    debugLevel?: Normal | Diagnostic,
+    customerSupplierName?: string,
+    vendorName?: string,
+    dataSourceId?: number,
+    deliveryTerms?: DAP | DDP | FOB | FCA | FAS | EXW | DPU | CPT | CIP | CIF | CFR
+  },
+  adjustTransactionModel?: {
+    companyCode: string,
+    transactionCode: string,
+    documentType?: SalesOrder | SalesInvoice | PurchaseOrder | PurchaseInvoice | ReturnOrder | ReturnInvoice | InventoryTransferOrder | InventoryTransferInvoice | ReverseChargeOrder | ReverseChargeInvoice | CustomsInvoice | CustomsOrder | InventoryTransferOutboundInvoice | InventoryTransferOutboundOrder | Any,
+    adjustmentReason: NotAdjusted | SourcingIssue | ReconciledWithGeneralLedger | ExemptCertApplied | PriceAdjusted | ProductReturned | ProductExchanged | BadDebt | Other | Offline | Offset,
+    adjustmentDescription?: string,
+    newTransaction: {
+      code?: string,
+      lines: {
+        number?: string,
+        quantity?: number,
+        amount: number,
+        addresses?: {
+          singleLocation?: {
+            locationCode?: string,
+            line1?: string,
+            line2?: string,
+            line3?: string,
+            city?: string,
+            region?: string,
+            country?: string,
+            postalCode?: string,
+            latitude?: number,
+            longitude?: number
+          },
+          shipFrom?: {
+            locationCode?: string,
+            line1?: string,
+            line2?: string,
+            line3?: string,
+            city?: string,
+            region?: string,
+            country?: string,
+            postalCode?: string,
+            latitude?: number,
+            longitude?: number
+          },
+          shipTo?: {
+            locationCode?: string,
+            line1?: string,
+            line2?: string,
+            line3?: string,
+            city?: string,
+            region?: string,
+            country?: string,
+            postalCode?: string,
+            latitude?: number,
+            longitude?: number
+          },
+          pointOfOrderOrigin?: {
+            locationCode?: string,
+            line1?: string,
+            line2?: string,
+            line3?: string,
+            city?: string,
+            region?: string,
+            country?: string,
+            postalCode?: string,
+            latitude?: number,
+            longitude?: number
+          },
+          pointOfOrderAcceptance?: {
+            locationCode?: string,
+            line1?: string,
+            line2?: string,
+            line3?: string,
+            city?: string,
+            region?: string,
+            country?: string,
+            postalCode?: string,
+            latitude?: number,
+            longitude?: number
+          },
+          goodsPlaceOrServiceRendered?: {
+            locationCode?: string,
+            line1?: string,
+            line2?: string,
+            line3?: string,
+            city?: string,
+            region?: string,
+            country?: string,
+            postalCode?: string,
+            latitude?: number,
+            longitude?: number
+          },
+          import?: {
+            locationCode?: string,
+            line1?: string,
+            line2?: string,
+            line3?: string,
+            city?: string,
+            region?: string,
+            country?: string,
+            postalCode?: string,
+            latitude?: number,
+            longitude?: number
+          },
+          billTo?: {
+            locationCode?: string,
+            line1?: string,
+            line2?: string,
+            line3?: string,
+            city?: string,
+            region?: string,
+            country?: string,
+            postalCode?: string,
+            latitude?: number,
+            longitude?: number
+          }
+        },
+        taxCode?: string,
+        customerUsageType?: string,
+        entityUseCode?: string,
+        itemCode?: string,
+        exemptionCode?: string,
+        discounted?: boolean,
+        taxIncluded?: boolean,
+        revenueAccount?: string,
+        ref1?: string,
+        ref2?: string,
+        description?: string,
+        businessIdentificationNo?: string,
+        taxOverride?: {
+          type?: None | TaxAmount | Exemption | TaxDate | AccruedTaxAmount | DeriveTaxable | OutOfHarbor | TaxAmountByTaxType | VendorChargedTax,
+          taxAmount?: number,
+          taxDate?: string,
+          reason?: string,
+          taxAmountByTaxTypes?: {
+            taxTypeId?: string,
+            taxAmount?: number
+          }[]
+        },
+        parameters?: {
+          name?: string,
+          value?: string,
+          unit?: string
+        }[],
+        userDefinedFields?: {
+          name?: string,
+          value?: string
+        }[],
+        hsCode?: string,
+        merchantSellerId?: number,
+        merchantSellerIdentifier?: string,
+        marketplaceLiabilityType?: Marketplace | Seller,
+        originationDocumentId?: string,
+        originationSite?: string,
+        category?: string,
+        summary?: string
+      }[],
+      type?: SalesOrder | SalesInvoice | PurchaseOrder | PurchaseInvoice | ReturnOrder | ReturnInvoice | InventoryTransferOrder | InventoryTransferInvoice | ReverseChargeOrder | ReverseChargeInvoice | CustomsInvoice | CustomsOrder | InventoryTransferOutboundInvoice | InventoryTransferOutboundOrder | Any,
+      companyCode?: string,
+      date: string,
+      salespersonCode?: string,
+      customerCode: string,
+      customerUsageType?: string,
+      entityUseCode?: string,
+      discount?: number,
+      purchaseOrderNo?: string,
+      exemptionNo?: string,
+      addresses?: {
+        singleLocation?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        shipFrom?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        shipTo?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        pointOfOrderOrigin?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        pointOfOrderAcceptance?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        goodsPlaceOrServiceRendered?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        import?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        billTo?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        }
+      },
+      parameters?: {
+        name?: string,
+        value?: string,
+        unit?: string
+      }[],
+      userDefinedFields?: {
+        name?: string,
+        value?: string
+      }[],
+      referenceCode?: string,
+      reportingLocationCode?: string,
+      commit?: boolean,
+      batchCode?: string,
+      taxOverride?: {
+        type?: None | TaxAmount | Exemption | TaxDate | AccruedTaxAmount | DeriveTaxable | OutOfHarbor | TaxAmountByTaxType | VendorChargedTax,
+        taxAmount?: number,
+        taxDate?: string,
+        reason?: string,
+        taxAmountByTaxTypes?: {
+          taxTypeId?: string,
+          taxAmount?: number
+        }[]
+      },
+      taxReconciliation?: {
+        collectedTax: number,
+        originalTransactionDate?: string,
+        originalTransactionCode?: string
+      },
+      currencyCode?: string,
+      serviceMode?: Automatic | Local | Remote,
+      exchangeRate?: number,
+      exchangeRateEffectiveDate?: string,
+      exchangeRateCurrencyCode?: string,
+      posLaneCode?: string,
+      businessIdentificationNo?: string,
+      isSellerImporterOfRecord?: boolean,
+      description?: string,
+      email?: string,
+      debugLevel?: Normal | Diagnostic,
+      customerSupplierName?: string,
+      vendorName?: string,
+      dataSourceId?: number,
+      deliveryTerms?: DAP | DDP | FOB | FCA | FAS | EXW | DPU | CPT | CIP | CIF | CFR
+    }
+  },
+  createOrAdjustTransactionModel?: {
+    adjustmentReason?: NotAdjusted | SourcingIssue | ReconciledWithGeneralLedger | ExemptCertApplied | PriceAdjusted | ProductReturned | ProductExchanged | BadDebt | Other | Offline | Offset,
+    adjustmentDescription?: string,
+    createTransactionModel: {
+      code?: string,
+      lines: {
+        number?: string,
+        quantity?: number,
+        amount: number,
+        addresses?: {
+          singleLocation?: {
+            locationCode?: string,
+            line1?: string,
+            line2?: string,
+            line3?: string,
+            city?: string,
+            region?: string,
+            country?: string,
+            postalCode?: string,
+            latitude?: number,
+            longitude?: number
+          },
+          shipFrom?: {
+            locationCode?: string,
+            line1?: string,
+            line2?: string,
+            line3?: string,
+            city?: string,
+            region?: string,
+            country?: string,
+            postalCode?: string,
+            latitude?: number,
+            longitude?: number
+          },
+          shipTo?: {
+            locationCode?: string,
+            line1?: string,
+            line2?: string,
+            line3?: string,
+            city?: string,
+            region?: string,
+            country?: string,
+            postalCode?: string,
+            latitude?: number,
+            longitude?: number
+          },
+          pointOfOrderOrigin?: {
+            locationCode?: string,
+            line1?: string,
+            line2?: string,
+            line3?: string,
+            city?: string,
+            region?: string,
+            country?: string,
+            postalCode?: string,
+            latitude?: number,
+            longitude?: number
+          },
+          pointOfOrderAcceptance?: {
+            locationCode?: string,
+            line1?: string,
+            line2?: string,
+            line3?: string,
+            city?: string,
+            region?: string,
+            country?: string,
+            postalCode?: string,
+            latitude?: number,
+            longitude?: number
+          },
+          goodsPlaceOrServiceRendered?: {
+            locationCode?: string,
+            line1?: string,
+            line2?: string,
+            line3?: string,
+            city?: string,
+            region?: string,
+            country?: string,
+            postalCode?: string,
+            latitude?: number,
+            longitude?: number
+          },
+          import?: {
+            locationCode?: string,
+            line1?: string,
+            line2?: string,
+            line3?: string,
+            city?: string,
+            region?: string,
+            country?: string,
+            postalCode?: string,
+            latitude?: number,
+            longitude?: number
+          },
+          billTo?: {
+            locationCode?: string,
+            line1?: string,
+            line2?: string,
+            line3?: string,
+            city?: string,
+            region?: string,
+            country?: string,
+            postalCode?: string,
+            latitude?: number,
+            longitude?: number
+          }
+        },
+        taxCode?: string,
+        customerUsageType?: string,
+        entityUseCode?: string,
+        itemCode?: string,
+        exemptionCode?: string,
+        discounted?: boolean,
+        taxIncluded?: boolean,
+        revenueAccount?: string,
+        ref1?: string,
+        ref2?: string,
+        description?: string,
+        businessIdentificationNo?: string,
+        taxOverride?: {
+          type?: None | TaxAmount | Exemption | TaxDate | AccruedTaxAmount | DeriveTaxable | OutOfHarbor | TaxAmountByTaxType | VendorChargedTax,
+          taxAmount?: number,
+          taxDate?: string,
+          reason?: string,
+          taxAmountByTaxTypes?: {
+            taxTypeId?: string,
+            taxAmount?: number
+          }[]
+        },
+        parameters?: {
+          name?: string,
+          value?: string,
+          unit?: string
+        }[],
+        userDefinedFields?: {
+          name?: string,
+          value?: string
+        }[],
+        hsCode?: string,
+        merchantSellerId?: number,
+        merchantSellerIdentifier?: string,
+        marketplaceLiabilityType?: Marketplace | Seller,
+        originationDocumentId?: string,
+        originationSite?: string,
+        category?: string,
+        summary?: string
+      }[],
+      type?: SalesOrder | SalesInvoice | PurchaseOrder | PurchaseInvoice | ReturnOrder | ReturnInvoice | InventoryTransferOrder | InventoryTransferInvoice | ReverseChargeOrder | ReverseChargeInvoice | CustomsInvoice | CustomsOrder | InventoryTransferOutboundInvoice | InventoryTransferOutboundOrder | Any,
+      companyCode?: string,
+      date: string,
+      salespersonCode?: string,
+      customerCode: string,
+      customerUsageType?: string,
+      entityUseCode?: string,
+      discount?: number,
+      purchaseOrderNo?: string,
+      exemptionNo?: string,
+      addresses?: {
+        singleLocation?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        shipFrom?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        shipTo?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        pointOfOrderOrigin?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        pointOfOrderAcceptance?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        goodsPlaceOrServiceRendered?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        import?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        },
+        billTo?: {
+          locationCode?: string,
+          line1?: string,
+          line2?: string,
+          line3?: string,
+          city?: string,
+          region?: string,
+          country?: string,
+          postalCode?: string,
+          latitude?: number,
+          longitude?: number
+        }
+      },
+      parameters?: {
+        name?: string,
+        value?: string,
+        unit?: string
+      }[],
+      userDefinedFields?: {
+        name?: string,
+        value?: string
+      }[],
+      referenceCode?: string,
+      reportingLocationCode?: string,
+      commit?: boolean,
+      batchCode?: string,
+      taxOverride?: {
+        type?: None | TaxAmount | Exemption | TaxDate | AccruedTaxAmount | DeriveTaxable | OutOfHarbor | TaxAmountByTaxType | VendorChargedTax,
+        taxAmount?: number,
+        taxDate?: string,
+        reason?: string,
+        taxAmountByTaxTypes?: {
+          taxTypeId?: string,
+          taxAmount?: number
+        }[]
+      },
+      taxReconciliation?: {
+        collectedTax: number,
+        originalTransactionDate?: string,
+        originalTransactionCode?: string
+      },
+      currencyCode?: string,
+      serviceMode?: Automatic | Local | Remote,
+      exchangeRate?: number,
+      exchangeRateEffectiveDate?: string,
+      exchangeRateCurrencyCode?: string,
+      posLaneCode?: string,
+      businessIdentificationNo?: string,
+      isSellerImporterOfRecord?: boolean,
+      description?: string,
+      email?: string,
+      debugLevel?: Normal | Diagnostic,
+      customerSupplierName?: string,
+      vendorName?: string,
+      dataSourceId?: number,
+      deliveryTerms?: DAP | DDP | FOB | FCA | FAS | EXW | DPU | CPT | CIP | CIF | CFR
+    }
+  },
+  voidTransactionModel?: {
+    companyCode: string,
+    transactionCode: string,
+    documentType?: SalesOrder | SalesInvoice | PurchaseOrder | PurchaseInvoice | ReturnOrder | ReturnInvoice | InventoryTransferOrder | InventoryTransferInvoice | ReverseChargeOrder | ReverseChargeInvoice | CustomsInvoice | CustomsOrder | InventoryTransferOutboundInvoice | InventoryTransferOutboundOrder | Any,
+    code: Unspecified | PostFailed | DocDeleted | DocVoided | AdjustmentCancelled
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this batch. |
+| `options` | `string \| null` | No | Any optional flags provided for this batch |
+| `name` | `string \| null` | No | The user-friendly readable name for this batch. |
+| `accountId` | `number \| null` | No | The Account ID number of the account that owns this batch. |
+| `companyId` | `number \| null` | No | The Company ID number of the company that owns this batch. |
+| `status` | `string \| null` | No | This batch's current processing status |
+| `startedDate` | `string \| null` | No | The date/time when this batch started processing |
+| `recordCount` | `number \| null` | No | The number of records in this batch; determined by the server |
+| `currentRecord` | `number \| null` | No | The current record being processed |
+| `completedDate` | `string \| null` | No | The date/time when this batch was completely processed |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `files` | `object[] \| null` | No | The list of files contained in this batch. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id?: number | null,
+  batchId?: number | null,
+  name?: string | null,
+  content?: string | null,
+  contentLength?: number | null,
+  contentType?: string | null,
+  fileExtension?: string | null,
+  filePath?: string | null,
+  errorCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## download
+
+`batches.download`
+
+Download a single batch file identified by this URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.batches.download({ companyId: 1, batchId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this batch |
+| `batchId` | `number` | Yes | The ID of the batch object |
+| `id` | `number` | Yes | The primary key of this batch file object |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`batches.get`
+
+Get the batch object identified by this URL. A batch object is a large collection of API calls stored in a compact file. Use this endpoint to retrieve the results or check the status of a batch. When a batch is created, it is added to the AvaTax Batch Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. Because the batch system processes with a degree of concurrency, and because of batch sizes in the queue vary, AvaTax API is unable to accurately predict when a batch will complete. If high performance processing is required, please use the `transactions.create` API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.batches.get({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this batch |
+| `id` | `number` | Yes | The primary key of this batch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The type of this batch. |
+| `batchAgent` | `string \| null` | No | The agent used to create this batch |
+| `id` | `number \| null` | No | The unique ID number of this batch. |
+| `options` | `string \| null` | No | Any optional flags provided for this batch |
+| `name` | `string \| null` | No | The user-friendly readable name for this batch. |
+| `accountId` | `number \| null` | No | The Account ID number of the account that owns this batch. |
+| `companyId` | `number \| null` | No | The Company ID number of the company that owns this batch. |
+| `status` | `string \| null` | No | This batch's current processing status |
+| `startedDate` | `string \| null` | No | The date/time when this batch started processing |
+| `recordCount` | `number \| null` | No | The number of records in this batch; determined by the server |
+| `currentRecord` | `number \| null` | No | The current record being processed |
+| `completedDate` | `string \| null` | No | The date/time when this batch was completely processed |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `files` | `object[] \| null` | No | The list of files contained in this batch. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id?: number | null,
+  batchId?: number | null,
+  name?: string | null,
+  content?: string | null,
+  contentLength?: number | null,
+  contentType?: string | null,
+  fileExtension?: string | null,
+  filePath?: string | null,
+  errorCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`batches.list`
+
+List all batch objects attached to the specified company. A batch object is a large collection of API calls stored in a compact file. Paginate results using the `top`, `skip`, and `orderBy` parameters. Use `batches.get` to retrieve the results, or check the status, of an individual batch. When a batch is created, it is added to the AvaTax Batch Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.batches.list({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns these batches |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* files |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  type?: string | null,
+  batchAgent?: string | null,
+  id?: number | null,
+  options?: string | null,
+  name?: string | null,
+  accountId?: number | null,
+  companyId?: number | null,
+  status?: string | null,
+  startedDate?: string | null,
+  recordCount?: number | null,
+  currentRecord?: number | null,
+  completedDate?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  files?: {
+    id?: number | null,
+    batchId?: number | null,
+    name?: string | null,
+    content?: string | null,
+    contentLength?: number | null,
+    contentType?: string | null,
+    fileExtension?: string | null,
+    filePath?: string | null,
+    errorCount?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`batches.listAll`
+
+Get multiple batch objects across all companies. A batch object is a large collection of API calls stored in a compact file. Paginate results using the `top`, `skip`, and `orderBy` parameters. When a batch is created, it is added to the AvaTax Batch Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. Because the batch system processes with a degree of concurrency, and because of batch sizes in the queue vary, AvaTax API is unable to accurately predict when a batch will complete. If high performance processing is required, please use the `transactions.create` API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.batches.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* files |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  type?: string | null,
+  batchAgent?: string | null,
+  id?: number | null,
+  options?: string | null,
+  name?: string | null,
+  accountId?: number | null,
+  companyId?: number | null,
+  status?: string | null,
+  startedDate?: string | null,
+  recordCount?: number | null,
+  currentRecord?: number | null,
+  completedDate?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  files?: {
+    id?: number | null,
+    batchId?: number | null,
+    name?: string | null,
+    content?: string | null,
+    contentLength?: number | null,
+    contentType?: string | null,
+    fileExtension?: string | null,
+    filePath?: string | null,
+    errorCount?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,119 @@
+---
+title: "Mistral AI API: Audio"
+sidebarTitle: "Audio"
+description: "Mistral AI API reference for Audio: 2 `mistralai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mistral AI API reference](/plugins/mistralai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## speech
+
+`audio.speech`
+
+Turn text into speech; returns base64 audio (mp3 by default); spends Mistral credits
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mistralai.api.audio.speech({ input: 'Your order has shipped.', voice_id: '<voice id>', response_format: 'mp3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | Text to speak. |
+| `model` | `string` | No | — |
+| `voice_id` | `string` | No | A voice from voices.list. |
+| `ref_audio` | `string` | No | Base64 reference audio to clone, instead of voice_id. |
+| `response_format` | `pcm \| wav \| mp3 \| flac \| opus` | No | — |
+| `expressiveness` | `number` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+
+`audio_data` is base64 audio in `response_format` (mp3 by default).
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audio_data` | `string` | Yes | The audio, base64, in response_format (mp3 by default). |
+
+
+
+---
+
+## transcribe
+
+`audio.transcribe`
+
+Transcribe audio from base64 content, a URL or an uploaded file, optionally with speakers and timestamps; spends Mistral credits
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mistralai.api.audio.transcribe({ model: 'voxtral-mini-latest', file_url: 'https://example.com/call.mp3', timestamp_granularities: ['segment'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | A transcription model, for example voxtral-mini-latest. |
+| `content_base64` | `string` | No | File content, base64 (a data: URL prefix is accepted). |
+| `filename` | `string` | No | Name of the audio file, with content_base64. |
+| `file_url` | `string` | No | Public URL of the audio. |
+| `file_id` | `string` | No | An uploaded file id. |
+| `language` | `string` | No | — |
+| `temperature` | `number` | No | — |
+| `diarize` | `boolean` | No | — |
+| `context_bias` | `string[]` | No | — |
+| `timestamp_granularities` | `(segment \| word)[]` | No | — |
+
+Pass exactly one of `content_base64` (with `filename`), `file_url` or `file_id`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+| `language` | `string \| null` | No | — |
+| `segments` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  text: string,
+  start?: number | null,
+  end?: number | null,
+  speaker_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens?: number | null,
+  completion_tokens?: number | null,
+  total_tokens?: number | null,
+  prompt_audio_seconds?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

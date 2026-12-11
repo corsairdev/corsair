@@ -1,0 +1,138 @@
+---
+title: "Pinterest API: Media"
+sidebarTitle: "Media"
+description: "Pinterest API reference for Media: 3 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`media.get`
+
+Get details for a registered media upload, including its current status. Learn more about video Pin creation.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.media.get({ media_id: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_id` | `string` | Yes | Unique identifier for this media upload. Used to track status and for attaching during Pin creation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_id` | `string \| null` | No | Unique identifier for this media upload. Used to track status and for attaching during Pin creation. |
+| `media_type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`media.list`
+
+List media uploads filtered by given parameters. Learn more about video Pin creation.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.media.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  media_id?: string | null,
+  media_type?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registerUpload
+
+`media.registerUpload`
+
+Register your intent to upload media. The response includes all of the information needed to upload the media to Pinterest. To upload the media, make an HTTP POST request (using `curl`, for example) to `upload_url` using the `Content-Type` header value. Send the media file's contents as the request's `file` parameter and also include all of the parameters from `upload_parameters`. Learn more about video Pin creation.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.media.registerUpload({ media_type: 'tvsci_ads_video' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_type` | `tvsci_ads_video \| video \| image_latent_disclosure \| video_latent_disclosure \| video_long_form \| media_library_image \| media_library_video` | Yes | High-level media type for the upload request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_id` | `string \| null` | No | Unique identifier for this media upload. Used to track status and for attaching during Pin creation. |
+| `media_type` | `string \| null` | No | — |
+| `upload_parameters` | `object \| null` | No | The list of parameter key/value pairs you will need to send with your POST request to upload your media file. |
+| `upload_url` | `string \| null` | No | The URL where you will POST your media file. |
+
+<AccordionGroup>
+<Accordion title="upload_parameters full type">
+
+```text
+{
+  Content-Type?: string | null,
+  key?: string | null,
+  policy?: string | null,
+  x-amz-algorithm?: string | null,
+  x-amz-credential?: string | null,
+  x-amz-date?: string | null,
+  x-amz-security-token?: string | null,
+  x-amz-signature?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

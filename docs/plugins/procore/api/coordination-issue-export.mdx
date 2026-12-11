@@ -1,0 +1,88 @@
+---
+title: "Procore API: Coordination Issue Export"
+sidebarTitle: "Coordination Issue Export"
+description: "Procore API reference for Coordination Issue Export: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`coordinationIssueExport.download`
+
+Download Coordination Issues. Downloads coordination issues to a file specified by the export format. The items to be exported can be scoped by using filters. BCF export will only export the issues with a snapshot and valid camera data.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.coordinationIssueExport.download({ project_id: 6778, export_format: 'bcf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `export_format` | `bcf \| csv \| pdf` | Yes | Export File Format. |
+| `column_state` | `object[]` | No | Optional array of column configuration objects from frontend table state. Allows export to respect custom column visibility and ordering. Each object should have a 'field' property with the column name. |
+| `view` | `pdf \| with_activity` | No | Export View. |
+| `sort` | `closed_date \| company_then_status \| description \| due_date \| issue_number \| issue_type \| location \| location_then_created_at \| location_then_due_date \| location_then_issue_number \| location_then_issue_type \| location_then_priority \| location_then_trade \| priority \| trade \| updated_at` | No | Sort item(s) by an attribute. The default sort is ascending. To sort in descending order, prepend the sort value with a hyphen character '-' |
+| `snapshot_size` | `small \| medium \| large` | No | Size of issue snapshots in a PDF export. Small, medium and large place 6, 4 and 3 snapshots per row, start each issue on a new page, and show activity images at the medium size. When omitted, issues are not forced onto separate pages and snapshots use the default grid. An unsupported value returns 400 for any export format; for formats other than PDF a supported value is ignored. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="column_state full type">
+
+```text
+{
+  field: string
+}[]
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  assignee_company_id?: number[],
+  created_by_company_id?: number[],
+  assignee_id?: number[],
+  ids?: number[],
+  location_id?: number[],
+  search?: string,
+  coordination_issue_file_id?: number[],
+  status?: (open | in_progress | blocked | unblocked | ready_for_review | closed | moved_to_observation)[],
+  updated_at?: string,
+  created_at?: string,
+  due_date?: string,
+  comment_date_range?: string,
+  issue_type?: (building_code | clash | client_feedback | constructability | coordination | design_review | existing_condition | requirement_change | other)[],
+  priority?: (low | medium | high | critical)[],
+  trade_id?: number[],
+  overdue?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | number | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

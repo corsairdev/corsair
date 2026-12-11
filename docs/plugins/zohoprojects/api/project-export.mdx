@@ -1,0 +1,364 @@
+---
+title: "Zoho Projects API: Project Export"
+sidebarTitle: "Project Export"
+description: "Zoho Projects API reference for Project Export: 5 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`projectExport.delete`
+
+Remove a project export from the Zoho Projects portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.projectExport.delete({ portal_id: '123456789', export_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `export_id` | `string` | Yes | Identifier of a project export. Obtained from the [Get Project Exports Details API](projects/project_export#projects-project_export-get_project_exports_details) - the "id" field in the response corresponds to export_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## exportOrScheduleProjectExport
+
+`projectExport.exportOrScheduleProjectExport`
+
+Create a project export in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.projectExport.exportOrScheduleProjectExport({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `export_id` | `string` | No | Enter the export ID |
+| `file_format` | `csv \| xlsx` | No | Enter the export file format. Accepted values: &lt;code&gt;csv&lt;/code&gt;,&lt;code&gt;xlsx&lt;/code&gt; |
+| `selected_fields` | `string[]` | No | Specify the fields to include in the export |
+| `is_file_info_needed` | `true \| false` | No | Specify whether to include export details. Accepted values : &lt;code&gt;true&lt;/code&gt;,&lt;code&gt;false&lt;/code&gt; |
+| `filter` | `object` | No | Enter the filter criteria for the export. |
+| `schedule_info` | `object` | No | Enter the schedule details for the export |
+| `access_code` | `string` | No | Enter the access code |
+| `group_by` | `users \| date \| client \| project` | No | Enter the grouping criteria. Accepted values : &lt;code&gt;users&lt;/code&gt;,&lt;code&gt;date&lt;/code&gt;,&lt;code&gt;client&lt;/code&gt;,&lt;code&gt;project&lt;/code&gt; |
+| `scheduler_status` | `boolean` | No | Specify whether the scheduled export is active or inactive |
+| `project_type` | `active \| archived \| both` | No | Enter the project type. Accepted values : &lt;code&gt;active&lt;/code&gt;,&lt;code&gt;archived&lt;/code&gt;,&lt;code&gt;both&lt;/code&gt; |
+| `view` | `object` | No | Enter the custom view details |
+| `required_fields` | `object[]` | No | Specify mandatory fields to include in the export. |
+| `is_extension_enabled` | `boolean` | No | Specify whether export extension is enabled. |
+| `extensions` | `object` | No | Enter the extension configuration details |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    cfid?: string,
+    api_name?: string,
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[],
+    relative_columns?: {
+      cfid?: string,
+      field_name?: string,
+      offset?: number,
+      unit?: days | hours,
+      prior?: before | after | add | subtract,
+      is_this_today?: boolean
+    }[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+
+<Accordion title="schedule_info full type">
+
+```text
+{
+  name?: string,
+  schedule_datetime?: string,
+  repetative_type?: number,
+  time_span?: number,
+  days_of_week?: string[],
+  repeat_on_type?: number,
+  repeat_on_value?: string,
+  ends_after_type?: number,
+  ends_after_value?: string,
+  skip_type?: number,
+  mail_to_user?: {
+    zpuid?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="view full type">
+
+```text
+{
+  id: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="required_fields full type">
+
+```text
+{
+  id?: string,
+  api_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="extensions full type">
+
+```text
+{
+  app_id: string,
+  custom_data?: string,
+  display_data?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## getDetails
+
+`projectExport.getDetails`
+
+Retrieve the details of project exports from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.projectExport.getDetails({ portal_id: '123456789', is_completed: 'true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `view` | `portal \| all` | No | Enter the export type. Accepted values: &lt;code&gt;portal&lt;/code&gt;,&lt;code&gt;all&lt;/code&gt; |
+| `filter` | `object` | No | Enter the filter criteria. |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `is_completed` | `true \| false` | Yes | Specify whether to retrieve details of the completed exports Accepted values - &lt;code&gt;true&lt;/code&gt;,&lt;code&gt;false&lt;/code&gt; |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    cfid?: string,
+    api_name?: string,
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[],
+    relative_columns?: {
+      cfid?: string,
+      field_name?: string,
+      offset?: number,
+      unit?: days | hours,
+      prior?: before | after | add | subtract,
+      is_this_today?: boolean
+    }[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## getForm
+
+`projectExport.getForm`
+
+Retrieve the Project export form from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.projectExport.getForm({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `view_id` | `string` | No | Enter the custom view ID. |
+| `export_id` | `string` | No | Enter the export ID. |
+| `mode` | `add \| edit \| clone` | No | Specify the form opening action. Accepted values: &lt;code&gt;add&lt;/code&gt;,&lt;code&gt;edit&lt;/code&gt;,&lt;code&gt;clone&lt;/code&gt; |
+
+
+
+**Output:** `any`
+
+
+---
+
+## update
+
+`projectExport.update`
+
+Modify the details of an existing project export in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.projectExport.update({ portal_id: '123456789', export_id: '123456789', file_format: 'csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `export_id` | `string` | Yes | Identifier of a project export. Obtained from the [Get Project Exports Details API](projects/project_export#projects-project_export-get_project_exports_details) - the "id" field in the response corresponds to export_id. |
+| `file_format` | `csv \| xlsx` | Yes | Enter the export file format. Accepted values: &lt;code&gt;csv&lt;/code&gt;,&lt;code&gt;xlsx&lt;/code&gt; |
+| `selected_fields` | `string[]` | No | Specify the fields to include in the export |
+| `is_file_info_needed` | `boolean` | No | Specify whether to include export details. Accepted values: true or false. |
+| `filter` | `object` | No | Enter the filter criteria for the export |
+| `schedule_info` | `object` | No | Enter the schedule details for the export |
+| `access_code` | `string` | No | Enter the access cod |
+| `group_by` | `users \| date \| client \| project` | No | Enter the grouping criteria. Accepted values : &lt;code&gt;users&lt;/code&gt;,&lt;code&gt;date&lt;/code&gt;,&lt;code&gt;client&lt;/code&gt;,&lt;code&gt;project&lt;/code&gt; |
+| `scheduler_status` | `boolean` | No | Specify whether the scheduled export is active or inactive |
+| `project_type` | `active \| archived \| both` | No | Enter the project type. Accepted values : &lt;code&gt;active&lt;/code&gt;,&lt;code&gt;archived&lt;/code&gt;,&lt;code&gt;both&lt;/code&gt; |
+| `view` | `object` | No | Enter the custom view details |
+| `required_fields` | `object[]` | No | Specify mandatory fields to include in the export. |
+| `is_extension_enabled` | `boolean` | No | Specify whether export extension is enabled. |
+| `extensions` | `object` | No | Enter the extension configuration details. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    cfid?: string,
+    api_name?: string,
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[],
+    relative_columns?: {
+      cfid?: string,
+      field_name?: string,
+      offset?: number,
+      unit?: days | hours,
+      prior?: before | after | add | subtract,
+      is_this_today?: boolean
+    }[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+
+<Accordion title="schedule_info full type">
+
+```text
+{
+  name?: string,
+  schedule_datetime?: string,
+  repetative_type?: number,
+  time_span?: number,
+  days_of_week?: string[],
+  repeat_on_type?: number,
+  repeat_on_value?: string,
+  ends_after_type?: number,
+  ends_after_value?: string,
+  skip_type?: number,
+  mail_to_user?: {
+    zpuid?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="view full type">
+
+```text
+{
+  id: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="required_fields full type">
+
+```text
+{
+  id?: string,
+  api_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="extensions full type">
+
+```text
+{
+  app_id: string,
+  custom_data?: string,
+  display_data?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,206 @@
+---
+title: "Samsara API: Coaching"
+sidebarTitle: "Coaching"
+description: "Samsara API reference for Coaching: 3 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDriverCoachAssignment
+
+`coaching.getDriverCoachAssignment`
+
+Get driver coach assignments. This endpoint will return coach assignments for your organization based on the parameters passed in. Results are paginated. Rate limit: 10 requests/sec. Token scope: Read Coaching (Coaching).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.coaching.getDriverCoachAssignment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverIds` | `string[]` | No | Optional string of comma separated IDs of the drivers. This can be either a unique Samsara driver ID or an external ID for the driver. |
+| `coachIds` | `string[]` | No | Optional string of comma separated IDs of the coaches. |
+| `includeExternalIds` | `boolean` | No | Optional boolean indicating whether to return external IDs on supported entities |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of driver coach assignment objects |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  coachId?: string | number | null,
+  createdAtTime?: string | number | null,
+  driver?: {
+    driverId?: string | number | null,
+    externalIds?: Record<string, string | number> | null
+  } | null,
+  updatedAtTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSessions
+
+`coaching.listSessions`
+
+Get coaching sessions. This endpoint will return coaching sessions for your organization based on the time parameters passed in. Results are paginated by sessions. If you include an endTime, the endpoint will return data up until that point. If you don’t include an endTime, you can continue to poll the API real-time with the pagination cursor that gets returned on every call. Rate limit: 5 requests/sec. Token scope: Read Coaching (Coaching).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.coaching.listSessions({ startTime: '2026-04-09T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverIds` | `string[]` | No | Optional string of comma separated driver IDs. If driver ID is present, sessions for the specified driver(s) will be returned. |
+| `coachIds` | `string[]` | No | Optional string of comma separated user IDs. If coach ID is present, sessions for the specified coach(s) will be returned for either assignedCoach or completedCoach. If both driverId(s) and coachId(s) are present, sessions with specified driver(s) and coach(es) will be returned. |
+| `sessionStatuses` | `string[]` | No | Optional string of comma separated statuses. Valid values: “upcoming”, “completed”, “deleted”. |
+| `includeCoachableEvents` | `boolean` | No | Optional boolean to control whether behaviors will include coachableEvents in the response. Defaults to false. |
+| `startTime` | `string` | Yes | Required RFC 3339 timestamp that indicates when to begin receiving data. Value is compared against `updatedAtTime` |
+| `endTime` | `string` | No | Optional RFC 3339 timestamp. If not provided then the endpoint behaves as an unending feed of changes. If endTime is set the same as startTime, the most recent data point before that time will be returned per asset. Value is compared against `updatedAtTime` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `includeExternalIds` | `boolean` | No | Optional boolean indicating whether to return external IDs on supported entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of coaching sessions objects. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assignedCoachId?: string | number | null,
+  behaviors?: {
+    coachableBehaviorType?: string | null,
+    coachableEvents?: {
+      id?: string | number | null,
+      linkage?: {
+        sourceId?: string | number | null,
+        sourceType?: string | null
+      } | null
+    }[] | null,
+    coachingStatus?: string | null,
+    createdAtTime?: string | number | null,
+    dueAtTime?: string | number | null,
+    id?: string | number | null,
+    lastCoachedTime?: string | number | null,
+    note?: string | number | null,
+    updatedAtTime?: string | number | null
+  }[] | null,
+  coachingType?: string | null,
+  completedAtTime?: string | number | null,
+  completedCoachId?: string | number | null,
+  driver?: {
+    driverActivationStatus?: string | null,
+    driverId?: string | number | null,
+    externalIds?: Record<string, string | number> | null
+  } | null,
+  dueAtTime?: string | number | null,
+  id?: string | number | null,
+  sessionNote?: string | number | null,
+  sessionStatus?: string | null,
+  sessionType?: string | null,
+  updatedAtTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDriverCoachAssignment
+
+`coaching.updateDriverCoachAssignment`
+
+Put driver coach assignments. This endpoint will update an existing or create a new coach-to-driver assignment for your organization based on the parameters passed in. This endpoint should only be used for existing Coach to Driver assignments. In order to remove a driver-coach-assignment for a given driver, set coachId to null Rate limit: 10 requests/sec. Token scope: Write Coaching (Coaching).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.coaching.updateDriverCoachAssignment({ driverId: 'Coaching driverId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverId` | `string` | Yes | Required string ID of the driver. This is a unique Samsara ID of a driver. |
+| `coachId` | `string` | No | Optional string ID of the coach. This is a unique Samsara user ID. If not provided, existing coach assignment will be removed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Driver coach assignment object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  coachId?: string | number | null,
+  createdAtTime?: string | number | null,
+  driverId?: string | number | null,
+  updatedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

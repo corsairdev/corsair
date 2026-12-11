@@ -1,0 +1,1162 @@
+---
+title: "FreeAgent API: Invoices"
+sidebarTitle: "Invoices"
+description: "FreeAgent API reference for Invoices: 18 `freeagent.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreeAgent API reference](/plugins/freeagent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## convertToCreditNote
+
+`invoices.convertToCreditNote`
+
+Convert a draft negative invoice into a credit note
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.invoices.convertToCreditNote({ id: 'record/with space?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_note` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit_note full type">
+
+```text
+{
+  url?: string,
+  contact?: string,
+  project?: string,
+  property?: string,
+  reference?: string,
+  dated_on?: string,
+  due_on?: string,
+  payment_terms_in_days?: number,
+  currency?: string,
+  cis_rate?: string | null,
+  cis_deduction_rate?: string | number,
+  comments?: string,
+  discount_percent?: string | number,
+  client_contact_name?: string,
+  payment_terms?: string,
+  po_reference?: string,
+  bank_account?: string,
+  omit_header?: boolean,
+  show_project_name?: boolean,
+  ec_status?: string,
+  place_of_supply?: string,
+  net_value?: string | number,
+  exchange_rate?: string | number,
+  involves_sales_tax?: boolean,
+  sales_tax_value?: string | number,
+  second_sales_tax_value?: string | number,
+  total_value?: string | number,
+  refunded_value?: string | number,
+  due_value?: string | number,
+  is_interim_uk_vat?: boolean,
+  refunded_on?: string,
+  written_off_date?: string,
+  status?: Draft | Open | Overdue | Refunded | Written-off,
+  long_status?: string,
+  contact_name?: string,
+  credit_note_items?: {
+    url?: string,
+    position?: string | number,
+    description?: string,
+    item_type?: string,
+    price?: string | number,
+    quantity?: string | number,
+    sales_tax_rate?: string | number,
+    second_sales_tax_rate?: string | number,
+    suffers_cis_deduction?: boolean,
+    sales_tax_status?: string,
+    second_sales_tax_status?: string,
+    stock_item?: string,
+    category?: string,
+    project?: string
+  }[],
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`invoices.create`
+
+Create an invoice in Draft status
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.invoices.create({
+	invoice: { contact: 'https://api.freeagent.com/v2/contacts/1', dated_on: '2026-10-15', payment_terms_in_days: 30 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object` | Yes | — |
+
+FreeAgent creates new invoices in Draft status. Use an explicit status-transition operation to mark an invoice sent; this plugin exposes the documented transitions. Payment methods are configured with valid documented flags.
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  contact: string,
+  project?: string,
+  property?: string,
+  include_timeslips?: string | null,
+  include_expenses?: string | null,
+  include_estimates?: string | null,
+  reference?: string,
+  dated_on: string,
+  due_on?: string,
+  payment_terms_in_days: number,
+  currency?: string,
+  cis_rate?: string | null,
+  cis_deduction_rate?: number,
+  comments?: string,
+  send_new_invoice_emails?: boolean,
+  send_reminder_emails?: boolean,
+  send_thank_you_emails?: boolean,
+  discount_percent?: number,
+  client_contact_name?: string,
+  payment_terms?: string,
+  po_reference?: string,
+  bank_account?: string,
+  omit_header?: boolean,
+  show_project_name?: boolean,
+  always_show_bic_and_iban?: boolean,
+  ec_status?: UK/Non-EC | EC Goods | EC Services | Reverse Charge | EC VAT MOSS,
+  place_of_supply?: string,
+  payment_methods?: {
+    paypal?: boolean,
+    gocardless_preauth?: boolean,
+    gocardless_instant_bank_pay?: boolean,
+    stripe?: boolean,
+    tyl?: boolean
+  },
+  invoice_items?: {
+    position?: number,
+    item_type?: Hours | Days | Weeks | Months | Years | Products | Services | Training | Expenses | Comment | Bills | Discount | Credit | VAT | Stock,
+    quantity?: number,
+    description: string,
+    price?: number,
+    sales_tax_rate?: number,
+    second_sales_tax_rate?: number,
+    sales_tax_status?: TAXABLE | EXEMPT,
+    second_sales_tax_status?: string,
+    stock_item?: string,
+    category?: string,
+    project?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  contact?: string,
+  project?: string,
+  property?: string,
+  include_timeslips?: string | null,
+  include_expenses?: string | null,
+  include_estimates?: string | null,
+  reference?: string,
+  dated_on?: string,
+  due_on?: string | null,
+  payment_terms_in_days?: string | number | null,
+  currency?: string,
+  cis_rate?: string | null,
+  cis_deduction_rate?: string | number | null,
+  comments?: string,
+  send_new_invoice_emails?: boolean,
+  send_reminder_emails?: boolean,
+  send_thank_you_emails?: boolean,
+  discount_percent?: string | number | null,
+  client_contact_name?: string,
+  payment_terms?: string,
+  po_reference?: string,
+  bank_account?: string,
+  omit_header?: boolean,
+  show_project_name?: boolean,
+  always_show_bic_and_iban?: boolean,
+  ec_status?: string | null,
+  place_of_supply?: string,
+  payment_methods?: {
+    paypal?: boolean,
+    gocardless_preauth?: boolean,
+    gocardless_instant_bank_pay?: boolean,
+    stripe?: boolean,
+    tyl?: boolean
+  },
+  invoice_items?: {
+    url?: string,
+    position?: string | number,
+    item_type?: string,
+    description?: string,
+    price?: string | number,
+    quantity?: string | number,
+    sales_tax_rate?: string | number,
+    second_sales_tax_rate?: string | number,
+    sales_tax_status?: string,
+    second_sales_tax_status?: string,
+    suffers_cis_deduction?: boolean,
+    stock_item?: string,
+    category?: string,
+    project?: string
+  }[],
+  url?: string,
+  status?: string,
+  long_status?: string,
+  net_value?: string,
+  total_value?: string,
+  paid_value?: string,
+  due_value?: string,
+  paid_on?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`invoices.delete`
+
+Delete an invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.invoices.delete({ id: 'record/with space?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteDefaultAdditionalText
+
+`invoices.deleteDefaultAdditionalText`
+
+Remove the default additional text from company invoices
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.invoices.deleteDefaultAdditionalText({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## directDebit
+
+`invoices.directDebit`
+
+Take payment using an eligible GoCardless mandate
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.invoices.directDebit({ id: 'record/with space?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+This requests a real GoCardless payment and is available only for sent invoices with an enabled pre-authorised mandate and no previous payment.
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## duplicate
+
+`invoices.duplicate`
+
+Duplicate an invoice as a new draft using the next reference
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.invoices.duplicate({ id: 'record/with space?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  contact?: string,
+  project?: string,
+  property?: string,
+  include_timeslips?: string | null,
+  include_expenses?: string | null,
+  include_estimates?: string | null,
+  reference?: string,
+  dated_on?: string,
+  due_on?: string | null,
+  payment_terms_in_days?: string | number | null,
+  currency?: string,
+  cis_rate?: string | null,
+  cis_deduction_rate?: string | number | null,
+  comments?: string,
+  send_new_invoice_emails?: boolean,
+  send_reminder_emails?: boolean,
+  send_thank_you_emails?: boolean,
+  discount_percent?: string | number | null,
+  client_contact_name?: string,
+  payment_terms?: string,
+  po_reference?: string,
+  bank_account?: string,
+  omit_header?: boolean,
+  show_project_name?: boolean,
+  always_show_bic_and_iban?: boolean,
+  ec_status?: string | null,
+  place_of_supply?: string,
+  payment_methods?: {
+    paypal?: boolean,
+    gocardless_preauth?: boolean,
+    gocardless_instant_bank_pay?: boolean,
+    stripe?: boolean,
+    tyl?: boolean
+  },
+  invoice_items?: {
+    url?: string,
+    position?: string | number,
+    item_type?: string,
+    description?: string,
+    price?: string | number,
+    quantity?: string | number,
+    sales_tax_rate?: string | number,
+    second_sales_tax_rate?: string | number,
+    sales_tax_status?: string,
+    second_sales_tax_status?: string,
+    suffers_cis_deduction?: boolean,
+    stock_item?: string,
+    category?: string,
+    project?: string
+  }[],
+  url?: string,
+  status?: string,
+  long_status?: string,
+  net_value?: string,
+  total_value?: string,
+  paid_value?: string,
+  due_value?: string,
+  paid_on?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Get an invoice by its FreeAgent ID
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.invoices.get({ id: 'record/with space?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  contact?: string,
+  project?: string,
+  property?: string,
+  include_timeslips?: string | null,
+  include_expenses?: string | null,
+  include_estimates?: string | null,
+  reference?: string,
+  dated_on?: string,
+  due_on?: string | null,
+  payment_terms_in_days?: string | number | null,
+  currency?: string,
+  cis_rate?: string | null,
+  cis_deduction_rate?: string | number | null,
+  comments?: string,
+  send_new_invoice_emails?: boolean,
+  send_reminder_emails?: boolean,
+  send_thank_you_emails?: boolean,
+  discount_percent?: string | number | null,
+  client_contact_name?: string,
+  payment_terms?: string,
+  po_reference?: string,
+  bank_account?: string,
+  omit_header?: boolean,
+  show_project_name?: boolean,
+  always_show_bic_and_iban?: boolean,
+  ec_status?: string | null,
+  place_of_supply?: string,
+  payment_methods?: {
+    paypal?: boolean,
+    gocardless_preauth?: boolean,
+    gocardless_instant_bank_pay?: boolean,
+    stripe?: boolean,
+    tyl?: boolean
+  },
+  invoice_items?: {
+    url?: string,
+    position?: string | number,
+    item_type?: string,
+    description?: string,
+    price?: string | number,
+    quantity?: string | number,
+    sales_tax_rate?: string | number,
+    second_sales_tax_rate?: string | number,
+    sales_tax_status?: string,
+    second_sales_tax_status?: string,
+    suffers_cis_deduction?: boolean,
+    stock_item?: string,
+    category?: string,
+    project?: string
+  }[],
+  url?: string,
+  status?: string,
+  long_status?: string,
+  net_value?: string,
+  total_value?: string,
+  paid_value?: string,
+  due_value?: string,
+  paid_on?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefaultAdditionalText
+
+`invoices.getDefaultAdditionalText`
+
+Get the default additional text for company invoices
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.invoices.getDefaultAdditionalText({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_additional_text` | `string` | No | — |
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List invoices with documented filters and pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.invoices.list({
+	query: { page: 2, per_page: 25, contact: 'https://api.freeagent.com/v2/contacts/1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  per_page?: number,
+  view?: string,
+  sort?: string,
+  updated_since?: string,
+  from_date?: string,
+  to_date?: string,
+  contact?: string,
+  project?: string,
+  nested_invoice_items?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  contact?: string,
+  project?: string,
+  property?: string,
+  include_timeslips?: string | null,
+  include_expenses?: string | null,
+  include_estimates?: string | null,
+  reference?: string,
+  dated_on?: string,
+  due_on?: string | null,
+  payment_terms_in_days?: string | number | null,
+  currency?: string,
+  cis_rate?: string | null,
+  cis_deduction_rate?: string | number | null,
+  comments?: string,
+  send_new_invoice_emails?: boolean,
+  send_reminder_emails?: boolean,
+  send_thank_you_emails?: boolean,
+  discount_percent?: string | number | null,
+  client_contact_name?: string,
+  payment_terms?: string,
+  po_reference?: string,
+  bank_account?: string,
+  omit_header?: boolean,
+  show_project_name?: boolean,
+  always_show_bic_and_iban?: boolean,
+  ec_status?: string | null,
+  place_of_supply?: string,
+  payment_methods?: {
+    paypal?: boolean,
+    gocardless_preauth?: boolean,
+    gocardless_instant_bank_pay?: boolean,
+    stripe?: boolean,
+    tyl?: boolean
+  },
+  invoice_items?: {
+    url?: string,
+    position?: string | number,
+    item_type?: string,
+    description?: string,
+    price?: string | number,
+    quantity?: string | number,
+    sales_tax_rate?: string | number,
+    second_sales_tax_rate?: string | number,
+    sales_tax_status?: string,
+    second_sales_tax_status?: string,
+    suffers_cis_deduction?: boolean,
+    stock_item?: string,
+    category?: string,
+    project?: string
+  }[],
+  url?: string,
+  status?: string,
+  long_status?: string,
+  net_value?: string,
+  total_value?: string,
+  paid_value?: string,
+  due_value?: string,
+  paid_on?: string,
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  link: string | null,
+  total_count: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markCancelled
+
+`invoices.markCancelled`
+
+Cancel and write off an eligible sent invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.invoices.markCancelled({ id: 'record/with space?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markDraft
+
+`invoices.markDraft`
+
+Return an invoice to Draft status
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.invoices.markDraft({ id: 'record/with space?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markScheduled
+
+`invoices.markScheduled`
+
+Schedule an invoice to be emailed
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.invoices.markScheduled({ id: 'record/with space?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markSent
+
+`invoices.markSent`
+
+Mark an invoice as sent or reopen a cancelled invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.invoices.markSent({ id: 'record/with space?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pdf
+
+`invoices.pdf`
+
+Get the invoice PDF as base64 encoded JSON content
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.invoices.pdf({ id: 'record/with space?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+FreeAgent returns PDF bytes as base64 in pdf.content; decode that value to obtain the PDF file.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdf` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pdf full type">
+
+```text
+{
+  content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendEmail
+
+`invoices.sendEmail`
+
+Send an invoice email to its recipient
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.invoices.sendEmail({
+	id: 'record/with space?',
+	email: { use_template: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `email` | `object` | Yes | — |
+
+Sending an invoice email is a separate action from marking the invoice sent. The operation accepts the documented template flag, message fields, and base64 attachments up to 5 MiB each.
+
+<AccordionGroup>
+<Accordion title="email full type">
+
+```text
+{
+  to?: string,
+  from?: string,
+  subject?: string,
+  body?: string,
+  email_to_sender?: boolean,
+  attach_expense_receipts?: boolean,
+  use_template?: boolean,
+  attachments?: {
+    content_type: string,
+    data: string,
+    file_name: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## timeline
+
+`invoices.timeline`
+
+List invoice timeline entries
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.invoices.timeline({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_timeline_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoice_timeline_items full type">
+
+```text
+{
+  reference: string,
+  summary: string,
+  description: string,
+  dated_on: string,
+  amount: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Update an invoice without changing its status
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.invoices.update({
+	id: 'record/with space?',
+	invoice: {
+		comments: 'Updated',
+		payment_methods: { gocardless_preauth: true, stripe: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `invoice` | `object` | Yes | — |
+
+payment_methods accepts the five keys documented on the invoice API. Invalid options may be omitted by FreeAgent in responses; stripe and gocardless_preauth cannot both be true for one invoice.
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  contact?: string,
+  project?: string,
+  property?: string,
+  include_timeslips?: string | null,
+  include_expenses?: string | null,
+  include_estimates?: string | null,
+  reference?: string,
+  dated_on?: string,
+  due_on?: string,
+  payment_terms_in_days?: number,
+  currency?: string,
+  cis_rate?: string | null,
+  cis_deduction_rate?: number,
+  comments?: string,
+  send_new_invoice_emails?: boolean,
+  send_reminder_emails?: boolean,
+  send_thank_you_emails?: boolean,
+  discount_percent?: number,
+  client_contact_name?: string,
+  payment_terms?: string,
+  po_reference?: string,
+  bank_account?: string,
+  omit_header?: boolean,
+  show_project_name?: boolean,
+  always_show_bic_and_iban?: boolean,
+  ec_status?: UK/Non-EC | EC Goods | EC Services | Reverse Charge | EC VAT MOSS,
+  place_of_supply?: string,
+  payment_methods?: {
+    paypal?: boolean,
+    gocardless_preauth?: boolean,
+    gocardless_instant_bank_pay?: boolean,
+    stripe?: boolean,
+    tyl?: boolean
+  },
+  invoice_items?: (
+    {
+      position?: number,
+      item_type?: Hours | Days | Weeks | Months | Years | Products | Services | Training | Expenses | Comment | Bills | Discount | Credit | VAT | Stock,
+      quantity?: number,
+      description?: string,
+      price?: number,
+      sales_tax_rate?: number,
+      second_sales_tax_rate?: number,
+      sales_tax_status?: TAXABLE | EXEMPT,
+      second_sales_tax_status?: string,
+      stock_item?: string,
+      category?: string,
+      project?: string,
+      id: string | number
+    } | {
+      id: string | number,
+      _destroy: 1
+    } | {
+      position?: number,
+      item_type?: Hours | Days | Weeks | Months | Years | Products | Services | Training | Expenses | Comment | Bills | Discount | Credit | VAT | Stock,
+      quantity?: number,
+      description: string,
+      price?: number,
+      sales_tax_rate?: number,
+      second_sales_tax_rate?: number,
+      sales_tax_status?: TAXABLE | EXEMPT,
+      second_sales_tax_status?: string,
+      stock_item?: string,
+      category?: string,
+      project?: string
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDefaultAdditionalText
+
+`invoices.updateDefaultAdditionalText`
+
+Update the default additional text for company invoices
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.invoices.updateDefaultAdditionalText({ default_additional_text: 'Pay within 7 days' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_additional_text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_additional_text` | `string` | Yes | — |
+
+
+
+---
+

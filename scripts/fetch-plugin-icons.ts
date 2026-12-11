@@ -380,9 +380,15 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	cosmic: 'https://github.com/cosmicjs.png?size=256',
 	docmosis:
 		'https://www.docmosis.com/wp-content/uploads/2021/07/favicon-2-300x300.png',
+	// fitbit.com now redirects to the Google Store (bag icon); the Fitbit app's App Store icon.
+	fitbit:
+		'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f3/68/5f/f3685f27-c1e5-8c38-2ee4-18ca8761adb1/google_health_ios-0-0-1x_U007ephone-0-0-0-1-0-0-0-85-220.png/256x256bb.png',
 	heygen: 'https://github.com/HeyGen-Official.png?size=256',
 	jira: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/41/38/ef/4138ef7d-0ec9-9782-6029-04b69aa60f26/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.png',
 	kaggle: 'https://github.com/Kaggle.png?size=256',
+	// twenty-icons and Google have no icon for leadsforge.ai; 512px webclip from its site.
+	leadsforge:
+		'https://cdn.prod.website-files.com/6a97fda31ed92fcfcc0067a2/6a97fda31ed92fcfcc0069a2_lf-webclip.png',
 	leexi:
 		'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/db/74/d1/db74d11f-37da-68e4-5962-dca0a950dd68/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.png',
 	mailboxlayer: 'https://mailboxlayer.com/images/icons/mailboxlayer_icon.png',
@@ -400,6 +406,14 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	webscrapingai: 'https://github.com/webscraping-ai.png?size=256',
 	witai: 'https://github.com/wit-ai.png?size=256',
 	workday: 'https://github.com/Workday.png?size=256',
+	// hydradb.com's own touch icon (the orange mark on black); the domain lookup
+	// gave an unrelated black-and-white pixel ring.
+	hydradb:
+		'https://framerusercontent.com/images/OgsUEuFRkZSTBJlB7D7f76yV6Y.png',
+	// The global game's app icon. dfoneople.com only serves a 16px favicon, and
+	// dungeonfighteronline.com doesn't resolve.
+	dungeonfighteronline:
+		'https://media.brand.dev/aa5cdee5-8696-4eb9-b2a4-e37766391306.jpg',
 };
 
 type FetchResult =

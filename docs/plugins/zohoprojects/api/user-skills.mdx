@@ -1,0 +1,134 @@
+---
+title: "Zoho Projects API: User Skills"
+sidebarTitle: "User Skills"
+description: "Zoho Projects API reference for User Skills: 2 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`userSkills.list`
+
+Retrieve all skills associated with a specific portal user along with their proficiency levels.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.userSkills.list({ portal_id: '123456789', user_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `user_id` | `string` | Yes | Identifier of a portal user. You can obtain it from the [Get Users API](users#users-get_all_portal_users_client_users_and_contacts) (the "zpuid" field in the response). |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of skills to retrieve per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skills` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="skills full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  created_by?: {
+    id?: string | null,
+    full_name?: string | null,
+    email?: string | null,
+    zpuid?: string | null
+  } | null,
+  created_on?: string | null,
+  updated_by?: {
+    id?: string | null,
+    full_name?: string | null,
+    email?: string | null,
+    zpuid?: string | null
+  } | null,
+  updated_on?: string | null,
+  user_count?: number | null,
+  users?: {
+    user?: {
+      zpuid?: string | null,
+      full_name?: string | null,
+      email?: string | null,
+      is_resource?: boolean | null
+    } | null,
+    level?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## manageUserSkills
+
+`userSkills.manageUserSkills`
+
+Associate or dissociate skills for a specific portal user in a single request.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.userSkills.manageUserSkills({ portal_id: '123456789', user_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `user_id` | `string` | Yes | Identifier of a portal user. You can obtain it from the [Get Users API](users#users-get_all_portal_users_client_users_and_contacts) (the "zpuid" field in the response). |
+| `add` | `object[]` | No | Specify the list of skills to associate with the user. |
+| `remove` | `object[]` | No | Specify the list of skills to dissociate from the user. |
+
+<AccordionGroup>
+<Accordion title="add full type">
+
+```text
+{
+  id: string,
+  level?: beginner | intermediate | advanced
+}[]
+```
+</Accordion>
+
+<Accordion title="remove full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+

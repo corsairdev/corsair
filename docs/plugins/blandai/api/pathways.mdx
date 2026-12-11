@@ -1,0 +1,435 @@
+---
+title: "Bland AI API: Pathways"
+sidebarTitle: "Pathways"
+description: "Bland AI API reference for Pathways: 9 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pathways.create`
+
+Create a new conversational pathway.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.pathways.create({ name: 'Appointment booking' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the conversational pathway you want to create |
+| `description` | `string` | No | A description of the conversational pathway you want to create |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Can be `success` or `error`. |
+| `pathway_id` | `string \| null` | No | A unique identifier for the pathway (present only if status is `success`). |
+
+
+
+---
+
+## delete
+
+`pathways.delete`
+
+Delete your conversational pathway.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.pathways.delete({ pathway_id: 'a6c24531-75b1-4334-95b2-2d0f11e8fe41' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | Yes | The unique identifier of the conversational pathway you want to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Can be `success` or `error`. |
+| `pathway_id` | `string \| null` | No | A unique identifier for the pathway (present only if status is `success`). |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## generate
+
+`pathways.generate`
+
+Create an asynchronous pathway generation job from a detailed prompt.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.pathways.generate({ input_prompt: 'Build a pathway for a dental office receptionist: greet the caller, find out whether they want to book, move or cancel an appointment, collect their name and preferred time, confirm the details and end the call politely.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input_prompt` | `string` | Yes | A detailed pathway generation prompt. Server-side requirements: - Must be at least 100 characters - Must be 8000 characters or fewer for non-enterprise organizations |
+| `input_name` | `string` | No | Optional name to use for the generated pathway |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response object containing the generation job identifier. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of errors. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`pathways.get`
+
+Returns a set of information about the conversational pathway in your account - including the name, description, nodes and edges.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.pathways.get({ pathway_id: 'a6c24531-75b1-4334-95b2-2d0f11e8fe41' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | Yes | The unique identifier of the conversational pathway for which you want to retrieve detailed information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the conversational pathway. |
+| `description` | `string \| null \| null` | No | A description of the conversational pathway. |
+| `nodes` | `object[] \| null` | No | Data about all the nodes in the pathway. Examples of JSON objects for nodes (Horizontal scroll the tab bar to see more examples) - `name` — name of the node - `isStart` — whether the node is the start node. There can only be 1 start node in a pathway. Either `true` or `false`. - `isGlobal` — whether the node is a global node. Global nodes are nodes that can be used in multiple pathways. Either `true` or `false`. - `globalLabel` — the label of the global node. Should be present if `isGlobal` is true. - `type` — Type of the node. Can be `Default`, `End Call`, `Transfer Node`, `Knowledge Base`, or `Webhook`. - `text` — If static text is chosen, this is the text that will be said to the user. - `prompt` — If dynamic text is chosen, this is the prompt that will be shown to the user. - `condition` — The condition that needs to be met to proceed from this node. - `transferNumber` - If the node is a transfer node, this is the number to which the call will be transferred. - `kb` - If the node is a knowledge base node, this is the knowledge base item that will be used. - `pathwayExamples` - The fine-tuning examples for the agent at this node for the pathways chosen - `conditionExamples` - The fine-tuning examples for the condition at this node for the condition chosen - `dialogueExamples` - The fine-tuning examples for the dialogue at this node for the dialogue chosen. - `modelOptions` - `interruptionThreshold` — The sensitivity to interruptions at this node - `temperature` — The temperature of the model. - `extractVars` - An array of array of strings. [[`varName`, `varType`, `varDescription`]] e.g `[["name", "string", "The name of the user"], ["age", "integer", "The age of the user"]]` |
+| `edges` | `object[] \| null` | No | Data about all the edges in the pathway. - `id` — unique id of the edge - `source` — id of the source node - `target` — id of the target node - `label` — Label for this edge. This is what the agent will use to decide which path to take. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  data?: {
+    name?: string | null,
+    text?: string | null,
+    isStart?: boolean | null,
+    prompt?: string | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  source?: string | null,
+  target?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGenerationStatus
+
+`pathways.getGenerationStatus`
+
+Poll pathway generation status and retrieve the generated pathway ID when ready.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.pathways.getGenerationStatus({ job_id: '5d1b0e9f-8a37-4e8f-a6c2-7f3e2c1a9b4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The `jobId` returned by `POST /v1/pathway/generate`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Generation state object. |
+| `errors` | `any[] \| null \| null` | No | `null` on success responses, or a list of errors for invalid/unauthorized requests. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ready?: boolean | null,
+  pathway_id?: string | null,
+  error?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSessionToken
+
+`pathways.getSessionToken`
+
+Creates a new pathway session token for the authenticated user. This token can be used to access pathway chat and expires after 1 hour. Marked destructive: it returns a session token for pathway chat (valid 1 hour).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.pathways.getSessionToken({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | The generated pathway session token. |
+| `expires_at` | `string \| null` | No | ISO 8601 timestamp indicating when the token expires (1 hour from creation). |
+
+
+
+---
+
+## list
+
+`pathways.list`
+
+Returns a set of information about all the conversational pathways in your account - including the name, description, nodes and edges.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.pathways.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null | null,
+  nodes?: {
+    id?: string | null,
+    data?: {
+      name?: string | null,
+      text?: string | null,
+      isStart?: boolean | null,
+      prompt?: string | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  edges?: {
+    id?: string | null,
+    label?: string | null,
+    source?: string | null,
+    target?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## promote
+
+`pathways.promote`
+
+Promote a pathway version for a pathway ID to either staging or production environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.pathways.promote({ pathway_id: 'a6c24531-75b1-4334-95b2-2d0f11e8fe41', version_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | Yes | The ID of the pathway you want to promote |
+| `version_id` | `number` | Yes | The version number of the pathway you want to promote |
+| `environment` | `string` | No | The environment you want to promote the pathway to. Can be `production` or `staging`. Default is `production`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A message indicating the status of the request. |
+
+
+
+---
+
+## update
+
+`pathways.update`
+
+Update a conversational pathway's fields - including name, description, nodes and edges.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.pathways.update({ pathway_id: '9d404c1b-6a23-4426-953a-a52c392ff8f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | Yes | The unique identifier of the conversational pathway you want to update. |
+| `name` | `string` | No | The name of the conversational pathway |
+| `description` | `string` | No | A description of the pathway |
+| `nodes` | `object[]` | No | An array of node objects representing the conversation flow points in your pathway. Each node contains: **Common Node Structure:** **Available Node Types:** `Default`, `End Call`, `Transfer Call`, `Webhook`, `Knowledge Base`, `SMS`, `Custom Code`, `Press Button`, `Wait for Response`, `Transfer Pathway`, `Scheduling`, and more. **Node Examples:** - `name` — name of the node - `isStart` — whether the node is the start node. There can only be 1 start node in a pathway. Either `true` or `false`. - `isGlobal` — whether the node is a global node. Global nodes are nodes that can be used in multiple pathways. Either `true` or `false`. - `globalLabel` — the label of the global node. Should be present if `isGlobal` is true. - `type` — Type of the node. Can be `Default`, `End Call`, `Transfer Node`, `Knowledge Base`, or `Webhook`. - `text` — If static text is chosen, this is the text that will be said to the user. - `prompt` — If dynamic text is chosen, this is the prompt that will be shown to the user. - `condition` — The condition that needs to be met to proceed from this node. - `transferNumber` - If the node is a transfer node, this is the number to which the call will be transferred. - `kb` - If the node is a knowledge base node, this is the knowledge base item that will be used. - `pathwayExamples` - The fine-tuning examples for the agent at this node for the pathways chosen - `conditionExamples` - The fine-tuning examples for the condition at this node for the condition chosen - `dialogueExamples` - The fine-tuning examples for the dialogue at this node for the dialogue chosen. - `modelOptions` - `modelName` — The name of the model to be used for this node. - `interruptionThreshold` Legacy. A fixed wait, in milliseconds, after the caller stops speaking before the AI responds on this node. We recommend leaving this unset; use `interruptibility` to control interruptions. - `interruptibility` — How readily the AI stops speaking when the caller talks over it on this node: `0` block (the AI finishes speaking, same as `block_interruptions: true`), `1` difficult, `2` balanced (default), `3` easy, `4` always interrupt. Applies only while this node is active; other nodes use the agent's setting. Useful per node: e.g. difficult on a legal-disclaimer node. - `temperature` — The temperature of the model. - `extractVars` - An array of array of strings. [[`varName`, `varType`, `varDescription`]] e.g `[["name", "string", "The name of the user"], ["age", "integer", "The age of the user"]]` Update the pathway's [**global prompt**](https://docs.bland.ai/tutorials/pathways#global-prompt-for-all-nodes) by adding an object to the array of nodes. |
+| `edges` | `object[]` | No | An array of edge objects that define the connections and flow between nodes in your pathway. Each edge contains: **Common Edge Structure:** - `id` — unique id of the edge - `source` — id of the source node - `target` — id of the target node - `label` — Label for this edge. This is what the agent will use to decide which path to take. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Can be `success` or `error`. |
+| `pathway_id` | `string \| null` | No | A unique identifier for the pathway (present only if status is `success`). |
+| `nodes` | `object[] \| null` | No | Data about all the nodes in the pathway. |
+| `edges` | `object[] \| null` | No | Data about all the edges in the pathway. |
+| `message` | `string \| null` | No | — |
+| `pathway_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pathway_data full type">
+
+```text
+{
+  pathway_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  nodes?: {
+    id?: string | null,
+    data?: {
+      name?: string | null,
+      text?: string | null,
+      isStart?: boolean | null,
+      prompt?: string | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  edges?: {
+    id?: string | null,
+    source?: string | null,
+    target?: string | null,
+    data?: {
+      name?: string | null,
+      prompt?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,75 @@
+---
+title: "AgentPhone API: Verification"
+sidebarTitle: "Verification"
+description: "AgentPhone API reference for Verification: 2 `agentphone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AgentPhone API reference](/plugins/agentphone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`verification.check`
+
+Check a code for a challenge created with verification.send.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.verification.check({ verification_id: 'example', code: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+| `verification_id` | `string` | Yes | Verification ID returned from /v1/verify/send |
+| `code` | `string` | Yes | 6-digit verification code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | One of `ok`, `incorrect`, `exhausted`, `expired`, or `already_verified`. |
+| `attempts_remaining` | `number \| null \| null` | No | Checks left before the verification is exhausted. 0 once it reaches a final state. |
+
+
+
+---
+
+## send
+
+`verification.send`
+
+Start an AgentPhone Verify challenge for a recipient who has requested verification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.verification.send({ phone_number: '+12025550101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+| `phone_number` | `string` | Yes | Phone number in E.164 format (e.g. +639277372243) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verification_id` | `string \| null` | No | Pass this to POST /v1/verify/check along with the code the user entered. |
+| `status` | `string \| null` | No | Verification status. `pending` until the code is checked. |
+
+
+
+---
+

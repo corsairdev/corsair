@@ -1,0 +1,596 @@
+---
+title: "Cloudsmith API reference"
+sidebarTitle: "API"
+description: "API reference for the Cloudsmith plugin in Corsair: every `cloudsmith.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Cloudsmith has 403 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Analytics
+
+Reference: [Analytics](/plugins/cloudsmith/api/analytics)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`analytics.listPackageLogs`](/plugins/cloudsmith/api/analytics#listpackagelogs) | `read` | Lists package log events in a workspace (uploads, downloads, copies, moves, deletes, quarantines, syncs), filterable by time window… |
+
+## Audit Log
+
+Reference: [Audit Log](/plugins/cloudsmith/api/audit-log)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`auditLog.listForRepo`](/plugins/cloudsmith/api/audit-log#listforrepo) | `read` | Lists a repository's audit log: who did what and when (actor, IP address and location, event, the object it touched), newest first… |
+| [`auditLog.listForWorkspace`](/plugins/cloudsmith/api/audit-log#listforworkspace) | `read` | Lists the workspace's audit log: who did what and when (actor, IP address and location, event, the object and target it touched), newest… |
+
+## Badges
+
+Reference: [Badges](/plugins/cloudsmith/api/badges)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`badges.getVersion`](/plugins/cloudsmith/api/badges#getversion) | `read` | Returns the latest version of a package (or package group) as a badge: shields.io-style JSON or an SVG, styled with label, color, logo and… |
+
+## Broadcasts
+
+Reference: [Broadcasts](/plugins/cloudsmith/api/broadcasts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`broadcasts.createToken`](/plugins/cloudsmith/api/broadcasts#createtoken) | `destructive` | Creates a short-lived broadcast token from an entitlement token (entitlement_token, expires_in seconds), for private broadcasts. |
+
+## Distros
+
+Reference: [Distros](/plugins/cloudsmith/api/distros)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`distros.get`](/plugins/cloudsmith/api/distros#get) | `read` | Returns one distribution Cloudsmith supports (such as ubuntu or el) with its versions, by slug. |
+| [`distros.list`](/plugins/cloudsmith/api/distros#list) | `read` | Lists the distributions Cloudsmith supports (Debian, Ubuntu, RedHat and others) with their format and versions; a distro version slug goes… |
+
+## Entitlements
+
+Reference: [Entitlements](/plugins/cloudsmith/api/entitlements)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`entitlements.create`](/plugins/cloudsmith/api/entitlements#create) | `destructive` | Creates an entitlement token in a repository: a name and optional limits (bandwidth, downloads, clients, date range, package and path… |
+| [`entitlements.delete`](/plugins/cloudsmith/api/entitlements#delete) | `destructive` · irreversible | Deletes an entitlement token from a repository; clients that download with it get 401 from then on. |
+| [`entitlements.disable`](/plugins/cloudsmith/api/entitlements#disable) | `destructive` | Turns an entitlement token off: downloads with it are refused until entitlements.enable turns it back on. |
+| [`entitlements.enable`](/plugins/cloudsmith/api/entitlements#enable) | `destructive` | Turns a disabled entitlement token back on, so downloads with it work again within its limits. |
+| [`entitlements.get`](/plugins/cloudsmith/api/entitlements#get) | `destructive` | Returns one entitlement token of a repository with its limits and usage. |
+| [`entitlements.list`](/plugins/cloudsmith/api/entitlements#list) | `destructive` | Lists a repository's entitlement tokens, filtered by query and active, with each token's limits and usage. |
+| [`entitlements.refresh`](/plugins/cloudsmith/api/entitlements#refresh) | `destructive` | Replaces the token of an entitlement with a new random one: anyone using the old token loses access. |
+| [`entitlements.reset`](/plugins/cloudsmith/api/entitlements#reset) | `destructive` | Resets the usage statistics of an entitlement token (downloads, bandwidth, clients) to zero. |
+| [`entitlements.sync`](/plugins/cloudsmith/api/entitlements#sync) | `destructive` | Copies the entitlement tokens of another repository (source) into this one, replacing its own. |
+| [`entitlements.togglePrivateBroadcasts`](/plugins/cloudsmith/api/entitlements#toggleprivatebroadcasts) | `destructive` | Sets whether an entitlement token can also read the repository's private broadcasts (access_private_broadcasts true or false). |
+| [`entitlements.update`](/plugins/cloudsmith/api/entitlements#update) | `destructive` | Changes the given fields of an entitlement token: name, whether it is active, download limits (bandwidth, date range, number of clients or… |
+
+## Files
+
+Reference: [Files](/plugins/cloudsmith/api/files)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`files.abort`](/plugins/cloudsmith/api/files#abort) | `write` | Abandons a multipart upload started with files.create (method put_parts); Cloudsmith drops the parts uploaded so far. |
+| [`files.complete`](/plugins/cloudsmith/api/files#complete) | `write` | Finishes a multipart upload once every part is sent (files.getInfo gives each part's URL); the identifier it returns is the package_file… |
+| [`files.create`](/plugins/cloudsmith/api/files#create) | `write` | Starts a file upload for a package: give the filename (and its md5 or sha256 checksum). |
+| [`files.getInfo`](/plugins/cloudsmith/api/files#getinfo) | `read` | Returns the upload URL and query string for one part (part_number) of a multipart upload started with files.create. |
+| [`files.validate`](/plugins/cloudsmith/api/files#validate) | `read` | Checks the parameters for files.create (filename, checksums, method) without starting an upload. |
+
+## Formats
+
+Reference: [Formats](/plugins/cloudsmith/api/formats)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`formats.get`](/plugins/cloudsmith/api/formats#get) | `read` | Returns one package format Cloudsmith supports (such as npm or docker): its file extensions, distributions, what it supports and whether it… |
+| [`formats.list`](/plugins/cloudsmith/api/formats#list) | `read` | Lists the package formats Cloudsmith supports, with their file extensions, distributions, what each supports and whether it needs a paid… |
+
+## Metrics
+
+Reference: [Metrics](/plugins/cloudsmith/api/metrics)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`metrics.entitlements.listForRepo`](/plugins/cloudsmith/api/metrics#entitlements-listforrepo) | `read` | Returns download metrics for a repository's entitlement tokens: active and inactive tokens and their bandwidth, filterable by date range… |
+| [`metrics.entitlements.listForWorkspace`](/plugins/cloudsmith/api/metrics#entitlements-listforworkspace) | `read` | Returns download metrics for the workspace's entitlement tokens: active and inactive tokens and their bandwidth, filterable by date range… |
+| [`metrics.packages.list`](/plugins/cloudsmith/api/metrics#packages-list) | `read` | Returns download metrics for a repository's packages: downloads and bandwidth per package, filterable by date range (start, finish) and… |
+
+## Namespaces
+
+Reference: [Namespaces](/plugins/cloudsmith/api/namespaces)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`namespaces.get`](/plugins/cloudsmith/api/namespaces#get) | `read` | Returns a namespace you belong to (your user or an organization's workspace) by slug: name, slug_perm and type. |
+| [`namespaces.list`](/plugins/cloudsmith/api/namespaces#list) | `read` | Lists the namespaces you belong to: your user namespace and the workspaces of your organizations. |
+
+## Oidc
+
+Reference: [Oidc](/plugins/cloudsmith/api/oidc)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`oidc.exchangeToken`](/plugins/cloudsmith/api/oidc#exchangetoken) | `destructive` | Exchanges an OIDC token from a CI provider (oidc_token, such as a GitHub Actions ID token) for a short-lived Cloudsmith API token of a… |
+
+## Orgs
+
+Reference: [Orgs](/plugins/cloudsmith/api/orgs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orgs.apiKeyRules.create`](/plugins/cloudsmith/api/orgs#apikeyrules-create) | `destructive` | Creates an API key rule for the organization: the longest an API key may live (max_age_hours) for the account types it covers (rule_type… |
+| [`orgs.apiKeyRules.delete`](/plugins/cloudsmith/api/orgs#apikeyrules-delete) | `destructive` · irreversible | Deletes an API key rule; keys of the account types it covered are no longer limited by its maximum age. |
+| [`orgs.apiKeyRules.get`](/plugins/cloudsmith/api/orgs#apikeyrules-get) | `read` | Returns one API key rule of the organization by its slug_perm: the account types it covers (rule_type), the maximum key age… |
+| [`orgs.apiKeyRules.list`](/plugins/cloudsmith/api/orgs#apikeyrules-list) | `read` | Lists the organization's API key rules: the account types each covers, the maximum key age, whether keys are refreshed automatically… |
+| [`orgs.apiKeyRules.replace`](/plugins/cloudsmith/api/orgs#apikeyrules-replace) | `destructive` | Replaces an API key rule (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`orgs.apiKeyRules.update`](/plugins/cloudsmith/api/orgs#apikeyrules-update) | `destructive` | Changes the given fields of an API key rule: the account types it covers, the maximum key age, enforce_refresh or whether it is enabled. |
+| [`orgs.customDomains.list`](/plugins/cloudsmith/api/orgs#customdomains-list) | `read` | Lists the organization's custom domains with their DNS and certificate records, whether each is enabled, validated and primary, and the… |
+| [`orgs.delete`](/plugins/cloudsmith/api/orgs#delete) | `destructive` · irreversible | Deletes the organization with every repository, package, entitlement token, team and service account in it. |
+| [`orgs.denyPolicies.create`](/plugins/cloudsmith/api/orgs#denypolicies-create) | `destructive` | Creates a package deny policy: downloads of every package matching package_query_string (Cloudsmith's package search syntax, such as… |
+| [`orgs.denyPolicies.delete`](/plugins/cloudsmith/api/orgs#denypolicies-delete) | `destructive` · irreversible | Deletes a package deny policy: the packages its query matched are no longer blocked by it. |
+| [`orgs.denyPolicies.get`](/plugins/cloudsmith/api/orgs#denypolicies-get) | `read` | Returns one package deny policy by its slug_perm: name, package query (the packages whose downloads it blocks), whether it is enabled and… |
+| [`orgs.denyPolicies.list`](/plugins/cloudsmith/api/orgs#denypolicies-list) | `read` | Lists the organization's package deny policies, each with its package query, whether it is enabled and the status of its last run. |
+| [`orgs.denyPolicies.replace`](/plugins/cloudsmith/api/orgs#denypolicies-replace) | `destructive` | Replaces a package deny policy (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`orgs.denyPolicies.update`](/plugins/cloudsmith/api/orgs#denypolicies-update) | `destructive` | Changes the given fields of a package deny policy: name, description, package query or whether it is enabled. |
+| [`orgs.get`](/plugins/cloudsmith/api/orgs#get) | `read` | Returns an organization by slug: name, slug_perm, location, country, tagline and creation date. |
+| [`orgs.invites.create`](/plugins/cloudsmith/api/orgs#invites-create) | `destructive` | Invites a person to the organization by email (or user slug) with a role and teams; Cloudsmith emails them the invite. |
+| [`orgs.invites.delete`](/plugins/cloudsmith/api/orgs#invites-delete) | `destructive` · irreversible | Withdraws a pending organization invite: its link stops working and the person is not added. |
+| [`orgs.invites.extend`](/plugins/cloudsmith/api/orgs#invites-extend) | `destructive` | Pushes back the expiry of a pending organization invite. |
+| [`orgs.invites.list`](/plugins/cloudsmith/api/orgs#invites-list) | `read` | Lists the organization's pending invites: email or user, role, teams, inviter and expiry. |
+| [`orgs.invites.resend`](/plugins/cloudsmith/api/orgs#invites-resend) | `destructive` | Emails a pending organization invite to the invitee again. |
+| [`orgs.invites.update`](/plugins/cloudsmith/api/orgs#invites-update) | `destructive` | Changes the role a pending organization invite grants. |
+| [`orgs.licensePolicies.create`](/plugins/cloudsmith/api/orgs#licensepolicies-create) | `destructive` | Creates a package license policy: packages matching package_query_string whose license is one of spdx_identifiers (or unknown, unless… |
+| [`orgs.licensePolicies.delete`](/plugins/cloudsmith/api/orgs#licensepolicies-delete) | `destructive` · irreversible | Deletes a license policy: packages are no longer checked against it. |
+| [`orgs.licensePolicies.get`](/plugins/cloudsmith/api/orgs#licensepolicies-get) | `read` | Returns one package license policy by its slug_perm: the SPDX licenses it flags, its package query, whether unknown licenses are allowed… |
+| [`orgs.licensePolicies.list`](/plugins/cloudsmith/api/orgs#licensepolicies-list) | `read` | Lists the organization's package license policies, each with its SPDX license list, package query and whether violations are quarantined. |
+| [`orgs.licensePolicies.replace`](/plugins/cloudsmith/api/orgs#licensepolicies-replace) | `destructive` | Replaces a package license policy (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`orgs.licensePolicies.update`](/plugins/cloudsmith/api/orgs#licensepolicies-update) | `destructive` | Changes the given fields of a package license policy: the SPDX licenses it flags, its package query, whether unknown licenses are allowed… |
+| [`orgs.licensePolicyEvaluations.create`](/plugins/cloudsmith/api/orgs#licensepolicyevaluations-create) | `destructive` | Starts an evaluation of a license policy against the packages it covers now, rather than at the next upload. |
+| [`orgs.licensePolicyEvaluations.get`](/plugins/cloudsmith/api/orgs#licensepolicyevaluations-get) | `read` | Returns one evaluation of a license policy: its status, how many packages it checked (evaluation_count) and how many violated the policy… |
+| [`orgs.licensePolicyEvaluations.list`](/plugins/cloudsmith/api/orgs#licensepolicyevaluations-list) | `read` | Lists the evaluations of a license policy, each with its status (Pending, In Progress, Complete, Cancelled or Errored), how many packages… |
+| [`orgs.licensePolicyViolations.list`](/plugins/cloudsmith/api/orgs#licensepolicyviolations-list) | `read` | Lists the organization's current license policy violations: each package, the policy it breaks and the license found. |
+| [`orgs.list`](/plugins/cloudsmith/api/orgs#list) | `read` | Lists the organizations you belong to: name, slug, location and creation date. |
+| [`orgs.members.delete`](/plugins/cloudsmith/api/orgs#members-delete) | `destructive` · irreversible | Removes a member from the organization: they lose access to its repositories, and the teams and privileges it gave them. |
+| [`orgs.members.get`](/plugins/cloudsmith/api/orgs#members-get) | `read` | Returns one member of the organization: name, email, role, teams, visibility, whether two-factor is on, when they joined and last signed in. |
+| [`orgs.members.list`](/plugins/cloudsmith/api/orgs#members-list) | `read` | Lists the organization's members with their role, teams, visibility, two-factor status and last sign-in, filterable by is_active and a… |
+| [`orgs.members.refresh`](/plugins/cloudsmith/api/orgs#members-refresh) | `destructive` | Replaces a member's API key with a new one: the old key stops working at once and the member must use the new one from their user settings. |
+| [`orgs.members.update`](/plugins/cloudsmith/api/orgs#members-update) | `destructive` | Updates a member of the organization. |
+| [`orgs.members.updateRole`](/plugins/cloudsmith/api/orgs#members-updaterole) | `destructive` | Changes a member's role in the organization (Owner, Manager, Member, Read Only), which changes what they can do in every repository. |
+| [`orgs.members.updateVisibility`](/plugins/cloudsmith/api/orgs#members-updatevisibility) | `destructive` | Sets whether a member is listed publicly on the organization's profile (Public or Private). |
+| [`orgs.oidcDynamicMappings.get`](/plugins/cloudsmith/api/orgs#oidcdynamicmappings-get) | `read` | Returns one dynamic mapping of an OpenID Connect provider: the claim value and the service account a token with that claim signs in as. |
+| [`orgs.oidcDynamicMappings.list`](/plugins/cloudsmith/api/orgs#oidcdynamicmappings-list) | `read` | Lists the dynamic mappings of an OpenID Connect provider: which claim value signs in as which service account. |
+| [`orgs.oidcProviders.create`](/plugins/cloudsmith/api/orgs#oidcproviders-create) | `destructive` | Adds an OpenID Connect provider (such as GitHub Actions) so CI jobs can sign in without a stored key: name, provider_url, the claims a… |
+| [`orgs.oidcProviders.delete`](/plugins/cloudsmith/api/orgs#oidcproviders-delete) | `destructive` · irreversible | Removes an OpenID Connect provider and its dynamic mappings: CI jobs that sign in through it are refused from then on. |
+| [`orgs.oidcProviders.get`](/plugins/cloudsmith/api/orgs#oidcproviders-get) | `read` | Returns one OpenID Connect provider of the organization: its URL, required claims, service accounts, mapping claim and whether it is… |
+| [`orgs.oidcProviders.list`](/plugins/cloudsmith/api/orgs#oidcproviders-list) | `read` | Lists the organization's OpenID Connect providers with their URL, required claims, service accounts and whether each is enabled, filterable… |
+| [`orgs.oidcProviders.replace`](/plugins/cloudsmith/api/orgs#oidcproviders-replace) | `destructive` | Replaces an OpenID Connect provider setting (PUT): name, provider URL, required claims and either the service accounts or the dynamic… |
+| [`orgs.oidcProviders.update`](/plugins/cloudsmith/api/orgs#oidcproviders-update) | `destructive` | Changes the given fields of an OpenID Connect provider setting: provider URL, the claims a token must carry, the service accounts it signs… |
+| [`orgs.samlAuthentication.get`](/plugins/cloudsmith/api/orgs#samlauthentication-get) | `read` | Returns the organization's SAML single sign-on settings: whether it is enabled and enforced, and the identity provider metadata (URL or… |
+| [`orgs.samlAuthentication.update`](/plugins/cloudsmith/api/orgs#samlauthentication-update) | `destructive` | Changes the organization's SAML single sign-on settings: enable or enforce it, and set the identity provider metadata (URL or inline XML). |
+| [`orgs.samlGroupSync.create`](/plugins/cloudsmith/api/orgs#samlgroupsync-create) | `destructive` | Maps a SAML group to a team: members whose identity provider attribute idp_key equals idp_value join the team with the given role at… |
+| [`orgs.samlGroupSync.delete`](/plugins/cloudsmith/api/orgs#samlgroupsync-delete) | `destructive` · irreversible | Deletes a SAML group mapping: sign-ins through the identity provider no longer put members of that group in its team. |
+| [`orgs.samlGroupSync.disable`](/plugins/cloudsmith/api/orgs#samlgroupsync-disable) | `destructive` | Turns SAML group sync off for the organization; team memberships stop following the identity provider. |
+| [`orgs.samlGroupSync.enable`](/plugins/cloudsmith/api/orgs#samlgroupsync-enable) | `destructive` | Turns SAML group sync on: team memberships follow the SAML group mappings at each sign-in. |
+| [`orgs.samlGroupSync.getStatus`](/plugins/cloudsmith/api/orgs#samlgroupsync-getstatus) | `read` | Returns whether SAML group sync is on for the organization (team memberships follow the SAML group mappings at each sign-in). |
+| [`orgs.samlGroupSync.list`](/plugins/cloudsmith/api/orgs#samlgroupsync-list) | `read` | Lists the organization's SAML group mappings: identity provider key and value, team and role. |
+| [`orgs.services.create`](/plugins/cloudsmith/api/orgs#services-create) | `destructive` | Creates a service account (a bot user) in the organization with a name, description, role and teams. |
+| [`orgs.services.delete`](/plugins/cloudsmith/api/orgs#services-delete) | `destructive` · irreversible | Deletes a service account (a bot user) of the organization; its API key stops working at once. |
+| [`orgs.services.get`](/plugins/cloudsmith/api/orgs#services-get) | `read` | Returns one service account (a bot user) of the organization with its role, teams and API key masked to its last characters. |
+| [`orgs.services.list`](/plugins/cloudsmith/api/orgs#services-list) | `read` | Lists the organization's service accounts (bot users, paged with page and page_size), each with its role, teams and API key masked to its… |
+| [`orgs.services.refresh`](/plugins/cloudsmith/api/orgs#services-refresh) | `destructive` | Replaces a service account's API key with a new one: the old key stops working. |
+| [`orgs.services.update`](/plugins/cloudsmith/api/orgs#services-update) | `destructive` | Changes the given fields of a service account (a bot user): name, description, role or teams. |
+| [`orgs.teamMembers.add`](/plugins/cloudsmith/api/orgs#teammembers-add) | `destructive` | Adds users to a team (a list of members with their role in the team). |
+| [`orgs.teamMembers.list`](/plugins/cloudsmith/api/orgs#teammembers-list) | `read` | Lists a team's members with their role in the team, filterable by user_kind (users or services). |
+| [`orgs.teamMembers.replace`](/plugins/cloudsmith/api/orgs#teammembers-replace) | `destructive` | Replaces the members of a team with the given list: users left out lose the access the team gives. |
+| [`orgs.teams.create`](/plugins/cloudsmith/api/orgs#teams-create) | `write` | Creates a team in the organization: name, optional slug, description and visibility (Visible or Hidden). |
+| [`orgs.teams.delete`](/plugins/cloudsmith/api/orgs#teams-delete) | `destructive` · irreversible | Deletes a team of the organization: its members stay in the organization but lose the repository privileges the team gave them. |
+| [`orgs.teams.get`](/plugins/cloudsmith/api/orgs#teams-get) | `read` | Returns one team of the organization by slug: its name, slug_perm, description and visibility (Visible or Hidden). |
+| [`orgs.teams.list`](/plugins/cloudsmith/api/orgs#teams-list) | `read` | Lists the organization's teams with their slug, description and visibility, filterable by a member (for_user) or a search query. |
+| [`orgs.teams.update`](/plugins/cloudsmith/api/orgs#teams-update) | `destructive` | Changes the given fields of a team: name, slug, description or visibility. |
+| [`orgs.usageLimits.get`](/plugins/cloudsmith/api/orgs#usagelimits-get) | `read` | Returns the organization's overage settings: whether open-source usage may go over the plan, and the storage and bandwidth overage limits. |
+| [`orgs.usageLimits.update`](/plugins/cloudsmith/api/orgs#usagelimits-update) | `destructive` | Changes the organization's overage settings: allow_open_source_overage and the storage and bandwidth overage limits. |
+| [`orgs.vulnerabilityPolicies.create`](/plugins/cloudsmith/api/orgs#vulnerabilitypolicies-create) | `destructive` | Creates a package vulnerability policy: packages matching package_query_string with a vulnerability at min_severity or above (or of unknown… |
+| [`orgs.vulnerabilityPolicies.delete`](/plugins/cloudsmith/api/orgs#vulnerabilitypolicies-delete) | `destructive` · irreversible | Deletes a package vulnerability policy; packages it flagged are no longer checked against it. |
+| [`orgs.vulnerabilityPolicies.get`](/plugins/cloudsmith/api/orgs#vulnerabilitypolicies-get) | `read` | Returns one package vulnerability policy by its slug_perm: the minimum severity it flags, its package query, whether unknown severities are… |
+| [`orgs.vulnerabilityPolicies.list`](/plugins/cloudsmith/api/orgs#vulnerabilitypolicies-list) | `read` | Lists the organization's package vulnerability policies, each with its minimum severity, package query and whether violations are… |
+| [`orgs.vulnerabilityPolicies.replace`](/plugins/cloudsmith/api/orgs#vulnerabilitypolicies-replace) | `destructive` | Replaces a package vulnerability policy (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`orgs.vulnerabilityPolicies.update`](/plugins/cloudsmith/api/orgs#vulnerabilitypolicies-update) | `destructive` | Changes the given fields of a package vulnerability policy: the minimum severity, its package query, whether unknown severities are allowed… |
+| [`orgs.vulnerabilityPolicyEvaluations.create`](/plugins/cloudsmith/api/orgs#vulnerabilitypolicyevaluations-create) | `destructive` | Starts an evaluation of a vulnerability policy against the packages it covers now, rather than at the next scan. |
+| [`orgs.vulnerabilityPolicyEvaluations.get`](/plugins/cloudsmith/api/orgs#vulnerabilitypolicyevaluations-get) | `read` | Returns one evaluation of a vulnerability policy: its status, how many packages it checked (evaluation_count) and how many violated the… |
+| [`orgs.vulnerabilityPolicyEvaluations.list`](/plugins/cloudsmith/api/orgs#vulnerabilitypolicyevaluations-list) | `read` | Lists the evaluations of a vulnerability policy, each with its status (Pending, In Progress, Complete, Cancelled or Errored), how many… |
+| [`orgs.vulnerabilityPolicyViolations.list`](/plugins/cloudsmith/api/orgs#vulnerabilitypolicyviolations-list) | `read` | Lists the organization's current vulnerability policy violations: each package, the policy it breaks and the severity found. |
+
+## Package Metadata
+
+Reference: [Package Metadata](/plugins/cloudsmith/api/package-metadata)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`packageMetadata.create`](/plugins/cloudsmith/api/package-metadata#create) | `write` | Attaches a metadata entry to a package: content_type names the JSON schema the content must follow (metadata.validate checks it first), and… |
+| [`packageMetadata.delete`](/plugins/cloudsmith/api/package-metadata#delete) | `destructive` · irreversible | Removes one metadata entry (such as an SBOM or provenance document) from a package. |
+| [`packageMetadata.get`](/plugins/cloudsmith/api/package-metadata#get) | `read` | Returns one metadata entry of a package: its content and content type, classification, where it came from (source kind and identity) and… |
+| [`packageMetadata.list`](/plugins/cloudsmith/api/package-metadata#list) | `read` | Lists a package's metadata entries (SBOMs, provenance, attestations), filterable by classification and source kind. |
+| [`packageMetadata.update`](/plugins/cloudsmith/api/package-metadata#update) | `write` | Changes a metadata entry of a package: its content, content type or source identity. |
+| [`packageMetadata.validate`](/plugins/cloudsmith/api/package-metadata#validate) | `read` | Validate a metadata payload against the JSON schema for its ``content_type`` without persisting it. |
+
+## Packages
+
+Reference: [part 1](/plugins/cloudsmith/api/packages-part-1), [part 2](/plugins/cloudsmith/api/packages-part-2)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`packages.bulkAction`](/plugins/cloudsmith/api/packages-part-1#bulkaction) | `destructive` | Runs one action on many packages at once: Delete, Resync, Quarantine, Unquarantine, Move, Copy or Rescan, for the package identifiers… |
+| [`packages.copy`](/plugins/cloudsmith/api/packages-part-1#copy) | `destructive` | Copies a package to another repository (destination) in the same workspace; the original stays. |
+| [`packages.delete`](/plugins/cloudsmith/api/packages-part-1#delete) | `destructive` · irreversible | Deletes a package from a repository. |
+| [`packages.get`](/plugins/cloudsmith/api/packages-part-1#get) | `read` | Returns a package in a repository by its slug_perm: name, version, format, files and checksums, size, tags, license, sync and security scan… |
+| [`packages.getStatus`](/plugins/cloudsmith/api/packages-part-1#getstatus) | `read` | Returns a package's processing status: whether its sync is awaiting, in progress, completed or failed, the stage, the reason, and what can… |
+| [`packages.getVulnerabilityCounts`](/plugins/cloudsmith/api/packages-part-1#getvulnerabilitycounts) | `read` | OSV advisory counts for a specific package. |
+| [`packages.groups.list`](/plugins/cloudsmith/api/packages-part-1#groups-list) | `read` | Lists a repository's packages grouped by name (or by group_by: name, backend kind), with counts, sizes, downloads and the latest version… |
+| [`packages.list`](/plugins/cloudsmith/api/packages-part-1#list) | `read` | Lists a repository's packages with their version, format, files, tags, license and status, filterable with a search query (Cloudsmith's… |
+| [`packages.listDependencies`](/plugins/cloudsmith/api/packages-part-1#listdependencies) | `read` | Get the list of dependencies for a package. |
+| [`packages.listVulnerabilities`](/plugins/cloudsmith/api/packages-part-1#listvulnerabilities) | `read` | Lists the known vulnerabilities (OSV advisories) and malware findings for a package, with CVSS score and threat level, filterable by CVSS… |
+| [`packages.move`](/plugins/cloudsmith/api/packages-part-1#move) | `destructive` | Moves a package to another repository (destination) in the same workspace: it leaves this one. |
+| [`packages.quarantine`](/plugins/cloudsmith/api/packages-part-1#quarantine) | `destructive` | Quarantines a package (nobody can download it) or, with release true, releases it from quarantine. |
+| [`packages.resync`](/plugins/cloudsmith/api/packages-part-1#resync) | `write` | Has Cloudsmith process (synchronise) a package again, such as after a failed sync. |
+| [`packages.tag`](/plugins/cloudsmith/api/packages-part-1#tag) | `destructive` | Adds, replaces, clears or removes a package's tags (action add, replace, clear or remove with tags); is_immutable makes the tags fixed. |
+| [`packages.updateLicense`](/plugins/cloudsmith/api/packages-part-1#updatelicense) | `write` | Sets a package's license: an SPDX identifier (spdx_license), or a custom license_url and license_notes, and whether to override the… |
+| [`packages.upload.alpine`](/plugins/cloudsmith/api/packages-part-1#upload-alpine) | `destructive` | Creates a Alpine package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT… |
+| [`packages.upload.cargo`](/plugins/cloudsmith/api/packages-part-1#upload-cargo) | `destructive` | Creates a Cargo package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT… |
+| [`packages.upload.cocoapods`](/plugins/cloudsmith/api/packages-part-1#upload-cocoapods) | `destructive` | Creates a CocoaPods package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is… |
+| [`packages.upload.composer`](/plugins/cloudsmith/api/packages-part-1#upload-composer) | `destructive` | Creates a Composer package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is… |
+| [`packages.upload.conan`](/plugins/cloudsmith/api/packages-part-1#upload-conan) | `destructive` | Creates a Conan package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT… |
+| [`packages.upload.conda`](/plugins/cloudsmith/api/packages-part-1#upload-conda) | `destructive` | Creates a Conda package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT… |
+| [`packages.upload.cran`](/plugins/cloudsmith/api/packages-part-1#upload-cran) | `destructive` | Creates a CRAN package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or… |
+| [`packages.upload.dart`](/plugins/cloudsmith/api/packages-part-1#upload-dart) | `destructive` | Creates a Dart package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or… |
+| [`packages.upload.deb`](/plugins/cloudsmith/api/packages-part-1#upload-deb) | `destructive` | Creates a Debian package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT… |
+| [`packages.upload.docker`](/plugins/cloudsmith/api/packages-part-1#upload-docker) | `destructive` | Creates a Docker package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT… |
+| [`packages.upload.generic`](/plugins/cloudsmith/api/packages-part-1#upload-generic) | `destructive` | Creates a Generic package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT… |
+| [`packages.upload.go`](/plugins/cloudsmith/api/packages-part-1#upload-go) | `destructive` | Creates a Go package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or… |
+| [`packages.upload.helm`](/plugins/cloudsmith/api/packages-part-1#upload-helm) | `destructive` | Creates a Helm package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or… |
+| [`packages.upload.hex`](/plugins/cloudsmith/api/packages-part-1#upload-hex) | `destructive` | Creates a Hex package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or… |
+| [`packages.upload.huggingface`](/plugins/cloudsmith/api/packages-part-1#upload-huggingface) | `destructive` | Creates a Hugging Face package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file… |
+| [`packages.upload.luarocks`](/plugins/cloudsmith/api/packages-part-1#upload-luarocks) | `destructive` | Creates a LuaRocks package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is… |
+| [`packages.upload.maven`](/plugins/cloudsmith/api/packages-part-1#upload-maven) | `destructive` | Creates a Maven package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT… |
+| [`packages.upload.mcp`](/plugins/cloudsmith/api/packages-part-1#upload-mcp) | `destructive` | Creates a MCP package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or… |
+| [`packages.upload.nix`](/plugins/cloudsmith/api/packages-part-1#upload-nix) | `destructive` | Creates a Nix package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or… |
+| [`packages.upload.npm`](/plugins/cloudsmith/api/packages-part-1#upload-npm) | `destructive` | Creates a npm package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or… |
+| [`packages.upload.nuget`](/plugins/cloudsmith/api/packages-part-2#upload-nuget) | `destructive` | Creates a NuGet package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT… |
+| [`packages.upload.p2`](/plugins/cloudsmith/api/packages-part-2#upload-p2) | `destructive` | Creates a P2 package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or… |
+| [`packages.upload.python`](/plugins/cloudsmith/api/packages-part-2#upload-python) | `destructive` | Creates a Python package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT… |
+| [`packages.upload.raw`](/plugins/cloudsmith/api/packages-part-2#upload-raw) | `destructive` | Creates a Raw package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or… |
+| [`packages.upload.rpm`](/plugins/cloudsmith/api/packages-part-2#upload-rpm) | `destructive` | Creates a RPM package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or… |
+| [`packages.upload.ruby`](/plugins/cloudsmith/api/packages-part-2#upload-ruby) | `destructive` | Creates a Ruby package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or… |
+| [`packages.upload.skills`](/plugins/cloudsmith/api/packages-part-2#upload-skills) | `destructive` | Creates a AI Skills package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is… |
+| [`packages.upload.swift`](/plugins/cloudsmith/api/packages-part-2#upload-swift) | `destructive` | Creates a Swift package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT… |
+| [`packages.upload.terraform`](/plugins/cloudsmith/api/packages-part-2#upload-terraform) | `destructive` | Creates a Terraform package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is… |
+| [`packages.upload.vagrant`](/plugins/cloudsmith/api/packages-part-2#upload-vagrant) | `destructive` | Creates a Vagrant package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT… |
+| [`packages.validateUpload.alpine`](/plugins/cloudsmith/api/packages-part-2#validateupload-alpine) | `read` | Checks the parameters for creating a Alpine package (packages.upload.alpine) without creating it. |
+| [`packages.validateUpload.cargo`](/plugins/cloudsmith/api/packages-part-2#validateupload-cargo) | `read` | Checks the parameters for creating a Cargo package (packages.upload.cargo) without creating it. |
+| [`packages.validateUpload.cocoapods`](/plugins/cloudsmith/api/packages-part-2#validateupload-cocoapods) | `read` | Checks the parameters for creating a CocoaPods package (packages.upload.cocoapods) without creating it. |
+| [`packages.validateUpload.composer`](/plugins/cloudsmith/api/packages-part-2#validateupload-composer) | `read` | Checks the parameters for creating a Composer package (packages.upload.composer) without creating it. |
+| [`packages.validateUpload.conan`](/plugins/cloudsmith/api/packages-part-2#validateupload-conan) | `read` | Checks the parameters for creating a Conan package (packages.upload.conan) without creating it. |
+| [`packages.validateUpload.conda`](/plugins/cloudsmith/api/packages-part-2#validateupload-conda) | `read` | Checks the parameters for creating a Conda package (packages.upload.conda) without creating it. |
+| [`packages.validateUpload.cran`](/plugins/cloudsmith/api/packages-part-2#validateupload-cran) | `read` | Checks the parameters for creating a CRAN package (packages.upload.cran) without creating it. |
+| [`packages.validateUpload.dart`](/plugins/cloudsmith/api/packages-part-2#validateupload-dart) | `read` | Checks the parameters for creating a Dart package (packages.upload.dart) without creating it. |
+| [`packages.validateUpload.deb`](/plugins/cloudsmith/api/packages-part-2#validateupload-deb) | `read` | Checks the parameters for creating a Debian package (packages.upload.deb) without creating it. |
+| [`packages.validateUpload.docker`](/plugins/cloudsmith/api/packages-part-2#validateupload-docker) | `read` | Checks the parameters for creating a Docker package (packages.upload.docker) without creating it. |
+| [`packages.validateUpload.generic`](/plugins/cloudsmith/api/packages-part-2#validateupload-generic) | `read` | Checks the parameters for creating a Generic package (packages.upload.generic) without creating it. |
+| [`packages.validateUpload.go`](/plugins/cloudsmith/api/packages-part-2#validateupload-go) | `read` | Checks the parameters for creating a Go package (packages.upload.go) without creating it. |
+| [`packages.validateUpload.helm`](/plugins/cloudsmith/api/packages-part-2#validateupload-helm) | `read` | Checks the parameters for creating a Helm package (packages.upload.helm) without creating it. |
+| [`packages.validateUpload.hex`](/plugins/cloudsmith/api/packages-part-2#validateupload-hex) | `read` | Checks the parameters for creating a Hex package (packages.upload.hex) without creating it. |
+| [`packages.validateUpload.huggingface`](/plugins/cloudsmith/api/packages-part-2#validateupload-huggingface) | `read` | Checks the parameters for creating a Hugging Face package (packages.upload.huggingface) without creating it. |
+| [`packages.validateUpload.luarocks`](/plugins/cloudsmith/api/packages-part-2#validateupload-luarocks) | `read` | Checks the parameters for creating a LuaRocks package (packages.upload.luarocks) without creating it. |
+| [`packages.validateUpload.maven`](/plugins/cloudsmith/api/packages-part-2#validateupload-maven) | `read` | Checks the parameters for creating a Maven package (packages.upload.maven) without creating it. |
+| [`packages.validateUpload.mcp`](/plugins/cloudsmith/api/packages-part-2#validateupload-mcp) | `read` | Checks the parameters for creating a MCP package (packages.upload.mcp) without creating it. |
+| [`packages.validateUpload.nix`](/plugins/cloudsmith/api/packages-part-2#validateupload-nix) | `read` | Checks the parameters for creating a Nix package (packages.upload.nix) without creating it. |
+| [`packages.validateUpload.npm`](/plugins/cloudsmith/api/packages-part-2#validateupload-npm) | `read` | Checks the parameters for creating a npm package (packages.upload.npm) without creating it. |
+| [`packages.validateUpload.nuget`](/plugins/cloudsmith/api/packages-part-2#validateupload-nuget) | `read` | Checks the parameters for creating a NuGet package (packages.upload.nuget) without creating it. |
+| [`packages.validateUpload.p2`](/plugins/cloudsmith/api/packages-part-2#validateupload-p2) | `read` | Checks the parameters for creating a P2 package (packages.upload.p2) without creating it. |
+| [`packages.validateUpload.python`](/plugins/cloudsmith/api/packages-part-2#validateupload-python) | `read` | Checks the parameters for creating a Python package (packages.upload.python) without creating it. |
+| [`packages.validateUpload.raw`](/plugins/cloudsmith/api/packages-part-2#validateupload-raw) | `read` | Checks the parameters for creating a Raw package (packages.upload.raw) without creating it. |
+| [`packages.validateUpload.rpm`](/plugins/cloudsmith/api/packages-part-2#validateupload-rpm) | `read` | Checks the parameters for creating a RPM package (packages.upload.rpm) without creating it. |
+| [`packages.validateUpload.ruby`](/plugins/cloudsmith/api/packages-part-2#validateupload-ruby) | `read` | Checks the parameters for creating a Ruby package (packages.upload.ruby) without creating it. |
+| [`packages.validateUpload.skills`](/plugins/cloudsmith/api/packages-part-2#validateupload-skills) | `read` | Checks the parameters for creating a AI Skills package (packages.upload.skills) without creating it. |
+| [`packages.validateUpload.swift`](/plugins/cloudsmith/api/packages-part-2#validateupload-swift) | `read` | Checks the parameters for creating a Swift package (packages.upload.swift) without creating it. |
+| [`packages.validateUpload.terraform`](/plugins/cloudsmith/api/packages-part-2#validateupload-terraform) | `read` | Checks the parameters for creating a Terraform package (packages.upload.terraform) without creating it. |
+| [`packages.validateUpload.vagrant`](/plugins/cloudsmith/api/packages-part-2#validateupload-vagrant) | `read` | Checks the parameters for creating a Vagrant package (packages.upload.vagrant) without creating it. |
+
+## Policies
+
+Reference: [Policies](/plugins/cloudsmith/api/policies)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`policies.actions.create`](/plugins/cloudsmith/api/policies#actions-create) | `destructive` | Adds an action to a policy, run when the policy matches a package: block the package, set its state (such as quarantined) or add or remove… |
+| [`policies.actions.delete`](/plugins/cloudsmith/api/policies#actions-delete) | `destructive` · irreversible | Deletes an action from a policy: when the policy matches a package from then on, it no longer takes that action. |
+| [`policies.actions.get`](/plugins/cloudsmith/api/policies#actions-get) | `read` | Returns one action of a policy by its slug_perm: its type, precedence and settings (such as the tags it adds or the package state it sets). |
+| [`policies.actions.list`](/plugins/cloudsmith/api/policies#actions-list) | `read` | Lists the actions of a policy (block, set package state, add or remove tags), each with its precedence. |
+| [`policies.actions.replace`](/plugins/cloudsmith/api/policies#actions-replace) | `destructive` | Replaces an action of a policy (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`policies.actions.update`](/plugins/cloudsmith/api/policies#actions-update) | `destructive` | Changes the given fields of a policy action: its precedence or its settings (the tags it adds or removes, the package state it sets). |
+| [`policies.create`](/plugins/cloudsmith/api/policies#create) | `destructive` | Creates a policy in the workspace: a name, the Rego source (rego), and optionally a description, precedence, whether it is enabled and… |
+| [`policies.decisionLogs.get`](/plugins/cloudsmith/api/policies#decisionlogs-get) | `read` | Returns one policy decision log in full by its id: the policy input Cloudsmith evaluated for the package, the policy's output and the… |
+| [`policies.decisionLogs.list`](/plugins/cloudsmith/api/policies#decisionlogs-list) | `read` | Lists policy decision logs created after created_after (or after_id, the exclusive lower bound for incremental reads): for each evaluation… |
+| [`policies.delete`](/plugins/cloudsmith/api/policies#delete) | `destructive` · irreversible | Deletes a policy and its actions: packages are no longer evaluated against it from then on. |
+| [`policies.get`](/plugins/cloudsmith/api/policies#get) | `read` | Returns one policy of the workspace with its Rego source, precedence, whether it is enabled and terminal, and its version. |
+| [`policies.list`](/plugins/cloudsmith/api/policies#list) | `read` | Lists the workspace's policies (Rego rules evaluated against packages, such as on upload), with their precedence and whether they are… |
+| [`policies.replace`](/plugins/cloudsmith/api/policies#replace) | `destructive` | Replaces a policy (PUT): name and Rego source are sent again, and optional fields left out go back to their defaults. |
+| [`policies.simulate`](/plugins/cloudsmith/api/policies#simulate) | `read` | Runs a policy against the workspace's packages (or those matching package_query_string) without taking its actions, and answers a preview… |
+| [`policies.update`](/plugins/cloudsmith/api/policies#update) | `destructive` | Changes the given fields of a policy: name, description, Rego source, precedence, whether it is enabled or whether it is terminal (no later… |
+| [`policies.validate`](/plugins/cloudsmith/api/policies#validate) | `read` | Check that a Rego policy compiles, without creating or updating anything. |
+
+## Quota
+
+Reference: [Quota](/plugins/cloudsmith/api/quota)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`quota.get`](/plugins/cloudsmith/api/quota#get) | `read` | Returns the workspace's current usage against its plan: storage and bandwidth used, plan limits and the percentage used of each. |
+| [`quota.getHistory`](/plugins/cloudsmith/api/quota#gethistory) | `read` | Returns the workspace's usage history: storage and bandwidth per day over the plan period. |
+| [`quota.getOpenSource`](/plugins/cloudsmith/api/quota#getopensource) | `read` | Returns the open-source quota usage of the workspace (open-source repositories have their own limits): storage and bandwidth used against… |
+| [`quota.getOpenSourceHistory`](/plugins/cloudsmith/api/quota#getopensourcehistory) | `read` | Returns the workspace's open-source quota history: storage and bandwidth used per day against the open-source limits. |
+
+## Rate Limits
+
+Reference: [Rate Limits](/plugins/cloudsmith/api/rate-limits)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`rateLimits.get`](/plugins/cloudsmith/api/rate-limits#get) | `read` | Returns the rate limits that apply to the current user: per resource, the limit, the requests remaining and when the window resets. |
+
+## Recycle Bin
+
+Reference: [Recycle Bin](/plugins/cloudsmith/api/recycle-bin)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`recycleBin.action`](/plugins/cloudsmith/api/recycle-bin#action) | `destructive` | Acts on soft-deleted packages in the recycle bin: restore them, or delete them permanently (no undo). |
+| [`recycleBin.list`](/plugins/cloudsmith/api/recycle-bin#list) | `read` | Lists soft-deleted packages in the workspace's recycle bin (deleted packages stay there for a while before they are removed for good)… |
+
+## Repos
+
+Reference: [Repos](/plugins/cloudsmith/api/repos)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`repos.connected.create`](/plugins/cloudsmith/api/repos#connected-create) | `destructive` | Connects another repository to this one (target_repository, with a priority among upstreams and whether it is active), so this repository… |
+| [`repos.connected.delete`](/plugins/cloudsmith/api/repos#connected-delete) | `destructive` · irreversible | Disconnects a connected repository: its packages are no longer served through this one. |
+| [`repos.connected.get`](/plugins/cloudsmith/api/repos#connected-get) | `read` | Returns one connected repository of this repository: the target, priority, whether it is active and why it was disabled. |
+| [`repos.connected.list`](/plugins/cloudsmith/api/repos#connected-list) | `read` | Lists the repositories connected to this one, with their target, priority and whether each is active. |
+| [`repos.connected.replace`](/plugins/cloudsmith/api/repos#connected-replace) | `destructive` | Replaces a connected repository's settings (PUT): target_repository, priority and whether it is active. |
+| [`repos.connected.update`](/plugins/cloudsmith/api/repos#connected-update) | `destructive` | Changes the given settings of a connected repository: target, priority or whether it is active. |
+| [`repos.create`](/plugins/cloudsmith/api/repos#create) | `destructive` | Creates a repository in a workspace: a name, and optionally its slug, description, storage region, repository_type_str (Private, Public or… |
+| [`repos.delete`](/plugins/cloudsmith/api/repos#delete) | `destructive` · irreversible | Deletes a repository with all of its packages, entitlement tokens, webhooks and upstreams. |
+| [`repos.ecdsaKey.get`](/plugins/cloudsmith/api/repos#ecdsakey-get) | `read` | Returns the repository's active ECDSA signing key: its public key, fingerprint, creation date and whether it is the default. |
+| [`repos.ecdsaKey.regenerate`](/plugins/cloudsmith/api/repos#ecdsakey-regenerate) | `destructive` | Makes a new ECDSA signing key for the repository and makes it active; clients must trust the new public key to verify packages signed from… |
+| [`repos.ecdsaKey.set`](/plugins/cloudsmith/api/repos#ecdsakey-set) | `destructive` | Sets the repository's ECDSA signing key from a private key you give (and its passphrase), replacing the active one. |
+| [`repos.ed25519Key.get`](/plugins/cloudsmith/api/repos#ed25519key-get) | `read` | Returns the repository's active Ed25519 signing key: its public key, fingerprint, creation date and whether it is the default. |
+| [`repos.ed25519Key.regenerate`](/plugins/cloudsmith/api/repos#ed25519key-regenerate) | `destructive` | Makes a new Ed25519 signing key for the repository and makes it active; clients must trust the new public key to verify packages signed… |
+| [`repos.ed25519Key.set`](/plugins/cloudsmith/api/repos#ed25519key-set) | `destructive` | Sets the repository's Ed25519 signing key from a private key you give (and its passphrase), replacing the active one. |
+| [`repos.geoip.disable`](/plugins/cloudsmith/api/repos#geoip-disable) | `destructive` | Turns GeoIP rules off for a repository: downloads are allowed from anywhere again. |
+| [`repos.geoip.enable`](/plugins/cloudsmith/api/repos#geoip-enable) | `destructive` | Turns GeoIP rules on for a repository: downloads follow its allow and deny lists of CIDR ranges and country codes. |
+| [`repos.geoip.get`](/plugins/cloudsmith/api/repos#geoip-get) | `read` | Returns a repository's GeoIP rules: the CIDR ranges and country codes allowed and denied. |
+| [`repos.geoip.getStatus`](/plugins/cloudsmith/api/repos#geoip-getstatus) | `read` | Returns whether GeoIP rules are on for a repository. |
+| [`repos.geoip.replace`](/plugins/cloudsmith/api/repos#geoip-replace) | `destructive` | Replaces a repository's GeoIP rules (PUT): the allowed and denied CIDR ranges and country codes, all sent again. |
+| [`repos.geoip.test`](/plugins/cloudsmith/api/repos#geoip-test) | `read` | Checks a list of IP addresses against the repository's current GeoIP rules and answers whether each would be allowed. |
+| [`repos.geoip.update`](/plugins/cloudsmith/api/repos#geoip-update) | `destructive` | Changes the given GeoIP rules of a repository: the CIDR ranges or the country codes. |
+| [`repos.get`](/plugins/cloudsmith/api/repos#get) | `read` | Returns one repository by its workspace and slug: name, type (public, private or open source), description, storage region, signing keys… |
+| [`repos.gpgKey.get`](/plugins/cloudsmith/api/repos#gpgkey-get) | `read` | Returns the repository's active GPG signing key: its public key, fingerprint, creation date and whether it is the default. |
+| [`repos.gpgKey.regenerate`](/plugins/cloudsmith/api/repos#gpgkey-regenerate) | `destructive` | Makes a new GPG signing key for the repository and makes it active; clients must trust the new public key to verify packages signed from… |
+| [`repos.gpgKey.set`](/plugins/cloudsmith/api/repos#gpgkey-set) | `destructive` | Sets the repository's GPG signing key from a private key you give (and its passphrase), replacing the active one. |
+| [`repos.list`](/plugins/cloudsmith/api/repos#list) | `read` | Lists every repository the API key's user can see, across workspaces. |
+| [`repos.listForWorkspace`](/plugins/cloudsmith/api/repos#listforworkspace) | `read` | Lists the repositories in a workspace with their settings (visibility, storage region, privileges, retention, signing), filterable with a… |
+| [`repos.privileges.list`](/plugins/cloudsmith/api/repos#privileges-list) | `read` | Lists the privileges set explicitly on a repository: which users, teams and services can Read, Write or Admin it. |
+| [`repos.privileges.replace`](/plugins/cloudsmith/api/repos#privileges-replace) | `destructive` | Replaces every explicit privilege on a repository with the list given (users, teams or services, each Read, Write or Admin). |
+| [`repos.privileges.update`](/plugins/cloudsmith/api/repos#privileges-update) | `destructive` | Adds or changes explicit privileges on a repository (users, teams or services, each Read, Write or Admin); the others stay. |
+| [`repos.retention.get`](/plugins/cloudsmith/api/repos#retention-get) | `read` | Returns a repository's retention rules: whether retention is on, the count, days and size limits, and how packages are grouped for them (by… |
+| [`repos.retention.update`](/plugins/cloudsmith/api/repos#retention-update) | `destructive` | Changes the retention rules of a repository: when retention_enabled is true, Cloudsmith deletes packages beyond the count, age (days) or… |
+| [`repos.rsaKey.get`](/plugins/cloudsmith/api/repos#rsakey-get) | `read` | Returns the repository's active RSA signing key: its public key, fingerprint, creation date and whether it is the default. |
+| [`repos.rsaKey.regenerate`](/plugins/cloudsmith/api/repos#rsakey-regenerate) | `destructive` | Makes a new RSA signing key for the repository and makes it active; clients must trust the new public key to verify packages signed from… |
+| [`repos.rsaKey.set`](/plugins/cloudsmith/api/repos#rsakey-set) | `destructive` | Sets the repository's RSA signing key from a private key you give (and its passphrase), replacing the active one. |
+| [`repos.transferRegion`](/plugins/cloudsmith/api/repos#transferregion) | `destructive` | Moves a repository and its packages to another storage region (storage_region slug, see storageRegions.list). |
+| [`repos.update`](/plugins/cloudsmith/api/repos#update) | `destructive` | Changes the given settings of a repository, such as its name, description, repository_type_str (Public makes every package downloadable by… |
+| [`repos.x509EcdsaCertificate.get`](/plugins/cloudsmith/api/repos#x509ecdsacertificate-get) | `read` | Returns the repository's active X.509 ECDSA signing certificate and chain with their fingerprints and issuing status. |
+| [`repos.x509RsaCertificate.get`](/plugins/cloudsmith/api/repos#x509rsacertificate-get) | `read` | Returns the repository's active X.509 RSA signing certificate and chain with their fingerprints and issuing status. |
+
+## Status
+
+Reference: [Status](/plugins/cloudsmith/api/status)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`status.check`](/plugins/cloudsmith/api/status#check) | `read` | Checks that the API answers: returns a short status message and version. |
+
+## Storage Regions
+
+Reference: [Storage Regions](/plugins/cloudsmith/api/storage-regions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`storageRegions.get`](/plugins/cloudsmith/api/storage-regions#get) | `read` | Returns one storage region Cloudsmith offers (label and slug), by slug, such as a repository's storage_region. |
+| [`storageRegions.list`](/plugins/cloudsmith/api/storage-regions#list) | `read` | Lists the storage regions Cloudsmith offers (label and slug), for a repository's storage_region. |
+
+## Upstreams
+
+Reference: [part 1](/plugins/cloudsmith/api/upstreams-part-1), [part 2](/plugins/cloudsmith/api/upstreams-part-2)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`upstreams.alpine.create`](/plugins/cloudsmith/api/upstreams-part-1#alpine-create) | `destructive` | Adds a Alpine upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or… |
+| [`upstreams.alpine.delete`](/plugins/cloudsmith/api/upstreams-part-1#alpine-delete) | `destructive` · irreversible | Removes a Alpine upstream from a repository. |
+| [`upstreams.alpine.get`](/plugins/cloudsmith/api/upstreams-part-1#alpine-get) | `destructive` | Returns one Alpine upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.alpine.list`](/plugins/cloudsmith/api/upstreams-part-1#alpine-list) | `destructive` | Lists the Alpine upstreams of a repository: each upstream is a remote Alpine source Cloudsmith proxies or caches packages from. |
+| [`upstreams.alpine.replace`](/plugins/cloudsmith/api/upstreams-part-1#alpine-replace) | `destructive` | Replaces a Alpine upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.alpine.update`](/plugins/cloudsmith/api/upstreams-part-1#alpine-update) | `destructive` | Changes the given fields of a Alpine upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.cargo.create`](/plugins/cloudsmith/api/upstreams-part-1#cargo-create) | `destructive` | Adds a Cargo upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or… |
+| [`upstreams.cargo.delete`](/plugins/cloudsmith/api/upstreams-part-1#cargo-delete) | `destructive` · irreversible | Removes a Cargo upstream from a repository. |
+| [`upstreams.cargo.get`](/plugins/cloudsmith/api/upstreams-part-1#cargo-get) | `destructive` | Returns one Cargo upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.cargo.list`](/plugins/cloudsmith/api/upstreams-part-1#cargo-list) | `destructive` | Lists the Cargo upstreams of a repository: each upstream is a remote Cargo source Cloudsmith proxies or caches packages from. |
+| [`upstreams.cargo.replace`](/plugins/cloudsmith/api/upstreams-part-1#cargo-replace) | `destructive` | Replaces a Cargo upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.cargo.update`](/plugins/cloudsmith/api/upstreams-part-1#cargo-update) | `destructive` | Changes the given fields of a Cargo upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.composer.create`](/plugins/cloudsmith/api/upstreams-part-1#composer-create) | `destructive` | Adds a Composer upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or… |
+| [`upstreams.composer.delete`](/plugins/cloudsmith/api/upstreams-part-1#composer-delete) | `destructive` · irreversible | Removes a Composer upstream from a repository. |
+| [`upstreams.composer.get`](/plugins/cloudsmith/api/upstreams-part-1#composer-get) | `destructive` | Returns one Composer upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with… |
+| [`upstreams.composer.list`](/plugins/cloudsmith/api/upstreams-part-1#composer-list) | `destructive` | Lists the Composer upstreams of a repository: each upstream is a remote Composer source Cloudsmith proxies or caches packages from. |
+| [`upstreams.composer.replace`](/plugins/cloudsmith/api/upstreams-part-1#composer-replace) | `destructive` | Replaces a Composer upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.composer.update`](/plugins/cloudsmith/api/upstreams-part-1#composer-update) | `destructive` | Changes the given fields of a Composer upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.conda.create`](/plugins/cloudsmith/api/upstreams-part-1#conda-create) | `destructive` | Adds a Conda upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or… |
+| [`upstreams.conda.delete`](/plugins/cloudsmith/api/upstreams-part-1#conda-delete) | `destructive` · irreversible | Removes a Conda upstream from a repository. |
+| [`upstreams.conda.get`](/plugins/cloudsmith/api/upstreams-part-1#conda-get) | `destructive` | Returns one Conda upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.conda.list`](/plugins/cloudsmith/api/upstreams-part-1#conda-list) | `destructive` | Lists the Conda upstreams of a repository: each upstream is a remote Conda source Cloudsmith proxies or caches packages from. |
+| [`upstreams.conda.replace`](/plugins/cloudsmith/api/upstreams-part-1#conda-replace) | `destructive` | Replaces a Conda upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.conda.update`](/plugins/cloudsmith/api/upstreams-part-1#conda-update) | `destructive` | Changes the given fields of a Conda upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.cran.create`](/plugins/cloudsmith/api/upstreams-part-1#cran-create) | `destructive` | Adds a CRAN upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra… |
+| [`upstreams.cran.delete`](/plugins/cloudsmith/api/upstreams-part-1#cran-delete) | `destructive` · irreversible | Removes a CRAN upstream from a repository. |
+| [`upstreams.cran.get`](/plugins/cloudsmith/api/upstreams-part-1#cran-get) | `destructive` | Returns one CRAN upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.cran.list`](/plugins/cloudsmith/api/upstreams-part-1#cran-list) | `destructive` | Lists the CRAN upstreams of a repository: each upstream is a remote CRAN source Cloudsmith proxies or caches packages from. |
+| [`upstreams.cran.replace`](/plugins/cloudsmith/api/upstreams-part-1#cran-replace) | `destructive` | Replaces a CRAN upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.cran.update`](/plugins/cloudsmith/api/upstreams-part-1#cran-update) | `destructive` | Changes the given fields of a CRAN upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.dart.create`](/plugins/cloudsmith/api/upstreams-part-1#dart-create) | `destructive` | Adds a Dart upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra… |
+| [`upstreams.dart.delete`](/plugins/cloudsmith/api/upstreams-part-1#dart-delete) | `destructive` · irreversible | Removes a Dart upstream from a repository. |
+| [`upstreams.dart.get`](/plugins/cloudsmith/api/upstreams-part-1#dart-get) | `destructive` | Returns one Dart upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.dart.list`](/plugins/cloudsmith/api/upstreams-part-1#dart-list) | `destructive` | Lists the Dart upstreams of a repository: each upstream is a remote Dart source Cloudsmith proxies or caches packages from. |
+| [`upstreams.dart.replace`](/plugins/cloudsmith/api/upstreams-part-1#dart-replace) | `destructive` | Replaces a Dart upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.dart.update`](/plugins/cloudsmith/api/upstreams-part-1#dart-update) | `destructive` | Changes the given fields of a Dart upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.deb.create`](/plugins/cloudsmith/api/upstreams-part-1#deb-create) | `destructive` | Adds a Debian upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or… |
+| [`upstreams.deb.delete`](/plugins/cloudsmith/api/upstreams-part-1#deb-delete) | `destructive` · irreversible | Removes a Debian upstream from a repository. |
+| [`upstreams.deb.get`](/plugins/cloudsmith/api/upstreams-part-1#deb-get) | `destructive` | Returns one Debian upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.deb.list`](/plugins/cloudsmith/api/upstreams-part-1#deb-list) | `destructive` | Lists the Debian upstreams of a repository: each upstream is a remote Debian source Cloudsmith proxies or caches packages from. |
+| [`upstreams.deb.replace`](/plugins/cloudsmith/api/upstreams-part-1#deb-replace) | `destructive` | Replaces a Debian upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.deb.update`](/plugins/cloudsmith/api/upstreams-part-1#deb-update) | `destructive` | Changes the given fields of a Debian upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.docker.create`](/plugins/cloudsmith/api/upstreams-part-1#docker-create) | `destructive` | Adds a Docker upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or… |
+| [`upstreams.docker.delete`](/plugins/cloudsmith/api/upstreams-part-1#docker-delete) | `destructive` · irreversible | Removes a Docker upstream from a repository. |
+| [`upstreams.docker.get`](/plugins/cloudsmith/api/upstreams-part-1#docker-get) | `destructive` | Returns one Docker upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.docker.list`](/plugins/cloudsmith/api/upstreams-part-1#docker-list) | `destructive` | Lists the Docker upstreams of a repository: each upstream is a remote Docker source Cloudsmith proxies or caches packages from. |
+| [`upstreams.docker.replace`](/plugins/cloudsmith/api/upstreams-part-1#docker-replace) | `destructive` | Replaces a Docker upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.docker.update`](/plugins/cloudsmith/api/upstreams-part-1#docker-update) | `destructive` | Changes the given fields of a Docker upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.generic.create`](/plugins/cloudsmith/api/upstreams-part-1#generic-create) | `destructive` | Adds a Generic upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or… |
+| [`upstreams.generic.delete`](/plugins/cloudsmith/api/upstreams-part-1#generic-delete) | `destructive` · irreversible | Removes a Generic upstream from a repository. |
+| [`upstreams.generic.get`](/plugins/cloudsmith/api/upstreams-part-1#generic-get) | `destructive` | Returns one Generic upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.generic.list`](/plugins/cloudsmith/api/upstreams-part-1#generic-list) | `destructive` | Lists the Generic upstreams of a repository: each upstream is a remote Generic source Cloudsmith proxies or caches packages from. |
+| [`upstreams.generic.replace`](/plugins/cloudsmith/api/upstreams-part-1#generic-replace) | `destructive` | Replaces a Generic upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.generic.update`](/plugins/cloudsmith/api/upstreams-part-1#generic-update) | `destructive` | Changes the given fields of a Generic upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.go.create`](/plugins/cloudsmith/api/upstreams-part-1#go-create) | `destructive` | Adds a Go upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra… |
+| [`upstreams.go.delete`](/plugins/cloudsmith/api/upstreams-part-1#go-delete) | `destructive` · irreversible | Removes a Go upstream from a repository. |
+| [`upstreams.go.get`](/plugins/cloudsmith/api/upstreams-part-1#go-get) | `destructive` | Returns one Go upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2, such… |
+| [`upstreams.go.list`](/plugins/cloudsmith/api/upstreams-part-1#go-list) | `destructive` | Lists the Go upstreams of a repository: each upstream is a remote Go source Cloudsmith proxies or caches packages from. |
+| [`upstreams.go.replace`](/plugins/cloudsmith/api/upstreams-part-1#go-replace) | `destructive` | Replaces a Go upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.go.update`](/plugins/cloudsmith/api/upstreams-part-1#go-update) | `destructive` | Changes the given fields of a Go upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.helm.create`](/plugins/cloudsmith/api/upstreams-part-1#helm-create) | `destructive` | Adds a Helm upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra… |
+| [`upstreams.helm.delete`](/plugins/cloudsmith/api/upstreams-part-1#helm-delete) | `destructive` · irreversible | Removes a Helm upstream from a repository. |
+| [`upstreams.helm.get`](/plugins/cloudsmith/api/upstreams-part-1#helm-get) | `destructive` | Returns one Helm upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.helm.list`](/plugins/cloudsmith/api/upstreams-part-1#helm-list) | `destructive` | Lists the Helm upstreams of a repository: each upstream is a remote Helm source Cloudsmith proxies or caches packages from. |
+| [`upstreams.helm.replace`](/plugins/cloudsmith/api/upstreams-part-1#helm-replace) | `destructive` | Replaces a Helm upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.helm.update`](/plugins/cloudsmith/api/upstreams-part-1#helm-update) | `destructive` | Changes the given fields of a Helm upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.hex.create`](/plugins/cloudsmith/api/upstreams-part-1#hex-create) | `destructive` | Adds a Hex upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra… |
+| [`upstreams.hex.delete`](/plugins/cloudsmith/api/upstreams-part-1#hex-delete) | `destructive` · irreversible | Removes a Hex upstream from a repository. |
+| [`upstreams.hex.get`](/plugins/cloudsmith/api/upstreams-part-1#hex-get) | `destructive` | Returns one Hex upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.hex.list`](/plugins/cloudsmith/api/upstreams-part-1#hex-list) | `destructive` | Lists the Hex upstreams of a repository: each upstream is a remote Hex source Cloudsmith proxies or caches packages from. |
+| [`upstreams.hex.replace`](/plugins/cloudsmith/api/upstreams-part-1#hex-replace) | `destructive` | Replaces a Hex upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.hex.update`](/plugins/cloudsmith/api/upstreams-part-1#hex-update) | `destructive` | Changes the given fields of a Hex upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.huggingface.create`](/plugins/cloudsmith/api/upstreams-part-1#huggingface-create) | `destructive` | Adds a Hugging Face upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret… |
+| [`upstreams.huggingface.delete`](/plugins/cloudsmith/api/upstreams-part-1#huggingface-delete) | `destructive` · irreversible | Removes a Hugging Face upstream from a repository. |
+| [`upstreams.huggingface.get`](/plugins/cloudsmith/api/upstreams-part-1#huggingface-get) | `destructive` | Returns one Hugging Face upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with… |
+| [`upstreams.huggingface.list`](/plugins/cloudsmith/api/upstreams-part-1#huggingface-list) | `destructive` | Lists the Hugging Face upstreams of a repository: each upstream is a remote Hugging Face source Cloudsmith proxies or caches packages from. |
+| [`upstreams.huggingface.replace`](/plugins/cloudsmith/api/upstreams-part-1#huggingface-replace) | `destructive` | Replaces a Hugging Face upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.huggingface.update`](/plugins/cloudsmith/api/upstreams-part-1#huggingface-update) | `destructive` | Changes the given fields of a Hugging Face upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.maven.create`](/plugins/cloudsmith/api/upstreams-part-1#maven-create) | `destructive` | Adds a Maven upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or… |
+| [`upstreams.maven.delete`](/plugins/cloudsmith/api/upstreams-part-1#maven-delete) | `destructive` · irreversible | Removes a Maven upstream from a repository. |
+| [`upstreams.maven.get`](/plugins/cloudsmith/api/upstreams-part-1#maven-get) | `destructive` | Returns one Maven upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.maven.list`](/plugins/cloudsmith/api/upstreams-part-1#maven-list) | `destructive` | Lists the Maven upstreams of a repository: each upstream is a remote Maven source Cloudsmith proxies or caches packages from. |
+| [`upstreams.maven.replace`](/plugins/cloudsmith/api/upstreams-part-1#maven-replace) | `destructive` | Replaces a Maven upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.maven.update`](/plugins/cloudsmith/api/upstreams-part-1#maven-update) | `destructive` | Changes the given fields of a Maven upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.nix.create`](/plugins/cloudsmith/api/upstreams-part-1#nix-create) | `destructive` | Adds a Nix upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra… |
+| [`upstreams.nix.delete`](/plugins/cloudsmith/api/upstreams-part-1#nix-delete) | `destructive` · irreversible | Removes a Nix upstream from a repository. |
+| [`upstreams.nix.get`](/plugins/cloudsmith/api/upstreams-part-1#nix-get) | `destructive` | Returns one Nix upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.nix.list`](/plugins/cloudsmith/api/upstreams-part-1#nix-list) | `destructive` | Lists the Nix upstreams of a repository: each upstream is a remote Nix source Cloudsmith proxies or caches packages from. |
+| [`upstreams.nix.replace`](/plugins/cloudsmith/api/upstreams-part-1#nix-replace) | `destructive` | Replaces a Nix upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.nix.update`](/plugins/cloudsmith/api/upstreams-part-1#nix-update) | `destructive` | Changes the given fields of a Nix upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.npm.create`](/plugins/cloudsmith/api/upstreams-part-1#npm-create) | `destructive` | Adds a npm upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra… |
+| [`upstreams.npm.delete`](/plugins/cloudsmith/api/upstreams-part-1#npm-delete) | `destructive` · irreversible | Removes a npm upstream from a repository. |
+| [`upstreams.npm.get`](/plugins/cloudsmith/api/upstreams-part-1#npm-get) | `destructive` | Returns one npm upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.npm.list`](/plugins/cloudsmith/api/upstreams-part-1#npm-list) | `destructive` | Lists the npm upstreams of a repository: each upstream is a remote npm source Cloudsmith proxies or caches packages from. |
+| [`upstreams.npm.replace`](/plugins/cloudsmith/api/upstreams-part-1#npm-replace) | `destructive` | Replaces a npm upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.npm.update`](/plugins/cloudsmith/api/upstreams-part-1#npm-update) | `destructive` | Changes the given fields of a npm upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.nuget.create`](/plugins/cloudsmith/api/upstreams-part-1#nuget-create) | `destructive` | Adds a NuGet upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or… |
+| [`upstreams.nuget.delete`](/plugins/cloudsmith/api/upstreams-part-1#nuget-delete) | `destructive` · irreversible | Removes a NuGet upstream from a repository. |
+| [`upstreams.nuget.get`](/plugins/cloudsmith/api/upstreams-part-1#nuget-get) | `destructive` | Returns one NuGet upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.nuget.list`](/plugins/cloudsmith/api/upstreams-part-1#nuget-list) | `destructive` | Lists the NuGet upstreams of a repository: each upstream is a remote NuGet source Cloudsmith proxies or caches packages from. |
+| [`upstreams.nuget.replace`](/plugins/cloudsmith/api/upstreams-part-1#nuget-replace) | `destructive` | Replaces a NuGet upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.nuget.update`](/plugins/cloudsmith/api/upstreams-part-1#nuget-update) | `destructive` | Changes the given fields of a NuGet upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.python.create`](/plugins/cloudsmith/api/upstreams-part-1#python-create) | `destructive` | Adds a Python upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or… |
+| [`upstreams.python.delete`](/plugins/cloudsmith/api/upstreams-part-1#python-delete) | `destructive` · irreversible | Removes a Python upstream from a repository. |
+| [`upstreams.python.get`](/plugins/cloudsmith/api/upstreams-part-1#python-get) | `destructive` | Returns one Python upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.python.list`](/plugins/cloudsmith/api/upstreams-part-1#python-list) | `destructive` | Lists the Python upstreams of a repository: each upstream is a remote Python source Cloudsmith proxies or caches packages from. |
+| [`upstreams.python.replace`](/plugins/cloudsmith/api/upstreams-part-1#python-replace) | `destructive` | Replaces a Python upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.python.update`](/plugins/cloudsmith/api/upstreams-part-1#python-update) | `destructive` | Changes the given fields of a Python upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.rpm.create`](/plugins/cloudsmith/api/upstreams-part-1#rpm-create) | `destructive` | Adds a RPM upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra… |
+| [`upstreams.rpm.delete`](/plugins/cloudsmith/api/upstreams-part-1#rpm-delete) | `destructive` · irreversible | Removes a RPM upstream from a repository. |
+| [`upstreams.rpm.get`](/plugins/cloudsmith/api/upstreams-part-2#rpm-get) | `destructive` | Returns one RPM upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.rpm.list`](/plugins/cloudsmith/api/upstreams-part-2#rpm-list) | `destructive` | Lists the RPM upstreams of a repository: each upstream is a remote RPM source Cloudsmith proxies or caches packages from. |
+| [`upstreams.rpm.replace`](/plugins/cloudsmith/api/upstreams-part-2#rpm-replace) | `destructive` | Replaces a RPM upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.rpm.update`](/plugins/cloudsmith/api/upstreams-part-2#rpm-update) | `destructive` | Changes the given fields of a RPM upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.ruby.create`](/plugins/cloudsmith/api/upstreams-part-2#ruby-create) | `destructive` | Adds a Ruby upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra… |
+| [`upstreams.ruby.delete`](/plugins/cloudsmith/api/upstreams-part-2#ruby-delete) | `destructive` · irreversible | Removes a Ruby upstream from a repository. |
+| [`upstreams.ruby.get`](/plugins/cloudsmith/api/upstreams-part-2#ruby-get) | `destructive` | Returns one Ruby upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.ruby.list`](/plugins/cloudsmith/api/upstreams-part-2#ruby-list) | `destructive` | Lists the Ruby upstreams of a repository: each upstream is a remote Ruby source Cloudsmith proxies or caches packages from. |
+| [`upstreams.ruby.replace`](/plugins/cloudsmith/api/upstreams-part-2#ruby-replace) | `destructive` | Replaces a Ruby upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.ruby.update`](/plugins/cloudsmith/api/upstreams-part-2#ruby-update) | `destructive` | Changes the given fields of a Ruby upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.skills.create`](/plugins/cloudsmith/api/upstreams-part-2#skills-create) | `destructive` | Adds a AI Skills upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or… |
+| [`upstreams.skills.delete`](/plugins/cloudsmith/api/upstreams-part-2#skills-delete) | `destructive` · irreversible | Removes a AI Skills upstream from a repository. |
+| [`upstreams.skills.get`](/plugins/cloudsmith/api/upstreams-part-2#skills-get) | `destructive` | Returns one AI Skills upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with… |
+| [`upstreams.skills.list`](/plugins/cloudsmith/api/upstreams-part-2#skills-list) | `destructive` | Lists the AI Skills upstreams of a repository: each upstream is a remote AI Skills source Cloudsmith proxies or caches packages from. |
+| [`upstreams.skills.replace`](/plugins/cloudsmith/api/upstreams-part-2#skills-replace) | `destructive` | Replaces a AI Skills upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.skills.update`](/plugins/cloudsmith/api/upstreams-part-2#skills-update) | `destructive` | Changes the given fields of a AI Skills upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+| [`upstreams.swift.create`](/plugins/cloudsmith/api/upstreams-part-2#swift-create) | `destructive` | Adds a Swift upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or… |
+| [`upstreams.swift.delete`](/plugins/cloudsmith/api/upstreams-part-2#swift-delete) | `destructive` · irreversible | Removes a Swift upstream from a repository. |
+| [`upstreams.swift.get`](/plugins/cloudsmith/api/upstreams-part-2#swift-get) | `destructive` | Returns one Swift upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2… |
+| [`upstreams.swift.list`](/plugins/cloudsmith/api/upstreams-part-2#swift-list) | `destructive` | Lists the Swift upstreams of a repository: each upstream is a remote Swift source Cloudsmith proxies or caches packages from. |
+| [`upstreams.swift.replace`](/plugins/cloudsmith/api/upstreams-part-2#swift-replace) | `destructive` | Replaces a Swift upstream (PUT): every field is sent again, and fields left out go back to their defaults. |
+| [`upstreams.swift.update`](/plugins/cloudsmith/api/upstreams-part-2#swift-update) | `destructive` | Changes the given fields of a Swift upstream (PATCH), such as its URL, credentials, priority or whether it is active. |
+
+## User
+
+Reference: [User](/plugins/cloudsmith/api/user)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`user.apiKeys.create`](/plugins/cloudsmith/api/user#apikeys-create) | `destructive` | Creates an API key for the current user. |
+| [`user.apiKeys.list`](/plugins/cloudsmith/api/user#apikeys-list) | `read` | Lists the current user's API keys: slug_perm, when each was created and the key masked to its last characters. |
+| [`user.apiKeys.refresh`](/plugins/cloudsmith/api/user#apikeys-refresh) | `destructive` | Replaces one of the current user's API keys with a new one: the old key stops working, including for this plugin if it is the key in use. |
+| [`user.get`](/plugins/cloudsmith/api/user#get) | `read` | Returns the user the API key belongs to: name, email, slug and profile URL, and whether the call was authenticated. |
+| [`user.getProfile`](/plugins/cloudsmith/api/user#getprofile) | `read` | Returns a user's public profile by slug: name, company, job title, tagline, URL and join date. |
+
+## Vulnerable Packages
+
+Reference: [Vulnerable Packages](/plugins/cloudsmith/api/vulnerable-packages)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`vulnerablePackages.listForRepo`](/plugins/cloudsmith/api/vulnerable-packages#listforrepo) | `read` | Lists the packages in a repository with known vulnerabilities (OSV advisories) or malware, filterable by threat level, malware and… |
+| [`vulnerablePackages.listForWorkspace`](/plugins/cloudsmith/api/vulnerable-packages#listforworkspace) | `read` | Lists the packages in the workspace with known vulnerabilities (OSV advisories) or malware, filterable by threat level, malware and… |
+
+## Webhooks
+
+Reference: [Webhooks](/plugins/cloudsmith/api/webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.create`](/plugins/cloudsmith/api/webhooks#create) | `destructive` | Creates a webhook in a repository: target_url, the events to send (ping and package events such as package.created, package.synced… |
+| [`webhooks.delete`](/plugins/cloudsmith/api/webhooks#delete) | `destructive` · irreversible | Deletes a webhook from a repository: Cloudsmith stops sending its events at once. |
+| [`webhooks.get`](/plugins/cloudsmith/api/webhooks#get) | `read` | Returns one webhook of a repository by its slug_perm: target URL in full, subscribed events, payload format and templates, package query… |
+| [`webhooks.list`](/plugins/cloudsmith/api/webhooks#list) | `read` | Lists a repository's webhooks, each with its target URL in full, subscribed events, payload format and last response. |
+| [`webhooks.update`](/plugins/cloudsmith/api/webhooks#update) | `destructive` | Changes the given fields of a webhook: target URL, events, payload format and templates, package query, secret header and value, SSL… |
+
+## Workspaces
+
+Reference: [Workspaces](/plugins/cloudsmith/api/workspaces)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`workspaces.listDomains`](/plugins/cloudsmith/api/workspaces#listdomains) | `read` | Lists the domains a workspace can serve packages from, in preference order: repository domains, then workspace domains, then Cloudsmith's… |

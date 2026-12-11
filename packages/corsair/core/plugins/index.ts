@@ -3,6 +3,7 @@ import type {
 	CorsairDatabaseInput,
 	CorsairDbTables,
 } from '../../db/kysely/database';
+import type { EncryptedSearchOptions } from '../../db/kysely/orm';
 import type { CorsairPluginSchema } from '../../db/orm';
 import type { HubConfig, HubConfigInput } from '../../hub';
 import type { AccountKeyManagerFor, PluginAuthConfig } from '../auth/types';
@@ -697,6 +698,15 @@ export type OAuthConfig = {
 	 * spells the method differently.
 	 */
 	pkce?: boolean;
+	/**
+	 * The provider's RFC 7009 token revocation endpoint. A disconnect with
+	 * `revoke: true` POSTs the account's refresh token (else its access token)
+	 * there as `token=…`, so the grant ends at the provider too. Plugins that
+	 * share an endpoint are treated as sharing grants: a login still signed in
+	 * under any of them is not revoked. Optional for Google: core knows
+	 * https://oauth2.googleapis.com/revoke from Google's token endpoint.
+	 */
+	revokeUrl?: string;
 };
 
 /**
@@ -841,11 +851,18 @@ export type CorsairIntegration<Plugins extends readonly CorsairPlugin[]> = {
 	kek?: string;
 	/**
 	 * Encrypt entity documents and event payloads with the account data key
-	 * before they are written. Defaults to false. JSON field filters and the
-	 * Postgres full-text index cannot see plaintext while this is on: the
-	 * stored document is a single ciphertext field.
+	 * before they are written. Defaults to false. The Postgres full-text index
+	 * cannot see plaintext while this is on: the stored document is a single
+	 * ciphertext field. `search` still takes `data` filters (see encryptedSearch).
 	 */
 	encryptDataAtRest?: boolean;
+	/**
+	 * How entity `search` answers `data` filters while encryptDataAtRest is on.
+	 * Each candidate row is opened and checked in memory. `prefilter` names the
+	 * candidates from an index kept beside the ciphertext; without one, search
+	 * reads the newest rows in batches, up to `maxScanRows` (5000 by default).
+	 */
+	encryptedSearch?: EncryptedSearchOptions;
 	/**
 	 * Global permissions configuration — approval timeouts and sync/async blocking.
 	 * Pair with per-plugin `permissions: { mode, overrides }` on each plugin.

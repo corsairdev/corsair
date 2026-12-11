@@ -1,0 +1,138 @@
+---
+title: "Creatomate plugin"
+sidebarTitle: "Overview"
+description: "Render videos, images and GIFs from Creatomate templates or RenderScript JSON, track renders, manage templates and read bulk-render feeds through the Creatomate API."
+---
+
+Use **Creatomate** through Corsair: one client, typed API calls.
+
+Every call uses one project API key. renders.create starts a render from a template (`template_id` plus `modifications`) or from RenderScript and answers right away with status `planned`: poll renders.get until `succeeded` or `failed`, or set `webhook_url`. `dry_run: true` validates the same request for free. Each finished render spends credits (an image is 1 credit; a video scales with its size, frame rate and length), and the free plan renders at most 480 px on either side. Rendered files are hosted for 30 days. Feeds can be read but not written through the API. The render routes and templates.delete are marked destructive. Creatomate signs no webhooks, so this plugin has none: a render webhook is plain JSON POSTed to `webhook_url`.
+
+**What you get:**
+
+- 11 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/creatomate better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/creatomate better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/creatomate better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/creatomate better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { creatomate } from '@corsair-dev/creatomate';
+
+export const corsair = createCorsair({
+	plugins: [
+		creatomate(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Creatomate API key before the first call: `pnpm corsair setup --plugin=creatomate --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+creatomate()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'creatomate',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the project's templates**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.creatomate.api.templates.list({});
+```
+
+
+**Create a template from RenderScript**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.creatomate.api.templates.create({
+	name: 'Product promo',
+	tags: ['Product'],
+	source: {
+		output_format: 'jpg',
+		width: 1080,
+		height: 1080,
+		elements: [{ type: 'text', name: 'Title', text: 'Hello world' }],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/creatomate/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/creatomate/api">
+    Every `creatomate.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

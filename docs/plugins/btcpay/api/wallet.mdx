@@ -1,0 +1,859 @@
+---
+title: "BTCPay Server API: Wallet"
+sidebarTitle: "Wallet"
+description: "BTCPay Server API reference for Wallet: 17 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## broadcastTransaction
+
+`wallet.broadcastTransaction`
+
+Broadcast a raw transaction hex string or a finalized PSBT for the specified wallet. Body: transaction (required). Permission: btcpay.store.canbroadcasttransactions. Sends the signed transaction to the network: it cannot be recalled.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.btcpay.api.wallet.broadcastTransaction({ paymentMethodId: 'BTC-CHAIN', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', transaction: 'cHNidP8BAHECAAAAAeP3wqVv2Y0Bq5xRmgJmJ8kYt1bQzNrXUeG9vH3kYzFfAAAAAAD9////AkBCDwAAAAAAFgAU' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `transaction` | `string` | Yes | A finalized PSBT (base64) or raw transaction hex string |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionHash` | `string \| null \| null` | No | The transaction id |
+| `comment` | `string \| null` | No | A comment linked to the transaction |
+| `amount` | `string \| null` | No | The amount the wallet balance changed with this transaction |
+| `blockHash` | `string \| null \| null` | No | The hash of the block that confirmed this transaction. Null if still unconfirmed. |
+| `blockHeight` | `string \| null \| null` | No | The height of the block that confirmed this transaction. Null if still unconfirmed. |
+| `confirmations` | `string \| null \| null` | No | The number of confirmations for this transaction |
+| `timestamp` | `number \| null` | No | The time of the transaction |
+| `status` | `string \| null` | No | The status of this transaction |
+| `labels` | `object[] \| null` | No | Labels linked to this transaction |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransaction
+
+`wallet.createTransaction`
+
+Create store on-chain wallet transaction. Requires btcpay.store.cancreatetransactions and btcpay.store.cansigntransactions. Also requires btcpay.store.canbroadcasttransactions when proceedWithBroadcast is true, including Payjoin. Body: destinations, feerate, proceedWithPayjoin, proceedWithBroadcast, signWithSeed, noChange, rbf, excludeUnconfirmed, selectedInputs. Permission: btcpay.store.cancreatetransactions or btcpay.store.cansigntransactions. Builds, signs with the hot wallet's stored seed and broadcasts a transaction that sends coins to the destinations (proceedWithBroadcast false leaves it unsent); a broadcast transaction cannot be recalled.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.btcpay.api.wallet.createTransaction({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	paymentMethodId: 'BTC-CHAIN',
+	destinations: [{ destination: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh', amount: '0.0025' }],
+	feerate: 8,
+	proceedWithBroadcast: false,
+	rbf: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `destinations` | `object[]` | No | What and where to send money |
+| `feerate` | `number` | No | Transaction fee. |
+| `proceedWithPayjoin` | `boolean \| null` | No | Whether to attempt to do a BIP78 payjoin if one of the destinations is a BIP21 with payjoin enabled |
+| `proceedWithBroadcast` | `boolean \| null` | No | Whether to broadcast the transaction after creating it or to simply return the transaction in hex format. |
+| `signWithSeed` | `boolean \| null` | No | If false, build an unsigned PSBT and skip server-side signing (use the CreateOnChainTransactionPSBT client helper). |
+| `noChange` | `boolean \| null` | No | Whether to send all the spent coins to the destinations (THIS CAN COST YOU SIGNIFICANT AMOUNTS OF MONEY, LEAVE FALSE UNLESS YOU KNOW WHAT YOU ARE DOING). |
+| `rbf` | `boolean \| null` | No | Whether to enable RBF for the transaction. Leave blank to have it random (beneficial to privacy) |
+| `excludeUnconfirmed` | `boolean \| null` | No | Whether to exclude unconfirmed UTXOs from the transaction. |
+| `selectedInputs` | `string[] \| null` | No | Restrict the creation of the transactions from the outpoints provided ONLY (coin selection) |
+
+<AccordionGroup>
+<Accordion title="destinations full type">
+
+```text
+{
+  destination?: string,
+  amount?: string | null,
+  subtractFromAmount?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactionHash?: string | null | null,
+  comment?: string | null,
+  amount?: string | null,
+  blockHash?: string | null | null,
+  blockHeight?: string | null | null,
+  confirmations?: string | null | null,
+  timestamp?: number | null,
+  status?: string | null,
+  labels?: {
+    type?: string | null,
+    text?: string | null
+  }[] | null
+} | {
+  psbt?: string | null
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteObject
+
+`wallet.deleteObject`
+
+Remove wallet object. Permission: btcpay.store.canmanagewallettransactions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.wallet.deleteObject({
+	paymentMethodId: 'BTC-CHAIN',
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	objectId: 'Bt8hZyTyVNr7oWyuN9bm6a',
+	objectType: 'invoice',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `objectId` | `string` | Yes | The object id to fetch |
+| `objectType` | `string` | Yes | The object type to fetch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteObjectLink
+
+`wallet.deleteObjectLink`
+
+Remove wallet object link. Permission: btcpay.store.canmanagewallettransactions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.wallet.deleteObjectLink({
+	paymentMethodId: 'BTC-CHAIN',
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	linkId: '9a8b7c6d5e4f30211203f4e5d6c7b8a9f0e1d2c3b4a5968778695a4b3c2d1e0f',
+	objectId: 'Bt8hZyTyVNr7oWyuN9bm6a',
+	linkType: 'tx',
+	objectType: 'invoice',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `linkId` | `string` | Yes | The object id of the linked neighbour |
+| `objectId` | `string` | Yes | The object id to fetch |
+| `linkType` | `string` | Yes | The object type of the linked neighbour |
+| `objectType` | `string` | Yes | The object type to fetch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## getAddress
+
+`wallet.getAddress`
+
+Get or generate address for wallet. Query: forceGenerate. Permission: btcpay.store.canviewwallet.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.wallet.getAddress({ paymentMethodId: 'BTC-CHAIN', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `forceGenerate` | `boolean` | No | Whether to generate a new address for this request even if the previous one was not used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | The bitcoin address |
+| `keyPath` | `string \| null` | No | the derivation path in relation to the HD account |
+| `paymentLink` | `string \| null` | No | a bip21 payment link |
+
+
+
+---
+
+## getFeeRate
+
+`wallet.getFeeRate`
+
+Get wallet onchain fee rate. Query: blockTarget. Permission: btcpay.store.canviewwallet.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.wallet.getFeeRate({ paymentMethodId: 'BTC-CHAIN', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `blockTarget` | `number` | No | The number of blocks away you are willing to target for confirmation. Defaults to the wallet's configured `RecommendedFeeBlockTarget` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feeRate` | `number \| null` | No | The fee rate (sats per byte) based on the wallet's configured recommended block confirmation target |
+
+
+
+---
+
+## getHistogram
+
+`wallet.getHistogram`
+
+View the balance histogram of the specified wallet. Permission: btcpay.store.canviewwallet.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.wallet.getHistogram({ paymentMethodId: 'BTC-CHAIN', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The timespan of the histogram data |
+| `balance` | `string \| null` | No | The current wallet balance |
+| `series` | `string[] \| null` | No | An array of historic balances of the wallet |
+| `labels` | `number[] \| null` | No | An array of timestamps associated with the series data |
+
+
+
+---
+
+## getObject
+
+`wallet.getObject`
+
+View wallet object. Query: includeNeighbourData. Permission: btcpay.store.canviewwallet.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.wallet.getObject({
+	paymentMethodId: 'BTC-CHAIN',
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	objectId: 'Bt8hZyTyVNr7oWyuN9bm6a',
+	objectType: 'invoice',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `objectId` | `string` | Yes | The object id to fetch |
+| `objectType` | `string` | Yes | The object type to fetch |
+| `includeNeighbourData` | `boolean` | No | Whether or not you should include neighbour's node data in the result (ie, `links.objectData`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The type of wallet object |
+| `id` | `string \| null` | No | The identifier of the wallet object (unique per type, per wallet) |
+| `data` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | Links of this object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  linkData?: {
+  } | null,
+  objectData?: {
+  } | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOverview
+
+`wallet.getOverview`
+
+View information about the specified wallet. Permission: btcpay.store.canviewwallet.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.wallet.getOverview({ paymentMethodId: 'BTC-CHAIN', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance` | `string \| null` | No | The total current balance of the wallet |
+| `unconfirmedBalance` | `string \| null` | No | The current unconfirmed balance of the wallet |
+| `confirmedBalance` | `string \| null` | No | The current confirmed balance of the wallet |
+
+
+
+---
+
+## getTransaction
+
+`wallet.getTransaction`
+
+Get store on-chain wallet transaction. Permission: btcpay.store.canviewwallet.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.wallet.getTransaction({ paymentMethodId: 'BTC-CHAIN', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', transactionId: '9a8b7c6d5e4f30211203f4e5d6c7b8a9f0e1d2c3b4a5968778695a4b3c2d1e0f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `transactionId` | `string` | Yes | The transaction id to fetch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionHash` | `string \| null \| null` | No | The transaction id |
+| `comment` | `string \| null` | No | A comment linked to the transaction |
+| `amount` | `string \| null` | No | The amount the wallet balance changed with this transaction |
+| `blockHash` | `string \| null \| null` | No | The hash of the block that confirmed this transaction. Null if still unconfirmed. |
+| `blockHeight` | `string \| null \| null` | No | The height of the block that confirmed this transaction. Null if still unconfirmed. |
+| `confirmations` | `string \| null \| null` | No | The number of confirmations for this transaction |
+| `timestamp` | `number \| null` | No | The time of the transaction |
+| `status` | `string \| null` | No | The status of this transaction |
+| `labels` | `object[] \| null` | No | Labels linked to this transaction |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listObjects
+
+`wallet.listObjects`
+
+View wallet objects. Query: ids, type, includeNeighbourData. Permission: btcpay.store.canviewwallet.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.wallet.listObjects({ paymentMethodId: 'BTC-CHAIN', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `ids` | `string[]` | No | The ids of objects to fetch, if used, type should be specified |
+| `type` | `string` | No | The type of object to fetch |
+| `includeNeighbourData` | `boolean` | No | Whether or not you should include neighbour's node data in the result (ie, `links.objectData`) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  data?: {
+  } | null,
+  links?: {
+    type?: string | null,
+    id?: string | null,
+    linkData?: {
+    } | null,
+    objectData?: {
+    } | null
+  }[] | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTransactions
+
+`wallet.listTransactions`
+
+Get store on-chain wallet transactions. Query: labelFilter, statusFilter. Pages with limit and skip. Permission: btcpay.store.canviewwallet.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.wallet.listTransactions({ paymentMethodId: 'BTC-CHAIN', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `labelFilter` | `string` | No | Transaction label to filter by |
+| `limit` | `number` | No | Maximum number of transactions to return |
+| `skip` | `number` | No | Number of transactions to skip from the start |
+| `statusFilter` | `(Confirmed \| Unconfirmed)[]` | No | Statuses to filter the transactions with |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactionHash?: string | null | null,
+  comment?: string | null,
+  amount?: string | null,
+  blockHash?: string | null | null,
+  blockHeight?: string | null | null,
+  confirmations?: string | null | null,
+  timestamp?: number | null,
+  status?: string | null,
+  labels?: {
+    type?: string | null,
+    text?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUtxos
+
+`wallet.listUtxos`
+
+Get store on-chain wallet utxos. Permission: btcpay.store.canviewwallet.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.wallet.listUtxos({ paymentMethodId: 'BTC-CHAIN', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  comment?: string | null,
+  amount?: string | null,
+  link?: string | null,
+  outpoint?: string | null,
+  timestamp?: number | null,
+  keyPath?: string | null,
+  address?: string | null,
+  confirmations?: number | null,
+  labels?: {
+    type?: string | null,
+    text?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unreserveAddress
+
+`wallet.unreserveAddress`
+
+UnReserve address. Permission: btcpay.store.canmanagewallettransactions. The address may be handed out again for another payment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.wallet.unreserveAddress({ paymentMethodId: 'BTC-CHAIN', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateTransaction
+
+`wallet.updateTransaction`
+
+Patch store on-chain wallet transaction info. Query: force. Body: comment. Permission: btcpay.store.canmanagewallettransactions.
+
+**Risk:** `write`
+
+```ts
+await corsair.btcpay.api.wallet.updateTransaction({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	paymentMethodId: 'BTC-CHAIN',
+	transactionId: '9a8b7c6d5e4f30211203f4e5d6c7b8a9f0e1d2c3b4a5968778695a4b3c2d1e0f',
+	comment: 'Refund for order RC-1042',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `transactionId` | `string` | Yes | The transaction id to fetch |
+| `force` | `string` | No | Whether to update the label/comments even if the transaction does not yet exist |
+| `comment` | `string \| null` | No | Transaction comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionHash` | `string \| null \| null` | No | The transaction id |
+| `comment` | `string \| null` | No | A comment linked to the transaction |
+| `amount` | `string \| null` | No | The amount the wallet balance changed with this transaction |
+| `blockHash` | `string \| null \| null` | No | The hash of the block that confirmed this transaction. Null if still unconfirmed. |
+| `blockHeight` | `string \| null \| null` | No | The height of the block that confirmed this transaction. Null if still unconfirmed. |
+| `confirmations` | `string \| null \| null` | No | The number of confirmations for this transaction |
+| `timestamp` | `number \| null` | No | The time of the transaction |
+| `status` | `string \| null` | No | The status of this transaction |
+| `labels` | `object[] \| null` | No | Labels linked to this transaction |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertObject
+
+`wallet.upsertObject`
+
+Add/Update wallet objects. Body: type, id, data, links. Permission: btcpay.store.canmanagewallettransactions.
+
+**Risk:** `write`
+
+```ts
+await corsair.btcpay.api.wallet.upsertObject({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	paymentMethodId: 'BTC-CHAIN',
+	type: 'invoice',
+	id: 'Bt8hZyTyVNr7oWyuN9bm6a',
+	data: { orderId: 'RC-1042' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `type` | `string` | No | The type of wallet object |
+| `id` | `string` | No | The identifier of the wallet object (unique per type, per wallet) |
+| `data` | `object` | No | — |
+| `links` | `object[] \| null` | No | Links of this object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  type?: string,
+  id?: string,
+  linkData?: {
+  },
+  objectData?: {
+  }
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The type of wallet object |
+| `id` | `string \| null` | No | The identifier of the wallet object (unique per type, per wallet) |
+| `data` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | Links of this object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  linkData?: {
+  } | null,
+  objectData?: {
+  } | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertObjectLink
+
+`wallet.upsertObjectLink`
+
+Add/Update wallet object link. Body: type, id, data. Permission: btcpay.store.canmanagewallettransactions.
+
+**Risk:** `write`
+
+```ts
+await corsair.btcpay.api.wallet.upsertObjectLink({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	paymentMethodId: 'BTC-CHAIN',
+	objectType: 'invoice',
+	objectId: 'Bt8hZyTyVNr7oWyuN9bm6a',
+	type: 'tx',
+	id: '9a8b7c6d5e4f30211203f4e5d6c7b8a9f0e1d2c3b4a5968778695a4b3c2d1e0f',
+	data: { note: 'payment of RC-1042' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentMethodId` | `string` | Yes | Payment method IDs. Available payment method IDs for Bitcoin are: - `"BTC-CHAIN"`: Onchain -`"BTC-LN"`: Lightning - `"BTC-LNURL"`: LNURL |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `objectId` | `string` | Yes | The object id to fetch |
+| `objectType` | `string` | Yes | The object type to fetch |
+| `type` | `string` | No | The type of wallet object |
+| `id` | `string` | No | The identifier of the wallet object (unique per type, per wallet) |
+| `data` | `object` | No | The data of the link |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+

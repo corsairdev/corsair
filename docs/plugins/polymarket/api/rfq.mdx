@@ -1,0 +1,524 @@
+---
+title: "Polymarket API: Rfq"
+sidebarTitle: "Rfq"
+description: "Polymarket API reference for Rfq: 8 `polymarket.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polymarket API reference](/plugins/polymarket/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## health
+
+`rfq.health`
+
+Liveness probe
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.rfq.health({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string \| null` | No | — |
+
+
+
+---
+
+## priceBand
+
+`rfq.priceBand`
+
+Get a market's price band
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.rfq.priceBand({ marketId: '0xdd22472e552920b8438158ea7238bfadfa4f736aa4cee91a6b86c39ead110917' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketId` | `string` | Yes | A gamma market id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketId` | `string \| null` | No | — |
+| `tolerance` | `string \| null` | No | The fraction of each mark the band spans. |
+| `outcomes` | `object \| null` | No | — |
+| `readAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="outcomes full type">
+
+```text
+{
+  yes?: {
+    tokenId?: string | null,
+    mark?: string | null,
+    lower?: string | null,
+    upper?: string | null,
+    source?: string | null
+  } | null,
+  no?: {
+    tokenId?: string | null,
+    mark?: string | null,
+    lower?: string | null,
+    upper?: string | null,
+    source?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ready
+
+`rfq.ready`
+
+Readiness probe
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.rfq.ready({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string \| null` | No | — |
+
+
+
+---
+
+## time
+
+`rfq.time`
+
+Get the server clock
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.rfq.time({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverTime` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | The same instant in Unix seconds, ready to use as `RFQ-Timestamp`. |
+
+
+
+---
+
+## trades.get
+
+`rfq.trades.get`
+
+Get a trade's status
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.rfq.trades.get({ tradeId: 'trd_01HZX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tradeId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tradeId` | `string \| null` | No | — |
+| `combo` | `object \| null` | No | A combo's on-chain identity. Present on combo trades only. |
+| `idempotencyKey` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `PENDING` until the trade lands on-chain (`FILLED`) or is refused or fails (`REJECTED`). |
+| `transactionHash` | `string \| null` | No | — |
+| `failureReason` | `string \| string \| null` | No | Why a `REJECTED` trade failed. `execution_failed` is a failure after submission to the exchange. |
+| `createdAt` | `string \| null` | No | — |
+| `filledAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="combo full type">
+
+```text
+{
+  conditionId?: string | null,
+  tokenIdYes?: string | null,
+  tokenIdNo?: string | null,
+  legs?: {
+    marketId?: string | null,
+    outcome?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trades.prepare
+
+`rfq.trades.prepare`
+
+Build both orders to sign
+
+**Risk:** `write`
+
+```ts
+await corsair.polymarket.api.rfq.trades.prepare({
+	operation: 'split',
+	price: 'example',
+	shares: '1000000',
+	parties: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketId` | `string` | No | Required unless `marketSource` is `combo`. |
+| `marketSource` | `gamma \| bespoke \| combo` | No | `gamma` for a Polymarket market id, `bespoke` for a bespoke market, `combo` for a market defined by its `legs`. |
+| `legs` | `object[]` | No | The combo's legs, for `marketSource` `combo` only. |
+| `combination` | `and` | No | The combo operator. Omitted means `and`. |
+| `operation` | `split \| merge \| trade` | Yes | `split`: both sides buy, one YES and one NO. `merge`: both sides sell, one YES and one NO. `trade`: one side buys an outcome token from the other. |
+| `token` | `yes \| no` | No | The outcome token that changes hands, for `trade` only. |
+| `price` | `string` | Yes | The agreed price in (0, 1). The YES price for a split or merge, the traded token's price for a trade. |
+| `shares` | `string` | Yes | A base-10 integer in 6-decimal units. |
+| `parties` | `object` | Yes | Keyed `yes` and `no` for a split or merge, `buyer` and `seller` for a trade. |
+| `priceTolerance` | `string` | No | Tightens the price band to this fraction of the mark, e.g. `0.05` for ±5%. Wider than the default is refused. |
+
+<AccordionGroup>
+<Accordion title="legs full type">
+
+```text
+{
+  marketId: string,
+  outcome: yes | no
+}[]
+```
+</Accordion>
+
+<Accordion title="parties full type">
+
+```text
+Record<string, {
+  maker: string,
+  signer?: string,
+  signatureType: number,
+  role?: maker | taker
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object \| null` | No | Keyed like the request's `parties`. |
+| `fees` | `Record<string, string> \| null` | No | The fee each side will be charged, keyed like `orders`. |
+| `expiresAt` | `string \| null` | No | After this, a submission of these orders is refused as stale. |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+Record<string, {
+  order?: {
+    salt?: string | null,
+    maker?: string | null,
+    signer?: string | null,
+    tokenId?: string | null,
+    makerAmount?: string | null,
+    takerAmount?: string | null,
+    side?: number | null,
+    signatureType?: number | null,
+    timestamp?: string | null,
+    metadata?: string | null,
+    builder?: string | null
+  } | null,
+  typedData?: {
+  } | null,
+  role?: string | null,
+  digest?: string | null,
+  signatureSuffix?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trades.submit
+
+`rfq.trades.submit`
+
+Submit a signed RFQ trade
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.rfq.trades.submit({
+	orders: [{
+		salt: '1000000',
+		maker: '0x56687bf447db6ffa42ffe2204a05edaa20f55839',
+		signer: '0x56687bf447db6ffa42ffe2204a05edaa20f55839',
+		tokenId: '1000000',
+		makerAmount: '1000000',
+		takerAmount: '1000000',
+		side: 0,
+		signatureType: 1,
+		timestamp: 'example',
+		metadata: 'example',
+		builder: 'example',
+		signature: 'example',
+	}, {
+		salt: '1000000',
+		maker: '0x56687bf447db6ffa42ffe2204a05edaa20f55839',
+		signer: '0x56687bf447db6ffa42ffe2204a05edaa20f55839',
+		tokenId: '1000000',
+		makerAmount: '1000000',
+		takerAmount: '1000000',
+		side: 0,
+		signatureType: 1,
+		timestamp: 'example',
+		metadata: 'example',
+		builder: 'example',
+		signature: 'example',
+	}],
+	idempotencyKey: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketId` | `string` | No | Required unless `marketSource` is `combo`. |
+| `marketSource` | `gamma \| bespoke \| combo` | No | `gamma` for a Polymarket market id, `bespoke` for a bespoke market, `combo` for a market defined by its `legs`. |
+| `legs` | `object[]` | No | — |
+| `combination` | `and` | No | The combo operator. Omitted means `and`. |
+| `orders` | `object[]` | Yes | Both signed orders, in any order. |
+| `idempotencyKey` | `string` | Yes | The partner's own reference for the trade. |
+| `priceTolerance` | `string` | No | As on `PrepareRequest`. |
+| `takerFeeAmount` | `0` | No | Not an input. Omit it; anything but `0` is rejected with `fee_not_accepted`. |
+| `makerFeeAmount` | `0` | No | Not an input. Omit it; anything but `0` is rejected with `fee_not_accepted`. |
+
+<AccordionGroup>
+<Accordion title="legs full type">
+
+```text
+{
+  marketId: string,
+  outcome: yes | no
+}[]
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  salt: string,
+  maker: string,
+  signer: string,
+  tokenId: string,
+  makerAmount: string,
+  takerAmount: string,
+  side: 0 | 1,
+  signatureType: number,
+  timestamp: string,
+  metadata: string,
+  builder: string,
+  signature: string,
+  role?: maker | taker
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tradeId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `PENDING` until the trade lands on-chain (`FILLED`) or is refused or fails (`REJECTED`). |
+| `fees` | `Record<string, string> \| null` | No | The fee each side is charged, keyed like the trade's parties. |
+| `transactionHash` | `string \| null` | No | Set once the trade has executed, so only on a replay. |
+| `createdAt` | `string \| null` | No | — |
+| `combo` | `object \| null` | No | A combo's on-chain identity. Present on combo trades only. |
+
+<AccordionGroup>
+<Accordion title="combo full type">
+
+```text
+{
+  conditionId?: string | null,
+  tokenIdYes?: string | null,
+  tokenIdNo?: string | null,
+  legs?: {
+    marketId?: string | null,
+    outcome?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trades.validate
+
+`rfq.trades.validate`
+
+Pre-flight proposed terms
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.rfq.trades.validate({
+	operation: 'split',
+	price: 'example',
+	shares: '1000000',
+	parties: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketId` | `string` | No | Required unless `marketSource` is `combo`. |
+| `marketSource` | `gamma \| bespoke \| combo` | No | `gamma` for a Polymarket market id, `bespoke` for a bespoke market, `combo` for a market defined by its `legs`. |
+| `legs` | `object[]` | No | The combo's legs, for `marketSource` `combo` only. |
+| `combination` | `and` | No | The combo operator. Omitted means `and`. |
+| `operation` | `split \| merge \| trade` | Yes | `split`: both sides buy, one YES and one NO. `merge`: both sides sell, one YES and one NO. `trade`: one side buys an outcome token from the other. |
+| `token` | `yes \| no` | No | The outcome token that changes hands, for `trade` only. |
+| `price` | `string` | Yes | The agreed price in (0, 1). The YES price for a split or merge, the traded token's price for a trade. |
+| `shares` | `string` | Yes | A base-10 integer in 6-decimal units. |
+| `parties` | `object` | Yes | Keyed `yes` and `no` for a split or merge, `buyer` and `seller` for a trade. |
+| `priceTolerance` | `string` | No | Tightens the price band to this fraction of the mark, e.g. `0.05` for ±5%. Wider than the default is refused. |
+
+<AccordionGroup>
+<Accordion title="legs full type">
+
+```text
+{
+  marketId: string,
+  outcome: yes | no
+}[]
+```
+</Accordion>
+
+<Accordion title="parties full type">
+
+```text
+Record<string, {
+  maker: string,
+  signer?: string,
+  signatureType: number,
+  role?: maker | taker
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean \| null` | No | Whether a submission of these terms would be accepted now. |
+| `checks` | `object \| null` | No | — |
+| `checkedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+{
+  market?: {
+    status?: string | null,
+    reason?: string | null,
+    detail?: string | null
+  } | null,
+  price?: {
+    status?: string | null,
+    reason?: string | null,
+    detail?: string | null,
+    band?: {
+      mark?: string | null,
+      lower?: string | null,
+      upper?: string | null
+    } | null
+  } | null,
+  parties?: Record<string, {
+    status?: string | null,
+    reason?: string | null,
+    detail?: string | null
+  }> | null,
+  guardrails?: {
+    id?: string | null,
+    status?: string | null,
+    reason?: string | null,
+    detail?: string | null,
+    party?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

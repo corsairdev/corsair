@@ -1,0 +1,1109 @@
+---
+title: "Constant Contact API: Activities"
+sidebarTitle: "Activities"
+description: "Constant Contact API reference for Activities: 14 `constantcontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Constant Contact API reference](/plugins/constantcontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addListMemberships
+
+`activities.addListMemberships`
+
+Add Contacts to Lists.
+
+**Risk:** `write`
+
+```ts
+await corsair.constantcontact.api.activities.addListMemberships({
+	list_ids: ['northwind-listids'],
+	source: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `object` | Yes | The &lt;code&gt;source&lt;/code&gt; object specifies which contacts you are adding to your targeted lists using one of four mutually exclusive properties. |
+| `exclude` | `object` | No | — |
+| `list_ids` | `string[]` | Yes | Specifies which lists (up to 50) you are adding your source contacts to. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  list_ids?: string[],
+  all_active_contacts?: boolean,
+  contact_ids?: string[],
+  tag_ids?: string[],
+  engagement_level?: string,
+  segment_id?: number
+}
+```
+</Accordion>
+
+<Accordion title="exclude full type">
+
+```text
+{
+  contact_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string \| null` | No | Unique ID for the activity. |
+| `state` | `string \| null` | No | The state of the request: &lt;p&gt;&lt;ul&gt; &lt;li&gt;initialized - request has been received&lt;/li&gt; &lt;li&gt;processing - request is being processed&lt;/li&gt; &lt;li&gt;completed - job completed&lt;/li&gt; &lt;li&gt;cancelled - request was cancelled&lt;/li&gt; &lt;li&gt;failed - job failed to complete&lt;/li&gt; &lt;li&gt;timed_out - the request timed out before completing"&lt;/li&gt; &lt;/ul&gt; &lt;/p&gt; |
+| `started_at` | `string \| null` | No | Timestamp showing when we began processing the activity request, in ISO-8601 format. |
+| `completed_at` | `string \| null` | No | Timestamp showing when we completed processing the activity, in ISO-8601 format. |
+| `created_at` | `string \| null` | No | Timestamp showing when we created the activity, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | Timestamp showing when we last updated the activity, in ISO-8601 format. |
+| `percent_done` | `number \| null` | No | Shows the percent done for an activity that we are still processing. |
+| `activity_errors` | `string[] \| null` | No | Array of messages describing the errors that occurred. |
+| `status` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  items_total_count?: number | null,
+  items_completed_count?: number | null,
+  list_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addTags
+
+`activities.addTags`
+
+Add Tags to Contacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.constantcontact.api.activities.addTags({
+	source: {},
+	tag_ids: ['northwind-tagids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `object` | Yes | Select the source used to identify contacts to which a tag is added or removed. Source types are mutually exclusive. |
+| `exclude` | `object` | No | Use to exclude specified contacts from being added or removed from a tag. Only applicable if the specified source is either &lt;code&gt;all_active_contacts&lt;/code&gt; (billable) or &lt;code&gt;list_ids&lt;/code&gt;. |
+| `tag_ids` | `string[]` | Yes | An array of tags (&lt;code&gt;tag_id&lt;/code&gt;) to add to all contacts meeting the specified source criteria. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  contact_ids?: string[],
+  list_ids?: string[],
+  tag_ids?: string[],
+  all_active_contacts?: boolean,
+  new_subscriber?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="exclude full type">
+
+```text
+{
+  contact_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string \| null` | No | The system assigned UUID that uniquely identifies an activity. |
+| `state` | `string \| null` | No | The activity processing state. |
+| `started_at` | `string \| null` | No | Timestamp showing when processing started for the activity, in ISO-8601 format. |
+| `completed_at` | `string \| null` | No | Timestamp showing when processing completed for the activity, in ISO-8601 format. |
+| `created_at` | `string \| null` | No | Timestamp showing when the activity was first requested, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | Timestamp showing when the activity was last updated, in ISO-8601 format. |
+| `percent_done` | `number \| null` | No | The processing percent complete for the activity. |
+| `activity_errors` | `string[] \| null` | No | An array of error message strings describing the errors that occurred. |
+| `status` | `object \| null` | No | Provides the status for the requested activity. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  items_total_count?: number | null,
+  items_completed_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  results?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteContacts
+
+`activities.deleteContacts`
+
+Delete Contacts in Bulk.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.activities.deleteContacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_ids` | `string[]` | No | Specify up to 500 contacts by &lt;code&gt;contact_id&lt;/code&gt; to delete; mutually exclusive with &lt;code&gt;list_ids&lt;/code&gt;. |
+| `list_ids` | `string[]` | No | The contacts on the lists (up to 50) specified will be deleted; mutually exclusive with &lt;code&gt;contact_ids&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string \| null` | No | Unique ID for the activity. |
+| `state` | `string \| null` | No | The state of the request: &lt;p&gt;&lt;ul&gt; &lt;li&gt;initialized - request has been received&lt;/li&gt; &lt;li&gt;processing - request is being processed&lt;/li&gt; &lt;li&gt;completed - job completed&lt;/li&gt; &lt;li&gt;cancelled - request was cancelled&lt;/li&gt; &lt;li&gt;failed - job failed to complete&lt;/li&gt; &lt;li&gt;timed_out - the request timed out before completing"&lt;/li&gt; &lt;/ul&gt; &lt;/p&gt; |
+| `started_at` | `string \| null` | No | Timestamp showing when we began processing the activity request, in ISO-8601 format. |
+| `completed_at` | `string \| null` | No | Timestamp showing when we completed processing the activity, in ISO-8601 format. |
+| `created_at` | `string \| null` | No | Timestamp showing when we created the activity, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | Timestamp showing when we last updated the activity, in ISO-8601 format. |
+| `percent_done` | `number \| null` | No | Shows the percent done for an activity that we are still processing. |
+| `activity_errors` | `string[] \| null` | No | Array of messages describing the errors that occurred. |
+| `status` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  list_count?: number | null,
+  items_total_count?: number | null,
+  items_completed_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCustomFields
+
+`activities.deleteCustomFields`
+
+Delete Custom Fields.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.activities.deleteCustomFields({
+	custom_field_ids: ['northwind-customfieldids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_ids` | `string[]` | Yes | The array of custom field IDs to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string \| null` | No | Unique ID for the activity. |
+| `state` | `string \| null` | No | The state of the request: &lt;p&gt;&lt;ul&gt; &lt;li&gt;initialized - request has been received&lt;/li&gt; &lt;li&gt;processing - request is being processed&lt;/li&gt; &lt;li&gt;completed - job completed&lt;/li&gt; &lt;li&gt;cancelled - request was cancelled&lt;/li&gt; &lt;li&gt;failed - job failed to complete&lt;/li&gt; &lt;li&gt;timed_out - the request timed out before completing"&lt;/li&gt; &lt;/ul&gt; &lt;/p&gt; |
+| `started_at` | `string \| null` | No | Timestamp showing when we began processing the activity request, in ISO-8601 format. |
+| `completed_at` | `string \| null` | No | Timestamp showing when we completed processing the activity, in ISO-8601 format. |
+| `created_at` | `string \| null` | No | Timestamp showing when we created the activity, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | Timestamp showing when we last updated the activity, in ISO-8601 format. |
+| `percent_done` | `number \| null` | No | Shows the percent done for an activity that we are still processing. |
+| `activity_errors` | `string[] \| null` | No | Array of messages describing the errors that occurred. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteLists
+
+`activities.deleteLists`
+
+Delete Contact Lists.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.activities.deleteLists({
+	list_ids: ['northwind-listids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_ids` | `string[]` | Yes | The array of contact lists &lt;code&gt;list_id&lt;/code&gt; to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string \| null` | No | The system assigned UUID that uniquely identifies an activity. |
+| `state` | `string \| null` | No | The activity processing state. |
+| `started_at` | `string \| null` | No | Timestamp showing when processing started for the activity, in ISO-8601 format. |
+| `completed_at` | `string \| null` | No | Timestamp showing when processing completed for the activity, in ISO-8601 format. |
+| `created_at` | `string \| null` | No | Timestamp showing when the activity was first requested, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | Timestamp showing when the activity was last updated, in ISO-8601 format. |
+| `percent_done` | `number \| null` | No | The processing percent complete for the activity. |
+| `activity_errors` | `string[] \| null` | No | An array of error message strings describing the errors that occurred. |
+| `status` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  list_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTags
+
+`activities.deleteTags`
+
+Use this method to create an asynchronous activity that deletes up to 500 tags.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.activities.deleteTags({
+	tag_ids: ['northwind-tagids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_ids` | `string[]` | Yes | The tag IDs (&lt;code&gt;tag_ids&lt;/code&gt;) to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string \| null` | No | The system assigned UUID that uniquely identifies an activity. |
+| `state` | `string \| null` | No | The activity processing state. |
+| `started_at` | `string \| null` | No | Timestamp showing when processing started for the activity, in ISO-8601 format. |
+| `completed_at` | `string \| null` | No | Timestamp showing when processing completed for the activity, in ISO-8601 format. |
+| `created_at` | `string \| null` | No | Timestamp showing when the activity was first requested, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | Timestamp showing when the activity was last updated, in ISO-8601 format. |
+| `percent_done` | `number \| null` | No | The processing percent complete for the activity. |
+| `activity_errors` | `string[] \| null` | No | An array of error message strings describing the errors that occurred. |
+| `status` | `object \| null` | No | Provides the status for the requested activity. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  items_total_count?: number | null,
+  items_completed_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  results?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadContactExport
+
+`activities.downloadContactExport`
+
+Retrieve Exported Contacts File.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.activities.downloadContactExport({ file_export_id: '800243ec-c7a6-5f1c-ac77-16eea2bd5e61' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_export_id` | `string` | Yes | The unique ID of the exported file provided in the results: section of the export contacts activity response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## exportContacts
+
+`activities.exportContacts`
+
+Export Contacts to a File.
+
+**Risk:** `write`
+
+```ts
+await corsair.constantcontact.api.activities.exportContacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_ids` | `string[]` | No | Exports up to 500 specific contacts. This property is mutually exclusive with all other filtering criteria except with&lt;code&gt;status&lt;/code&gt;. |
+| `list_ids` | `string[]` | No | Exports all of the contacts inside of up to 50 contact lists. This property is mutually exclusive with all other filtering criteria except with either &lt;code&gt;status&lt;/code&gt; or &lt;code&gt;exclude&lt;/code&gt;. |
+| `tag_ids` | `string[]` | No | Exports contacts assigned one or more of the tags (&lt;code&gt;tag_id&lt;/code&gt;) specified. This property is mutually exclusive with all other filtering criteria. |
+| `new_subscriber` | `boolean` | No | Set to &lt;code&gt;true&lt;/code&gt; to only export contacts that subscribed within the last 30 days. Default setting is &lt;code&gt;false&lt;/code&gt;. This property is mutually exclusive with all other filtering criteria except with either &lt;code&gt;list_ids&lt;/code&gt; or &lt;code&gt;exclude&lt;/code&gt;. |
+| `segment_id` | `number` | No | Specify the &lt;code&gt;segment_id&lt;/code&gt; from which you want to export all contacts that meet the specified &lt;code&gt;segment_criteria&lt;/code&gt;. You can only specify one &lt;code&gt;segment_id&lt;/code&gt;. This property is mutually exclusive with all other filtering criteria. |
+| `fields` | `string[]` | No | By default , all fields are returned. Use this array to only export specific contact fields. You must export &lt;code&gt;email_address&lt;/code&gt; to successfully export &lt;code&gt;email_optin_source&lt;/code&gt;, &lt;code&gt;email_optin_date&lt;/code&gt;, &lt;code&gt;email_optout_source&lt;/code&gt;, &lt;code&gt;email_optout_date&lt;/code&gt;, or &lt;code&gt;email_optout_reason&lt;/code&gt;. |
+| `status` | `string` | No | Allows you to export only contacts that have a specific status value. This property is mutually exclusive with all other filtering criteria except with either &lt;code&gt;contact_ids&lt;/code&gt; or &lt;code&gt;list_ids&lt;/code&gt;. |
+| `exclude` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="exclude full type">
+
+```text
+{
+  contact_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string \| null` | No | Unique ID for the activity. |
+| `state` | `string \| null` | No | &lt;p&gt; The state of the request: &lt;ul&gt; &lt;li&gt;initialized - request has been received&lt;/li&gt; &lt;li&gt;processing - request is being processed&lt;/li&gt; &lt;li&gt;completed - job completed&lt;/li&gt; &lt;li&gt;cancelled - request was cancelled&lt;/li&gt; &lt;li&gt;failed - job failed to complete&lt;/li&gt; &lt;li&gt;timed_out - the request timed out before completing"&lt;/li&gt; &lt;/ul&gt; &lt;/p&gt; |
+| `started_at` | `string \| null` | No | Timestamp showing when we began processing the activity request, in ISO-8601 format. |
+| `completed_at` | `string \| null` | No | Timestamp showing when we completed processing the activity, in ISO-8601 format. |
+| `created_at` | `string \| null` | No | Timestamp showing when we created the activity, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | Timestamp showing when we last updated the activity, in ISO-8601 format. |
+| `percent_done` | `number \| null` | No | Shows the percent done for an activity that we are still processing. |
+| `activity_errors` | `string[] \| null` | No | Array of messages describing the errors that occurred. |
+| `status` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  items_total_count?: number | null,
+  items_completed_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  results?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`activities.get`
+
+GET an Activity Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.activities.get({ activity_id: '86b90820-cc52-11ea-9dad-fa163e3d9194' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string` | Yes | The unique ID of the activity to GET |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string \| null` | No | Unique ID for the activity. |
+| `state` | `string \| null` | No | The state of the request: &lt;p&gt;&lt;ul&gt; &lt;li&gt;initialized - request has been received&lt;/li&gt; &lt;li&gt;processing - request is being processed&lt;/li&gt; &lt;li&gt;completed - job completed&lt;/li&gt; &lt;li&gt;cancelled - request was cancelled&lt;/li&gt; &lt;li&gt;failed - job failed to complete&lt;/li&gt; &lt;li&gt;timed_out - the request timed out before completing"&lt;/li&gt; &lt;/ul&gt; &lt;/p&gt; |
+| `started_at` | `string \| null` | No | Timestamp showing when we began processing the activity request, in ISO-8601 format. |
+| `completed_at` | `string \| null` | No | Timestamp showing when we completed processing the activity, in ISO-8601 format. |
+| `created_at` | `string \| null` | No | Timestamp showing when we created the activity, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | Timestamp showing when we last updated the activity, in ISO-8601 format. |
+| `source_file_name` | `string \| null` | No | Name of the file used for an add_contacts activity. |
+| `percent_done` | `number \| null` | No | Shows the percent done for an activity that we are still processing. |
+| `activity_errors` | `string[] \| null` | No | Array of messages describing the errors that occurred. |
+| `status` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  items_total_count?: number | null,
+  items_completed_count?: number | null,
+  person_count?: number | null,
+  error_count?: number | null,
+  correctable_count?: number | null,
+  cannot_add_to_list_count?: number | null,
+  list_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  results?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importContactsCsv
+
+`activities.importContactsCsv`
+
+Import Contacts using a CSV File.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.activities.importContactsCsv({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+	list_ids: 'northwind-listids',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The CSV file you are importing must include either `email` or `sms_number` as a column heading. Other properties you can include using column headings are: `first_name`. `last_name`, `phone`, `job_title`, `anniversary`, `birthday_day`, `birthday_month`, `company_name`, `street`, `street2`, `city`, `state`, `zip`, `country`, and `sms_consent_date`. If adding an `sms_number`, you must also include the `sms_permission_to_send` parameter and set it to either `not_set` or `explicit`. If `explicit`, requires including `sms_consent_date` as a column header to specify the date the contact consented to receiving SMS messages. You can also use custom fields as column headings. Enter the custom field name prefixed with `cf:` as the column heading. For example, use `cf:first_name` as the header name if you have a custom field named "first_name". The custom field must already exist in the Constant Contact account you are using. Depending on the custom field data type, you can enter dates or strings as the value of the custom field. Each contact can contain up to 25 different custom fields. |
+| `list_ids` | `string` | Yes | Specify which contact lists you are adding all imported contacts to as an array of up to 50 contact `list_id` values. |
+| `sms_permission_to_send` | `not_set \| explicit` | No | If importing contact `sms_number`s, use this parameter to specify how SMS consent was provided. If all contacts in the file provided their consent, set to `explicit` and include each contact's `sms_consent_date`. If all contacts in the file have not yet provided consent, set to `not_set` (`sms_consent_date` is not required). You cannot message a contact that does not have a sms consent date set. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string \| null` | No | Unique ID for the activity. |
+| `state` | `string \| null` | No | The state of the request: &lt;p&gt;&lt;ul&gt; &lt;li&gt;initialized - request has been received&lt;/li&gt; &lt;li&gt;processing - request is being processed&lt;/li&gt; &lt;li&gt;completed - job completed&lt;/li&gt; &lt;li&gt;cancelled - request was cancelled&lt;/li&gt; &lt;li&gt;failed - job failed to complete&lt;/li&gt; &lt;li&gt;timed_out - the request timed out before completing"&lt;/li&gt; &lt;/ul&gt; &lt;/p&gt; |
+| `started_at` | `string \| null` | No | Timestamp showing when we began processing the activity request, in ISO-8601 format. |
+| `completed_at` | `string \| null` | No | Timestamp showing when we completed processing the activity, in ISO-8601 format. |
+| `created_at` | `string \| null` | No | Timestamp showing when we created the activity, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | Timestamp showing when we last updated the activity, in ISO-8601 format. |
+| `source_file_name` | `string \| null` | No | Name of the file used for an file_import activity. |
+| `percent_done` | `number \| null` | No | Shows the percent done for an activity that we are still processing. |
+| `activity_errors` | `string[] \| null` | No | Array of messages describing the errors that occurred. |
+| `status` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  items_total_count?: number | null,
+  person_count?: number | null,
+  error_count?: number | null,
+  correctable_count?: number | null,
+  cannot_add_to_list_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importContactsJson
+
+`activities.importContactsJson`
+
+Import Contacts using a JSON Payload.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.activities.importContactsJson({
+	import_data: [{}],
+	list_ids: ['northwind-listids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import_data` | `object[]` | Yes | An array containing the contacts to import. |
+| `list_ids` | `string[]` | Yes | Specify which contact lists you are adding all imported contacts to as an array of up to 50 contact &lt;code&gt;list_id&lt;/code&gt; string values. |
+| `sms_permission_to_send` | `string` | No | Specifies if the contact gave &lt;code&gt;explicit&lt;/code&gt; SMS permission or if the SMS permission was not set (&lt;code&gt;not_set&lt;/code&gt;). If `explicit, the &lt;code&gt;sms_consent_date&lt;/code&gt; must be provided. |
+
+<AccordionGroup>
+<Accordion title="import_data full type">
+
+```text
+{
+  email?: string,
+  first_name?: string,
+  last_name?: string,
+  job_title?: string,
+  company_name?: string,
+  birthday_month?: number,
+  birthday_day?: number,
+  anniversary?: string,
+  phone?: string,
+  home_phone?: string,
+  work_phone?: string,
+  mobile_phone?: string,
+  other_phone?: string,
+  street?: string,
+  street2?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  home_street?: string,
+  home_street2?: string,
+  home_city?: string,
+  home_state?: string,
+  home_zip?: string,
+  home country?: string,
+  work_street?: string,
+  work_street2?: string,
+  work_city?: string,
+  work_state?: string,
+  work_zip?: string,
+  work_country?: string,
+  other_street?: string,
+  other_street2?: string,
+  other_city?: string,
+  other_state?: string,
+  other_zip?: string,
+  other_country?: string,
+  cf:custom_field_name?: string,
+  sms_number?: string,
+  sms_consent_date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string \| null` | No | Unique ID for the activity. |
+| `state` | `string \| null` | No | The state of the request: &lt;p&gt;&lt;ul&gt; &lt;li&gt;initialized - request has been received&lt;/li&gt; &lt;li&gt;processing - request is being processed&lt;/li&gt; &lt;li&gt;completed - job completed&lt;/li&gt; &lt;li&gt;cancelled - request was cancelled&lt;/li&gt; &lt;li&gt;failed - job failed to complete&lt;/li&gt; &lt;li&gt;timed_out - the request timed out before completing"&lt;/li&gt; &lt;/ul&gt; &lt;/p&gt; |
+| `started_at` | `string \| null` | No | Timestamp showing when we began processing the activity request, in ISO-8601 format. |
+| `completed_at` | `string \| null` | No | Timestamp showing when we completed processing the activity, in ISO-8601 format. |
+| `created_at` | `string \| null` | No | Timestamp showing when we created the activity, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | Timestamp showing when we last updated the activity, in ISO-8601 format. |
+| `source_file_name` | `string \| null` | No | Name of the file used for an file_import activity. |
+| `percent_done` | `number \| null` | No | Shows the percent done for an activity that we are still processing. |
+| `activity_errors` | `string[] \| null` | No | Array of messages describing the errors that occurred. |
+| `status` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  items_total_count?: number | null,
+  person_count?: number | null,
+  error_count?: number | null,
+  correctable_count?: number | null,
+  cannot_add_to_list_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`activities.list`
+
+GET Activity Status Collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.activities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Specifies the number of results displayed per page of output, from 1 - 500, default = 50. |
+| `state` | `processing \| completed \| cancelled \| failed \| timed_out` | No | Use this parameter to filter the response to include only activities in one of the following states: cancelled, completed, failed, processing, or timed_out. |
+| `cursor` | `string` | No | Opaque cursor from the response's next link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activities` | `object[] \| null` | No | A list of bulk activity jobs and status submitted by the account over the past 10 days. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  activity_id?: string | null,
+  state?: string | null,
+  started_at?: string | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  source_file_name?: string | null,
+  percent_done?: number | null,
+  activity_errors?: string[] | null,
+  status?: {
+    items_total_count?: number | null,
+    items_completed_count?: number | null,
+    person_count?: number | null,
+    error_count?: number | null,
+    correctable_count?: number | null,
+    cannot_add_to_list_count?: number | null,
+    list_count?: number | null
+  } | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null,
+    results?: {
+      href?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeListMemberships
+
+`activities.removeListMemberships`
+
+Remove Contacts from Lists.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.activities.removeListMemberships({
+	list_ids: ['northwind-listids'],
+	source: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `object` | Yes | Specifies the contacts to remove from your target list(s) using one of several mutually exclusive properties. |
+| `exclude` | `object` | No | — |
+| `list_ids` | `string[]` | Yes | Specify up to 50 target &lt;code&gt;list_id&lt;/code&gt;s from which to remove contacts. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  list_ids?: string[],
+  contact_ids?: string[],
+  all_active_contacts?: boolean,
+  engagement_level?: string,
+  tag_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="exclude full type">
+
+```text
+{
+  contact_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string \| null` | No | Unique ID for the activity. |
+| `state` | `string \| null` | No | The state of the request: &lt;p&gt;&lt;ul&gt; &lt;li&gt;initialized - request has been received&lt;/li&gt; &lt;li&gt;processing - request is being processed&lt;/li&gt; &lt;li&gt;completed - job completed&lt;/li&gt; &lt;li&gt;cancelled - request was cancelled&lt;/li&gt; &lt;li&gt;failed - job failed to complete&lt;/li&gt; &lt;li&gt;timed_out - the request timed out before completing"&lt;/li&gt; &lt;/ul&gt; &lt;/p&gt; |
+| `started_at` | `string \| null` | No | Timestamp showing when we began processing the activity request, in ISO-8601 format. |
+| `completed_at` | `string \| null` | No | Timestamp showing when we completed processing the activity, in ISO-8601 format. |
+| `created_at` | `string \| null` | No | Timestamp showing when we created the activity, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | Timestamp showing when we last updated the activity, in ISO-8601 format. |
+| `percent_done` | `number \| null` | No | Shows the percent done for an activity that we are still processing. |
+| `activity_errors` | `string[] \| null` | No | Array of messages describing the errors that occurred. |
+| `status` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  items_total_count?: number | null,
+  items_completed_count?: number | null,
+  list_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTags
+
+`activities.removeTags`
+
+Remove Tags from Contacts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.activities.removeTags({
+	source: {},
+	tag_ids: ['northwind-tagids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `object` | Yes | Select the source used to identify contacts to which a tag is added or removed. Source types are mutually exclusive. |
+| `exclude` | `object` | No | Use to exclude specified contacts from being added or removed from a tag. Only applicable if the specified source is either &lt;code&gt;all_active_contacts&lt;/code&gt; (billable) or &lt;code&gt;list_ids&lt;/code&gt;. |
+| `tag_ids` | `string[]` | Yes | An array of tags (&lt;code&gt;tag_id&lt;/code&gt;) to add to all contacts meeting the specified source criteria. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  contact_ids?: string[],
+  list_ids?: string[],
+  tag_ids?: string[],
+  all_active_contacts?: boolean,
+  new_subscriber?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="exclude full type">
+
+```text
+{
+  contact_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string \| null` | No | The system assigned UUID that uniquely identifies an activity. |
+| `state` | `string \| null` | No | The activity processing state. |
+| `started_at` | `string \| null` | No | Timestamp showing when processing started for the activity, in ISO-8601 format. |
+| `completed_at` | `string \| null` | No | Timestamp showing when processing completed for the activity, in ISO-8601 format. |
+| `created_at` | `string \| null` | No | Timestamp showing when the activity was first requested, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | Timestamp showing when the activity was last updated, in ISO-8601 format. |
+| `percent_done` | `number \| null` | No | The processing percent complete for the activity. |
+| `activity_errors` | `string[] \| null` | No | An array of error message strings describing the errors that occurred. |
+| `status` | `object \| null` | No | Provides the status for the requested activity. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  items_total_count?: number | null,
+  items_completed_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  results?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

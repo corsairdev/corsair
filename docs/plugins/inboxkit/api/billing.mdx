@@ -1,0 +1,528 @@
+---
+title: "InboxKit API: Billing"
+sidebarTitle: "Billing"
+description: "InboxKit API reference for Billing: 11 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCredits
+
+`billing.addCredits`
+
+SPENDS MONEY. Buy wallet credits. With direct_charge the saved card is charged at once; otherwise this returns a hosted checkout link.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inboxkit.api.billing.addCredits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | Yes | Amount in USD to add to the wallet. $1 = 1 credit. |
+| `direct_charge` | `boolean` | No | When `true`, charges the team's default payment method immediately (off-session) and applies credits synchronously. Returns Stripe decline details with HTTP 402 on failure. |
+| `guest_mode` | `boolean` | No | When `true`, returns a white-label Checkout link suitable for sharing with an end user. The team's email is hidden on the Checkout page and the payer's card is not saved. Requires `success_url`. Default false. |
+| `success_url` | `string` | No | Required when `guest_mode` is `true`. Full URL the payer is redirected to after successful payment. Ignored in other modes. |
+| `cancel_url` | `string` | No | Full URL the payer is redirected to if they cancel the Checkout. Defaults to `success_url` when omitted. Only used in `guest_mode`. |
+| `redirect_url` | `string` | No | Internal redirect path appended to the default hosted-checkout return URL. Hosted-checkout mode only; ignored in `guest_mode` and `direct_charge`. |
+
+Spends money. With `direct_charge: true` the saved card is charged at once and the credits are there when this returns. Otherwise it returns a hosted checkout link; follow it with `billing.getPaymentStatus`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Always `false` on success. |
+| `message` | `string \| null` | No | — |
+| `payment_link` | `string \| null` | No | Stripe Checkout URL. Valid for 24 hours. |
+| `session_id` | `string \| null` | No | Stripe Checkout session ID. Pass to `GET /v1/api/billing/wallet/status` to poll payment status. |
+
+
+
+---
+
+## cancelSubscription
+
+`billing.cancelSubscription`
+
+Cancel the active subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.billing.cancelSubscription({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscriptions` | `(Record<string, any> \| null)[] \| null` | No | Remaining active subscriptions |
+
+
+
+---
+
+## changeSubscription
+
+`billing.changeSubscription`
+
+SPENDS MONEY. Switch to another plan or start one. May charge the saved card at once or return a payment link.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inboxkit.api.billing.changeSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Pricing plan unique identifier |
+
+Spends money. It may charge the saved card at once or return a payment link.
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getPaymentStatus
+
+`billing.getPaymentStatus`
+
+Whether a hosted-checkout or guest-mode payment has finished and its credits were applied.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.billing.getPaymentStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | Stripe Checkout session ID returned from `POST /v1/api/billing/wallet` (hosted-checkout or guest mode). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `session_id` | `string \| null` | No | Stripe Checkout session ID (echoed). |
+| `payment_status` | `string \| null` | No | `paid` — payment completed, credits may still be landing. `unpaid` — Checkout link not yet paid. |
+| `amount` | `number \| null` | No | Payment amount in USD. `null` before payment completes. |
+| `currency` | `string \| null` | No | Payment currency (always `usd`). |
+| `credits_applied` | `boolean \| null` | No | `true` once the Stripe webhook has run and credits have landed in the wallet. Can briefly lag `payment_status: paid` by a few seconds. |
+
+
+
+---
+
+## getPortalLink
+
+`billing.getPortalLink`
+
+A Stripe billing portal link for this team. Whoever holds the link can manage payment methods and invoices, so keep it private.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.billing.getPortalLink({});
+```
+
+**Input:** _empty object_
+
+Whoever holds this link can manage the team's payment methods and invoices. Don't paste it anywhere shared.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `url` | `string \| null` | No | Stripe billing portal URL |
+
+
+
+---
+
+## getPricingPlans
+
+`billing.getPricingPlans`
+
+Available pricing plans, with upgrade and downgrade options from the current plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.billing.getPricingPlans({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plans` | `object[] \| null` | No | List of available pricing plans |
+| `activePlan` | `object \| null` | No | Currently active plan details |
+
+<AccordionGroup>
+<Accordion title="plans full type">
+
+```text
+{
+  uid?: string | null,
+  name?: string | null,
+  cycle?: string | null,
+  pricing?: number | null,
+  features?: (string | null)[] | null,
+  active?: boolean | null,
+  current?: boolean | null,
+  upgrade?: boolean | null,
+  downgrade?: boolean | null,
+  mailbox_slots_azure?: number | null,
+  cost_per_add_on_azure_mailbox?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activePlan full type">
+
+```text
+{
+  uid?: string | null,
+  name?: string | null,
+  cycle?: string | null,
+  pricing?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubscription
+
+`billing.getSubscription`
+
+The current subscription and the available plans.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.billing.getSubscription({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team` | `string \| null` | No | Team name |
+| `email` | `string \| null` | No | Admin email address |
+| `current_subscription` | `object \| null` | No | Current active subscription |
+| `purchased_on` | `string \| null` | No | Subscription purchase date |
+| `renews_on` | `string \| null` | No | Next renewal date |
+| `pricing_plans` | `object[] \| null` | No | All available pricing plans |
+
+<AccordionGroup>
+<Accordion title="current_subscription full type">
+
+```text
+{
+  _id?: string | null,
+  uid?: string | null,
+  name?: string | null,
+  cycle?: string | null,
+  pricing?: number | null,
+  features?: (string | null)[] | null,
+  mailbox_slots_azure?: number | null,
+  cost_per_add_on_azure_mailbox?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pricing_plans full type">
+
+```text
+{
+  mailbox_slots_azure?: number | null,
+  cost_per_add_on_azure_mailbox?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWallet
+
+`billing.getWallet`
+
+Wallet balance, credits used and auto top-up settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.billing.getWallet({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `total_credits` | `number \| null` | No | Total credits available |
+| `credits_used` | `number \| null` | No | Credits consumed |
+| `credits_remaining` | `number \| null` | No | Remaining credits |
+| `auto_topup_enabled` | `boolean \| null` | No | Whether auto top-up is enabled |
+| `auto_topup_trigger_drops_below` | `number \| null` | No | Credit threshold for auto top-up |
+| `auto_topup_add_credits` | `number \| null` | No | Credits to add during auto top-up |
+| `auto_topup_mode` | `string \| null` | No | — |
+
+
+
+---
+
+## getWalletLogs
+
+`billing.getWalletLogs`
+
+Wallet activity log, with filters by type, kind, status, workspace and date.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.billing.getWalletLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `limit` | `number` | No | Results per page (max 200) |
+| `type` | `string` | No | Filter by transaction type: credit, debit, refund, adjustment, reserve, release |
+| `kind` | `string` | No | Filter by transaction kind: renewal, purchase, overage, adjustment |
+| `status` | `string` | No | Filter by status: pending, completed, failed, cancelled |
+| `related_model` | `string` | No | Filter by related resource type: mailbox, payment, subscription, domain |
+| `uid` | `string` | No | Filter by related resource UID. Use with related_model. |
+| `workspace` | `string` | No | Filter by workspace ID |
+| `start_date` | `string` | No | Return transactions created on or after this date (ISO 8601) |
+| `end_date` | `string` | No | Return transactions created on or before this date (ISO 8601) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `page` | `number \| null` | No | Current page number |
+| `pageSize` | `number \| null` | No | Results per page |
+| `totalPages` | `number \| null` | No | Total number of pages |
+| `totalDocs` | `number \| null` | No | Total matching transactions |
+| `totals` | `object \| null` | No | Aggregated totals for the current filter |
+| `logs` | `object[] \| null` | No | Array of wallet log entries |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  total_debit?: number | null,
+  total_credit?: number | null,
+  count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="logs full type">
+
+```text
+{
+  uid?: string | null,
+  type?: string | null,
+  kind?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  balance_before?: number | null,
+  balance_after?: number | null,
+  description?: string | null,
+  status?: string | null,
+  references?: {
+    model?: string | null,
+    uids?: any[] | null
+  }[] | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`billing.listTransactions`
+
+Wallet transactions, newest first, with the balance after each one. Send next_cursor back as cursor for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.billing.listTransactions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Transactions per page, 1 to 100. Default 50 |
+| `cursor` | `string` | No | The next_cursor from the previous page |
+| `start_date` | `string` | No | Only transactions on or after this time (ISO 8601). Times are in UTC. Include Z or an offset. |
+| `end_date` | `string` | No | Only transactions before this time (ISO 8601). The time itself is not included. Times are in UTC. Include Z or an offset. |
+| `type` | `string` | No | One or more types, comma separated: refund, credit_grant, adjustment, card_payment, top_up, placement_test, warmup, renewal, purchase, other |
+| `direction` | `string` | No | debit or credit |
+| `workspace_uid` | `string` | No | Only transactions recorded for this workspace. The balance stays your whole wallet |
+| `resource_uid` | `string` | No | Only transactions for this mailbox, domain, test, subscription or order ID |
+| `status` | `string` | No | completed (default) or pending. pending lists top ups waiting for their payment |
+| `include_zero_amount` | `boolean` | No | Also list free transactions. Default false |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Always false on success |
+| `balance` | `object \| null` | No | Your wallet right now |
+| `data` | `object[] \| null` | No | Transactions, newest first |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="balance full type">
+
+```text
+{
+  available?: number | null,
+  currency?: string | null,
+  as_of?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  created_at?: string | null,
+  type?: string | null,
+  product?: string | null,
+  direction?: string | null,
+  amount?: number | null,
+  signed_amount?: number | null,
+  currency?: string | null,
+  balance_after?: number | null,
+  status?: string | null,
+  description?: string | null,
+  workspace_uid?: string | null,
+  related?: {
+    mailbox_uids?: (string | null)[] | null,
+    domain_uids?: (string | null)[] | null,
+    domain_names?: (string | null)[] | null,
+    placement_test_codes?: (string | null)[] | null,
+    subscription_uids?: (string | null)[] | null,
+    order_uids?: (string | null)[] | null,
+    payment_uid?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  has_more?: boolean | null,
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAutoTopup
+
+`billing.updateAutoTopup`
+
+CAN SPEND MONEY. Turn automatic wallet top-ups on or off and set the threshold and amount. While on, InboxKit charges the saved card with no further call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.billing.updateAutoTopup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auto_topup_enabled` | `boolean` | Yes | Enable or disable auto top-up |
+| `auto_topup_trigger_drops_below` | `number` | Yes | Credit threshold to trigger auto top-up |
+| `auto_topup_add_credits` | `number` | Yes | Number of credits to add during auto top-up |
+
+While this is on, InboxKit charges the saved card with no further call. This route takes a threshold and an amount. The dashboard also has a forecast mode that only covers the next 48 hours of renewals, which this route's docs don't mention, so read `auto_topup_mode` with `billing.getWallet` afterwards.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

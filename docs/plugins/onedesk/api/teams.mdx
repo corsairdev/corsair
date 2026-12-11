@@ -1,0 +1,299 @@
+---
+title: "OneDesk API: Teams"
+sidebarTitle: "Teams"
+description: "OneDesk API reference for Teams: 5 `onedesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OneDesk API reference](/plugins/onedesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teams.create`
+
+Create a team with an initial set of members
+
+**Risk:** `write`
+
+```ts
+await corsair.onedesk.api.teams.create({ name: 'Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the team. |
+| `users` | `string[]` | No | User external ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `string \| null` | No | — |
+
+
+
+---
+
+## filter
+
+`teams.filter`
+
+List team external ids by filter
+
+**Risk:** `read`
+
+```ts
+await corsair.onedesk.api.teams.filter({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object[]` | No | Property comparisons to apply. |
+| `limit` | `number` | No | Rows to return. OneDesk caps this at 200 for id requests and 50 for detail requests. |
+| `offset` | `number` | No | Index of the first row to return. Defaults to 0. |
+| `isAsc` | `boolean` | No | Sort by creation time ascending. OneDesk defaults to false, newest first. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `string[]` | Yes | — |
+| `totalNum` | `number \| null` | No | — |
+| `appliedPropertyFilters` | `object[] \| null` | No | — |
+| `appliedCustomFieldFilters` | `object[] \| null` | No | — |
+| `notAppliedPropertyFilters` | `string[] \| null` | No | — |
+| `notAppliedCustomFieldFilters` | `string[] \| null` | No | — |
+| `nextOffset` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="appliedPropertyFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="appliedCustomFieldFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## filterDetails
+
+`teams.filterDetails`
+
+List teams with their members
+
+**Risk:** `read`
+
+```ts
+await corsair.onedesk.api.teams.filterDetails({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object[]` | No | Property comparisons to apply. |
+| `limit` | `number` | No | Rows to return. OneDesk caps this at 200 for id requests and 50 for detail requests. |
+| `offset` | `number` | No | Index of the first row to return. Defaults to 0. |
+| `isAsc` | `boolean` | No | Sort by creation time ascending. OneDesk defaults to false, newest first. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `totalNum` | `number \| null` | No | — |
+| `appliedPropertyFilters` | `object[] \| null` | No | — |
+| `appliedCustomFieldFilters` | `object[] \| null` | No | — |
+| `notAppliedPropertyFilters` | `string[] \| null` | No | — |
+| `notAppliedCustomFieldFilters` | `string[] \| null` | No | — |
+| `nextOffset` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  externalId?: string | null,
+  name?: string | null,
+  userExternalIds?: string[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="appliedPropertyFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="appliedCustomFieldFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Read one team by external id
+
+**Risk:** `read`
+
+```ts
+await corsair.onedesk.api.teams.get({ externalId: '46d4eed9-776f-4a88-aea7-5f8fc741fa22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | The team's external id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  externalId?: string | null,
+  name?: string | null,
+  userExternalIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`teams.update`
+
+Rename a team or change its members
+
+**Risk:** `write`
+
+```ts
+await corsair.onedesk.api.teams.update({ externalId: '46d4eed9-776f-4a88-aea7-5f8fc741fa22', name: 'Support team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | The team's external id. |
+| `name` | `string` | No | — |
+| `users` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+---
+

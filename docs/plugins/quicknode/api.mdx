@@ -1,0 +1,261 @@
+---
+title: "QuickNode API reference"
+sidebarTitle: "API"
+description: "API reference for the QuickNode plugin in Corsair: every `quicknode.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+QuickNode has 138 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Account
+
+Reference: [Account](/plugins/quicknode/api/account)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`account.get`](/plugins/quicknode/api/account#get) | `read` | Returns the account the API key belongs to: account id, name, creation time, billing version and subscription (plan name, status and… |
+
+## Activity Logs
+
+Reference: [Activity Logs](/plugins/quicknode/api/activity-logs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`activityLogs.get`](/plugins/quicknode/api/activity-logs#get) | `read` | Returns one activity log entry: when, the action and its description, what it changed (an endpoint, team or other target) and who did it (a… |
+| [`activityLogs.list`](/plugins/quicknode/api/activity-logs#list) | `read` | Lists activity log entries (who changed endpoints, teams, members, roles, billing, add-ons or API keys), newest first. |
+| [`activityLogs.listFilters`](/plugins/quicknode/api/activity-logs#listfilters) | `read` | Returns the actors (users and API keys) and types of thing the activity log can be filtered by, as activityLogs.list takes them. |
+
+## Billing
+
+Reference: [Billing](/plugins/quicknode/api/billing)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`billing.listInvoices`](/plugins/quicknode/api/billing#listinvoices) | `read` | Lists the account's invoices: id, status, billing reason, amount due, amount paid, subtotal, line items, billing period and creation time. |
+| [`billing.listPayments`](/plugins/quicknode/api/billing#listpayments) | `read` | Lists the account's payments: amount, currency, status, the card's last four digits and when each was made. |
+
+## Chains
+
+Reference: [Chains](/plugins/quicknode/api/chains)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`chains.getCreditCosts`](/plugins/quicknode/api/chains#getcreditcosts) | `read` | Returns the API credit cost of each RPC method on a chain (a chain slug from chains.list), under the account's billing version. |
+| [`chains.list`](/plugins/quicknode/api/chains#list) | `read` | Lists the chains QuickNode supports with their networks (slug and name), the values endpoints.create takes as chain and network. |
+
+## Endpoints
+
+Reference: [Endpoints](/plugins/quicknode/api/endpoints)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`endpoints.bulkAddTag`](/plugins/quicknode/api/endpoints#bulkaddtag) | `write` | Adds a tag (label) to several endpoints at once by id, creating the tag when it is new. |
+| [`endpoints.bulkRemoveTag`](/plugins/quicknode/api/endpoints#bulkremovetag) | `destructive` · irreversible | Removes a tag (tag_id) from several endpoints at once by id. |
+| [`endpoints.bulkSetStatus`](/plugins/quicknode/api/endpoints#bulksetstatus) | `destructive` | Pauses (paused) or unpauses (active) several endpoints at once by id. |
+| [`endpoints.create`](/plugins/quicknode/api/endpoints#create) | `destructive` | Creates an endpoint for a chain and network (from chains.list). |
+| [`endpoints.delete`](/plugins/quicknode/api/endpoints#delete) | `destructive` · irreversible | Deletes an endpoint. |
+| [`endpoints.deleteIpHeader`](/plugins/quicknode/api/endpoints#deleteipheader) | `destructive` · irreversible | Removes an endpoint's client IP header, so it uses the connection's IP again. |
+| [`endpoints.disableMultichain`](/plugins/quicknode/api/endpoints#disablemultichain) | `write` | Turns off multichain for an endpoint: it serves only its own network again, and the other networks' URLs stop working. |
+| [`endpoints.enableMultichain`](/plugins/quicknode/api/endpoints#enablemultichain) | `destructive` | Turns on multichain for an endpoint, so one endpoint serves every network its chain family supports (endpoints.getUrls then lists a URL per… |
+| [`endpoints.get`](/plugins/quicknode/api/endpoints#get) | `destructive` | Returns an endpoint: label, chain, network, status, tags, security settings, rate limits and its HTTP and WebSocket URLs, which carry its… |
+| [`endpoints.getErrorSummary`](/plugins/quicknode/api/endpoints#geterrorsummary) | `read` | Returns an endpoint's RPC and HTTP error counts for a time range; kind narrows to rpc or http, group_by[]=method splits RPC errors by… |
+| [`endpoints.getLogDetails`](/plugins/quicknode/api/endpoints#getlogdetails) | `destructive` | Returns the request and response bodies (each cut at 2 KB) of one logged call to an endpoint, by request_id from endpoints.listLogs. |
+| [`endpoints.getMetrics`](/plugins/quicknode/api/endpoints#getmetrics) | `read` | Returns one metric of an endpoint over a period (hour, day, week or month): method calls, response statuses, response times (with… |
+| [`endpoints.getUrls`](/plugins/quicknode/api/endpoints#geturls) | `destructive` | Returns an endpoint's HTTP and WebSocket URLs (and, for a multichain endpoint, the URL of every network). |
+| [`endpoints.list`](/plugins/quicknode/api/endpoints#list) | `destructive` | Lists the account's endpoints (RPC nodes): id, label, chain, network, status, tags and their HTTP and WebSocket URLs. |
+| [`endpoints.listLogs`](/plugins/quicknode/api/endpoints#listlogs) | `destructive` | Lists an endpoint's request logs between from and to (ISO 8601): time, RPC method, network, HTTP method, status, error code, request id and… |
+| [`endpoints.methodRateLimits.create`](/plugins/quicknode/api/endpoints#methodratelimits-create) | `write` | Limits how often some RPC methods can be called on an endpoint: methods, interval (second, minute or hour) and rate; limit_by_ip counts per… |
+| [`endpoints.methodRateLimits.delete`](/plugins/quicknode/api/endpoints#methodratelimits-delete) | `destructive` · irreversible | Deletes a per-method rate limit from an endpoint. |
+| [`endpoints.methodRateLimits.list`](/plugins/quicknode/api/endpoints#methodratelimits-list) | `read` | Lists an endpoint's per-method rate limits: methods, interval (second, minute or hour), rate, status and whether each counts per client IP. |
+| [`endpoints.methodRateLimits.update`](/plugins/quicknode/api/endpoints#methodratelimits-update) | `write` | Changes a per-method rate limit (status, methods, rate, limit_by_ip); fields left out keep their value. |
+| [`endpoints.rateLimits.delete`](/plugins/quicknode/api/endpoints#ratelimits-delete) | `destructive` · irreversible | Removes a rate limit you set on an endpoint (by its id from endpoints.rateLimits.get), so the plan default applies again. |
+| [`endpoints.rateLimits.get`](/plugins/quicknode/api/endpoints#ratelimits-get) | `read` | Returns an endpoint's rate limits (requests per second, minute and day) with the source of each: the plan default or a limit you set. |
+| [`endpoints.rateLimits.update`](/plugins/quicknode/api/endpoints#ratelimits-update) | `write` | Sets an endpoint's rate limits (rate_limits: rps, rpm, rpd); limits left out stay as they are. |
+| [`endpoints.security.createDomainMask`](/plugins/quicknode/api/endpoints#security-createdomainmask) | `destructive` | Adds a domain mask: your own domain (domain_mask) that serves the endpoint in place of its QuickNode URL. |
+| [`endpoints.security.createIp`](/plugins/quicknode/api/endpoints#security-createip) | `destructive` | Adds an IP address to an endpoint's allow-list. |
+| [`endpoints.security.createJwt`](/plugins/quicknode/api/endpoints#security-createjwt) | `destructive` | Adds a JWT public key (public_key, kid, name) to an endpoint: requests signed with the matching private key are let in. |
+| [`endpoints.security.createReferrer`](/plugins/quicknode/api/endpoints#security-createreferrer) | `destructive` | Adds a referrer (a site's domain) to an endpoint's allow-list. |
+| [`endpoints.security.createRequestFilter`](/plugins/quicknode/api/endpoints#security-createrequestfilter) | `destructive` | Adds a method filter: only the listed RPC methods (method) can be called on the endpoint. |
+| [`endpoints.security.createToken`](/plugins/quicknode/api/endpoints#security-createtoken) | `destructive` | Creates a new auth token for an endpoint and returns it with a URL that carries it; the token is a credential, so this is rated destructive. |
+| [`endpoints.security.deleteDomainMask`](/plugins/quicknode/api/endpoints#security-deletedomainmask) | `destructive` · irreversible | Removes a domain mask from an endpoint; requests through that domain stop working. |
+| [`endpoints.security.deleteIp`](/plugins/quicknode/api/endpoints#security-deleteip) | `destructive` · irreversible | Removes an IP address from an endpoint's allow-list; calls from it are refused while the list is on. |
+| [`endpoints.security.deleteJwt`](/plugins/quicknode/api/endpoints#security-deletejwt) | `destructive` · irreversible | Removes a JWT public key from an endpoint; requests signed with its private key are refused. |
+| [`endpoints.security.deleteReferrer`](/plugins/quicknode/api/endpoints#security-deletereferrer) | `destructive` · irreversible | Removes a referrer from an endpoint's allow-list. |
+| [`endpoints.security.deleteRequestFilter`](/plugins/quicknode/api/endpoints#security-deleterequestfilter) | `destructive` · irreversible | Deletes a method filter from an endpoint. |
+| [`endpoints.security.deleteToken`](/plugins/quicknode/api/endpoints#security-deletetoken) | `destructive` · irreversible | Deletes an endpoint auth token. |
+| [`endpoints.security.get`](/plugins/quicknode/api/endpoints#security-get) | `destructive` | Returns an endpoint's whole security state: its auth tokens, JWT keys, allowed IPs, referrers, domain masks, method filters and options. |
+| [`endpoints.security.getOptions`](/plugins/quicknode/api/endpoints#security-getoptions) | `read` | Returns which security features are on for an endpoint (tokens, JWT, IP and referrer allow-lists, domain masks, method filters, CORS, HSTS… |
+| [`endpoints.security.replaceRequestFilter`](/plugins/quicknode/api/endpoints#security-replacerequestfilter) | `destructive` | Replaces the RPC methods a method filter allows on an endpoint. |
+| [`endpoints.security.updateOptions`](/plugins/quicknode/api/endpoints#security-updateoptions) | `destructive` | Turns an endpoint's security features on or off (options: tokens, jwts, ips, referrers, domainMasks, cors, hsts). |
+| [`endpoints.setIpHeader`](/plugins/quicknode/api/endpoints#setipheader) | `destructive` | Sets the header (header_name) an endpoint reads the client IP from, for IP allow-lists and per-IP rate limits behind a proxy. |
+| [`endpoints.setStatus`](/plugins/quicknode/api/endpoints#setstatus) | `destructive` | Pauses (paused) or unpauses (active) an endpoint. |
+| [`endpoints.tags.create`](/plugins/quicknode/api/endpoints#tags-create) | `write` | Adds a tag (label) to an endpoint, creating the account tag when it is new. |
+| [`endpoints.tags.delete`](/plugins/quicknode/api/endpoints#tags-delete) | `destructive` · irreversible | Removes a tag from an endpoint. |
+| [`endpoints.tags.list`](/plugins/quicknode/api/endpoints#tags-list) | `read` | Lists the tags on an endpoint: tag id and label. |
+| [`endpoints.update`](/plugins/quicknode/api/endpoints#update) | `write` | Renames an endpoint (label). |
+
+## Ipfs
+
+Reference: [Ipfs](/plugins/quicknode/api/ipfs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`ipfs.gateways.create`](/plugins/quicknode/api/ipfs#gateways-create) | `destructive` | Creates a dedicated IPFS gateway (name; isPrivate, isEnabled). |
+| [`ipfs.gateways.delete`](/plugins/quicknode/api/ipfs#gateways-delete) | `destructive` · irreversible | Deletes a dedicated IPFS gateway; links through its domain stop working. |
+| [`ipfs.gateways.get`](/plugins/quicknode/api/ipfs#gateways-get) | `read` | Returns a dedicated IPFS gateway: name, domain, whether it is private and whether it is enabled. |
+| [`ipfs.gateways.list`](/plugins/quicknode/api/ipfs#gateways-list) | `read` | Lists the account's dedicated IPFS gateways: name, domain, whether each is private and whether it is enabled. |
+| [`ipfs.gateways.update`](/plugins/quicknode/api/ipfs#gateways-update) | `destructive` | Turns a dedicated IPFS gateway on or off (isEnabled) and makes it private or public (isPrivate). |
+| [`ipfs.getDailyUsage`](/plugins/quicknode/api/ipfs#getdailyusage) | `read` | Returns the account's IPFS bandwidth and storage use for today. |
+| [`ipfs.getUsage`](/plugins/quicknode/api/ipfs#getusage) | `read` | Returns the account's IPFS bandwidth and storage use between startDate and endDate, per day, month or year (interval). |
+| [`ipfs.objects.get`](/plugins/quicknode/api/ipfs#objects-get) | `read` | Downloads the content of an object uploaded to IPFS through QuickNode, by its request id. |
+| [`ipfs.objects.upload`](/plugins/quicknode/api/ipfs#objects-upload) | `destructive` | Uploads a file to IPFS (Body, with Key as its name and ContentType) and pins it. |
+| [`ipfs.pins.create`](/plugins/quicknode/api/ipfs#pins-create) | `destructive` | Pins an existing CID (with a name, optional origins and meta), so QuickNode keeps a copy on IPFS. |
+| [`ipfs.pins.delete`](/plugins/quicknode/api/ipfs#pins-delete) | `destructive` · irreversible | Unpins an IPFS object: QuickNode stops keeping its copy. |
+| [`ipfs.pins.get`](/plugins/quicknode/api/ipfs#pins-get) | `read` | Returns a pinned IPFS object: CID, name, content type, size, origins, pin status and metadata. |
+| [`ipfs.pins.list`](/plugins/quicknode/api/ipfs#pins-list) | `read` | Lists the account's pinned IPFS objects: request id, CID, name, status and size; pages with pageNumber and perPage. |
+| [`ipfs.pins.update`](/plugins/quicknode/api/ipfs#pins-update) | `destructive` | Changes a pinned object's CID, name, origins or metadata. |
+
+## Kv
+
+Reference: [Kv](/plugins/quicknode/api/kv)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`kv.lists.addItem`](/plugins/quicknode/api/kv#lists-additem) | `write` | Adds an item to a Key-Value Store list. |
+| [`kv.lists.contains`](/plugins/quicknode/api/kv#lists-contains) | `read` | Returns whether a Key-Value Store list holds an item. |
+| [`kv.lists.create`](/plugins/quicknode/api/kv#lists-create) | `write` | Creates a Key-Value Store list (key) with its first items. |
+| [`kv.lists.delete`](/plugins/quicknode/api/kv#lists-delete) | `destructive` · irreversible | Deletes a Key-Value Store list and its items. |
+| [`kv.lists.get`](/plugins/quicknode/api/kv#lists-get) | `read` | Returns the items of a Key-Value Store list. |
+| [`kv.lists.list`](/plugins/quicknode/api/kv#lists-list) | `read` | Lists the account's Key-Value Store lists (their keys). |
+| [`kv.lists.removeItem`](/plugins/quicknode/api/kv#lists-removeitem) | `destructive` · irreversible | Removes an item from a Key-Value Store list. |
+| [`kv.lists.update`](/plugins/quicknode/api/kv#lists-update) | `write` | Adds items (addItems) to a Key-Value Store list and removes others (removeItems) in one call. |
+| [`kv.values.bulkUpdate`](/plugins/quicknode/api/kv#values-bulkupdate) | `destructive` | Sets several Key-Value Store values (addValues) and deletes others (deleteValues) in one call. |
+| [`kv.values.create`](/plugins/quicknode/api/kv#values-create) | `write` | Creates or replaces a Key-Value Store value (key, value). |
+| [`kv.values.delete`](/plugins/quicknode/api/kv#values-delete) | `destructive` · irreversible | Deletes a Key-Value Store value. |
+| [`kv.values.get`](/plugins/quicknode/api/kv#values-get) | `read` | Returns the Key-Value Store value of a key. |
+| [`kv.values.list`](/plugins/quicknode/api/kv#values-list) | `read` | Lists the account's Key-Value Store values (key and value); pages with limit and cursor. |
+
+## Metrics
+
+Reference: [Metrics](/plugins/quicknode/api/metrics)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`metrics.get`](/plugins/quicknode/api/metrics#get) | `read` | Returns one metric across all endpoints of the account over a period (hour, day, week or month): method calls, metered data or credits over… |
+| [`metrics.getErrorSummary`](/plugins/quicknode/api/metrics#geterrorsummary) | `read` | Returns the account's RPC and HTTP error counts for a time range; kind narrows to rpc or http, group_by[]=method splits RPC errors by… |
+| [`metrics.getTrafficSummary`](/plugins/quicknode/api/metrics#gettrafficsummary) | `read` | Returns the account's successful requests, transferred bytes, credits and distinct active methods for a time range, optionally grouped. |
+
+## Sql
+
+Reference: [Sql](/plugins/quicknode/api/sql)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`sql.getSchema`](/plugins/quicknode/api/sql#getschema) | `read` | Returns the tables of a SQL Explorer dataset (clusterId) with their columns, types and sort keys, to write sql.query queries against. |
+| [`sql.query`](/plugins/quicknode/api/sql#query) | `read` | Runs a SQL query (ClickHouse SQL) on an indexed blockchain dataset (clusterId, such as hyperliquid-core-mainnet) and returns the rows with… |
+
+## Streams
+
+Reference: [Streams](/plugins/quicknode/api/streams)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`streams.activate`](/plugins/quicknode/api/streams#activate) | `destructive` | Resumes a paused Stream: it delivers again from where it stopped, using API credits per block. |
+| [`streams.create`](/plugins/quicknode/api/streams#create) | `destructive` | Creates a Stream: blockchain data (network, dataset, optional filter_function, block range) delivered to a destination (webhook, s3, azure… |
+| [`streams.delete`](/plugins/quicknode/api/streams#delete) | `destructive` · irreversible | Deletes a Stream; its deliveries stop. |
+| [`streams.deleteAll`](/plugins/quicknode/api/streams#deleteall) | `destructive` · irreversible | Deletes every Stream of the account; all their deliveries stop. |
+| [`streams.get`](/plugins/quicknode/api/streams#get) | `destructive` | Returns a Stream: network, dataset, filter function, block range, destination and its settings, reorg handling and current position. |
+| [`streams.getEnabledCount`](/plugins/quicknode/api/streams#getenabledcount) | `read` | Returns how many of the account's Streams are active. |
+| [`streams.list`](/plugins/quicknode/api/streams#list) | `destructive` | Lists the account's Streams: name, network, dataset, status, destination and its settings, block range and current position. |
+| [`streams.pause`](/plugins/quicknode/api/streams#pause) | `write` | Pauses a Stream; it keeps its settings and position, and activate resumes it. |
+| [`streams.testFilter`](/plugins/quicknode/api/streams#testfilter) | `read` | Runs a filter function (base64 JavaScript) on one block of a network and dataset and returns its output, without touching any Stream. |
+| [`streams.update`](/plugins/quicknode/api/streams#update) | `destructive` | Changes a Stream's name, filter, destination and its settings, extra destinations, batch size, reorg handling, distance from the tip or… |
+
+## Tags
+
+Reference: [Tags](/plugins/quicknode/api/tags)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tags.delete`](/plugins/quicknode/api/tags#delete) | `destructive` · irreversible | Deletes an account tag. |
+| [`tags.list`](/plugins/quicknode/api/tags#list) | `read` | Lists the account's tags, with the ones no endpoint uses. |
+| [`tags.update`](/plugins/quicknode/api/tags#update) | `write` | Renames an account tag (label); every endpoint that has it shows the new name. |
+
+## Teams
+
+Reference: [Teams](/plugins/quicknode/api/teams)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teams.create`](/plugins/quicknode/api/teams#create) | `write` | Creates a team (name). |
+| [`teams.delete`](/plugins/quicknode/api/teams#delete) | `destructive` · irreversible | Deletes a team. |
+| [`teams.get`](/plugins/quicknode/api/teams#get) | `read` | Returns a team: name, member count, default role, its members (name, email, role, status) and pending invitations. |
+| [`teams.inviteMember`](/plugins/quicknode/api/teams#invitemember) | `destructive` | Invites someone to a team by email (with full_name and role). |
+| [`teams.list`](/plugins/quicknode/api/teams#list) | `read` | Lists the teams the API key can see (a key assigned to a team sees only its own): id, name and member count. |
+| [`teams.listEndpoints`](/plugins/quicknode/api/teams#listendpoints) | `read` | Lists the endpoints a team can see. |
+| [`teams.listKvLists`](/plugins/quicknode/api/teams#listkvlists) | `read` | Lists the Key-Value Store lists a team can see. |
+| [`teams.listKvValues`](/plugins/quicknode/api/teams#listkvvalues) | `read` | Lists the Key-Value Store values a team can see. |
+| [`teams.listStreams`](/plugins/quicknode/api/teams#liststreams) | `read` | Lists the Streams a team can see. |
+| [`teams.listWebhooks`](/plugins/quicknode/api/teams#listwebhooks) | `read` | Lists the Webhooks a team can see. |
+| [`teams.removeMember`](/plugins/quicknode/api/teams#removemember) | `destructive` · irreversible | Removes a member from a team; they lose access to what the team can see. |
+| [`teams.resendInvite`](/plugins/quicknode/api/teams#resendinvite) | `destructive` | Emails a pending team member their invitation again. |
+| [`teams.setEndpoints`](/plugins/quicknode/api/teams#setendpoints) | `destructive` | Gives a team access to endpoints, or takes it away (endpoint_ids). |
+| [`teams.setKvLists`](/plugins/quicknode/api/teams#setkvlists) | `destructive` | Replaces the full list of Key-Value Store lists a team can see (keys). |
+| [`teams.setKvValues`](/plugins/quicknode/api/teams#setkvvalues) | `destructive` | Replaces the full list of Key-Value Store values a team can see (keys). |
+| [`teams.setStreams`](/plugins/quicknode/api/teams#setstreams) | `destructive` | Replaces the full list of Streams a team can see (stream_ids); Streams left out lose the team's access. |
+| [`teams.setWebhooks`](/plugins/quicknode/api/teams#setwebhooks) | `destructive` | Replaces the full list of Webhooks a team can see (webhook_ids); Webhooks left out lose the team's access. |
+
+## Tooling Access
+
+Reference: [Tooling Access](/plugins/quicknode/api/tooling-access)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`toolingAccess.createToken`](/plugins/quicknode/api/tooling-access#createtoken) | `destructive` | Mints a short-lived ES256 JWT that authenticates data-plane RPC calls. |
+| [`toolingAccess.get`](/plugins/quicknode/api/tooling-access#get) | `read` | Returns whether Tooling Access is on for the account (it lets toolingAccess.createToken mint JWTs for data-plane calls). |
+| [`toolingAccess.update`](/plugins/quicknode/api/tooling-access#update) | `destructive` | Turns Tooling Access on (enabled: true) or off for the account. |
+
+## Transactions
+
+Reference: [Transactions](/plugins/quicknode/api/transactions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`transactions.get`](/plugins/quicknode/api/transactions#get) | `read` | Returns whether QuickNode recorded a submission of one transaction (by network and hash), with its state and submission attempts… |
+| [`transactions.list`](/plugins/quicknode/api/transactions#list) | `read` | Lists the transactions the account submitted through its endpoints in a time range (network, hash, first and last submission time, state)… |
+
+## Usage
+
+Reference: [Usage](/plugins/quicknode/api/usage)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`usage.getCreditsSummary`](/plugins/quicknode/api/usage#getcreditssummary) | `read` | Returns the account's total API credits used in a time range. |
+| [`usage.getRpc`](/plugins/quicknode/api/usage#getrpc) | `read` | Returns the account's RPC usage (credits used and remaining, limit, overages) between start_time and end_time (Unix seconds, up to 32 days… |
+| [`usage.getRpcByChain`](/plugins/quicknode/api/usage#getrpcbychain) | `read` | Returns the account's RPC credit usage per chain between start_time and end_time (Unix seconds, up to 32 days per request). |
+| [`usage.getRpcByEndpoint`](/plugins/quicknode/api/usage#getrpcbyendpoint) | `read` | Returns the account's RPC credit usage per endpoint between start_time and end_time (Unix seconds, up to 32 days per request). |
+| [`usage.getRpcByMethod`](/plugins/quicknode/api/usage#getrpcbymethod) | `read` | Returns the account's RPC credit usage per method between start_time and end_time (Unix seconds, up to 32 days per request). |
+| [`usage.getRpcByTag`](/plugins/quicknode/api/usage#getrpcbytag) | `read` | Returns the account's RPC credit usage per endpoint tag, with an untagged bucket, between start_time and end_time (Unix seconds, up to 32… |
+| [`usage.getRpcSummary`](/plugins/quicknode/api/usage#getrpcsummary) | `read` | Returns the account's RPC requests, transferred bytes and credits in a time range, optionally grouped. |
+| [`usage.getStreamsSummary`](/plugins/quicknode/api/usage#getstreamssummary) | `read` | Returns the blocks, transferred bytes and block credits of the account's Streams in a time range, optionally grouped. |
+| [`usage.getWebhooksSummary`](/plugins/quicknode/api/usage#getwebhookssummary) | `read` | Returns the deliveries and credits of the account's Webhooks in a time range, optionally grouped. |
+
+## Webhooks
+
+Reference: [Webhooks](/plugins/quicknode/api/webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.activate`](/plugins/quicknode/api/webhooks#activate) | `destructive` | Activates a Webhook: startFrom last resumes where it stopped, latest starts at the chain tip. |
+| [`webhooks.createFromTemplate`](/plugins/quicknode/api/webhooks#createfromtemplate) | `destructive` | Creates a Webhook from a template (evmWalletFilter, evmContractEvents, solanaWalletFilter and others) on a network, posting matches to… |
+| [`webhooks.delete`](/plugins/quicknode/api/webhooks#delete) | `destructive` · irreversible | Deletes a Webhook; its deliveries stop. |
+| [`webhooks.deleteAll`](/plugins/quicknode/api/webhooks#deleteall) | `destructive` · irreversible | Deletes every Webhook of the account; all their deliveries stop. |
+| [`webhooks.get`](/plugins/quicknode/api/webhooks#get) | `destructive` | Returns a Webhook: name, network, template and its settings, status and destination (its URL and signing token, so this read is rated… |
+| [`webhooks.getEnabledCount`](/plugins/quicknode/api/webhooks#getenabledcount) | `read` | Returns how many of the account's Webhooks are active. |
+| [`webhooks.list`](/plugins/quicknode/api/webhooks#list) | `destructive` | Lists the account's Webhooks: name, network, template, status and destination (its URL and signing token, so this read is rated… |
+| [`webhooks.pause`](/plugins/quicknode/api/webhooks#pause) | `write` | Pauses a Webhook; it keeps its settings, and activate resumes it. |
+| [`webhooks.update`](/plugins/quicknode/api/webhooks#update) | `destructive` | Changes a Webhook's name, filter function, notification email or destination (URL, compression). |
+| [`webhooks.updateTemplate`](/plugins/quicknode/api/webhooks#updatetemplate) | `destructive` | Changes a template Webhook's settings (templateArgs: wallets, contracts, event hashes, ABI or a list name), name, notification email or… |

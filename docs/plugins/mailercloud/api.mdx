@@ -1,0 +1,229 @@
+---
+title: "Mailercloud API reference"
+sidebarTitle: "API"
+description: "API reference for the Mailercloud plugin in Corsair: every `mailercloud.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Contacts
+
+### search
+
+`contacts.search`
+
+List contact ids and emails in one list
+
+**Risk:** `read`
+
+```ts
+await corsair.mailercloud.api.contacts.search({ list_id: 'abc', limit: 10, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `search` | `string` | No | — |
+
+Returns contact id and email for one list.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: string,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Lists
+
+### create
+
+`lists.create`
+
+Create a contact list
+
+**Risk:** `write`
+
+```ts
+await corsair.mailercloud.api.lists.create({ name: 'Readers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+Creates a list. list_type 1 is the documented list type.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `name` | `string` | No | — |
+
+
+
+---
+
+## Plan
+
+### get
+
+`plan.get`
+
+Read the plan name and contact counts
+
+**Risk:** `read`
+
+```ts
+await corsair.mailercloud.api.plan.get({});
+```
+
+**Input:** _empty object_
+
+Returns the plan name and contact counts. The account email is omitted.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `string` | No | — |
+| `remaining_contacts` | `number` | No | — |
+| `total_contacts` | `number` | No | — |
+| `used_contacts` | `number` | No | — |
+
+
+
+---
+
+## Properties
+
+### create
+
+`properties.create`
+
+Create a custom contact property
+
+**Risk:** `write`
+
+```ts
+await corsair.mailercloud.api.properties.create({ name: 'City', type: 'text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+
+Creates a property from name and type.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `name` | `string` | No | — |
+
+
+
+---
+
+### delete
+
+`properties.delete`
+
+Delete a custom contact property
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailercloud.api.properties.delete({ property_id: 'abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property_id` | `string` | Yes | — |
+
+Deletes one property by id.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### update
+
+`properties.update`
+
+Rename a custom contact property
+
+**Risk:** `write`
+
+```ts
+await corsair.mailercloud.api.properties.update({ property_id: 'abc', name: 'City' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+Updates the property name and optional description. Type cannot change.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `name` | `string` | No | — |
+
+
+
+---
+

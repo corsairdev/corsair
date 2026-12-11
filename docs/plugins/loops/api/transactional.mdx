@@ -1,0 +1,120 @@
+---
+title: "Loops API: Transactional"
+sidebarTitle: "Transactional"
+description: "Loops API reference for Transactional: 2 `loops.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Loops API reference](/plugins/loops/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`transactional.list`
+
+Get a list of published transactional emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.transactional.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `perPage` | `number` | No | How many results to return in each request. Must be between 10 and 50. Default is 20. |
+| `cursor` | `string` | No | A cursor, to return a specific page of results. Cursors can be found from the `pagination.nextCursor` value in each response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  totalResults?: number | null,
+  returnedResults?: number | null,
+  perPage?: number | null,
+  totalPages?: number | null,
+  nextCursor?: string | null | null,
+  nextPage?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  lastUpdated?: string | null,
+  dataVariables?: any[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`transactional.send`
+
+Send a published transactional email to a real inbox; pass an idempotencyKey (max 100 chars) to make a retry within 24 hours return 409 instead of a duplicate
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loops.api.transactional.send({ email: 'alex@company.com', transactionalId: 'cll42l54f20i1la0lfooe3z12', dataVariables: { name: 'Alex' }, idempotencyKey: '0e8e17e0-3e73-4c8b-b7c9-2a5a6d3f9c1d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `transactionalId` | `string` | Yes | — |
+| `addToAudience` | `boolean` | No | — |
+| `dataVariables` | `Record<string, any>` | No | — |
+| `attachments` | `object[]` | No | — |
+| `idempotencyKey` | `string` | No | — |
+
+The transactionalId must name a published transactional email. Requires the data variables that email declares; missing ones answer 400 with their names in the message.
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  contentType: string,
+  data: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+

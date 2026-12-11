@@ -1,0 +1,1108 @@
+---
+title: "Mollie API: Sales Invoices"
+sidebarTitle: "Sales Invoices"
+description: "Mollie API reference for Sales Invoices: 5 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`salesInvoices.create`
+
+With the Sales Invoice API you can generate sales invoices to send to your customers. `status: issued` emails the invoice to the recipient (with `emailDetails`); `paid` marks it paid. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.salesInvoices.create({
+	profileId: 'pfl_QkEhN94Ba',
+	paymentTerm: '30 days',
+	status: 'draft',
+	recipientIdentifier: 'customer-12354123',
+	recipient: {
+		type: 'consumer',
+		givenName: 'Given',
+		familyName: 'Family',
+		email: 'given.family@mollie.com',
+		postalCode: '1000 AA',
+		streetAndNumber: 'Street 1',
+		city: 'Amsterdam',
+		country: 'nl',
+		locale: 'nl_NL',
+	},
+	lines: [{
+		description: 'Product number 1',
+		quantity: 1,
+		vatRate: '21.00',
+		unitPrice: { currency: 'EUR', value: '12.50' },
+	}],
+	isEInvoice: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `testmode` | `boolean \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `status` | `draft \| issued \| paid` | Yes | The status for the invoice to end up in. A `draft` invoice is not paid or not sent and can be updated after creation. Setting it to `issued` sends it to the recipient so they may then pay through our payment system. To skip our payment process, set this to `paid` to mark it as paid. It can then subsequently be sent as well, same as with `issued`. Dependent parameters: - `paymentDetails` is required if invoice should be set directly to `paid` - `customerId` and `mandateId` are required if a recurring payment should be used to set the invoice to `paid` - `emailDetails` optional for `issued` and `paid` to send the invoice by email |
+| `vatScheme` | `standard \| one-stop-shop` | No | The VAT scheme to create the invoice for. You must be enrolled with One Stop Shop enabled to use it. |
+| `vatMode` | `exclusive \| inclusive` | No | The VAT mode to use for VAT calculation. `exclusive` mode means we will apply the relevant VAT on top of the price. `inclusive` means the prices you are providing to us already contain the VAT you want to apply. |
+| `memo` | `string \| null` | No | A free-form memo you can set on the invoice, and will be shown on the invoice PDF. |
+| `metadata` | `object \| null` | No | Provide any data you like as a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `paymentTerm` | `7 days \| 14 days \| 30 days \| 45 days \| 60 days \| 90 days \| 120 days \| null` | No | The payment term to be set on the invoice. |
+| `paymentDetails` | `object` | No | — |
+| `emailDetails` | `object \| null` | No | — |
+| `customerId` | `string` | No | The identifier referring to the [customer](get-customer) you want to attempt an automated payment for. If provided, `mandateId` becomes required as well. Only allowed for invoices with status `paid`. |
+| `mandateId` | `string` | No | The identifier referring to the [mandate](get-mandate) you want to use for the automated payment. If provided, `customerId` becomes required as well. Only allowed for invoices with status `paid`. |
+| `recipientIdentifier` | `string` | Yes | An identifier tied to the recipient data. This should be a unique value based on data your system contains, so that both you and us know who we're referring to. It is a value you provide to us so that recipient management is not required to send a first invoice to a recipient. |
+| `recipient` | `object \| null` | Yes | — |
+| `lines` | `object[] \| null` | Yes | Provide the line items for the invoice. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the invoice. |
+| `discount` | `object \| null` | No | — |
+| `isEInvoice` | `boolean` | No | This indicates whether the invoice is an e-invoice. The default value is `false` and can't be changed after the invoice has been issued. When `emailDetails` is provided, an additional email is sent to the recipient. E-invoicing is only available for merchants based in Belgium, Germany, and the Netherlands, and only when the recipient is also located in one of these countries. When set to true, the invoice will be delivered via the Peppol network. In this case, the organizationNumber or vatNumber provided must match the identifier the recipient is actually registered with on Peppol, otherwise delivery will fail. Note: for recipients in Germany, the vatNumber is the required identifier for Peppol registration. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentDetails full type">
+
+```text
+{
+  source: manual | payment-link | payment,
+  sourceReference?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="emailDetails full type">
+
+```text
+{
+  subject: string,
+  body: string
+} | null
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  type: consumer | business,
+  title?: string | null,
+  givenName?: string | null,
+  familyName?: string | null,
+  organizationName?: string | null,
+  organizationNumber?: string | null,
+  vatNumber?: string | null,
+  email: string,
+  phone?: string | null,
+  streetAndNumber: string,
+  streetAdditional?: string | null,
+  postalCode: string,
+  city: string,
+  region?: string | null,
+  country: string,
+  locale: en_US | en_GB | nl_NL | nl_BE | de_DE | de_AT | de_CH | fr_FR | fr_BE
+} | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  description: string,
+  quantity: number,
+  vatRate: string,
+  unitPrice: {
+    currency: string,
+    value: string
+  },
+  discount?: {
+    type: amount | percentage,
+    value: string
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  type: amount | percentage,
+  value: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a sales invoice object. Will always contain the string `sales-invoice` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this invoice. Example: `invoice_4Y0eZitmBnQ6IDoMqZQKh`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `invoiceNumber` | `string \| null \| null` | No | When issued, an invoice number will be set for the sales invoice. |
+| `profileId` | `string \| null \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `status` | `string & string \| null` | No | — |
+| `eInvoiceStatus` | `string \| null` | No | The e-invoice submission status for the invoice, if it was configured to be an e-invoice. |
+| `vatScheme` | `string \| null` | No | The VAT scheme to create the invoice for. You must be enrolled with One Stop Shop enabled to use it. |
+| `vatMode` | `string \| null` | No | The VAT mode to use for VAT calculation. `exclusive` mode means we will apply the relevant VAT on top of the price. `inclusive` means the prices you are providing to us already contain the VAT you want to apply. |
+| `memo` | `string \| null \| null` | No | A free-form memo you can set on the invoice, and will be shown on the invoice PDF. |
+| `metadata` | `object \| null` | No | Provide any data you like as a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `paymentTerm` | `string \| null \| null` | No | The payment term to be set on the invoice. |
+| `paymentDetails` | `object[] \| null` | No | Used when setting an invoice to status of `paid`, and will store a payment that fully pays the invoice with the provided details. Required for `paid` status. |
+| `emailDetails` | `object \| null` | No | — |
+| `customerId` | `string \| null` | No | The identifier referring to the [customer](get-customer) you want to attempt an automated payment for. If provided, `mandateId` becomes required as well. Only allowed for invoices with status `paid`. |
+| `mandateId` | `string \| null` | No | The identifier referring to the [mandate](get-mandate) you want to use for the automated payment. If provided, `customerId` becomes required as well. Only allowed for invoices with status `paid`. |
+| `recipientIdentifier` | `string \| null` | No | An identifier tied to the recipient data. This should be a unique value based on data your system contains, so that both you and us know who we're referring to. It is a value you provide to us so that recipient management is not required to send a first invoice to a recipient. |
+| `recipient` | `object \| null` | No | — |
+| `lines` | `object[] \| null` | No | Provide the line items for the invoice. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the invoice. |
+| `discount` | `object \| null` | No | — |
+| `isEInvoice` | `boolean \| null` | No | This indicates whether the invoice is an e-invoice. The default value is `false` and can't be changed after the invoice has been issued. When `emailDetails` is provided, an additional email is sent to the recipient. E-invoicing is only available for merchants based in Belgium, Germany, and the Netherlands, and only when the recipient is also located in one of these countries. When set to true, the invoice will be delivered via the Peppol network. In this case, the organizationNumber or vatNumber provided must match the identifier the recipient is actually registered with on Peppol, otherwise delivery will fail. Note: for recipients in Germany, the vatNumber is the required identifier for Peppol registration. |
+| `amountDue` | `object \| null` | No | The amount that is left to be paid. |
+| `subtotalAmount` | `object \| null` | No | The total amount without VAT before discounts. |
+| `totalAmount` | `object \| null` | No | The total amount with VAT. |
+| `totalVatAmount` | `object \| null` | No | The total VAT amount. |
+| `discountedSubtotalAmount` | `object \| null` | No | The total amount without VAT after discounts. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `issuedAt` | `string \| null \| null` | No | If issued, the date when the sales invoice was issued, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `paidAt` | `string \| null \| null` | No | If paid, the date when the sales invoice was paid, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `dueAt` | `string \| null \| null` | No | If issued, the date when the sales invoice payment is due, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="paymentDetails full type">
+
+```text
+{
+  source?: string | null,
+  sourceReference?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emailDetails full type">
+
+```text
+{
+  subject?: string | null,
+  body?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  type?: string | null,
+  title?: string | null | null,
+  givenName?: string | null | null,
+  familyName?: string | null | null,
+  organizationName?: string | null | null,
+  organizationNumber?: string | null | null,
+  vatNumber?: string | null | null,
+  email?: string | null,
+  phone?: string | null | null,
+  streetAndNumber?: string | null,
+  streetAdditional?: string | null | null,
+  postalCode?: string | null,
+  city?: string | null,
+  region?: string | null | null,
+  country?: string | null,
+  locale?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  description?: string | null,
+  quantity?: number | null,
+  vatRate?: string | null,
+  unitPrice?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  discount?: {
+    type?: string | null,
+    value?: string | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="amountDue full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subtotalAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totalAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totalVatAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discountedSubtotalAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  invoicePayment?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  pdfLink?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`salesInvoices.delete`
+
+Sales invoices which are in status `draft` can be deleted. For all other statuses, please use the Update sales invoice endpoint instead. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.salesInvoices.delete({ salesInvoiceId: 'invoice_4Y0eZitmBnQ6IDoMqZQKh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesInvoiceId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `testmode` | `boolean \| null` | No | Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mollie accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`salesInvoices.get`
+
+Retrieve a single sales invoice by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.salesInvoices.get({ salesInvoiceId: 'invoice_4Y0eZitmBnQ6IDoMqZQKh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesInvoiceId` | `string` | Yes | — |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a sales invoice object. Will always contain the string `sales-invoice` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this invoice. Example: `invoice_4Y0eZitmBnQ6IDoMqZQKh`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `invoiceNumber` | `string \| null \| null` | No | When issued, an invoice number will be set for the sales invoice. |
+| `profileId` | `string \| null \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `status` | `string & string \| null` | No | — |
+| `eInvoiceStatus` | `string \| null` | No | The e-invoice submission status for the invoice, if it was configured to be an e-invoice. |
+| `vatScheme` | `string \| null` | No | The VAT scheme to create the invoice for. You must be enrolled with One Stop Shop enabled to use it. |
+| `vatMode` | `string \| null` | No | The VAT mode to use for VAT calculation. `exclusive` mode means we will apply the relevant VAT on top of the price. `inclusive` means the prices you are providing to us already contain the VAT you want to apply. |
+| `memo` | `string \| null \| null` | No | A free-form memo you can set on the invoice, and will be shown on the invoice PDF. |
+| `metadata` | `object \| null` | No | Provide any data you like as a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `paymentTerm` | `string \| null \| null` | No | The payment term to be set on the invoice. |
+| `paymentDetails` | `object[] \| null` | No | Used when setting an invoice to status of `paid`, and will store a payment that fully pays the invoice with the provided details. Required for `paid` status. |
+| `emailDetails` | `object \| null` | No | — |
+| `customerId` | `string \| null` | No | The identifier referring to the [customer](get-customer) you want to attempt an automated payment for. If provided, `mandateId` becomes required as well. Only allowed for invoices with status `paid`. |
+| `mandateId` | `string \| null` | No | The identifier referring to the [mandate](get-mandate) you want to use for the automated payment. If provided, `customerId` becomes required as well. Only allowed for invoices with status `paid`. |
+| `recipientIdentifier` | `string \| null` | No | An identifier tied to the recipient data. This should be a unique value based on data your system contains, so that both you and us know who we're referring to. It is a value you provide to us so that recipient management is not required to send a first invoice to a recipient. |
+| `recipient` | `object \| null` | No | — |
+| `lines` | `object[] \| null` | No | Provide the line items for the invoice. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the invoice. |
+| `discount` | `object \| null` | No | — |
+| `isEInvoice` | `boolean \| null` | No | This indicates whether the invoice is an e-invoice. The default value is `false` and can't be changed after the invoice has been issued. When `emailDetails` is provided, an additional email is sent to the recipient. E-invoicing is only available for merchants based in Belgium, Germany, and the Netherlands, and only when the recipient is also located in one of these countries. When set to true, the invoice will be delivered via the Peppol network. In this case, the organizationNumber or vatNumber provided must match the identifier the recipient is actually registered with on Peppol, otherwise delivery will fail. Note: for recipients in Germany, the vatNumber is the required identifier for Peppol registration. |
+| `amountDue` | `object \| null` | No | The amount that is left to be paid. |
+| `subtotalAmount` | `object \| null` | No | The total amount without VAT before discounts. |
+| `totalAmount` | `object \| null` | No | The total amount with VAT. |
+| `totalVatAmount` | `object \| null` | No | The total VAT amount. |
+| `discountedSubtotalAmount` | `object \| null` | No | The total amount without VAT after discounts. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `issuedAt` | `string \| null \| null` | No | If issued, the date when the sales invoice was issued, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `paidAt` | `string \| null \| null` | No | If paid, the date when the sales invoice was paid, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `dueAt` | `string \| null \| null` | No | If issued, the date when the sales invoice payment is due, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="paymentDetails full type">
+
+```text
+{
+  source?: string | null,
+  sourceReference?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emailDetails full type">
+
+```text
+{
+  subject?: string | null,
+  body?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  type?: string | null,
+  title?: string | null | null,
+  givenName?: string | null | null,
+  familyName?: string | null | null,
+  organizationName?: string | null | null,
+  organizationNumber?: string | null | null,
+  vatNumber?: string | null | null,
+  email?: string | null,
+  phone?: string | null | null,
+  streetAndNumber?: string | null,
+  streetAdditional?: string | null | null,
+  postalCode?: string | null,
+  city?: string | null,
+  region?: string | null | null,
+  country?: string | null,
+  locale?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  description?: string | null,
+  quantity?: number | null,
+  vatRate?: string | null,
+  unitPrice?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  discount?: {
+    type?: string | null,
+    value?: string | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="amountDue full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subtotalAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totalAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totalVatAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discountedSubtotalAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  invoicePayment?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  pdfLink?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`salesInvoices.list`
+
+Retrieve a list of all sales invoices created through the API. The results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.salesInvoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  invoices?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    testmode?: boolean | null | null,
+    invoiceNumber?: string | null | null,
+    profileId?: string | null | null,
+    status?: string & string | null,
+    eInvoiceStatus?: string | null,
+    vatScheme?: string | null,
+    vatMode?: string | null,
+    memo?: string | null | null,
+    metadata?: {
+    } | null | null,
+    paymentTerm?: string | null | null,
+    paymentDetails?: {
+      source?: string | null,
+      sourceReference?: string | null | null
+    }[] | null,
+    emailDetails?: {
+      subject?: string | null,
+      body?: string | null
+    } | null | null,
+    customerId?: string | null,
+    mandateId?: string | null,
+    recipientIdentifier?: string | null,
+    recipient?: {
+      type?: string | null,
+      title?: string | null | null,
+      givenName?: string | null | null,
+      familyName?: string | null | null,
+      organizationName?: string | null | null,
+      organizationNumber?: string | null | null,
+      vatNumber?: string | null | null,
+      email?: string | null,
+      phone?: string | null | null,
+      streetAndNumber?: string | null,
+      streetAdditional?: string | null | null,
+      postalCode?: string | null,
+      city?: string | null,
+      region?: string | null | null,
+      country?: string | null,
+      locale?: string | null
+    } | null | null,
+    lines?: {
+      description?: string | null,
+      quantity?: number | null,
+      vatRate?: string | null,
+      unitPrice?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      discount?: {
+        type?: string | null,
+        value?: string | null
+      } | null | null
+    }[] | null | null,
+    discount?: {
+      type?: string | null,
+      value?: string | null
+    } | null | null,
+    isEInvoice?: boolean | null,
+    amountDue?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    subtotalAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    totalAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    totalVatAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    discountedSubtotalAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    createdAt?: string | null,
+    issuedAt?: string | null | null,
+    paidAt?: string | null | null,
+    dueAt?: string | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      invoicePayment?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      pdfLink?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      next?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      previous?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`salesInvoices.update`
+
+Certain details of an existing sales invoice can be updated. For `draft` it is all values listed below, but for statuses `paid` and `issued` there are certain additional requirements (`paymentDetails` and `emailDetails`, respectively). `status: issued` emails the invoice to the recipient (with `emailDetails`); `paid` marks it paid. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.salesInvoices.update({ salesInvoiceId: 'invoice_4Y0eZitmBnQ6IDoMqZQKh', paymentTerm: '14 days' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesInvoiceId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `testmode` | `boolean` | No | Whether the entity was created in test mode or live mode. This field does not update the mode of the entity. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `status` | `draft \| issued \| paid \| cancelled \| payment-reversed` | No | The status for the invoice to end up in. A `draft` invoice is not paid or not sent and can be updated after creation. Setting it to `issued` sends it to the recipient so they may then pay through our payment system. To skip our payment process, set this to `paid` to mark it as paid. It can then subsequently be sent as well, same as with `issued`. Dependent parameters: - `paymentDetails` is required if invoice should be set directly to `paid` - `customerId` and `mandateId` are required if a recurring payment should be used to set the invoice to `paid` - `emailDetails` optional for `issued` and `paid` to send the invoice by email |
+| `memo` | `string \| null` | No | A free-form memo you can set on the invoice, and will be shown on the invoice PDF. |
+| `paymentTerm` | `7 days \| 14 days \| 30 days \| 45 days \| 60 days \| 90 days \| 120 days \| null` | No | The payment term to be set on the invoice. |
+| `paymentDetails` | `object` | No | — |
+| `emailDetails` | `object \| null` | No | — |
+| `recipientIdentifier` | `string` | No | An identifier tied to the recipient data. This should be a unique value based on data your system contains, so that both you and us know who we're referring to. It is a value you provide to us so that recipient management is not required to send a first invoice to a recipient. |
+| `recipient` | `object \| null` | No | — |
+| `lines` | `object[] \| null` | No | Provide the line items for the invoice. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the invoice. |
+| `discount` | `object \| null` | No | — |
+| `isEInvoice` | `boolean` | No | This indicates whether the invoice is an e-invoice. The default value is `false` and can't be changed after the invoice has been issued. When `emailDetails` is provided, an additional email is sent to the recipient. E-invoicing is only available for merchants based in Belgium, Germany, and the Netherlands, and only when the recipient is also located in one of these countries. When set to true, the invoice will be delivered via the Peppol network. In this case, the `organizationNumber` or `vatNumber` provided must match the identifier the recipient is actually registered with on Peppol, otherwise delivery will fail. Note: for recipients in Germany, the `vatNumber` is the required identifier for Peppol registration. |
+
+<AccordionGroup>
+<Accordion title="paymentDetails full type">
+
+```text
+{
+  source: manual | payment-link | payment,
+  sourceReference?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="emailDetails full type">
+
+```text
+{
+  subject: string,
+  body: string
+} | null
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  type: consumer | business,
+  title?: string | null,
+  givenName?: string | null,
+  familyName?: string | null,
+  organizationName?: string | null,
+  organizationNumber?: string | null,
+  vatNumber?: string | null,
+  email: string,
+  phone?: string | null,
+  streetAndNumber: string,
+  streetAdditional?: string | null,
+  postalCode: string,
+  city: string,
+  region?: string | null,
+  country: string,
+  locale: en_US | en_GB | nl_NL | nl_BE | de_DE | de_AT | de_CH | fr_FR | fr_BE
+} | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  description: string,
+  quantity: number,
+  vatRate: string,
+  unitPrice: {
+    currency: string,
+    value: string
+  },
+  discount?: {
+    type: amount | percentage,
+    value: string
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  type: amount | percentage,
+  value: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a sales invoice object. Will always contain the string `sales-invoice` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this invoice. Example: `invoice_4Y0eZitmBnQ6IDoMqZQKh`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `invoiceNumber` | `string \| null \| null` | No | When issued, an invoice number will be set for the sales invoice. |
+| `profileId` | `string \| null \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `status` | `string & string \| null` | No | — |
+| `eInvoiceStatus` | `string \| null` | No | The e-invoice submission status for the invoice, if it was configured to be an e-invoice. |
+| `vatScheme` | `string \| null` | No | The VAT scheme to create the invoice for. You must be enrolled with One Stop Shop enabled to use it. |
+| `vatMode` | `string \| null` | No | The VAT mode to use for VAT calculation. `exclusive` mode means we will apply the relevant VAT on top of the price. `inclusive` means the prices you are providing to us already contain the VAT you want to apply. |
+| `memo` | `string \| null \| null` | No | A free-form memo you can set on the invoice, and will be shown on the invoice PDF. |
+| `metadata` | `object \| null` | No | Provide any data you like as a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `paymentTerm` | `string \| null \| null` | No | The payment term to be set on the invoice. |
+| `paymentDetails` | `object[] \| null` | No | Used when setting an invoice to status of `paid`, and will store a payment that fully pays the invoice with the provided details. Required for `paid` status. |
+| `emailDetails` | `object \| null` | No | — |
+| `customerId` | `string \| null` | No | The identifier referring to the [customer](get-customer) you want to attempt an automated payment for. If provided, `mandateId` becomes required as well. Only allowed for invoices with status `paid`. |
+| `mandateId` | `string \| null` | No | The identifier referring to the [mandate](get-mandate) you want to use for the automated payment. If provided, `customerId` becomes required as well. Only allowed for invoices with status `paid`. |
+| `recipientIdentifier` | `string \| null` | No | An identifier tied to the recipient data. This should be a unique value based on data your system contains, so that both you and us know who we're referring to. It is a value you provide to us so that recipient management is not required to send a first invoice to a recipient. |
+| `recipient` | `object \| null` | No | — |
+| `lines` | `object[] \| null` | No | Provide the line items for the invoice. Each line contains details such as a description of the item ordered and its price. All lines must have the same currency as the invoice. |
+| `discount` | `object \| null` | No | — |
+| `isEInvoice` | `boolean \| null` | No | This indicates whether the invoice is an e-invoice. The default value is `false` and can't be changed after the invoice has been issued. When `emailDetails` is provided, an additional email is sent to the recipient. E-invoicing is only available for merchants based in Belgium, Germany, and the Netherlands, and only when the recipient is also located in one of these countries. When set to true, the invoice will be delivered via the Peppol network. In this case, the organizationNumber or vatNumber provided must match the identifier the recipient is actually registered with on Peppol, otherwise delivery will fail. Note: for recipients in Germany, the vatNumber is the required identifier for Peppol registration. |
+| `amountDue` | `object \| null` | No | The amount that is left to be paid. |
+| `subtotalAmount` | `object \| null` | No | The total amount without VAT before discounts. |
+| `totalAmount` | `object \| null` | No | The total amount with VAT. |
+| `totalVatAmount` | `object \| null` | No | The total VAT amount. |
+| `discountedSubtotalAmount` | `object \| null` | No | The total amount without VAT after discounts. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `issuedAt` | `string \| null \| null` | No | If issued, the date when the sales invoice was issued, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `paidAt` | `string \| null \| null` | No | If paid, the date when the sales invoice was paid, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `dueAt` | `string \| null \| null` | No | If issued, the date when the sales invoice payment is due, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="paymentDetails full type">
+
+```text
+{
+  source?: string | null,
+  sourceReference?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emailDetails full type">
+
+```text
+{
+  subject?: string | null,
+  body?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  type?: string | null,
+  title?: string | null | null,
+  givenName?: string | null | null,
+  familyName?: string | null | null,
+  organizationName?: string | null | null,
+  organizationNumber?: string | null | null,
+  vatNumber?: string | null | null,
+  email?: string | null,
+  phone?: string | null | null,
+  streetAndNumber?: string | null,
+  streetAdditional?: string | null | null,
+  postalCode?: string | null,
+  city?: string | null,
+  region?: string | null | null,
+  country?: string | null,
+  locale?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  description?: string | null,
+  quantity?: number | null,
+  vatRate?: string | null,
+  unitPrice?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  discount?: {
+    type?: string | null,
+    value?: string | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="amountDue full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subtotalAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totalAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totalVatAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discountedSubtotalAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  invoicePayment?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  pdfLink?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

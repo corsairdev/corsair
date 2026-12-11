@@ -1,0 +1,753 @@
+---
+title: "Lark API: Departments"
+sidebarTitle: "Departments"
+description: "Lark API reference for Departments: 11 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`departments.create`
+
+Create a department. This API is used to create a department in contacts. A department group chat can be created for its members. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact`, `contact:department.organize:readonly`, `contact:contact:readonly_as_app`, `contact:department.base:readonly` (or 3 more).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.departments.create({
+	name: 'DemoName',
+	i18n_name: { zh_cn: 'Demo名称', ja_jp: 'デモ名', en_us: 'Demo Name' },
+	parent_department_id: 'D067',
+	department_id: 'D096',
+	leader_user_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	order: '100',
+	unit_ids: ['custom_unit_id'],
+	create_group_chat: false,
+	leaders: [{ leaderID: 'ou_357368f98775f04bea02afc6b1d33478', leaderType: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of department ID used in this call Description of different IDs refers to Department ID Description Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id |
+| `client_token` | `string` | No | It is used to determine whether it is the same request idempotent to avoid repeated creation. String type, self-generated. |
+| `name` | `string` | Yes | Department name |
+| `i18n_name` | `object` | No | Internationalized department name |
+| `parent_department_id` | `string` | Yes | Parent department ID * This value is "0" for a root department. |
+| `department_id` | `string` | No | Department's custom department ID Note: In addition to meeting the regular rules, it cannot start with `od-` at the same time |
+| `leader_user_id` | `string` | No | Department manager's user ID |
+| `order` | `string` | No | Department order, i.e. the order in which the department is displayed among the departments at the same level. |
+| `unit_ids` | `string[]` | No | List of the department unit's custom IDs. Only one custom ID is supported currently. |
+| `create_group_chat` | `boolean` | No | Whether to create a department group. It defaults to false. When creating a department group, the default group name is the department name, and the default group owner is the person in charge of the department |
+| `leaders` | `object[]` | No | Head of department |
+| `group_chat_employee_types` | `number[]` | No | Department group employee type restriction. [] When the list is empty, it means that there is no employee type. The type field can contain the following values, and supports multiple type values; if there are multiple values, separate them with ',' in English: 1. Regular employees 2. Intern 3. Outsourcing 4. Labor 5. Consultant 6. For other custom type fields, you can get the name of the tenant's custom employee type through the interface below, see Get Personnel Type . |
+
+<AccordionGroup>
+<Accordion title="i18n_name full type">
+
+```text
+{
+  zh_cn?: string,
+  ja_jp?: string,
+  en_us?: string
+}
+```
+</Accordion>
+
+<Accordion title="leaders full type">
+
+```text
+{
+  leaderType: 1 | 2,
+  leaderID: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department` | `object \| null` | No | Department information |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  name?: string | null,
+  i18n_name?: {
+    zh_cn?: string | null,
+    ja_jp?: string | null,
+    en_us?: string | null
+  } | null,
+  parent_department_id?: string | null,
+  department_id?: string | null,
+  open_department_id?: string | null,
+  leader_user_id?: string | null,
+  chat_id?: string | null,
+  order?: string | null,
+  unit_ids?: string[] | null,
+  member_count?: number | null,
+  status?: {
+    is_deleted?: boolean | null
+  } | null,
+  leaders?: {
+    leaderType?: number | null,
+    leaderID?: string | null
+  }[] | null,
+  group_chat_employee_types?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`departments.delete`
+
+Delete Department. This API is used to delete a department from contacts. FAQs. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.departments.delete({ department_id: 'od-4e6ac4d14bcd5071a37a39de902c7141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_id` | `string` | Yes | Department ID, which must be consistent with department_id_type in the query parameter. |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Open departmentID |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`departments.get`
+
+Obtain single department information. This API is used to obtain the information of a single department in contacts. Scopes (any one): `contact:contact:readonly_as_app`, `contact:contact:access_as_app`, `contact:contact:readonly`, `contact:department.organize:readonly` (or 2 more).
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.departments.get({ department_id: 'od-4e6ac4d14bcd5071a37a39de902c7141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_id` | `string` | Yes | ID of the department to be obtained For the description of different IDs and how to obtain them, see Department ID Description |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department` | `object \| null` | No | Department information |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  name?: string | null,
+  i18n_name?: {
+    zh_cn?: string | null,
+    ja_jp?: string | null,
+    en_us?: string | null
+  } | null,
+  parent_department_id?: string | null,
+  department_id?: string | null,
+  open_department_id?: string | null,
+  leader_user_id?: string | null,
+  chat_id?: string | null,
+  order?: string | null,
+  unit_ids?: string[] | null,
+  member_count?: number | null,
+  status?: {
+    is_deleted?: boolean | null
+  } | null,
+  leaders?: {
+    leaderType?: number | null,
+    leaderID?: string | null
+  }[] | null,
+  group_chat_employee_types?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`departments.getMany`
+
+Obtain bulk department information. Scopes (any one): `contact:contact.base:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.departments.getMany({
+	department_ids: ['D096'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_ids` | `string[]` | Yes | IDs of the departments to be obtained For the description of different IDs and how to obtain them, see Department ID Description To query multiple department IDs at once, you can pass the same parameter name multiple times, and pass different parameter values each time. For example, `https://{url}?department_ids={department_id1}&department_ids={department_id2}` Of which: - `department_ids` is a parameter name that can be passed multiple times - `department_id1` and `department_id2` are parameter values |
+| `department_id_type` | `open_department_id \| department_id` | No | Type of department ID used in this call Values: `open_department_id`: used to identify a department in a specific application. The open_department_id of the same department across different applications is the same.; `department_id`: a unique ID used to identify a department within a tenant. |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Department information |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  i18n_name?: {
+    zh_cn?: string | null,
+    ja_jp?: string | null,
+    en_us?: string | null
+  } | null,
+  parent_department_id?: string | null,
+  department_id?: string | null,
+  open_department_id?: string | null,
+  leader_user_id?: string | null,
+  chat_id?: string | null,
+  order?: string | null,
+  unit_ids?: string[] | null,
+  member_count?: number | null,
+  status?: {
+    is_deleted?: boolean | null
+  } | null,
+  create_group_chat?: boolean | null,
+  leaders?: {
+    leaderType?: number | null,
+    leaderID?: string | null
+  }[] | null,
+  group_chat_employee_types?: number[] | null,
+  department_hrbps?: string[] | null,
+  primary_member_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChildren
+
+`departments.listChildren`
+
+Obtain the list of sub-departments. This API is used to obtain the list of sub-departments by using the department ID. Scopes (any one): `contact:contact:readonly_as_app`, `contact:department.organize:readonly`, `contact:contact:access_as_app`, `contact:contact:readonly` (or 2 more).
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.departments.listChildren({ department_id: 'od-4e6ac4d14bcd5071a37a39de902c7141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_id` | `string` | Yes | Department ID. The root department ID is 0. |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id |
+| `fetch_child` | `boolean` | No | Whether to obtain sub-departments recursively |
+| `page_size` | `number` | No | Page size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `items` | `object[] \| null` | No | Department list |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  i18n_name?: {
+    zh_cn?: string | null,
+    ja_jp?: string | null,
+    en_us?: string | null
+  } | null,
+  parent_department_id?: string | null,
+  department_id?: string | null,
+  open_department_id?: string | null,
+  leader_user_id?: string | null,
+  chat_id?: string | null,
+  order?: string | null,
+  unit_ids?: string[] | null,
+  member_count?: number | null,
+  status?: {
+    is_deleted?: boolean | null
+  } | null,
+  create_group_chat?: boolean | null,
+  leaders?: {
+    leaderType?: number | null,
+    leaderID?: string | null
+  }[] | null,
+  group_chat_employee_types?: number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listParents
+
+`departments.listParents`
+
+Obtain parent department information. This API is used to recursively obtain the information of parent departments, and return the list of the information of parent departments within the permission scope from child departments to parent departments. Scopes (any one): `contact:contact:readonly_as_app`, `contact:department.organize:readonly`, `contact:contact:access_as_app`, `contact:contact:readonly` (or 2 more).
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.departments.listParents({ department_id: 'od-4e6ac4d14bcd5071a37a39de902c7141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id |
+| `department_id` | `string` | Yes | Department ID |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | Page size |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  i18n_name?: {
+    zh_cn?: string | null,
+    ja_jp?: string | null,
+    en_us?: string | null
+  } | null,
+  parent_department_id?: string | null,
+  department_id?: string | null,
+  open_department_id?: string | null,
+  leader_user_id?: string | null,
+  chat_id?: string | null,
+  order?: string | null,
+  unit_ids?: string[] | null,
+  member_count?: number | null,
+  status?: {
+    is_deleted?: boolean | null
+  } | null,
+  leaders?: {
+    leaderType?: number | null,
+    leaderID?: string | null
+  }[] | null,
+  group_chat_employee_types?: number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`departments.replace`
+
+Update department information in whole. This API is used to update all information of the current department. It moves the department and changes its leaders. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact`, `contact:department.organize:readonly`, `contact:contact:readonly_as_app`, `contact:department.base:readonly` (or 3 more).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.departments.replace({
+	department_id: 'od-4e6ac4d14bcd5071a37a39de902c7141',
+	name: 'DemoName',
+	i18n_name: { zh_cn: 'Demo名称', ja_jp: 'デモ名', en_us: 'Demo Name' },
+	parent_department_id: 'D067',
+	leader_user_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	order: '100',
+	unit_ids: ['custom_unit_id'],
+	create_group_chat: false,
+	leaders: [{ leaderID: 'ou_357368f98775f04bea02afc6b1d33478', leaderType: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_id` | `string` | Yes | Department ID, which must be consistent with department_id_type in the query parameter. |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id |
+| `name` | `string` | Yes | Department name |
+| `i18n_name` | `object` | No | Internationalized department name |
+| `parent_department_id` | `string` | Yes | Parent department ID * This value is "0" for a root department. |
+| `leader_user_id` | `string` | No | Department manager's user ID |
+| `order` | `string` | No | Department order, i.e. the order in which the department is displayed among the departments at the same level. |
+| `unit_ids` | `string[]` | No | List of the department unit's custom IDs. Only one custom ID is supported currently. |
+| `create_group_chat` | `boolean` | No | Whether to create a department group. It defaults to false. When creating a department group, the default group name is the department name, and the default group owner is the person in charge of the department |
+| `leaders` | `object[]` | No | Head of department |
+| `group_chat_employee_types` | `number[]` | No | Department group employee type restriction. [] When the list is empty, it means that there is no employee type. The type field can contain the following values, and supports multiple type values; if there are multiple values, separate them with ',' in English: 1. Regular employees 2. Intern 3. Outsourcing 4. Labor 5. Consultant 6. For other custom type fields, you can get the name of the tenant's custom employee type through the interface below, see Get Personnel Type . |
+
+<AccordionGroup>
+<Accordion title="i18n_name full type">
+
+```text
+{
+  zh_cn?: string,
+  ja_jp?: string,
+  en_us?: string
+}
+```
+</Accordion>
+
+<Accordion title="leaders full type">
+
+```text
+{
+  leaderType: 1 | 2,
+  leaderID: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department` | `object \| null` | No | Department information |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  name?: string | null,
+  i18n_name?: {
+    zh_cn?: string | null,
+    ja_jp?: string | null,
+    en_us?: string | null
+  } | null,
+  parent_department_id?: string | null,
+  department_id?: string | null,
+  open_department_id?: string | null,
+  leader_user_id?: string | null,
+  chat_id?: string | null,
+  order?: string | null,
+  unit_ids?: string[] | null,
+  member_count?: number | null,
+  status?: {
+    is_deleted?: boolean | null
+  } | null,
+  leaders?: {
+    leaderType?: number | null,
+    leaderID?: string | null
+  }[] | null,
+  group_chat_employee_types?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`departments.search`
+
+Search for departments. This API is used to search for department data with keywords. Department visibility is set by administrators in Admin. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `contact:contact:readonly_as_app`, `contact:contact:access_as_app`, `contact:department.organize:readonly`, `contact:department.base:readonly` (or 2 more).
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.departments.search({ query: 'DemoName' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | Page size |
+| `query` | `string` | Yes | Search keywords. The matching field is the department name (The department's internationalized name cannot be matched). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  i18n_name?: {
+    zh_cn?: string | null,
+    ja_jp?: string | null,
+    en_us?: string | null
+  } | null,
+  parent_department_id?: string | null,
+  department_id?: string | null,
+  open_department_id?: string | null,
+  leader_user_id?: string | null,
+  chat_id?: string | null,
+  order?: string | null,
+  unit_ids?: string[] | null,
+  member_count?: number | null,
+  status?: {
+    is_deleted?: boolean | null
+  } | null,
+  create_group_chat?: boolean | null,
+  leaders?: {
+    leaderType?: number | null,
+    leaderID?: string | null
+  }[] | null,
+  group_chat_employee_types?: number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unbindChat
+
+`departments.unbindChat`
+
+change department group to common group. Use this api to change department group to common group. The department group becomes an ordinary group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.departments.unbindChat({ department_id: 'od-4e6ac4d14bcd5071a37a39de902c7141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call Values: `department_id`: Identify the department with a custom department_id; `open_department_id`: Identify the department with open_department_id |
+| `department_id` | `string` | Yes | ID of the parent department |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`departments.update`
+
+Modify department information in part. This API is used to update any department field in contacts. It moves the department and changes its leaders. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.departments.update({
+	department_id: 'D096',
+	name: 'DemoName',
+	i18n_name: { zh_cn: 'Demo name', ja_jp: 'Name', en_us: 'Demo Name' },
+	parent_department_id: 'D067',
+	leader_user_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	order: '100',
+	unit_ids: ['custom_unit_id'],
+	create_group_chat: false,
+	leaders: [{ leaderType: 1, leaderID: 'ou_7dab8a3d3cdcc9da365777c7ad535d62' }],
+	group_chat_employee_types: [1],
+	department_hrbps: ['ou_7dab8a3d3cdcc9da365777c7ad535d62'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID in this call. For a detailed introduction to department ID, please refer to Department ID Description. Values: `department_id`: Supports user-defined configuration of department IDs. The deleted department_id can be reused when customizing the configuration, so department_id is unique wi...; `open_department_id`: Department ID automatically generated by the system. The ID prefix is fixed to `od-` and is globally unique within the tenant. |
+| `department_id` | `string` | Yes | Department ID, ID type needs to be consistent with the value of the query parameter department_id_type. Instructions on how to obtain the ID: - After calling the Create Department interface, the department ID information can be obtained from the returned result. - The department API provides multiple ways to obtain the IDs of other departments, such as Get list of sub-departments, Get parent department information, search department, you can choose the appropriate one API for querying. |
+| `name` | `string` | No | Department name. Notice: - Cannot contain slashes (`/`). - Cannot be the same as the existing department name. Default value: empty, indicating no modification. |
+| `i18n_name` | `object` | No | International configuration of department names. Notice: - Cannot contain slashes (`/`). - It cannot be repeated with the internationalization configuration of the existing department name. Default value: empty, indicating no modification. |
+| `parent_department_id` | `string` | No | The ID of the parent department. How to obtain department ID: - If the parent department of the department needs to be set as the root department, this parameter takes the value `0`. - You can call the Search Department interface to obtain the required department ID. Default value: empty, indicating no modification. |
+| `leader_user_id` | `string` | No | The user ID of the department head. The ID type is consistent with the value of the query parameter user_id_type. For how to obtain user ID, please refer to How to obtain different user IDs. Note: The values of department head (leader_user_id) and department head (leaderID corresponding to leaderType value 1) are always consistent. therefore: - If the department head is set at the same time (leaderID corresponding to leaderType value 1), the department head set here must be the same person as the department head. - Only the department head is modified, and the department leader will be modified simultaneously (leaderID corresponding to leaderType value 1). Default value: empty, indicating no modification. |
+| `order` | `string` | No | The sorting of departments is the order in which departments are displayed among departments at the same level. The value format is a non-negative integer of String type. The smaller the value, the higher the sorting is. Note: The order value is unique, that is, the value passed in cannot be the same as the order value of the stock department. Default value: empty, indicating no modification. |
+| `unit_ids` | `string[]` | No | A list of custom IDs for units bound to the department. Currently, only one unit is supported. Default value: empty, indicating no modification. |
+| `create_group_chat` | `boolean` | No | Whether to create department groups. Optional values are: - true: create. - false: Do not create. If a department group has been created previously, the group will continue to exist even if set to false. Note: When creating a department group, the group name defaults to the department name, and the group owner defaults to the department head. Default value: empty, indicating no modification. |
+| `leaders` | `object[]` | No | Department head information. Notice: - If an empty array is passed to leaders, the original value will be cleared. - When configuring this parameter, you must specify a person in charge. - When setting up multiple persons in charge, only one person in charge can be set as the main person in charge. - The values of department head (leader_user_id) and department head (leaderID corresponding to leaderType value 1) are always consistent. therefore: - If a department head (leader_user_id) is set at the same time, the department head set here must be the same person as the department head. - Only the department leader is modified, and the department head (leader_user_id) will be modified simultaneously. |
+| `group_chat_employee_types` | `number[]` | No | Personnel type restrictions for department groups. The value range of personnel type is as follows. This parameter supports setting multiple type values. If there are multiple types, separate them with English `,`: - 1: Regular employee - 2: Intern - 3: Outsourcing - 4: Labor services - 5: Consultant This parameter supports passing in the number corresponding to the custom person type. You can call the Query employee type interface to obtain the corresponding number (enum_value). Default: empty |
+| `department_hrbps` | `string[]` | No | List of user IDs for department HRBP. The ID type is consistent with the value of the query parameter user_id_type. For how to obtain user ID, please refer to How to obtain different user IDs. Notice: If an empty array is passed to department_hrbps, the original value will be cleared. |
+
+<AccordionGroup>
+<Accordion title="i18n_name full type">
+
+```text
+{
+  zh_cn?: string,
+  ja_jp?: string,
+  en_us?: string
+}
+```
+</Accordion>
+
+<Accordion title="leaders full type">
+
+```text
+{
+  leaderType: 1 | 2,
+  leaderID: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department` | `object \| null` | No | Department information. |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  name?: string | null,
+  i18n_name?: {
+    zh_cn?: string | null,
+    ja_jp?: string | null,
+    en_us?: string | null
+  } | null,
+  parent_department_id?: string | null,
+  department_id?: string | null,
+  open_department_id?: string | null,
+  leader_user_id?: string | null,
+  chat_id?: string | null,
+  order?: string | null,
+  unit_ids?: string[] | null,
+  member_count?: number | null,
+  status?: {
+    is_deleted?: boolean | null
+  } | null,
+  leaders?: {
+    leaderType?: number | null,
+    leaderID?: string | null
+  }[] | null,
+  group_chat_employee_types?: number[] | null,
+  department_hrbps?: string[] | null,
+  primary_member_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateId
+
+`departments.updateId`
+
+Update DepartmentID. Other systems that keep the old department_id stop finding it. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact:update_department_id`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.departments.updateId({ department_id: 'od-d6b83d25c129775723a36f52495c4f81', new_department_id: 'NewDevDepartID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this request Values: `department_id`: Identify departments with custom department_id; `open_department_id`: Identify departments by open_department_id |
+| `department_id` | `string` | Yes | The department ID that needs to be updated, the ID type is the same as in the department_id_type |
+| `new_department_id` | `string` | Yes | New department custom ID(department_id) |
+
+
+
+**Output:** _empty object_
+
+
+---
+

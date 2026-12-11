@@ -1,0 +1,201 @@
+---
+title: "Pinterest API: Catalog Reports"
+sidebarTitle: "Catalog Reports"
+description: "Pinterest API reference for Catalog Reports: 3 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`catalogReports.create`
+
+Async request to create a report of the catalog owned by the "operation user_account". This endpoint generates a report upon receiving the first approved request of the day. Any following requests with identical parameters will yield the same report even if data has changed. - By default, the "operation user_account" is the token user_account.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.catalogReports.create({
+	catalog_type: 'RETAIL',
+	report: { feed_id: '2680059592705', report_type: 'FEED_INGESTION_ISSUES' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `catalog_type` | `RETAIL \| HOTEL` | Yes | — |
+| `report` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="report full type">
+
+```text
+{
+  feed_id: string,
+  processing_result_id?: string,
+  report_type: FEED_INGESTION_ISSUES
+} | {
+  catalog_id?: string,
+  report_type: DISTRIBUTION_ISSUES
+} | {
+  catalog_id?: string,
+  product_group_id?: string,
+  report_type: ALL_ITEMS
+} | {
+  feed_id: string,
+  processing_result_id?: string,
+  report_type: FEED_INGESTION_ISSUES
+} | {
+  catalog_id?: string,
+  report_type: DISTRIBUTION_ISSUES
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | Token to be used to get the report |
+
+
+
+---
+
+## get
+
+`catalogReports.get`
+
+This returns a URL to a report given a token returned from Build catalogs report. You can use the URL to download the report. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.catalogReports.get({ token: 'pinr.eyJhbGciOiJS...' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `token` | `string` | Yes | Token returned from the post request creation call |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_status` | `string \| null` | No | — |
+| `size` | `number \| null \| null` | No | Size of the report in bytes |
+| `url` | `string \| null \| null` | No | URL to download the report |
+
+
+
+---
+
+## getStats
+
+`catalogReports.getStats`
+
+List aggregated numbers of issues for a catalog owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.catalogReports.getStats({
+	parameters: {
+		catalog_type: 'RETAIL',
+		report: { feed_id: '2680059592705', report_type: 'FEED_INGESTION_ISSUES' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `parameters` | `object` | Yes | Report stats parameters |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  catalog_type: RETAIL,
+  report: {
+    feed_id: string,
+    processing_result_id?: string,
+    report_type: FEED_INGESTION_ISSUES
+  } | {
+    catalog_id?: string,
+    report_type: DISTRIBUTION_ISSUES
+  }
+} | {
+  catalog_type: HOTEL,
+  report: {
+    feed_id: string,
+    processing_result_id?: string,
+    report_type: FEED_INGESTION_ISSUES
+  } | {
+    catalog_id?: string,
+    report_type: DISTRIBUTION_ISSUES
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    catalog_id?: string | null,
+    code?: number | null,
+    code_label?: string | null,
+    message?: string | null,
+    occurrences?: number | null,
+    report_type?: string | null,
+    severity?: string | null
+  } | {
+    catalog_id?: string | null,
+    code?: number | null,
+    code_label?: string | null,
+    ineligible_for_ads?: boolean | null,
+    ineligible_for_organic?: boolean | null,
+    message?: string | null,
+    occurrences?: number | null,
+    report_type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

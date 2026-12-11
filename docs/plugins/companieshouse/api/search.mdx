@@ -1,0 +1,588 @@
+---
+title: "Companies House API: Search"
+sidebarTitle: "Search"
+description: "Companies House API reference for Search: 7 `companieshouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Companies House API reference](/plugins/companieshouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## advancedCompanies
+
+`search.advancedCompanies`
+
+Find companies by name, status, location and incorporation dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.search.advancedCompanies({ company_name_includes: 'Marshalls', size: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_name_includes` | `string` | No | The company name includes advanced search filter |
+| `company_name_excludes` | `string` | No | The company name excludes advanced search filter |
+| `company_status` | `string` | No | The company status advanced search filter. To search using multiple values, use a comma delimited list or multiple of the same key i.e. company_status=xxx&company_status=yyy |
+| `company_subtype` | `string` | No | The company subtype advanced search filter. To search using multiple values, use a comma delimited list or multiple of the same key i.e. company_subtype=xxx&company_subtype=yyy |
+| `company_type` | `string` | No | The company type advanced search filter. To search using multiple values, use a comma delimited list or multiple of the same key i.e. company_type=xxx&company_type=yyy |
+| `dissolved_from` | `string` | No | The dissolved from date advanced search filter |
+| `dissolved_to` | `string` | No | The dissolved to date advanced search filter |
+| `incorporated_from` | `string` | No | The incorporated from date advanced search filter |
+| `incorporated_to` | `string` | No | The incorporated to date advanced search filter |
+| `location` | `string` | No | The location advanced search filter |
+| `sic_codes` | `string` | No | The SIC codes advanced search filter. To search using multiple values, use a comma delimited list or multiple of the same key i.e. sic_codes=xxx&sic_codes=yyy |
+| `size` | `string` | No | The maximum number of results matching the search term(s) to return with a range of 1 to 5000 |
+| `start_index` | `string` | No | The point at which results will start from i.e show search results from result 20 (used for paging) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `top_hit` | `object \| null` | No | — |
+| `hits` | `string \| null` | No | The number of matches found using advanced search |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  company_name?: string | null,
+  company_number?: string | null,
+  company_status?: string | null,
+  company_type?: string | null,
+  company_subtype?: string | null,
+  kind?: string | null,
+  links?: {
+    company_profile?: string | null
+  } | null,
+  date_of_cessation?: string | null,
+  date_of_creation?: string | null,
+  registered_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    locality?: string | null,
+    postal_code?: string | null,
+    region?: string | null,
+    country?: string | null
+  } | null,
+  sic_codes?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="top_hit full type">
+
+```text
+{
+  company_name?: string | null,
+  company_number?: string | null,
+  company_status?: string | null,
+  company_type?: string | null,
+  company_subtype?: string | null,
+  kind?: string | null,
+  links?: {
+    company_profile?: string | null
+  } | null,
+  date_of_cessation?: string | null,
+  date_of_creation?: string | null,
+  registered_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    locality?: string | null,
+    postal_code?: string | null,
+    region?: string | null,
+    country?: string | null
+  } | null,
+  sic_codes?: string[] | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## all
+
+`search.all`
+
+Search companies, officers and disqualified officers together.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.search.all({ q: 'Marshalls' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The term being searched for. |
+| `items_per_page` | `number` | No | The number of search results to return per page. |
+| `start_index` | `number` | No | The index of the first result item to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_results` | `number \| null` | No | The number of further search results available for the current search. |
+| `start_index` | `number \| null` | No | The index into the entire result set that this result page starts. |
+| `items_per_page` | `number \| null` | No | The number of search items returned per page. |
+| `etag` | `string \| null` | No | The ETag of the resource |
+| `kind` | `string \| null` | No | The type of search response returned. |
+| `items` | `object[] \| null` | No | The results of the completed search. See `items.kind` for details of each specific result resource returned., |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  title?: string | null,
+  address_snippet?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  description?: string | null,
+  snippet?: string | null,
+  matches?: {
+    title?: number[] | null,
+    snippet?: number[] | null,
+    address_snippet?: number[] | null
+  } | null,
+  kind?: string | null,
+  description_identifier?: string[] | null,
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    care_of?: string | null,
+    region?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## alphabeticalCompanies
+
+`search.alphabeticalCompanies`
+
+Browse company names in alphabetical order around a search term.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.search.alphabeticalCompanies({ q: 'Marshalls' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The company name being searched for |
+| `search_above` | `string` | No | The ordered_alpha_key_with_id used for paging |
+| `search_below` | `string` | No | The ordered_alpha_key_with_id used for paging |
+| `size` | `string` | No | The maximum number of results matching the search term(s) to return with a range of 1 to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `top_hit` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  company_name?: string | null,
+  company_number?: string | null,
+  company_status?: string | null,
+  ordered_alpha_key_with_id?: string | null,
+  kind?: string | null,
+  links?: {
+    company_profile?: string | null
+  } | null,
+  company_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="top_hit full type">
+
+```text
+{
+  company_name?: string | null,
+  company_number?: string | null,
+  company_status?: string | null,
+  ordered_alpha_key_with_id?: string | null,
+  kind?: string | null,
+  links?: {
+    company_profile?: string | null
+  } | null,
+  company_type?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## companies
+
+`search.companies`
+
+Search the register by company name or number.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.search.companies({ q: 'Marshalls' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The term being searched for. |
+| `items_per_page` | `number` | No | The number of search results to return per page. |
+| `start_index` | `number` | No | The index of the first result item to return. |
+| `restrictions` | `string` | No | Enumerable options to restrict search results. Space separate multiple restriction options to combine functionality. For a "company name availability" search use "active-companies legally-equivalent-company-name" together. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_results` | `number \| null` | No | The number of further search results available for the current search. |
+| `start_index` | `number \| null` | No | The index into the entire result set that this result page starts. |
+| `items_per_page` | `number \| null` | No | The number of search items returned per page. |
+| `etag` | `string \| null` | No | The ETag of the resource |
+| `kind` | `string \| null` | No | The type of search response returned. |
+| `items` | `object[] \| null` | No | The results of the completed search. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  title?: string | null,
+  address_snippet?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  description?: string | null,
+  snippet?: string | null,
+  matches?: {
+    title?: number[] | null,
+    snippet?: number[] | null,
+    address_snippet?: number[] | null
+  } | null,
+  kind?: string | null,
+  description_identifier?: string[] | null,
+  company_number?: string | null,
+  date_of_creation?: string | null,
+  date_of_cessation?: string | null,
+  company_type?: string | null,
+  company_status?: string | null,
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    care_of?: string | null,
+    region?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disqualifiedOfficers
+
+`search.disqualifiedOfficers`
+
+Find officers on the disqualified officers register.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.search.disqualifiedOfficers({ q: 'Marshalls' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The term being searched for. |
+| `items_per_page` | `number` | No | The number of search results to return per page. |
+| `start_index` | `number` | No | The index of the first result item to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_results` | `number \| null` | No | The number of further search results available for the current search. |
+| `start_index` | `number \| null` | No | The index into the entire result set that this result page starts. |
+| `items_per_page` | `number \| null` | No | The number of search items returned per page. |
+| `etag` | `string \| null` | No | The ETag of the resource |
+| `kind` | `string \| null` | No | The type of response returned. |
+| `items` | `object[] \| null` | No | The results of the completed search. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  title?: string | null,
+  address_snippet?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  description?: string | null,
+  snippet?: string | null,
+  matches?: {
+    title?: number[] | null,
+    snippet?: number[] | null,
+    address_snippet?: number[] | null
+  } | null,
+  kind?: string | null,
+  date_of_birth?: string | null,
+  description_identifiers?: string[] | null,
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dissolvedCompanies
+
+`search.dissolvedCompanies`
+
+Search the dissolved companies register.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.search.dissolvedCompanies({ q: 'Marshalls', search_type: 'best-match' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The company name being searched for |
+| `search_type` | `string` | Yes | Determines type of search. Options are alphabetical, best-match, previous-name-dissolved |
+| `search_above` | `string` | No | The ordered_alpha_key_with_id used for alphabetical paging |
+| `search_below` | `string` | No | The ordered_alpha_key_with_id used for alphabetical paging |
+| `size` | `string` | No | The maximum number of results matching the search term(s) to return with a range of 1 to 100 |
+| `start_index` | `string` | No | Used in best-match and previous-name-dissolved search-type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `top_hit` | `object \| null` | No | — |
+| `hits` | `string \| null` | No | The number of hits returned on a best-match or previous-company-names search |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  company_name?: string | null,
+  company_number?: string | null,
+  company_status?: string | null,
+  ordered_alpha_key_with_id?: string | null,
+  kind?: string | null,
+  date_of_cessation?: string | null,
+  date_of_creation?: string | null,
+  registered_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    locality?: string | null,
+    postal_code?: string | null
+  } | null,
+  previous_company_names?: {
+    company_number?: string | null,
+    ceased_on?: string | null,
+    effective_from?: string | null,
+    name?: string | null
+  }[] | null,
+  matched_previous_company_name?: {
+    company_number?: string | null,
+    ceased_on?: string | null,
+    effective_from?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="top_hit full type">
+
+```text
+{
+  company_name?: string | null,
+  company_number?: string | null,
+  company_status?: string | null,
+  ordered_alpha_key_with_id?: string | null,
+  kind?: string | null,
+  date_of_cessation?: string | null,
+  date_of_creation?: string | null,
+  registered_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    locality?: string | null,
+    postal_code?: string | null
+  } | null,
+  previous_company_names?: {
+    company_number?: string | null,
+    ceased_on?: string | null,
+    effective_from?: string | null,
+    name?: string | null
+  }[] | null,
+  matched_previous_company_name?: {
+    company_number?: string | null,
+    ceased_on?: string | null,
+    effective_from?: string | null,
+    name?: string | null
+  } | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## officers
+
+`search.officers`
+
+Search for registered company officers by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.search.officers({ q: 'Marshalls' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | The term being searched for. |
+| `items_per_page` | `number` | No | The number of search results to return per page. |
+| `start_index` | `number` | No | The index of the first result item to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_results` | `number \| null` | No | The number of further search results available for the current search. |
+| `start_index` | `number \| null` | No | The index into the entire result set that this result page starts. |
+| `items_per_page` | `number \| null` | No | The number of search items returned per page. |
+| `etag` | `string \| null` | No | The ETag of the resource |
+| `kind` | `string \| null` | No | The type of response returned. |
+| `items` | `object[] \| null` | No | The results of the completed search. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  title?: string | null,
+  address_snippet?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  description?: string | null,
+  snippet?: string | null,
+  matches?: {
+    title?: number[] | null,
+    snippet?: number[] | null,
+    address_snippet?: number[] | null
+  } | null,
+  kind?: string | null,
+  date_of_birth?: {
+    month?: number | null,
+    year?: number | null
+  } | null,
+  appointment_count?: number | null,
+  description_identifiers?: string[] | null,
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

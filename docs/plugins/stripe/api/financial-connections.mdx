@@ -1,0 +1,1760 @@
+---
+title: "Stripe API: Financial Connections"
+sidebarTitle: "Financial Connections"
+description: "Stripe API reference for Financial Connections: 11 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accounts.disconnect
+
+`financialConnections.accounts.disconnect`
+
+Disconnect an Account. Disables your access to a Financial Connections Account. You will no longer be able to access data associated with the account (e.g. balances, transactions).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.financialConnections.accounts.disconnect({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_holder` | `object \| null` | No | The account holder that this account belongs to. |
+| `account_numbers` | `object[] \| null` | No | Details about the account numbers. |
+| `balance` | `object \| null` | No | The most recent information about the account's balance. |
+| `balance_refresh` | `object \| null` | No | The state of the most recent attempt to refresh the account balance. |
+| `category` | `cash \| credit \| investment \| other \| string \| null` | No | The type of the account. Account category is further divided in `subcategory`. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `display_name` | `string \| null \| null` | No | A human-readable name that has been assigned to this account, either by the account holder or by the institution. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `institution_name` | `string \| null` | No | The name of the institution that holds this account. |
+| `last4` | `string \| null \| null` | No | The last 4 digits of the account number. If present, this will be 4 numeric characters. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `financial_connections.account \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `ownership` | `string \| object \| null` | No | The ID of the [Financial Connections Account Ownership](https://docs.stripe.com/api/financial_connections/ownership) object associated with this account. |
+| `ownership_refresh` | `object \| null` | No | The state of the most recent attempt to refresh the account owners. |
+| `permissions` | `(balances \| ownership \| payment_method \| transactions \| string \| null)[] \| null \| null` | No | The list of permissions granted by this account. |
+| `status` | `active \| disconnected \| inactive \| string \| null` | No | The status of the link to the account. |
+| `status_details` | `object \| null` | No | — |
+| `subcategory` | `checking \| credit_card \| line_of_credit \| mortgage \| other \| savings \| string \| null` | No | If `category` is `cash`, one of: - `checking` - `savings` - `other` If `category` is `credit`, one of: - `mortgage` - `line_of_credit` - `credit_card` - `other` If `category` is `investment` or `other`, this will be `other`. |
+| `subscriptions` | `(transactions \| string \| null)[] \| null \| null` | No | The list of data refresh subscriptions requested on this account. |
+| `supported_payment_method_types` | `(link \| us_bank_account \| string \| null)[] \| null` | No | The [PaymentMethod type](https://docs.stripe.com/api/payment_methods/object#payment_method_object-type)(s) that can be created from this account. |
+| `transaction_refresh` | `object \| null` | No | The state of the most recent attempt to refresh the account transactions. |
+
+<AccordionGroup>
+<Accordion title="account_holder full type">
+
+```text
+{
+  account?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  customer?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  customer_account?: string | null,
+  type?: account | customer | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="account_numbers full type">
+
+```text
+(
+  {
+    expected_expiry_date?: number | null | null,
+    identifier_type?: account_number | tokenized_account_number | string | null,
+    status?: deactivated | expired | pending | transactable | string | null,
+    supported_networks?: (ach | string | null)[] | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="balance full type">
+
+```text
+{
+  as_of?: number | null,
+  cash?: {
+    available?: {
+    } | null | null
+  } | null,
+  credit?: {
+    used?: {
+    } | null | null
+  } | null,
+  current?: {
+  } | null,
+  type?: cash | credit | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_refresh full type">
+
+```text
+{
+  last_attempted_at?: number | null,
+  next_refresh_available_at?: number | null | null,
+  status?: failed | pending | succeeded | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ownership full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ownership_refresh full type">
+
+```text
+{
+  last_attempted_at?: number | null,
+  next_refresh_available_at?: number | null | null,
+  status?: failed | pending | succeeded | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_details full type">
+
+```text
+{
+  active?: {
+    action?: none | relink_required | string | null,
+    cause?: access_expired | institution_requirement | unspecified | string | null,
+    expected_deactivation_date?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transaction_refresh full type">
+
+```text
+{
+  id?: string | null,
+  last_attempted_at?: number | null,
+  next_refresh_available_at?: number | null | null,
+  status?: failed | pending | succeeded | string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.get
+
+`financialConnections.accounts.get`
+
+Retrieve an Account. Retrieves the details of a Financial Connections Account.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.financialConnections.accounts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_holder` | `object \| null` | No | The account holder that this account belongs to. |
+| `account_numbers` | `object[] \| null` | No | Details about the account numbers. |
+| `balance` | `object \| null` | No | The most recent information about the account's balance. |
+| `balance_refresh` | `object \| null` | No | The state of the most recent attempt to refresh the account balance. |
+| `category` | `cash \| credit \| investment \| other \| string \| null` | No | The type of the account. Account category is further divided in `subcategory`. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `display_name` | `string \| null \| null` | No | A human-readable name that has been assigned to this account, either by the account holder or by the institution. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `institution_name` | `string \| null` | No | The name of the institution that holds this account. |
+| `last4` | `string \| null \| null` | No | The last 4 digits of the account number. If present, this will be 4 numeric characters. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `financial_connections.account \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `ownership` | `string \| object \| null` | No | The ID of the [Financial Connections Account Ownership](https://docs.stripe.com/api/financial_connections/ownership) object associated with this account. |
+| `ownership_refresh` | `object \| null` | No | The state of the most recent attempt to refresh the account owners. |
+| `permissions` | `(balances \| ownership \| payment_method \| transactions \| string \| null)[] \| null \| null` | No | The list of permissions granted by this account. |
+| `status` | `active \| disconnected \| inactive \| string \| null` | No | The status of the link to the account. |
+| `status_details` | `object \| null` | No | — |
+| `subcategory` | `checking \| credit_card \| line_of_credit \| mortgage \| other \| savings \| string \| null` | No | If `category` is `cash`, one of: - `checking` - `savings` - `other` If `category` is `credit`, one of: - `mortgage` - `line_of_credit` - `credit_card` - `other` If `category` is `investment` or `other`, this will be `other`. |
+| `subscriptions` | `(transactions \| string \| null)[] \| null \| null` | No | The list of data refresh subscriptions requested on this account. |
+| `supported_payment_method_types` | `(link \| us_bank_account \| string \| null)[] \| null` | No | The [PaymentMethod type](https://docs.stripe.com/api/payment_methods/object#payment_method_object-type)(s) that can be created from this account. |
+| `transaction_refresh` | `object \| null` | No | The state of the most recent attempt to refresh the account transactions. |
+
+<AccordionGroup>
+<Accordion title="account_holder full type">
+
+```text
+{
+  account?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  customer?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  customer_account?: string | null,
+  type?: account | customer | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="account_numbers full type">
+
+```text
+(
+  {
+    expected_expiry_date?: number | null | null,
+    identifier_type?: account_number | tokenized_account_number | string | null,
+    status?: deactivated | expired | pending | transactable | string | null,
+    supported_networks?: (ach | string | null)[] | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="balance full type">
+
+```text
+{
+  as_of?: number | null,
+  cash?: {
+    available?: {
+    } | null | null
+  } | null,
+  credit?: {
+    used?: {
+    } | null | null
+  } | null,
+  current?: {
+  } | null,
+  type?: cash | credit | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_refresh full type">
+
+```text
+{
+  last_attempted_at?: number | null,
+  next_refresh_available_at?: number | null | null,
+  status?: failed | pending | succeeded | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ownership full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ownership_refresh full type">
+
+```text
+{
+  last_attempted_at?: number | null,
+  next_refresh_available_at?: number | null | null,
+  status?: failed | pending | succeeded | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_details full type">
+
+```text
+{
+  active?: {
+    action?: none | relink_required | string | null,
+    cause?: access_expired | institution_requirement | unspecified | string | null,
+    expected_deactivation_date?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transaction_refresh full type">
+
+```text
+{
+  id?: string | null,
+  last_attempted_at?: number | null,
+  next_refresh_available_at?: number | null | null,
+  status?: failed | pending | succeeded | string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.list
+
+`financialConnections.accounts.list`
+
+List Accounts. Returns a list of Financial Connections Account objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.financialConnections.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_holder` | `object` | No | If present, only return accounts that belong to the specified account holder. `account_holder[customer]` and `account_holder[account]` are mutually exclusive. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `session` | `string` | No | If present, only return accounts that were collected as part of the given session. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+<AccordionGroup>
+<Accordion title="account_holder full type">
+
+```text
+{
+  account?: string,
+  customer?: string,
+  customer_account?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Details about each object. |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    account_holder?: {
+      account?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      customer?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      customer_account?: string | null,
+      type?: account | customer | string | null
+    } | null | null,
+    account_numbers?: (
+      {
+        expected_expiry_date?: number | null | null,
+        identifier_type?: account_number | tokenized_account_number | string | null,
+        status?: deactivated | expired | pending | transactable | string | null,
+        supported_networks?: (ach | string | null)[] | null
+      } | null
+    )[] | null | null,
+    balance?: {
+      as_of?: number | null,
+      cash?: {
+        available?: {
+        } | null | null
+      } | null,
+      credit?: {
+        used?: {
+        } | null | null
+      } | null,
+      current?: {
+      } | null,
+      type?: cash | credit | string | null
+    } | null | null,
+    balance_refresh?: {
+      last_attempted_at?: number | null,
+      next_refresh_available_at?: number | null | null,
+      status?: failed | pending | succeeded | string | null
+    } | null | null,
+    category?: cash | credit | investment | other | string | null,
+    created?: number | null,
+    display_name?: string | null | null,
+    id?: string | null,
+    institution_name?: string | null,
+    last4?: string | null | null,
+    livemode?: boolean | null,
+    object?: financial_connections.account | string | null,
+    ownership?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    ownership_refresh?: {
+      last_attempted_at?: number | null,
+      next_refresh_available_at?: number | null | null,
+      status?: failed | pending | succeeded | string | null
+    } | null | null,
+    permissions?: (balances | ownership | payment_method | transactions | string | null)[] | null | null,
+    status?: active | disconnected | inactive | string | null,
+    status_details?: {
+      active?: {
+        action?: none | relink_required | string | null,
+        cause?: access_expired | institution_requirement | unspecified | string | null,
+        expected_deactivation_date?: number | null
+      } | null
+    } | null,
+    subcategory?: checking | credit_card | line_of_credit | mortgage | other | savings | string | null,
+    subscriptions?: (transactions | string | null)[] | null | null,
+    supported_payment_method_types?: (link | us_bank_account | string | null)[] | null,
+    transaction_refresh?: {
+      id?: string | null,
+      last_attempted_at?: number | null,
+      next_refresh_available_at?: number | null | null,
+      status?: failed | pending | succeeded | string | null
+    } | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.listOwners
+
+`financialConnections.accounts.listOwners`
+
+List Account Owners. Lists all owners for a given Account
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.financialConnections.accounts.listOwners({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string` | Yes | Unique identifier for the object. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `ownership` | `string` | Yes | The ID of the ownership object to fetch owners from. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Details about each object. |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    email?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    object?: financial_connections.account_owner | string | null,
+    ownership?: string | null,
+    phone?: string | null | null,
+    raw_address?: string | null | null,
+    refreshed_at?: number | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.refresh
+
+`financialConnections.accounts.refresh`
+
+Refresh Account data. Refreshes the data associated with a Financial Connections Account.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.financialConnections.accounts.refresh({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `features` | `(balance \| ownership \| transactions)[]` | Yes | The list of account features that you would like to refresh. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_holder` | `object \| null` | No | The account holder that this account belongs to. |
+| `account_numbers` | `object[] \| null` | No | Details about the account numbers. |
+| `balance` | `object \| null` | No | The most recent information about the account's balance. |
+| `balance_refresh` | `object \| null` | No | The state of the most recent attempt to refresh the account balance. |
+| `category` | `cash \| credit \| investment \| other \| string \| null` | No | The type of the account. Account category is further divided in `subcategory`. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `display_name` | `string \| null \| null` | No | A human-readable name that has been assigned to this account, either by the account holder or by the institution. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `institution_name` | `string \| null` | No | The name of the institution that holds this account. |
+| `last4` | `string \| null \| null` | No | The last 4 digits of the account number. If present, this will be 4 numeric characters. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `financial_connections.account \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `ownership` | `string \| object \| null` | No | The ID of the [Financial Connections Account Ownership](https://docs.stripe.com/api/financial_connections/ownership) object associated with this account. |
+| `ownership_refresh` | `object \| null` | No | The state of the most recent attempt to refresh the account owners. |
+| `permissions` | `(balances \| ownership \| payment_method \| transactions \| string \| null)[] \| null \| null` | No | The list of permissions granted by this account. |
+| `status` | `active \| disconnected \| inactive \| string \| null` | No | The status of the link to the account. |
+| `status_details` | `object \| null` | No | — |
+| `subcategory` | `checking \| credit_card \| line_of_credit \| mortgage \| other \| savings \| string \| null` | No | If `category` is `cash`, one of: - `checking` - `savings` - `other` If `category` is `credit`, one of: - `mortgage` - `line_of_credit` - `credit_card` - `other` If `category` is `investment` or `other`, this will be `other`. |
+| `subscriptions` | `(transactions \| string \| null)[] \| null \| null` | No | The list of data refresh subscriptions requested on this account. |
+| `supported_payment_method_types` | `(link \| us_bank_account \| string \| null)[] \| null` | No | The [PaymentMethod type](https://docs.stripe.com/api/payment_methods/object#payment_method_object-type)(s) that can be created from this account. |
+| `transaction_refresh` | `object \| null` | No | The state of the most recent attempt to refresh the account transactions. |
+
+<AccordionGroup>
+<Accordion title="account_holder full type">
+
+```text
+{
+  account?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  customer?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  customer_account?: string | null,
+  type?: account | customer | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="account_numbers full type">
+
+```text
+(
+  {
+    expected_expiry_date?: number | null | null,
+    identifier_type?: account_number | tokenized_account_number | string | null,
+    status?: deactivated | expired | pending | transactable | string | null,
+    supported_networks?: (ach | string | null)[] | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="balance full type">
+
+```text
+{
+  as_of?: number | null,
+  cash?: {
+    available?: {
+    } | null | null
+  } | null,
+  credit?: {
+    used?: {
+    } | null | null
+  } | null,
+  current?: {
+  } | null,
+  type?: cash | credit | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_refresh full type">
+
+```text
+{
+  last_attempted_at?: number | null,
+  next_refresh_available_at?: number | null | null,
+  status?: failed | pending | succeeded | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ownership full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ownership_refresh full type">
+
+```text
+{
+  last_attempted_at?: number | null,
+  next_refresh_available_at?: number | null | null,
+  status?: failed | pending | succeeded | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_details full type">
+
+```text
+{
+  active?: {
+    action?: none | relink_required | string | null,
+    cause?: access_expired | institution_requirement | unspecified | string | null,
+    expected_deactivation_date?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transaction_refresh full type">
+
+```text
+{
+  id?: string | null,
+  last_attempted_at?: number | null,
+  next_refresh_available_at?: number | null | null,
+  status?: failed | pending | succeeded | string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.subscribe
+
+`financialConnections.accounts.subscribe`
+
+Subscribe to data refreshes for an Account. Subscribes to periodic refreshes of data associated with a Financial Connections Account. When the account status is active, data is typically refreshed once a day.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.financialConnections.accounts.subscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `features` | `transactions[]` | Yes | The list of account features to which you would like to subscribe. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_holder` | `object \| null` | No | The account holder that this account belongs to. |
+| `account_numbers` | `object[] \| null` | No | Details about the account numbers. |
+| `balance` | `object \| null` | No | The most recent information about the account's balance. |
+| `balance_refresh` | `object \| null` | No | The state of the most recent attempt to refresh the account balance. |
+| `category` | `cash \| credit \| investment \| other \| string \| null` | No | The type of the account. Account category is further divided in `subcategory`. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `display_name` | `string \| null \| null` | No | A human-readable name that has been assigned to this account, either by the account holder or by the institution. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `institution_name` | `string \| null` | No | The name of the institution that holds this account. |
+| `last4` | `string \| null \| null` | No | The last 4 digits of the account number. If present, this will be 4 numeric characters. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `financial_connections.account \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `ownership` | `string \| object \| null` | No | The ID of the [Financial Connections Account Ownership](https://docs.stripe.com/api/financial_connections/ownership) object associated with this account. |
+| `ownership_refresh` | `object \| null` | No | The state of the most recent attempt to refresh the account owners. |
+| `permissions` | `(balances \| ownership \| payment_method \| transactions \| string \| null)[] \| null \| null` | No | The list of permissions granted by this account. |
+| `status` | `active \| disconnected \| inactive \| string \| null` | No | The status of the link to the account. |
+| `status_details` | `object \| null` | No | — |
+| `subcategory` | `checking \| credit_card \| line_of_credit \| mortgage \| other \| savings \| string \| null` | No | If `category` is `cash`, one of: - `checking` - `savings` - `other` If `category` is `credit`, one of: - `mortgage` - `line_of_credit` - `credit_card` - `other` If `category` is `investment` or `other`, this will be `other`. |
+| `subscriptions` | `(transactions \| string \| null)[] \| null \| null` | No | The list of data refresh subscriptions requested on this account. |
+| `supported_payment_method_types` | `(link \| us_bank_account \| string \| null)[] \| null` | No | The [PaymentMethod type](https://docs.stripe.com/api/payment_methods/object#payment_method_object-type)(s) that can be created from this account. |
+| `transaction_refresh` | `object \| null` | No | The state of the most recent attempt to refresh the account transactions. |
+
+<AccordionGroup>
+<Accordion title="account_holder full type">
+
+```text
+{
+  account?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  customer?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  customer_account?: string | null,
+  type?: account | customer | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="account_numbers full type">
+
+```text
+(
+  {
+    expected_expiry_date?: number | null | null,
+    identifier_type?: account_number | tokenized_account_number | string | null,
+    status?: deactivated | expired | pending | transactable | string | null,
+    supported_networks?: (ach | string | null)[] | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="balance full type">
+
+```text
+{
+  as_of?: number | null,
+  cash?: {
+    available?: {
+    } | null | null
+  } | null,
+  credit?: {
+    used?: {
+    } | null | null
+  } | null,
+  current?: {
+  } | null,
+  type?: cash | credit | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_refresh full type">
+
+```text
+{
+  last_attempted_at?: number | null,
+  next_refresh_available_at?: number | null | null,
+  status?: failed | pending | succeeded | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ownership full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ownership_refresh full type">
+
+```text
+{
+  last_attempted_at?: number | null,
+  next_refresh_available_at?: number | null | null,
+  status?: failed | pending | succeeded | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_details full type">
+
+```text
+{
+  active?: {
+    action?: none | relink_required | string | null,
+    cause?: access_expired | institution_requirement | unspecified | string | null,
+    expected_deactivation_date?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transaction_refresh full type">
+
+```text
+{
+  id?: string | null,
+  last_attempted_at?: number | null,
+  next_refresh_available_at?: number | null | null,
+  status?: failed | pending | succeeded | string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.unsubscribe
+
+`financialConnections.accounts.unsubscribe`
+
+Unsubscribe from data refreshes for an Account. Unsubscribes from periodic refreshes of data associated with a Financial Connections Account.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.financialConnections.accounts.unsubscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `features` | `transactions[]` | Yes | The list of account features from which you would like to unsubscribe. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_holder` | `object \| null` | No | The account holder that this account belongs to. |
+| `account_numbers` | `object[] \| null` | No | Details about the account numbers. |
+| `balance` | `object \| null` | No | The most recent information about the account's balance. |
+| `balance_refresh` | `object \| null` | No | The state of the most recent attempt to refresh the account balance. |
+| `category` | `cash \| credit \| investment \| other \| string \| null` | No | The type of the account. Account category is further divided in `subcategory`. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `display_name` | `string \| null \| null` | No | A human-readable name that has been assigned to this account, either by the account holder or by the institution. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `institution_name` | `string \| null` | No | The name of the institution that holds this account. |
+| `last4` | `string \| null \| null` | No | The last 4 digits of the account number. If present, this will be 4 numeric characters. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `financial_connections.account \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `ownership` | `string \| object \| null` | No | The ID of the [Financial Connections Account Ownership](https://docs.stripe.com/api/financial_connections/ownership) object associated with this account. |
+| `ownership_refresh` | `object \| null` | No | The state of the most recent attempt to refresh the account owners. |
+| `permissions` | `(balances \| ownership \| payment_method \| transactions \| string \| null)[] \| null \| null` | No | The list of permissions granted by this account. |
+| `status` | `active \| disconnected \| inactive \| string \| null` | No | The status of the link to the account. |
+| `status_details` | `object \| null` | No | — |
+| `subcategory` | `checking \| credit_card \| line_of_credit \| mortgage \| other \| savings \| string \| null` | No | If `category` is `cash`, one of: - `checking` - `savings` - `other` If `category` is `credit`, one of: - `mortgage` - `line_of_credit` - `credit_card` - `other` If `category` is `investment` or `other`, this will be `other`. |
+| `subscriptions` | `(transactions \| string \| null)[] \| null \| null` | No | The list of data refresh subscriptions requested on this account. |
+| `supported_payment_method_types` | `(link \| us_bank_account \| string \| null)[] \| null` | No | The [PaymentMethod type](https://docs.stripe.com/api/payment_methods/object#payment_method_object-type)(s) that can be created from this account. |
+| `transaction_refresh` | `object \| null` | No | The state of the most recent attempt to refresh the account transactions. |
+
+<AccordionGroup>
+<Accordion title="account_holder full type">
+
+```text
+{
+  account?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  customer?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  customer_account?: string | null,
+  type?: account | customer | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="account_numbers full type">
+
+```text
+(
+  {
+    expected_expiry_date?: number | null | null,
+    identifier_type?: account_number | tokenized_account_number | string | null,
+    status?: deactivated | expired | pending | transactable | string | null,
+    supported_networks?: (ach | string | null)[] | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="balance full type">
+
+```text
+{
+  as_of?: number | null,
+  cash?: {
+    available?: {
+    } | null | null
+  } | null,
+  credit?: {
+    used?: {
+    } | null | null
+  } | null,
+  current?: {
+  } | null,
+  type?: cash | credit | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_refresh full type">
+
+```text
+{
+  last_attempted_at?: number | null,
+  next_refresh_available_at?: number | null | null,
+  status?: failed | pending | succeeded | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ownership full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ownership_refresh full type">
+
+```text
+{
+  last_attempted_at?: number | null,
+  next_refresh_available_at?: number | null | null,
+  status?: failed | pending | succeeded | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_details full type">
+
+```text
+{
+  active?: {
+    action?: none | relink_required | string | null,
+    cause?: access_expired | institution_requirement | unspecified | string | null,
+    expected_deactivation_date?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transaction_refresh full type">
+
+```text
+{
+  id?: string | null,
+  last_attempted_at?: number | null,
+  next_refresh_available_at?: number | null | null,
+  status?: failed | pending | succeeded | string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.create
+
+`financialConnections.sessions.create`
+
+Create a Session. To launch the Financial Connections authorization flow, create a Session. The session’s client_secret can be used to launch the flow using Stripe.js.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.financialConnections.sessions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_holder` | `object` | Yes | The account holder to link accounts for. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `filters` | `object` | No | Filters to restrict the kinds of accounts to collect. |
+| `limits` | `object` | No | Settings for configuring Session-specific limits. |
+| `manual_entry` | `object` | No | Customize manual entry behavior |
+| `permissions` | `(balances \| ownership \| payment_method \| transactions)[]` | Yes | List of data features that you would like to request access to. Possible values are `balances`, `transactions`, `ownership`, and `payment_method`. |
+| `prefetch` | `(balances \| ownership \| transactions)[]` | No | List of data features that you would like to retrieve upon account creation. |
+| `return_url` | `string` | No | For webview integrations only. Upon completing OAuth login in the native browser, the user will be redirected to this URL to return to your app. |
+
+<AccordionGroup>
+<Accordion title="account_holder full type">
+
+```text
+{
+  account?: string,
+  customer?: string,
+  customer_account?: string,
+  type: account | customer
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  account_subcategories?: (checking | credit_card | line_of_credit | mortgage | savings)[],
+  country?: string,
+  require_payment_method_support?: all | at_least_one | none
+}
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  accounts: number | ""
+}
+```
+</Accordion>
+
+<Accordion title="manual_entry full type">
+
+```text
+{
+  mode?: automatic | disabled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_holder` | `object \| null` | No | The account holder for whom accounts are collected in this session. |
+| `accounts` | `object \| null` | No | The accounts that were collected as part of this Session. |
+| `bank_account_token` | `object \| null` | No | Tokenization is the process Stripe uses to collect sensitive card or bank account details, or personally identifiable information (PII), directly from your customers in a secure manner. A token representing this information is returned to your server to use. Use our [recommended payments integrations](https://docs.stripe.com/payments) to perform this process on the client-side. This guarantees that no sensitive card data touches your server, and allows your integration to operate in a PCI-compliant way. If you can't use client-side tokenization, you can also create tokens using the API... |
+| `client_secret` | `string \| null \| null` | No | A value that will be passed to the client to launch the authentication flow. |
+| `filters` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `limits` | `object \| null` | No | — |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `manual_entry` | `object \| null` | No | — |
+| `object` | `financial_connections.session \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `permissions` | `(balances \| ownership \| payment_method \| transactions \| string \| null)[] \| null` | No | Permissions requested for accounts collected during this session. |
+| `prefetch` | `(balances \| ownership \| transactions \| string \| null)[] \| null \| null` | No | Data features requested to be retrieved upon account creation. |
+| `return_url` | `string \| null` | No | For webview integrations only. Upon completing OAuth login in the native browser, the user will be redirected to this URL to return to your app. |
+
+<AccordionGroup>
+<Accordion title="account_holder full type">
+
+```text
+{
+  account?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  customer?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  customer_account?: string | null,
+  type?: account | customer | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="accounts full type">
+
+```text
+{
+  data?: (
+    {
+      account_holder?: {
+        account?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        customer?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        customer_account?: string | null,
+        type?: account | customer | string | null
+      } | null | null,
+      account_numbers?: (
+        {
+          expected_expiry_date?: number | null | null,
+          identifier_type?: account_number | tokenized_account_number | string | null,
+          status?: deactivated | expired | pending | transactable | string | null,
+          supported_networks?: (ach | string | null)[] | null
+        } | null
+      )[] | null | null,
+      balance?: {
+        as_of?: number | null,
+        cash?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        credit?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        current?: {
+        } | null,
+        type?: cash | credit | string | null
+      } | null | null,
+      balance_refresh?: {
+        last_attempted_at?: number | null,
+        next_refresh_available_at?: number | null | null,
+        status?: failed | pending | succeeded | string | null
+      } | null | null,
+      category?: cash | credit | investment | other | string | null,
+      created?: number | null,
+      display_name?: string | null | null,
+      id?: string | null,
+      institution_name?: string | null,
+      last4?: string | null | null,
+      livemode?: boolean | null,
+      object?: financial_connections.account | string | null,
+      ownership?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      ownership_refresh?: {
+        last_attempted_at?: number | null,
+        next_refresh_available_at?: number | null | null,
+        status?: failed | pending | succeeded | string | null
+      } | null | null,
+      permissions?: (balances | ownership | payment_method | transactions | string | null)[] | null | null,
+      status?: active | disconnected | inactive | string | null,
+      status_details?: {
+        active?: {
+          id?: string | null,
+          object?: string | null
+        } | null
+      } | null,
+      subcategory?: checking | credit_card | line_of_credit | mortgage | other | savings | string | null,
+      subscriptions?: (transactions | string | null)[] | null | null,
+      supported_payment_method_types?: (link | us_bank_account | string | null)[] | null,
+      transaction_refresh?: {
+        id?: string | null,
+        last_attempted_at?: number | null,
+        next_refresh_available_at?: number | null | null,
+        status?: failed | pending | succeeded | string | null
+      } | null | null
+    } | null
+  )[] | null,
+  has_more?: boolean | null,
+  object?: list | string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bank_account_token full type">
+
+```text
+{
+  bank_account?: {
+    account?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    account_holder_name?: string | null | null,
+    account_holder_type?: string | null | null,
+    account_type?: string | null | null,
+    available_payout_methods?: (instant | standard | string | null)[] | null | null,
+    bank_name?: string | null | null,
+    country?: string | null,
+    currency?: string | null,
+    customer?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    default_for_currency?: boolean | null | null,
+    fingerprint?: string | null | null,
+    future_requirements?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    id?: string | null,
+    last4?: string | null,
+    metadata?: {
+    } | null | null,
+    object?: bank_account | string | null,
+    requirements?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    routing_number?: string | null | null,
+    status?: string | null
+  } | null,
+  card?: {
+    account?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    address_city?: string | null | null,
+    address_country?: string | null | null,
+    address_line1?: string | null | null,
+    address_line1_check?: string | null | null,
+    address_line2?: string | null | null,
+    address_state?: string | null | null,
+    address_zip?: string | null | null,
+    address_zip_check?: string | null | null,
+    allow_redisplay?: always | limited | unspecified | string | null | null,
+    available_payout_methods?: (instant | standard | string | null)[] | null | null,
+    brand?: string | null,
+    country?: string | null | null,
+    currency?: string | null | null,
+    customer?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    cvc_check?: string | null | null,
+    default_for_currency?: boolean | null | null,
+    description?: string | null,
+    dynamic_last4?: string | null | null,
+    exp_month?: number | null,
+    exp_year?: number | null,
+    fingerprint?: string | null | null,
+    funding?: string | null,
+    id?: string | null,
+    iin?: string | null,
+    issuer?: string | null,
+    last4?: string | null,
+    metadata?: {
+    } | null | null,
+    name?: string | null | null,
+    networks?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    object?: card | string | null,
+    regulated_status?: regulated | unregulated | string | null | null,
+    status?: string | null | null,
+    tokenization_method?: string | null | null
+  } | null,
+  client_ip?: string | null | null,
+  created?: number | null,
+  id?: string | null,
+  livemode?: boolean | null,
+  object?: token | string | null,
+  type?: string | null,
+  used?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  account_subcategories?: (checking | credit_card | line_of_credit | mortgage | savings | string | null)[] | null | null,
+  country?: string | null | null,
+  require_payment_method_support?: all | at_least_one | none | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  accounts?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="manual_entry full type">
+
+```text
+{
+  mode?: automatic | disabled | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.get
+
+`financialConnections.sessions.get`
+
+Retrieve a Session. Retrieves the details of a Financial Connections Session
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.financialConnections.sessions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `session` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_holder` | `object \| null` | No | The account holder for whom accounts are collected in this session. |
+| `accounts` | `object \| null` | No | The accounts that were collected as part of this Session. |
+| `bank_account_token` | `object \| null` | No | Tokenization is the process Stripe uses to collect sensitive card or bank account details, or personally identifiable information (PII), directly from your customers in a secure manner. A token representing this information is returned to your server to use. Use our [recommended payments integrations](https://docs.stripe.com/payments) to perform this process on the client-side. This guarantees that no sensitive card data touches your server, and allows your integration to operate in a PCI-compliant way. If you can't use client-side tokenization, you can also create tokens using the API... |
+| `client_secret` | `string \| null \| null` | No | A value that will be passed to the client to launch the authentication flow. |
+| `filters` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `limits` | `object \| null` | No | — |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `manual_entry` | `object \| null` | No | — |
+| `object` | `financial_connections.session \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `permissions` | `(balances \| ownership \| payment_method \| transactions \| string \| null)[] \| null` | No | Permissions requested for accounts collected during this session. |
+| `prefetch` | `(balances \| ownership \| transactions \| string \| null)[] \| null \| null` | No | Data features requested to be retrieved upon account creation. |
+| `return_url` | `string \| null` | No | For webview integrations only. Upon completing OAuth login in the native browser, the user will be redirected to this URL to return to your app. |
+
+<AccordionGroup>
+<Accordion title="account_holder full type">
+
+```text
+{
+  account?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  customer?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  customer_account?: string | null,
+  type?: account | customer | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="accounts full type">
+
+```text
+{
+  data?: (
+    {
+      account_holder?: {
+        account?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        customer?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        customer_account?: string | null,
+        type?: account | customer | string | null
+      } | null | null,
+      account_numbers?: (
+        {
+          expected_expiry_date?: number | null | null,
+          identifier_type?: account_number | tokenized_account_number | string | null,
+          status?: deactivated | expired | pending | transactable | string | null,
+          supported_networks?: (ach | string | null)[] | null
+        } | null
+      )[] | null | null,
+      balance?: {
+        as_of?: number | null,
+        cash?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        credit?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        current?: {
+        } | null,
+        type?: cash | credit | string | null
+      } | null | null,
+      balance_refresh?: {
+        last_attempted_at?: number | null,
+        next_refresh_available_at?: number | null | null,
+        status?: failed | pending | succeeded | string | null
+      } | null | null,
+      category?: cash | credit | investment | other | string | null,
+      created?: number | null,
+      display_name?: string | null | null,
+      id?: string | null,
+      institution_name?: string | null,
+      last4?: string | null | null,
+      livemode?: boolean | null,
+      object?: financial_connections.account | string | null,
+      ownership?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      ownership_refresh?: {
+        last_attempted_at?: number | null,
+        next_refresh_available_at?: number | null | null,
+        status?: failed | pending | succeeded | string | null
+      } | null | null,
+      permissions?: (balances | ownership | payment_method | transactions | string | null)[] | null | null,
+      status?: active | disconnected | inactive | string | null,
+      status_details?: {
+        active?: {
+          id?: string | null,
+          object?: string | null
+        } | null
+      } | null,
+      subcategory?: checking | credit_card | line_of_credit | mortgage | other | savings | string | null,
+      subscriptions?: (transactions | string | null)[] | null | null,
+      supported_payment_method_types?: (link | us_bank_account | string | null)[] | null,
+      transaction_refresh?: {
+        id?: string | null,
+        last_attempted_at?: number | null,
+        next_refresh_available_at?: number | null | null,
+        status?: failed | pending | succeeded | string | null
+      } | null | null
+    } | null
+  )[] | null,
+  has_more?: boolean | null,
+  object?: list | string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bank_account_token full type">
+
+```text
+{
+  bank_account?: {
+    account?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    account_holder_name?: string | null | null,
+    account_holder_type?: string | null | null,
+    account_type?: string | null | null,
+    available_payout_methods?: (instant | standard | string | null)[] | null | null,
+    bank_name?: string | null | null,
+    country?: string | null,
+    currency?: string | null,
+    customer?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    default_for_currency?: boolean | null | null,
+    fingerprint?: string | null | null,
+    future_requirements?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    id?: string | null,
+    last4?: string | null,
+    metadata?: {
+    } | null | null,
+    object?: bank_account | string | null,
+    requirements?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    routing_number?: string | null | null,
+    status?: string | null
+  } | null,
+  card?: {
+    account?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    address_city?: string | null | null,
+    address_country?: string | null | null,
+    address_line1?: string | null | null,
+    address_line1_check?: string | null | null,
+    address_line2?: string | null | null,
+    address_state?: string | null | null,
+    address_zip?: string | null | null,
+    address_zip_check?: string | null | null,
+    allow_redisplay?: always | limited | unspecified | string | null | null,
+    available_payout_methods?: (instant | standard | string | null)[] | null | null,
+    brand?: string | null,
+    country?: string | null | null,
+    currency?: string | null | null,
+    customer?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    cvc_check?: string | null | null,
+    default_for_currency?: boolean | null | null,
+    description?: string | null,
+    dynamic_last4?: string | null | null,
+    exp_month?: number | null,
+    exp_year?: number | null,
+    fingerprint?: string | null | null,
+    funding?: string | null,
+    id?: string | null,
+    iin?: string | null,
+    issuer?: string | null,
+    last4?: string | null,
+    metadata?: {
+    } | null | null,
+    name?: string | null | null,
+    networks?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    object?: card | string | null,
+    regulated_status?: regulated | unregulated | string | null | null,
+    status?: string | null | null,
+    tokenization_method?: string | null | null
+  } | null,
+  client_ip?: string | null | null,
+  created?: number | null,
+  id?: string | null,
+  livemode?: boolean | null,
+  object?: token | string | null,
+  type?: string | null,
+  used?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  account_subcategories?: (checking | credit_card | line_of_credit | mortgage | savings | string | null)[] | null | null,
+  country?: string | null | null,
+  require_payment_method_support?: all | at_least_one | none | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  accounts?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="manual_entry full type">
+
+```text
+{
+  mode?: automatic | disabled | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.get
+
+`financialConnections.transactions.get`
+
+Retrieve a Transaction. Retrieves the details of a Financial Connections Transaction
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.financialConnections.transactions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `transaction` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string \| null` | No | The ID of the Financial Connections Account this transaction belongs to. |
+| `amount` | `number \| null` | No | The amount of this transaction, in cents (or local equivalent). |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string \| null` | No | The description of this transaction. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `financial_connections.transaction \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `status` | `pending \| posted \| void \| string \| null` | No | The status of the transaction. |
+| `status_transitions` | `object \| null` | No | — |
+| `transacted_at` | `number \| null` | No | Time at which the transaction was transacted. Measured in seconds since the Unix epoch. |
+| `transaction_refresh` | `string \| null` | No | The token of the transaction refresh that last updated or created this transaction. |
+| `updated` | `number \| null` | No | Time at which the object was last updated. Measured in seconds since the Unix epoch. |
+
+<AccordionGroup>
+<Accordion title="status_transitions full type">
+
+```text
+{
+  posted_at?: number | null | null,
+  void_at?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.list
+
+`financialConnections.transactions.list`
+
+List Transactions. Returns a list of Financial Connections Transaction objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.financialConnections.transactions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string` | Yes | The ID of the Financial Connections Account whose transactions will be retrieved. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+| `transacted_at` | `object \| number` | No | A filter on the list based on the object `transacted_at` field. The value can be a string with an integer Unix timestamp, or it can be a dictionary with the following options: |
+| `transaction_refresh` | `object` | No | A filter on the list based on the object `transaction_refresh` field. The value can be a dictionary with the following options: |
+
+<AccordionGroup>
+<Accordion title="transacted_at full type">
+
+```text
+{
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number
+} | number
+```
+</Accordion>
+
+<Accordion title="transaction_refresh full type">
+
+```text
+{
+  after: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Details about each object. |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    account?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    description?: string | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    object?: financial_connections.transaction | string | null,
+    status?: pending | posted | void | string | null,
+    status_transitions?: {
+      posted_at?: number | null | null,
+      void_at?: number | null | null
+    } | null,
+    transacted_at?: number | null,
+    transaction_refresh?: string | null,
+    updated?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

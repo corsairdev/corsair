@@ -1,0 +1,717 @@
+---
+title: "SmartRecruiters API: Reports"
+sidebarTitle: "Reports"
+description: "SmartRecruiters API reference for Reports: 8 `smartrecruiters.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SmartRecruiters API reference](/plugins/smartrecruiters/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadFile
+
+`reports.downloadFile`
+
+Download report file. Use this endpoint to download a specific report file. The response contains report data in CSV format. ### Note It is not recommended to attempt downloading large report files via Live Docs or Internet Browser. To get a large report file, use command line tools or native HTTP clients.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.reports.downloadFile({ reportFileId: 'b2c3d4e5-f6a7-4890-b1c2-d3e4f5a6b7c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportFileId` | `string` | Yes | Report file identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadLatestFile
+
+`reports.downloadLatestFile`
+
+Download most recent report file. Use this endpoint to download the most recent report file for a specific report. The response contains report data in CSV format. In order to get a successful response, there have to be at least 1 successfully generated report file for the report.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.reports.downloadLatestFile({ reportId: 'a1b2c3d4-e5f6-4789-a0b1-c2d3e4f5a6b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | Report identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## generateFile
+
+`reports.generateFile`
+
+Generate ad-hoc report. Use this endpoint to generate ad-hoc report. NOTE: Report files are generated asynchronously. Ensure the report file status is: COMPLETED before fetching the data. To check the report file status use the GET /reports/&#123;reportId&#125;/files/recent endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartrecruiters.api.reports.generateFile({ reportId: 'a1b2c3d4-e5f6-4789-a0b1-c2d3e4f5a6b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | Report identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportFileId` | `string \| null` | No | — |
+| `reportId` | `string \| null` | No | — |
+| `reportFileStatus` | `string \| null` | No | — |
+| `scheduleType` | `string \| null` | No | — |
+| `schedulingDate` | `string \| null` | No | — |
+| `generationDate` | `string \| null` | No | — |
+| `requestorId` | `string \| null` | No | — |
+| `accessGroupId` | `string \| null` | No | — |
+| `systemRoleId` | `string \| null` | No | — |
+| `rowEntityTypeId` | `string \| null` | No | — |
+| `rowEntityInstanceId` | `string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `errorReason` | `string \| null` | No | — |
+| `details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  entityTypeId?: string | null,
+  entityInstanceId?: string | null,
+  dataPointId?: string | null,
+  dataPointInstanceId?: string | null,
+  dataPointInstanceName?: string | null,
+  dataPointName?: string | null,
+  dataPointType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  column?: {
+    entityTypeId?: string | null,
+    entityInstanceId?: string | null,
+    dataPointId?: string | null,
+    dataPointInstanceId?: string | null,
+    dataPointInstanceName?: string | null,
+    dataPointName?: string | null,
+    dataPointType?: string | null
+  } | null,
+  dateRange?: {
+    from?: string | null,
+    to?: string | null
+  } | null,
+  datePeriod?: {
+    period?: number | null,
+    unit?: string | null,
+    fullPeriod?: boolean | null
+  } | null,
+  rowValues?: {
+    noneValue?: boolean | null,
+    values?: string[] | null
+  } | null,
+  booleanValue?: {
+    value?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="details full type">
+
+```text
+{
+  size?: number | null,
+  numberOfRows?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Get report. Use this endpoint to get a specific report details.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.reports.get({ reportId: 'a1b2c3d4-e5f6-4789-a0b1-c2d3e4f5a6b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | Report identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `rowEntityTypeId` | `string \| null` | No | — |
+| `rowEntityInstanceId` | `string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `creationDate` | `string \| null` | No | — |
+| `modificationDate` | `string \| null` | No | — |
+| `creatorId` | `string \| null` | No | — |
+| `modifierId` | `string \| null` | No | — |
+| `grantees` | `string[] \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+| `reportTemplateId` | `string \| null` | No | — |
+| `reportFormats` | `string[] \| null` | No | — |
+| `accessGroupId` | `string \| null` | No | — |
+| `systemRoleId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  entityTypeId?: string | null,
+  entityInstanceId?: string | null,
+  dataPointId?: string | null,
+  dataPointInstanceId?: string | null,
+  dataPointInstanceName?: string | null,
+  dataPointName?: string | null,
+  dataPointType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  column?: {
+    entityTypeId?: string | null,
+    entityInstanceId?: string | null,
+    dataPointId?: string | null,
+    dataPointInstanceId?: string | null,
+    dataPointInstanceName?: string | null,
+    dataPointName?: string | null,
+    dataPointType?: string | null
+  } | null,
+  dateRange?: {
+    from?: string | null,
+    to?: string | null
+  } | null,
+  datePeriod?: {
+    period?: number | null,
+    unit?: string | null,
+    fullPeriod?: boolean | null
+  } | null,
+  rowValues?: {
+    noneValue?: boolean | null,
+    values?: string[] | null
+  } | null,
+  booleanValue?: {
+    value?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  frequency?: string | null,
+  activityPeriod?: {
+    from?: string | null,
+    to?: string | null
+  } | null,
+  schedulingTime?: {
+    from?: {
+      hour?: number | null,
+      minute?: number | null
+    } | null,
+    to?: {
+      hour?: number | null,
+      minute?: number | null
+    } | null,
+    zone?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFile
+
+`reports.getFile`
+
+Get report file. Use this endpoint to get a specific report file details.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.reports.getFile({ reportFileId: 'b2c3d4e5-f6a7-4890-b1c2-d3e4f5a6b7c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportFileId` | `string` | Yes | Report file identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportFileId` | `string \| null` | No | — |
+| `reportId` | `string \| null` | No | — |
+| `reportFileStatus` | `string \| null` | No | — |
+| `scheduleType` | `string \| null` | No | — |
+| `schedulingDate` | `string \| null` | No | — |
+| `generationDate` | `string \| null` | No | — |
+| `requestorId` | `string \| null` | No | — |
+| `accessGroupId` | `string \| null` | No | — |
+| `systemRoleId` | `string \| null` | No | — |
+| `rowEntityTypeId` | `string \| null` | No | — |
+| `rowEntityInstanceId` | `string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `errorReason` | `string \| null` | No | — |
+| `details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  entityTypeId?: string | null,
+  entityInstanceId?: string | null,
+  dataPointId?: string | null,
+  dataPointInstanceId?: string | null,
+  dataPointInstanceName?: string | null,
+  dataPointName?: string | null,
+  dataPointType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  column?: {
+    entityTypeId?: string | null,
+    entityInstanceId?: string | null,
+    dataPointId?: string | null,
+    dataPointInstanceId?: string | null,
+    dataPointInstanceName?: string | null,
+    dataPointName?: string | null,
+    dataPointType?: string | null
+  } | null,
+  dateRange?: {
+    from?: string | null,
+    to?: string | null
+  } | null,
+  datePeriod?: {
+    period?: number | null,
+    unit?: string | null,
+    fullPeriod?: boolean | null
+  } | null,
+  rowValues?: {
+    noneValue?: boolean | null,
+    values?: string[] | null
+  } | null,
+  booleanValue?: {
+    value?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="details full type">
+
+```text
+{
+  size?: number | null,
+  numberOfRows?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLatestFile
+
+`reports.getLatestFile`
+
+Get most recent report file. Use this endpoint to get the most recent report file details for a specific report. In order to get a successful response, there have to be at least 1 successfully generated report file for the report.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.reports.getLatestFile({ reportId: 'a1b2c3d4-e5f6-4789-a0b1-c2d3e4f5a6b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | Report identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportFileId` | `string \| null` | No | — |
+| `reportId` | `string \| null` | No | — |
+| `reportFileStatus` | `string \| null` | No | — |
+| `scheduleType` | `string \| null` | No | — |
+| `schedulingDate` | `string \| null` | No | — |
+| `generationDate` | `string \| null` | No | — |
+| `requestorId` | `string \| null` | No | — |
+| `accessGroupId` | `string \| null` | No | — |
+| `systemRoleId` | `string \| null` | No | — |
+| `rowEntityTypeId` | `string \| null` | No | — |
+| `rowEntityInstanceId` | `string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `errorReason` | `string \| null` | No | — |
+| `details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  entityTypeId?: string | null,
+  entityInstanceId?: string | null,
+  dataPointId?: string | null,
+  dataPointInstanceId?: string | null,
+  dataPointInstanceName?: string | null,
+  dataPointName?: string | null,
+  dataPointType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  column?: {
+    entityTypeId?: string | null,
+    entityInstanceId?: string | null,
+    dataPointId?: string | null,
+    dataPointInstanceId?: string | null,
+    dataPointInstanceName?: string | null,
+    dataPointName?: string | null,
+    dataPointType?: string | null
+  } | null,
+  dateRange?: {
+    from?: string | null,
+    to?: string | null
+  } | null,
+  datePeriod?: {
+    period?: number | null,
+    unit?: string | null,
+    fullPeriod?: boolean | null
+  } | null,
+  rowValues?: {
+    noneValue?: boolean | null,
+    values?: string[] | null
+  } | null,
+  booleanValue?: {
+    value?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="details full type">
+
+```text
+{
+  size?: number | null,
+  numberOfRows?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+Get reports. Use this endpoint to fetch a list of reports. Reports are sorted by modification date (newer reports first). ### Paging Whenever there's more data to be returned, the nextPage property will contain an opaque identifier of the next page. The value can be then passed as a page query parameter in a subsequent request. Another option is to use the response's Link HTTP header, which contains a web link to the following page, example: ; rel="link".
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.reports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string` | No | Opaque page identifier to be returned. |
+| `limit` | `number` | No | Number of entities that should be returned per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  reportId?: string | null,
+  name?: string | null,
+  rowEntityTypeId?: string | null,
+  rowEntityInstanceId?: string | null,
+  columns?: {
+    entityTypeId?: string | null,
+    entityInstanceId?: string | null,
+    dataPointId?: string | null,
+    dataPointInstanceId?: string | null,
+    dataPointInstanceName?: string | null,
+    dataPointName?: string | null,
+    dataPointType?: string | null
+  }[] | null,
+  filters?: {
+    column?: {
+      entityTypeId?: string | null,
+      entityInstanceId?: string | null,
+      dataPointId?: string | null,
+      dataPointInstanceId?: string | null,
+      dataPointInstanceName?: string | null,
+      dataPointName?: string | null,
+      dataPointType?: string | null
+    } | null,
+    dateRange?: {
+      from?: string | null,
+      to?: string | null
+    } | null,
+    datePeriod?: {
+      period?: number | null,
+      unit?: string | null,
+      fullPeriod?: boolean | null
+    } | null,
+    rowValues?: {
+      noneValue?: boolean | null,
+      values?: string[] | null
+    } | null,
+    booleanValue?: {
+      value?: boolean | null
+    } | null
+  }[] | null,
+  creationDate?: string | null,
+  modificationDate?: string | null,
+  creatorId?: string | null,
+  modifierId?: string | null,
+  grantees?: string[] | null,
+  schedule?: {
+    frequency?: string | null,
+    activityPeriod?: {
+      from?: string | null,
+      to?: string | null
+    } | null,
+    schedulingTime?: {
+      from?: {
+        hour?: number | null,
+        minute?: number | null
+      } | null,
+      to?: {
+        hour?: number | null,
+        minute?: number | null
+      } | null,
+      zone?: string | null
+    } | null
+  } | null,
+  reportTemplateId?: string | null,
+  reportFormats?: string[] | null,
+  accessGroupId?: string | null,
+  systemRoleId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`reports.listFiles`
+
+Get report files. Use this endpoint to fetch a list of report files of a specific report. Report files are sorted by generation date (newer report files first). ### Paging Whenever there's more data to be returned, the nextPage property will contain an opaque identifier of the next page. The value can be then passed as a page query parameter in a subsequent request. Another option is to use the response's Link HTTP header, which contains a web link to the following page, example: ; rel="link".
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.reports.listFiles({ reportId: 'a1b2c3d4-e5f6-4789-a0b1-c2d3e4f5a6b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string` | No | Opaque page identifier to be returned. |
+| `limit` | `number` | No | Number of entities that should be returned per page. |
+| `reportId` | `string` | Yes | Report identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  reportFileId?: string | null,
+  reportId?: string | null,
+  reportFileStatus?: string | null,
+  scheduleType?: string | null,
+  schedulingDate?: string | null,
+  generationDate?: string | null,
+  requestorId?: string | null,
+  accessGroupId?: string | null,
+  systemRoleId?: string | null,
+  rowEntityTypeId?: string | null,
+  rowEntityInstanceId?: string | null,
+  columns?: {
+    entityTypeId?: string | null,
+    entityInstanceId?: string | null,
+    dataPointId?: string | null,
+    dataPointInstanceId?: string | null,
+    dataPointInstanceName?: string | null,
+    dataPointName?: string | null,
+    dataPointType?: string | null
+  }[] | null,
+  filters?: {
+    column?: {
+      entityTypeId?: string | null,
+      entityInstanceId?: string | null,
+      dataPointId?: string | null,
+      dataPointInstanceId?: string | null,
+      dataPointInstanceName?: string | null,
+      dataPointName?: string | null,
+      dataPointType?: string | null
+    } | null,
+    dateRange?: {
+      from?: string | null,
+      to?: string | null
+    } | null,
+    datePeriod?: {
+      period?: number | null,
+      unit?: string | null,
+      fullPeriod?: boolean | null
+    } | null,
+    rowValues?: {
+      noneValue?: boolean | null,
+      values?: string[] | null
+    } | null,
+    booleanValue?: {
+      value?: boolean | null
+    } | null
+  }[] | null,
+  errorReason?: string | null,
+  details?: {
+    size?: number | null,
+    numberOfRows?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

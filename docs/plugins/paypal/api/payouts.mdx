@@ -1,0 +1,543 @@
+---
+title: "PayPal API: Payouts"
+sidebarTitle: "Payouts"
+description: "PayPal API reference for Payouts: 4 `paypal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PayPal API reference](/plugins/paypal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payouts.create`
+
+Send money to up to 15,000 recipients (email, phone or PayPal id) in one batch payout
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.payouts.create({
+	sender_batch_header: { sender_batch_id: 'batch-2026-11-27', email_subject: 'You have a payout' },
+	items: [{
+		recipient_type: 'EMAIL',
+		amount: { value: '5.00', currency: 'USD' },
+		receiver: 'ada@example.com',
+		note: 'Thanks!',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paypal_request_id` | `string` | No | The server stores keys for 30 days. |
+| `sender_batch_header` | `object` | Yes | The sender-provided payout header for a payout request. |
+| `items` | `object[]` | Yes | An array of individual payout items. |
+
+<AccordionGroup>
+<Accordion title="sender_batch_header full type">
+
+```text
+{
+  sender_batch_id?: string,
+  recipient_type?: string,
+  email_subject?: string,
+  email_message?: string,
+  note?: string
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  recipient_type?: string,
+  amount: {
+    currency: string,
+    value: string
+  },
+  note?: string,
+  receiver: string,
+  sender_item_id?: string,
+  recipient_wallet?: string,
+  alternate_notification_method?: {
+    phone?: {
+      country_code: string,
+      national_number: string,
+      extension_number?: string
+    }
+  },
+  notification_language?: string,
+  application_context?: {
+    social_feed_privacy?: string,
+    holler_url?: string,
+    logo_url?: string
+  },
+  purpose?: AWARDS | PRIZES | DONATIONS | GOODS | SERVICES | REBATES | CASHBACK | DISCOUNTS | NON_GOODS_OR_SERVICES
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_header` | `object \| null` | No | The payout header that is returned in response to a payout header request. Shows details for an entire payout request. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/api/rest/responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="batch_header full type">
+
+```text
+{
+  payout_batch_id?: string | null,
+  batch_status?: string | null,
+  time_created?: string | null,
+  sender_batch_header?: {
+    sender_batch_id?: string | null,
+    recipient_type?: string | null,
+    email_subject?: string | null,
+    email_message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`payouts.get`
+
+Show payout batch details
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.payouts.get({ id: '5O190127TN364715T' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the payout for which to show details. |
+| `fields` | `string` | No | Shows details for only the specified fields. |
+| `page` | `number` | No | A non-zero integer representing the page of the results. |
+| `page_size` | `number` | No | The maximum number of results to return at one time. Value is a non-negative, non-zero integer. If the user chooses pagination, the maximum page is `1000`. |
+| `total_required` | `boolean` | No | Indicates whether to show the total items and total pages count in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_items` | `number \| null` | No | The total number of items in the full result list. |
+| `total_pages` | `number \| null` | No | The total number of pages. |
+| `batch_header` | `object \| null` | No | The payout header that is returned in response to a payout header request. Shows details for an entire payout request. |
+| `items` | `object[] \| null` | No | An array of individual items. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/api/rest/responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="batch_header full type">
+
+```text
+{
+  payout_batch_id?: string | null,
+  batch_status?: string | null,
+  time_created?: string | null,
+  time_completed?: string | null,
+  time_closed?: string | null,
+  sender_batch_header?: {
+    sender_batch_id?: string | null,
+    recipient_type?: string | null,
+    email_subject?: string | null,
+    email_message?: string | null
+  } | null,
+  funding_source?: string | null,
+  amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  fees?: {
+    currency?: string | null,
+    value?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  payout_item_id?: string | null,
+  transaction_id?: string | null,
+  activity_id?: string | null,
+  transaction_status?: string | null,
+  payout_item_fee?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  payout_batch_id?: string | null,
+  payout_item?: {
+    recipient_type?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    note?: string | null,
+    receiver?: string | null,
+    sender_item_id?: string | null,
+    recipient_name?: {
+      prefix?: string | null,
+      given_name?: string | null,
+      surname?: string | null,
+      middle_name?: string | null,
+      suffix?: string | null,
+      alternate_full_name?: string | null,
+      full_name?: string | null
+    } | null,
+    recipient_wallet?: string | null,
+    purpose?: string | null
+  } | null,
+  currency_conversion?: {
+    from_amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    to_amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    exchange_rate?: string | null
+  } | null,
+  time_processed?: string | null,
+  errors?: {
+    name?: string | null,
+    message?: string | null,
+    debug_id?: string | null,
+    information_link?: string | null,
+    details?: {
+      field?: string | null,
+      value?: string | null,
+      location?: string | null,
+      issue?: string | null,
+      description?: string | null
+    }[] | null,
+    links?: {
+      href?: string | null,
+      rel?: string | null,
+      method?: string | null
+    }[] | null
+  } | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## items.cancel
+
+`payouts.items.cancel`
+
+Cancel unclaimed payout item
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.payouts.items.cancel({ payout_item_id: '8AELMXH8UB2P8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_item_id` | `string` | Yes | The ID of the payout item to cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_item_id` | `string \| null` | No | The ID for the payout item. Visible when you show details for a payout. |
+| `transaction_id` | `string \| null` | No | The PayPal-generated ID for the transaction. |
+| `activity_id` | `string \| null` | No | The unique PayPal-generated common ID that links the sender- and receiver-side transactions. Used for tracking. |
+| `transaction_status` | `string \| null` | No | The item transaction status.Note: For POST/v1/payments/payouts-item/&#123;payout_item_id&#125;/cancel, the only possible transaction_status value is RETURNED. |
+| `payout_item_fee` | `object \| null` | No | The currency and amount for a financial transaction, such as a balance or payment due. |
+| `payout_batch_id` | `string \| null` | No | The PayPal-generated ID for the payout batch. |
+| `sender_batch_id` | `string \| null` | No | A sender-specified ID. Tracks the payout in an accounting system. Should be unique within 30 days. |
+| `payout_item` | `object \| null` | No | The details for a sender-created payout to a single recipient. |
+| `currency_conversion` | `object \| null` | No | The currency conversion resource. |
+| `time_processed` | `string \| null` | No | The date and time when this item was last processed, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). |
+| `errors` | `object \| null` | No | The error details. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/api/rest/responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="payout_item_fee full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payout_item full type">
+
+```text
+{
+  recipient_type?: string | null,
+  amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  note?: string | null,
+  receiver?: string | null,
+  sender_item_id?: string | null,
+  recipient_name?: {
+    prefix?: string | null,
+    given_name?: string | null,
+    surname?: string | null,
+    middle_name?: string | null,
+    suffix?: string | null,
+    alternate_full_name?: string | null,
+    full_name?: string | null
+  } | null,
+  recipient_wallet?: string | null,
+  purpose?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_conversion full type">
+
+```text
+{
+  from_amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  to_amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  exchange_rate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  name?: string | null,
+  message?: string | null,
+  debug_id?: string | null,
+  information_link?: string | null,
+  details?: {
+    field?: string | null,
+    value?: string | null,
+    location?: string | null,
+    issue?: string | null,
+    description?: string | null
+  }[] | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## items.get
+
+`payouts.items.get`
+
+Show payout item details
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.payouts.items.get({ payout_item_id: '8AELMXH8UB2P8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_item_id` | `string` | Yes | The ID of the payout item to cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_item_id` | `string \| null` | No | The ID for the payout item. Visible when you show details for a payout. |
+| `transaction_id` | `string \| null` | No | The PayPal-generated ID for the transaction. |
+| `activity_id` | `string \| null` | No | The unique PayPal-generated common ID that links the sender- and receiver-side transactions. Used for tracking. |
+| `transaction_status` | `string \| null` | No | The item transaction status.Note: For POST/v1/payments/payouts-item/&#123;payout_item_id&#125;/cancel, the only possible transaction_status value is RETURNED. |
+| `payout_item_fee` | `object \| null` | No | The currency and amount for a financial transaction, such as a balance or payment due. |
+| `payout_batch_id` | `string \| null` | No | The PayPal-generated ID for the payout batch. |
+| `sender_batch_id` | `string \| null` | No | A sender-specified ID. Tracks the payout in an accounting system. Should be unique within 30 days. |
+| `payout_item` | `object \| null` | No | The details for a sender-created payout to a single recipient. |
+| `currency_conversion` | `object \| null` | No | The currency conversion resource. |
+| `time_processed` | `string \| null` | No | The date and time when this item was last processed, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). |
+| `errors` | `object \| null` | No | The error details. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/api/rest/responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="payout_item_fee full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payout_item full type">
+
+```text
+{
+  recipient_type?: string | null,
+  amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  note?: string | null,
+  receiver?: string | null,
+  sender_item_id?: string | null,
+  recipient_name?: {
+    prefix?: string | null,
+    given_name?: string | null,
+    surname?: string | null,
+    middle_name?: string | null,
+    suffix?: string | null,
+    alternate_full_name?: string | null,
+    full_name?: string | null
+  } | null,
+  recipient_wallet?: string | null,
+  purpose?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_conversion full type">
+
+```text
+{
+  from_amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  to_amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  exchange_rate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  name?: string | null,
+  message?: string | null,
+  debug_id?: string | null,
+  information_link?: string | null,
+  details?: {
+    field?: string | null,
+    value?: string | null,
+    location?: string | null,
+    issue?: string | null,
+    description?: string | null
+  }[] | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

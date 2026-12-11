@@ -1,0 +1,166 @@
+---
+title: "Dify API: Completions"
+sidebarTitle: "Completions"
+description: "Dify API reference for Completions: 2 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`completions.create`
+
+Sends a request to a text-generation app and returns the generated text. Available for Text Generator apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.completions.create({
+	inputs: {},
+	user: 'customer-10482',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | No | Files to attach to the request. For a local file, first upload it via [Upload File](https://docs.dify.ai/en/api-reference/files/upload-file), then reference the returned `id` as `upload_file_id` with `transfer_method: local_file`. |
+| `inputs` | `object` | Yes | Values for the app's input variables, keyed by variable name. The expected names and types come from the `user_input_form` field of [Get App Parameters](https://docs.dify.ai/en/api-reference/applications/get-app-parameters). When a file or file-list input is omitted or `null`, the app uses the default configured for that input. |
+| `query` | `string` | No | The text to process. Legacy field; newer apps pass this inside `inputs` instead. |
+| `response_mode` | `blocking` | No | Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy. |
+| `user` | `string` | Yes | End-user identifier, defined by your app and unique within it. Messages and files are visible only to requests carrying the same `user`. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(
+  {
+    transfer_method: remote_url,
+    url: string,
+    type: image | document | audio | video | custom
+  } | {
+    transfer_method: local_file,
+    upload_file_id: string,
+    type: image | document | audio | video | custom
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="inputs full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answer` | `string \| null` | No | Complete response content. |
+| `created_at` | `number \| null` | No | Message creation timestamp (Unix epoch seconds). |
+| `event` | `string \| null` | No | Event type, fixed as `message`. |
+| `id` | `string \| null` | No | Unique ID of this response event. |
+| `message_id` | `string \| null` | No | Unique message ID. Use this as the `message_id` parameter when calling feedback or suggested questions endpoints. |
+| `metadata` | `object \| null` | No | Metadata including usage and retriever resources. |
+| `mode` | `string \| null` | No | App mode, fixed as `completion`. |
+| `task_id` | `string \| null` | No | Task ID for request tracking and the [Stop Completion Message Generation](https://docs.dify.ai/en/api-reference/completion-messages/stop-completion-message-generation) API. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  retriever_resources?: {
+    content?: string | null,
+    created_at?: number | null,
+    data_source_type?: string | null,
+    dataset_id?: string | null,
+    dataset_name?: string | null,
+    doc_metadata?: {
+    } | null | null,
+    document_id?: string | null,
+    document_name?: string | null,
+    files?: {
+      extension?: string | null,
+      id?: string | null,
+      mime_type?: string | null,
+      name?: string | null,
+      size?: number | null,
+      source_url?: string | null
+    }[] | null | null,
+    hit_count?: number | null,
+    id?: string | null,
+    index_node_hash?: string | null,
+    message_id?: string | null,
+    position?: number | null,
+    score?: number | null,
+    segment_id?: string | null,
+    segment_position?: number | null,
+    summary?: string | null | null,
+    title?: string | null | null,
+    word_count?: number | null
+  }[] | null,
+  usage?: {
+    completion_price?: string | null,
+    completion_price_unit?: string | null,
+    completion_tokens?: number | null,
+    completion_unit_price?: string | null,
+    currency?: string | null,
+    latency?: number | null,
+    prompt_price?: string | null,
+    prompt_price_unit?: string | null,
+    prompt_tokens?: number | null,
+    prompt_unit_price?: string | null,
+    total_price?: string | null,
+    total_tokens?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`completions.stop`
+
+Stops a completion message generation task. Only supported in `streaming` mode: this plugin's own calls are blocking, so it stops a task a streaming client started. Available for Text Generator apps.
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.completions.stop({ task_id: 'c3800678-a077-43df-a102-53f23ed20b88', user: 'customer-10482' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Task ID, from the streaming events of [Send Completion Message](https://docs.dify.ai/en/api-reference/completion-messages/send-completion-message). |
+| `user` | `string` | Yes | End-user identifier, defined by your app and unique within it. Must match the `user` sent with the original message; if it differs, the stop silently does nothing and still returns success. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Operation result. Always `success`. |
+
+
+
+---
+

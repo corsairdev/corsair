@@ -1,0 +1,1290 @@
+---
+title: "Instantly API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Instantly API reference for Campaigns: 19 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`campaigns.activate`
+
+Start or resume a campaign. This SENDS REAL EMAIL to the campaign's leads from the connected accounts, on its schedule
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.campaigns.activate({ id: '01a181d1-c62c-745b-b842-870ce5b29862' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID (UUID) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  status?: number | null,
+  not_sending_status?: number | null,
+  campaign_schedule?: Record<string, any> | null,
+  sequences?: any[] | null,
+  email_list?: string[] | null,
+  email_tag_list?: string[] | null,
+  daily_limit?: number | null,
+  daily_max_leads?: number | null,
+  email_gap?: number | null,
+  random_wait_max?: number | null,
+  stop_on_reply?: boolean | null,
+  stop_on_auto_reply?: boolean | null,
+  stop_for_company?: boolean | null,
+  text_only?: boolean | null,
+  first_email_text_only?: boolean | null,
+  link_tracking?: boolean | null,
+  open_tracking?: boolean | null,
+  is_evergreen?: boolean | null,
+  pl_value?: number | null,
+  organization?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addVariables
+
+`campaigns.addVariables`
+
+Add custom variable names to a campaign, for use as `{{variable}}` in its copy
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.campaigns.addVariables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID |
+| `variables` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  pl_value?: number | null,
+  status?: number | null,
+  is_evergreen?: boolean | null,
+  campaign_schedule?: Record<string, any> | null,
+  sequences?: any[] | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  email_gap?: number | null,
+  random_wait_max?: number | null,
+  text_only?: boolean | null,
+  first_email_text_only?: boolean | null,
+  email_list?: string[] | null,
+  daily_limit?: number | null,
+  stop_on_reply?: boolean | null,
+  email_tag_list?: string[] | null,
+  link_tracking?: boolean | null,
+  open_tracking?: boolean | null,
+  stop_on_auto_reply?: boolean | null,
+  daily_max_leads?: number | null,
+  prioritize_new_leads?: boolean | null,
+  auto_variant_select?: Record<string, any> | null,
+  match_lead_esp?: boolean | null,
+  not_sending_status?: number | null,
+  stop_for_company?: boolean | null,
+  core_variables?: Record<string, any> | null,
+  custom_variables?: Record<string, any> | null,
+  insert_unsubscribe_header?: boolean | null,
+  allow_risky_contacts?: boolean | null,
+  disable_bounce_protect?: boolean | null,
+  limit_emails_per_company_override?: Record<string, any> | null,
+  cc_list?: string[] | null,
+  bcc_list?: string[] | null,
+  organization?: string | null,
+  owned_by?: string | null,
+  created_by?: string | null,
+  ai_sdr_id?: string | null,
+  provider_routing_rules?: any[] | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## countLaunched
+
+`campaigns.countLaunched`
+
+Count the campaigns ever launched in the workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.campaigns.countLaunched({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`campaigns.create`
+
+Create a campaign as a draft: schedule, one sequence of email steps with A/B variants, sending accounts, daily limit and stop rules (stop_on_reply, stop_for_company). Sends nothing until campaigns.activate
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.campaigns.create({
+  name: 'Northeast IT leads',
+  campaign_schedule: {
+    schedules: [{
+      name: 'Weekdays',
+      timing: { from: '09:00', to: '17:00' },
+      days: { '1': true, '2': true, '3': true, '4': true, '5': true },
+      timezone: 'America/Detroit',
+    }],
+  },
+  sequences: [{
+    steps: [
+      { delay: 3, variants: [{ subject: 'Quick question, {{firstName}}', body: 'Hi {{firstName}},<br/><br/>{{personalization}}' }] },
+      { delay: 0, variants: [{ subject: '', body: 'Following up, {{firstName}}.' }] },
+    ],
+  }],
+  email_list: ['sam@fieldkit-mail.com'],
+  daily_limit: 30,
+  stop_on_reply: true,
+  stop_for_company: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `campaign_schedule` | `object` | Yes | — |
+| `sequences` | `object[]` | No | Exactly one sequence holding every step: Instantly reads only the first element |
+| `email_list` | `string[]` | No | Sending account emails to rotate through |
+| `email_tag_list` | `string[]` | No | Account tag IDs whose accounts send for this campaign |
+| `daily_limit` | `number \| null` | No | Most emails the campaign sends per day |
+| `daily_max_leads` | `number \| null` | No | Most new leads contacted per day |
+| `email_gap` | `number \| null` | No | Minutes between emails |
+| `random_wait_max` | `number \| null` | No | Extra random wait, in minutes, up to this |
+| `stop_on_reply` | `boolean \| null` | No | Stop the sequence for a lead once they reply |
+| `stop_on_auto_reply` | `boolean \| null` | No | Also stop on auto-replies such as out-of-office |
+| `stop_for_company` | `boolean \| null` | No | Stop the sequence for every lead at the same company (domain) when one replies |
+| `text_only` | `boolean \| null` | No | Send every email as plain text |
+| `first_email_text_only` | `boolean \| null` | No | Send only the first email as plain text |
+| `link_tracking` | `boolean \| null` | No | — |
+| `open_tracking` | `boolean` | No | — |
+| `insert_unsubscribe_header` | `boolean \| null` | No | — |
+| `prioritize_new_leads` | `boolean \| null` | No | — |
+| `match_lead_esp` | `boolean \| null` | No | Send from accounts on the lead's email provider |
+| `allow_risky_contacts` | `boolean \| null` | No | — |
+| `disable_bounce_protect` | `boolean \| null` | No | — |
+| `is_evergreen` | `boolean \| null` | No | — |
+| `pl_value` | `number \| null` | No | Value of each positive lead |
+| `cc_list` | `string[]` | No | — |
+| `bcc_list` | `string[]` | No | — |
+| `auto_variant_select` | `object \| null` | No | Pick the winning A/B variant automatically by this metric |
+
+<AccordionGroup>
+<Accordion title="campaign_schedule full type">
+
+```text
+{
+  schedules: {
+    name: string,
+    timing: {
+      from: string,
+      to: string
+    },
+    days: {
+      0?: boolean,
+      1?: boolean,
+      2?: boolean,
+      3?: boolean,
+      4?: boolean,
+      5?: boolean,
+      6?: boolean
+    },
+    timezone: Etc/GMT+12 | Etc/GMT+11 | Etc/GMT+10 | America/Anchorage | America/Dawson | America/Creston | America/Chihuahua | America/Boise | America/Belize | America/Chicago | America/Bahia_Banderas | America/Regina | America/Bogota | America/Detroit | America/Indiana/Marengo | America/Caracas | America/Asuncion | America/Glace_Bay | America/Campo_Grande | America/Anguilla | America/Santiago | America/St_Johns | America/Sao_Paulo | America/Argentina/La_Rioja | America/Araguaina | America/Godthab | America/Montevideo | America/Bahia | America/Noronha | America/Scoresbysund | Atlantic/Cape_Verde | Africa/Casablanca | America/Danmarkshavn | Europe/Isle_of_Man | Atlantic/Canary | Africa/Abidjan | Arctic/Longyearbyen | Europe/Belgrade | Africa/Ceuta | Europe/Sarajevo | Africa/Algiers | Africa/Windhoek | Asia/Nicosia | Asia/Beirut | Africa/Cairo | Asia/Damascus | Europe/Bucharest | Africa/Blantyre | Europe/Helsinki | Europe/Istanbul | Asia/Jerusalem | Africa/Tripoli | Asia/Amman | Asia/Baghdad | Europe/Kaliningrad | Asia/Aden | Africa/Addis_Ababa | Europe/Kirov | Europe/Astrakhan | Asia/Tehran | Asia/Dubai | Asia/Baku | Indian/Mahe | Asia/Tbilisi | Asia/Yerevan | Asia/Kabul | Antarctica/Mawson | Asia/Yekaterinburg | Asia/Karachi | Asia/Kolkata | Asia/Colombo | Asia/Kathmandu | Antarctica/Vostok | Asia/Dhaka | Asia/Rangoon | Antarctica/Davis | Asia/Novokuznetsk | Asia/Hong_Kong | Asia/Krasnoyarsk | Asia/Brunei | Australia/Perth | Asia/Taipei | Asia/Choibalsan | Asia/Irkutsk | Asia/Dili | Asia/Pyongyang | Australia/Adelaide | Australia/Darwin | Australia/Brisbane | Australia/Melbourne | Antarctica/DumontDUrville | Australia/Currie | Asia/Chita | Antarctica/Macquarie | Asia/Sakhalin | Pacific/Auckland | Etc/GMT-12 | Pacific/Fiji | Asia/Anadyr | Asia/Kamchatka | Etc/GMT-13 | Pacific/Apia | America/New_York | US/Eastern | America/Indiana/Indianapolis | America/Kentucky/Louisville | US/Central | America/Denver | US/Mountain | America/Phoenix | US/Arizona | US/Alaska | Pacific/Honolulu | US/Hawaii | America/Mexico_City | America/Lima | America/Argentina/Buenos_Aires | Europe/London | Europe/Dublin | Europe/Lisbon | Europe/Paris | Europe/Berlin | Europe/Madrid | Europe/Rome | Europe/Amsterdam | Europe/Brussels | Europe/Vienna | Europe/Zurich | Europe/Stockholm | Europe/Oslo | Europe/Copenhagen | Europe/Prague | Europe/Warsaw | Europe/Budapest | Europe/Athens | Europe/Kyiv | Europe/Kiev | Europe/Riga | Europe/Sofia | Europe/Moscow | Asia/Riyadh | Asia/Qatar | Asia/Kuwait | Asia/Tel_Aviv | Africa/Nairobi | Africa/Lagos | Africa/Johannesburg | Asia/Calcutta | Asia/Yangon | Asia/Bangkok | Asia/Jakarta | Asia/Ho_Chi_Minh | Asia/Singapore | Asia/Kuala_Lumpur | Asia/Shanghai | Asia/Manila | Asia/Tokyo | Asia/Seoul | Australia/Sydney | Australia/Canberra | Australia/Hobart | UTC | Etc/UTC | GMT | Etc/GMT
+  }[],
+  start_date?: string | null,
+  end_date?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="sequences full type">
+
+```text
+{
+  steps: {
+    type: email,
+    delay: number,
+    delay_unit?: minutes | hours | days,
+    pre_delay?: number,
+    pre_delay_unit?: minutes | hours | days,
+    variants: {
+      subject: string,
+      body: string,
+      v_disabled?: boolean
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="auto_variant_select full type">
+
+```text
+{
+  trigger: reply_rate | click_rate | open_rate
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  status?: number | null,
+  not_sending_status?: number | null,
+  campaign_schedule?: Record<string, any> | null,
+  sequences?: any[] | null,
+  email_list?: string[] | null,
+  email_tag_list?: string[] | null,
+  daily_limit?: number | null,
+  daily_max_leads?: number | null,
+  email_gap?: number | null,
+  random_wait_max?: number | null,
+  stop_on_reply?: boolean | null,
+  stop_on_auto_reply?: boolean | null,
+  stop_for_company?: boolean | null,
+  text_only?: boolean | null,
+  first_email_text_only?: boolean | null,
+  link_tracking?: boolean | null,
+  open_tracking?: boolean | null,
+  is_evergreen?: boolean | null,
+  pl_value?: number | null,
+  organization?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createFromShared
+
+`campaigns.createFromShared`
+
+Create a campaign in this workspace from one shared with campaigns.share
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.campaigns.createFromShared({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  pl_value?: number | null,
+  status?: number | null,
+  is_evergreen?: boolean | null,
+  campaign_schedule?: Record<string, any> | null,
+  sequences?: any[] | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  email_gap?: number | null,
+  random_wait_max?: number | null,
+  text_only?: boolean | null,
+  first_email_text_only?: boolean | null,
+  email_list?: string[] | null,
+  daily_limit?: number | null,
+  stop_on_reply?: boolean | null,
+  email_tag_list?: string[] | null,
+  link_tracking?: boolean | null,
+  open_tracking?: boolean | null,
+  stop_on_auto_reply?: boolean | null,
+  daily_max_leads?: number | null,
+  prioritize_new_leads?: boolean | null,
+  auto_variant_select?: Record<string, any> | null,
+  match_lead_esp?: boolean | null,
+  not_sending_status?: number | null,
+  stop_for_company?: boolean | null,
+  core_variables?: Record<string, any> | null,
+  custom_variables?: Record<string, any> | null,
+  insert_unsubscribe_header?: boolean | null,
+  allow_risky_contacts?: boolean | null,
+  disable_bounce_protect?: boolean | null,
+  limit_emails_per_company_override?: Record<string, any> | null,
+  cc_list?: string[] | null,
+  bcc_list?: string[] | null,
+  organization?: string | null,
+  owned_by?: string | null,
+  created_by?: string | null,
+  ai_sdr_id?: string | null,
+  provider_routing_rules?: any[] | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+Delete a campaign permanently
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instantly.api.campaigns.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## duplicate
+
+`campaigns.duplicate`
+
+Copy a campaign into a new one, optionally with a new name
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.campaigns.duplicate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID |
+| `name` | `string` | No | Campaign new name (optional). If not provided, it will default to CAMPAIGN NAME (copy). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  pl_value?: number | null,
+  status?: number | null,
+  is_evergreen?: boolean | null,
+  campaign_schedule?: Record<string, any> | null,
+  sequences?: any[] | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  email_gap?: number | null,
+  random_wait_max?: number | null,
+  text_only?: boolean | null,
+  first_email_text_only?: boolean | null,
+  email_list?: string[] | null,
+  daily_limit?: number | null,
+  stop_on_reply?: boolean | null,
+  email_tag_list?: string[] | null,
+  link_tracking?: boolean | null,
+  open_tracking?: boolean | null,
+  stop_on_auto_reply?: boolean | null,
+  daily_max_leads?: number | null,
+  prioritize_new_leads?: boolean | null,
+  auto_variant_select?: Record<string, any> | null,
+  match_lead_esp?: boolean | null,
+  not_sending_status?: number | null,
+  stop_for_company?: boolean | null,
+  core_variables?: Record<string, any> | null,
+  custom_variables?: Record<string, any> | null,
+  insert_unsubscribe_header?: boolean | null,
+  allow_risky_contacts?: boolean | null,
+  disable_bounce_protect?: boolean | null,
+  limit_emails_per_company_override?: Record<string, any> | null,
+  cc_list?: string[] | null,
+  bcc_list?: string[] | null,
+  organization?: string | null,
+  owned_by?: string | null,
+  created_by?: string | null,
+  ai_sdr_id?: string | null,
+  provider_routing_rules?: any[] | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## export
+
+`campaigns.export`
+
+Export a campaign's settings and sequence as JSON; changes nothing
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.campaigns.export({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the campaign |
+| `name` | `string \| null` | No | Name of the campaign |
+| `pl_value` | `number \| null` | No | Value of every positive lead |
+| `status` | `number \| null` | No | Campaign Status; 0 Draft, 1 Active, 2 Paused, 3 Completed, 4 Running Subsequences, -99 Account Suspended, -1 Accounts Unhealthy, -2 Bounce Protect |
+| `is_evergreen` | `boolean \| null` | No | Whether the campaign is evergreen |
+| `campaign_schedule` | `Record<string, any> \| null` | No | Campaign schedule |
+| `sequences` | `any[] \| null` | No | — |
+| `timestamp_created` | `string \| null` | No | Timestamp when the campaign was created |
+| `timestamp_updated` | `string \| null` | No | Timestamp when the campaign was last updated |
+| `email_gap` | `number \| null` | No | The gap between emails in minutes |
+| `random_wait_max` | `number \| null` | No | The maximum random wait time in minutes |
+| `text_only` | `boolean \| null` | No | Whether the campaign is text only |
+| `first_email_text_only` | `boolean \| null` | No | Whether the campaign is send the first email as a text only |
+| `email_list` | `string[] \| null` | No | — |
+| `daily_limit` | `number \| null` | No | The daily limit for sending emails |
+| `stop_on_reply` | `boolean \| null` | No | Whether to stop the campaign on reply |
+| `email_tag_list` | `string[] \| null` | No | — |
+| `link_tracking` | `boolean \| null` | No | Whether to track links in emails |
+| `open_tracking` | `boolean \| null` | No | Whether to track opens in emails |
+| `stop_on_auto_reply` | `boolean \| null` | No | Whether to stop the campaign on auto reply |
+| `daily_max_leads` | `number \| null` | No | The daily maximum new leads to contact |
+| `prioritize_new_leads` | `boolean \| null` | No | Whether to prioritize new leads |
+| `auto_variant_select` | `Record<string, any> \| null` | No | Auto variant select settings |
+| `match_lead_esp` | `boolean \| null` | No | Whether to match leads by ESP |
+| `not_sending_status` | `number \| null` | No | Campaign not sending status; 1 Campaign is currently not within its sending schedule., 2 Campaign is currently waiting for a lead to process., 3 Campaign has reached its daily sending limit., 4 All sending accounts for this campa |
+| `stop_for_company` | `boolean \| null` | No | Whether to stop the campaign for the entire company(domain) when a lead replies |
+| `core_variables` | `Record<string, any> \| null` | No | Campaign core variables |
+| `custom_variables` | `Record<string, any> \| null` | No | Campaign custom variables |
+| `insert_unsubscribe_header` | `boolean \| null` | No | Whether to insert an unsubscribe header in emails |
+| `allow_risky_contacts` | `boolean \| null` | No | Whether to allow risky contacts |
+| `disable_bounce_protect` | `boolean \| null` | No | Whether to disable bounce protection |
+| `limit_emails_per_company_override` | `Record<string, any> \| null` | No | Overrides the workspace-wide limit emails per company setting for this campaign. |
+| `cc_list` | `string[] \| null` | No | — |
+| `bcc_list` | `string[] \| null` | No | — |
+| `organization` | `string \| null` | No | Organization ID |
+| `owned_by` | `string \| null` | No | Owner ID |
+| `created_by` | `string \| null` | No | ID of the user who created the campaign |
+| `ai_sdr_id` | `string \| null` | No | AI Sales Agent ID that created this campaign |
+| `provider_routing_rules` | `any[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Get one campaign with its schedule, sequence steps and settings
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.campaigns.get({ id: '01a181d1-c62c-745b-b842-870ce5b29862' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID (UUID) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `status` | `number \| null` | No | 0 Draft, 1 Active, 2 Paused, 3 Completed, 4 Running subsequences, -1 Accounts unhealthy, -2 Bounce protect, -99 Account suspended |
+| `not_sending_status` | `number \| null` | No | Why an active campaign is not sending: 1 outside its schedule, 2 waiting for a lead, 3 campaign daily limit hit, 4 every account at its daily limit, 99 error |
+| `campaign_schedule` | `Record<string, any> \| null` | No | — |
+| `sequences` | `any[] \| null` | No | — |
+| `email_list` | `string[] \| null` | No | — |
+| `email_tag_list` | `string[] \| null` | No | — |
+| `daily_limit` | `number \| null` | No | — |
+| `daily_max_leads` | `number \| null` | No | — |
+| `email_gap` | `number \| null` | No | — |
+| `random_wait_max` | `number \| null` | No | — |
+| `stop_on_reply` | `boolean \| null` | No | — |
+| `stop_on_auto_reply` | `boolean \| null` | No | — |
+| `stop_for_company` | `boolean \| null` | No | — |
+| `text_only` | `boolean \| null` | No | — |
+| `first_email_text_only` | `boolean \| null` | No | — |
+| `link_tracking` | `boolean \| null` | No | — |
+| `open_tracking` | `boolean \| null` | No | — |
+| `is_evergreen` | `boolean \| null` | No | — |
+| `pl_value` | `number \| null` | No | — |
+| `organization` | `string \| null` | No | — |
+| `timestamp_created` | `string \| null` | No | — |
+| `timestamp_updated` | `string \| null` | No | — |
+
+
+
+---
+
+## getAnalytics
+
+`campaigns.getAnalytics`
+
+Per-campaign totals: leads, contacted, sent, opens, replies, clicks, bounces, unsubscribes, completed and opportunities, for all campaigns or chosen ones, optionally in a date range
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.campaigns.getAnalytics({ id: '01a181d1-c62c-745b-b842-870ce5b29862', exclude_total_leads_count: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | One campaign; omit for all |
+| `ids` | `string[]` | No | Several campaigns |
+| `start_date` | `string` | No | YYYY-MM-DD (UTC midnight) or an ISO 8601 timestamp |
+| `end_date` | `string` | No | YYYY-MM-DD (UTC midnight) or an ISO 8601 timestamp |
+| `exclude_total_leads_count` | `boolean` | No | Skip leads_count, which makes the call much faster |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  campaign_id: string,
+  campaign_name?: string | null,
+  campaign_status?: number | null,
+  campaign_is_evergreen?: boolean | null,
+  leads_count?: number | null,
+  contacted_count?: number | null,
+  new_leads_contacted_count?: number | null,
+  emails_sent_count?: number | null,
+  open_count?: number | null,
+  open_count_unique?: number | null,
+  reply_count?: number | null,
+  reply_count_unique?: number | null,
+  reply_count_automatic?: number | null,
+  link_click_count?: number | null,
+  link_click_count_unique?: number | null,
+  bounced_count?: number | null,
+  unsubscribed_count?: number | null,
+  completed_count?: number | null,
+  total_opportunities?: number | null,
+  total_opportunity_value?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAnalyticsOverview
+
+`campaigns.getAnalyticsOverview`
+
+Combined totals across one, several or all campaigns: sent, opens, replies, clicks, bounces, interested, meetings booked and closed
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.campaigns.getAnalyticsOverview({ start_date: '2026-10-01', end_date: '2026-10-28' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | One campaign; omit for all |
+| `ids` | `string[]` | No | — |
+| `start_date` | `string` | No | YYYY-MM-DD (UTC midnight) or an ISO 8601 timestamp |
+| `end_date` | `string` | No | YYYY-MM-DD (UTC midnight) or an ISO 8601 timestamp |
+| `campaign_status` | `-99 \| -2 \| -1 \| 0 \| 1 \| 2 \| 3 \| 4` | No | 0 Draft, 1 Active, 2 Paused, 3 Completed, 4 Running subsequences, -1 Accounts unhealthy, -2 Bounce protect, -99 Account suspended |
+| `expand_crm_events` | `boolean` | No | Count every interest status change, not only the first per lead |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails_sent_count` | `number \| null` | No | — |
+| `contacted_count` | `number \| null` | No | — |
+| `new_leads_contacted_count` | `number \| null` | No | — |
+| `open_count` | `number \| null` | No | — |
+| `open_count_unique` | `number \| null` | No | — |
+| `reply_count` | `number \| null` | No | — |
+| `reply_count_unique` | `number \| null` | No | — |
+| `reply_count_automatic` | `number \| null` | No | — |
+| `link_click_count` | `number \| null` | No | — |
+| `link_click_count_unique` | `number \| null` | No | — |
+| `bounced_count` | `number \| null` | No | — |
+| `unsubscribed_count` | `number \| null` | No | — |
+| `completed_count` | `number \| null` | No | — |
+| `total_opportunities` | `number \| null` | No | — |
+| `total_opportunity_value` | `number \| null` | No | — |
+| `total_interested` | `number \| null` | No | — |
+| `total_meeting_booked` | `number \| null` | No | — |
+| `total_meeting_completed` | `number \| null` | No | — |
+| `total_closed` | `number \| null` | No | — |
+
+
+
+---
+
+## getDailyAnalytics
+
+`campaigns.getDailyAnalytics`
+
+Per-day sent, opens, replies and clicks for one campaign or all, optionally in a date range
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.campaigns.getDailyAnalytics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | No | Campaign ID (optional). Leave this field empty to get the analytics for all campaigns |
+| `start_date` | `string` | No | Start of the analytics range. Accepts a date-only value (`YYYY-MM-DD`) or a full ISO 8601 timestamp. Date-only values are interpreted as UTC midnight — e.g. `2026-04-07` is treated as `2026-04-07T00:00:00.000Z`. |
+| `end_date` | `string` | No | End of the analytics range. Accepts a date-only value (`YYYY-MM-DD`) or a full ISO 8601 timestamp. Date-only values are interpreted as UTC midnight — e.g. `2026-04-07` is treated as `2026-04-07T00:00:00.000Z`. |
+| `campaign_status` | `-99 \| -1 \| -2 \| 0 \| 1 \| 2 \| 3 \| 4` | No | Filter by campaign status (only the analytics for the campaigns with the specified status will be returned); 0 Draft, 1 Active, 2 Paused, 3 Completed, 4 Running Subsequences, -99 Account Suspended, -1 Accounts Unhealthy, -2 Bounce Protect |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | null,
+  sent?: number | null,
+  contacted?: number | null,
+  new_leads_contacted?: number | null,
+  opened?: number | null,
+  unique_opened?: number | null,
+  replies?: number | null,
+  unique_replies?: number | null,
+  replies_automatic?: number | null,
+  unique_replies_automatic?: number | null,
+  clicks?: number | null,
+  unique_clicks?: number | null,
+  opportunities?: number | null,
+  unique_opportunities?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSendingStatus
+
+`campaigns.getSendingStatus`
+
+Explain why a campaign is not sending, or sending slower than expected
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.campaigns.getSendingStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID |
+| `with_ai_summary` | `boolean` | No | Include AI-generated summary |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `diagnostics` | `Record<string, any> \| null` | No | Raw sending status data. Some fields may be missing when campaign is out of schedule. |
+| `summary` | `Record<string, any> \| null` | No | Human-readable summary of the sending status |
+
+
+
+---
+
+## getStepAnalytics
+
+`campaigns.getStepAnalytics`
+
+Sent, opens, replies and clicks per sequence step and A/B variant, for one campaign or all
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.campaigns.getStepAnalytics({ campaign_id: '01a181d1-c62c-745b-b842-870ce5b29862', include_opportunities_count: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | No | One campaign; omit for all |
+| `start_date` | `string` | No | YYYY-MM-DD (UTC midnight) or an ISO 8601 timestamp |
+| `end_date` | `string` | No | YYYY-MM-DD (UTC midnight) or an ISO 8601 timestamp |
+| `include_opportunities_count` | `boolean` | No | Add opportunities, meetings_booked and won per step |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  step?: string | number | null,
+  variant?: string | number | null,
+  sent?: number | null,
+  opened?: number | null,
+  unique_opened?: number | null,
+  replies?: number | null,
+  unique_replies?: number | null,
+  replies_automatic?: number | null,
+  clicks?: number | null,
+  unique_clicks?: number | null,
+  opportunities?: number | null,
+  unique_opportunities?: number | null,
+  meetings_booked?: number | null,
+  won?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`campaigns.list`
+
+List campaigns with status, schedule, sending accounts and daily limit; filter by name, status or tag
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.campaigns.list({ status: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Items per page, 1 to 100 |
+| `starting_after` | `string` | No | Cursor: `next_starting_after` from the previous page |
+| `search` | `string` | No | Match campaign names |
+| `status` | `-99 \| -2 \| -1 \| 0 \| 1 \| 2 \| 3 \| 4` | No | 0 Draft, 1 Active, 2 Paused, 3 Completed, 4 Running subsequences, -1 Accounts unhealthy, -2 Bounce protect, -99 Account suspended |
+| `tag_ids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  status?: number | null,
+  not_sending_status?: number | null,
+  campaign_schedule?: Record<string, any> | null,
+  sequences?: any[] | null,
+  email_list?: string[] | null,
+  email_tag_list?: string[] | null,
+  daily_limit?: number | null,
+  daily_max_leads?: number | null,
+  email_gap?: number | null,
+  random_wait_max?: number | null,
+  stop_on_reply?: boolean | null,
+  stop_on_auto_reply?: boolean | null,
+  stop_for_company?: boolean | null,
+  text_only?: boolean | null,
+  first_email_text_only?: boolean | null,
+  link_tracking?: boolean | null,
+  open_tracking?: boolean | null,
+  is_evergreen?: boolean | null,
+  pl_value?: number | null,
+  organization?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`campaigns.pause`
+
+Pause a campaign: it stops sending until activated again
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.campaigns.pause({ id: '01a181d1-c62c-745b-b842-870ce5b29862' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID (UUID) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  status?: number | null,
+  not_sending_status?: number | null,
+  campaign_schedule?: Record<string, any> | null,
+  sequences?: any[] | null,
+  email_list?: string[] | null,
+  email_tag_list?: string[] | null,
+  daily_limit?: number | null,
+  daily_max_leads?: number | null,
+  email_gap?: number | null,
+  random_wait_max?: number | null,
+  stop_on_reply?: boolean | null,
+  stop_on_auto_reply?: boolean | null,
+  stop_for_company?: boolean | null,
+  text_only?: boolean | null,
+  first_email_text_only?: boolean | null,
+  link_tracking?: boolean | null,
+  open_tracking?: boolean | null,
+  is_evergreen?: boolean | null,
+  pl_value?: number | null,
+  organization?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchByLead
+
+`campaigns.searchByLead`
+
+Find the campaigns a lead is in, by their email address
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.campaigns.searchByLead({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search by lead email |
+| `sort_column` | `string` | No | Sort campaigns by column name |
+| `sort_order` | `string` | No | Sort direction |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  pl_value?: number | null,
+  status?: number | null,
+  is_evergreen?: boolean | null,
+  campaign_schedule?: Record<string, any> | null,
+  sequences?: any[] | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  email_gap?: number | null,
+  random_wait_max?: number | null,
+  text_only?: boolean | null,
+  first_email_text_only?: boolean | null,
+  email_list?: string[] | null,
+  daily_limit?: number | null,
+  stop_on_reply?: boolean | null,
+  email_tag_list?: string[] | null,
+  link_tracking?: boolean | null,
+  open_tracking?: boolean | null,
+  stop_on_auto_reply?: boolean | null,
+  daily_max_leads?: number | null,
+  prioritize_new_leads?: boolean | null,
+  auto_variant_select?: Record<string, any> | null,
+  match_lead_esp?: boolean | null,
+  not_sending_status?: number | null,
+  stop_for_company?: boolean | null,
+  core_variables?: Record<string, any> | null,
+  custom_variables?: Record<string, any> | null,
+  insert_unsubscribe_header?: boolean | null,
+  allow_risky_contacts?: boolean | null,
+  disable_bounce_protect?: boolean | null,
+  limit_emails_per_company_override?: Record<string, any> | null,
+  cc_list?: string[] | null,
+  bcc_list?: string[] | null,
+  organization?: string | null,
+  owned_by?: string | null,
+  created_by?: string | null,
+  ai_sdr_id?: string | null,
+  provider_routing_rules?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## share
+
+`campaigns.share`
+
+Share a campaign for 7 days so other Instantly users can copy it with campaigns.createFromShared
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.campaigns.share({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Change a campaign's name, schedule, sequence steps, sending accounts, daily limit or stop rules; only the fields passed change
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.campaigns.update({ id: '01a181d1-c62c-745b-b842-870ce5b29862', daily_limit: 50, stop_on_auto_reply: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID (UUID) |
+| `name` | `string` | No | — |
+| `campaign_schedule` | `object` | No | — |
+| `sequences` | `object[]` | No | Exactly one sequence holding every step: Instantly reads only the first element |
+| `email_list` | `string[]` | No | Sending account emails to rotate through |
+| `email_tag_list` | `string[]` | No | Account tag IDs whose accounts send for this campaign |
+| `daily_limit` | `number \| null` | No | Most emails the campaign sends per day |
+| `daily_max_leads` | `number \| null` | No | Most new leads contacted per day |
+| `email_gap` | `number \| null` | No | Minutes between emails |
+| `random_wait_max` | `number \| null` | No | Extra random wait, in minutes, up to this |
+| `stop_on_reply` | `boolean \| null` | No | Stop the sequence for a lead once they reply |
+| `stop_on_auto_reply` | `boolean \| null` | No | Also stop on auto-replies such as out-of-office |
+| `stop_for_company` | `boolean \| null` | No | Stop the sequence for every lead at the same company (domain) when one replies |
+| `text_only` | `boolean \| null` | No | Send every email as plain text |
+| `first_email_text_only` | `boolean \| null` | No | Send only the first email as plain text |
+| `link_tracking` | `boolean \| null` | No | — |
+| `open_tracking` | `boolean` | No | — |
+| `insert_unsubscribe_header` | `boolean \| null` | No | — |
+| `prioritize_new_leads` | `boolean \| null` | No | — |
+| `match_lead_esp` | `boolean \| null` | No | Send from accounts on the lead's email provider |
+| `allow_risky_contacts` | `boolean \| null` | No | — |
+| `disable_bounce_protect` | `boolean \| null` | No | — |
+| `is_evergreen` | `boolean \| null` | No | — |
+| `pl_value` | `number \| null` | No | Value of each positive lead |
+| `cc_list` | `string[]` | No | — |
+| `bcc_list` | `string[]` | No | — |
+| `auto_variant_select` | `object \| null` | No | Pick the winning A/B variant automatically by this metric |
+
+<AccordionGroup>
+<Accordion title="campaign_schedule full type">
+
+```text
+{
+  schedules: {
+    name: string,
+    timing: {
+      from: string,
+      to: string
+    },
+    days: {
+      0?: boolean,
+      1?: boolean,
+      2?: boolean,
+      3?: boolean,
+      4?: boolean,
+      5?: boolean,
+      6?: boolean
+    },
+    timezone: Etc/GMT+12 | Etc/GMT+11 | Etc/GMT+10 | America/Anchorage | America/Dawson | America/Creston | America/Chihuahua | America/Boise | America/Belize | America/Chicago | America/Bahia_Banderas | America/Regina | America/Bogota | America/Detroit | America/Indiana/Marengo | America/Caracas | America/Asuncion | America/Glace_Bay | America/Campo_Grande | America/Anguilla | America/Santiago | America/St_Johns | America/Sao_Paulo | America/Argentina/La_Rioja | America/Araguaina | America/Godthab | America/Montevideo | America/Bahia | America/Noronha | America/Scoresbysund | Atlantic/Cape_Verde | Africa/Casablanca | America/Danmarkshavn | Europe/Isle_of_Man | Atlantic/Canary | Africa/Abidjan | Arctic/Longyearbyen | Europe/Belgrade | Africa/Ceuta | Europe/Sarajevo | Africa/Algiers | Africa/Windhoek | Asia/Nicosia | Asia/Beirut | Africa/Cairo | Asia/Damascus | Europe/Bucharest | Africa/Blantyre | Europe/Helsinki | Europe/Istanbul | Asia/Jerusalem | Africa/Tripoli | Asia/Amman | Asia/Baghdad | Europe/Kaliningrad | Asia/Aden | Africa/Addis_Ababa | Europe/Kirov | Europe/Astrakhan | Asia/Tehran | Asia/Dubai | Asia/Baku | Indian/Mahe | Asia/Tbilisi | Asia/Yerevan | Asia/Kabul | Antarctica/Mawson | Asia/Yekaterinburg | Asia/Karachi | Asia/Kolkata | Asia/Colombo | Asia/Kathmandu | Antarctica/Vostok | Asia/Dhaka | Asia/Rangoon | Antarctica/Davis | Asia/Novokuznetsk | Asia/Hong_Kong | Asia/Krasnoyarsk | Asia/Brunei | Australia/Perth | Asia/Taipei | Asia/Choibalsan | Asia/Irkutsk | Asia/Dili | Asia/Pyongyang | Australia/Adelaide | Australia/Darwin | Australia/Brisbane | Australia/Melbourne | Antarctica/DumontDUrville | Australia/Currie | Asia/Chita | Antarctica/Macquarie | Asia/Sakhalin | Pacific/Auckland | Etc/GMT-12 | Pacific/Fiji | Asia/Anadyr | Asia/Kamchatka | Etc/GMT-13 | Pacific/Apia | America/New_York | US/Eastern | America/Indiana/Indianapolis | America/Kentucky/Louisville | US/Central | America/Denver | US/Mountain | America/Phoenix | US/Arizona | US/Alaska | Pacific/Honolulu | US/Hawaii | America/Mexico_City | America/Lima | America/Argentina/Buenos_Aires | Europe/London | Europe/Dublin | Europe/Lisbon | Europe/Paris | Europe/Berlin | Europe/Madrid | Europe/Rome | Europe/Amsterdam | Europe/Brussels | Europe/Vienna | Europe/Zurich | Europe/Stockholm | Europe/Oslo | Europe/Copenhagen | Europe/Prague | Europe/Warsaw | Europe/Budapest | Europe/Athens | Europe/Kyiv | Europe/Kiev | Europe/Riga | Europe/Sofia | Europe/Moscow | Asia/Riyadh | Asia/Qatar | Asia/Kuwait | Asia/Tel_Aviv | Africa/Nairobi | Africa/Lagos | Africa/Johannesburg | Asia/Calcutta | Asia/Yangon | Asia/Bangkok | Asia/Jakarta | Asia/Ho_Chi_Minh | Asia/Singapore | Asia/Kuala_Lumpur | Asia/Shanghai | Asia/Manila | Asia/Tokyo | Asia/Seoul | Australia/Sydney | Australia/Canberra | Australia/Hobart | UTC | Etc/UTC | GMT | Etc/GMT
+  }[],
+  start_date?: string | null,
+  end_date?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="sequences full type">
+
+```text
+{
+  steps: {
+    type: email,
+    delay: number,
+    delay_unit?: minutes | hours | days,
+    pre_delay?: number,
+    pre_delay_unit?: minutes | hours | days,
+    variants: {
+      subject: string,
+      body: string,
+      v_disabled?: boolean
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="auto_variant_select full type">
+
+```text
+{
+  trigger: reply_rate | click_rate | open_rate
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  status?: number | null,
+  not_sending_status?: number | null,
+  campaign_schedule?: Record<string, any> | null,
+  sequences?: any[] | null,
+  email_list?: string[] | null,
+  email_tag_list?: string[] | null,
+  daily_limit?: number | null,
+  daily_max_leads?: number | null,
+  email_gap?: number | null,
+  random_wait_max?: number | null,
+  stop_on_reply?: boolean | null,
+  stop_on_auto_reply?: boolean | null,
+  stop_for_company?: boolean | null,
+  text_only?: boolean | null,
+  first_email_text_only?: boolean | null,
+  link_tracking?: boolean | null,
+  open_tracking?: boolean | null,
+  is_evergreen?: boolean | null,
+  pl_value?: number | null,
+  organization?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,390 @@
+---
+title: "Crustdata API: Jobs"
+sidebarTitle: "Jobs"
+description: "Crustdata API reference for Jobs: 3 `crustdata.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crustdata API reference](/plugins/crustdata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autocomplete
+
+`jobs.autocomplete`
+
+Autocomplete values for a job search field.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.jobs.autocomplete({ field: 'title', query: 'software engineer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string` | Yes | The `/job/search` field whose values to autocomplete. Accepts the same names used in `/job/search` filters, plus their short aliases. Common values: `title`, `category`, `company.name`, `company.industries`, `location.country`, `location.city`, `location.state`. Full set of supported fields: `category`, `city`, `company.basic_info.industries`, `company.basic_info.name`, `company.basic_info.primary_domain`, `company.funding.investors`, `company.funding.last_round_type`, `company.headcount.largest_country`, `company.headcount.range`, `company.industries`, `company.locations.city`, `company.locations.country`, `company.locations.state`, `company.name`, `company.revenue.acquisition_status`, `company.revenue.public_markets.fiscal_year_end`, `company.revenue.public_markets.stock_symbols`, `continent`, `country`, `country_code`, `district`, `fiscal_year_end`, `job_category`, `job_details.category`, `job_details.title`, `job_details.workplace_type`, `job_title`, `location`, `location.city`, `location.country`, `location.district`, `location.raw`, `location.state`, `locations.city`, `locations.country`, `locations.district`, `locations.location`, `locations.state`, `state`, `technographics.technologies.category`, `technographics.technologies.name`, `technology`, `technology_category`, `title`, `workplace_type`. |
+| `query` | `string` | Yes | Partial text to match against the field's values. May be an empty string to return top values. |
+| `limit` | `number` | No | Maximum number of suggestions to return. Must be between 1 and 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suggestions` | `object[] \| null` | No | Matching values for the requested field, ordered by relevance. Empty when nothing matches. |
+
+<AccordionGroup>
+<Accordion title="suggestions full type">
+
+```text
+{
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`jobs.search`
+
+Search the indexed job dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.jobs.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | Search filter conditions. Can be a single condition or a nested group combined with AND/OR logic. Only indexed fields are filterable — see `SearchCondition.field` for the full list. |
+| `cursor` | `string` | No | Opaque pagination cursor returned in a prior response's `next_cursor` field. Pass this to fetch the next page of results with the same filter, sort, and field selection. |
+| `limit` | `number` | No | Maximum number of job listings to return per page. Set to 0 when you only want aggregations. |
+| `sorts` | `object[]` | No | Sort specifications for ordering results. Sorts are applied in order. |
+| `fields` | `string[]` | No | Fields to return in each job listing. Use dot-notation for nested fields (e.g., "job_details.title", "company.basic_info.name"). If omitted, all available fields are returned. Valid top-level groups: `crustdata_job_id`, `job_details`, `company`, `location`, `content`, `metadata`. Nested fields are supported (e.g., `company.basic_info`, `company.headcount`, `company.funding`). |
+| `aggregations` | `object[]` | No | Aggregation queries to run alongside the search. Set `limit: 0` if you want only aggregation results and no job rows. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  type: = | != | < | =< |> | => | in | not_in | is_null | is_not_null | (.) | [
+    .
+  ] | geo_distance | geo_exclude | geo_polygon | has_all,
+  value?: string | null | number | number | boolean | (string | number | number)[] | {
+    location?: string,
+    lat_lng?: number[],
+    distance: number,
+    unit?: km | mi | miles | m | meters | ft | feet
+  } | {
+    points: number[][]
+  }
+} | {
+  op: and | or | all_of,
+  conditions: (
+    {
+      field: string,
+      type: = | != | < | =< |> | => | in | not_in | is_null | is_not_null | (.) | [
+        .
+      ] | geo_distance | geo_exclude | geo_polygon | has_all,
+      value?: string | null | number | number | boolean | (string | number | number)[] | {
+        location?: string,
+        lat_lng?: number[],
+        distance: number,
+        unit?: km | mi | miles | m | meters | ft | feet
+      } | {
+        points: number[][]
+      }
+    } | {
+      op: and | or,
+      conditions: {
+      }[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  field: crustdata_job_id | metadata.date_added | metadata.date_updated | company.headcount.total | company.followers.count | company.revenue.estimated.lower_bound_usd | company.funding.last_fundraise_date | company.funding.num_funding_rounds | relevance,
+  order: asc | desc
+}[]
+```
+</Accordion>
+
+<Accordion title="aggregations full type">
+
+```text
+{
+  type: count | group_by,
+  field?: string | null,
+  agg?: string | null,
+  size?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_listings` | `object[] \| null` | No | Job listings matching the search criteria for the current page. Empty when `limit` is 0 or when an aggregation-only query is made. |
+| `next_cursor` | `string \| null \| null` | No | Opaque cursor for fetching the next page of results. Pass this value as `cursor` in the next request. `null` when there are no more pages. |
+| `total_count` | `number \| null \| null` | No | Total number of job listings matching the query across all pages. |
+| `aggregations` | `object[] \| null` | No | Aggregation results, present only when the request included an `aggregations` array. |
+
+<AccordionGroup>
+<Accordion title="job_listings full type">
+
+```text
+{
+  crustdata_job_id?: number | null,
+  job_details?: {
+    job_id?: number | null | null,
+    title?: string | null | null,
+    category?: string | null | null,
+    workplace_type?: string | null | null,
+    url?: string | null | null,
+    reposted_job?: boolean | null | null,
+    number_of_openings?: number | null | null,
+    source?: string | null | null,
+    employment_type?: string | null | null
+  } | null,
+  company?: {
+    basic_info?: {
+      crustdata_company_id?: number | null | null,
+      name?: string | null | null,
+      primary_domain?: string | null | null,
+      website?: string | null | null,
+      professional_network_id?: string | null | null,
+      industries?: string[] | null | null
+    } | null,
+    locations?: {
+      country?: string | null | null,
+      state?: string | null | null,
+      city?: string | null | null,
+      street_address?: string | null | null
+    } | null,
+    headcount?: {
+      total?: number | null | null,
+      range?: string | null | null,
+      largest_headcount_country?: string | null | null
+    } | null,
+    followers?: {
+      count?: number | null | null
+    } | null,
+    revenue?: {
+      estimated?: {
+        lower_bound_usd?: number | null | null,
+        upper_bound_usd?: number | null | null
+      } | null,
+      public_markets?: {
+        stock_symbols?: string[] | null | null,
+        fiscal_year_end?: string | null | null
+      } | null | null,
+      acquisition_status?: string | null | null
+    } | null,
+    funding?: {
+      total_investment_usd?: number | null | null,
+      valuation_usd?: number | null | null,
+      last_fundraise_date?: string | null | null,
+      last_round_type?: string | null | null,
+      num_funding_rounds?: number | null | null,
+      investors?: string[] | null | null
+    } | null,
+    competitors?: {
+      websites?: string[] | null | null
+    } | null
+  } | null,
+  location?: {
+    raw?: string | null | null,
+    city?: string | null | null,
+    district?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null,
+    pincode?: string | null | null
+  } | null,
+  content?: {
+    description?: string | null | null
+  } | null,
+  metadata?: {
+    date_added?: string | null | null,
+    date_updated?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="aggregations full type">
+
+```text
+{
+  type?: string | null,
+  field?: string | null | null,
+  value?: number | null | null,
+  buckets?: {
+    key?: string | number | number | null,
+    count?: number | null,
+    metadata?: {
+      company_name?: string | null | null,
+      company_id?: number | null | null,
+      company_website_domain?: string | null | null,
+      linkedin_id?: string | null | null
+    } | null | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchLive
+
+`jobs.searchLive`
+
+Fetch job listings in real time for a given company.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.jobs.searchLive({ crustdata_company_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crustdata_company_id` | `number` | Yes | Crustdata internal company identifier to fetch live job listings for. Use `POST /company/identify` if you only have a domain, name, or profile URL. |
+| `limit` | `number` | No | Maximum number of job listings to return. The live endpoint caps at 100 per call. |
+| `sorts` | `object[]` | No | Sort criteria applied to the returned job listings. Only date fields are sortable on this endpoint. Allowed fields: `metadata.date_added`, `metadata.date_updated`. |
+| `fields` | `string[]` | No | Fields to return in each job listing. Use dot-notation for nested fields (e.g., "job_details.title", "company.basic_info.name"). If omitted, all available fields are returned. |
+
+<AccordionGroup>
+<Accordion title="sorts full type">
+
+```text
+{
+  field: crustdata_job_id | metadata.date_added | metadata.date_updated | company.headcount.total | company.followers.count | company.revenue.estimated.lower_bound_usd | company.funding.last_fundraise_date | company.funding.num_funding_rounds | relevance,
+  order: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_listings` | `object[] \| null` | No | Job listings fetched in real time for the requested company. |
+| `total_count` | `number \| null` | No | Number of job listings returned in this response. |
+
+<AccordionGroup>
+<Accordion title="job_listings full type">
+
+```text
+{
+  crustdata_job_id?: number | null,
+  job_details?: {
+    job_id?: number | null | null,
+    title?: string | null | null,
+    category?: string | null | null,
+    workplace_type?: string | null | null,
+    url?: string | null | null,
+    reposted_job?: boolean | null | null,
+    number_of_openings?: number | null | null,
+    source?: string | null | null,
+    employment_type?: string | null | null
+  } | null,
+  company?: {
+    basic_info?: {
+      crustdata_company_id?: number | null | null,
+      name?: string | null | null,
+      primary_domain?: string | null | null,
+      website?: string | null | null,
+      professional_network_id?: string | null | null,
+      industries?: string[] | null | null
+    } | null,
+    locations?: {
+      country?: string | null | null,
+      state?: string | null | null,
+      city?: string | null | null,
+      street_address?: string | null | null
+    } | null,
+    headcount?: {
+      total?: number | null | null,
+      range?: string | null | null,
+      largest_headcount_country?: string | null | null
+    } | null,
+    followers?: {
+      count?: number | null | null
+    } | null,
+    revenue?: {
+      estimated?: {
+        lower_bound_usd?: number | null | null,
+        upper_bound_usd?: number | null | null
+      } | null,
+      public_markets?: {
+        stock_symbols?: string[] | null | null,
+        fiscal_year_end?: string | null | null
+      } | null | null,
+      acquisition_status?: string | null | null
+    } | null,
+    funding?: {
+      total_investment_usd?: number | null | null,
+      valuation_usd?: number | null | null,
+      last_fundraise_date?: string | null | null,
+      last_round_type?: string | null | null,
+      num_funding_rounds?: number | null | null,
+      investors?: string[] | null | null
+    } | null,
+    competitors?: {
+      websites?: string[] | null | null
+    } | null
+  } | null,
+  location?: {
+    raw?: string | null | null,
+    city?: string | null | null,
+    district?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null,
+    pincode?: string | null | null
+  } | null,
+  content?: {
+    description?: string | null | null
+  } | null,
+  metadata?: {
+    date_added?: string | null | null,
+    date_updated?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

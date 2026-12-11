@@ -1,0 +1,806 @@
+---
+title: "Microsoft Entra ID API: Users"
+sidebarTitle: "Users"
+description: "Microsoft Entra ID API reference for Users: 8 `microsoftentraid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Entra ID API reference](/plugins/microsoftentraid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Create User in Microsoft Entra ID using the documented API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftentraid.api.users.create({
+	accountEnabled: true,
+	displayName: 'Operations',
+	mailNickname: 'operations',
+	passwordProfile: {},
+	userPrincipalName: 'operator@contoso.onmicrosoft.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountEnabled` | `boolean \| null` | Yes | true if the account is enabled; otherwise, false. This property is required when a user is created. Requires $select to retrieve. Supports $filter (eq, ne, not, and in). This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `businessPhones` | `string[]` | No | The telephone numbers for the user. NOTE: Although it's a string collection, only one number can be set for this property. Read-only for users synced from the on-premises directory. Returned by default. Supports $filter (eq, not, ge, le, startsWith). This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `city` | `string \| null` | No | The city where the user is located. Maximum length is 128 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `companyName` | `string \| null` | No | The name of the company that the user is associated with. This property can be useful for describing the company that a guest comes from. The maximum length is 64 characters.Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `country` | `string \| null` | No | The country or region where the user is located; for example, US or UK. Maximum length is 128 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `department` | `string \| null` | No | The name of the department in which the user works. Maximum length is 64 characters. Requires $select to retrieve. Supports $filter (eq, ne, not , ge, le, in, and eq on null values). |
+| `displayName` | `string \| null` | Yes | The name displayed in the address book for the user. This value is usually the combination of the user's first name, middle initial, and family name. This property is required when a user is created and it can't be cleared during updates. Maximum length is 256 characters. Returned by default. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values), $orderby, and $search. |
+| `employeeId` | `string \| null` | No | The employee identifier assigned to the user by the organization. The maximum length is 16 characters. Requires $select to retrieve. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values). |
+| `givenName` | `string \| null` | No | The given name (first name) of the user. Maximum length is 64 characters. Returned by default. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values). |
+| `jobTitle` | `string \| null` | No | The user's job title. Maximum length is 128 characters. Returned by default. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values). |
+| `mailNickname` | `string \| null` | Yes | The mail alias for the user. This property must be specified when a user is created. Maximum length is 64 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `mobilePhone` | `string \| null` | No | The primary cellular telephone number for the user. Read-only for users synced from the on-premises directory. Maximum length is 64 characters. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values) and $search. This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `officeLocation` | `string \| null` | No | The office location in the user's place of business. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `passwordProfile` | `object \| null` | Yes | Specifies the password profile for the user. The profile contains the user's password. This property is required when a user is created. The password in the profile must satisfy minimum requirements as specified by the passwordPolicies property. By default, a strong password is required. Requires $select to retrieve. Supports $filter (eq, ne, not, in, and eq on null values). To update this property: User-PasswordProfile.ReadWrite.All is the least privileged permission to update this property. In delegated scenarios, the User Administrator Microsoft Entra role is the least privileged admin role supported to update this property for nonadmin users. Privileged Authentication Administrator is the least privileged role that's allowed to update this property for all administrators in the tenant. In general, the signed-in user must have a higher privileged administrator role as indicated in Who can reset passwords. In app-only scenarios, the calling app must be assigned a supported permission and at least the User Administrator Microsoft Entra role. This property is also subject to sensitive action restrictions. |
+| `postalCode` | `string \| null` | No | The postal code for the user's postal address. The postal code is specific to the user's country or region. In the United States of America, this attribute contains the ZIP code. Maximum length is 40 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `preferredLanguage` | `string \| null` | No | The preferred language for the user. The preferred language format is based on RFC 4646. The name is a combination of an ISO 639 two-letter lowercase culture code associated with the language, and an ISO 3166 two-letter uppercase subculture code associated with the country or region. Example: 'en-US', or 'es-ES'. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values) |
+| `state` | `string \| null` | No | The state or province in the user's address. Maximum length is 128 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `streetAddress` | `string \| null` | No | The street address of the user's place of business. Maximum length is 1,024 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `surname` | `string \| null` | No | The user's surname (family name or last name). Maximum length is 64 characters. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `usageLocation` | `string \| null` | No | A two-letter country code (ISO standard 3166). Required for users that are assigned licenses due to legal requirements to check for availability of services in countries/regions. Examples include: US, JP, and GB. Not nullable. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `userPrincipalName` | `string \| null` | Yes | The user principal name (UPN) of the user. The UPN is an Internet-style sign-in name for the user based on the Internet standard RFC 822. By convention, this value should map to the user's email name. The general format is alias@domain, where the domain must be present in the tenant's collection of verified domains. This property is required when a user is created. The verified domains for the tenant can be accessed from the verifiedDomains property of organization.NOTE: This property can't contain accent characters. Only the following characters are allowed A - Z, a - z, 0 - 9, ' . - _ ! # ^ ~. For the complete list of allowed characters, see username policies. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, endsWith) and $orderby. This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+
+<AccordionGroup>
+<Accordion title="passwordProfile full type">
+
+```text
+{
+  forceChangePasswordNextSignIn?: boolean | null,
+  forceChangePasswordNextSignInWithMfa?: boolean | null,
+  password?: string | null,
+  @odata.type?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for an entity. Read-only. |
+| `@odata.type` | `(string & string) & string \| null` | No | — |
+| `deletedDateTime` | `string \| null \| null` | No | Date and time when this object was deleted. Always null when the object hasn't been deleted. |
+| `aboutMe` | `string \| null \| null` | No | A freeform text entry field for the user to describe themselves. Requires $select to retrieve. |
+| `accountEnabled` | `boolean \| null \| null` | No | true if the account is enabled; otherwise, false. This property is required when a user is created. Requires $select to retrieve. Supports $filter (eq, ne, not, and in). This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `ageGroup` | `string \| null \| null` | No | Sets the age group of the user. Allowed values: null, Minor, NotAdult, and Adult. For more information, see legal age group property definitions. Requires $select to retrieve. Supports $filter (eq, ne, not, and in). |
+| `birthday` | `string \| null` | No | The birthday of the user. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014, is 2014-01-01T00:00:00Z. Requires $select to retrieve. |
+| `businessPhones` | `string[] \| null` | No | The telephone numbers for the user. NOTE: Although it's a string collection, only one number can be set for this property. Read-only for users synced from the on-premises directory. Returned by default. Supports $filter (eq, not, ge, le, startsWith). This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `city` | `string \| null \| null` | No | The city where the user is located. Maximum length is 128 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `companyName` | `string \| null \| null` | No | The name of the company that the user is associated with. This property can be useful for describing the company that a guest comes from. The maximum length is 64 characters.Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `consentProvidedForMinor` | `string \| null \| null` | No | Sets whether consent was obtained for minors. Allowed values: null, Granted, Denied, and NotRequired. For more information, see legal age group property definitions. Requires $select to retrieve. Supports $filter (eq, ne, not, and in). |
+| `country` | `string \| null \| null` | No | The country or region where the user is located; for example, US or UK. Maximum length is 128 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `createdDateTime` | `string \| null \| null` | No | The date and time the user was created, in ISO 8601 format and UTC. The value can't be modified and is automatically populated when the entity is created. Nullable. For on-premises users, the value represents when they were first created in Microsoft Entra ID. Property is null for some users created before June 2018 and on-premises users that were synced to Microsoft Entra ID before June 2018. Read-only. Requires $select to retrieve. Supports $filter (eq, ne, not , ge, le, in). |
+| `creationType` | `string \| null \| null` | No | Indicates whether the user account was created through one of the following methods: As a regular school or work account (null). As an external account (Invitation). As a local account for an Azure Active Directory B2C tenant (LocalAccount). Through self-service sign-up by an internal user using email verification (EmailVerified). Through self-service sign-up by a guest signing up through a link that is part of a user flow (SelfServiceSignUp). Read-only.Requires $select to retrieve. Supports $filter (eq, ne, not, in). |
+| `department` | `string \| null \| null` | No | The name of the department in which the user works. Maximum length is 64 characters. Requires $select to retrieve. Supports $filter (eq, ne, not , ge, le, in, and eq on null values). |
+| `deviceEnrollmentLimit` | `number \| null` | No | The limit on the maximum number of devices that the user is permitted to enroll. Allowed values are 5 or 1000. |
+| `displayName` | `string \| null \| null` | No | The name displayed in the address book for the user. This value is usually the combination of the user's first name, middle initial, and family name. This property is required when a user is created and it can't be cleared during updates. Maximum length is 256 characters. Returned by default. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values), $orderby, and $search. |
+| `employeeHireDate` | `string \| null \| null` | No | The date and time when the user was hired or will start work in a future hire. Requires $select to retrieve. Supports $filter (eq, ne, not , ge, le, in). |
+| `employeeId` | `string \| null \| null` | No | The employee identifier assigned to the user by the organization. The maximum length is 16 characters. Requires $select to retrieve. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values). |
+| `employeeLeaveDateTime` | `string \| null \| null` | No | The date and time when the user left or will leave the organization. To read this property, the calling app must be assigned the User-LifeCycleInfo.Read.All permission. To write this property, the calling app must be assigned the User.Read.All and User-LifeCycleInfo.ReadWrite.All permissions. To read this property in delegated scenarios, the admin needs at least one of the following Microsoft Entra roles: Lifecycle Workflows Administrator (least privilege), Global Reader. To write this property in delegated scenarios, the admin needs the Global Administrator role. Supports $filter (eq, ne, not , ge, le, in). For more information, see Configure the employeeLeaveDateTime property for a user. |
+| `employeeType` | `string \| null \| null` | No | Captures enterprise worker type. For example, Employee, Contractor, Consultant, or Vendor. Requires $select to retrieve. Supports $filter (eq, ne, not , ge, le, in, startsWith). |
+| `externalUserState` | `string \| null \| null` | No | For a guest invited to the tenant using the invitation API, this property represents the invited user's invitation status. For invited users, the state can be PendingAcceptance or Accepted, or null for all other users. Requires $select to retrieve. Supports $filter (eq, ne, not , in). |
+| `externalUserStateChangeDateTime` | `string \| null \| null` | No | Shows the timestamp for the latest change to the externalUserState property. Requires $select to retrieve. Supports $filter (eq, ne, not , in). |
+| `faxNumber` | `string \| null \| null` | No | The fax number of the user. Requires $select to retrieve. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values). |
+| `givenName` | `string \| null \| null` | No | The given name (first name) of the user. Maximum length is 64 characters. Returned by default. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values). |
+| `hireDate` | `string \| null` | No | The hire date of the user. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014, is 2014-01-01T00:00:00Z. Requires $select to retrieve. Note: This property is specific to SharePoint in Microsoft 365. We recommend using the native employeeHireDate property to set and update hire date values using Microsoft Graph APIs. |
+| `identityParentId` | `string \| null \| null` | No | — |
+| `imAddresses` | `(string \| null)[] \| null` | No | The instant message voice-over IP (VOIP) session initiation protocol (SIP) addresses for the user. Read-only. Requires $select to retrieve. Supports $filter (eq, not, ge, le, startsWith). |
+| `interests` | `(string \| null)[] \| null` | No | A list for the user to describe their interests. Requires $select to retrieve. |
+| `isManagementRestricted` | `boolean \| null \| null` | No | true if the user is a member of a restricted management administrative unit. If not set, the default value is null and the default behavior is false. Read-only. To manage a user who is a member of a restricted management administrative unit, the administrator or calling app must be assigned a Microsoft Entra role at the scope of the restricted management administrative unit. Requires $select to retrieve. |
+| `isResourceAccount` | `boolean \| null \| null` | No | Don't use – reserved for future use. |
+| `jobTitle` | `string \| null \| null` | No | The user's job title. Maximum length is 128 characters. Returned by default. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values). |
+| `lastPasswordChangeDateTime` | `string \| null \| null` | No | The time when this Microsoft Entra user last changed their password or when their password was created, whichever date the latest action was performed. The date and time information uses ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. Requires $select to retrieve. |
+| `legalAgeGroupClassification` | `string \| null \| null` | No | Used by enterprise applications to determine the legal age group of the user. This property is read-only and calculated based on ageGroup and consentProvidedForMinor properties. Allowed values: null, Undefined, MinorWithOutParentalConsent, MinorWithParentalConsent, MinorNoParentalConsentRequired, NotAdult, and Adult. For more information, see legal age group property definitions. Requires $select to retrieve. |
+| `mail` | `string \| null \| null` | No | The SMTP address for the user, for example, jeff@contoso.com. Changes to this property update the user's proxyAddresses collection to include the value as an SMTP address. This property can't contain accent characters. NOTE: We don't recommend updating this property for Azure AD B2C user profiles. Use the otherMails property instead. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, endsWith, and eq on null values). |
+| `mailNickname` | `string \| null \| null` | No | The mail alias for the user. This property must be specified when a user is created. Maximum length is 64 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `mobilePhone` | `string \| null \| null` | No | The primary cellular telephone number for the user. Read-only for users synced from the on-premises directory. Maximum length is 64 characters. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values) and $search. This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `mySite` | `string \| null \| null` | No | The URL for the user's site. Requires $select to retrieve. |
+| `officeLocation` | `string \| null \| null` | No | The office location in the user's place of business. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `onPremisesDistinguishedName` | `string \| null \| null` | No | Contains the on-premises Active Directory distinguished name or DN. The property is only populated for customers who are synchronizing their on-premises directory to Microsoft Entra ID via Microsoft Entra Connect. Read-only. Requires $select to retrieve. |
+| `onPremisesDomainName` | `string \| null \| null` | No | Contains the on-premises domainFQDN, also called dnsDomainName synchronized from the on-premises directory. The property is only populated for customers who are synchronizing their on-premises directory to Microsoft Entra ID via Microsoft Entra Connect. Read-only. Requires $select to retrieve. |
+| `onPremisesImmutableId` | `string \| null \| null` | No | This property is used to associate an on-premises Active Directory user account to their Microsoft Entra user object. This property must be specified when creating a new user account in the Graph if you're using a federated domain for the user's userPrincipalName (UPN) property. NOTE: The $ and _ characters can't be used when specifying this property. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in). This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `onPremisesLastSyncDateTime` | `string \| null \| null` | No | Indicates the last time at which the object was synced with the on-premises directory; for example: 2013-02-16T03:04:54Z. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. Read-only. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in). |
+| `onPremisesSamAccountName` | `string \| null \| null` | No | Contains the on-premises samAccountName synchronized from the on-premises directory. The property is only populated for customers who are synchronizing their on-premises directory to Microsoft Entra ID via Microsoft Entra Connect. Read-only. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith). |
+| `onPremisesSecurityIdentifier` | `string \| null \| null` | No | Contains the on-premises security identifier (SID) for the user that was synchronized from on-premises to the cloud. Read-only. Requires $select to retrieve. Supports $filter (eq including on null values). |
+| `onPremisesSyncEnabled` | `boolean \| null \| null` | No | true if this user object is currently being synced from an on-premises Active Directory (AD); otherwise the user isn't being synced and can be managed in Microsoft Entra ID. Read-only. Requires $select to retrieve. Supports $filter (eq, ne, not, in, and eq on null values). |
+| `onPremisesUserPrincipalName` | `string \| null \| null` | No | Contains the on-premises userPrincipalName synchronized from the on-premises directory. The property is only populated for customers who are synchronizing their on-premises directory to Microsoft Entra ID via Microsoft Entra Connect. Read-only. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith). |
+| `otherMails` | `string[] \| null` | No | A list of other email addresses for the user; for example: ['bob@contoso.com', 'Robert@fabrikam.com']. Can store up to 250 values, each with a limit of 250 characters. NOTE: This property can't contain accent characters. Requires $select to retrieve. Supports $filter (eq, not, ge, le, in, startsWith, endsWith, /$count eq 0, /$count ne 0). This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `passwordPolicies` | `string \| null \| null` | No | Specifies password policies for the user. This value is an enumeration with one possible value being DisableStrongPassword, which allows weaker passwords than the default policy to be specified. DisablePasswordExpiration can also be specified. The two might be specified together; for example: DisablePasswordExpiration, DisableStrongPassword. Requires $select to retrieve. For more information on the default password policies, see Microsoft Entra password policies. Supports $filter (ne, not, and eq on null values). |
+| `passwordProfile` | `object \| null` | No | Specifies the password profile for the user. The profile contains the user's password. This property is required when a user is created. The password in the profile must satisfy minimum requirements as specified by the passwordPolicies property. By default, a strong password is required. Requires $select to retrieve. Supports $filter (eq, ne, not, in, and eq on null values). To update this property: User-PasswordProfile.ReadWrite.All is the least privileged permission to update this property. In delegated scenarios, the User Administrator Microsoft Entra role is the least privileged admin role supported to update this property for nonadmin users. Privileged Authentication Administrator is the least privileged role that's allowed to update this property for all administrators in the tenant. In general, the signed-in user must have a higher privileged administrator role as indicated in Who can reset passwords. In app-only scenarios, the calling app must be assigned a supported permission and at least the User Administrator Microsoft Entra role. This property is also subject to sensitive action restrictions. |
+| `pastProjects` | `(string \| null)[] \| null` | No | A list for the user to enumerate their past projects. Requires $select to retrieve. |
+| `postalCode` | `string \| null \| null` | No | The postal code for the user's postal address. The postal code is specific to the user's country or region. In the United States of America, this attribute contains the ZIP code. Maximum length is 40 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `preferredDataLocation` | `string \| null \| null` | No | The preferred data location for the user. For more information, see OneDrive Online Multi-Geo. |
+| `preferredLanguage` | `string \| null \| null` | No | The preferred language for the user. The preferred language format is based on RFC 4646. The name is a combination of an ISO 639 two-letter lowercase culture code associated with the language, and an ISO 3166 two-letter uppercase subculture code associated with the country or region. Example: 'en-US', or 'es-ES'. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values) |
+| `preferredName` | `string \| null \| null` | No | The preferred name for the user. Not Supported. This attribute returns an empty string.Requires $select to retrieve. |
+| `proxyAddresses` | `string[] \| null` | No | For example: ['SMTP: bob@contoso.com', 'smtp: bob@sales.contoso.com']. Changes to the mail property update this collection to include the value as an SMTP address. For more information, see mail and proxyAddresses properties. The proxy address prefixed with SMTP (capitalized) is the primary proxy address, while those addresses prefixed with smtp are the secondary proxy addresses. For Azure AD B2C accounts, this property has a limit of 10 unique addresses. Read-only in Microsoft Graph; you can update this property only through the Microsoft 365 admin center. Not nullable. Requires $select to retrieve. Supports $filter (eq, not, ge, le, startsWith, endsWith, /$count eq 0, /$count ne 0). |
+| `responsibilities` | `(string \| null)[] \| null` | No | A list for the user to enumerate their responsibilities. Requires $select to retrieve. |
+| `schools` | `(string \| null)[] \| null` | No | A list for the user to enumerate the schools they attended. Requires $select to retrieve. |
+| `securityIdentifier` | `string \| null \| null` | No | Security identifier (SID) of the user, used in Windows scenarios. Read-only. Returned by default. Supports $select and $filter (eq, not, ge, le, startsWith). |
+| `showInAddressList` | `boolean \| null \| null` | No | Do not use in Microsoft Graph. Manage this property through the Microsoft 365 admin center instead. Represents whether the user should be included in the Outlook global address list. See Known issue. |
+| `signInSessionsValidFromDateTime` | `string \| null \| null` | No | Any refresh tokens or session tokens (session cookies) issued before this time are invalid. Applications get an error when using an invalid refresh or session token to acquire a delegated access token (to access APIs such as Microsoft Graph). If this happens, the application needs to acquire a new refresh token by requesting the authorized endpoint. Read-only. Use revokeSignInSessions to reset. Requires $select to retrieve. |
+| `skills` | `(string \| null)[] \| null` | No | A list for the user to enumerate their skills. Requires $select to retrieve. |
+| `state` | `string \| null \| null` | No | The state or province in the user's address. Maximum length is 128 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `streetAddress` | `string \| null \| null` | No | The street address of the user's place of business. Maximum length is 1,024 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `surname` | `string \| null \| null` | No | The user's surname (family name or last name). Maximum length is 64 characters. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `usageLocation` | `string \| null \| null` | No | A two-letter country code (ISO standard 3166). Required for users that are assigned licenses due to legal requirements to check for availability of services in countries/regions. Examples include: US, JP, and GB. Not nullable. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `userPrincipalName` | `string \| null \| null` | No | The user principal name (UPN) of the user. The UPN is an Internet-style sign-in name for the user based on the Internet standard RFC 822. By convention, this value should map to the user's email name. The general format is alias@domain, where the domain must be present in the tenant's collection of verified domains. This property is required when a user is created. The verified domains for the tenant can be accessed from the verifiedDomains property of organization.NOTE: This property can't contain accent characters. Only the following characters are allowed A - Z, a - z, 0 - 9, ' . - _ ! # ^ ~. For the complete list of allowed characters, see username policies. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, endsWith) and $orderby. This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `userType` | `string \| null \| null` | No | A string value that can be used to classify user types in your directory. The possible values are Member and Guest. Requires $select to retrieve. Supports $filter (eq, ne, not, in, and eq on null values). NOTE: For more information about the permissions for members and guests, see What are the default user permissions in Microsoft Entra ID? |
+
+<AccordionGroup>
+<Accordion title="passwordProfile full type">
+
+```text
+{
+  forceChangePasswordNextSignIn?: boolean | null | null,
+  forceChangePasswordNextSignInWithMfa?: boolean | null | null,
+  password?: string | null | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete a user in Microsoft Entra ID using the documented API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftentraid.api.users.delete({ userId: 'f8cdef31-a31e-4b4a-93e4-5f571e91255a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The unique identifier of user |
+| `ifMatch` | `string` | No | ETag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MicrosoftEntraId accepted the call; it answered with no body. |
+
+
+
+---
+
+## delta
+
+`users.delta`
+
+Invoke function delta.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.users.delta({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `top` | `number` | No | Show only the first n items |
+| `skip` | `number` | No | Skip the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `select` | `string[]` | No | Select properties to be returned |
+| `orderby` | `string[]` | No | Order items by property values |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `@odata.deltaLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: (string & string)& string | null,
+  deletedDateTime?: string | null | null,
+  aboutMe?: string | null | null,
+  accountEnabled?: boolean | null | null,
+  ageGroup?: string | null | null,
+  birthday?: string | null,
+  businessPhones?: string[] | null,
+  city?: string | null | null,
+  companyName?: string | null | null,
+  consentProvidedForMinor?: string | null | null,
+  country?: string | null | null,
+  createdDateTime?: string | null | null,
+  creationType?: string | null | null,
+  department?: string | null | null,
+  deviceEnrollmentLimit?: number | null,
+  displayName?: string | null | null,
+  employeeHireDate?: string | null | null,
+  employeeId?: string | null | null,
+  employeeLeaveDateTime?: string | null | null,
+  employeeType?: string | null | null,
+  externalUserState?: string | null | null,
+  externalUserStateChangeDateTime?: string | null | null,
+  faxNumber?: string | null | null,
+  givenName?: string | null | null,
+  hireDate?: string | null,
+  identityParentId?: string | null | null,
+  imAddresses?: (string | null)[] | null,
+  interests?: (string | null)[] | null,
+  isManagementRestricted?: boolean | null | null,
+  isResourceAccount?: boolean | null | null,
+  jobTitle?: string | null | null,
+  lastPasswordChangeDateTime?: string | null | null,
+  legalAgeGroupClassification?: string | null | null,
+  mail?: string | null | null,
+  mailNickname?: string | null | null,
+  mobilePhone?: string | null | null,
+  mySite?: string | null | null,
+  officeLocation?: string | null | null,
+  onPremisesDistinguishedName?: string | null | null,
+  onPremisesDomainName?: string | null | null,
+  onPremisesImmutableId?: string | null | null,
+  onPremisesLastSyncDateTime?: string | null | null,
+  onPremisesSamAccountName?: string | null | null,
+  onPremisesSecurityIdentifier?: string | null | null,
+  onPremisesSyncEnabled?: boolean | null | null,
+  onPremisesUserPrincipalName?: string | null | null,
+  otherMails?: string[] | null,
+  passwordPolicies?: string | null | null,
+  passwordProfile?: {
+    forceChangePasswordNextSignIn?: boolean | null | null,
+    forceChangePasswordNextSignInWithMfa?: boolean | null | null,
+    password?: string | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  pastProjects?: (string | null)[] | null,
+  postalCode?: string | null | null,
+  preferredDataLocation?: string | null | null,
+  preferredLanguage?: string | null | null,
+  preferredName?: string | null | null,
+  proxyAddresses?: string[] | null,
+  responsibilities?: (string | null)[] | null,
+  schools?: (string | null)[] | null,
+  securityIdentifier?: string | null | null,
+  showInAddressList?: boolean | null | null,
+  signInSessionsValidFromDateTime?: string | null | null,
+  skills?: (string | null)[] | null,
+  state?: string | null | null,
+  streetAddress?: string | null | null,
+  surname?: string | null | null,
+  usageLocation?: string | null | null,
+  userPrincipalName?: string | null | null,
+  userType?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get a user in Microsoft Entra ID using the documented API.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.users.get({ userId: 'f8cdef31-a31e-4b4a-93e4-5f571e91255a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The unique identifier of user |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for an entity. Read-only. |
+| `@odata.type` | `(string & string) & string \| null` | No | — |
+| `deletedDateTime` | `string \| null \| null` | No | Date and time when this object was deleted. Always null when the object hasn't been deleted. |
+| `aboutMe` | `string \| null \| null` | No | A freeform text entry field for the user to describe themselves. Requires $select to retrieve. |
+| `accountEnabled` | `boolean \| null \| null` | No | true if the account is enabled; otherwise, false. This property is required when a user is created. Requires $select to retrieve. Supports $filter (eq, ne, not, and in). This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `ageGroup` | `string \| null \| null` | No | Sets the age group of the user. Allowed values: null, Minor, NotAdult, and Adult. For more information, see legal age group property definitions. Requires $select to retrieve. Supports $filter (eq, ne, not, and in). |
+| `birthday` | `string \| null` | No | The birthday of the user. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014, is 2014-01-01T00:00:00Z. Requires $select to retrieve. |
+| `businessPhones` | `string[] \| null` | No | The telephone numbers for the user. NOTE: Although it's a string collection, only one number can be set for this property. Read-only for users synced from the on-premises directory. Returned by default. Supports $filter (eq, not, ge, le, startsWith). This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `city` | `string \| null \| null` | No | The city where the user is located. Maximum length is 128 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `companyName` | `string \| null \| null` | No | The name of the company that the user is associated with. This property can be useful for describing the company that a guest comes from. The maximum length is 64 characters.Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `consentProvidedForMinor` | `string \| null \| null` | No | Sets whether consent was obtained for minors. Allowed values: null, Granted, Denied, and NotRequired. For more information, see legal age group property definitions. Requires $select to retrieve. Supports $filter (eq, ne, not, and in). |
+| `country` | `string \| null \| null` | No | The country or region where the user is located; for example, US or UK. Maximum length is 128 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `createdDateTime` | `string \| null \| null` | No | The date and time the user was created, in ISO 8601 format and UTC. The value can't be modified and is automatically populated when the entity is created. Nullable. For on-premises users, the value represents when they were first created in Microsoft Entra ID. Property is null for some users created before June 2018 and on-premises users that were synced to Microsoft Entra ID before June 2018. Read-only. Requires $select to retrieve. Supports $filter (eq, ne, not , ge, le, in). |
+| `creationType` | `string \| null \| null` | No | Indicates whether the user account was created through one of the following methods: As a regular school or work account (null). As an external account (Invitation). As a local account for an Azure Active Directory B2C tenant (LocalAccount). Through self-service sign-up by an internal user using email verification (EmailVerified). Through self-service sign-up by a guest signing up through a link that is part of a user flow (SelfServiceSignUp). Read-only.Requires $select to retrieve. Supports $filter (eq, ne, not, in). |
+| `department` | `string \| null \| null` | No | The name of the department in which the user works. Maximum length is 64 characters. Requires $select to retrieve. Supports $filter (eq, ne, not , ge, le, in, and eq on null values). |
+| `deviceEnrollmentLimit` | `number \| null` | No | The limit on the maximum number of devices that the user is permitted to enroll. Allowed values are 5 or 1000. |
+| `displayName` | `string \| null \| null` | No | The name displayed in the address book for the user. This value is usually the combination of the user's first name, middle initial, and family name. This property is required when a user is created and it can't be cleared during updates. Maximum length is 256 characters. Returned by default. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values), $orderby, and $search. |
+| `employeeHireDate` | `string \| null \| null` | No | The date and time when the user was hired or will start work in a future hire. Requires $select to retrieve. Supports $filter (eq, ne, not , ge, le, in). |
+| `employeeId` | `string \| null \| null` | No | The employee identifier assigned to the user by the organization. The maximum length is 16 characters. Requires $select to retrieve. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values). |
+| `employeeLeaveDateTime` | `string \| null \| null` | No | The date and time when the user left or will leave the organization. To read this property, the calling app must be assigned the User-LifeCycleInfo.Read.All permission. To write this property, the calling app must be assigned the User.Read.All and User-LifeCycleInfo.ReadWrite.All permissions. To read this property in delegated scenarios, the admin needs at least one of the following Microsoft Entra roles: Lifecycle Workflows Administrator (least privilege), Global Reader. To write this property in delegated scenarios, the admin needs the Global Administrator role. Supports $filter (eq, ne, not , ge, le, in). For more information, see Configure the employeeLeaveDateTime property for a user. |
+| `employeeType` | `string \| null \| null` | No | Captures enterprise worker type. For example, Employee, Contractor, Consultant, or Vendor. Requires $select to retrieve. Supports $filter (eq, ne, not , ge, le, in, startsWith). |
+| `externalUserState` | `string \| null \| null` | No | For a guest invited to the tenant using the invitation API, this property represents the invited user's invitation status. For invited users, the state can be PendingAcceptance or Accepted, or null for all other users. Requires $select to retrieve. Supports $filter (eq, ne, not , in). |
+| `externalUserStateChangeDateTime` | `string \| null \| null` | No | Shows the timestamp for the latest change to the externalUserState property. Requires $select to retrieve. Supports $filter (eq, ne, not , in). |
+| `faxNumber` | `string \| null \| null` | No | The fax number of the user. Requires $select to retrieve. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values). |
+| `givenName` | `string \| null \| null` | No | The given name (first name) of the user. Maximum length is 64 characters. Returned by default. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values). |
+| `hireDate` | `string \| null` | No | The hire date of the user. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014, is 2014-01-01T00:00:00Z. Requires $select to retrieve. Note: This property is specific to SharePoint in Microsoft 365. We recommend using the native employeeHireDate property to set and update hire date values using Microsoft Graph APIs. |
+| `identityParentId` | `string \| null \| null` | No | — |
+| `imAddresses` | `(string \| null)[] \| null` | No | The instant message voice-over IP (VOIP) session initiation protocol (SIP) addresses for the user. Read-only. Requires $select to retrieve. Supports $filter (eq, not, ge, le, startsWith). |
+| `interests` | `(string \| null)[] \| null` | No | A list for the user to describe their interests. Requires $select to retrieve. |
+| `isManagementRestricted` | `boolean \| null \| null` | No | true if the user is a member of a restricted management administrative unit. If not set, the default value is null and the default behavior is false. Read-only. To manage a user who is a member of a restricted management administrative unit, the administrator or calling app must be assigned a Microsoft Entra role at the scope of the restricted management administrative unit. Requires $select to retrieve. |
+| `isResourceAccount` | `boolean \| null \| null` | No | Don't use – reserved for future use. |
+| `jobTitle` | `string \| null \| null` | No | The user's job title. Maximum length is 128 characters. Returned by default. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values). |
+| `lastPasswordChangeDateTime` | `string \| null \| null` | No | The time when this Microsoft Entra user last changed their password or when their password was created, whichever date the latest action was performed. The date and time information uses ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. Requires $select to retrieve. |
+| `legalAgeGroupClassification` | `string \| null \| null` | No | Used by enterprise applications to determine the legal age group of the user. This property is read-only and calculated based on ageGroup and consentProvidedForMinor properties. Allowed values: null, Undefined, MinorWithOutParentalConsent, MinorWithParentalConsent, MinorNoParentalConsentRequired, NotAdult, and Adult. For more information, see legal age group property definitions. Requires $select to retrieve. |
+| `mail` | `string \| null \| null` | No | The SMTP address for the user, for example, jeff@contoso.com. Changes to this property update the user's proxyAddresses collection to include the value as an SMTP address. This property can't contain accent characters. NOTE: We don't recommend updating this property for Azure AD B2C user profiles. Use the otherMails property instead. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, endsWith, and eq on null values). |
+| `mailNickname` | `string \| null \| null` | No | The mail alias for the user. This property must be specified when a user is created. Maximum length is 64 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `mobilePhone` | `string \| null \| null` | No | The primary cellular telephone number for the user. Read-only for users synced from the on-premises directory. Maximum length is 64 characters. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values) and $search. This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `mySite` | `string \| null \| null` | No | The URL for the user's site. Requires $select to retrieve. |
+| `officeLocation` | `string \| null \| null` | No | The office location in the user's place of business. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `onPremisesDistinguishedName` | `string \| null \| null` | No | Contains the on-premises Active Directory distinguished name or DN. The property is only populated for customers who are synchronizing their on-premises directory to Microsoft Entra ID via Microsoft Entra Connect. Read-only. Requires $select to retrieve. |
+| `onPremisesDomainName` | `string \| null \| null` | No | Contains the on-premises domainFQDN, also called dnsDomainName synchronized from the on-premises directory. The property is only populated for customers who are synchronizing their on-premises directory to Microsoft Entra ID via Microsoft Entra Connect. Read-only. Requires $select to retrieve. |
+| `onPremisesImmutableId` | `string \| null \| null` | No | This property is used to associate an on-premises Active Directory user account to their Microsoft Entra user object. This property must be specified when creating a new user account in the Graph if you're using a federated domain for the user's userPrincipalName (UPN) property. NOTE: The $ and _ characters can't be used when specifying this property. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in). This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `onPremisesLastSyncDateTime` | `string \| null \| null` | No | Indicates the last time at which the object was synced with the on-premises directory; for example: 2013-02-16T03:04:54Z. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. Read-only. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in). |
+| `onPremisesSamAccountName` | `string \| null \| null` | No | Contains the on-premises samAccountName synchronized from the on-premises directory. The property is only populated for customers who are synchronizing their on-premises directory to Microsoft Entra ID via Microsoft Entra Connect. Read-only. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith). |
+| `onPremisesSecurityIdentifier` | `string \| null \| null` | No | Contains the on-premises security identifier (SID) for the user that was synchronized from on-premises to the cloud. Read-only. Requires $select to retrieve. Supports $filter (eq including on null values). |
+| `onPremisesSyncEnabled` | `boolean \| null \| null` | No | true if this user object is currently being synced from an on-premises Active Directory (AD); otherwise the user isn't being synced and can be managed in Microsoft Entra ID. Read-only. Requires $select to retrieve. Supports $filter (eq, ne, not, in, and eq on null values). |
+| `onPremisesUserPrincipalName` | `string \| null \| null` | No | Contains the on-premises userPrincipalName synchronized from the on-premises directory. The property is only populated for customers who are synchronizing their on-premises directory to Microsoft Entra ID via Microsoft Entra Connect. Read-only. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith). |
+| `otherMails` | `string[] \| null` | No | A list of other email addresses for the user; for example: ['bob@contoso.com', 'Robert@fabrikam.com']. Can store up to 250 values, each with a limit of 250 characters. NOTE: This property can't contain accent characters. Requires $select to retrieve. Supports $filter (eq, not, ge, le, in, startsWith, endsWith, /$count eq 0, /$count ne 0). This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `passwordPolicies` | `string \| null \| null` | No | Specifies password policies for the user. This value is an enumeration with one possible value being DisableStrongPassword, which allows weaker passwords than the default policy to be specified. DisablePasswordExpiration can also be specified. The two might be specified together; for example: DisablePasswordExpiration, DisableStrongPassword. Requires $select to retrieve. For more information on the default password policies, see Microsoft Entra password policies. Supports $filter (ne, not, and eq on null values). |
+| `passwordProfile` | `object \| null` | No | Specifies the password profile for the user. The profile contains the user's password. This property is required when a user is created. The password in the profile must satisfy minimum requirements as specified by the passwordPolicies property. By default, a strong password is required. Requires $select to retrieve. Supports $filter (eq, ne, not, in, and eq on null values). To update this property: User-PasswordProfile.ReadWrite.All is the least privileged permission to update this property. In delegated scenarios, the User Administrator Microsoft Entra role is the least privileged admin role supported to update this property for nonadmin users. Privileged Authentication Administrator is the least privileged role that's allowed to update this property for all administrators in the tenant. In general, the signed-in user must have a higher privileged administrator role as indicated in Who can reset passwords. In app-only scenarios, the calling app must be assigned a supported permission and at least the User Administrator Microsoft Entra role. This property is also subject to sensitive action restrictions. |
+| `pastProjects` | `(string \| null)[] \| null` | No | A list for the user to enumerate their past projects. Requires $select to retrieve. |
+| `postalCode` | `string \| null \| null` | No | The postal code for the user's postal address. The postal code is specific to the user's country or region. In the United States of America, this attribute contains the ZIP code. Maximum length is 40 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `preferredDataLocation` | `string \| null \| null` | No | The preferred data location for the user. For more information, see OneDrive Online Multi-Geo. |
+| `preferredLanguage` | `string \| null \| null` | No | The preferred language for the user. The preferred language format is based on RFC 4646. The name is a combination of an ISO 639 two-letter lowercase culture code associated with the language, and an ISO 3166 two-letter uppercase subculture code associated with the country or region. Example: 'en-US', or 'es-ES'. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values) |
+| `preferredName` | `string \| null \| null` | No | The preferred name for the user. Not Supported. This attribute returns an empty string.Requires $select to retrieve. |
+| `proxyAddresses` | `string[] \| null` | No | For example: ['SMTP: bob@contoso.com', 'smtp: bob@sales.contoso.com']. Changes to the mail property update this collection to include the value as an SMTP address. For more information, see mail and proxyAddresses properties. The proxy address prefixed with SMTP (capitalized) is the primary proxy address, while those addresses prefixed with smtp are the secondary proxy addresses. For Azure AD B2C accounts, this property has a limit of 10 unique addresses. Read-only in Microsoft Graph; you can update this property only through the Microsoft 365 admin center. Not nullable. Requires $select to retrieve. Supports $filter (eq, not, ge, le, startsWith, endsWith, /$count eq 0, /$count ne 0). |
+| `responsibilities` | `(string \| null)[] \| null` | No | A list for the user to enumerate their responsibilities. Requires $select to retrieve. |
+| `schools` | `(string \| null)[] \| null` | No | A list for the user to enumerate the schools they attended. Requires $select to retrieve. |
+| `securityIdentifier` | `string \| null \| null` | No | Security identifier (SID) of the user, used in Windows scenarios. Read-only. Returned by default. Supports $select and $filter (eq, not, ge, le, startsWith). |
+| `showInAddressList` | `boolean \| null \| null` | No | Do not use in Microsoft Graph. Manage this property through the Microsoft 365 admin center instead. Represents whether the user should be included in the Outlook global address list. See Known issue. |
+| `signInSessionsValidFromDateTime` | `string \| null \| null` | No | Any refresh tokens or session tokens (session cookies) issued before this time are invalid. Applications get an error when using an invalid refresh or session token to acquire a delegated access token (to access APIs such as Microsoft Graph). If this happens, the application needs to acquire a new refresh token by requesting the authorized endpoint. Read-only. Use revokeSignInSessions to reset. Requires $select to retrieve. |
+| `skills` | `(string \| null)[] \| null` | No | A list for the user to enumerate their skills. Requires $select to retrieve. |
+| `state` | `string \| null \| null` | No | The state or province in the user's address. Maximum length is 128 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `streetAddress` | `string \| null \| null` | No | The street address of the user's place of business. Maximum length is 1,024 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `surname` | `string \| null \| null` | No | The user's surname (family name or last name). Maximum length is 64 characters. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `usageLocation` | `string \| null \| null` | No | A two-letter country code (ISO standard 3166). Required for users that are assigned licenses due to legal requirements to check for availability of services in countries/regions. Examples include: US, JP, and GB. Not nullable. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `userPrincipalName` | `string \| null \| null` | No | The user principal name (UPN) of the user. The UPN is an Internet-style sign-in name for the user based on the Internet standard RFC 822. By convention, this value should map to the user's email name. The general format is alias@domain, where the domain must be present in the tenant's collection of verified domains. This property is required when a user is created. The verified domains for the tenant can be accessed from the verifiedDomains property of organization.NOTE: This property can't contain accent characters. Only the following characters are allowed A - Z, a - z, 0 - 9, ' . - _ ! # ^ ~. For the complete list of allowed characters, see username policies. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, endsWith) and $orderby. This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `userType` | `string \| null \| null` | No | A string value that can be used to classify user types in your directory. The possible values are Member and Guest. Requires $select to retrieve. Supports $filter (eq, ne, not, in, and eq on null values). NOTE: For more information about the permissions for members and guests, see What are the default user permissions in Microsoft Entra ID? |
+
+<AccordionGroup>
+<Accordion title="passwordProfile full type">
+
+```text
+{
+  forceChangePasswordNextSignIn?: boolean | null | null,
+  forceChangePasswordNextSignInWithMfa?: boolean | null | null,
+  password?: string | null | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List users in Microsoft Entra ID using the documented API.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consistencyLevel` | `string` | No | Indicates the requested consistency level. Documentation URL: https://docs.microsoft.com/graph/aad-advanced-queries |
+| `top` | `number` | No | Show only the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `orderby` | `string[]` | No | Order items by property values |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| null \| null` | No | — |
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: (string & string)& string | null,
+  deletedDateTime?: string | null | null,
+  aboutMe?: string | null | null,
+  accountEnabled?: boolean | null | null,
+  ageGroup?: string | null | null,
+  birthday?: string | null,
+  businessPhones?: string[] | null,
+  city?: string | null | null,
+  companyName?: string | null | null,
+  consentProvidedForMinor?: string | null | null,
+  country?: string | null | null,
+  createdDateTime?: string | null | null,
+  creationType?: string | null | null,
+  department?: string | null | null,
+  deviceEnrollmentLimit?: number | null,
+  displayName?: string | null | null,
+  employeeHireDate?: string | null | null,
+  employeeId?: string | null | null,
+  employeeLeaveDateTime?: string | null | null,
+  employeeType?: string | null | null,
+  externalUserState?: string | null | null,
+  externalUserStateChangeDateTime?: string | null | null,
+  faxNumber?: string | null | null,
+  givenName?: string | null | null,
+  hireDate?: string | null,
+  identityParentId?: string | null | null,
+  imAddresses?: (string | null)[] | null,
+  interests?: (string | null)[] | null,
+  isManagementRestricted?: boolean | null | null,
+  isResourceAccount?: boolean | null | null,
+  jobTitle?: string | null | null,
+  lastPasswordChangeDateTime?: string | null | null,
+  legalAgeGroupClassification?: string | null | null,
+  mail?: string | null | null,
+  mailNickname?: string | null | null,
+  mobilePhone?: string | null | null,
+  mySite?: string | null | null,
+  officeLocation?: string | null | null,
+  onPremisesDistinguishedName?: string | null | null,
+  onPremisesDomainName?: string | null | null,
+  onPremisesImmutableId?: string | null | null,
+  onPremisesLastSyncDateTime?: string | null | null,
+  onPremisesSamAccountName?: string | null | null,
+  onPremisesSecurityIdentifier?: string | null | null,
+  onPremisesSyncEnabled?: boolean | null | null,
+  onPremisesUserPrincipalName?: string | null | null,
+  otherMails?: string[] | null,
+  passwordPolicies?: string | null | null,
+  passwordProfile?: {
+    forceChangePasswordNextSignIn?: boolean | null | null,
+    forceChangePasswordNextSignInWithMfa?: boolean | null | null,
+    password?: string | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  pastProjects?: (string | null)[] | null,
+  postalCode?: string | null | null,
+  preferredDataLocation?: string | null | null,
+  preferredLanguage?: string | null | null,
+  preferredName?: string | null | null,
+  proxyAddresses?: string[] | null,
+  responsibilities?: (string | null)[] | null,
+  schools?: (string | null)[] | null,
+  securityIdentifier?: string | null | null,
+  showInAddressList?: boolean | null | null,
+  signInSessionsValidFromDateTime?: string | null | null,
+  skills?: (string | null)[] | null,
+  state?: string | null | null,
+  streetAddress?: string | null | null,
+  surname?: string | null | null,
+  usageLocation?: string | null | null,
+  userPrincipalName?: string | null | null,
+  userType?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMemberships
+
+`users.listMemberships`
+
+List agentUser direct memberships.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.users.listMemberships({ userId: 'f8cdef31-a31e-4b4a-93e4-5f571e91255a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The unique identifier of user |
+| `consistencyLevel` | `string` | No | Indicates the requested consistency level. Documentation URL: https://docs.microsoft.com/graph/aad-advanced-queries |
+| `top` | `number` | No | Show only the first n items |
+| `skip` | `number` | No | Skip the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `orderby` | `string[]` | No | Order items by property values |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| null \| null` | No | — |
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: string & string | null,
+  deletedDateTime?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransitiveMemberships
+
+`users.listTransitiveMemberships`
+
+List transitiveMemberOf.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.users.listTransitiveMemberships({ userId: 'f8cdef31-a31e-4b4a-93e4-5f571e91255a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The unique identifier of user |
+| `consistencyLevel` | `string` | No | Indicates the requested consistency level. Documentation URL: https://docs.microsoft.com/graph/aad-advanced-queries |
+| `top` | `number` | No | Show only the first n items |
+| `skip` | `number` | No | Skip the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `orderby` | `string[]` | No | Order items by property values |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| null \| null` | No | — |
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: string & string | null,
+  deletedDateTime?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update user in Microsoft Entra ID using the documented API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftentraid.api.users.update({ userId: 'f8cdef31-a31e-4b4a-93e4-5f571e91255a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The unique identifier of user |
+| `accountEnabled` | `boolean \| null` | No | true if the account is enabled; otherwise, false. This property is required when a user is created. Requires $select to retrieve. Supports $filter (eq, ne, not, and in). This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `businessPhones` | `string[]` | No | The telephone numbers for the user. NOTE: Although it's a string collection, only one number can be set for this property. Read-only for users synced from the on-premises directory. Returned by default. Supports $filter (eq, not, ge, le, startsWith). This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `city` | `string \| null` | No | The city where the user is located. Maximum length is 128 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `companyName` | `string \| null` | No | The name of the company that the user is associated with. This property can be useful for describing the company that a guest comes from. The maximum length is 64 characters.Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `country` | `string \| null` | No | The country or region where the user is located; for example, US or UK. Maximum length is 128 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `department` | `string \| null` | No | The name of the department in which the user works. Maximum length is 64 characters. Requires $select to retrieve. Supports $filter (eq, ne, not , ge, le, in, and eq on null values). |
+| `displayName` | `string \| null` | No | The name displayed in the address book for the user. This value is usually the combination of the user's first name, middle initial, and family name. This property is required when a user is created and it can't be cleared during updates. Maximum length is 256 characters. Returned by default. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values), $orderby, and $search. |
+| `employeeId` | `string \| null` | No | The employee identifier assigned to the user by the organization. The maximum length is 16 characters. Requires $select to retrieve. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values). |
+| `givenName` | `string \| null` | No | The given name (first name) of the user. Maximum length is 64 characters. Returned by default. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values). |
+| `jobTitle` | `string \| null` | No | The user's job title. Maximum length is 128 characters. Returned by default. Supports $filter (eq, ne, not , ge, le, in, startsWith, and eq on null values). |
+| `mailNickname` | `string \| null` | No | The mail alias for the user. This property must be specified when a user is created. Maximum length is 64 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `mobilePhone` | `string \| null` | No | The primary cellular telephone number for the user. Read-only for users synced from the on-premises directory. Maximum length is 64 characters. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values) and $search. This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+| `officeLocation` | `string \| null` | No | The office location in the user's place of business. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `passwordProfile` | `object \| null` | No | Specifies the password profile for the user. The profile contains the user's password. This property is required when a user is created. The password in the profile must satisfy minimum requirements as specified by the passwordPolicies property. By default, a strong password is required. Requires $select to retrieve. Supports $filter (eq, ne, not, in, and eq on null values). To update this property: User-PasswordProfile.ReadWrite.All is the least privileged permission to update this property. In delegated scenarios, the User Administrator Microsoft Entra role is the least privileged admin role supported to update this property for nonadmin users. Privileged Authentication Administrator is the least privileged role that's allowed to update this property for all administrators in the tenant. In general, the signed-in user must have a higher privileged administrator role as indicated in Who can reset passwords. In app-only scenarios, the calling app must be assigned a supported permission and at least the User Administrator Microsoft Entra role. This property is also subject to sensitive action restrictions. |
+| `postalCode` | `string \| null` | No | The postal code for the user's postal address. The postal code is specific to the user's country or region. In the United States of America, this attribute contains the ZIP code. Maximum length is 40 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `preferredLanguage` | `string \| null` | No | The preferred language for the user. The preferred language format is based on RFC 4646. The name is a combination of an ISO 639 two-letter lowercase culture code associated with the language, and an ISO 3166 two-letter uppercase subculture code associated with the country or region. Example: 'en-US', or 'es-ES'. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values) |
+| `state` | `string \| null` | No | The state or province in the user's address. Maximum length is 128 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `streetAddress` | `string \| null` | No | The street address of the user's place of business. Maximum length is 1,024 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `surname` | `string \| null` | No | The user's surname (family name or last name). Maximum length is 64 characters. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `usageLocation` | `string \| null` | No | A two-letter country code (ISO standard 3166). Required for users that are assigned licenses due to legal requirements to check for availability of services in countries/regions. Examples include: US, JP, and GB. Not nullable. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `userPrincipalName` | `string \| null` | No | The user principal name (UPN) of the user. The UPN is an Internet-style sign-in name for the user based on the Internet standard RFC 822. By convention, this value should map to the user's email name. The general format is alias@domain, where the domain must be present in the tenant's collection of verified domains. This property is required when a user is created. The verified domains for the tenant can be accessed from the verifiedDomains property of organization.NOTE: This property can't contain accent characters. Only the following characters are allowed A - Z, a - z, 0 - 9, ' . - _ ! # ^ ~. For the complete list of allowed characters, see username policies. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, endsWith) and $orderby. This property is subject to sensitive action restrictions; only specific privileged administrator roles can update it. |
+
+<AccordionGroup>
+<Accordion title="passwordProfile full type">
+
+```text
+{
+  forceChangePasswordNextSignIn?: boolean | null,
+  forceChangePasswordNextSignInWithMfa?: boolean | null,
+  password?: string | null,
+  @odata.type?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: (string & string)& string | null,
+  deletedDateTime?: string | null | null,
+  aboutMe?: string | null | null,
+  accountEnabled?: boolean | null | null,
+  ageGroup?: string | null | null,
+  birthday?: string | null,
+  businessPhones?: string[] | null,
+  city?: string | null | null,
+  companyName?: string | null | null,
+  consentProvidedForMinor?: string | null | null,
+  country?: string | null | null,
+  createdDateTime?: string | null | null,
+  creationType?: string | null | null,
+  department?: string | null | null,
+  deviceEnrollmentLimit?: number | null,
+  displayName?: string | null | null,
+  employeeHireDate?: string | null | null,
+  employeeId?: string | null | null,
+  employeeLeaveDateTime?: string | null | null,
+  employeeType?: string | null | null,
+  externalUserState?: string | null | null,
+  externalUserStateChangeDateTime?: string | null | null,
+  faxNumber?: string | null | null,
+  givenName?: string | null | null,
+  hireDate?: string | null,
+  identityParentId?: string | null | null,
+  imAddresses?: (string | null)[] | null,
+  interests?: (string | null)[] | null,
+  isManagementRestricted?: boolean | null | null,
+  isResourceAccount?: boolean | null | null,
+  jobTitle?: string | null | null,
+  lastPasswordChangeDateTime?: string | null | null,
+  legalAgeGroupClassification?: string | null | null,
+  mail?: string | null | null,
+  mailNickname?: string | null | null,
+  mobilePhone?: string | null | null,
+  mySite?: string | null | null,
+  officeLocation?: string | null | null,
+  onPremisesDistinguishedName?: string | null | null,
+  onPremisesDomainName?: string | null | null,
+  onPremisesImmutableId?: string | null | null,
+  onPremisesLastSyncDateTime?: string | null | null,
+  onPremisesSamAccountName?: string | null | null,
+  onPremisesSecurityIdentifier?: string | null | null,
+  onPremisesSyncEnabled?: boolean | null | null,
+  onPremisesUserPrincipalName?: string | null | null,
+  otherMails?: string[] | null,
+  passwordPolicies?: string | null | null,
+  passwordProfile?: {
+    forceChangePasswordNextSignIn?: boolean | null | null,
+    forceChangePasswordNextSignInWithMfa?: boolean | null | null,
+    password?: string | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  pastProjects?: (string | null)[] | null,
+  postalCode?: string | null | null,
+  preferredDataLocation?: string | null | null,
+  preferredLanguage?: string | null | null,
+  preferredName?: string | null | null,
+  proxyAddresses?: string[] | null,
+  responsibilities?: (string | null)[] | null,
+  schools?: (string | null)[] | null,
+  securityIdentifier?: string | null | null,
+  showInAddressList?: boolean | null | null,
+  signInSessionsValidFromDateTime?: string | null | null,
+  skills?: (string | null)[] | null,
+  state?: string | null | null,
+  streetAddress?: string | null | null,
+  surname?: string | null | null,
+  usageLocation?: string | null | null,
+  userPrincipalName?: string | null | null,
+  userType?: string | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

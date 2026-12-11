@@ -1,0 +1,2388 @@
+---
+title: "Elasticsearch API: Ml Trained Model"
+sidebarTitle: "Ml Trained Model"
+description: "Elasticsearch API reference for Ml Trained Model: 13 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clearDeploymentCache
+
+`mlTrainedModel.clearDeploymentCache`
+
+Clear trained model deployment cache.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.mlTrainedModel.clearDeploymentCache({ model_id: 'checkout-ranker' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cleared` | `boolean \| null` | No | — |
+
+
+
+---
+
+## create
+
+`mlTrainedModel.create`
+
+Create a trained model.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.mlTrainedModel.create({ model_id: 'checkout-ranker' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `defer_definition_decompression` | `boolean` | No | If set to `true` and a `compressed_definition` is provided, the request defers definition decompression and skips relevant validations. |
+| `wait_for_completion` | `boolean` | No | Whether to wait for all child operations (e.g. model download) to complete. |
+| `compressed_definition` | `string` | No | The compressed (GZipped and Base64 encoded) inference definition of the model. If compressed_definition is specified, then definition cannot be specified. |
+| `definition` | `object` | No | The inference definition for the model. If definition is specified, then compressed_definition cannot be specified. |
+| `description` | `string` | No | A human-readable description of the inference trained model. |
+| `inference_config` | `object` | No | The default configuration for inference. This can be either a regression or classification configuration. It must match the underlying definition.trained_model's target_type. For pre-packaged models such as ELSER the config is not required. |
+| `input` | `object` | No | The input field names for the model definition. |
+| `metadata` | `object` | No | An object map that contains metadata about the model. |
+| `model_type` | `tree_ensemble \| lang_ident \| pytorch` | No | The model type. |
+| `model_size_bytes` | `number` | No | The estimated memory usage in bytes to keep the trained model in memory. This property is supported only if defer_definition_decompression is true or the model definition is not supplied. |
+| `platform_architecture` | `string` | No | The platform architecture (if applicable) of the trained mode. If the model only works on one platform, because it is heavily optimized for a particular processor architecture and OS combination, then this field specifies which. The format of the string must match the platform identifiers used by Elasticsearch, so one of, `linux-x86_64`, `linux-aarch64`, `darwin-aarch64`, or `windows-x86_64`. For portable models (those that work independent of processor architecture or OS features), leave this field unset. |
+| `tags` | `string[]` | No | An array of tags to organize the model. |
+| `prefix_strings` | `object` | No | Optional prefix strings applied at inference |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  preprocessors?: {
+    frequency_encoding?: {
+      field: string,
+      feature_name: string,
+      frequency_map: Record<string, number>
+    },
+    one_hot_encoding?: {
+      field: string,
+      hot_map: Record<string, string>
+    },
+    target_mean_encoding?: {
+      field: string,
+      feature_name: string,
+      target_map: Record<string, number>,
+      default_value: number
+    }
+  }[],
+  trained_model: {
+    tree?: {
+      classification_labels?: string[],
+      feature_names: string[],
+      target_type?: string,
+      tree_structure: {
+        decision_type?: string,
+        default_left?: boolean,
+        leaf_value?: number,
+        left_child?: number,
+        node_index: number,
+        right_child?: number,
+        split_feature?: number,
+        split_gain?: number,
+        threshold?: number
+      }[]
+    },
+    tree_node?: {
+      decision_type?: string,
+      default_left?: boolean,
+      leaf_value?: number,
+      left_child?: number,
+      node_index: number,
+      right_child?: number,
+      split_feature?: number,
+      split_gain?: number,
+      threshold?: number
+    },
+    ensemble?: {
+      aggregate_output?: {
+        logistic_regression?: {
+          weights: number
+        },
+        weighted_sum?: {
+          weights: number
+        },
+        weighted_mode?: {
+          weights: number
+        },
+        exponent?: {
+          weights: number
+        }
+      },
+      classification_labels?: string[],
+      feature_names?: string[],
+      target_type?: string,
+      trained_models: {
+        tree?: {
+          classification_labels?: string[],
+          feature_names: string[],
+          target_type?: string,
+          tree_structure: {
+            decision_type?: string,
+            default_left?: boolean,
+            leaf_value?: number,
+            left_child?: number,
+            node_index: number,
+            right_child?: number,
+            split_feature?: number,
+            split_gain?: number,
+            threshold?: number
+          }[]
+        },
+        tree_node?: {
+          decision_type?: string,
+          default_left?: boolean,
+          leaf_value?: number,
+          left_child?: number,
+          node_index: number,
+          right_child?: number,
+          split_feature?: number,
+          split_gain?: number,
+          threshold?: number
+        },
+        ensemble?: (recursive)
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="inference_config full type">
+
+```text
+{
+  regression?: {
+    results_field?: string,
+    num_top_feature_importance_values?: number
+  },
+  classification?: {
+    num_top_classes?: number,
+    num_top_feature_importance_values?: number,
+    prediction_field_type?: string,
+    results_field?: string,
+    top_classes_results_field?: string
+  },
+  text_classification?: {
+    num_top_classes?: number,
+    tokenization?: {
+      bert?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      bert_ja?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      mpnet?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      roberta?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+        add_prefix_space?: boolean
+      },
+      xlm_roberta?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      }
+    },
+    results_field?: string,
+    classification_labels?: string[],
+    vocabulary?: {
+      index: string
+    }
+  },
+  zero_shot_classification?: {
+    tokenization?: {
+      bert?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      bert_ja?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      mpnet?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      roberta?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+        add_prefix_space?: boolean
+      },
+      xlm_roberta?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      }
+    },
+    hypothesis_template?: string,
+    classification_labels: string[],
+    results_field?: string,
+    multi_label?: boolean,
+    labels?: string[]
+  },
+  fill_mask?: {
+    mask_token?: string,
+    num_top_classes?: number,
+    tokenization?: {
+      bert?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      bert_ja?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      mpnet?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      roberta?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+        add_prefix_space?: boolean
+      },
+      xlm_roberta?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      }
+    },
+    results_field?: string,
+    vocabulary?: {
+      index: string
+    }
+  },
+  learning_to_rank?: {
+    default_params?: Record<string, {
+    }>,
+    feature_extractors?: Record<string, {
+      default_score?: number,
+      feature_name: string,
+      query: any
+    }>[],
+    num_top_feature_importance_values: number
+  },
+  ner?: {
+    tokenization?: {
+      bert?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      bert_ja?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      mpnet?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      roberta?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+        add_prefix_space?: boolean
+      },
+      xlm_roberta?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      }
+    },
+    results_field?: string,
+    classification_labels?: string[],
+    vocabulary?: {
+      index: string
+    }
+  },
+  pass_through?: {
+    tokenization?: {
+      bert?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      bert_ja?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      mpnet?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      roberta?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+        add_prefix_space?: boolean
+      },
+      xlm_roberta?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      }
+    },
+    results_field?: string,
+    vocabulary?: {
+      index: string
+    }
+  },
+  text_embedding?: {
+    embedding_size?: number,
+    tokenization?: {
+      bert?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      bert_ja?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      mpnet?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      roberta?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+        add_prefix_space?: boolean
+      },
+      xlm_roberta?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      }
+    },
+    results_field?: string,
+    vocabulary?: {
+      index: string
+    }
+  },
+  text_expansion?: {
+    tokenization?: {
+      bert?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      bert_ja?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      mpnet?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      roberta?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+        add_prefix_space?: boolean
+      },
+      xlm_roberta?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      }
+    },
+    results_field?: string,
+    vocabulary?: {
+      index: string
+    }
+  },
+  question_answering?: {
+    num_top_classes?: number,
+    tokenization?: {
+      bert?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      bert_ja?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      mpnet?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      },
+      roberta?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+        add_prefix_space?: boolean
+      },
+      xlm_roberta?: {
+        do_lower_case?: boolean,
+        max_sequence_length?: number,
+        span?: number,
+        truncate?: first | second | none,
+        with_special_tokens?: boolean
+      }& {
+      }
+    },
+    results_field?: string,
+    max_answer_length?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+  field_names: string | string[]
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="prefix_strings full type">
+
+```text
+{
+  ingest?: string,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string \| null` | No | Identifier for the trained model. |
+| `model_type` | `string \| null` | No | The model type |
+| `tags` | `string[] \| null` | No | A comma delimited string of tags. A trained model can have many tags, or none. |
+| `version` | `string \| null` | No | The Elasticsearch version number in which the trained model was created. |
+| `compressed_definition` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | Information on the creator of the trained model. |
+| `create_time` | `string \| number \| null` | No | The time when the trained model was created. |
+| `default_field_map` | `Record<string, string> \| null` | No | Any field map described in the inference configuration takes precedence. |
+| `description` | `string \| null` | No | The free-text description of the trained model. |
+| `estimated_heap_memory_usage_bytes` | `number \| null` | No | The estimated heap usage in bytes to keep the trained model in memory. |
+| `estimated_operations` | `number \| null` | No | The estimated number of operations to use the trained model. |
+| `fully_defined` | `boolean \| null` | No | True if the full model definition is present. |
+| `inference_config` | `object \| null` | No | The default configuration for inference. This can be either a regression, classification, or one of the many NLP focused configurations. It must match the underlying definition.trained_model's target_type. For pre-packaged models such as ELSER the config is not required. |
+| `input` | `object \| null` | No | The input field names for the model definition. |
+| `license_level` | `string \| null` | No | The license level of the trained model. |
+| `metadata` | `object \| null` | No | An object containing metadata about the trained model. For example, models created by data frame analytics contain analysis_config and input objects. |
+| `model_size_bytes` | `number \| string \| null` | No | — |
+| `model_package` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `platform_architecture` | `string \| null` | No | — |
+| `prefix_strings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inference_config full type">
+
+```text
+{
+  regression?: {
+    results_field?: string | null,
+    num_top_feature_importance_values?: number | null
+  } | null,
+  classification?: {
+    num_top_classes?: number | null,
+    num_top_feature_importance_values?: number | null,
+    prediction_field_type?: string | null,
+    results_field?: string | null,
+    top_classes_results_field?: string | null
+  } | null,
+  text_classification?: {
+    num_top_classes?: number | null,
+    tokenization?: {
+      bert?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      bert_ja?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      mpnet?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      roberta?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+        add_prefix_space?: boolean | null
+      } | null,
+      xlm_roberta?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null
+    } | null,
+    results_field?: string | null,
+    classification_labels?: string[] | null,
+    vocabulary?: {
+      index?: string | null
+    } | null
+  } | null,
+  zero_shot_classification?: {
+    tokenization?: {
+      bert?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      bert_ja?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      mpnet?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      roberta?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+        add_prefix_space?: boolean | null
+      } | null,
+      xlm_roberta?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null
+    } | null,
+    hypothesis_template?: string | null,
+    classification_labels?: string[] | null,
+    results_field?: string | null,
+    multi_label?: boolean | null,
+    labels?: string[] | null
+  } | null,
+  fill_mask?: {
+    mask_token?: string | null,
+    num_top_classes?: number | null,
+    tokenization?: {
+      bert?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      bert_ja?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      mpnet?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      roberta?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+        add_prefix_space?: boolean | null
+      } | null,
+      xlm_roberta?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null
+    } | null,
+    results_field?: string | null,
+    vocabulary?: {
+      index?: string | null
+    } | null
+  } | null,
+  learning_to_rank?: {
+    default_params?: Record<string, {
+    }> | null,
+    feature_extractors?: Record<string, {
+      default_score?: number | null,
+      feature_name?: string | null,
+      query?: any | null
+    }>[] | null,
+    num_top_feature_importance_values?: number | null
+  } | null,
+  ner?: {
+    tokenization?: {
+      bert?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      bert_ja?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      mpnet?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      roberta?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+        add_prefix_space?: boolean | null
+      } | null,
+      xlm_roberta?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null
+    } | null,
+    results_field?: string | null,
+    classification_labels?: string[] | null,
+    vocabulary?: {
+      index?: string | null
+    } | null
+  } | null,
+  pass_through?: {
+    tokenization?: {
+      bert?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      bert_ja?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      mpnet?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      roberta?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+        add_prefix_space?: boolean | null
+      } | null,
+      xlm_roberta?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null
+    } | null,
+    results_field?: string | null,
+    vocabulary?: {
+      index?: string | null
+    } | null
+  } | null,
+  text_embedding?: {
+    embedding_size?: number | null,
+    tokenization?: {
+      bert?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      bert_ja?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      mpnet?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      roberta?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+        add_prefix_space?: boolean | null
+      } | null,
+      xlm_roberta?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null
+    } | null,
+    results_field?: string | null,
+    vocabulary?: {
+      index?: string | null
+    } | null
+  } | null,
+  text_expansion?: {
+    tokenization?: {
+      bert?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      bert_ja?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      mpnet?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      roberta?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+        add_prefix_space?: boolean | null
+      } | null,
+      xlm_roberta?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null
+    } | null,
+    results_field?: string | null,
+    vocabulary?: {
+      index?: string | null
+    } | null
+  } | null,
+  question_answering?: {
+    num_top_classes?: number | null,
+    tokenization?: {
+      bert?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      bert_ja?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      mpnet?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null,
+      roberta?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+        add_prefix_space?: boolean | null
+      } | null,
+      xlm_roberta?: {
+        do_lower_case?: boolean | null,
+        max_sequence_length?: number | null,
+        span?: number | null,
+        truncate?: string | null,
+        with_special_tokens?: boolean | null
+      }& {
+      } | null
+    } | null,
+    results_field?: string | null,
+    max_answer_length?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+  field_names?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  model_aliases?: string[] | null,
+  feature_importance_baseline?: Record<string, string> | null,
+  hyperparameters?: {
+    absolute_importance?: number | null,
+    name?: string | null,
+    relative_importance?: number | null,
+    supplied?: boolean | null,
+    value?: number | null
+  }[] | null,
+  total_feature_importance?: {
+    feature_name?: string | null,
+    importance?: {
+      mean_magnitude?: number | null,
+      max?: number | null,
+      min?: number | null
+    }[] | null,
+    classes?: {
+      class_name?: string | null,
+      importance?: {
+        mean_magnitude?: number | null,
+        max?: number | null,
+        min?: number | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="model_package full type">
+
+```text
+{
+  create_time?: number | null,
+  description?: string | null,
+  inference_config?: Record<string, {
+  }> | null,
+  metadata?: Record<string, {
+  }> | null,
+  minimum_version?: string | null,
+  model_repository?: string | null,
+  model_type?: string | null,
+  packaged_model_id?: string | null,
+  platform_architecture?: string | null,
+  prefix_strings?: {
+    ingest?: string | null,
+    search?: string | null
+  } | null,
+  size?: number | string | null,
+  sha256?: string | null,
+  tags?: string[] | null,
+  vocabulary_file?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  index?: {
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prefix_strings full type">
+
+```text
+{
+  ingest?: string | null,
+  search?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`mlTrainedModel.delete`
+
+Delete an unreferenced trained model.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.mlTrainedModel.delete({ model_id: 'checkout-ranker' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `force` | `boolean` | No | Forcefully deletes a trained model that is referenced by ingest pipelines or has a started deployment. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## deleteAlias
+
+`mlTrainedModel.deleteAlias`
+
+Delete a trained model alias.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.mlTrainedModel.deleteAlias({ model_id: 'checkout-ranker', model_alias: 'checkout-embeddings' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `model_alias` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## get
+
+`mlTrainedModel.get`
+
+Get trained model configuration info.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.mlTrainedModel.get({ model_id: 'checkout-ranker' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string \| string[]` | Yes | — |
+| `allow_no_match` | `boolean` | No | Specifies what to do when the request: - Contains wildcard expressions and there are no models that match. - Contains the _all string or no identifiers and there are no matches. - Contains wildcard expressions and there are only partial matches. If true, it returns an empty array when there are no matches and the subset of results when there are partial matches. |
+| `decompress_definition` | `boolean` | No | Specifies whether the included model definition should be returned as a JSON map (true) or in a custom compressed format (false). |
+| `exclude_generated` | `boolean` | No | Indicates if certain fields should be removed from the configuration on retrieval. This allows the configuration to be in an acceptable format to be retrieved and then added to another cluster. |
+| `from` | `number` | No | Skips the specified number of models. |
+| `include` | `definition \| feature_importance_baseline \| hyperparameters \| total_feature_importance \| definition_status` | No | — |
+| `size` | `number` | No | Specifies the maximum number of models to obtain. |
+| `tags` | `string \| string[]` | No | A comma delimited string of tags. A trained model can have many tags, or none. When supplied, only trained models that contain all the supplied tags are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `trained_model_configs` | `object[] \| null` | No | An array of trained model resources, which are sorted by the model_id value in ascending order. |
+
+<AccordionGroup>
+<Accordion title="trained_model_configs full type">
+
+```text
+{
+  model_id?: string | null,
+  model_type?: string | null,
+  tags?: string[] | null,
+  version?: string | null,
+  compressed_definition?: string | null,
+  created_by?: string | null,
+  create_time?: string | number | null,
+  default_field_map?: Record<string, string> | null,
+  description?: string | null,
+  estimated_heap_memory_usage_bytes?: number | null,
+  estimated_operations?: number | null,
+  fully_defined?: boolean | null,
+  inference_config?: {
+    regression?: {
+      results_field?: string | null,
+      num_top_feature_importance_values?: number | null
+    } | null,
+    classification?: {
+      num_top_classes?: number | null,
+      num_top_feature_importance_values?: number | null,
+      prediction_field_type?: string | null,
+      results_field?: string | null,
+      top_classes_results_field?: string | null
+    } | null,
+    text_classification?: {
+      num_top_classes?: number | null,
+      tokenization?: {
+        bert?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        bert_ja?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        mpnet?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        roberta?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+          add_prefix_space?: boolean | null
+        } | null,
+        xlm_roberta?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null
+      } | null,
+      results_field?: string | null,
+      classification_labels?: string[] | null,
+      vocabulary?: {
+        index?: string | null
+      } | null
+    } | null,
+    zero_shot_classification?: {
+      tokenization?: {
+        bert?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        bert_ja?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        mpnet?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        roberta?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+          add_prefix_space?: boolean | null
+        } | null,
+        xlm_roberta?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null
+      } | null,
+      hypothesis_template?: string | null,
+      classification_labels?: string[] | null,
+      results_field?: string | null,
+      multi_label?: boolean | null,
+      labels?: string[] | null
+    } | null,
+    fill_mask?: {
+      mask_token?: string | null,
+      num_top_classes?: number | null,
+      tokenization?: {
+        bert?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        bert_ja?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        mpnet?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        roberta?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+          add_prefix_space?: boolean | null
+        } | null,
+        xlm_roberta?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null
+      } | null,
+      results_field?: string | null,
+      vocabulary?: {
+        index?: string | null
+      } | null
+    } | null,
+    learning_to_rank?: {
+      default_params?: Record<string, {
+      }> | null,
+      feature_extractors?: Record<string, {
+        default_score?: number | null,
+        feature_name?: string | null,
+        query?: any | null
+      }>[] | null,
+      num_top_feature_importance_values?: number | null
+    } | null,
+    ner?: {
+      tokenization?: {
+        bert?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        bert_ja?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        mpnet?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        roberta?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+          add_prefix_space?: boolean | null
+        } | null,
+        xlm_roberta?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null
+      } | null,
+      results_field?: string | null,
+      classification_labels?: string[] | null,
+      vocabulary?: {
+        index?: string | null
+      } | null
+    } | null,
+    pass_through?: {
+      tokenization?: {
+        bert?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        bert_ja?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        mpnet?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        roberta?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+          add_prefix_space?: boolean | null
+        } | null,
+        xlm_roberta?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null
+      } | null,
+      results_field?: string | null,
+      vocabulary?: {
+        index?: string | null
+      } | null
+    } | null,
+    text_embedding?: {
+      embedding_size?: number | null,
+      tokenization?: {
+        bert?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        bert_ja?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        mpnet?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        roberta?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+          add_prefix_space?: boolean | null
+        } | null,
+        xlm_roberta?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null
+      } | null,
+      results_field?: string | null,
+      vocabulary?: {
+        index?: string | null
+      } | null
+    } | null,
+    text_expansion?: {
+      tokenization?: {
+        bert?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        bert_ja?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        mpnet?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        roberta?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+          add_prefix_space?: boolean | null
+        } | null,
+        xlm_roberta?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null
+      } | null,
+      results_field?: string | null,
+      vocabulary?: {
+        index?: string | null
+      } | null
+    } | null,
+    question_answering?: {
+      num_top_classes?: number | null,
+      tokenization?: {
+        bert?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        bert_ja?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        mpnet?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null,
+        roberta?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+          add_prefix_space?: boolean | null
+        } | null,
+        xlm_roberta?: {
+          do_lower_case?: boolean | null,
+          max_sequence_length?: number | null,
+          span?: number | null,
+          truncate?: string | null,
+          with_special_tokens?: boolean | null
+        }& {
+        } | null
+      } | null,
+      results_field?: string | null,
+      max_answer_length?: number | null
+    } | null
+  } | null,
+  input?: {
+    field_names?: string[] | null
+  } | null,
+  license_level?: string | null,
+  metadata?: {
+    model_aliases?: string[] | null,
+    feature_importance_baseline?: Record<string, string> | null,
+    hyperparameters?: {
+      absolute_importance?: number | null,
+      name?: string | null,
+      relative_importance?: number | null,
+      supplied?: boolean | null,
+      value?: number | null
+    }[] | null,
+    total_feature_importance?: {
+      feature_name?: string | null,
+      importance?: {
+        mean_magnitude?: number | null,
+        max?: number | null,
+        min?: number | null
+      }[] | null,
+      classes?: {
+        class_name?: string | null,
+        importance?: {
+          mean_magnitude?: number | null,
+          max?: number | null,
+          min?: number | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  model_size_bytes?: number | string | null,
+  model_package?: {
+    create_time?: number | null,
+    description?: string | null,
+    inference_config?: Record<string, {
+    }> | null,
+    metadata?: Record<string, {
+    }> | null,
+    minimum_version?: string | null,
+    model_repository?: string | null,
+    model_type?: string | null,
+    packaged_model_id?: string | null,
+    platform_architecture?: string | null,
+    prefix_strings?: {
+      ingest?: string | null,
+      search?: string | null
+    } | null,
+    size?: number | string | null,
+    sha256?: string | null,
+    tags?: string[] | null,
+    vocabulary_file?: string | null
+  } | null,
+  location?: {
+    index?: {
+      name?: string | null
+    } | null
+  } | null,
+  platform_architecture?: string | null,
+  prefix_strings?: {
+    ingest?: string | null,
+    search?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStats
+
+`mlTrainedModel.getStats`
+
+Get trained models usage info.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.mlTrainedModel.getStats({ model_id: 'checkout-ranker' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string \| string[]` | Yes | — |
+| `allow_no_match` | `boolean` | No | Specifies what to do when the request: - Contains wildcard expressions and there are no models that match. - Contains the _all string or no identifiers and there are no matches. - Contains wildcard expressions and there are only partial matches. If true, it returns an empty array when there are no matches and the subset of results when there are partial matches. |
+| `from` | `number` | No | Skips the specified number of models. |
+| `size` | `number` | No | Specifies the maximum number of models to obtain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total number of trained model statistics that matched the requested ID patterns. Could be higher than the number of items in the trained_model_stats array as the size of the array is restricted by the supplied size parameter. |
+| `trained_model_stats` | `object[] \| null` | No | An array of trained model statistics, which are sorted by the model_id value in ascending order. |
+
+<AccordionGroup>
+<Accordion title="trained_model_stats full type">
+
+```text
+{
+  deployment_stats?: {
+    adaptive_allocations?: {
+      enabled?: boolean | null,
+      min_number_of_allocations?: number | null,
+      max_number_of_allocations?: number | null
+    } | null,
+    allocation_status?: {
+      allocation_count?: number | null,
+      state?: string | null,
+      target_allocation_count?: number | null
+    } | null,
+    cache_size?: number | string | null,
+    deployment_id?: string | null,
+    error_count?: number | null,
+    inference_count?: number | null,
+    model_id?: string | null,
+    nodes?: {
+      average_inference_time_ms?: number | null,
+      average_inference_time_ms_last_minute?: number | null,
+      average_inference_time_ms_excluding_cache_hits?: number | null,
+      average_inference_process_memory_rss_bytes?: number | string | null,
+      error_count?: number | null,
+      inference_count?: number | null,
+      inference_cache_hit_count?: number | null,
+      inference_cache_hit_count_last_minute?: number | null,
+      last_access?: number | null,
+      node?: Record<string, {
+        name?: string | null,
+        ephemeral_id?: string | null,
+        transport_address?: string | null,
+        external_id?: string | null,
+        attributes?: Record<string, string> | null,
+        roles?: string[] | null,
+        version?: string | null,
+        min_index_version?: number | null,
+        max_index_version?: number | null
+      }> | null,
+      number_of_allocations?: number | null,
+      number_of_pending_requests?: number | null,
+      peak_throughput_per_minute?: number | null,
+      rejected_execution_count?: number | null,
+      routing_state?: {
+        reason?: string | null,
+        routing_state?: string | null
+      } | null,
+      start_time?: number | null,
+      threads_per_allocation?: number | null,
+      throughput_last_minute?: number | null,
+      timeout_count?: number | null
+    }[] | null,
+    number_of_allocations?: number | null,
+    peak_throughput_per_minute?: number | null,
+    priority?: string | null,
+    queue_capacity?: number | null,
+    rejected_execution_count?: number | null,
+    reason?: string | null,
+    start_time?: number | null,
+    state?: string | null,
+    threads_per_allocation?: number | null,
+    timeout_count?: number | null
+  } | null,
+  inference_stats?: {
+    cache_miss_count?: number | null,
+    failure_count?: number | null,
+    inference_count?: number | null,
+    missing_all_fields_count?: number | null,
+    timestamp?: number | null
+  } | null,
+  ingest?: Record<string, {
+  }> | null,
+  model_id?: string | null,
+  model_size_stats?: {
+    model_size_bytes?: number | string | null,
+    required_native_memory_bytes?: number | string | null
+  } | null,
+  pipeline_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## infer
+
+`mlTrainedModel.infer`
+
+Evaluate a trained model.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.mlTrainedModel.infer({
+	model_id: 'checkout-ranker',
+	docs: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Controls the amount of time to wait for inference results. |
+| `docs` | `object[]` | Yes | An array of objects to pass to the model for inference. The objects should contain a fields matching your configured trained model input. Typically, for NLP models, the field name is `text_field`. Currently, for NLP models, only a single value is allowed. |
+| `inference_config` | `object` | No | The inference configuration updates to apply on the API call |
+
+<AccordionGroup>
+<Accordion title="docs full type">
+
+```text
+Record<string, {
+}>[]
+```
+</Accordion>
+
+<Accordion title="inference_config full type">
+
+```text
+{
+  regression?: {
+    results_field?: string,
+    num_top_feature_importance_values?: number
+  },
+  classification?: {
+    num_top_classes?: number,
+    num_top_feature_importance_values?: number,
+    prediction_field_type?: string,
+    results_field?: string,
+    top_classes_results_field?: string
+  },
+  text_classification?: {
+    num_top_classes?: number,
+    tokenization?: {
+      truncate?: first | second | none,
+      span?: number
+    },
+    results_field?: string,
+    classification_labels?: string[]
+  },
+  zero_shot_classification?: {
+    tokenization?: {
+      truncate?: first | second | none,
+      span?: number
+    },
+    results_field?: string,
+    multi_label?: boolean,
+    labels: string[]
+  },
+  fill_mask?: {
+    num_top_classes?: number,
+    tokenization?: {
+      truncate?: first | second | none,
+      span?: number
+    },
+    results_field?: string
+  },
+  ner?: {
+    tokenization?: {
+      truncate?: first | second | none,
+      span?: number
+    },
+    results_field?: string
+  },
+  pass_through?: {
+    tokenization?: {
+      truncate?: first | second | none,
+      span?: number
+    },
+    results_field?: string
+  },
+  text_embedding?: {
+    tokenization?: {
+      truncate?: first | second | none,
+      span?: number
+    },
+    results_field?: string
+  },
+  text_expansion?: {
+    tokenization?: {
+      truncate?: first | second | none,
+      span?: number
+    },
+    results_field?: string
+  },
+  question_answering?: {
+    question: string,
+    num_top_classes?: number,
+    tokenization?: {
+      truncate?: first | second | none,
+      span?: number
+    },
+    results_field?: string,
+    max_answer_length?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inference_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inference_results full type">
+
+```text
+{
+  entities?: {
+    class_name?: string | null,
+    class_probability?: number | null,
+    entity?: string | null,
+    start_pos?: number | null,
+    end_pos?: number | null
+  }[] | null,
+  is_truncated?: boolean | null,
+  predicted_value?: number | number | string | boolean | string | null | (number | number | string | boolean | string | null)[] | (number | number | string | boolean | string | null | (number | number | string | boolean | string | null)[])[] | null,
+  predicted_value_sequence?: string | null,
+  prediction_probability?: number | null,
+  prediction_score?: number | null,
+  top_classes?: {
+    class_name?: string | null,
+    class_probability?: number | null,
+    class_score?: number | null
+  }[] | null,
+  warning?: string | null,
+  feature_importance?: {
+    feature_name?: string | null,
+    importance?: number | null,
+    classes?: {
+      class_name?: string | null,
+      importance?: number | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putDefinitionPart
+
+`mlTrainedModel.putDefinitionPart`
+
+Create part of a trained model definition.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.mlTrainedModel.putDefinitionPart({
+	model_id: 'checkout-ranker',
+	part: 0,
+	definition: 'UEsDBBQAAAAIAAAAIQA=',
+	total_definition_length: 14,
+	total_parts: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `part` | `number` | Yes | The definition part number. When the definition is loaded for inference the definition parts are streamed in the order of their part number. The first part must be `0` and the final part must be `total_parts - 1`. |
+| `definition` | `string` | Yes | The definition part for the model. Must be a base64 encoded string. |
+| `total_definition_length` | `number` | Yes | The total uncompressed definition length in bytes. Not base64 encoded. |
+| `total_parts` | `number` | Yes | The total number of parts that will be uploaded. Must be greater than 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## replaceAlias
+
+`mlTrainedModel.replaceAlias`
+
+Create or update a trained model alias.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.mlTrainedModel.replaceAlias({ model_id: 'checkout-ranker', model_alias: 'checkout-embeddings' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `model_alias` | `string` | Yes | — |
+| `reassign` | `boolean` | No | Specifies whether the alias gets reassigned to the specified trained model if it is already assigned to a different model. If the alias is already assigned and this parameter is false, the API returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## replaceVocabulary
+
+`mlTrainedModel.replaceVocabulary`
+
+Create a trained model vocabulary.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.mlTrainedModel.replaceVocabulary({
+	model_id: 'checkout-ranker',
+	vocabulary: ['checkout-vocabulary'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `vocabulary` | `string[]` | Yes | The model vocabulary, which must not be empty. |
+| `merges` | `string[]` | No | The optional model merges if required by the tokenizer. |
+| `scores` | `number[]` | No | The optional vocabulary value scores if required by the tokenizer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## startDeployment
+
+`mlTrainedModel.startDeployment`
+
+Start a trained model deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.mlTrainedModel.startDeployment({ model_id: 'checkout-ranker' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `cache_size` | `number \| string` | No | — |
+| `deployment_id` | `string` | No | A unique identifier for the deployment of the model. |
+| `number_of_allocations` | `number` | No | The number of model allocations on each node where the model is deployed. All allocations on a node share the same copy of the model in memory but use a separate set of threads to evaluate the model. Increasing this value generally increases the throughput. If this setting is greater than the number of hardware threads it will automatically be changed to a value less than the number of hardware threads. If adaptive_allocations is enabled, do not set this value, because it’s automatically set. |
+| `priority` | `normal \| low` | No | — |
+| `queue_capacity` | `number` | No | Specifies the number of inference requests that are allowed in the queue. After the number of requests exceeds this value, new requests are rejected with a 429 error. |
+| `threads_per_allocation` | `number` | No | Sets the number of threads used by each model allocation during inference. This generally increases the inference speed. The inference process is a compute-bound process; any number greater than the number of available hardware threads on the machine does not increase the inference speed. If this setting is greater than the number of hardware threads it will automatically be changed to a value less than the number of hardware threads. |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the model to deploy. |
+| `wait_for` | `started \| starting \| fully_allocated` | No | Specifies the allocation status to wait for before returning. |
+| `adaptive_allocations` | `object` | No | Adaptive allocations configuration. When enabled, the number of allocations is set based on the current load. If adaptive_allocations is enabled, do not set the number of allocations manually. |
+
+<AccordionGroup>
+<Accordion title="adaptive_allocations full type">
+
+```text
+{
+  enabled: boolean,
+  min_number_of_allocations?: number,
+  max_number_of_allocations?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignment full type">
+
+```text
+{
+  adaptive_allocations?: {
+    enabled?: boolean | null,
+    min_number_of_allocations?: number | null,
+    max_number_of_allocations?: number | null
+  } | string | null | null,
+  assignment_state?: string | null,
+  max_assigned_allocations?: number | null,
+  reason?: string | null,
+  routing_table?: Record<string, {
+    reason?: string | null,
+    routing_state?: string | null,
+    current_allocations?: number | null,
+    target_allocations?: number | null
+  }> | null,
+  start_time?: string | number | null,
+  task_parameters?: {
+    model_bytes?: number | string | null,
+    model_id?: string | null,
+    deployment_id?: string | null,
+    cache_size?: number | string | null,
+    number_of_allocations?: number | null,
+    priority?: string | null,
+    per_deployment_memory_bytes?: number | string | null,
+    per_allocation_memory_bytes?: number | string | null,
+    queue_capacity?: number | null,
+    threads_per_allocation?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopDeployment
+
+`mlTrainedModel.stopDeployment`
+
+Stop a trained model deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.mlTrainedModel.stopDeployment({ model_id: 'checkout-ranker' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `allow_no_match` | `boolean` | No | Specifies what to do when the request: contains wildcard expressions and there are no deployments that match; contains the `_all` string or no identifiers and there are no matches; or contains wildcard expressions and there are only partial matches. By default, it returns an empty array when there are no matches and the subset of results when there are partial matches. If `false`, the request returns a 404 status code when there are no matches or only partial matches. |
+| `force` | `boolean` | No | Forcefully stops the deployment, even if it is used by ingest pipelines. You can't use these pipelines until you restart the model deployment. |
+| `id` | `string` | No | If provided, must be the same identifier as in the path. |
+| `bodyAllow_no_match` | `boolean` | No | Specifies what to do when the request: contains wildcard expressions and there are no deployments that match; contains the `_all` string or no identifiers and there are no matches; or contains wildcard expressions and there are only partial matches. By default, it returns an empty array when there are no matches and the subset of results when there are partial matches. If `false`, the request returns a 404 status code when there are no matches or only partial matches. |
+| `bodyForce` | `boolean` | No | Forcefully stops the deployment, even if it is used by ingest pipelines. You can't use these pipelines until you restart the model deployment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stopped` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateDeployment
+
+`mlTrainedModel.updateDeployment`
+
+Update a trained model deployment.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.mlTrainedModel.updateDeployment({ model_id: 'checkout-ranker' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `number_of_allocations` | `number` | No | The number of model allocations on each node where the model is deployed. All allocations on a node share the same copy of the model in memory but use a separate set of threads to evaluate the model. Increasing this value generally increases the throughput. If this setting is greater than the number of hardware threads it will automatically be changed to a value less than the number of hardware threads. |
+| `bodyNumber_of_allocations` | `number` | No | The number of model allocations on each node where the model is deployed. All allocations on a node share the same copy of the model in memory but use a separate set of threads to evaluate the model. Increasing this value generally increases the throughput. If this setting is greater than the number of hardware threads it will automatically be changed to a value less than the number of hardware threads. If adaptive_allocations is enabled, do not set this value, because it’s automatically set. |
+| `adaptive_allocations` | `object` | No | Adaptive allocations configuration. When enabled, the number of allocations is set based on the current load. If adaptive_allocations is enabled, do not set the number of allocations manually. |
+
+<AccordionGroup>
+<Accordion title="adaptive_allocations full type">
+
+```text
+{
+  enabled: boolean,
+  min_number_of_allocations?: number,
+  max_number_of_allocations?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignment full type">
+
+```text
+{
+  adaptive_allocations?: {
+    enabled?: boolean | null,
+    min_number_of_allocations?: number | null,
+    max_number_of_allocations?: number | null
+  } | string | null | null,
+  assignment_state?: string | null,
+  max_assigned_allocations?: number | null,
+  reason?: string | null,
+  routing_table?: Record<string, {
+    reason?: string | null,
+    routing_state?: string | null,
+    current_allocations?: number | null,
+    target_allocations?: number | null
+  }> | null,
+  start_time?: string | number | null,
+  task_parameters?: {
+    model_bytes?: number | string | null,
+    model_id?: string | null,
+    deployment_id?: string | null,
+    cache_size?: number | string | null,
+    number_of_allocations?: number | null,
+    priority?: string | null,
+    per_deployment_memory_bytes?: number | string | null,
+    per_allocation_memory_bytes?: number | string | null,
+    queue_capacity?: number | null,
+    threads_per_allocation?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

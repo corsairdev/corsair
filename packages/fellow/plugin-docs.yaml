@@ -1,0 +1,75 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Fellow's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Fellow
+domain: fellow.app
+description: "Read Fellow meeting notes, recordings, transcripts and action items, edit agendas, and receive webhooks (23 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Each account needs two values: the API key and `subdomain`, its Fellow workspace (the `acme` of `acme.fellow.app`; `me.get` returns it as `workspace.subdomain`). The factory `key` and `subdomain` options apply to the default tenant only. A tenant made with `withTenant` uses only what its account stores, so store both: `pnpm corsair setup --plugin=fellow --tenant=acme 'api_key=<key>' subdomain=acme`. A key typed on a command line can stay in the shell history, so prefer a secret store or Hub's connect page for it.
+
+  Create the key in Fellow under **User Settings > Developer tools**. Fellow: "The API is available on any Fellow workspace with a paid plan, and can be enabled or disabled for all users from Workspace Settings > Developer > API" (help.fellow.ai/en/articles/11817206-developer-api); a free workspace has no Developer tools. A key reads what its owner can see in Fellow. A Super Admin key (Enterprise) reads the whole workspace and is the only one that can delete notes and recordings or create workspace webhooks.
+
+  The four POST list operations (`actionItems.list`, `notes.list`, `recordings.list`, `uploads.list`) take a JSON body: `filters` and `pagination: { cursor, page_size }`, and all but `uploads.list` also `include` (the larger fields, such as transcripts and note content, are left out unless asked for). Each answers its page wrapped (`{ notes: { page_info, data } }`): pass `notes.page_info.cursor` (and likewise for the others) as the next `pagination.cursor` until it is null. `webhooks.list` is a GET and differs: `filters` is a JSON object as text, and `cursor` and `page_size` are top-level fields.
+
+  Agendas are read and written as Fellow Markdown (developers.fellow.ai/reference/fellow-markdown): GitHub-Flavored Markdown plus action items (`- [ ]`), talking points (`- ( )`), mentions (`[Name](mention:email)`) and block attributes such as `{assignees=jane@example.com:not_done dueDate=2026-12-01}`. Tables, blockquotes and code blocks are refused.
+
+  Limits (developers.fellow.ai/reference/request-limits): 3 requests per second and 10,000 per day for each key. Over them Fellow answers 429 `rate_limited`; core retries a 429 three times (Retry-After when sent, else 1, 2 and 4 seconds), which covers the per-second limit, not the daily one.
+
+  Webhooks: `webhooks.create` registers a URL for `ai_note.generated`, `ai_note.shared_to_channel`, `action_item.assigned` and `action_item.completed`, and returns the webhook's `secret` (`whsec_...`) once. Store it on the account as the webhook secret (`webhook_signature`; several, comma-separated, for an account with several webhooks), or pass `webhookSecret` for the default tenant. Fellow signs every delivery the Standard Webhooks way (`svix-id`, `svix-timestamp`, `svix-signature`); the plugin checks the signature with each stored secret and refuses deliveries older or newer than five minutes. Before it creates a webhook, Fellow sends an unsigned `url_verification` request whose `challenge` must come back as the plain-text body within 10 seconds: the `challenge` webhook returns it in `returnToSender.challenge` with a `text/plain` content type, and the endpoint writes that text as the body. Deliveries carry no account id: give each tenant its own URL with `?tenantId=<tenant>`. This works with processWebhook (self-hosted); Hub delivery needs Hub support.
+examples:
+  read:
+    path: notes.list
+    title: List recent meeting notes
+    args: {"filters": {"created_at_start": "2026-12-01T00:00:00Z"}, "include": {"event_attendees": true}, "pagination": {"page_size": 20}}
+  write:
+    path: notes.appendToAgenda
+    title: Add a talking point to an agenda
+    args: {"note_id": "uEOyq4Bg6Sp8YzVT", "content_fellow_markdown": "- ( ) Review Q1 goals"}
+apiExamples:
+  actionItems.archive:
+    args: {"action_item_id": "fxNhobJIRcMvKt3G"}
+  actionItems.get:
+    args: {"action_item_id": "fxNhobJIRcMvKt3G"}
+  actionItems.list:
+    args: {"filters": {"scope": "assigned_to_me", "completed": false}, "order_by": "due_date", "pagination": {"page_size": 20}}
+  actionItems.markComplete:
+    args: {"action_item_id": "fxNhobJIRcMvKt3G", "completed": true}
+  me.get:
+    args: {}
+  notes.appendToAgenda:
+    args: {"note_id": "uEOyq4Bg6Sp8YzVT", "content_fellow_markdown": "- ( ) Review Q1 goals"}
+  notes.delete:
+    args: {"note_id": "uEOyq4Bg6Sp8YzVT"}
+  notes.findAndReplaceInAgenda:
+    args: {"note_id": "uEOyq4Bg6Sp8YzVT", "find": "Review Q1 goals", "content_fellow_markdown": "Review Q1 plans"}
+  notes.get:
+    args: {"note_id": "uEOyq4Bg6Sp8YzVT"}
+  notes.list:
+    args: {"filters": {"channel_id": "mnU0liwDdHXLajZr", "created_at_start": "2025-01-01T00:00:00Z"}, "include": {"event_attendees": true, "content_markdown": true}, "pagination": {"cursor": "eyJpZCI6MTU0fQ==", "page_size": 10}}
+  notes.prependToAgenda:
+    args: {"note_id": "uEOyq4Bg6Sp8YzVT", "content_fellow_markdown": "## Talking Points"}
+  notes.replaceAgenda:
+    args: {"note_id": "uEOyq4Bg6Sp8YzVT", "title": "Engineering Sync", "content_fellow_markdown": "## Talking Points\n\n- ( ) Recap last week\n- [ ] Send the summary {assignees=jane@example.com:not_done}"}
+  recordings.delete:
+    args: {"recording_id": "uEOyq4Bg6Sp8YzVT"}
+  recordings.get:
+    args: {"recording_id": "uEOyq4Bg6Sp8YzVT"}
+  recordings.list:
+    args: {"filters": {"title": "Engineering Sync"}, "include": {"transcript": true, "ai_notes": true}, "pagination": {"page_size": 10}}
+  recordings.upload:
+    args: {"url": "https://example.com/recordings/engineering-sync.mp4", "title": "Engineering Sync", "language_code": "en", "channel_id": "mnU0liwDdHXLajZr"}
+  uploads.get:
+    args: {"recording_id": "uEOyq4Bg6Sp8YzVT"}
+  uploads.list:
+    args: {"filters": {"status": "PENDING"}, "pagination": {"page_size": 20}}
+  webhooks.create:
+    args: {"url": "https://example.com/webhooks/fellow", "enabled_events": ["ai_note.shared_to_channel", "ai_note.generated"], "description": "Production webhook for AI notes", "status": "active"}
+  webhooks.delete:
+    args: {"webhook_id": "k3G7QAe51FCsPW92"}
+  webhooks.get:
+    args: {"webhook_id": "k3G7QAe51FCsPW92"}
+  webhooks.list:
+    args: {"page_size": 20, "filters": "{\"status\":\"active\",\"created_at_start\":\"2025-01-01T00:00:00Z\"}"}
+  webhooks.update:
+    args: {"webhook_id": "k3G7QAe51FCsPW92", "url": "https://new-endpoint.example.com/webhooks/fellow", "enabled_events": ["ai_note.generated", "action_item.completed"], "description": "Updated webhook endpoint", "status": "inactive"}

@@ -1,0 +1,400 @@
+---
+title: "Aircall API: Contacts"
+sidebarTitle: "Contacts"
+description: "Aircall API reference for Contacts: 6 `aircall.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aircall API reference](/plugins/aircall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Contacts created via Aircall Public API will be automatically shared across the company.
+
+**Risk:** `write`
+
+```ts
+await corsair.aircall.api.contacts.create({
+	first_name: 'Gary',
+	last_name: 'Jennings',
+	phone_numbers: [{ label: 'Work', value: '+12025550110' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | No | Can't be blank if defined. Can’t exceed 255 characters |
+| `last_name` | `string` | No | Can't be blank if defined. Can’t exceed 255 characters |
+| `information` | `string` | No | Can't be blank if defined. |
+| `phone_numbers` | `object[]` | Yes | Array of phone_numbers objects. Mandatory field. For each phone_number, label and value must be set. Limit of 20 phone numbers, beyond, a 400 error will be returned |
+| `emails` | `object[]` | No | Array of email address objects. For each email, label and value must be set. Limit of 20 emails, beyond, a 400 error will be returned |
+| `company_name` | `string` | No | Can't be blank if defined. Can’t exceed 255 characters |
+
+<AccordionGroup>
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  label: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: number | null,
+  direct_link?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  company_name?: any | null | null,
+  information?: string | null,
+  is_shared?: boolean | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  emails?: {
+    id?: number | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  phone_numbers?: {
+    id?: number | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact from the Company.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aircall.api.contacts.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Aircall accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Retrieve details of a specific Contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.contacts.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: number | null,
+  direct_link?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  company_name?: any | null | null,
+  information?: any | null | null,
+  is_shared?: boolean | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  emails?: any[] | null,
+  phone_numbers?: {
+    id?: number | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+Fetch all the shared Contacts associated to a company with their phone numbers and emails information.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Set a minimal creation date for contacts (UNIX timestamp). |
+| `to` | `string` | No | Set a maximal creation date for contacts (UNIX timestamp). |
+| `order` | `string` | No | Reorder entries by order_by , created_at otherwise. Can be asc or desc . Default value is asc |
+| `order_by` | `string` | No | Set the order field, created_at or updated_at . Default value is created_at |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  total?: number | null,
+  current_page?: number | null,
+  per_page?: number | null,
+  next_page_link?: any | null | null,
+  previous_page_link?: any | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: number | null,
+  direct_link?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  company_name?: any | null | null,
+  information?: any | null | null,
+  is_shared?: boolean | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  emails?: any[] | null,
+  phone_numbers?: {
+    id?: number | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`contacts.search`
+
+Search within a company's shared Contacts with extra query parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.contacts.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Set a minimal creation date for contacts (UNIX timestamp). |
+| `to` | `string` | No | Set a maximal creation date for contacts (UNIX timestamp). |
+| `order` | `string` | No | Reorder entries by order_by , created_at otherwise. Can be asc or desc . Default value is asc |
+| `order_by` | `string` | No | Set the order field, created_at or updated_at . Default value is created_at |
+| `phone_number` | `string` | No | Phone number of a contact |
+| `email` | `string` | No | Email address of a contact |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  total?: number | null,
+  current_page?: number | null,
+  per_page?: number | null,
+  next_page_link?: any | null | null,
+  previous_page_link?: any | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: number | null,
+  direct_link?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  company_name?: string | null,
+  information?: any | null | null,
+  is_shared?: boolean | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  emails?: {
+    id?: number | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  phone_numbers?: {
+    id?: number | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update a shared Contact. Response will be the updated Contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.aircall.api.contacts.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `first_name` | `string` | No | Can't be blank if defined. |
+| `company_name` | `string` | No | Can't be blank if defined. |
+| `last_name` | `string` | No | Can't be blank if defined. |
+| `information` | `string` | No | Can't be blank if defined. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: number | null,
+  direct_link?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  company_name?: string | null,
+  information?: any | null | null,
+  is_shared?: boolean | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  emails?: any[] | null,
+  phone_numbers?: {
+    id?: number | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

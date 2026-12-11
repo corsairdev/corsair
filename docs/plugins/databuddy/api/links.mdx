@@ -1,0 +1,512 @@
+---
+title: "Databuddy API: Links"
+sidebarTitle: "Links"
+description: "Databuddy API reference for Links: 8 `databuddy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Databuddy API reference](/plugins/databuddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clickCounts
+
+`links.clickCounts`
+
+Returns lifetime clicks and clicks in the last 7 days for up to 100 of the organization's links in one call. Links that aren't the organization's are left out. Requires read:links scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.links.clickCounts({
+	ids: ['id_123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | No | — |
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  total?: number,
+  recent?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## conversions
+
+`links.conversions`
+
+For one short link and range: the visitors who arrived on the organization's website through it, matched on exactly the UTMs its destination sets (a visit carrying any UTM the link leaves unset doesn't match), and how many of them reached each active goal and each step of the most recently changed funnels. sameUtms lists the organization's other links to that website with the same UTMs, whose visitors can't be told apart and are counted here too. For revenue from the same visitors, read revenue_overview filtered by arrived_via_link with this link's ID. Status untagged means the destination sets no UTMs; elsewhere means it isn't one of the organization's websites. Requires read:links scope and website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.links.conversions({ startDate: '2026-11-01', endDate: '2026-11-01', id: 'id_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+| `timezone` | `string` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string
+} | {
+  status?: string,
+  host?: string
+} | {
+  status?: string,
+  website?: {
+    id?: string,
+    name?: string | null,
+    domain?: string
+  },
+  arrival?: {
+    utm_source?: string,
+    utm_medium?: string,
+    utm_campaign?: string,
+    utm_content?: string,
+    utm_term?: string
+  },
+  sameUtms?: {
+    id?: string,
+    name?: string
+  }[],
+  visitors?: number,
+  moreVisitors?: boolean,
+  goals?: {
+    id?: string,
+    name?: string,
+    visitors?: number
+  }[],
+  funnels?: {
+    id?: string,
+    name?: string,
+    steps?: {
+      name?: string,
+      visitors?: number
+    }[]
+  }[],
+  definitions?: {
+    goals?: number,
+    funnels?: number
+  },
+  unread?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`links.create`
+
+Creates a new short link. To file it, pass folderId for an existing folder, or folder (&#123; name, slug? &#125;) to use the folder with that slug and create it if missing; the slug defaults to one derived from name. Requires write:links scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.links.create({ name: 'Launch', targetUrl: 'https://example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `targetUrl` | `string` | Yes | — |
+| `slug` | `string` | No | — |
+| `folderId` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `expiredRedirectUrl` | `string \| null` | No | — |
+| `ogTitle` | `string \| null` | No | — |
+| `ogDescription` | `string \| null` | No | — |
+| `ogImageUrl` | `string \| null` | No | — |
+| `ogVideoUrl` | `string \| null` | No | — |
+| `iosUrl` | `string \| null` | No | — |
+| `androidUrl` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `sourceType` | `string \| null` | No | — |
+| `sourceId` | `string \| null` | No | — |
+| `sourceOwnerId` | `string \| null` | No | — |
+| `targetDomain` | `string \| null` | No | — |
+| `deepLinkApp` | `instagram \| tiktok \| youtube \| x \| spotify \| linkedin \| facebook \| whatsapp \| telegram \| null` | No | — |
+| `folder` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  name: string,
+  slug?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `organizationId` | `string` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `folderId` | `string \| null` | No | — |
+| `slug` | `string` | No | — |
+| `name` | `string` | No | — |
+| `targetUrl` | `string` | No | — |
+| `targetDomain` | `string \| null` | No | — |
+| `sourceType` | `string \| null` | No | — |
+| `sourceId` | `string \| null` | No | — |
+| `sourceOwnerId` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `expiredRedirectUrl` | `string \| null` | No | — |
+| `ogTitle` | `string \| null` | No | — |
+| `ogDescription` | `string \| null` | No | — |
+| `ogImageUrl` | `string \| null` | No | — |
+| `ogVideoUrl` | `string \| null` | No | — |
+| `iosUrl` | `string \| null` | No | — |
+| `androidUrl` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `deepLinkApp` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+
+
+
+---
+
+## delete
+
+`links.delete`
+
+Deletes a link by id. Requires write:links scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.links.delete({ id: 'id_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## get
+
+`links.get`
+
+Returns a single link by id; the organization is resolved from the link. Requires read:links scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.links.get({ id: 'id_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `organizationId` | `string` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `folderId` | `string \| null` | No | — |
+| `slug` | `string` | No | — |
+| `name` | `string` | No | — |
+| `targetUrl` | `string` | No | — |
+| `targetDomain` | `string \| null` | No | — |
+| `sourceType` | `string \| null` | No | — |
+| `sourceId` | `string \| null` | No | — |
+| `sourceOwnerId` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `expiredRedirectUrl` | `string \| null` | No | — |
+| `ogTitle` | `string \| null` | No | — |
+| `ogDescription` | `string \| null` | No | — |
+| `ogImageUrl` | `string \| null` | No | — |
+| `ogVideoUrl` | `string \| null` | No | — |
+| `iosUrl` | `string \| null` | No | — |
+| `androidUrl` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `deepLinkApp` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+
+
+
+---
+
+## list
+
+`links.list`
+
+Returns up to the 1000 most recent links for the organization. Optional organizationId defaults to the active organization from the session. Use the paginated endpoint for larger organizations. Requires read:links scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.links.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | No | — |
+| `externalId` | `string` | No | — |
+| `folderId` | `string \| null` | No | — |
+| `sourceType` | `string` | No | — |
+| `sourceId` | `string` | No | — |
+| `sourceOwnerId` | `string` | No | — |
+| `targetDomain` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  organizationId?: string,
+  createdBy?: string | null,
+  folderId?: string | null,
+  slug?: string,
+  name?: string,
+  targetUrl?: string,
+  targetDomain?: string | null,
+  sourceType?: string | null,
+  sourceId?: string | null,
+  sourceOwnerId?: string | null,
+  expiresAt?: string | null,
+  expiredRedirectUrl?: string | null,
+  ogTitle?: string | null,
+  ogDescription?: string | null,
+  ogImageUrl?: string | null,
+  ogVideoUrl?: string | null,
+  iosUrl?: string | null,
+  androidUrl?: string | null,
+  externalId?: string | null,
+  deepLinkApp?: string | null,
+  deletedAt?: string | null,
+  createdAt?: string,
+  updatedAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## paginated
+
+`links.paginated`
+
+Returns a page of links for the organization with server-side search, sort, type filter, and offset pagination. Set includeTotal only when an exact filtered count is needed. Requires read:links scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.links.paginated({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | No | — |
+| `externalId` | `string` | No | — |
+| `folderId` | `string \| null` | No | — |
+| `sourceType` | `string` | No | — |
+| `sourceId` | `string` | No | — |
+| `sourceOwnerId` | `string` | No | — |
+| `targetDomain` | `string` | No | — |
+| `includeTotal` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `search` | `string` | No | — |
+| `sort` | `newest \| oldest \| name-asc \| name-desc` | No | — |
+| `type` | `all \| short \| deep` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | No | — |
+| `hasMore` | `boolean` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string,
+  organizationId?: string,
+  createdBy?: string | null,
+  folderId?: string | null,
+  slug?: string,
+  name?: string,
+  targetUrl?: string,
+  targetDomain?: string | null,
+  sourceType?: string | null,
+  sourceId?: string | null,
+  sourceOwnerId?: string | null,
+  expiresAt?: string | null,
+  expiredRedirectUrl?: string | null,
+  ogTitle?: string | null,
+  ogDescription?: string | null,
+  ogImageUrl?: string | null,
+  ogVideoUrl?: string | null,
+  iosUrl?: string | null,
+  androidUrl?: string | null,
+  externalId?: string | null,
+  deepLinkApp?: string | null,
+  deletedAt?: string | null,
+  createdAt?: string,
+  updatedAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`links.update`
+
+Updates an existing link. Requires write:links scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.links.update({ id: 'id_123', targetUrl: 'https://example.com/launch-v2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `targetUrl` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `folderId` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `expiredRedirectUrl` | `string \| null` | No | — |
+| `ogTitle` | `string \| null` | No | — |
+| `ogDescription` | `string \| null` | No | — |
+| `ogImageUrl` | `string \| null` | No | — |
+| `ogVideoUrl` | `string \| null` | No | — |
+| `iosUrl` | `string \| null` | No | — |
+| `androidUrl` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `sourceType` | `string \| null` | No | — |
+| `sourceId` | `string \| null` | No | — |
+| `sourceOwnerId` | `string \| null` | No | — |
+| `targetDomain` | `string \| null` | No | — |
+| `deepLinkApp` | `instagram \| tiktok \| youtube \| x \| spotify \| linkedin \| facebook \| whatsapp \| telegram \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `organizationId` | `string` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `folderId` | `string \| null` | No | — |
+| `slug` | `string` | No | — |
+| `name` | `string` | No | — |
+| `targetUrl` | `string` | No | — |
+| `targetDomain` | `string \| null` | No | — |
+| `sourceType` | `string \| null` | No | — |
+| `sourceId` | `string \| null` | No | — |
+| `sourceOwnerId` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `expiredRedirectUrl` | `string \| null` | No | — |
+| `ogTitle` | `string \| null` | No | — |
+| `ogDescription` | `string \| null` | No | — |
+| `ogImageUrl` | `string \| null` | No | — |
+| `ogVideoUrl` | `string \| null` | No | — |
+| `iosUrl` | `string \| null` | No | — |
+| `androidUrl` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `deepLinkApp` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+
+
+
+---
+

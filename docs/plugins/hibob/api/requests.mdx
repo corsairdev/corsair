@@ -1,0 +1,507 @@
+---
+title: "HiBob API: Requests"
+sidebarTitle: "Requests"
+description: "HiBob API reference for Requests: 3 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`requests.create`
+
+Submits a new time off request.&lt;br /&gt; &lt;br /&gt;Time off requests can be of the listed types in the body params section below.&lt;br /&gt; &lt;br /&gt;Each request type requires different parameters in the body params. Select the type in the body params section to view the expected fields. &lt;br /&gt;&lt;br&gt;**Testing Note:**&lt;br/&gt; To test each type of request:&lt;br /&gt; 1. Open the relevant request type in the body params section.&lt;br /&gt; 2. In the test widget on the right, click "Request Example" to open the menu, and select the request type you want to send. &lt;br /&gt; 3. Update values and send.&lt;br /&gt; &lt;br&gt;**Important testing disclaimer:** Changing the request type example does not automatically switch the parameters. First, select the request schema, and then select the equivalent request in the "Request Example" to avoid inconsistencies in the example fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.requests.create({
+	id: '1001',
+	requestRangeType: 'days',
+	policyType: 'holiday',
+	startDate: '2025-01-06',
+	endDate: '2025-01-31',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Employee ID as pulled from the database, or from the URL In Bob when viewing the employee. For example, if the URL in Bob is "https://app.hibob.com/employee-profile/3332883884017713238" you should copy the "3332883884017713238". |
+| `requestRangeType` | `string \| string \| string \| string \| string \| string \| string` | Yes | — |
+| `policyType` | `string` | Yes | Request policy type, e.g. Holiday, Sick or any custom type defined. |
+| `startDate` | `string \| string` | Yes | — |
+| `startDatePortion` | `string` | No | What portion of the first day is included - &lt;b&gt;'all_day'&lt;/b&gt; or &lt;b&gt;'afternoon'&lt;/b&gt; (relevant for requests using the Days type). |
+| `endDate` | `string \| string \| string` | Yes | — |
+| `endDatePortion` | `string` | No | What portion of the last day is included - &lt;b&gt;'all_day'&lt;/b&gt; or &lt;b&gt;'morning'&lt;/b&gt; (relevant for requests using the Days type). |
+| `skipManagerApproval` | `boolean` | No | Admins only can skip the approval policy. Setting this field to true will create an approved request. |
+| `approver` | `string` | No | The employee ID of the user to be set as the approver for this request. This is relevant if 'skipManagerApproval' is set to true.&lt;br&gt;Please note that the user calling the API with this param must have permission to import time off requests. |
+| `description` | `string` | No | Request reason. |
+| `reasonCode` | `number` | No | The reason code ID taken from the policy type's reason codes list. The list is available in GET /timeoff/policy-types/&#123;policyType&#125;/reason-codes |
+| `hours` | `number` | No | This field is mandatory if the requestRangeType is set to 'hours'. |
+| `minutes` | `number` | No | Relevant if requestRangeType is set to 'hours'. |
+| `durations` | `object[]` | No | — |
+| `dayPortion` | `string` | No | Select &lt;b&gt;morning&lt;/b&gt; when the request is for mornings on the days requested. Select &lt;b&gt;afternoon&lt;/b&gt; when the request is for afternoons on the days requested. |
+| `dailyHours` | `number` | No | Enter the number of hours when the request is for X hours on the days requested.&lt;br&gt; This is mandatory when the &lt;b&gt;requestRangeType&lt;/b&gt; is &lt;b&gt;hoursOnRange&lt;/b&gt;. |
+| `dailyMinutes` | `number` | No | Enter the number of minutes when the request is for X hours and X minutes on the days requested.&lt;br&gt; This is relevant when the &lt;b&gt;requestRangeType&lt;/b&gt; is &lt;b&gt;hoursOnRange&lt;/b&gt; and the amount requested is not a full hour or hours. |
+| `localStartTime` | `string` | No | Start time of the duration |
+| `localEndTime` | `string` | No | End time of the duration |
+
+<AccordionGroup>
+<Accordion title="durations full type">
+
+```text
+{
+  date: string,
+  hours: number,
+  minutes: number
+}[] | {
+  date: string,
+  dayDuration: {
+    dayDurationType: specificHoursDayDuration,
+    localStartTime: string,
+    localEndTime: string
+  } | {
+    dayDurationType: portionDayDuration,
+    portion: all_day | vacant
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`requests.delete`
+
+Cancels an existing time off request.&lt;br /&gt; &lt;br /&gt; **Permissions required**: Please refer to the main &lt;a href="https://apidocs.hibob.com/reference/time-off#required-permissions"&gt;Time off API Required Permissions&lt;/a&gt; page.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.requests.delete({ id: '1001', requestId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `requestId` | `number` | Yes | Request ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`requests.get`
+
+Retrieve the detailed info about an existing time off request.&lt;br&gt; &lt;br&gt; &lt;b&gt;Possible time off request types:&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;b&gt;days&lt;/b&gt;: the request is for X days.&lt;/li&gt; &lt;li&gt; &lt;b&gt;hours&lt;/b&gt;: the request is for X hours during the requested day (supported only for policy types measured in hours). &lt;/li&gt; &lt;li&gt; &lt;b&gt;portionOnRange&lt;/b&gt;: the request is for every morning or every afternoon during the requested days. &lt;/li&gt; &lt;li&gt; &lt;b&gt;hoursOnRange&lt;/b&gt;: the request is for X hours every day during the requested days. &lt;/li&gt; &lt;li&gt; &lt;b&gt;differentDayDurations&lt;/b&gt;: the request is for a different amount of hours on each requested day. &lt;/li&gt; &lt;li&gt; &lt;b&gt;specificHoursDayDurations&lt;/b&gt;: the request is for specific hours per day. &lt;/li&gt; &lt;li&gt; &lt;b&gt;differentSpecificHoursDayDurations&lt;/b&gt;: the request is for different specific hours or portions on each day. &lt;/li&gt; &lt;li&gt; &lt;b&gt;percentageOnRange&lt;/b&gt;: the request is for X percent of every day during the requested days. &lt;/li&gt; &lt;li&gt;&lt;b&gt;openEnded&lt;/b&gt;: the request does not have an end date yet.&lt;/l
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.requests.get({ id: '1001', requestId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Employee ID as pulled from the database, or from the URL In Bob when viewing the employee. For example, if the URL in Bob is "https://app.hibob.com/employee-profile/3332883884017713238" you should copy the "3332883884017713238". |
+| `requestId` | `number` | Yes | request id |
+| `includeDailyDurations` | `boolean` | No | Determines whether the response includes daily duration details, including the cost per day. Daily costs are calculated based on the request’s duration unit. The totalCost field is always returned at the request level and represents the sum of all daily costs, even when daily durations are not included. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  employeeId?: string | null,
+  requestId?: number | null,
+  policyTypeDisplayName?: string | null,
+  createdOn?: string | null,
+  description?: string | null | null,
+  durationUnit?: string | null,
+  totalDuration?: number | null,
+  totalCost?: number | null,
+  status?: string | null,
+  hasAttachment?: boolean | null,
+  attachmentLinks?: {
+    filename?: string | null,
+    url?: string | null,
+    mimeType?: string | null
+  }[] | null,
+  reasonCode?: string | null | null,
+  policyTypeCustomName?: string | null | null,
+  previousRequestId?: number | null | null,
+  originalRequestId?: number | null | null,
+  approved?: boolean | null,
+  approvedBy?: string | null | null,
+  approvedAt?: string | null | null,
+  declinedBy?: string | null | null,
+  declinedAt?: string | null | null,
+  declineReason?: string | null | null,
+  visibility?: string | null,
+  timeZoneOffset?: string | null | null,
+  startDate?: string | null,
+  startPortion?: string | null,
+  endDate?: string | null,
+  endPortion?: string | null,
+  durations?: {
+    date?: string | null,
+    cost?: number | null
+  }[] | null,
+  type?: string | null
+} | {
+  employeeId?: string | null,
+  requestId?: number | null,
+  policyTypeDisplayName?: string | null,
+  createdOn?: string | null,
+  description?: string | null | null,
+  durationUnit?: string | null,
+  totalDuration?: number | null,
+  totalCost?: number | null,
+  status?: string | null,
+  hasAttachment?: boolean | null,
+  attachmentLinks?: {
+    filename?: string | null,
+    url?: string | null,
+    mimeType?: string | null
+  }[] | null,
+  reasonCode?: string | null | null,
+  policyTypeCustomName?: string | null | null,
+  previousRequestId?: number | null | null,
+  originalRequestId?: number | null | null,
+  approved?: boolean | null,
+  approvedBy?: string | null | null,
+  approvedAt?: string | null | null,
+  declinedBy?: string | null | null,
+  declinedAt?: string | null | null,
+  declineReason?: string | null | null,
+  visibility?: string | null,
+  timeZoneOffset?: string | null | null,
+  date?: string | null,
+  hoursOnDate?: number | null,
+  durations?: {
+    date?: string | null,
+    dayDuration?: {
+      hours?: number | null,
+      minutes?: number | null,
+      dayDurationType?: string | null
+    } | null,
+    cost?: number | null
+  }[] | null,
+  type?: string | null
+} | {
+  employeeId?: string | null,
+  requestId?: number | null,
+  policyTypeDisplayName?: string | null,
+  createdOn?: string | null,
+  description?: string | null | null,
+  durationUnit?: string | null,
+  totalDuration?: number | null,
+  totalCost?: number | null,
+  status?: string | null,
+  hasAttachment?: boolean | null,
+  attachmentLinks?: {
+    filename?: string | null,
+    url?: string | null,
+    mimeType?: string | null
+  }[] | null,
+  reasonCode?: string | null | null,
+  policyTypeCustomName?: string | null | null,
+  previousRequestId?: number | null | null,
+  originalRequestId?: number | null | null,
+  approved?: boolean | null,
+  approvedBy?: string | null | null,
+  approvedAt?: string | null | null,
+  declinedBy?: string | null | null,
+  declinedAt?: string | null | null,
+  declineReason?: string | null | null,
+  visibility?: string | null,
+  timeZoneOffset?: string | null | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  dayPortion?: string | null,
+  durations?: {
+    date?: string | null,
+    cost?: number | null
+  }[] | null,
+  type?: string | null
+} | {
+  employeeId?: string | null,
+  requestId?: number | null,
+  policyTypeDisplayName?: string | null,
+  createdOn?: string | null,
+  description?: string | null | null,
+  durationUnit?: string | null,
+  totalDuration?: number | null,
+  totalCost?: number | null,
+  status?: string | null,
+  hasAttachment?: boolean | null,
+  attachmentLinks?: {
+    filename?: string | null,
+    url?: string | null,
+    mimeType?: string | null
+  }[] | null,
+  reasonCode?: string | null | null,
+  policyTypeCustomName?: string | null | null,
+  previousRequestId?: number | null | null,
+  originalRequestId?: number | null | null,
+  approved?: boolean | null,
+  approvedBy?: string | null | null,
+  approvedAt?: string | null | null,
+  declinedBy?: string | null | null,
+  declinedAt?: string | null | null,
+  declineReason?: string | null | null,
+  visibility?: string | null,
+  timeZoneOffset?: string | null | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  dailyHours?: number | null,
+  durations?: {
+    date?: string | null,
+    dayDuration?: {
+      hours?: number | null,
+      minutes?: number | null,
+      dayDurationType?: string | null
+    } | null,
+    cost?: number | null
+  }[] | null,
+  type?: string | null
+} | {
+  employeeId?: string | null,
+  requestId?: number | null,
+  policyTypeDisplayName?: string | null,
+  createdOn?: string | null,
+  description?: string | null | null,
+  durationUnit?: string | null,
+  totalDuration?: number | null,
+  totalCost?: number | null,
+  status?: string | null,
+  hasAttachment?: boolean | null,
+  attachmentLinks?: {
+    filename?: string | null,
+    url?: string | null,
+    mimeType?: string | null
+  }[] | null,
+  reasonCode?: string | null | null,
+  policyTypeCustomName?: string | null | null,
+  previousRequestId?: number | null | null,
+  originalRequestId?: number | null | null,
+  approved?: boolean | null,
+  approvedBy?: string | null | null,
+  approvedAt?: string | null | null,
+  declinedBy?: string | null | null,
+  declinedAt?: string | null | null,
+  declineReason?: string | null | null,
+  visibility?: string | null,
+  timeZoneOffset?: string | null | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  durations?: {
+    date?: string | null,
+    dayDuration?: {
+      hours?: number | null,
+      minutes?: number | null,
+      dayDurationType?: string | null
+    } | null,
+    cost?: number | null
+  }[] | null,
+  type?: string | null
+} | {
+  employeeId?: string | null,
+  requestId?: number | null,
+  policyTypeDisplayName?: string | null,
+  createdOn?: string | null,
+  description?: string | null | null,
+  durationUnit?: string | null,
+  totalDuration?: number | null,
+  totalCost?: number | null,
+  status?: string | null,
+  hasAttachment?: boolean | null,
+  attachmentLinks?: {
+    filename?: string | null,
+    url?: string | null,
+    mimeType?: string | null
+  }[] | null,
+  reasonCode?: string | null | null,
+  policyTypeCustomName?: string | null | null,
+  previousRequestId?: number | null | null,
+  originalRequestId?: number | null | null,
+  approved?: boolean | null,
+  approvedBy?: string | null | null,
+  approvedAt?: string | null | null,
+  declinedBy?: string | null | null,
+  declinedAt?: string | null | null,
+  declineReason?: string | null | null,
+  visibility?: string | null,
+  timeZoneOffset?: string | null | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  timeZone?: string | null,
+  durations?: {
+    date?: string | null,
+    dayDuration?: {
+      localStartTime?: string | null,
+      localEndTime?: string | null,
+      dayDurationType?: string | null
+    } | null,
+    cost?: number | null
+  }[] | null,
+  type?: string | null
+} | {
+  employeeId?: string | null,
+  requestId?: number | null,
+  policyTypeDisplayName?: string | null,
+  createdOn?: string | null,
+  description?: string | null | null,
+  durationUnit?: string | null,
+  totalDuration?: number | null,
+  totalCost?: number | null,
+  status?: string | null,
+  hasAttachment?: boolean | null,
+  attachmentLinks?: {
+    filename?: string | null,
+    url?: string | null,
+    mimeType?: string | null
+  }[] | null,
+  reasonCode?: string | null | null,
+  policyTypeCustomName?: string | null | null,
+  previousRequestId?: number | null | null,
+  originalRequestId?: number | null | null,
+  approved?: boolean | null,
+  approvedBy?: string | null | null,
+  approvedAt?: string | null | null,
+  declinedBy?: string | null | null,
+  declinedAt?: string | null | null,
+  declineReason?: string | null | null,
+  visibility?: string | null,
+  timeZoneOffset?: string | null | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  timeZone?: string | null,
+  durations?: {
+    date?: string | null,
+    dayDuration?: {
+      dayDurationType?: string | null,
+      localStartTime?: string | null,
+      localEndTime?: string | null
+    } | {
+      dayDurationType?: string | null,
+      portion?: string | null
+    } | null,
+    cost?: number | null
+  }[] | null,
+  type?: string | null
+} | {
+  employeeId?: string | null,
+  requestId?: number | null,
+  policyTypeDisplayName?: string | null,
+  createdOn?: string | null,
+  description?: string | null | null,
+  durationUnit?: string | null,
+  totalDuration?: number | null,
+  totalCost?: number | null,
+  status?: string | null,
+  hasAttachment?: boolean | null,
+  attachmentLinks?: {
+    filename?: string | null,
+    url?: string | null,
+    mimeType?: string | null
+  }[] | null,
+  reasonCode?: string | null | null,
+  policyTypeCustomName?: string | null | null,
+  previousRequestId?: number | null | null,
+  originalRequestId?: number | null | null,
+  approved?: boolean | null,
+  approvedBy?: string | null | null,
+  approvedAt?: string | null | null,
+  declinedBy?: string | null | null,
+  declinedAt?: string | null | null,
+  declineReason?: string | null | null,
+  visibility?: string | null,
+  timeZoneOffset?: string | null | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  percentageOfDay?: number | null,
+  durations?: {
+    date?: string | null,
+    cost?: number | null
+  }[] | null,
+  type?: string | null
+} | {
+  employeeId?: string | null,
+  requestId?: number | null,
+  policyTypeDisplayName?: string | null,
+  createdOn?: string | null,
+  description?: string | null | null,
+  durationUnit?: string | null,
+  totalDuration?: number | null,
+  totalCost?: number | null,
+  status?: string | null,
+  hasAttachment?: boolean | null,
+  attachmentLinks?: {
+    filename?: string | null,
+    url?: string | null,
+    mimeType?: string | null
+  }[] | null,
+  reasonCode?: string | null | null,
+  policyTypeCustomName?: string | null | null,
+  previousRequestId?: number | null | null,
+  originalRequestId?: number | null | null,
+  approved?: boolean | null,
+  approvedBy?: string | null | null,
+  approvedAt?: string | null | null,
+  declinedBy?: string | null | null,
+  declinedAt?: string | null | null,
+  declineReason?: string | null | null,
+  visibility?: string | null,
+  timeZoneOffset?: string | null | null,
+  startDate?: string | null,
+  endDate?: string | null | null,
+  timeZone?: string | null,
+  startPortion?: string | null,
+  endPortion?: string | null | null,
+  durations?: {
+    date?: string | null,
+    cost?: number | null
+  }[] | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,368 @@
+---
+title: "Lucid API: Teams"
+sidebarTitle: "Teams"
+description: "Lucid API reference for Teams: 9 `lucid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lucid API reference](/plugins/lucid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`teams.archive`
+
+Archive Team (POST /teams/&#123;teamId&#125;/archive).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lucid.api.teams.archive({ teamId: 'team_99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
+| `teamId` | `string` | Yes | ID of the team to be archived, prefixed with `team_`. The legacy numeric team ID is also accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`teams.create`
+
+Create Team (POST /teams).
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.teams.create({
+	name: 'Quarterly planning',
+	type: 'hidden',
+	users: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
+| `name` | `string` | Yes | The team's name. Max length of name is 80 characters. |
+| `type` | `hidden \| closed \| open` | Yes | The type of the team |
+| `users` | `number[]` | Yes | Array of IDs of users to be on the team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| null` | No | The unique ID for the team, prefixed with `team_`. |
+| `name` | `string \| null` | No | The team's name. |
+| `type` | `string \| null` | No | The type of the team |
+| `created` | `string \| null` | No | Date and time when the team was created. |
+| `archived` | `string \| null \| null` | No | Date and time when the team was archived (if it has been archived). |
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Get Team (GET /teams/&#123;teamId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.teams.get({ teamId: 'team_99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
+| `teamId` | `string` | Yes | ID of the team to get, prefixed with `team_`. The legacy numeric team ID is also accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| null` | No | The unique ID for the team, prefixed with `team_`. |
+| `name` | `string \| null` | No | The team's name. |
+| `type` | `string \| null` | No | The type of the team |
+| `created` | `string \| null` | No | Date and time when the team was created. |
+| `archived` | `string \| null \| null` | No | Date and time when the team was archived (if it has been archived). |
+
+
+
+---
+
+## list
+
+`teams.list`
+
+List Teams (GET /teams).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
+| `filter` | `include=memberonly` | No | The filter to apply to the returned teams. The only supported filter is "include=memberonly", which returns only teams that the requesting user is a member of. If no filter is provided, all `open` and `closed` teams on the account are returned, along with `hidden` teams that the requesting user is a member of. |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  teamId?: string | null,
+  name?: string | null,
+  type?: string | null,
+  created?: string | null,
+  archived?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`teams.restore`
+
+Restore Team (POST /teams/&#123;teamId&#125;/restore).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lucid.api.teams.restore({ teamId: 'team_99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
+| `teamId` | `string` | Yes | ID of the team to be restored, prefixed with `team_`. The legacy numeric team ID is also accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`teams.update`
+
+Update Team (PATCH /teams/&#123;teamId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.teams.update({ teamId: 'team_99', name: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
+| `teamId` | `string` | Yes | ID of the team to update, prefixed with `team_`. The legacy numeric team ID is also accepted. |
+| `name` | `string` | Yes | The team's name. Max length of name is 80 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| null` | No | The unique ID for the team, prefixed with `team_`. |
+| `name` | `string \| null` | No | The team's name. |
+| `type` | `string \| null` | No | The type of the team |
+| `created` | `string \| null` | No | Date and time when the team was created. |
+| `archived` | `string \| null \| null` | No | Date and time when the team was archived (if it has been archived). |
+
+
+
+---
+
+## users.add
+
+`teams.users.add`
+
+Add Users to Team (POST /teams/&#123;teamId&#125;/users/add).
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.teams.users.add({
+	teamId: 'team_99',
+	users: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
+| `teamId` | `string` | Yes | ID of the team to which to add users, prefixed with `team_`. The legacy numeric team ID is also accepted. |
+| `users` | `number[] \| object[]` | Yes | Users to add to the team, given either as plain user IDs or as users each carrying an explicit role. A single request must use one form or the other; the two cannot be mixed. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+number[] | {
+  userId: number,
+  role: TEAM_MANAGER | EDIT_SHARE_MEMBER | EDIT_MEMBER | COMMENT_MEMBER | VIEW_MEMBER
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.list
+
+`teams.users.list`
+
+List Users on Team (GET /teams/&#123;teamId&#125;/users).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.teams.users.list({ teamId: 'team_99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
+| `teamId` | `string` | Yes | ID of the team to be queried, prefixed with `team_`. The legacy numeric team ID is also accepted. |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  accountId?: number | null,
+  username?: string | null,
+  email?: string | null,
+  fullName?: string | null,
+  id?: number | null,
+  avatar?: {
+    type?: string | null,
+    link?: string | null
+  } | any | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.remove
+
+`teams.users.remove`
+
+Remove Users from Team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lucid.api.teams.users.remove({
+	teamId: 'team_99',
+	users: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestAs` | `string` | No | If the requesting user is an account owner, team admin, or team manager with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. |
+| `teamId` | `string` | Yes | ID of the team from which to remove users, prefixed with `team_`. The legacy numeric team ID is also accepted. |
+| `users` | `number[]` | Yes | Array of IDs of users to remove from the team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
+
+
+
+---
+

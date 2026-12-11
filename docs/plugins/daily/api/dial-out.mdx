@@ -1,0 +1,155 @@
+---
+title: "Daily API: Dial Out"
+sidebarTitle: "Dial Out"
+description: "Daily API reference for Dial Out: 3 `daily.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daily API reference](/plugins/daily/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## sendDtmf
+
+`dialOut.sendDtmf`
+
+rooms/:name/dialOut/sendDTMF.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daily.api.dialOut.sendDtmf({ room_name: 'customer-kickoff', sessionId: '1cae9c89-38e8-41dc-94c6-fb2955b616fb', tones: '1234#' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_name` | `string` | Yes | — |
+| `sessionId` | `string` | Yes | The participant ID of the dialOut session |
+| `tones` | `string` | Yes | Combined string of DTMF tones to send (e.g., "1234#"). Maximum 20 characters. |
+| `digitDurationMs` | `number` | No | Duration in milliseconds that Daily signals for each DTMF digit. This is not the gap between digits: when several tones are sent in one request over SIP INFO, Daily waits a fixed 100ms between them and that gap is not configurable. Must be between 50 and 2000. The default duration is 500ms. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## start
+
+`dialOut.start`
+
+rooms/:name/dialOut/start.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daily.api.dialOut.start({ room_name: 'customer-kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_name` | `string` | Yes | — |
+| `sipUri` | `string` | No | sipUri to call. uri should start with `sip:`. Query parameters appended to the sipUri will appear as SIP Headers in the INTIVE message at the remote SIP endpoint. Headers must start with "X-", e.g. to append a header "myexampleHeader" it is appended to sipUri as "sip:&lt;dialout_sip_uri&gt;?X-header-1=val-1&X-header-2=val-2". |
+| `phoneNumber` | `string` | No | phone number to call. number must start with country code e.g `+1` |
+| `extension` | `string` | No | the extension to dial after dialed number is connected. e.g. `1234` |
+| `waitBeforeExtensionDialSec` | `number` | No | number of seconds to wait before dialing the extension, once dialed number is connected. |
+| `displayName` | `string` | No | The sipUri or The phone participant is shown with this name in the web UI. |
+| `userId` | `string` | No | userId to assign to the participant. default `userId` is null. |
+| `callerId` | `string` | No | The `id` of a [purchased phone number](/reference/rest-api/phone-numbers/list-purchased) on the domain, not the phone number itself. The phone number associated with this `id` is displayed as the caller ID on the called phone. |
+| `callerName` | `string` | No | SIP only. The name the called device shows for the incoming call: the display-name of the SIP `From` header. Independent of `displayName`, which names the participant inside the room. Max 70 characters; `"`, `\\` and control characters are rejected. Not allowed with `phoneNumber`. A back-to-back user agent (B2BUA) between Daily and the device decides what its own leg shows; see [caller name on the called device](/docs/guides/features/dial-in-dial-out/sip#caller-name-on-the-called-device). |
+| `video` | `boolean` | No | Enable SIP video in the room, only available for sipUri. |
+| `videoSettings` | `object` | No | Video settings for the SIP participant. Only applicable when `video` is `true`. |
+| `provider` | `signalwire \| daily` | No | The SIP provider for this dial-out. Applies to `sipUri` dial-out only. `"daily"` dials the `sipUri` through the Daily SIP provider, the recommended choice for SIP dial-out. A `phoneNumber` dial-out with `"daily"` returns `400`. See [SIP providers](/docs/guides/features/dial-in-dial-out#sip-providers). |
+| `codecs` | `object` | No | Specify the codecs to use for dial-out. |
+| `permissions` | `object` | No | Sets which media the dialed participant can receive. |
+
+<AccordionGroup>
+<Accordion title="videoSettings full type">
+
+```text
+{
+  width?: number,
+  height?: number,
+  fps?: number,
+  videoBitrate?: number,
+  layout?: {
+    preset: sip-active | sip-grid | sip-single | sip-portrait,
+    maxCamStreams?: number,
+    participants?: {
+      video?: string[],
+      audio?: string[]
+    },
+    videoParticipant?: string,
+    audioParticipant?: string,
+    variant?: vertical | inset,
+    mainParticipant?: string,
+    insetParticipant?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="codecs full type">
+
+```text
+{
+  audio?: (OPUS | G722 | PCMU | PCMA)[],
+  video?: (H264 | VP8)[]
+}
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  canReceive: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `string \| null` | No | — |
+| `sessionId` | `string \| null` | No | — |
+
+
+
+---
+
+## stop
+
+`dialOut.stop`
+
+rooms/:name/dialOut/stop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daily.api.dialOut.stop({ room_name: 'customer-kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_name` | `string` | Yes | — |
+| `sessionId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+

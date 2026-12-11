@@ -1,0 +1,94 @@
+---
+title: "Maritime API: Feedback"
+sidebarTitle: "Feedback"
+description: "Maritime API reference for Feedback: 2 `maritime.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maritime API reference](/plugins/maritime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`feedback.create`
+
+Send a report to Maritime's founders (docs, SDK, API, CLI ...); 5 a minute, 20 a day
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.feedback.create({ kind: 'docs', subject: 'GET /v1/templates', message: 'The page lists this route but it answers 404.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | What went wrong, in plain words. Include what you expected. |
+| `kind` | `string` | No | What the report is about: one of ['api', 'cli', 'computers', 'dashboard', 'docs', 'other', 'sdk']. |
+| `subject` | `string \| null` | No | The page URL, endpoint, SDK method or CLI command the report concerns. |
+| `agentId` | `string \| null` | No | The Maritime agent the report is about, when there is one. |
+| `requestId` | `string \| null` | No | The X-Request-Id of the failing call, when the report is about one. |
+| `statusCode` | `number \| null` | No | HTTP status of the failing call, when the report is about one. |
+| `tool` | `string \| null` | No | Who is sending, e.g. "claude-code/2.1.0" or "codex". |
+| `context` | `Record<string, string \| number \| number \| boolean \| null> \| null` | No | Up to 20 flat key/value pairs (SDK version, OS, ...). Never put secrets or env values here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `agentId` | `string \| null \| null` | No | — |
+| `requestId` | `string \| null \| null` | No | — |
+| `statusCode` | `number \| null \| null` | No | — |
+| `tool` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`feedback.list`
+
+Lists the calling account's most recent reports, newest first
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.feedback.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  subject?: string | null | null,
+  message?: string | null,
+  agentId?: string | null | null,
+  requestId?: string | null | null,
+  statusCode?: number | null | null,
+  tool?: string | null | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

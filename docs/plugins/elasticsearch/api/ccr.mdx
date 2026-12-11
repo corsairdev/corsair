@@ -1,0 +1,1170 @@
+---
+title: "Elasticsearch API: Ccr"
+sidebarTitle: "Ccr"
+description: "Elasticsearch API reference for Ccr: 13 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autoFollowPattern.delete
+
+`ccr.autoFollowPattern.delete`
+
+Delete auto-follow patterns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.ccr.autoFollowPattern.delete({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If the master node is not available before the timeout expires, the request fails and returns an error. It can also be set to `-1` to indicate that the request should never timeout. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## autoFollowPattern.get
+
+`ccr.autoFollowPattern.get`
+
+Get auto-follow patterns.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.ccr.autoFollowPattern.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If the master node is not available before the timeout expires, the request fails and returns an error. It can also be set to `-1` to indicate that the request should never timeout. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `patterns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="patterns full type">
+
+```text
+{
+  name?: string | null,
+  pattern?: {
+    active?: boolean | null,
+    remote_cluster?: string | null,
+    follow_index_pattern?: string | null,
+    leader_index_patterns?: string[] | null,
+    leader_index_exclusion_patterns?: string[] | null,
+    max_outstanding_read_requests?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## autoFollowPattern.replace
+
+`ccr.autoFollowPattern.replace`
+
+Create or update auto-follow patterns.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.ccr.autoFollowPattern.replace({ name: 'checkout-alias', remote_cluster: 'checkout-analytics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. |
+| `remote_cluster` | `string` | Yes | The remote cluster containing the leader indices to match against. |
+| `follow_index_pattern` | `string` | No | The name of follower index. The template &#123;&#123;leader_index&#125;&#125; can be used to derive the name of the follower index from the name of the leader index. When following a data stream, use &#123;&#123;leader_index&#125;&#125;; CCR does not support changes to the names of a follower data stream’s backing indices. |
+| `leader_index_patterns` | `string[]` | No | An array of simple index patterns to match against indices in the remote cluster specified by the remote_cluster field. |
+| `leader_index_exclusion_patterns` | `string[]` | No | An array of simple index patterns that can be used to exclude indices from being auto-followed. Indices in the remote cluster whose names are matching one or more leader_index_patterns and one or more leader_index_exclusion_patterns won’t be followed. |
+| `max_outstanding_read_requests` | `number` | No | The maximum number of outstanding reads requests from the remote cluster. |
+| `settings` | `object` | No | Settings to override from the leader index. Note that certain settings can not be overrode (e.g., index.number_of_shards). |
+| `max_outstanding_write_requests` | `number` | No | The maximum number of outstanding reads requests from the remote cluster. |
+| `read_poll_timeout` | `string \| -1 \| 0` | No | The maximum time to wait for new operations on the remote cluster when the follower index is synchronized with the leader index. When the timeout has elapsed, the poll for operations will return to the follower so that it can update some statistics. Then the follower will immediately attempt to read from the leader again. |
+| `max_read_request_operation_count` | `number` | No | The maximum number of operations to pull per read from the remote cluster. |
+| `max_read_request_size` | `number \| string` | No | The maximum size in bytes of per read of a batch of operations pulled from the remote cluster. |
+| `max_retry_delay` | `string \| -1 \| 0` | No | The maximum time to wait before retrying an operation that failed exceptionally. An exponential backoff strategy is employed when retrying. |
+| `max_write_buffer_count` | `number` | No | The maximum number of operations that can be queued for writing. When this limit is reached, reads from the remote cluster will be deferred until the number of queued operations goes below the limit. |
+| `max_write_buffer_size` | `number \| string` | No | The maximum total bytes of operations that can be queued for writing. When this limit is reached, reads from the remote cluster will be deferred until the total bytes of queued operations goes below the limit. |
+| `max_write_request_operation_count` | `number` | No | The maximum number of operations per bulk write request executed on the follower. |
+| `max_write_request_size` | `number \| string` | No | The maximum total bytes of operations per bulk write request executed on the follower. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## follow
+
+`ccr.follow`
+
+Create a follower (PUT /&#123;index&#125;/_ccr/follow).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.ccr.follow({ index: 'checkout-events', leader_index: 'checkout-events', remote_cluster: 'checkout-analytics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. |
+| `wait_for_active_shards` | `number \| all \| index-setting` | No | Specifies the number of shards to wait on being active before responding. This defaults to waiting on none of the shards to be active. A shard must be restored from the leader index before being active. Restoring a follower shard requires transferring all the remote Lucene segment files to the follower index. |
+| `data_stream_name` | `string` | No | If the leader index is part of a data stream, the name to which the local data stream for the followed index should be renamed. |
+| `leader_index` | `string` | Yes | The name of the index in the leader cluster to follow. |
+| `max_outstanding_read_requests` | `number` | No | The maximum number of outstanding reads requests from the remote cluster. |
+| `max_outstanding_write_requests` | `number` | No | The maximum number of outstanding write requests on the follower. |
+| `max_read_request_operation_count` | `number` | No | The maximum number of operations to pull per read from the remote cluster. |
+| `max_read_request_size` | `number \| string` | No | The maximum size in bytes of per read of a batch of operations pulled from the remote cluster. |
+| `max_retry_delay` | `string \| -1 \| 0` | No | The maximum time to wait before retrying an operation that failed exceptionally. An exponential backoff strategy is employed when retrying. |
+| `max_write_buffer_count` | `number` | No | The maximum number of operations that can be queued for writing. When this limit is reached, reads from the remote cluster will be deferred until the number of queued operations goes below the limit. |
+| `max_write_buffer_size` | `number \| string` | No | The maximum total bytes of operations that can be queued for writing. When this limit is reached, reads from the remote cluster will be deferred until the total bytes of queued operations goes below the limit. |
+| `max_write_request_operation_count` | `number` | No | The maximum number of operations per bulk write request executed on the follower. |
+| `max_write_request_size` | `number \| string` | No | The maximum total bytes of operations per bulk write request executed on the follower. |
+| `read_poll_timeout` | `string \| -1 \| 0` | No | The maximum time to wait for new operations on the remote cluster when the follower index is synchronized with the leader index. When the timeout has elapsed, the poll for operations will return to the follower so that it can update some statistics. Then the follower will immediately attempt to read from the leader again. |
+| `remote_cluster` | `string` | Yes | The remote cluster containing the leader index. |
+| `settings` | `object` | No | Settings to override from the leader index. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  index?: {
+    index?: (recursive),
+    mode?: string,
+    routing_path?: string | string[],
+    soft_deletes?: {
+      enabled?: boolean,
+      retention_lease?: {
+        period: string | -1 | 0
+      }
+    },
+    sort?: {
+      field?: string | string[],
+      order?: asc | ASC | desc | DESC | (asc | ASC | desc | DESC)[],
+      mode?: min | MIN | max | MAX | (min | MIN | max | MAX)[],
+      missing?: _last | _first | (_last | _first)[]
+    },
+    number_of_shards?: number | string,
+    number_of_replicas?: number | string,
+    number_of_routing_shards?: number,
+    check_on_startup?: true | false | checksum,
+    codec?: string,
+    routing_partition_size?: number | string,
+    load_fixed_bitset_filters_eagerly?: boolean,
+    hidden?: boolean | string,
+    auto_expand_replicas?: string | string | null,
+    merge?: {
+      scheduler?: {
+        max_thread_count?: number | string,
+        max_merge_count?: number | string
+      }
+    },
+    search?: {
+      idle?: {
+        after?: string | -1 | 0
+      },
+      slowlog?: {
+        level?: string,
+        source?: number,
+        reformat?: boolean,
+        threshold?: {
+          query?: {
+            warn?: string | -1 | 0,
+            info?: string | -1 | 0,
+            debug?: string | -1 | 0,
+            trace?: string | -1 | 0
+          },
+          fetch?: {
+            warn?: string | -1 | 0,
+            info?: string | -1 | 0,
+            debug?: string | -1 | 0,
+            trace?: string | -1 | 0
+          }
+        }
+      }
+    },
+    refresh_interval?: string | -1 | 0,
+    max_result_window?: number | string,
+    max_inner_result_window?: number,
+    max_rescore_window?: number,
+    max_docvalue_fields_search?: number,
+    max_script_fields?: number,
+    max_ngram_diff?: number,
+    max_shingle_diff?: number,
+    blocks?: {
+      read_only?: boolean | string,
+      read_only_allow_delete?: boolean | string,
+      read?: boolean | string,
+      write?: boolean | string,
+      metadata?: boolean | string
+    },
+    max_refresh_listeners?: number,
+    analyze?: {
+      max_token_count?: number | string
+    },
+    highlight?: {
+      max_analyzed_offset?: number
+    },
+    max_terms_count?: number,
+    max_regex_length?: number,
+    routing?: {
+      allocation?: {
+        enable?: all | primaries | new_primaries | none,
+        include?: {
+          _tier_preference?: string,
+          _id?: string
+        },
+        require?: Record<string, string | string[]>,
+        initial_recovery?: {
+          _id?: string
+        },
+        disk?: {
+          threshold_enabled?: boolean | string
+        }
+      },
+      rebalance?: {
+        enable: all | primaries | replicas | none
+      }
+    },
+    unassigned?: {
+      node_left?: {
+        delayed_timeout?: string | -1 | 0
+      }
+    },
+    gc_deletes?: string | -1 | 0,
+    default_pipeline?: string,
+    final_pipeline?: string,
+    lifecycle?: {
+      name?: string,
+      indexing_complete?: boolean | string,
+      origination_date?: number,
+      parse_origination_date?: boolean,
+      step?: {
+        wait_time_threshold?: string | -1 | 0
+      },
+      rollover_alias?: string,
+      prefer_ilm?: boolean | string
+    },
+    provided_name?: string,
+    creation_date?: number | string,
+    creation_date_string?: string | number,
+    uuid?: string,
+    version?: {
+      created?: string,
+      created_string?: string
+    },
+    verified_before_close?: boolean | string,
+    format?: string | number,
+    max_slices_per_scroll?: number,
+    translog?: {
+      sync_interval?: string | -1 | 0,
+      durability?: request | REQUEST | async | ASYNC,
+      flush_threshold_size?: number | string,
+      retention?: {
+        size?: number | string,
+        age?: string | -1 | 0
+      }
+    },
+    query_string?: {
+      lenient: boolean | string
+    },
+    priority?: number | string,
+    top_metrics_max_size?: number,
+    analysis?: {
+      analyzer?: Record<string, {
+        type: custom,
+        char_filter?: string | string[],
+        filter?: string | string[],
+        position_increment_gap?: number,
+        position_offset_gap?: number,
+        tokenizer: string
+      } | {
+        type: fingerprint,
+        version?: string,
+        max_output_size?: number,
+        separator?: string,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: keyword,
+        version?: string
+      } | {
+        type: nori,
+        version?: string,
+        decompound_mode?: discard | none | mixed,
+        stoptags?: string[],
+        user_dictionary?: string
+      } | {
+        type: pattern,
+        version?: string,
+        flags?: string,
+        lowercase?: boolean,
+        pattern?: string,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: simple,
+        version?: string
+      } | {
+        type: standard,
+        max_token_length?: number,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: stop,
+        version?: string,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: whitespace,
+        version?: string
+      } | {
+        type: icu_analyzer,
+        method: nfc | nfkc | nfkc_cf,
+        mode: decompose | compose
+      } | {
+        type: polish
+      } | {
+        type: kuromoji,
+        user_dictionary_rules?: string[],
+        lenient?: boolean,
+        mode?: normal | search | extended,
+        user_dictionary?: string,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: smartcn
+      } | {
+        type: snowball,
+        version?: string,
+        language: Arabic | Armenian | Basque | Catalan | Danish | Dutch | English | Estonian | Finnish | French | German | German2 | Hungarian | Italian | Irish | Kp | Lithuanian | Lovins | Norwegian | Porter | Portuguese | Romanian | Russian | Serbian | Spanish | Swedish | Turkish,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_case?: boolean
+      } | {
+        type: arabic,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: armenian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: basque,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: bengali,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: brazilian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: bulgarian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: catalan,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: chinese,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string
+      } | {
+        type: cjk,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: czech,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: danish,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: dutch,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: english,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: estonian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: finnish,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: french,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: galician,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: german,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: greek,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: hindi,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: hungarian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: indonesian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: irish,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: italian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: latvian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: lithuanian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: norwegian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: persian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: portuguese,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: romanian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: russian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: serbian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: sorani,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: spanish,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: swedish,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: turkish,
+… 3,140 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `follow_index_created` | `boolean \| null` | No | — |
+| `follow_index_shards_acked` | `boolean \| null` | No | — |
+| `index_following_started` | `boolean \| null` | No | — |
+
+
+
+---
+
+## followInfo
+
+`ccr.followInfo`
+
+Get follower information.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.ccr.followInfo({ index: 'checkout-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| string[]` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If the master node is not available before the timeout expires, the request fails and returns an error. It can also be set to `-1` to indicate that the request should never timeout. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `follower_indices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="follower_indices full type">
+
+```text
+{
+  follower_index?: string | null,
+  leader_index?: string | null,
+  parameters?: {
+    max_outstanding_read_requests?: number | null,
+    max_outstanding_write_requests?: number | null,
+    max_read_request_operation_count?: number | null,
+    max_read_request_size?: number | string | null,
+    max_retry_delay?: string | string | string | null,
+    max_write_buffer_count?: number | null,
+    max_write_buffer_size?: number | string | null,
+    max_write_request_operation_count?: number | null,
+    max_write_request_size?: number | string | null,
+    read_poll_timeout?: string | string | string | null
+  } | null,
+  remote_cluster?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## followStats
+
+`ccr.followStats`
+
+Get follower stats (GET /&#123;index&#125;/_ccr/stats).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.ccr.followStats({ index: 'checkout-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| string[]` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `indices` | `object[] \| null` | No | An array of follower index statistics. |
+
+<AccordionGroup>
+<Accordion title="indices full type">
+
+```text
+{
+  index?: string | null,
+  shards?: {
+    bytes_read?: number | null,
+    failed_read_requests?: number | null,
+    failed_write_requests?: number | null,
+    fatal_exception?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    } | null,
+    follower_aliases_version?: number | null,
+    follower_global_checkpoint?: number | null,
+    follower_index?: string | null,
+    follower_mapping_version?: number | null,
+    follower_max_seq_no?: number | null,
+    follower_settings_version?: number | null,
+    last_requested_seq_no?: number | null,
+    leader_global_checkpoint?: number | null,
+    leader_index?: string | null,
+    leader_max_seq_no?: number | null,
+    operations_read?: number | null,
+    operations_written?: number | null,
+    outstanding_read_requests?: number | null,
+    outstanding_write_requests?: number | null,
+    read_exceptions?: {
+      exception?: {
+        type?: string | null,
+        reason?: string | string | null | null,
+        stack_trace?: string | null,
+        caused_by?: {
+          type?: string | null,
+          reason?: string | string | null | null,
+          stack_trace?: string | null,
+          caused_by?: (recursive) | null,
+          root_cause?: (recursive)[] | null,
+          suppressed?: (recursive)[] | null
+        } | null,
+        root_cause?: {
+          type?: string | null,
+          reason?: string | string | null | null,
+          stack_trace?: string | null,
+          caused_by?: (recursive) | null,
+          root_cause?: (recursive)[] | null,
+          suppressed?: (recursive)[] | null
+        }[] | null,
+        suppressed?: {
+          type?: string | null,
+          reason?: string | string | null | null,
+          stack_trace?: string | null,
+          caused_by?: (recursive) | null,
+          root_cause?: (recursive)[] | null,
+          suppressed?: (recursive)[] | null
+        }[] | null
+      } | null,
+      from_seq_no?: number | null,
+      retries?: number | null
+    }[] | null,
+    remote_cluster?: string | null,
+    shard_id?: number | null,
+    successful_read_requests?: number | null,
+    successful_write_requests?: number | null,
+    time_since_last_read?: string | string | string | null,
+    time_since_last_read_millis?: number | null,
+    total_read_remote_exec_time?: string | string | string | null,
+    total_read_remote_exec_time_millis?: number | null,
+    total_read_time?: string | string | string | null,
+    total_read_time_millis?: number | null,
+    total_write_time?: string | string | string | null,
+    total_write_time_millis?: number | null,
+    write_buffer_operation_count?: number | null,
+    write_buffer_size_in_bytes?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forgetFollower
+
+`ccr.forgetFollower`
+
+Forget a follower (POST /&#123;index&#125;/_ccr/forget_follower).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.ccr.forgetFollower({ index: 'checkout-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `follower_cluster` | `string` | No | — |
+| `follower_index` | `string` | No | — |
+| `follower_index_uuid` | `string` | No | — |
+| `leader_remote_cluster` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_shards` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_shards full type">
+
+```text
+{
+  failed?: number | null,
+  successful?: number | null,
+  total?: number | null,
+  failures?: {
+    index?: string | null,
+    node?: string | null,
+    reason?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    } | null,
+    shard?: number | null,
+    status?: string | null,
+    primary?: boolean | null
+  }[] | null,
+  skipped?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseAutoFollowPattern
+
+`ccr.pauseAutoFollowPattern`
+
+Pause an auto-follow pattern.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.ccr.pauseAutoFollowPattern({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If the master node is not available before the timeout expires, the request fails and returns an error. It can also be set to `-1` to indicate that the request should never timeout. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## pauseFollow
+
+`ccr.pauseFollow`
+
+Pause a follower (POST /&#123;index&#125;/_ccr/pause_follow).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.ccr.pauseFollow({ index: 'checkout-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If the master node is not available before the timeout expires, the request fails and returns an error. It can also be set to `-1` to indicate that the request should never timeout. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## resumeAutoFollowPattern
+
+`ccr.resumeAutoFollowPattern`
+
+Resume an auto-follow pattern.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.ccr.resumeAutoFollowPattern({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If the master node is not available before the timeout expires, the request fails and returns an error. It can also be set to `-1` to indicate that the request should never timeout. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## resumeFollow
+
+`ccr.resumeFollow`
+
+Resume a follower (POST /&#123;index&#125;/_ccr/resume_follow).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.ccr.resumeFollow({ index: 'checkout-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. |
+| `max_outstanding_read_requests` | `number` | No | — |
+| `max_outstanding_write_requests` | `number` | No | — |
+| `max_read_request_operation_count` | `number` | No | — |
+| `max_read_request_size` | `string` | No | — |
+| `max_retry_delay` | `string \| -1 \| 0` | No | — |
+| `max_write_buffer_count` | `number` | No | — |
+| `max_write_buffer_size` | `string` | No | — |
+| `max_write_request_operation_count` | `number` | No | — |
+| `max_write_request_size` | `string` | No | — |
+| `read_poll_timeout` | `string \| -1 \| 0` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## stats
+
+`ccr.stats`
+
+Get cross-cluster replication stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.ccr.stats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If the master node is not available before the timeout expires, the request fails and returns an error. It can also be set to `-1` to indicate that the request should never timeout. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auto_follow_stats` | `object \| null` | No | Statistics for the auto-follow coordinator. |
+| `follow_stats` | `object \| null` | No | Shard-level statistics for follower indices. |
+
+<AccordionGroup>
+<Accordion title="auto_follow_stats full type">
+
+```text
+{
+  auto_followed_clusters?: {
+    cluster_name?: string | null,
+    last_seen_metadata_version?: number | null,
+    time_since_last_check_millis?: number | null
+  }[] | null,
+  number_of_failed_follow_indices?: number | null,
+  number_of_failed_remote_cluster_state_requests?: number | null,
+  number_of_successful_follow_indices?: number | null,
+  recent_auto_follow_errors?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="follow_stats full type">
+
+```text
+{
+  indices?: {
+    index?: string | null,
+    shards?: {
+      bytes_read?: number | null,
+      failed_read_requests?: number | null,
+      failed_write_requests?: number | null,
+      fatal_exception?: {
+        type?: string | null,
+        reason?: string | string | null | null,
+        stack_trace?: string | null,
+        caused_by?: (recursive) | null,
+        root_cause?: (recursive)[] | null,
+        suppressed?: (recursive)[] | null
+      } | null,
+      follower_aliases_version?: number | null,
+      follower_global_checkpoint?: number | null,
+      follower_index?: string | null,
+      follower_mapping_version?: number | null,
+      follower_max_seq_no?: number | null,
+      follower_settings_version?: number | null,
+      last_requested_seq_no?: number | null,
+      leader_global_checkpoint?: number | null,
+      leader_index?: string | null,
+      leader_max_seq_no?: number | null,
+      operations_read?: number | null,
+      operations_written?: number | null,
+      outstanding_read_requests?: number | null,
+      outstanding_write_requests?: number | null,
+      read_exceptions?: {
+        exception?: {
+          type?: string | null,
+          reason?: string | string | null | null,
+          stack_trace?: string | null,
+          caused_by?: {
+            type?: string | null,
+            reason?: string | string | null | null,
+            stack_trace?: string | null,
+            caused_by?: (recursive) | null,
+            root_cause?: (recursive)[] | null,
+            suppressed?: (recursive)[] | null
+          } | null,
+          root_cause?: {
+            type?: string | null,
+            reason?: string | string | null | null,
+            stack_trace?: string | null,
+            caused_by?: (recursive) | null,
+            root_cause?: (recursive)[] | null,
+            suppressed?: (recursive)[] | null
+          }[] | null,
+          suppressed?: {
+            type?: string | null,
+            reason?: string | string | null | null,
+            stack_trace?: string | null,
+            caused_by?: (recursive) | null,
+            root_cause?: (recursive)[] | null,
+            suppressed?: (recursive)[] | null
+          }[] | null
+        } | null,
+        from_seq_no?: number | null,
+        retries?: number | null
+      }[] | null,
+      remote_cluster?: string | null,
+      shard_id?: number | null,
+      successful_read_requests?: number | null,
+      successful_write_requests?: number | null,
+      time_since_last_read?: string | string | string | null,
+      time_since_last_read_millis?: number | null,
+      total_read_remote_exec_time?: string | string | string | null,
+      total_read_remote_exec_time_millis?: number | null,
+      total_read_time?: string | string | string | null,
+      total_read_time_millis?: number | null,
+      total_write_time?: string | string | string | null,
+      total_write_time_millis?: number | null,
+      write_buffer_operation_count?: number | null,
+      write_buffer_size_in_bytes?: number | string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unfollow
+
+`ccr.unfollow`
+
+Unfollow an index (POST /&#123;index&#125;/_ccr/unfollow).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.ccr.unfollow({ index: 'checkout-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If the master node is not available before the timeout expires, the request fails and returns an error. It can also be set to `-1` to indicate that the request should never timeout. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+

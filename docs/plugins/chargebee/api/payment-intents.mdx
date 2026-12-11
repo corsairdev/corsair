@@ -1,0 +1,435 @@
+---
+title: "Chargebee API: Payment Intents"
+sidebarTitle: "Payment Intents"
+description: "Chargebee API reference for Payment Intents: 3 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentIntents.create`
+
+Create a payment intent. Creates a PaymentIntent object. This is to be used with Chargebee.js API to complete the 3DS flow for new or stored cards. While creating, specify the appropriate gateway account and amount. Exact amount can be estimated using our Estimate API.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.paymentIntents.create({ amount: 1, currency_code: 'exa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `business_entity_id` | `string` | No | Sets the [context]() for this operation to the [business entity](/docs/api/advanced-features) specified. Applicable only when multiple business entities have been created for the site. When this parameter is provided, the operation is able to read/write data associated only to the business entity specified. When not provided, the operation can read/write data for the entire site. **Note** An alternative way of passing this parameter is by means of a [custom HTTP header](/docs/api/advanced-features). **See also** [Customer resource lookup and creation.](/docs/api/payment_intents) |
+| `brand_id` | `string` | No | The unique ID of the [brand](/docs/api/brands) this payment intent should be linked to. Applicable only when multiple brands have been created for the site. An alternative way of passing this parameter is by means of the `chargebee-brand-id` custom HTTP header; when both are provided, they must specify the same brand. **Default behavior** * When not provided, the payment intent is linked to the brand of the customer it is created for, or to the default brand defined for the site when no customer is specified. |
+| `customer_id` | `string` | No | The unique identifier of the customer for whom the `payment_intent` will be created. If specified, the `payment_intent` will be used exclusively for that customer. If not specified, the `payment_intent` won't be associated with any customer and will be available for any customer. **See also** [Customer resource lookup and creation](/docs/api/payment_intents) . |
+| `amount` | `number` | Yes | Amount(in cents) to be authorized for 3DS flow. |
+| `currency_code` | `string` | Yes | The currency code (ISO 4217 format) of the amount used in transaction. |
+| `gateway_account_id` | `string` | No | The gateway account used for performing the 3DS flow. |
+| `reference_id` | `string` | No | Reference for payment method at gateway. Only applicable when the PaymentIntent is created for cards stored in the gateway. |
+| `defer_payment_method_type` | `boolean` | No | When set to `true`, the binding of the payment method type and related fields is deferred during intent creation. As a result, fields such as `gateway_account_id`, `gateway`, `payment_method_type`, and `reference_id` provided in this request will be ignored until the intent is updated with a selected payment method. |
+| `payment_method_type` | `card \| ideal \| sofort \| bancontact \| google_pay \| dotpay \| giropay \| apple_pay \| upi \| netbanking_emandates \| paypal_express_checkout \| direct_debit \| boleto \| venmo \| amazon_payments \| pay_to \| faster_payments \| sepa_instant_transfer \| klarna_pay_now \| online_banking_poland \| payconiq_by_bancontact \| electronic_payment_standard \| kbc_payment_button \| pay_by_bank \| trustly \| stablecoin \| kakao_pay \| naver_pay \| revolut_pay \| cash_app_pay \| wechat_pay \| alipay \| twint \| go_pay \| grab_pay \| pay_co \| after_pay \| swish \| payme \| pix \| klarna \| alipay_hk \| paypay \| gcash \| south_korean_cards \| paynow \| bizum \| promptpay \| dana \| touch_n_go \| tamara \| qpay \| ovo \| momo \| mercado_pago \| nequi \| nupay \| picpay \| thai_qr \| blik \| fpx \| wero \| p24 \| affirm_pay \| rakuten_pay` | No | The payment method of this intent. * google_pay - google_pay * pay_co - Payments made via PayCo * tamara - Payments made via Tamara. * alipay_hk - Payments made via Alipay HK. * ovo - Payments made via OVO. * apple_pay - apple_pay * cash_app_pay - Payments made via Cash App Pay. * ideal - ideal * bancontact - bancontact * nequi - Payments made via Nequi. * netbanking_emandates - netbanking_emandates * pay_to - PayTo * trustly - Trustly * venmo - Venmo * after_pay - Payments made via Afterpay * alipay - Payments made via Alipay. * picpay - Payments made via PicPay. * dotpay - dotpay * giropay - giropay * fpx - Payments made via FPX. * sofort - sofort * momo - Payments made via MoMo. **Constraints** * The payment intent currency must be `VND`. * sepa_instant_transfer - Sepa Instant Transfer * paypay - PayPay * gcash - Payments made via GCash. * mercado_pago - Payments made via Mercado Pago. * nupay - Payments made via NuPay. * kakao_pay - Payments made via Kakao Pay. * blik - Payments made via BLIK. * direct_debit - direct_debit * dana - Payments made via Dana. * paypal_express_checkout - paypal_express_checkout * touch_n_go - Payments made via Touch 'n Go. * boleto - boleto * faster_payments - Faster Payments * rakuten_pay - Payments made via Rakuten Pay. **Constraints** * The payment intent currency must be `JPY`. * pix - Pix * qpay - Payments made via Qpay. * klarna_pay_now - Klarna Pay Now * revolut_pay - Payments made via Revolut Pay. * naver_pay - Payments made via Naver Pay. * amazon_payments - Amazon Payments * electronic_payment_standard - Electronic Payment Standard * stablecoin - Payments made via Stablecoin. * grab_pay - Payments made via GrabPay * card - card * upi - upi * affirm_pay - Payments made via Affirm Pay. * p24 - Payments made via Przelewy24 (P24). * south_korean_cards - Payments made via South Korean Cards * thai_qr - Payments made via Thai QR. * online_banking_poland - Online Banking Poland * klarna - Payments made via Klarna. * wero - Payments made via Wero. * pay_by_bank - Pay By Bank * go_pay - Payments made via GoPay * swish - Payments made via Swish * payconiq_by_bancontact - Payments made via Payconiq by Bancontact. * twint - Payments made via Twint * payme - Payments made via PayMe * wechat_pay - Payments made via WeChat Pay. * kbc_payment_button - KBC Payment Button |
+| `success_url` | `string` | No | The URL the customer will be directed to once 3DS verification is successful. Applicable only when `payment_method_type` is `ideal` , `sofort` , `dotpay` or `giropay` . |
+| `failure_url` | `string` | No | The URL the customer will be directed to when 3DS verification fails. Applicable only when `payment_method_type` is `ideal` , `sofort` , `dotpay` or `giropay` . |
+| `payment_method_options` | `object` | No | Payment method-specific options for this PaymentIntent. Only `card` is supported; keys for other payment method types are ignored. * `card`: Options for card payments. * `three_d_secure`: Options for 3DS authentication. * `challenge_preference`: The preferred 3DS flow. Applicable only when `payment_method_type` is `card` and 3DS is enabled for the gateway account. Supported for Stripe, Adyen, and BlueSnap; ignored for other gateways. The gateway or card issuer can override the preference. * `no_preference`: Chargebee, the gateway, and the issuer decide the 3DS flow. * `no_challenge`: Requests a frictionless flow without a challenge. * `challenge`: Requests a challenge flow. |
+
+<AccordionGroup>
+<Accordion title="payment_method_options full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_intent` | `object \| null` | No | A `payment_intent` is created to help you navigate the 3DS flow of collecting payment from your customer. It is necessary only for implementing 3DS flow using Chargebee.js. #### Auto-expiry All `payment_intent`s with `status` as `inited`, `in_progress` or `authorized` become `expired` after an **hour** automatically. |
+
+<AccordionGroup>
+<Accordion title="payment_intent full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  currency_code?: string | null,
+  amount?: number | null,
+  gateway_account_id?: string | null,
+  expires_at?: number | null,
+  reference_id?: string | null,
+  payment_method_type?: string | null,
+  success_url?: string | null,
+  failure_url?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  payment_method_options?: {
+  } | null,
+  customer_id?: string | null,
+  gateway?: string | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null,
+  active_payment_attempt?: {
+    id?: string | null,
+    status?: string | null,
+    payment_method_type?: string | null,
+    id_at_gateway?: string | null,
+    error_code?: string | null,
+    error_text?: string | null,
+    checkout_details?: string | null,
+    created_at?: number | null,
+    modified_at?: number | null,
+    error_detail?: {
+      request_id?: string | null,
+      error_category?: string | null,
+      error_code?: string | null,
+      error_message?: string | null,
+      decline_code?: string | null,
+      decline_message?: string | null,
+      network_error_code?: string | null,
+      network_error_message?: string | null,
+      error_field?: string | null,
+      recommendation_code?: string | null,
+      recommendation_message?: string | null,
+      processor_error_code?: string | null,
+      processor_error_message?: string | null,
+      error_cause_id?: string | null,
+      processor_advice_code?: string | null
+    } | null,
+    routing_rule_id?: string | null,
+    payment_method_display_rule_id?: string | null
+  } | null,
+  payment_attempts?: {
+    id?: string | null,
+    status?: string | null,
+    payment_method_type?: string | null,
+    id_at_gateway?: string | null,
+    error_code?: string | null,
+    error_text?: string | null,
+    checkout_details?: string | null,
+    created_at?: number | null,
+    modified_at?: number | null,
+    error_detail?: {
+      request_id?: string | null,
+      error_category?: string | null,
+      error_code?: string | null,
+      error_message?: string | null,
+      decline_code?: string | null,
+      decline_message?: string | null,
+      network_error_code?: string | null,
+      network_error_message?: string | null,
+      error_field?: string | null,
+      recommendation_code?: string | null,
+      recommendation_message?: string | null,
+      processor_error_code?: string | null,
+      processor_error_message?: string | null,
+      error_cause_id?: string | null,
+      processor_advice_code?: string | null
+    } | null,
+    routing_rule_id?: string | null,
+    payment_method_display_rule_id?: string | null
+  }[] | null,
+  payment_intent_metadata?: {
+    source?: string | null,
+    client_ip_address?: string | null,
+    user_agent?: string | null,
+    created_at?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`paymentIntents.get`
+
+Retrieve a payment intent. Retrieves the PaymentIntent resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.paymentIntents.get({ paymentIntentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `paymentIntentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_intent` | `object \| null` | No | A `payment_intent` is created to help you navigate the 3DS flow of collecting payment from your customer. It is necessary only for implementing 3DS flow using Chargebee.js. #### Auto-expiry All `payment_intent`s with `status` as `inited`, `in_progress` or `authorized` become `expired` after an **hour** automatically. |
+
+<AccordionGroup>
+<Accordion title="payment_intent full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  currency_code?: string | null,
+  amount?: number | null,
+  gateway_account_id?: string | null,
+  expires_at?: number | null,
+  reference_id?: string | null,
+  payment_method_type?: string | null,
+  success_url?: string | null,
+  failure_url?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  payment_method_options?: {
+  } | null,
+  customer_id?: string | null,
+  gateway?: string | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null,
+  active_payment_attempt?: {
+    id?: string | null,
+    status?: string | null,
+    payment_method_type?: string | null,
+    id_at_gateway?: string | null,
+    error_code?: string | null,
+    error_text?: string | null,
+    checkout_details?: string | null,
+    created_at?: number | null,
+    modified_at?: number | null,
+    error_detail?: {
+      request_id?: string | null,
+      error_category?: string | null,
+      error_code?: string | null,
+      error_message?: string | null,
+      decline_code?: string | null,
+      decline_message?: string | null,
+      network_error_code?: string | null,
+      network_error_message?: string | null,
+      error_field?: string | null,
+      recommendation_code?: string | null,
+      recommendation_message?: string | null,
+      processor_error_code?: string | null,
+      processor_error_message?: string | null,
+      error_cause_id?: string | null,
+      processor_advice_code?: string | null
+    } | null,
+    routing_rule_id?: string | null,
+    payment_method_display_rule_id?: string | null
+  } | null,
+  payment_attempts?: {
+    id?: string | null,
+    status?: string | null,
+    payment_method_type?: string | null,
+    id_at_gateway?: string | null,
+    error_code?: string | null,
+    error_text?: string | null,
+    checkout_details?: string | null,
+    created_at?: number | null,
+    modified_at?: number | null,
+    error_detail?: {
+      request_id?: string | null,
+      error_category?: string | null,
+      error_code?: string | null,
+      error_message?: string | null,
+      decline_code?: string | null,
+      decline_message?: string | null,
+      network_error_code?: string | null,
+      network_error_message?: string | null,
+      error_field?: string | null,
+      recommendation_code?: string | null,
+      recommendation_message?: string | null,
+      processor_error_code?: string | null,
+      processor_error_message?: string | null,
+      error_cause_id?: string | null,
+      processor_advice_code?: string | null
+    } | null,
+    routing_rule_id?: string | null,
+    payment_method_display_rule_id?: string | null
+  }[] | null,
+  payment_intent_metadata?: {
+    source?: string | null,
+    client_ip_address?: string | null,
+    user_agent?: string | null,
+    created_at?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`paymentIntents.update`
+
+Update a payment intent. Updating properties on a PaymentIntent object. All the subsequent 3DS transaction attempts will have the updated values.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.paymentIntents.update({ paymentIntentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `paymentIntentId` | `string` | Yes | — |
+| `amount` | `number` | No | Amount(in cents) to be authorized for 3DS flow. |
+| `currency_code` | `string` | No | The currency code (ISO 4217 format) of the amount used in transaction. |
+| `gateway_account_id` | `string` | No | The gateway account used for performing the 3DS flow. |
+| `payment_method_type` | `card \| ideal \| sofort \| bancontact \| google_pay \| dotpay \| giropay \| apple_pay \| upi \| netbanking_emandates \| paypal_express_checkout \| direct_debit \| boleto \| venmo \| amazon_payments \| pay_to \| faster_payments \| sepa_instant_transfer \| klarna_pay_now \| online_banking_poland \| payconiq_by_bancontact \| electronic_payment_standard \| kbc_payment_button \| pay_by_bank \| trustly \| stablecoin \| kakao_pay \| naver_pay \| revolut_pay \| cash_app_pay \| wechat_pay \| alipay \| twint \| go_pay \| grab_pay \| pay_co \| after_pay \| swish \| payme \| pix \| klarna \| alipay_hk \| paypay \| gcash \| south_korean_cards \| paynow \| bizum \| promptpay \| dana \| touch_n_go \| tamara \| qpay \| ovo \| momo \| mercado_pago \| nequi \| nupay \| picpay \| thai_qr \| blik \| fpx \| wero \| p24 \| affirm_pay \| rakuten_pay` | No | The payment method of this intent. * google_pay - google_pay * pay_co - Payments made via PayCo * tamara - Payments made via Tamara. * alipay_hk - Payments made via Alipay HK. * ovo - Payments made via OVO. * apple_pay - apple_pay * cash_app_pay - Payments made via Cash App Pay. * ideal - ideal * bancontact - bancontact * nequi - Payments made via Nequi. * netbanking_emandates - netbanking_emandates * pay_to - PayTo * trustly - Trustly * venmo - Venmo * after_pay - Payments made via Afterpay * alipay - Payments made via Alipay. * picpay - Payments made via PicPay. * dotpay - dotpay * giropay - giropay * fpx - Payments made via FPX. * sofort - sofort * momo - Payments made via MoMo. * sepa_instant_transfer - Sepa Instant Transfer * paypay - PayPay * gcash - Payments made via GCash. * mercado_pago - Payments made via Mercado Pago. * nupay - Payments made via NuPay. * kakao_pay - Payments made via Kakao Pay. * blik - Payments made via BLIK. * direct_debit - direct_debit * dana - Payments made via Dana. * paypal_express_checkout - paypal_express_checkout * touch_n_go - Payments made via Touch 'n Go. * boleto - boleto * faster_payments - Faster Payments * rakuten_pay - Payments made via Rakuten Pay. * pix - Pix * qpay - Payments made via Qpay. * klarna_pay_now - Klarna Pay Now * revolut_pay - Payments made via Revolut Pay. * naver_pay - Payments made via Naver Pay. * amazon_payments - Amazon Payments * electronic_payment_standard - Electronic Payment Standard * stablecoin - Payments made via Stablecoin. * grab_pay - Payments made via GrabPay * card - card * upi - upi * affirm_pay - Payments made via Affirm Pay. * p24 - Payments made via Przelewy24 (P24). * south_korean_cards - Payments made via South Korean Cards * thai_qr - Payments made via Thai QR. * online_banking_poland - Online Banking Poland * klarna - Payments made via Klarna. * wero - Payments made via Wero. * pay_by_bank - Pay By Bank * go_pay - Payments made via GoPay * swish - Payments made via Swish * payconiq_by_bancontact - Payments made via Payconiq by Bancontact. * twint - Payments made via Twint * payme - Payments made via PayMe * wechat_pay - Payments made via WeChat Pay. * kbc_payment_button - KBC Payment Button |
+| `success_url` | `string` | No | The URL the customer will be directed to once 3DS verification is successful. Applicable only when `payment_method_type` is `ideal` , `sofort` , `dotpay` or `giropay` . |
+| `failure_url` | `string` | No | The URL the customer will be directed to when 3DS verification fails. Applicable only when `payment_method_type` is `ideal` , `sofort` , `dotpay` or `giropay` . |
+| `payment_method_options` | `object` | No | Payment method-specific options for this PaymentIntent. Only `card` is supported; keys for other payment method types are ignored. * `card`: Options for card payments. * `three_d_secure`: Options for 3DS authentication. * `challenge_preference`: The preferred 3DS flow. Applicable only when `payment_method_type` is `card` and 3DS is enabled for the gateway account. Supported for Stripe, Adyen, and BlueSnap; ignored for other gateways. The gateway or card issuer can override the preference. * `no_preference`: Chargebee, the gateway, and the issuer decide the 3DS flow. * `no_challenge`: Requests a frictionless flow without a challenge. * `challenge`: Requests a challenge flow. If not specified, the existing preference is retained. To clear it, pass `payment_method_options` with no `challenge_preference`. |
+
+<AccordionGroup>
+<Accordion title="payment_method_options full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_intent` | `object \| null` | No | A `payment_intent` is created to help you navigate the 3DS flow of collecting payment from your customer. It is necessary only for implementing 3DS flow using Chargebee.js. #### Auto-expiry All `payment_intent`s with `status` as `inited`, `in_progress` or `authorized` become `expired` after an **hour** automatically. |
+
+<AccordionGroup>
+<Accordion title="payment_intent full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  currency_code?: string | null,
+  amount?: number | null,
+  gateway_account_id?: string | null,
+  expires_at?: number | null,
+  reference_id?: string | null,
+  payment_method_type?: string | null,
+  success_url?: string | null,
+  failure_url?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  payment_method_options?: {
+  } | null,
+  customer_id?: string | null,
+  gateway?: string | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null,
+  active_payment_attempt?: {
+    id?: string | null,
+    status?: string | null,
+    payment_method_type?: string | null,
+    id_at_gateway?: string | null,
+    error_code?: string | null,
+    error_text?: string | null,
+    checkout_details?: string | null,
+    created_at?: number | null,
+    modified_at?: number | null,
+    error_detail?: {
+      request_id?: string | null,
+      error_category?: string | null,
+      error_code?: string | null,
+      error_message?: string | null,
+      decline_code?: string | null,
+      decline_message?: string | null,
+      network_error_code?: string | null,
+      network_error_message?: string | null,
+      error_field?: string | null,
+      recommendation_code?: string | null,
+      recommendation_message?: string | null,
+      processor_error_code?: string | null,
+      processor_error_message?: string | null,
+      error_cause_id?: string | null,
+      processor_advice_code?: string | null
+    } | null,
+    routing_rule_id?: string | null,
+    payment_method_display_rule_id?: string | null
+  } | null,
+  payment_attempts?: {
+    id?: string | null,
+    status?: string | null,
+    payment_method_type?: string | null,
+    id_at_gateway?: string | null,
+    error_code?: string | null,
+    error_text?: string | null,
+    checkout_details?: string | null,
+    created_at?: number | null,
+    modified_at?: number | null,
+    error_detail?: {
+      request_id?: string | null,
+      error_category?: string | null,
+      error_code?: string | null,
+      error_message?: string | null,
+      decline_code?: string | null,
+      decline_message?: string | null,
+      network_error_code?: string | null,
+      network_error_message?: string | null,
+      error_field?: string | null,
+      recommendation_code?: string | null,
+      recommendation_message?: string | null,
+      processor_error_code?: string | null,
+      processor_error_message?: string | null,
+      error_cause_id?: string | null,
+      processor_advice_code?: string | null
+    } | null,
+    routing_rule_id?: string | null,
+    payment_method_display_rule_id?: string | null
+  }[] | null,
+  payment_intent_metadata?: {
+    source?: string | null,
+    client_ip_address?: string | null,
+    user_agent?: string | null,
+    created_at?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

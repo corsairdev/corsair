@@ -1,0 +1,771 @@
+---
+title: "Gift Up! API: Gift Cards"
+sidebarTitle: "Gift Cards"
+description: "Gift Up! API reference for Gift Cards: 10 `giftup.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gift Up! API reference](/plugins/giftup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`giftCards.get`
+
+Retrieve details and remaining balance of a gift card by code
+
+**Risk:** `read`
+
+```ts
+await corsair.giftup.api.giftCards.get({ code: 'GU-DEMO-12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canBeRedeemed` | `boolean \| null` | No | — |
+| `hasExpired` | `boolean \| null` | No | — |
+| `notYetValid` | `boolean \| null` | No | — |
+| `isVoided` | `boolean \| null` | No | — |
+| `code` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `subTitle` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `fulfilledOn` | `string \| null` | No | — |
+| `recipientName` | `string \| null` | No | — |
+| `recipientEmail` | `string \| null` | No | — |
+| `backingType` | `string \| null` | No | — |
+| `remainingValue` | `number \| null` | No | — |
+| `remainingUnits` | `number \| null` | No | — |
+| `initialValue` | `number \| null` | No | — |
+| `initialUnits` | `number \| null` | No | — |
+| `equivalentValuePerUnit` | `number \| null` | No | — |
+| `terms` | `string \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `expiresOn` | `string \| null` | No | — |
+| `validFrom` | `string \| null` | No | — |
+| `voidedOn` | `string \| null` | No | — |
+| `fulfilledBy` | `string \| null` | No | — |
+| `order` | `object \| null` | No | — |
+| `postalFulfilment` | `object \| null` | No | — |
+| `emailFulfilment` | `object \| null` | No | — |
+| `downloadLinks` | `object \| null` | No | — |
+| `ledger` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id: string,
+  orderNumber?: string | null,
+  createdOn?: string | null,
+  selectedRecipient?: string | null,
+  purchaserEmail?: string | null,
+  purchaserName?: string | null,
+  currency?: string | null,
+  revenue?: number | null,
+  tip?: number | null,
+  serviceFee?: number | null,
+  discount?: number | null,
+  shippingFee?: number | null,
+  referrer?: string | null,
+  source?: string | null,
+  promotions?: {
+    promotionId?: string | null,
+    name?: string | null,
+    code?: string | null
+  }[] | null,
+  customFields?: {
+    label: string,
+    value?: string | number | boolean | null
+  }[] | null,
+  salesTaxes?: {
+    label?: string | null,
+    amount?: number | null,
+    type?: string | null
+  }[] | null,
+  notes?: {
+    id?: string | null,
+    content?: string | null,
+    createdOn?: string | null,
+    username?: string | null
+  }[] | null,
+  metadata?: Record<string, any> | null,
+  downloadLinks?: {
+    single?: {
+      imageUrl?: string | null,
+      pdfUrl?: string | null
+    } | null,
+    zip?: {
+      imageUrl?: string | null,
+      pdfUrl?: string | null
+    } | null
+  } | null,
+  payment?: {
+    provider?: string | null,
+    transactionId?: string | null,
+    accountId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="postalFulfilment full type">
+
+```text
+{
+  address?: {
+    countryCode?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postalCode?: string | null,
+    name?: string | null
+  } | null,
+  shippingOptionName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emailFulfilment full type">
+
+```text
+{
+  emailAddress?: string | null,
+  scheduledFor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="downloadLinks full type">
+
+```text
+{
+  artworkUrl?: string | null,
+  imageUrl?: string | null,
+  pdfUrl?: string | null,
+  appleWalletUrl?: string | null,
+  googleWalletUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ledger full type">
+
+```text
+{
+  id: string,
+  eventType?: string | null,
+  eventOccuredOn?: string | null,
+  eventOccuredAtLocationId?: string | null,
+  units?: number | null,
+  value?: number | null,
+  whoEmail?: string | null,
+  whoName?: string | null,
+  reason?: string | null,
+  metadata?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`giftCards.list`
+
+List gift cards with status, date, order, SKU and email filters; returns giftCards with total and hasMore
+
+**Risk:** `read`
+
+```ts
+await corsair.giftup.api.giftCards.list({ limit: 10, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `active \| expired \| redeemed \| voided` | No | — |
+| `createdOnOrAfter` | `string` | No | — |
+| `updatedOnOrAfter` | `string` | No | — |
+| `orderId` | `string` | No | — |
+| `sku` | `string` | No | — |
+| `recipientEmail` | `string` | No | — |
+| `purchaserEmail` | `string` | No | — |
+| `paymentTransactionId` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `giftCards` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="giftCards full type">
+
+```text
+{
+  canBeRedeemed?: boolean | null,
+  hasExpired?: boolean | null,
+  notYetValid?: boolean | null,
+  isVoided?: boolean | null,
+  code: string,
+  title?: string | null,
+  subTitle?: string | null,
+  message?: string | null,
+  fulfilledOn?: string | null,
+  recipientName?: string | null,
+  recipientEmail?: string | null,
+  backingType?: string | null,
+  remainingValue?: number | null,
+  remainingUnits?: number | null,
+  initialValue?: number | null,
+  initialUnits?: number | null,
+  equivalentValuePerUnit?: number | null,
+  terms?: string | null,
+  sku?: string | null,
+  expiresOn?: string | null,
+  validFrom?: string | null,
+  voidedOn?: string | null,
+  fulfilledBy?: string | null,
+  order?: {
+    id: string,
+    orderNumber?: string | null,
+    createdOn?: string | null,
+    selectedRecipient?: string | null,
+    purchaserEmail?: string | null,
+    purchaserName?: string | null,
+    currency?: string | null,
+    revenue?: number | null,
+    tip?: number | null,
+    serviceFee?: number | null,
+    discount?: number | null,
+    shippingFee?: number | null,
+    referrer?: string | null,
+    source?: string | null,
+    promotions?: {
+      promotionId?: string | null,
+      name?: string | null,
+      code?: string | null
+    }[] | null,
+    customFields?: {
+      label: string,
+      value?: string | number | boolean | null
+    }[] | null,
+    salesTaxes?: {
+      label?: string | null,
+      amount?: number | null,
+      type?: string | null
+    }[] | null,
+    notes?: {
+      id?: string | null,
+      content?: string | null,
+      createdOn?: string | null,
+      username?: string | null
+    }[] | null,
+    metadata?: Record<string, any> | null,
+    downloadLinks?: {
+      single?: {
+        imageUrl?: string | null,
+        pdfUrl?: string | null
+      } | null,
+      zip?: {
+        imageUrl?: string | null,
+        pdfUrl?: string | null
+      } | null
+    } | null,
+    payment?: {
+      provider?: string | null,
+      transactionId?: string | null,
+      accountId?: string | null
+    } | null
+  } | null,
+  postalFulfilment?: {
+    address?: {
+      countryCode?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      postalCode?: string | null,
+      name?: string | null
+    } | null,
+    shippingOptionName?: string | null
+  } | null,
+  emailFulfilment?: {
+    emailAddress?: string | null,
+    scheduledFor?: string | null
+  } | null,
+  downloadLinks?: {
+    artworkUrl?: string | null,
+    imageUrl?: string | null,
+    pdfUrl?: string | null,
+    appleWalletUrl?: string | null,
+    googleWalletUrl?: string | null
+  } | null,
+  ledger?: {
+    id: string,
+    eventType?: string | null,
+    eventOccuredOn?: string | null,
+    eventOccuredAtLocationId?: string | null,
+    units?: number | null,
+    value?: number | null,
+    whoEmail?: string | null,
+    whoName?: string | null,
+    reason?: string | null,
+    metadata?: Record<string, any> | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactivate
+
+`giftCards.reactivate`
+
+Reactivate a previously voided gift card
+
+**Risk:** `write`
+
+```ts
+await corsair.giftup.api.giftCards.reactivate({ code: 'GU-DEMO-12345', reason: 'Customer requested reactivate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+| `reason` | `string` | No | — |
+| `locationId` | `string \| null` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+
+
+
+**Output:** `Record<string, any> \| "" \| null \| undefined`
+
+
+---
+
+## redeem
+
+`giftCards.redeem`
+
+Redeem an amount or units against a gift card balance
+
+**Risk:** `destructive`
+
+```ts
+await corsair.giftup.api.giftCards.redeem({ code: 'GU-DEMO-12345', amount: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+| `amount` | `number \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `locationId` | `string \| null` | No | — |
+| `redeemedOn` | `string \| null` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | — |
+| `redeemedAmount` | `number \| null` | No | — |
+| `remainingCredit` | `number \| null` | No | — |
+| `redeemedUnits` | `number \| null` | No | — |
+| `remainingUnits` | `number \| null` | No | — |
+
+
+
+---
+
+## redeemInFull
+
+`giftCards.redeemInFull`
+
+Redeem the entire remaining balance of a gift card
+
+**Risk:** `destructive`
+
+```ts
+await corsair.giftup.api.giftCards.redeemInFull({ code: 'GU-DEMO-12345', reason: 'Complete redemption' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+| `reason` | `string \| null` | No | — |
+| `locationId` | `string \| null` | No | — |
+| `redeemedOn` | `string \| null` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | — |
+| `redeemedAmount` | `number \| null` | No | — |
+| `remainingCredit` | `number \| null` | No | — |
+| `redeemedUnits` | `number \| null` | No | — |
+| `remainingUnits` | `number \| null` | No | — |
+
+
+
+---
+
+## topUp
+
+`giftCards.topUp`
+
+Add currency or units to a gift card balance (issues new spendable value)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.giftup.api.giftCards.topUp({ code: 'GU-DEMO-12345', amount: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+| `amount` | `number \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `locationId` | `string \| null` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | — |
+| `remainingCredit` | `number \| null` | No | — |
+| `remainingUnits` | `number \| null` | No | — |
+
+
+
+---
+
+## transferBalances
+
+`giftCards.transferBalances`
+
+Transfer remaining balances from source gift cards to a destination gift card
+
+**Risk:** `destructive`
+
+```ts
+await corsair.giftup.api.giftCards.transferBalances({ sourceGiftCards: ['GU-DEMO-11111', 'GU-DEMO-22222'], destinationGiftCard: 'GU-DEMO-33333' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceGiftCards` | `string[]` | Yes | — |
+| `destinationGiftCard` | `string` | Yes | — |
+| `reason` | `string \| null` | No | — |
+| `locationId` | `string \| null` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transferredCredit` | `number \| null` | No | — |
+| `transferredUnits` | `number \| null` | No | — |
+
+
+
+---
+
+## undoRedemption
+
+`giftCards.undoRedemption`
+
+Reverse a previous redemption, adding the redeemed balance back to the gift card
+
+**Risk:** `destructive`
+
+```ts
+await corsair.giftup.api.giftCards.undoRedemption({ code: 'GU-DEMO-12345', transactionId: 'd9d587ae-fada-431c-e7af-08d885934bd4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+| `transactionId` | `string` | Yes | — |
+| `reason` | `string \| null` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | — |
+| `amountReversed` | `number \| null` | No | — |
+| `unitsReversed` | `number \| null` | No | — |
+| `alreadyReversed` | `boolean \| null` | No | — |
+| `remainingCredit` | `number \| null` | No | — |
+| `remainingUnits` | `number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`giftCards.update`
+
+Update gift card properties using JSON Patch
+
+**Risk:** `write`
+
+```ts
+await corsair.giftup.api.giftCards.update({ code: 'GU-DEMO-12345', patch: [{ op: 'replace', path: '/title', value: 'Updated Gift Card' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+| `patch` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+(
+  {
+    op: add,
+    path: string,
+    value: any
+  } | {
+    op: remove,
+    path: string
+  } | {
+    op: replace,
+    path: string,
+    value: any
+  } | {
+    op: move,
+    path: string,
+    from: string
+  } | {
+    op: copy,
+    path: string,
+    from: string
+  } | {
+    op: test,
+    path: string,
+    value: any
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, any> \| "" \| null \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  canBeRedeemed?: boolean | null,
+  hasExpired?: boolean | null,
+  notYetValid?: boolean | null,
+  isVoided?: boolean | null,
+  code: string,
+  title?: string | null,
+  subTitle?: string | null,
+  message?: string | null,
+  fulfilledOn?: string | null,
+  recipientName?: string | null,
+  recipientEmail?: string | null,
+  backingType?: string | null,
+  remainingValue?: number | null,
+  remainingUnits?: number | null,
+  initialValue?: number | null,
+  initialUnits?: number | null,
+  equivalentValuePerUnit?: number | null,
+  terms?: string | null,
+  sku?: string | null,
+  expiresOn?: string | null,
+  validFrom?: string | null,
+  voidedOn?: string | null,
+  fulfilledBy?: string | null,
+  order?: {
+    id: string,
+    orderNumber?: string | null,
+    createdOn?: string | null,
+    selectedRecipient?: string | null,
+    purchaserEmail?: string | null,
+    purchaserName?: string | null,
+    currency?: string | null,
+    revenue?: number | null,
+    tip?: number | null,
+    serviceFee?: number | null,
+    discount?: number | null,
+    shippingFee?: number | null,
+    referrer?: string | null,
+    source?: string | null,
+    promotions?: {
+      promotionId?: string | null,
+      name?: string | null,
+      code?: string | null
+    }[] | null,
+    customFields?: {
+      label: string,
+      value?: string | number | boolean | null
+    }[] | null,
+    salesTaxes?: {
+      label?: string | null,
+      amount?: number | null,
+      type?: string | null
+    }[] | null,
+    notes?: {
+      id?: string | null,
+      content?: string | null,
+      createdOn?: string | null,
+      username?: string | null
+    }[] | null,
+    metadata?: Record<string, any> | null,
+    downloadLinks?: {
+      single?: {
+        imageUrl?: string | null,
+        pdfUrl?: string | null
+      } | null,
+      zip?: {
+        imageUrl?: string | null,
+        pdfUrl?: string | null
+      } | null
+    } | null,
+    payment?: {
+      provider?: string | null,
+      transactionId?: string | null,
+      accountId?: string | null
+    } | null
+  } | null,
+  postalFulfilment?: {
+    address?: {
+      countryCode?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      postalCode?: string | null,
+      name?: string | null
+    } | null,
+    shippingOptionName?: string | null
+  } | null,
+  emailFulfilment?: {
+    emailAddress?: string | null,
+    scheduledFor?: string | null
+  } | null,
+  downloadLinks?: {
+    artworkUrl?: string | null,
+    imageUrl?: string | null,
+    pdfUrl?: string | null,
+    appleWalletUrl?: string | null,
+    googleWalletUrl?: string | null
+  } | null,
+  ledger?: {
+    id: string,
+    eventType?: string | null,
+    eventOccuredOn?: string | null,
+    eventOccuredAtLocationId?: string | null,
+    units?: number | null,
+    value?: number | null,
+    whoEmail?: string | null,
+    whoName?: string | null,
+    reason?: string | null,
+    metadata?: Record<string, any> | null
+  }[] | null
+} | Record<string, any> | "" | null | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## void
+
+`giftCards.void`
+
+Void a gift card to prevent further redemptions
+
+**Risk:** `destructive`
+
+```ts
+await corsair.giftup.api.giftCards.void({ code: 'GU-DEMO-12345', reason: 'Cancelled by customer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+| `reason` | `string` | No | — |
+| `locationId` | `string \| null` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+
+
+
+**Output:** `Record<string, any> \| "" \| null \| undefined`
+
+
+---
+

@@ -1,0 +1,239 @@
+---
+title: "SurveyMonkey API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "SurveyMonkey API reference for Webhooks: 5 `surveymonkey.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SurveyMonkey API reference](/plugins/surveymonkey/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Subscribe a URL to an event on a survey or collector. SurveyMonkey then POSTs to it
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.webhooks.create({ name: 'Response bot', event_type: 'response_completed', object_type: 'survey', object_ids: ['1234'], subscription_url: 'https://example.com/hooks/surveymonkey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `event_type` | `response_completed \| response_updated \| response_created \| response_deleted \| response_disqualified \| response_overquota \| collector_created \| collector_updated \| collector_deleted \| survey_created \| survey_updated \| survey_deleted` | Yes | — |
+| `object_type` | `survey \| collector` | No | — |
+| `object_ids` | `string[]` | No | — |
+| `subscription_url` | `string` | Yes | — |
+| `authorization` | `string` | No | — |
+
+Answers the created webhook. `event_type` is one of the twelve documented events. `object_ids` lists the surveys or collectors to watch, and is omitted for `survey_created`, which fires on a survey that does not exist yet. `authorization` is a value SurveyMonkey sends back as a header on every delivery.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `object_type` | `string \| null` | No | — |
+| `object_ids` | `string[] \| null` | No | — |
+| `subscription_url` | `string \| null` | No | — |
+| `authorization` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook subscription. The URL stops receiving events
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.surveymonkey.api.webhooks.delete({ webhook_id: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+Answers 200 with an empty body and reports `{ webhook_id, deleted: true }`. The URL stops receiving events.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Read one webhook subscription
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.webhooks.get({ webhook_id: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+Answers one webhook subscription.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `object_type` | `string \| null` | No | — |
+| `object_ids` | `string[] \| null` | No | — |
+| `subscription_url` | `string \| null` | No | — |
+| `authorization` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the webhooks on the account and what they subscribe to
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+Answers `{ data }` of webhooks and what each subscribes to.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  event_type?: string | null,
+  object_type?: string | null,
+  object_ids?: string[] | null,
+  subscription_url?: string | null,
+  authorization?: string | null,
+  href?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a webhook event, target objects or subscription URL
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.webhooks.update({ webhook_id: '1234', subscription_url: 'https://example.com/hooks/other' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `event_type` | `response_completed \| response_updated \| response_created \| response_deleted \| response_disqualified \| response_overquota \| collector_created \| collector_updated \| collector_deleted \| survey_created \| survey_updated \| survey_deleted` | No | — |
+| `object_type` | `survey \| collector` | No | — |
+| `object_ids` | `string[]` | No | — |
+| `subscription_url` | `string` | No | — |
+| `authorization` | `string` | No | — |
+
+Sends PATCH, so only the fields you pass change. SurveyMonkey rejects a patch without `object_ids`, so when you leave them out the plugin reads the webhook first and resends its current ones.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `object_type` | `string \| null` | No | — |
+| `object_ids` | `string[] \| null` | No | — |
+| `subscription_url` | `string \| null` | No | — |
+| `authorization` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+

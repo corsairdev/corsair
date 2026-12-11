@@ -1,0 +1,301 @@
+---
+title: "Affinity API: Teams"
+sidebarTitle: "Teams"
+description: "Affinity API reference for Teams: 4 `affinity.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`teams.get`
+
+(Beta) Retrieve detailed information about a specific Team. Optional opt-in properties can be requested via the `includes` query parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.teams.get({ teamId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number` | Yes | Team ID |
+| `includes` | `(membersPreview \| accessibleListsPreview)[]` | No | Additional properties to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the team |
+| `name` | `string \| null` | No | The name of the team |
+| `privacyType` | `string \| null` | No | Visibility policy applied to interactions belonging to this team's members. `share-subjects-bodies` exposes all interactions; `share-subjects` exposes a selective subset; `hide-subjects-bodies` hides interaction content but exposes metadata; `no-access` exposes no interactions. Only returned when the caller has the "Manage Teams" [permission](/pages/external-api-v2/permissions), the organization has team-based privacy controls enabled, and cross-team visibility is enabled for the organization; omitted from the response otherwise. |
+| `createdAt` | `string \| null` | No | Timestamp when the team was created |
+| `updatedAt` | `string \| null \| null` | No | Timestamp when the team was last updated, or null if never updated |
+| `membersPreview` | `object \| null` | No | Preview of the team's members. Only included when `membersPreview` is requested via the `includes` query parameter. `totalCount` is the total number of members on the team; full data is available via the paginated endpoint `GET /v2/teams/{teamId}/members`. |
+| `accessibleListsPreview` | `object \| null` | No | Preview of the Lists this team has access to. Only included when `accessibleListsPreview` is requested via the `includes` query parameter. `totalCount` is the total number of Lists this team can access; full data is available via the paginated endpoint `GET /v2/teams/{teamId}/accessible-lists`. |
+
+<AccordionGroup>
+<Accordion title="membersPreview full type">
+
+```text
+{
+  totalCount?: number | null,
+  data?: {
+    id?: number | null,
+    user?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      emailAddress?: string | null
+    } | null,
+    privacyType?: string | null,
+    addedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="accessibleListsPreview full type">
+
+```text
+{
+  totalCount?: number | null,
+  data?: {
+    id?: number | null,
+    name?: string | null,
+    creatorId?: number | null,
+    ownerId?: number | null,
+    isPublic?: boolean | null,
+    type?: string | null,
+    createdAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teams.list`
+
+(Beta) Paginate through all Teams in your organization that you have access to view. Use the `includes` query parameter to add `membersPreview` and `accessibleListsPreview` to each team. Each preview carries a `totalCount` and a short `data` sample; the full collections are available at `GET /v2/teams/{teamId}/members` and `GET /v2/teams/{teamId}/accessible-lists`.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `totalCount` | `boolean` | No | Include total count of the collection in the pagination response |
+| `filter` | `string` | No | Affinity Filter Language expression. See description for filterable properties. |
+| `orderBy` | `(name \| -name \| createdAt \| -createdAt)[]` | No | Sort order. Prefix with `-` for descending. Defaults to `name` ascending. |
+| `includes` | `(membersPreview \| accessibleListsPreview)[]` | No | Additional properties to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of Team results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  privacyType?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  membersPreview?: {
+    totalCount?: number | null,
+    data?: {
+      id?: number | null,
+      user?: {
+        id?: number | null,
+        firstName?: string | null,
+        lastName?: string | null | null,
+        emailAddress?: string | null
+      } | null,
+      privacyType?: string | null,
+      addedAt?: string | null
+    }[] | null
+  } | null,
+  accessibleListsPreview?: {
+    totalCount?: number | null,
+    data?: {
+      id?: number | null,
+      name?: string | null,
+      creatorId?: number | null,
+      ownerId?: number | null,
+      isPublic?: boolean | null,
+      type?: string | null,
+      createdAt?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAccessibleLists
+
+`teams.listAccessibleLists`
+
+(Beta) Paginate through all Lists this Team has been granted access to. This endpoint backs the `accessibleListsPreview` returned by `GET /v2/teams/{teamId}?includes=accessibleListsPreview`.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.teams.listAccessibleLists({ teamId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number` | Yes | Team ID |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `totalCount` | `boolean` | No | Include total count of the collection in the pagination response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of ListWithType results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  creatorId?: number | null,
+  ownerId?: number | null,
+  isPublic?: boolean | null,
+  type?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`teams.listMembers`
+
+(Beta) Paginate through all members of a specific Team. This endpoint backs the `membersPreview` returned by `GET /v2/teams/{teamId}?includes=membersPreview`.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.teams.listMembers({ teamId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number` | Yes | Team ID |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `totalCount` | `boolean` | No | Include total count of the collection in the pagination response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of TeamMember results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  user?: {
+    id?: number | null,
+    firstName?: string | null,
+    lastName?: string | null | null,
+    emailAddress?: string | null
+  } | null,
+  privacyType?: string | null,
+  addedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

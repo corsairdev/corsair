@@ -1,0 +1,259 @@
+---
+title: "Floo API reference"
+sidebarTitle: "API"
+description: "API reference for the Floo plugin in Corsair: every `floo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Apps
+
+### create
+
+`apps.create`
+
+Create a new app on Floo (create_app)
+
+**Risk:** `write`
+
+```ts
+await corsair.floo.api.apps.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `accessMode` | `public \| accounts` | No | — |
+| `source` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  kind: github | floo,
+  repo?: string,
+  branch?: string,
+  template?: starter | storefront
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool` | `string` | Yes | — |
+| `result` | `any` | Yes | — |
+
+
+
+---
+
+### list
+
+`apps.list`
+
+List apps on Floo, optionally for one org (list_apps)
+
+**Risk:** `read`
+
+```ts
+await corsair.floo.api.apps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool` | `string` | Yes | — |
+| `result` | `any` | Yes | — |
+
+
+
+---
+
+## Deploys
+
+### list
+
+`deploys.list`
+
+List deploys for an app (list_deploys)
+
+**Risk:** `read`
+
+```ts
+await corsair.floo.api.deploys.list({ appId: 'app_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool` | `string` | Yes | — |
+| `result` | `any` | Yes | — |
+
+
+
+---
+
+### plan
+
+`deploys.plan`
+
+Plan a deploy for an app without deploying (plan_deploy)
+
+**Risk:** `read`
+
+```ts
+await corsair.floo.api.deploys.plan({ app: 'my-app', source: 'floo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | No | — |
+| `app` | `string` | Yes | — |
+| `source` | `github \| floo` | No | — |
+| `branch` | `string` | No | — |
+| `head` | `string` | No | — |
+| `remotes` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool` | `string` | Yes | — |
+| `result` | `any` | Yes | — |
+
+
+
+---
+
+## Envs
+
+### set
+
+`envs.set`
+
+Set an environment variable or secret on an app in production (set_env_var)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.floo.api.envs.set({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | No | — |
+| `appId` | `string` | Yes | — |
+| `env` | `dev \| prod` | No | — |
+| `key` | `string` | Yes | — |
+| `value` | `string` | Yes | — |
+| `isSecret` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool` | `string` | Yes | — |
+| `result` | `any` | Yes | — |
+
+
+
+---
+
+## Logs
+
+### get
+
+`logs.get`
+
+Get recent logs for an app (get_logs)
+
+**Risk:** `read`
+
+```ts
+await corsair.floo.api.logs.get({ appId: 'app_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool` | `string` | Yes | — |
+| `result` | `any` | Yes | — |
+
+
+
+---
+
+## Orgs
+
+### list
+
+`orgs.list`
+
+List the Floo orgs the API key can reach (list_orgs)
+
+**Risk:** `read`
+
+```ts
+await corsair.floo.api.orgs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool` | `string` | Yes | — |
+| `result` | `any` | Yes | — |
+
+
+
+---
+

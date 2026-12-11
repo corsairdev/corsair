@@ -1,0 +1,323 @@
+---
+title: "Bird API: Assets"
+sidebarTitle: "Assets"
+description: "Bird API reference for Assets: 6 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`assets.create`
+
+Create a media-library asset.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.assets.create({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `file` | `string \| object \| custom` | Yes | The file to upload. The file's contents determine its type; a declared content type is ignored. Images: PNG, JPEG, GIF, or static WebP, up to 5 MiB (5,242,880 bytes). Every image is re-encoded. Static WebP becomes JPEG or PNG; animated GIF keeps its animation. Animated WebP is not supported. Video (MP4, WebM, QuickTime), audio (MP3, M4A, Ogg, WAV), and PDF: up to 25 MB, validated for container structure and stored byte-for-byte. Validation does not scan for malware. |
+| `name` | `string` | No | A display name for the asset. Defaults to the uploaded file's name when omitted or empty after trimming. |
+| `alt_text` | `string` | No | Default alternative text to use when inserting the asset into content. |
+| `folder_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | The asset's permanent public URL. Safe to embed or link in sent messages; for a document the usable form is a link. |
+| `thumbnail_url` | `string \| null \| null` | No | A small preview of the asset, for rendering a picker or a grid. Intended for your own interfaces rather than for embedding in messages. Null for every kind but `image`: generating a preview of a video, an audio file, or a document would mean rendering its contents, which the library does not do. Show an icon for the `kind` instead. |
+| `name` | `string \| null` | No | The asset's display name. Defaults to the uploaded file's name. |
+| `content_type` | `string \| null` | No | The stored file's media type, determined from its contents. |
+| `kind` | `string \| null` | No | The category a media-library asset's type falls into. Use it to group or filter a mixed library. - `image`: covers PNG, JPEG, and GIF. - `video`: covers MP4, WebM, and QuickTime. - `audio`: covers MP3, M4A, Ogg, and WAV. - `document`: covers PDF. |
+| `size_bytes` | `number \| null` | No | The stored file's size in bytes. Images are re-encoded on upload, so for those this can differ from the size of the file you sent. Every other kind is stored byte-for-byte. |
+| `width` | `number \| null \| null` | No | The stored image's width in pixels. Null for every kind but `image`. |
+| `height` | `number \| null \| null` | No | The stored image's height in pixels. Null for every kind but `image`. |
+| `alt_text` | `string \| null \| null` | No | Default alternative text for the asset. Use it as the starting point for an image description when inserting the asset into content. Updating this field does not update descriptions already copied into saved content. |
+| `folder_id` | `string \| null \| null` | No | The folder the asset is filed in, or null when it sits at the top level of the library. Filing an asset never changes its URL. |
+| `deleted_at` | `string \| null \| null` | No | When the asset was removed from the library, or null if it is still listed. A removed asset keeps serving at its original URL. |
+
+
+
+---
+
+## delete
+
+`assets.delete`
+
+Remove an asset from the media library.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.assets.delete({ asset_id: 'ast_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `asset_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`assets.get`
+
+Get a media-library asset by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.assets.get({ asset_id: 'ast_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | The asset's permanent public URL. Safe to embed or link in sent messages; for a document the usable form is a link. |
+| `thumbnail_url` | `string \| null \| null` | No | A small preview of the asset, for rendering a picker or a grid. Intended for your own interfaces rather than for embedding in messages. Null for every kind but `image`: generating a preview of a video, an audio file, or a document would mean rendering its contents, which the library does not do. Show an icon for the `kind` instead. |
+| `name` | `string \| null` | No | The asset's display name. Defaults to the uploaded file's name. |
+| `content_type` | `string \| null` | No | The stored file's media type, determined from its contents. |
+| `kind` | `string \| null` | No | The category a media-library asset's type falls into. Use it to group or filter a mixed library. - `image`: covers PNG, JPEG, and GIF. - `video`: covers MP4, WebM, and QuickTime. - `audio`: covers MP3, M4A, Ogg, and WAV. - `document`: covers PDF. |
+| `size_bytes` | `number \| null` | No | The stored file's size in bytes. Images are re-encoded on upload, so for those this can differ from the size of the file you sent. Every other kind is stored byte-for-byte. |
+| `width` | `number \| null \| null` | No | The stored image's width in pixels. Null for every kind but `image`. |
+| `height` | `number \| null \| null` | No | The stored image's height in pixels. Null for every kind but `image`. |
+| `alt_text` | `string \| null \| null` | No | Default alternative text for the asset. Use it as the starting point for an image description when inserting the asset into content. Updating this field does not update descriptions already copied into saved content. |
+| `folder_id` | `string \| null \| null` | No | The folder the asset is filed in, or null when it sits at the top level of the library. Filing an asset never changes its URL. |
+| `deleted_at` | `string \| null \| null` | No | When the asset was removed from the library, or null if it is still listed. A removed asset keeps serving at its original URL. |
+
+
+
+---
+
+## list
+
+`assets.list`
+
+List workspace media-library assets.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.assets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `created_at` | No | Field used to order media-library records. |
+| `kind` | `image \| video \| audio \| document` | No | The media category to select when listing assets. - `image`: covers PNG, JPEG, and GIF. - `video`: covers MP4, WebM, and QuickTime. - `audio`: covers MP3, M4A, Ogg, and WAV. - `document`: covers PDF. |
+| `content_type` | `image/png \| image/jpeg \| image/gif \| video/mp4 \| video/webm \| video/quicktime \| audio/mpeg \| audio/mp4 \| audio/ogg \| audio/wav \| application/pdf` | No | Stored media type to match. |
+| `deleted` | `exclude \| include \| only` | No | Whether to include assets removed from the library. |
+| `q` | `string` | No | A case-insensitive substring match against the asset's name. |
+| `folder_id` | `string` | No | — |
+| `root_only` | `boolean` | No | Return only the assets at the top level of the library, filed in no folder. Cannot be combined with `folder_id`. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `include_total` | `boolean` | No | When true, the response includes a `total` field with the total number of items matching the request's filters across all pages. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+| `total` | `number \| null \| null` | No | Total number of items matching the request's filters across all pages. Present only when `include_total=true` was passed, and omitted otherwise. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  updated_at?: string | null,
+  id?: string | null,
+  url?: string | null,
+  thumbnail_url?: string | null | null,
+  name?: string | null,
+  content_type?: string | null,
+  kind?: string | null,
+  size_bytes?: number | null,
+  width?: number | null | null,
+  height?: number | null | null,
+  alt_text?: string | null | null,
+  folder_id?: string | null | null,
+  deleted_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReferences
+
+`assets.listReferences`
+
+List editable resources that use an asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.assets.listReferences({ asset_id: 'ast_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `truncated` | `boolean \| null` | No | True when more resources use this asset than one response can carry, so the list is a partial answer. Replace the asset's usages you can see, then list again to find the rest. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resource_type?: string | null,
+  resource_id?: string | null,
+  resource_name?: string | null,
+  usage?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`assets.update`
+
+Update asset metadata or folder placement.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.assets.update({ asset_id: 'ast_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `asset_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `name` | `string` | No | The asset's display name. |
+| `alt_text` | `string \| null` | No | Default alternative text describing the image. Send null to clear it. |
+| `folder_id` | `string \| null` | No | The folder to file the asset in. Send null to move it to the top level of the library. Moving an asset never changes its URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | The asset's permanent public URL. Safe to embed or link in sent messages; for a document the usable form is a link. |
+| `thumbnail_url` | `string \| null \| null` | No | A small preview of the asset, for rendering a picker or a grid. Intended for your own interfaces rather than for embedding in messages. Null for every kind but `image`: generating a preview of a video, an audio file, or a document would mean rendering its contents, which the library does not do. Show an icon for the `kind` instead. |
+| `name` | `string \| null` | No | The asset's display name. Defaults to the uploaded file's name. |
+| `content_type` | `string \| null` | No | The stored file's media type, determined from its contents. |
+| `kind` | `string \| null` | No | The category a media-library asset's type falls into. Use it to group or filter a mixed library. - `image`: covers PNG, JPEG, and GIF. - `video`: covers MP4, WebM, and QuickTime. - `audio`: covers MP3, M4A, Ogg, and WAV. - `document`: covers PDF. |
+| `size_bytes` | `number \| null` | No | The stored file's size in bytes. Images are re-encoded on upload, so for those this can differ from the size of the file you sent. Every other kind is stored byte-for-byte. |
+| `width` | `number \| null \| null` | No | The stored image's width in pixels. Null for every kind but `image`. |
+| `height` | `number \| null \| null` | No | The stored image's height in pixels. Null for every kind but `image`. |
+| `alt_text` | `string \| null \| null` | No | Default alternative text for the asset. Use it as the starting point for an image description when inserting the asset into content. Updating this field does not update descriptions already copied into saved content. |
+| `folder_id` | `string \| null \| null` | No | The folder the asset is filed in, or null when it sits at the top level of the library. Filing an asset never changes its URL. |
+| `deleted_at` | `string \| null \| null` | No | When the asset was removed from the library, or null if it is still listed. A removed asset keeps serving at its original URL. |
+
+
+
+---
+

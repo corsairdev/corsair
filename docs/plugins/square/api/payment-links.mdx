@@ -1,0 +1,1860 @@
+---
+title: "Square API: Payment Links"
+sidebarTitle: "Payment Links"
+description: "Square API reference for Payment Links: 5 `square.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Square API reference](/plugins/square/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentLinks.create`
+
+Creates a Square-hosted checkout page. Applications can share the resulting payment link with their buyer to pay for goods and services. A fulfillment's pickup_details, shipment_details or in_store_details is required when its type is PICKUP, SHIPMENT or IN_STORE. A line item modifier's base_price_money is required for ad hoc modifiers. Pass the same idempotency_key to retry safely.
+
+**Risk:** `write`
+
+```ts
+await corsair.square.api.paymentLinks.create({
+	idempotency_key: '<a unique key>',
+	quick_pay: {
+		name: 'Coffee',
+		price_money: { amount: 450, currency: 'USD' },
+		location_id: '<location id>',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | A unique string that identifies this `CreatePaymentLinkRequest` request. |
+| `description` | `string` | No | A description of the payment link. You provide this optional description that is useful in your application context. It is not used anywhere. |
+| `quick_pay` | `object` | No | Describes an ad hoc item and price for which to generate a quick pay checkout link. For more information, see Quick Pay Checkout. |
+| `order` | `object` | No | Describes the `Order` for which to create a checkout link. For more information, see Square Order Checkout. |
+| `checkout_options` | `object` | No | Describes optional fields to add to the resulting checkout page. For more information, see Optional Checkout Configurations. |
+| `pre_populated_data` | `object` | No | Describes fields to prepopulate in the resulting checkout page. For more information, see Prepopulate the shipping address. |
+| `payment_note` | `string` | No | A note for the payment. After processing the payment, Square adds this note to the resulting `Payment`. |
+
+<AccordionGroup>
+<Accordion title="quick_pay full type">
+
+```text
+{
+  name: string,
+  price_money: {
+    amount?: number | null,
+    currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+  },
+  location_id: string
+}
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: string,
+  location_id: string,
+  reference_id?: string | null,
+  source?: {
+    name?: string | null
+  },
+  customer_id?: string | null,
+  line_items?: {
+    uid?: string | null,
+    name?: string | null,
+    quantity: string,
+    quantity_unit?: {
+      measurement_unit?: {
+        custom_unit?: {
+          name: string,
+          abbreviation: string
+        },
+        area_unit?: IMPERIAL_ACRE | IMPERIAL_SQUARE_INCH | IMPERIAL_SQUARE_FOOT | IMPERIAL_SQUARE_YARD | IMPERIAL_SQUARE_MILE | METRIC_SQUARE_CENTIMETER | METRIC_SQUARE_METER | METRIC_SQUARE_KILOMETER,
+        length_unit?: IMPERIAL_INCH | IMPERIAL_FOOT | IMPERIAL_YARD | IMPERIAL_MILE | METRIC_MILLIMETER | METRIC_CENTIMETER | METRIC_METER | METRIC_KILOMETER,
+        volume_unit?: GENERIC_FLUID_OUNCE | GENERIC_SHOT | GENERIC_CUP | GENERIC_PINT | GENERIC_QUART | GENERIC_GALLON | IMPERIAL_CUBIC_INCH | IMPERIAL_CUBIC_FOOT | IMPERIAL_CUBIC_YARD | METRIC_MILLILITER | METRIC_LITER,
+        weight_unit?: IMPERIAL_WEIGHT_OUNCE | IMPERIAL_POUND | IMPERIAL_STONE | METRIC_MILLIGRAM | METRIC_GRAM | METRIC_KILOGRAM,
+        generic_unit?: UNIT,
+        time_unit?: GENERIC_MILLISECOND | GENERIC_SECOND | GENERIC_MINUTE | GENERIC_HOUR | GENERIC_DAY,
+        type?: TYPE_CUSTOM | TYPE_AREA | TYPE_LENGTH | TYPE_VOLUME | TYPE_WEIGHT | TYPE_GENERIC
+      },
+      precision?: number | null,
+      catalog_object_id?: string | null,
+      catalog_version?: number | null
+    },
+    note?: string | null,
+    catalog_object_id?: string | null,
+    catalog_version?: number | null,
+    variation_name?: string | null,
+    item_type?: ITEM | CUSTOM_AMOUNT | GIFT_CARD,
+    metadata?: Record<string, string> | null,
+    modifiers?: {
+      uid?: string | null,
+      catalog_object_id?: string | null,
+      catalog_version?: number | null,
+      name?: string | null,
+      quantity?: string | null,
+      base_price_money?: {
+        amount?: number | null,
+        currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+      },
+      total_price_money?: {
+        amount?: number | null,
+        currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+      },
+      metadata?: Record<string, string> | null,
+      parent_modifier_uid?: string | null
+    }[] | null,
+    applied_taxes?: {
+      uid?: string | null,
+      tax_uid: string,
+      applied_money?: {
+        amount?: number | null,
+        currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+      },
+      auto_applied?: boolean
+    }[] | null,
+    applied_discounts?: {
+      uid?: string | null,
+      discount_uid: string,
+      applied_money?: {
+        amount?: number | null,
+        currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+      }
+    }[] | null,
+    applied_service_charges?: {
+      uid?: string | null,
+      service_charge_uid: string,
+      applied_money?: {
+        amount?: number | null,
+        currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+      }
+    }[] | null,
+    base_price_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    variation_total_price_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    gross_sales_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    total_tax_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    total_discount_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    total_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    pricing_blocklists?: {
+      blocked_discounts?: {
+        uid?: string | null,
+        discount_uid?: string | null,
+        discount_catalog_object_id?: string | null
+      }[] | null,
+      blocked_taxes?: {
+        uid?: string | null,
+        tax_uid?: string | null,
+        tax_catalog_object_id?: string | null
+      }[] | null,
+      blocked_service_charges?: {
+        uid?: string | null,
+        service_charge_uid?: string | null,
+        service_charge_catalog_object_id?: string | null
+      }[] | null
+    },
+    total_service_charge_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    }
+  }[] | null,
+  taxes?: {
+    uid?: string | null,
+    catalog_object_id?: string | null,
+    catalog_version?: number | null,
+    name?: string | null,
+    type?: UNKNOWN_TAX | ADDITIVE | INCLUSIVE,
+    percentage?: string | null,
+    metadata?: Record<string, string> | null,
+    applied_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    scope?: OTHER_TAX_SCOPE | LINE_ITEM | ORDER,
+    auto_applied?: boolean
+  }[] | null,
+  discounts?: {
+    uid?: string | null,
+    catalog_object_id?: string | null,
+    catalog_version?: number | null,
+    name?: string | null,
+    type?: UNKNOWN_DISCOUNT | FIXED_PERCENTAGE | FIXED_AMOUNT | VARIABLE_PERCENTAGE | VARIABLE_AMOUNT,
+    percentage?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    applied_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    metadata?: Record<string, string> | null,
+    scope?: OTHER_DISCOUNT_SCOPE | LINE_ITEM | ORDER,
+    reward_ids?: string[],
+    pricing_rule_id?: string
+  }[] | null,
+  service_charges?: {
+    uid?: string | null,
+    name?: string | null,
+    catalog_object_id?: string | null,
+    catalog_version?: number | null,
+    percentage?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    applied_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    total_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    total_tax_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    calculation_phase?: SUBTOTAL_PHASE | TOTAL_PHASE | APPORTIONED_PERCENTAGE_PHASE | APPORTIONED_AMOUNT_PHASE,
+    taxable?: boolean | null,
+    applied_taxes?: {
+      uid?: string | null,
+      tax_uid: string,
+      applied_money?: {
+        amount?: number | null,
+        currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+      },
+      auto_applied?: boolean
+    }[] | null,
+    metadata?: Record<string, string> | null,
+    type?: AUTO_GRATUITY | CUSTOM,
+    treatment_type?: LINE_ITEM_TREATMENT | APPORTIONED_TREATMENT,
+    scope?: OTHER_SERVICE_CHARGE_SCOPE | LINE_ITEM | ORDER
+  }[] | null,
+  fulfillments?: {
+    uid?: string | null,
+    type?: PICKUP | SHIPMENT | DELIVERY | IN_STORE,
+    state?: PROPOSED | RESERVED | PREPARED | COMPLETED | CANCELED | FAILED,
+    line_item_application?: ALL | ENTRY_LIST,
+    entries?: {
+      uid?: string | null,
+      line_item_uid: string,
+      quantity: string,
+      metadata?: Record<string, string> | null
+    }[],
+    metadata?: Record<string, string> | null,
+    pickup_details?: {
+      recipient?: {
+        customer_id?: string | null,
+        display_name?: string | null,
+        email_address?: string | null,
+        phone_number?: string | null,
+        address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          address_line_3?: string | null,
+          locality?: string | null,
+          sublocality?: string | null,
+          sublocality_2?: string | null,
+          sublocality_3?: string | null,
+          administrative_district_level_1?: string | null,
+          administrative_district_level_2?: string | null,
+          administrative_district_level_3?: string | null,
+          postal_code?: string | null,
+… 564 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="checkout_options full type">
+
+```text
+{
+  allow_tipping?: boolean | null,
+  custom_fields?: {
+    title: string
+  }[] | null,
+  subscription_plan_id?: string | null,
+  redirect_url?: string | null,
+  merchant_support_email?: string | null,
+  ask_for_shipping_address?: boolean | null,
+  accepted_payment_methods?: {
+    apple_pay?: boolean | null,
+    google_pay?: boolean | null,
+    cash_app_pay?: boolean | null,
+    afterpay_clearpay?: boolean | null
+  },
+  app_fee_money?: {
+    amount?: number | null,
+    currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+  },
+  shipping_fee?: {
+    name?: string | null,
+    charge: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    }
+  },
+  enable_coupon?: boolean | null,
+  enable_loyalty?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="pre_populated_data full type">
+
+```text
+{
+  buyer_email?: string | null,
+  buyer_phone_number?: string | null,
+  buyer_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    address_line_3?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    sublocality_2?: string | null,
+    sublocality_3?: string | null,
+    administrative_district_level_1?: string | null,
+    administrative_district_level_2?: string | null,
+    administrative_district_level_3?: string | null,
+    postal_code?: string | null,
+    country?: ZZ | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CU | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KP | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+    first_name?: string | null,
+    last_name?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `payment_link` | `object \| null` | No | — |
+| `related_resources` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment_link full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  description?: string | null,
+  order_id?: string | null,
+  checkout_options?: {
+    allow_tipping?: boolean | null,
+    custom_fields?: {
+      title?: string | null
+    }[] | null,
+    subscription_plan_id?: string | null,
+    redirect_url?: string | null,
+    merchant_support_email?: string | null,
+    ask_for_shipping_address?: boolean | null,
+    accepted_payment_methods?: {
+      apple_pay?: boolean | null,
+      google_pay?: boolean | null,
+      cash_app_pay?: boolean | null,
+      afterpay_clearpay?: boolean | null
+    } | null,
+    app_fee_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    shipping_fee?: {
+      name?: string | null,
+      charge?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    enable_coupon?: boolean | null,
+    enable_loyalty?: boolean | null
+  } | null,
+  pre_populated_data?: {
+    buyer_email?: string | null,
+    buyer_phone_number?: string | null,
+    buyer_address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      locality?: string | null,
+      sublocality?: string | null,
+      sublocality_2?: string | null,
+      sublocality_3?: string | null,
+      administrative_district_level_1?: string | null,
+      administrative_district_level_2?: string | null,
+      administrative_district_level_3?: string | null,
+      postal_code?: string | null,
+      country?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null
+  } | null,
+  url?: string | null,
+  long_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  payment_note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="related_resources full type">
+
+```text
+{
+  orders?: {
+    id?: string | null,
+    location_id?: string | null,
+    reference_id?: string | null,
+    source?: {
+      name?: string | null
+    } | null,
+    customer_id?: string | null,
+    line_items?: {
+      uid?: string | null,
+      name?: string | null,
+      quantity?: string | null,
+      quantity_unit?: {
+        measurement_unit?: {
+          custom_unit?: Record<string, any> | null,
+          area_unit?: string | null,
+          length_unit?: string | null,
+          volume_unit?: string | null,
+          weight_unit?: string | null,
+          generic_unit?: string | null,
+          time_unit?: string | null,
+          type?: string | null
+        } | null,
+        precision?: number | null,
+        catalog_object_id?: string | null,
+        catalog_version?: number | null
+      } | null,
+      note?: string | null,
+      catalog_object_id?: string | null,
+      catalog_version?: number | null,
+      variation_name?: string | null,
+      item_type?: string | null,
+      metadata?: Record<string, string> | null,
+      modifiers?: {
+        uid?: string | null,
+        catalog_object_id?: string | null,
+        catalog_version?: number | null,
+        name?: string | null,
+        quantity?: string | null,
+        base_price_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        total_price_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        metadata?: Record<string, string> | null,
+        parent_modifier_uid?: string | null
+      }[] | null,
+      applied_taxes?: {
+        uid?: string | null,
+        tax_uid?: string | null,
+        applied_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        auto_applied?: boolean | null
+      }[] | null,
+      applied_discounts?: {
+        uid?: string | null,
+        discount_uid?: string | null,
+        applied_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      }[] | null,
+      applied_service_charges?: {
+        uid?: string | null,
+        service_charge_uid?: string | null,
+        applied_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      }[] | null,
+      base_price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      variation_total_price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      gross_sales_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      total_tax_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      total_discount_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      total_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      pricing_blocklists?: {
+        blocked_discounts?: Record<string, any>[] | null,
+        blocked_taxes?: Record<string, any>[] | null,
+        blocked_service_charges?: Record<string, any>[] | null
+      } | null,
+      total_service_charge_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    }[] | null,
+    taxes?: {
+      uid?: string | null,
+      catalog_object_id?: string | null,
+      catalog_version?: number | null,
+      name?: string | null,
+      type?: string | null,
+      percentage?: string | null,
+      metadata?: Record<string, string> | null,
+      applied_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      scope?: string | null,
+      auto_applied?: boolean | null
+    }[] | null,
+    discounts?: {
+      uid?: string | null,
+      catalog_object_id?: string | null,
+      catalog_version?: number | null,
+      name?: string | null,
+      type?: string | null,
+      percentage?: string | null,
+      amount_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      applied_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      metadata?: Record<string, string> | null,
+      scope?: string | null,
+      reward_ids?: string[] | null,
+      pricing_rule_id?: string | null
+    }[] | null,
+    service_charges?: {
+      uid?: string | null,
+      name?: string | null,
+      catalog_object_id?: string | null,
+      catalog_version?: number | null,
+      percentage?: string | null,
+      amount_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      applied_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      total_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      total_tax_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      calculation_phase?: string | null,
+      taxable?: boolean | null,
+      applied_taxes?: {
+        uid?: string | null,
+        tax_uid?: string | null,
+        applied_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        auto_applied?: boolean | null
+      }[] | null,
+      metadata?: Record<string, string> | null,
+      type?: string | null,
+      treatment_type?: string | null,
+      scope?: string | null
+    }[] | null,
+    fulfillments?: {
+      uid?: string | null,
+      type?: string | null,
+      state?: string | null,
+      line_item_application?: string | null,
+      entries?: {
+        uid?: string | null,
+        line_item_uid?: string | null,
+        quantity?: string | null,
+        metadata?: Record<string, string> | null
+      }[] | null,
+      metadata?: Record<string, string> | null,
+      pickup_details?: {
+        recipient?: Record<string, any> | null,
+        expires_at?: string | null,
+        auto_complete_duration?: string | null,
+        schedule_type?: string | null,
+        pickup_at?: string | null,
+        pickup_window_duration?: string | null,
+        prep_time_duration?: string | null,
+        note?: string | null,
+        placed_at?: string | null,
+        accepted_at?: string | null,
+        rejected_at?: string | null,
+        ready_at?: string | null,
+        expired_at?: string | null,
+        picked_up_at?: string | null,
+        canceled_at?: string | null,
+        cancel_reason?: string | null,
+        is_curbside_pickup?: boolean | null,
+        curbside_pickup_details?: Record<string, any> | null
+      } | null,
+      shipment_details?: {
+        recipient?: Record<string, any> | null,
+        carrier?: string | null,
+        shipping_note?: string | null,
+        shipping_type?: string | null,
+        tracking_number?: string | null,
+        tracking_url?: string | null,
+        placed_at?: string | null,
+        in_progress_at?: string | null,
+        packaged_at?: string | null,
+        expected_shipped_at?: string | null,
+        shipped_at?: string | null,
+        canceled_at?: string | null,
+        cancel_reason?: string | null,
+        failed_at?: string | null,
+        failure_reason?: string | null
+      } | null,
+      delivery_details?: {
+        recipient?: Record<string, any> | null,
+        schedule_type?: string | null,
+        placed_at?: string | null,
+        deliver_at?: string | null,
+        prep_time_duration?: string | null,
+        delivery_window_duration?: string | null,
+        note?: string | null,
+        completed_at?: string | null,
+        in_progress_at?: string | null,
+        rejected_at?: string | null,
+        ready_at?: string | null,
+        delivered_at?: string | null,
+        canceled_at?: string | null,
+        cancel_reason?: string | null,
+        courier_pickup_at?: string | null,
+        courier_pickup_window_duration?: string | null,
+        is_no_contact_delivery?: boolean | null,
+        dropoff_notes?: string | null,
+        courier_provider_name?: string | null,
+        courier_support_phone_number?: string | null,
+        square_delivery_id?: string | null,
+        external_delivery_id?: string | null,
+        managed_delivery?: boolean | null
+      } | null,
+      in_store_details?: {
+        note?: string | null,
+        recipient?: Record<string, any> | null,
+        placed_at?: string | null,
+        completed_at?: string | null,
+        in_progress_at?: string | null,
+        prepared_at?: string | null,
+        canceled_at?: string | null
+      } | null
+    }[] | null,
+    returns?: {
+      uid?: string | null,
+      source_order_id?: string | null,
+      return_line_items?: {
+        uid?: string | null,
+        source_line_item_uid?: string | null,
+        name?: string | null,
+        quantity?: string | null,
+        quantity_unit?: {
+          measurement_unit?: {
+            custom_unit?: Record<string, any> | null,
+            area_unit?: string | null,
+            length_unit?: string | null,
+            volume_unit?: string | null,
+            weight_unit?: string | null,
+            generic_unit?: string | null,
+            time_unit?: string | null,
+            type?: string | null
+          } | null,
+          precision?: number | null,
+          catalog_object_id?: string | null,
+          catalog_version?: number | null
+        } | null,
+        note?: string | null,
+        catalog_object_id?: string | null,
+        catalog_version?: number | null,
+        variation_name?: string | null,
+        item_type?: string | null,
+        return_modifiers?: Record<string, any>[] | null,
+        applied_taxes?: {
+          uid?: string | null,
+          tax_uid?: string | null,
+          applied_money?: {
+            amount?: number | null,
+            currency?: string | null
+          } | null,
+          auto_applied?: boolean | null
+        }[] | null,
+        applied_discounts?: {
+          uid?: string | null,
+          discount_uid?: string | null,
+          applied_money?: {
+            amount?: number | null,
+            currency?: string | null
+          } | null
+        }[] | null,
+        base_price_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        variation_total_price_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        gross_return_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        total_tax_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        total_discount_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        total_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        applied_service_charges?: {
+          uid?: string | null,
+          service_charge_uid?: string | null,
+          applied_money?: {
+            amount?: number | null,
+            currency?: string | null
+          } | null
+        }[] | null,
+        total_service_charge_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      }[] | null,
+      return_service_charges?: {
+        uid?: string | null,
+        source_service_charge_uid?: string | null,
+        name?: string | null,
+        catalog_object_id?: string | null,
+        catalog_version?: number | null,
+        percentage?: string | null,
+        amount_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        applied_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        total_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        total_tax_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        calculation_phase?: string | null,
+        taxable?: boolean | null,
+        applied_taxes?: {
+          uid?: string | null,
+          tax_uid?: string | null,
+          applied_money?: {
+            amount?: number | null,
+            currency?: string | null
+          } | null,
+          auto_applied?: boolean | null
+        }[] | null,
+        treatment_type?: string | null,
+        scope?: string | null,
+        type?: string | null
+      }[] | null,
+      return_taxes?: {
+        uid?: string | null,
+        source_tax_uid?: string | null,
+        catalog_object_id?: string | null,
+        catalog_version?: number | null,
+        name?: string | null,
+        type?: string | null,
+        percentage?: string | null,
+        applied_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        scope?: string | null
+      }[] | null,
+      return_discounts?: {
+        uid?: string | null,
+        source_discount_uid?: string | null,
+        catalog_object_id?: string | null,
+        catalog_version?: number | null,
+        name?: string | null,
+        type?: string | null,
+        percentage?: string | null,
+        amount_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        applied_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        scope?: string | null
+      }[] | null,
+      return_tips?: {
+        uid?: string | null,
+        applied_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        source_tender_uid?: string | null,
+        source_tender_id?: string | null
+      }[] | null,
+      rounding_adjustment?: {
+        uid?: string | null,
+        name?: string | null,
+        amount_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      } | null,
+      return_amounts?: {
+        total_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        tax_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        discount_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        tip_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        service_charge_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      } | null
+    }[] | null,
+    return_amounts?: {
+      total_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      tax_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      discount_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      tip_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      service_charge_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    net_amounts?: {
+      total_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      tax_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      discount_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      tip_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      service_charge_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    rounding_adjustment?: {
+      uid?: string | null,
+      name?: string | null,
+      amount_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    tenders?: {
+      id?: string | null,
+      location_id?: string | null,
+      transaction_id?: string | null,
+      created_at?: string | null,
+      note?: string | null,
+      amount_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      tip_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      processing_fee_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      customer_id?: string | null,
+      type?: string | null,
+      card_details?: {
+        status?: string | null,
+        card?: {
+          id?: string | null,
+          card_brand?: string | null,
+          last_4?: string | null,
+          exp_month?: number | null,
+          exp_year?: number | null,
+          cardholder_name?: string | null,
+          billing_address?: {
+            address_line_1?: string | null,
+            address_line_2?: string | null,
+            address_line_3?: string | null,
+            locality?: string | null,
+            sublocality?: string | null,
+            sublocality_2?: string | null,
+            sublocality_3?: string | null,
+            administrative_district_level_1?: string | null,
+            administrative_district_level_2?: string | null,
+            administrative_district_level_3?: string | null,
+            postal_code?: string | null,
+            country?: string | null,
+            first_name?: string | null,
+            last_name?: string | null
+          } | null,
+          fingerprint?: string | null,
+          customer_id?: string | null,
+          merchant_id?: string | null,
+          reference_id?: string | null,
+          enabled?: boolean | null,
+          card_type?: string | null,
+          prepaid_type?: string | null,
+          bin?: string | null,
+          created_at?: string | null,
+          disabled_at?: string | null,
+          version?: number | null,
+          card_co_brand?: string | null,
+          issuer_alert?: string | null,
+          issuer_alert_at?: string | null,
+          hsa_fsa?: boolean | null
+        } | null,
+        entry_method?: string | null
+      } | null,
+      cash_details?: {
+        buyer_tendered_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        change_back_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      } | null,
+      bank_account_details?: {
+        status?: string | null
+      } | null,
+      buy_now_pay_later_details?: {
+        buy_now_pay_later_brand?: string | null,
+        status?: string | null
+      } | null,
+      square_account_details?: {
+        status?: string | null
+      } | null,
+      additional_recipients?: {
+        location_id?: string | null,
+        description?: string | null,
+        amount_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        receivable_id?: string | null
+      }[] | null,
+      payment_id?: string | null
+    }[] | null,
+    refunds?: {
+      id?: string | null,
+      location_id?: string | null,
+      transaction_id?: string | null,
+      tender_id?: string | null,
+      created_at?: string | null,
+      reason?: string | null,
+      amount_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      status?: string | null,
+      processing_fee_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      additional_recipients?: {
+        location_id?: string | null,
+        description?: string | null,
+        amount_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        receivable_id?: string | null
+      }[] | null
+    }[] | null,
+    metadata?: Record<string, string> | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    closed_at?: string | null,
+    state?: string | null,
+    version?: number | null,
+    total_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    total_tax_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    total_discount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    total_tip_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    total_service_charge_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    ticket_name?: string | null,
+    pricing_options?: {
+      auto_apply_discounts?: boolean | null,
+      auto_apply_taxes?: boolean | null
+    } | null,
+    rewards?: {
+      id?: string | null,
+      reward_tier_id?: string | null
+    }[] | null,
+    net_amount_due_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  subscription_plans?: {
+    type?: string | null,
+    id?: string | null,
+    updated_at?: string | null,
+    version?: number | null,
+    is_deleted?: boolean | null,
+    custom_attribute_values?: Record<string, {
+      name?: string | null,
+      string_value?: string | null,
+      custom_attribute_definition_id?: string | null,
+      type?: string | null,
+      number_value?: string | null,
+      boolean_value?: boolean | null,
+      selection_uid_values?: string[] | null,
+      key?: string | null
+    }> | null,
+    catalog_v1_ids?: {
+      catalog_v1_id?: string | null,
+      location_id?: string | null
+    }[] | null,
+    present_at_all_locations?: boolean | null,
+    present_at_location_ids?: string[] | null,
+    absent_at_location_ids?: string[] | null,
+    item_data?: {
+      name?: string | null,
+      description?: string | null,
+      abbreviation?: string | null,
+      label_color?: string | null,
+      is_taxable?: boolean | null,
+      category_id?: string | null,
+      buyer_facing_name?: string | null,
+      tax_ids?: string[] | null,
+      modifier_list_info?: {
+        modifier_list_id?: string | null,
+        modifier_overrides?: Record<string, any>[] | null,
+        min_selected_modifiers?: number | null,
+        max_selected_modifiers?: number | null,
+        enabled?: boolean | null,
+        ordinal?: number | null,
+        allow_quantities?: string | null,
+        is_conversational?: string | null,
+        hidden_from_customer_override?: string | null
+      }[] | null,
+      variations?: Record<string, any>[] | null,
+      product_type?: string | null,
+      skip_modifier_screen?: boolean | null,
+      item_options?: {
+        item_option_id?: string | null
+      }[] | null,
+      ecom_uri?: string | null,
+      ecom_image_uris?: string[] | null,
+      image_ids?: string[] | null,
+      sort_name?: string | null,
+      categories?: {
+        id?: string | null,
+        ordinal?: number | null
+      }[] | null,
+      description_html?: string | null,
+      description_plaintext?: string | null,
+      kitchen_name?: string | null,
+      channels?: string[] | null,
+      is_archived?: boolean | null,
+      ecom_seo_data?: {
+        page_title?: string | null,
+        page_description?: string | null,
+        permalink?: string | null
+      } | null,
+      food_and_beverage_details?: {
+        calorie_count?: number | null,
+        dietary_preferences?: Record<string, any>[] | null,
+        ingredients?: Record<string, any>[] | null
+      } | null,
+      reporting_category?: {
+        id?: string | null,
+        ordinal?: number | null
+      } | null,
+      is_alcoholic?: boolean | null
+    } | null,
+    category_data?: {
+      name?: string | null,
+      image_ids?: string[] | null,
+      category_type?: string | null,
+      parent_category?: {
+        id?: string | null,
+        ordinal?: number | null
+      } | null,
+      is_top_level?: boolean | null,
+      channels?: string[] | null,
+      availability_period_ids?: string[] | null,
+      online_visibility?: boolean | null,
+      root_category?: string | null,
+      ecom_seo_data?: {
+        page_title?: string | null,
+        page_description?: string | null,
+        permalink?: string | null
+      } | null,
+      path_to_root?: {
+        category_id?: string | null,
+        category_name?: string | null
+      }[] | null
+    } | null,
+    item_variation_data?: {
+      item_id?: string | null,
+      name?: string | null,
+      sku?: string | null,
+      upc?: string | null,
+      ordinal?: number | null,
+      pricing_type?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      location_overrides?: {
+        location_id?: string | null,
+        price_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        pricing_type?: string | null,
+        track_inventory?: boolean | null,
+        inventory_alert_type?: string | null,
+        inventory_alert_threshold?: number | null,
+        sold_out?: boolean | null,
+        sold_out_valid_until?: string | null
+      }[] | null,
+      track_inventory?: boolean | null,
+      inventory_alert_type?: string | null,
+      inventory_alert_threshold?: number | null,
+      user_data?: string | null,
+      service_duration?: number | null,
+      available_for_booking?: boolean | null,
+      item_option_values?: {
+        item_option_id?: string | null,
+        item_option_value_id?: string | null
+      }[] | null,
+      measurement_unit_id?: string | null,
+      sellable?: boolean | null,
+      stockable?: boolean | null,
+      image_ids?: string[] | null,
+      team_member_ids?: string[] | null,
+      stockable_conversion?: {
+        stockable_item_variation_id?: string | null,
+        stockable_quantity?: string | null,
+        nonstockable_quantity?: string | null
+      } | null,
+      kitchen_name?: string | null,
+      vendor_information?: {
+        vendor_id?: string | null,
+        vendor_code?: string | null,
+        unit_cost_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      }[] | null
+    } | null,
+    tax_data?: {
+      name?: string | null,
+      calculation_phase?: string | null,
+      inclusion_type?: string | null,
+      percentage?: string | null,
+      applies_to_custom_amounts?: boolean | null,
+      enabled?: boolean | null,
+      applies_to_product_set_id?: string | null
+    } | null,
+    discount_data?: {
+      name?: string | null,
+      discount_type?: string | null,
+      percentage?: string | null,
+      amount_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      pin_required?: boolean | null,
+      label_color?: string | null,
+      modify_tax_basis?: string | null,
+      maximum_amount_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    modifier_list_data?: {
+      name?: string | null,
+      ordinal?: number | null,
+      selection_type?: string | null,
+      modifiers?: Record<string, any>[] | null,
+      image_ids?: string[] | null,
+      allow_quantities?: boolean | null,
+      is_conversational?: boolean | null,
+      modifier_type?: string | null,
+      max_length?: number | null,
+      text_required?: boolean | null,
+      internal_name?: string | null,
+      min_selected_modifiers?: number | null,
+      max_selected_modifiers?: number | null,
+      hidden_from_customer?: boolean | null
+    } | null,
+    modifier_data?: {
+      name?: string | null,
+      price_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      on_by_default?: boolean | null,
+      ordinal?: number | null,
+      modifier_list_id?: string | null,
+      location_overrides?: {
+        location_id?: string | null,
+        price_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        sold_out?: boolean | null
+      }[] | null,
+      kitchen_name?: string | null,
+      image_id?: string | null,
+      hidden_online?: boolean | null,
+      child_modifier_list_ids?: string[] | null
+    } | null,
+    time_period_data?: {
+      event?: string | null
+    } | null,
+    product_set_data?: {
+      name?: string | null,
+      product_ids_any?: string[] | null,
+      product_ids_all?: string[] | null,
+      quantity_exact?: number | null,
+      quantity_min?: number | null,
+      quantity_max?: number | null,
+      all_products?: boolean | null
+    } | null,
+    pricing_rule_data?: {
+      name?: string | null,
+      time_period_ids?: string[] | null,
+      discount_id?: string | null,
+      match_products_id?: string | null,
+      apply_products_id?: string | null,
+      exclude_products_id?: string | null,
+      valid_from_date?: string | null,
+      valid_from_local_time?: string | null,
+      valid_until_date?: string | null,
+      valid_until_local_time?: string | null,
+      exclude_strategy?: string | null,
+      minimum_order_subtotal_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      customer_group_ids_any?: string[] | null
+    } | null,
+    image_data?: {
+      name?: string | null,
+      url?: string | null,
+      caption?: string | null,
+      photo_studio_order_id?: string | null
+    } | null,
+    measurement_unit_data?: {
+      measurement_unit?: {
+        custom_unit?: Record<string, any> | null,
+        area_unit?: string | null,
+        length_unit?: string | null,
+        volume_unit?: string | null,
+        weight_unit?: string | null,
+        generic_unit?: string | null,
+        time_unit?: string | null,
+        type?: string | null
+      } | null,
+      precision?: number | null
+    } | null,
+    subscription_plan_data?: {
+      name?: string | null,
+      phases?: {
+        uid?: string | null,
+        cadence?: string | null,
+        periods?: number | null,
+        recurring_price_money?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        ordinal?: number | null,
+        pricing?: Record<string, any> | null
+      }[] | null,
+      subscription_plan_variations?: Record<string, any>[] | null,
+      eligible_item_ids?: string[] | null,
+… 80 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`paymentLinks.delete`
+
+Deletes a payment link. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.paymentLinks.delete({ id: '<id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the payment link to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `cancelled_order_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`paymentLinks.get`
+
+Retrieves a payment link.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.paymentLinks.get({ id: '<id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of link to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `payment_link` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment_link full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  description?: string | null,
+  order_id?: string | null,
+  checkout_options?: {
+    allow_tipping?: boolean | null,
+    custom_fields?: {
+      title?: string | null
+    }[] | null,
+    subscription_plan_id?: string | null,
+    redirect_url?: string | null,
+    merchant_support_email?: string | null,
+    ask_for_shipping_address?: boolean | null,
+    accepted_payment_methods?: {
+      apple_pay?: boolean | null,
+      google_pay?: boolean | null,
+      cash_app_pay?: boolean | null,
+      afterpay_clearpay?: boolean | null
+    } | null,
+    app_fee_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    shipping_fee?: {
+      name?: string | null,
+      charge?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    enable_coupon?: boolean | null,
+    enable_loyalty?: boolean | null
+  } | null,
+  pre_populated_data?: {
+    buyer_email?: string | null,
+    buyer_phone_number?: string | null,
+    buyer_address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      locality?: string | null,
+      sublocality?: string | null,
+      sublocality_2?: string | null,
+      sublocality_3?: string | null,
+      administrative_district_level_1?: string | null,
+      administrative_district_level_2?: string | null,
+      administrative_district_level_3?: string | null,
+      postal_code?: string | null,
+      country?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null
+  } | null,
+  url?: string | null,
+  long_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  payment_note?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`paymentLinks.list`
+
+Lists all payment links.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.paymentLinks.list({ cursor: '<cursor>', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for the original query. |
+| `limit` | `number` | No | A limit on the number of results to return per page. The limit is advisory and the implementation might return more or less results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `payment_links` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment_links full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  description?: string | null,
+  order_id?: string | null,
+  checkout_options?: {
+    allow_tipping?: boolean | null,
+    custom_fields?: {
+      title?: string | null
+    }[] | null,
+    subscription_plan_id?: string | null,
+    redirect_url?: string | null,
+    merchant_support_email?: string | null,
+    ask_for_shipping_address?: boolean | null,
+    accepted_payment_methods?: {
+      apple_pay?: boolean | null,
+      google_pay?: boolean | null,
+      cash_app_pay?: boolean | null,
+      afterpay_clearpay?: boolean | null
+    } | null,
+    app_fee_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    shipping_fee?: {
+      name?: string | null,
+      charge?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    enable_coupon?: boolean | null,
+    enable_loyalty?: boolean | null
+  } | null,
+  pre_populated_data?: {
+    buyer_email?: string | null,
+    buyer_phone_number?: string | null,
+    buyer_address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      locality?: string | null,
+      sublocality?: string | null,
+      sublocality_2?: string | null,
+      sublocality_3?: string | null,
+      administrative_district_level_1?: string | null,
+      administrative_district_level_2?: string | null,
+      administrative_district_level_3?: string | null,
+      postal_code?: string | null,
+      country?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null
+  } | null,
+  url?: string | null,
+  long_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  payment_note?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`paymentLinks.update`
+
+Updates a payment link. You can update the `payment_link` fields such as `description`, `checkout_options`, and `pre_populated_data`.
+
+**Risk:** `write`
+
+```ts
+await corsair.square.api.paymentLinks.update({
+	id: '<id>',
+	payment_link: { version: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_link` | `object` | Yes | The `payment_link` object describing the updates to apply. For more information, see Update a payment link. |
+| `id` | `string` | Yes | The ID of the payment link to update. |
+
+<AccordionGroup>
+<Accordion title="payment_link full type">
+
+```text
+{
+  id?: string,
+  version: number,
+  description?: string | null,
+  order_id?: string,
+  checkout_options?: {
+    allow_tipping?: boolean | null,
+    custom_fields?: {
+      title: string
+    }[] | null,
+    subscription_plan_id?: string | null,
+    redirect_url?: string | null,
+    merchant_support_email?: string | null,
+    ask_for_shipping_address?: boolean | null,
+    accepted_payment_methods?: {
+      apple_pay?: boolean | null,
+      google_pay?: boolean | null,
+      cash_app_pay?: boolean | null,
+      afterpay_clearpay?: boolean | null
+    },
+    app_fee_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    shipping_fee?: {
+      name?: string | null,
+      charge: {
+        amount?: number | null,
+        currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+      }
+    },
+    enable_coupon?: boolean | null,
+    enable_loyalty?: boolean | null
+  },
+  pre_populated_data?: {
+    buyer_email?: string | null,
+    buyer_phone_number?: string | null,
+    buyer_address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      locality?: string | null,
+      sublocality?: string | null,
+      sublocality_2?: string | null,
+      sublocality_3?: string | null,
+      administrative_district_level_1?: string | null,
+      administrative_district_level_2?: string | null,
+      administrative_district_level_3?: string | null,
+      postal_code?: string | null,
+      country?: ZZ | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CU | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KP | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+      first_name?: string | null,
+      last_name?: string | null
+    }
+  },
+  url?: string,
+  long_url?: string,
+  created_at?: string,
+  updated_at?: string,
+  payment_note?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `payment_link` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment_link full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null,
+  description?: string | null,
+  order_id?: string | null,
+  checkout_options?: {
+    allow_tipping?: boolean | null,
+    custom_fields?: {
+      title?: string | null
+    }[] | null,
+    subscription_plan_id?: string | null,
+    redirect_url?: string | null,
+    merchant_support_email?: string | null,
+    ask_for_shipping_address?: boolean | null,
+    accepted_payment_methods?: {
+      apple_pay?: boolean | null,
+      google_pay?: boolean | null,
+      cash_app_pay?: boolean | null,
+      afterpay_clearpay?: boolean | null
+    } | null,
+    app_fee_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    shipping_fee?: {
+      name?: string | null,
+      charge?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    enable_coupon?: boolean | null,
+    enable_loyalty?: boolean | null
+  } | null,
+  pre_populated_data?: {
+    buyer_email?: string | null,
+    buyer_phone_number?: string | null,
+    buyer_address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      locality?: string | null,
+      sublocality?: string | null,
+      sublocality_2?: string | null,
+      sublocality_3?: string | null,
+      administrative_district_level_1?: string | null,
+      administrative_district_level_2?: string | null,
+      administrative_district_level_3?: string | null,
+      postal_code?: string | null,
+      country?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    } | null
+  } | null,
+  url?: string | null,
+  long_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  payment_note?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,228 @@
+---
+title: "Procore API: Daily Log Headers"
+sidebarTitle: "Daily Log Headers"
+description: "Procore API reference for Daily Log Headers: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getForProject
+
+`dailyLogHeaders.getForProject`
+
+Get Daily Log Headers for the Project. Returns Daily Log Headers for the Project. When no date range is supplied, results default to the project's creation date through today. Daily Log Headers dated before the project's creation date are returned only when an explicit `start_date` earlier than that date is supplied.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.dailyLogHeaders.getForProject({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `start_date` | `string` | No | The left (earliest) boundary of the requested date range, inclusive, matched against each header's `log_date`. Defaults to the project's creation date when omitted. Supply a `start_date` earlier than the project's creation date to retrieve headers dated before the project was created. |
+| `end_date` | `string` | No | The right (latest) boundary of the requested date range, inclusive, matched against each header's `log_date`. Defaults to today when omitted and is always capped at today, so a future `end_date` returns results only through the current date. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  log_date?: string | number | null,
+  log_datetime?: string | number | null,
+  completed?: boolean | null,
+  completed_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  completed_at?: string | number | null,
+  completable?: boolean | null,
+  distributed?: boolean | null,
+  distributed_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  distributed_at?: string | number | null,
+  distributable?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getViaDateId
+
+`dailyLogHeaders.getViaDateId`
+
+Get the Daily Log Header via date or id. Returns the Daily Log Header for a given date or id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.dailyLogHeaders.getViaDateId({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | No | The id of the requested Daily Log Header |
+| `log_date` | `string` | No | The log date for the requested Daily Log Header |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `log_date` | `string \| number \| null` | No | — |
+| `log_datetime` | `string \| number \| null` | No | — |
+| `completed` | `boolean \| null` | No | — |
+| `completed_by` | `object \| null` | No | — |
+| `completed_at` | `string \| number \| null` | No | — |
+| `completable` | `boolean \| null` | No | — |
+| `distributed` | `boolean \| null` | No | — |
+| `distributed_by` | `object \| null` | No | — |
+| `distributed_at` | `string \| number \| null` | No | — |
+| `distributable` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="completed_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="distributed_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateState
+
+`dailyLogHeaders.updateState`
+
+Update the state of a Daily Log Header. Sets the completed boolean value and/or distributes the Daily Log to its distribution list.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.dailyLogHeaders.updateState({
+	project_id: 6778,
+	daily_log_header: { completed: true, distributed: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | No | The id of the requested Daily Log Header |
+| `log_date` | `string` | No | The log date for the requested Daily Log Header |
+| `app_name` | `string` | No | The name of the app issuing this request. When set to 'web', the requesting user's saved Daily Log filters are applied to the PDF sent to the distribution list. |
+| `daily_log_header` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="daily_log_header full type">
+
+```text
+{
+  completed: boolean,
+  distributed: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `log_date` | `string \| number \| null` | No | — |
+| `log_datetime` | `string \| number \| null` | No | — |
+| `completed` | `boolean \| null` | No | — |
+| `completed_by` | `object \| null` | No | — |
+| `completed_at` | `string \| number \| null` | No | — |
+| `completable` | `boolean \| null` | No | — |
+| `distributed` | `boolean \| null` | No | — |
+| `distributed_by` | `object \| null` | No | — |
+| `distributed_at` | `string \| number \| null` | No | — |
+| `distributable` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="completed_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="distributed_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

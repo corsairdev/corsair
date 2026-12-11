@@ -1,0 +1,1873 @@
+---
+title: "Serpstat API: Backlinks"
+sidebarTitle: "Backlinks"
+description: "Serpstat API reference for Backlinks: 20 `serpstat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Serpstat API reference](/plugins/serpstat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getChangesHistory
+
+`backlinks.getChangesHistory`
+
+The `SerpstatBacklinksProcedure.getBacklinksChangesHistory` method returns the history of found and lost backlinks for the analyzed site. The data set is similar to the graphs "Linking page dynamics" and "New and lost backlinks" charts in the [Summary report](https://serpstat.com/backlinks/dashboard/). &gt; **Credits**: 1 credit per request. &gt; **Note**: Starting June 15, 2025, this method will charge 1 API credit even when no data is available for the requested query. Previously, no credits were charged for empty results. Use case: 1. With the `SerpstatBacklinksProcedure.getBacklinksChangesHistory` method, use the history of found and lost inbound links to determine changes in the link weight of your site or your competitors' site to further shape your link building strategy.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.getChangesHistory({ query: 'serpstat.com', searchType: 'domain_with_subdomains' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `searchType` | `domain \| domain_with_subdomains \| url \| part_url` | No | Search modes for analysis * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) * **url** - the specific URL (`site.com/path/`) * **part_url** - URL starts with (`site.com/path/*`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: any | null,
+  lost_links?: any | null,
+  new_links?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  page?: any | null,
+  count?: any | null,
+  total?: any | null,
+  sort?: any | null,
+  order?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIntersectionSummary
+
+`backlinks.getIntersectionSummary`
+
+The `SerpstatBacklinksProcedure.getIntersectSummary` method gives you a list of the number of common domains (donors) that refer to the analyzed domain. The data set is similar to the [Links intersect report](https://serpstat.com/backlinks/intersect/). &gt; **Credits**: This method charges 1 API credit per result returned. The total credits consumed equals the number of items in the `data` section of the response. &gt; **Note**: Starting June 15, 2025, this method will charge 1 API credit even when no data is available for the requested query. Previously, no credits were charged for empty results. Use case: 1. With the `SerpstatBacklinksProcedure.getIntersectSummary`, you can compare the link mass of several domains, and find common and unique donors for each site.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.getIntersectionSummary({
+	query: 'gepur.com',
+	intersect: ['klubok.com', 'issaplus.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `intersect` | `string[]` | Yes | Domains to find common donors with Example: `["klubok.com", "issaplus.com"]` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  referring_domains_count?: any | null,
+  domains?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  page?: any | null,
+  count?: any | null,
+  total?: any | null,
+  sort?: any | null,
+  order?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRankDistribution
+
+`backlinks.getRankDistribution`
+
+The `SerpstatBacklinksProcedure.getDistributionSDR` method returns an array containing objects with SDR value ranges and the number of domains that are included in these ranges. The data set is similar to the graph SDR distribution in the [Overview report](https://serpstat.com/backlinks/dashboard/). &gt; **Credits**: 1 credit per request. &gt; **Note**: Starting June 15, 2025, this method will charge 1 API credit even when no data is available for the requested query. Previously, no credits were charged for empty results. Use case: 1. Using this method, SerpstatBacklinksProcedure.getDistributionSDR, check which SDR range has the most donor domains of the target site to determine the quality of that site's link profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.getRankDistribution({ query: 'facebook.com', searchType: 'domain_with_subdomains' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `searchType` | `domain \| domain_with_subdomains` | No | Search modes for analysis (domain-level only; `url` and `part_url` are not supported by this method) * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sdr_range?: any | null,
+  domains?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  sort?: any | null,
+  order?: any | null,
+  left_lines?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`backlinks.getSummary`
+
+The `SerpstatBacklinksProcedure.getSummaryV2` method gives you general information about link profile: number of external links, referring IP addresses and subnets, number of referring domains and subdomains, domain authority indicator and types of referring links. The data set is similar to the [Overview report](https://serpstat.com/backlinks/dashboard/) at Serpstat UI. &gt; **Credits**: 5 API credits are spent per 1 request. &gt; **Note**: Starting June 15, 2025, this method will charge 1 API credit even when no data is available for the requested query. Previously, no credits were charged for empty results. *The data in this report and all the detailed reports can differ slightly due to the algorithm for quickly calculating summary data.* Use case: 1. You want to understand what links your competitors have. 2. Use `SerpstatBacklinksProcedure.getSummaryV2` to get information about the number of inbound links and referring domains; 3. Determine which sites are linking to your competitors to identify potential link opportunities for your client.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.getSummary({ query: 'serpstat.com', searchType: 'domain' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `searchType` | `domain \| domain_with_subdomains` | No | Search modes for analysis (domain-level only; `url` and `part_url` are not supported by this method) * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sersptat_domain_rank?: any | null,
+  referring_domains?: any | null,
+  referring_domains_change?: any | null,
+  redirected_domains?: any | null,
+  referring_malicious_domains?: any | null,
+  referring_malicious_domains_change?: any | null,
+  referring_ip_addresses?: any | null,
+  referring_ip_addresses_change?: any | null,
+  referring_subnets?: any | null,
+  referring_subnets_change?: any | null,
+  backlinks?: any | null,
+  backlinks_change?: any | null,
+  backlinks_from_mainpages?: any | null,
+  backlinks_from_mainpages_change?: any | null,
+  nofollow_backlinks?: any | null,
+  nofollow_backlinks_change?: any | null,
+  dofollow_backlinks?: any | null,
+  dofollow_backlinks_change?: any | null,
+  text_backlinks?: any | null,
+  text_backlinks_change?: any | null,
+  image_backlinks?: any | null,
+  image_backlinks_change?: any | null,
+  redirect_backlinks?: any | null,
+  redirect_backlinks_change?: any | null,
+  canonical_backlinks?: any | null,
+  canonical_backlinks_change?: any | null,
+  alternate_backlinks?: any | null,
+  alternate_backlinks_change?: any | null,
+  rss_backlinks?: any | null,
+  rss_backlinks_change?: any | null,
+  frame_backlinks?: any | null,
+  frame_backlinks_change?: any | null,
+  form_backlinks?: any | null,
+  form_backlinks_change?: any | null,
+  external_domains?: any | null,
+  external_domains_change?: any | null,
+  external_malicious_domains?: any | null,
+  external_malicious_domains_change?: any | null,
+  external_links?: any | null,
+  external_links_change?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTldDistribution
+
+`backlinks.getTldDistribution`
+
+The `SerpstatBacklinksProcedure.getDistributionTLD` method returns information about the number of domain backlinks that belong to a specific top-level domain zone. The data set is similar to the Referring TLD map in the [Overview report](https://serpstat.com/backlinks/dashboard/). &gt; **Credits**: 1 credit per request. &gt; **Note**: Starting June 15, 2025, this method will charge 1 API credit even when no data is available for the requested query. Previously, no credits were charged for empty results. Use case: 1. With the `SerpstatBacklinksProcedure.getDistributionTLD` method, determine from what regions users can get to the site based on incoming links.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.getTldDistribution({ query: 'facebook.com', lang: 'en', searchType: 'domain_with_subdomains' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `lang` | `en \| ru \| uk \| de \| se` | No | Language in which the `country_name` field value is returned in the response |
+| `searchType` | `domain \| domain_with_subdomains` | No | Search modes for analysis (domain-level only; `url` and `part_url` are not supported by this method) * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tld?: any | null,
+  country_name?: any | null,
+  country_code?: any | null,
+  percentage?: any | null,
+  domains?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTopAnchors
+
+`backlinks.getTopAnchors`
+
+`SerpstatBacklinksProcedure.getTopAnchors` method returns information about the TOP-10 anchors, the number of backlinks with these anchors, and the number of domains on which the referring pages are located. The data set is similar to the "TOP anchor backlinks by popularity" table from the [Overview report](https://serpstat.com/backlinks/dashboard/). &gt; **Credits**: 1 credit per request. &gt; **Note**: Starting June 15, 2025, this method will charge 1 API credit even when no data is available for the requested query. Previously, no credits were charged for empty results. Use case: 1. With the SerpstatBacklinksProcedure.getTopAnchors method, identify the most popular anchors of competitor sites and use the same anchors to promote your site.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.getTopAnchors({ query: 'facebook.com', searchType: 'domain_with_subdomains' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `searchType` | `domain \| domain_with_subdomains` | No | Search modes for analysis (domain-level only; `url` and `part_url` are not supported by this method) * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Data object contains info about anchors |
+| `summary_info` | `object \| null` | No | Contains an object with data about left credits and additional data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  anchor?: any | null,
+  backlinks_count?: any | null,
+  domains_count?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  sort?: any | null,
+  order?: any | null,
+  left_lines?: any | null,
+  referring_domains?: any | null,
+  backlinks?: any | null,
+  unique_anchors?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAnchors
+
+`backlinks.listAnchors`
+
+The `SerpstatBacklinksProcedure.getAnchors` method gives you a list of keywords used as anchors for backlinks of a site you analyze. The data set is similar to the [Anchors](https://serpstat.com/backlinks/anchors/) report. &gt; **Credits**: This method charges 1 API credit per result. The total number of charged credits equals the number of items in the `data` section of the response. &gt; **Note**: Starting June 15, 2025, this method will charge 1 API credit even when no data is available for the requested query. Previously, no credits were charged for empty results.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.listAnchors({
+	query: 'serpstat.com',
+	searchType: 'domain_with_subdomains',
+	anchor: 'serpstat',
+	count: '1',
+	sort: 'anchor',
+	order: 'desc',
+	page: 1,
+	size: 2,
+	complexFilter: [[{
+		field: 'anchor',
+		compareType: 'contains',
+		value: ['serpstat'],
+	}, {
+		field: 'total',
+		compareType: 'gt',
+		value: [1],
+	}, {
+		field: 'nofollow',
+		compareType: 'gte',
+		value: [1],
+	}, { additional_filters: 'no_subdomains' }]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `searchType` | `domain \| domain_with_subdomains \| url \| part_url` | Yes | Search modes for analysis * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) * **url** - the specific URL (`site.com/path/`) * **part_url** - URL starts with (`site.com/path/*`) |
+| `anchor` | `string` | No | Anchor text |
+| `count` | `string` | No | Number of words in anchor |
+| `sort` | `total \| refDomains \| nofollow \| anchor \| lastupdate` | No | Sorting by field * total - the total number of anchors * refDomains - number of referring domains * nofollow - anchor attributes * anchor - the anchor of the incoming link * lastupdate - date of the first detection |
+| `order` | `asc \| desc` | No | Sorting order |
+| `page` | `number` | No | A page number (number value) |
+| `size` | `number` | No | A number of results (number value) |
+| `complexFilter` | `object[]` | No | Data filtering using complex conditions. The first-level array represents "OR" conditions, and nested arrays represent "AND" conditions. |
+
+<AccordionGroup>
+<Accordion title="complexFilter full type">
+
+```text
+(
+  {
+    field: total | refDomains | nofollow | anchor | lastupdate,
+    compareType: gt | lt | gte | lte | eq | neq | between | contains | notContains | startsWith | endsWith,
+    value: (number | string)[]
+  } | {
+    additional_filters: no_subdomains
+  }
+)[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  anchor?: any | null,
+  refDomains?: any | null,
+  total?: any | null,
+  noFollow?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  page?: any | null,
+  count?: any | null,
+  total?: any | null,
+  sort?: any | null,
+  order?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIntersection
+
+`backlinks.listIntersection`
+
+The `SerpstatBacklinksProcedure.getIntersect` method gives you a list of backlinks from intersecting donors to the analyzed domain. The data set is similar to the [Links intersect report](https://serpstat.com/backlinks/intersect/). &gt; **Credits**: This method charges 1 API credit per result. The total number of charged credits equals the number of items in the `data` section of the response. &gt; **Note**: Starting June 15, 2025, this method will charge 1 API credit even when no data is available for the requested query. Previously, no credits were charged for empty results. Use case: 1. With the `SerpstatBacklinksProcedure.getIntersect` method, check what domains are referring to the analyzed domain and its competitors.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.listIntersection({
+	query: 'gepur.com',
+	sort: 'links_count1',
+	order: 'desc',
+	page: 1,
+	size: 2,
+	intersect: ['klubok.com', 'issaplus.com'],
+	complexFilter: [[{
+		field: 'domain_rank',
+		compareType: 'gte',
+		value: [1],
+	}, {
+		field: 'links_count1',
+		compareType: 'gte',
+		value: [1],
+	}, {
+		field: 'links_count2',
+		compareType: 'gte',
+		value: [1],
+	}]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `intersect` | `string[]` | Yes | Domains for comparison Example: `["klubok.com", "issaplus.com"]` |
+| `sort` | `domain_rank \| links_count1 \| links_count2 \| links_count3` | No | Sorting by field * **domain_rank** - SDR, an indicator of domain authority * **links_count1** - number of links for domain # 1 * **links_count2** - number of links for domain # 2 * **links_count3** - number of links for domain # 3 |
+| `order` | `asc \| desc` | No | Sorting order |
+| `page` | `number` | No | A page number (number value) |
+| `size` | `number` | No | A number of results (number value) |
+| `complexFilter` | `object[]` | No | Data filtering using complex conditions. The first-level array represents "OR" conditions, and nested arrays represent "AND" conditions. |
+
+<AccordionGroup>
+<Accordion title="complexFilter full type">
+
+```text
+{
+  field?: domain_rank | links_count1 | links_count2 | links_count3,
+  compareType?: gt | lt | gte | lte | eq | neq | between | contains | notContains | startsWith | endsWith,
+  value?: (number | string)[]
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Domain?: any | null,
+  SDR?: any | null,
+  Links count for domain #1 {
+    domain_name
+  }?: any | null,
+  Links count for domain #2 {
+    domain_name
+  }?: any | null,
+  Links count for domain #3 {
+    domain_name
+  }?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  page?: any | null,
+  count?: any | null,
+  total?: any | null,
+  sort?: any | null,
+  order?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLost
+
+`backlinks.listLost`
+
+The `SerpstatBacklinksProcedure.getLostBacklinks` method gives you a list of lost backlinks of a site you analyze. The data set is similar to the [Lost backlinks report](https://serpstat.com/backlinks/lost-links/). &gt; **Credits**: This method charges 1 API credit per result returned. The total credits consumed equals the number of items in the `data` section of the response. &gt; **Note**: Starting June 15, 2025, this method will charge 1 API credit even when no data is available for the requested query. Previously, no credits were charged for empty results. Use case: 1. With the `SerpstatBacklinksProcedure.getLostBacklinks` method, check which backlinks your site has lost to further analyze your backlink profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.listLost({
+	query: 'nike.com',
+	searchType: 'domain',
+	sort: 'url_from',
+	order: 'desc',
+	page: 1,
+	size: 2,
+	linkPerDomain: 1,
+	complexFilter: [[{
+		field: 'url_from',
+		compareType: 'notContains',
+		value: ['7654765'],
+	}, {
+		field: 'link_nofollow',
+		compareType: 'contains',
+		value: ['follow', 'nofollow', 'ugc', 'sponsored'],
+	}, {
+		field: 'anchor',
+		compareType: 'notContains',
+		value: ['лопспрол'],
+	}, {
+		field: 'check',
+		compareType: 'lte',
+		value: ['1.1.2030'],
+	}, {
+		field: 'links_external',
+		compareType: 'between',
+		value: [1, 500],
+	}], [{
+		field: 'links_external',
+		compareType: 'lte',
+		value: [800],
+	}, { additional_filters: 'no_subdomains' }, { additional_filters: 'only_main_page' }, { additional_filters: 'last_week' }]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `searchType` | `domain \| domain_with_subdomains \| url \| part_url` | Yes | Search modes for analysis * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) * **url** - the specific URL (`site.com/path/`) * **part_url** - URL starts with (`site.com/path/*`) |
+| `sort` | `url_from \|  anchor \| link_nofollow \| links_external \| link_type \| url_to \| check` | No | Sorting by field * **url_from** - the referring page * **anchor** - the anchor of the backlink * **link_nofollow** - link attributes * **links_external** - a number of outgoing links from the referring page * **link_type** - the type of incoming link * **url_to** - a landing page * **check** - date of the first detection |
+| `order` | `asc \| desc` | No | Sorting order |
+| `linkPerDomain` | `number` | No | — |
+| `complexFilter` | `object[]` | No | Data filtering using complex conditions. The first-level array represents "OR" conditions, and nested arrays represent "AND" conditions. |
+| `page` | `number` | No | A page number (number value) |
+| `size` | `number` | No | A number of results (number value) |
+
+<AccordionGroup>
+<Accordion title="complexFilter full type">
+
+```text
+(
+  {
+    field: url_from | anchor | link_nofollow | links_external | link_type | url_to | check,
+    compareType: gt | lt | gte | lte | eq | neq | between | contains | notContains | startsWith | endsWith,
+    value: (number | string)[]
+  } | {
+    additional_filters: no_subdomains | only_main_page | last_week
+  }
+)[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url_from?: any | null,
+  url_to?: any | null,
+  nofollow?: any | null,
+  link_type?: any | null,
+  links_ext?: any | null,
+  link_text?: any | null,
+  first_seen?: any | null,
+  last_visited?: any | null,
+  date_del?: any | null,
+  domain_rank?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  page?: any | null,
+  count?: any | null,
+  total?: any | null,
+  sort?: any | null,
+  order?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLostOutlinks
+
+`backlinks.listLostOutlinks`
+
+The `SerpstatBacklinksProcedure.getLostOutlinks` method gives you a list of lost external links of a site you analyze. The data set is similar to the [Lost external links report](https://serpstat.com/backlinks/lost-outlinks/). &gt; **Credits**: This method charges 1 API credit per result returned. The total credits consumed equals the number of items in the `data` section of the response. &gt; **Note**: Starting June 15, 2025, this method will charge 1 API credit even when no data is available for the requested query. Previously, no credits were charged for empty results. Use case: 1. With the `SerpstatBacklinksProcedure.getLostOutlinks` method, check what links your site has lost to find out why they were lost and try to establish these links again.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.listLostOutlinks({
+	query: 'serpstat.com',
+	searchType: 'domain',
+	sort: 'url_from',
+	order: 'desc',
+	page: 1,
+	size: 2,
+	linkPerDomain: 1,
+	complexFilter: [[{
+		field: 'url_from',
+		compareType: 'notContains',
+		value: ['7654765'],
+	}, {
+		field: 'link_nofollow',
+		compareType: 'contains',
+		value: ['follow', 'nofollow', 'ugc', 'sponsored'],
+	}, {
+		field: 'anchor',
+		compareType: 'notContains',
+		value: ['лопспрол'],
+	}, {
+		field: 'check',
+		compareType: 'lte',
+		value: ['1.1.2030'],
+	}, {
+		field: 'links_external',
+		compareType: 'between',
+		value: [1, 500],
+	}], [{
+		field: 'links_external',
+		compareType: 'lte',
+		value: [800],
+	}]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `searchType` | `domain \| domain_with_subdomains \| url \| part_url` | Yes | Search modes for analysis * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) * **url** - the specific URL (`site.com/path/`) * **part_url** - URL starts with (`site.com/path/*`) |
+| `sort` | `url_from \| anchor \| link_nofollow \| links_external \| link_type \| url_to \| lastupdate` | No | Sorting by field * **url_from** - the referring page * **anchor** - the anchor of the backlink * **link_nofollow** - link attributes * **links_external** - a number of outgoing links from the referring page * **link_type** - the type of incoming link * **url_to** - a landing page * **lastupdate** - date of the last check |
+| `order` | `asc \| desc` | No | Sorting order |
+| `linkPerDomain` | `number` | No | — |
+| `complexFilter` | `object[]` | No | Data filtering using complex conditions. The first-level array represents "OR" conditions, and nested arrays represent "AND" conditions. |
+| `page` | `number` | No | A page number (number value) |
+| `size` | `number` | No | A number of results (number value) |
+
+<AccordionGroup>
+<Accordion title="complexFilter full type">
+
+```text
+{
+  field?: url_from | anchor | link_nofollow | links_external | link_type | url_to | check,
+  compareType?: gt | lt | gte | lte | eq | neq | between | contains | notContains | startsWith | endsWith,
+  value?: (number | string)[]
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url_from?: any | null,
+  url_to?: any | null,
+  nofollow?: any | null,
+  link_type?: any | null,
+  links_ext?: any | null,
+  link_text?: any | null,
+  first_seen?: any | null,
+  last_visited?: any | null,
+  date_del?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  page?: any | null,
+  count?: any | null,
+  total?: any | null,
+  sort?: any | null,
+  order?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNew
+
+`backlinks.listNew`
+
+The `SerpstatBacklinksProcedure.getNewBacklinks` method gives you a list of active backlinks of a site you analyze. The data set is similar to the [Backlinks report](https://serpstat.com/backlinks/active-links/). &gt; **Credits**: This method charges 1 API credit per result returned. The total credits consumed equals the number of items in the `data` section of the response. &gt; **Note**: Starting June 15, 2025, this method will charge 1 API credit even when no data is available for the requested query. Previously, no credits were charged for empty results. Use case: 1. With the `SerpstatBacklinksProcedure.getNewBacklinks` method, check active links leading to a competitor's domain and their domain rank to find out what domains are more preferrable to place links to your site on.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.listNew({
+	query: 'serpstat.com',
+	searchType: 'domain',
+	sort: 'url_from',
+	order: 'desc',
+	page: 1,
+	size: 2,
+	linkPerDomain: 1,
+	complexFilter: [[{
+		field: 'url_from',
+		compareType: 'notContains',
+		value: ['7654765'],
+	}, {
+		field: 'anchor',
+		compareType: 'notContains',
+		value: ['Stat'],
+	}, {
+		field: 'check',
+		compareType: 'lte',
+		value: ['1.1.2030'],
+	}], [{ additional_filters: 'no_subdomains' }, { additional_filters: 'only_main_page' }]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `searchType` | `domain \| domain_with_subdomains \| url \| part_url` | Yes | Search modes for analysis * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) * **url** - the specific URL (`site.com/path/`) * **part_url** - URL starts with (`site.com/path/*`) |
+| `sort` | `url_from \| anchor \| link_nofollow \| links_external \| link_type \| url_to \| check \| add \| domain_rank` | No | Sorting by field * **url_from** - the referring page * **anchor** - the anchor of the backlink * **link_nofollow** - link attributes * **links_external** - a number of outgoing links from the referring page * **link_type** - the type of incoming link * **url_to** - a landing page * **check** - link update date (last indexed) * **add** - date of the first detection (first indexed) * **domain_rank** - an indicator of domain authority on a scale from 0 to 100 |
+| `order` | `asc \| desc` | No | Sorting order |
+| `linkPerDomain` | `number` | No | — |
+| `complexFilter` | `object[]` | No | Data filtering using complex conditions. The first-level array represents "OR" conditions, and nested arrays represent "AND" conditions. |
+| `page` | `number` | No | A page number (number value) |
+| `size` | `number` | No | A number of results (number value) |
+
+<AccordionGroup>
+<Accordion title="complexFilter full type">
+
+```text
+(
+  {
+    field: url_from | anchor | link_nofollow | links_external | link_type | url_to | check | add,
+    compareType: gt | lt | gte | lte | eq | neq | between | contains | notContains | startsWith | endsWith,
+    value: (number | string)[]
+  } | {
+    additional_filters: no_subdomains | only_main_page | last_week
+  }
+)[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url_from?: any | null,
+  url_to?: any | null,
+  nofollow?: any | null,
+  link_type?: any | null,
+  links_ext?: any | null,
+  link_text?: any | null,
+  first_seen?: any | null,
+  last_visited?: any | null,
+  domain_rank?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  page?: any | null,
+  count?: any | null,
+  total?: any | null,
+  sort?: any | null,
+  order?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOutDomains
+
+`backlinks.listOutDomains`
+
+The `SerpstatBacklinksProcedure.getOutDomains` method gives you a list of the domains that are linked to the analyzed site. The data set is similar to the [External domains report](https://serpstat.com/backlinks/outdomains/?query=phone&se=g_ua&search_type=subdomains). &gt; **Important: SDR Parameter**: The `domain_rank` (SDR - Serpstat Domain Rank) parameter always returns 0 for this method and is not currently calculated. This parameter is retained in the method response for backward compatibility only. If you need SDR values for external domains, please [contact our support team](https://serpstat.com/#chat_open) to share your use case. &gt; **Credits**: This method charges 1 API credit per result returned. The total credits consumed equals the number of items in the `data` section of the response. &gt; **Note**: Starting June 15, 2025, this method will charge 1 API credit even when no data is available for the requested query. Previously, no credits were charged for empty results. Use case: 1. With the `SerpstatBacklinksProcedure.getOutDomains` method, check what domains are linked to a competitor's domain and link your own domain to these domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.listOutDomains({
+	query: 'serpstat.com',
+	searchType: 'domain_with_subdomains',
+	sort: 'domain_links',
+	order: 'desc',
+	page: 1,
+	size: 2,
+	complexFilter: [[{
+		field: 'domain_rank',
+		compareType: 'gte',
+		value: [1],
+	}, {
+		field: 'domain_links',
+		compareType: 'gte',
+		value: [1],
+	}, { additional_filters: 'only_subdomains' }]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `searchType` | `domain \| domain_with_subdomains \| url \| part_url` | Yes | Search modes for analysis * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) * **url** - the specific URL (`site.com/path/`) * **part_url** - URL starts with (`site.com/path/*`) |
+| `sort` | `domain_links \| domain_to \| domain_rank` | No | Sorting by field * **domain_links** - the number of links linking to the domain * **domain_to** - the domain to which the link from the analyzed * **domain_rank** - SDR (Serpstat Domain Rank), an indicator of domain authority &lt;!-- theme: warning --&gt; &gt; **Note**: The `domain_rank` parameter always returns 0 and is not calculated for this method. It is retained for backward compatibility only. |
+| `order` | `asc \| desc` | No | Sorting order |
+| `complexFilter` | `object[]` | No | Data filtering using complex conditions. The first-level array represents "OR" conditions, and nested arrays represent "AND" conditions. |
+| `page` | `number` | No | A page number (number value) |
+| `size` | `number` | No | A number of results (number value) |
+
+<AccordionGroup>
+<Accordion title="complexFilter full type">
+
+```text
+(
+  {
+    field: domain_links | domain_from | domain_rank,
+    compareType: gt | lt | gte | lte | eq | neq | between | contains | notContains | startsWith | endsWith,
+    value: (number | string)[]
+  } | {
+    additional_filters: only_subdomains | only_hosts | last_week
+  }
+)[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domains_to?: any | null,
+  domain_links?: any | null,
+  domain_rank?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  page?: any | null,
+  count?: any | null,
+  total?: any | null,
+  sort?: any | null,
+  order?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOutlinks
+
+`backlinks.listOutlinks`
+
+The `SerpstatBacklinksProcedure.getOutlinks` method gives you a list of external backlinks of a site you analyze. The data set is similar to the [Backlinks report](https://serpstat.com/backlinks/outlinks/). &gt; **Credits**: This method charges 1 API credit per result returned. The total credits consumed equals the number of items in the `data` section of the response. &gt; **Note**: Starting June 15, 2025, this method will charge 1 API credit even when no data is available for the requested query. Previously, no credits were charged for empty results. Use case: 1. with the SerpstatBacklinksProcedure.getOutlinks method, check the sites connected to the competitor's domain so you could establish a connection with these sites too to promote your site.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.listOutlinks({
+	query: 'serpstat.com',
+	searchType: 'domain',
+	sort: 'url_from',
+	order: 'desc',
+	page: 1,
+	size: 2,
+	linkPerDomain: 1,
+	complexFilter: [[{
+		field: 'url_from',
+		compareType: 'notContains',
+		value: ['7654765'],
+	}, {
+		field: 'link_nofollow',
+		compareType: 'contains',
+		value: ['follow', 'nofollow', 'ugc', 'sponsored'],
+	}, {
+		field: 'anchor',
+		compareType: 'notContains',
+		value: ['лопспрол'],
+	}, {
+		field: 'check',
+		compareType: 'lte',
+		value: ['1.1.2030'],
+	}, {
+		field: 'links_external',
+		compareType: 'between',
+		value: [1, 500],
+	}], [{
+		field: 'links_external',
+		compareType: 'lte',
+		value: [800],
+	}]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `searchType` | `domain \| domain_with_subdomains \| url \| part_url` | Yes | Search modes for analysis * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) * **url** - the specific URL (`site.com/path/`) * **part_url** - URL starts with (`site.com/path/*`) |
+| `sort` | `url_from \| anchor \| link_nofollow \| links_external \| link_type \| url_to \| check` | No | Sorting by field * **url_from** - the referring page * **anchor** - the anchor of the backlink * **link_nofollow** - link attributes * **links_external** - a number of outgoing links from the referring page * **link_type** - the type of incoming link * **url_to** - a landing page * **check** - date of the first detection |
+| `order` | `asc \| desc` | No | Sorting order |
+| `linkPerDomain` | `number` | No | — |
+| `complexFilter` | `object[]` | No | Data filtering using complex conditions. The first-level array represents "OR" conditions, and nested arrays represent "AND" conditions. |
+| `page` | `number` | No | A page number |
+| `size` | `number` | No | A number of results |
+
+<AccordionGroup>
+<Accordion title="complexFilter full type">
+
+```text
+{
+  field?: url_from | anchor | link_nofollow | links_external | link_type | url_to | check,
+  compareType?: gt | lt | gte | lte | eq | neq | between | contains | notContains | startsWith | endsWith,
+  value?: (number | string)[]
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url_from?: any | null,
+  url_to?: any | null,
+  nofollow?: any | null,
+  link_type?: any | null,
+  links_ext?: any | null,
+  link_text?: any | null,
+  first_seen?: any | null,
+  last_visited?: any | null,
+  date_del?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  page?: any | null,
+  count?: any | null,
+  total?: any | null,
+  sort?: any | null,
+  order?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOutThreatLinks
+
+`backlinks.listOutThreatLinks`
+
+The `SerpstatBacklinksProcedure.getOutThreatsLinks` method returns a list of links from malicious sites referring to the analyzed domain. The data set is similar to the [Malicious sites report](https://serpstat.com/login/?query=gepur.com&search_type=subdomains&type=links). &gt; **Credits**: This method charges 1 API credit per result returned. The total credits consumed equals the number of items in the `data` section of the response. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. Use case: 1. With the `SerpstatBacklinksProcedure.getOutThreatsLinks` method, check which pages have malicious links from the target site to make sure that your site is not among them.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.listOutThreatLinks({
+	query: 'drweb.com',
+	searchType: 'domain',
+	sort: 'url_from',
+	order: 'desc',
+	page: 1,
+	size: 2,
+	linkPerDomain: 1,
+	complexFilter: [[{
+		field: 'platform_type',
+		compareType: 'contains',
+		value: ['1'],
+	}, {
+		field: 'url_from',
+		compareType: 'contains',
+		value: ['.com'],
+	}, {
+		field: 'url_to',
+		compareType: 'contains',
+		value: ['.ru'],
+	}, {
+		field: 'threat_type',
+		compareType: 'contains',
+		value: [9],
+	}]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `searchType` | `domain \| domain_with_subdomains \| url \| part_url` | Yes | Search modes for analysis * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) * **url** - the specific URL (`site.com/path/`) * **part_url** - URL starts with (`site.com/path/*`) |
+| `sort` | `lastupdate \| url_from \| url_to \| platform_type \| threat_type` | No | Sorting by field * **url_from** - the URL of the malicious link * **url_to** - target URL * **platform_type** - the platform for which the site is a threat * **threat_type** - a type of vulnerability * **lastupdate** - link detection date |
+| `order` | `asc \| desc` | No | Sorting order |
+| `linkPerDomain` | `number` | No | — |
+| `complexFilter` | `object[]` | No | Data filtering using complex conditions. The first-level array represents "OR" conditions, and nested arrays represent "AND" conditions. |
+| `page` | `number` | No | A page number (number value) |
+| `size` | `number` | No | A number of results (number value) |
+
+<AccordionGroup>
+<Accordion title="complexFilter full type">
+
+```text
+{
+  field?: lastupdate | url_from | url_to | platform_type | threat_type,
+  compareType?: gt | lt | gte | lte | eq | neq | between | contains | notContains | startsWith | endsWith,
+  value?: (number | string)[]
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain?: any | null,
+  link_from?: any | null,
+  link_to?: any | null,
+  platform_type?: any[] | null,
+  threat_type?: any[] | null,
+  lastupdate?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  page?: any | null,
+  count?: any | null,
+  total?: any | null,
+  sort?: any | null,
+  order?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOutThreats
+
+`backlinks.listOutThreats`
+
+The `SerpstatBacklinksProcedure.getOutThreats` method returns a list of malicious domains referring to the analyzed domain and information on them. The data set is similar to the [Malicious sites report](https://serpstat.com/backlinks/malicious-domains/?search_type=subdomains&type=domains). &gt; **Credits**: This method charges 1 API credit per result returned. The total credits consumed equals the number of items in the `data` section of the response. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. Use case: 1. With the `SerpstatBacklinksProcedure.getOutThreats` method, check which resources have malicious links from the target site to make sure that your site is not among them.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.listOutThreats({
+	query: 'drweb.com',
+	searchType: 'domain',
+	sort: 'lastupdate',
+	order: 'desc',
+	page: 1,
+	size: 2,
+	linkPerDomain: 1,
+	complexFilter: [[{
+		field: 'domain_link',
+		compareType: 'contains',
+		value: ['.ru'],
+	}, {
+		field: 'links_count',
+		compareType: 'gte',
+		value: [1],
+	}, {
+		field: 'platform_type',
+		compareType: 'contains',
+		value: [1],
+	}]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `searchType` | `domain \| domain_with_subdomains \| url \| part_url` | Yes | Search modes for analysis * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) * **url** - the specific URL (`site.com/path/`) * **part_url** - URL starts with (`site.com/path/*`) |
+| `sort` | `lastupdate \| domain_link \| links_count \| platform_type \| threat_type` | No | Sorting by field * **domain_link** - number of links to the domain * **links_count** - the number of links from the domain * **platform_type** - the platform for which the site is a threat * **threat_type** - a type of vulnerability, possible values * **lastupdate** - link detection date |
+| `order` | `asc \| desc` | No | Sorting order |
+| `complexFilter` | `object[]` | No | Data filtering using complex conditions. The first-level array represents "OR" conditions, and nested arrays represent "AND" conditions. |
+| `page` | `number` | No | A page number (number value) |
+| `size` | `number` | No | A number of results (number value) |
+| `linkPerDomain` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="complexFilter full type">
+
+```text
+{
+  field?: lastupdate | domain_link | links_count | platform_type | threat_type,
+  compareType?: gt | lt | gte | lte | eq | neq | between | contains | notContains | startsWith | endsWith,
+  value?: (number | string)[]
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain?: any | null,
+  domain_link?: any | null,
+  links_count?: any | null,
+  platform_type?: any[] | null,
+  threat_type?: any[] | null,
+  lastupdate?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  page?: any | null,
+  count?: any | null,
+  total?: any | null,
+  sort?: any | null,
+  order?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRedirectedDomains
+
+`backlinks.listRedirectedDomains`
+
+The `SerpstatBacklinksProcedure.getRedirectedDomains` method returns a list of domains that redirect to or from the specified domain. The method analyzes redirects (301, 302, and others) within the context of the backlink profile. &gt; **Credits**: This method charges 1 API credit per result returned. The total credits consumed equals the number of items in the `data` section of the response. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.listRedirectedDomains({
+	query: 'perfectdomain.com',
+	page: 1,
+	size: 100,
+	sort: 'domain_rank',
+	order: 'desc',
+	complexFilter: [[{
+		field: 'domain_rank',
+		compareType: 'eq',
+		value: [0],
+	}, {
+		field: 'domain',
+		compareType: 'contains',
+		value: ['4'],
+	}]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `sort` | `domain \| domain_rank` | No | Sorting by field * **domain** - the domain from which the redirect was performed * **domain_rank** - SDR (Serpstat Domain Rank), an indicator of domain authority |
+| `order` | `asc \| desc` | No | Sorting order |
+| `complexFilter` | `object[]` | No | Data filtering using complex conditions. The first-level array represents "OR" conditions, and nested arrays represent "AND" conditions. |
+| `page` | `number` | No | A page number (number value) |
+| `size` | `number` | No | A number of results (number value) |
+
+<AccordionGroup>
+<Accordion title="complexFilter full type">
+
+```text
+(
+  {
+    field: domain | domain_rank,
+    compareType: gt | lt | gte | lte | eq | neq | between | contains | notContains | startsWith | endsWith,
+    value: (number | string)[]
+  } | {
+    additional_filters: string
+  }
+)[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Domain?: any | null,
+  Domain Rank?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  page?: any | null,
+  count?: any | null,
+  total?: any | null,
+  sort?: any | null,
+  order?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReferringDomains
+
+`backlinks.listReferringDomains`
+
+The `SerpstatBacklinksProcedure.getRefDomains` method gives you a list of referring domains of a site you analyze. The data set is similar to the [Referring domains report](https://serpstat.com/backlinks/refdomains/). The data in this report and the Summary report may differ slightly due to the algorithm for quickly calculating summary data. &gt; **Credits**: This method charges 1 API credit per result returned. The total credits consumed equals the number of items in the `data` section of the response. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. Use case: 1. With the `SerpstatBacklinksProcedure.getRefDomains` method method, check which sites link to your competitors so that you can place links to your site on those same sites.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.listReferringDomains({
+	query: 'serpstat.com',
+	searchType: 'domain',
+	order: 'desc',
+	page: 1,
+	size: 2,
+	sort: 'domain_rank',
+	complexFilter: [[{
+		field: 'domain_from',
+		compareType: 'contains',
+		value: ['.com'],
+	}, {
+		field: 'domain_rank',
+		compareType: 'gte',
+		value: [1],
+	}, {
+		field: 'domain_links',
+		compareType: 'gte',
+		value: [1],
+	}, { additional_filters: 'last_week' }]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `searchType` | `domain \| domain_with_subdomains \| url \| part_url` | Yes | Search modes for analysis * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) * **url** - the specific URL (`site.com/path/`) * **part_url** - URL starts with (`site.com/path/*`) |
+| `sort` | `domain_links \| domain_from \| domain_rank \| check` | No | Sorting by field * **domain_links** - the number of links linking to the domain * **domain_from** - donor * **domain_rank** - SDR (Serpstat Domain Rank), an indicator of domain authority * **check** - date of the first detection |
+| `order` | `asc \| desc` | No | Sorting order |
+| `complexFilter` | `object[]` | No | Data filtering using complex conditions. The first-level array represents "OR" conditions, and nested arrays represent "AND" conditions. |
+| `page` | `number` | No | A page number (number value) |
+| `size` | `number` | No | A number of results (number value) |
+
+<AccordionGroup>
+<Accordion title="complexFilter full type">
+
+```text
+(
+  {
+    field: domain_links | domain_from | domain_rank,
+    compareType: gt | lt | gte | lte | eq | neq | between | contains | notContains | startsWith | endsWith,
+    value: (number | string)[]
+  } | {
+    additional_filters: no_subdomains | only_subdomains | only_hosts | last_week
+  }
+)[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain_from?: any | null,
+  ref_pages?: any | null,
+  domainRank?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  page?: any | null,
+  count?: any | null,
+  total?: any | null,
+  sort?: any | null,
+  order?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listThreatLinks
+
+`backlinks.listThreatLinks`
+
+The `SerpstatBacklinksProcedure.getThreatsLinks` method returns a list of links from malicious sites referring to the analyzed domain. The data set is similar to the [Malicious sites report](https://serpstat.com/login/?query=gepur.com&search_type=subdomains&type=links). &gt; **Credits**: This method charges 1 API credit per result returned. The total credits consumed equals the number of items in the `data` section of the response. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. Use case: 1. With the `SerpstatBacklinksProcedure.getThreatsLinks` method, find out what malicious pages are referring to your site and remove these backlinks.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.listThreatLinks({
+	query: 'kinopoisk.ru',
+	searchType: 'domain',
+	sort: 'lastupdate',
+	order: 'desc',
+	page: 1,
+	size: 2,
+	linkPerDomain: 1,
+	complexFilter: [[{
+		field: 'url_from',
+		compareType: 'contains',
+		value: ['.com'],
+	}, {
+		field: 'platform_type',
+		compareType: 'contains',
+		value: [1],
+	}, {
+		field: 'threat_type',
+		compareType: 'contains',
+		value: [9],
+	}, {
+		field: 'url_to',
+		compareType: 'contains',
+		value: ['.'],
+	}]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `searchType` | `domain \| domain_with_subdomains \| url \| part_url` | Yes | Search modes for analysis * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) * **url** - the specific URL (`site.com/path/`) * **part_url** - URL starts with (`site.com/path/*`) |
+| `sort` | `lastupdate \| url_from \| url_to \| platform_type \| threat_type` | No | Sorting by field * **url_from** - the URL of the malicious domain * **url_to** - target URL * **platform_type** - the platform for which the site is a threat * **threat_type** - a type of vulnerability * **lastupdate** - link detection date |
+| `order` | `asc \| desc` | No | Sorting order |
+| `linkPerDomain` | `number` | No | — |
+| `complexFilter` | `object[]` | No | Data filtering using complex conditions. The first-level array represents "OR" conditions, and nested arrays represent "AND" conditions. |
+| `page` | `number` | No | A page number (number value) |
+| `size` | `number` | No | A number of results (number value) |
+
+<AccordionGroup>
+<Accordion title="complexFilter full type">
+
+```text
+{
+  field?: lastupdate | url_from | url_to | platform_type | threat_type,
+  compareType?: gt | lt | gte | lte | eq | neq | between | contains | notContains | startsWith | endsWith,
+  value?: (number | string)[]
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain?: any | null,
+  link_from?: any | null,
+  link_to?: any | null,
+  platform_type?: any[] | null,
+  threat_type?: any[] | null,
+  lastupdate?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  page?: any | null,
+  count?: any | null,
+  total?: any | null,
+  sort?: any | null,
+  order?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listThreats
+
+`backlinks.listThreats`
+
+The `SerpstatBacklinksProcedure.getThreats` method returns a list of malicious domains referring to the analyzed domain and information on them. The data set is similar to the [Malicious sites report](https://serpstat.com/backlinks/malicious-domains/?search_type=subdomains&type=domains). &gt; **Credits**: This method charges 1 API credit per result returned. The total credits consumed equals the number of items in the `data` section of the response. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. Use case: 1. With the `SerpstatBacklinksProcedure.getThreats` method, find out what malicious websites are referring to your site and remove these backlinks.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.listThreats({
+	query: 'kinopoisk.ru',
+	searchType: 'domain',
+	sort: 'lastupdate',
+	order: 'desc',
+	page: 1,
+	size: 2,
+	linkPerDomain: 1,
+	complexFilter: [[{
+		field: 'domain_link',
+		compareType: 'contains',
+		value: ['.com'],
+	}, {
+		field: 'links_count',
+		compareType: 'gte',
+		value: [1],
+	}, {
+		field: 'platform_type',
+		compareType: 'contains',
+		value: ['1'],
+	}]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `searchType` | `domain \| domain_with_subdomains \| url \| part_url` | Yes | Search modes for analysis * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) * **url** - the specific URL (`site.com/path/`) * **part_url** - URL starts with (`site.com/path/*`) |
+| `sort` | `lastupdate \| domain_link \| links_count \| platform_type \| threat_type` | No | Sorting by field * **domain_link** - number of links to the domain * **links_count** - the number of links from the domain * **platform_type** - the platform for which the site is a threat * **threat_type** - a type of vulnerability, possible values * **lastupdate** - link detection date |
+| `order` | `asc \| desc` | No | Sorting order |
+| `complexFilter` | `object[]` | No | Data filtering using complex conditions. The first-level array represents "OR" conditions, and nested arrays represent "AND" conditions. |
+| `page` | `number` | No | A page number (number value) |
+| `size` | `number` | No | A number of results (number value) |
+| `linkPerDomain` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="complexFilter full type">
+
+```text
+{
+  field?: lastupdate | domain_link | links_count | platform_type | threat_type,
+  compareType?: gt | lt | gte | lte | eq | neq | between | contains | notContains | startsWith | endsWith,
+  value?: (number | string)[]
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain?: any | null,
+  domain_link?: any | null,
+  links_count?: any | null,
+  platform_type?: any[] | null,
+  threat_type?: any[] | null,
+  lastupdate?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  page?: any | null,
+  count?: any | null,
+  total?: any | null,
+  sort?: any | null,
+  order?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopPages
+
+`backlinks.listTopPages`
+
+The `SerpstatBacklinksProcedure.getTopPages` method gives you a list of leading pages of the analyzed site by the number of backlinks with referring pages, domains and IPs. The data set is similar to the [Top pages report](https://serpstat.com/backlinks/toppages/). &gt; **Credits**: This method charges 1 API credit per result returned. The total credits consumed equals the number of items in the `data` section of the response. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. Use case: 1. With the `SerpstatBacklinksProcedure.getTopPages` method, check how many backlinks have different pages of the site to analyze it and optimize future promotion.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.backlinks.listTopPages({
+	query: 'serpstat.com',
+	searchType: 'domain_with_subdomains',
+	page: 1,
+	size: 2,
+	sort: 'ips',
+	order: 'desc',
+	complexFilter: [[{
+		field: 'url_to',
+		compareType: 'contains',
+		value: ['serpstat'],
+	}, {
+		field: 'count',
+		compareType: 'gte',
+		value: [1],
+	}, {
+		field: 'ips',
+		compareType: 'gte',
+		value: [1],
+	}, {
+		field: 'domains',
+		compareType: 'gte',
+		value: [1],
+	}, { additional_filters: 'no_subdomains' }]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The domain name of the analyzed site |
+| `searchType` | `domain \| domain_with_subdomains \| url \| part_url` | Yes | Search modes for analysis * **domain** - only domain (`site.com`) * **domain_with_subdomains** - domain with subdomains (`subdomain.site.com`) * **url** - the specific URL (`site.com/path/`) * **part_url** - URL starts with (`site.com/path/*`) |
+| `sort` | `ips \| count \| domains \| url_to \| lastupdate` | No | Sorting by field * **ips** - the number of the referring IP addresses * **count** - the number of results in the given answer * **domains** - number of domains * **url_to** - the landing page * **lastupdate** - link detection date |
+| `order` | `asc \| desc` | No | Sorting order |
+| `complexFilter` | `object[]` | No | Data filtering using complex conditions. The first-level array represents "OR" conditions, and nested arrays represent "AND" conditions. |
+| `page` | `number` | No | A page number |
+| `size` | `number` | No | A number of results |
+
+<AccordionGroup>
+<Accordion title="complexFilter full type">
+
+```text
+(
+  {
+    field: lastupdate | ips | count | domains | url_to,
+    compareType: gt | lt | gte | lte | eq | neq | between | contains | notContains | startsWith | endsWith,
+    value: (number | string)[]
+  } | {
+    additional_filters: no_subdomains
+  }
+)[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: any | null,
+  ref_pages?: any | null,
+  ref_domains?: any | null,
+  ips?: any | null,
+  urlTo?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  page?: any | null,
+  count?: any | null,
+  total?: any | null,
+  sort?: any | null,
+  order?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -224,6 +224,25 @@ export const appendOrUpdateRow: GoogleSheetsEndpoints['sheetsAppendOrUpdateRow']
 		}
 	};
 
+async function tabNames(
+	ctx: Parameters<GoogleSheetsEndpoints['sheetsGetRows']>[0],
+	spreadsheetId: string,
+): Promise<string[] | undefined> {
+	try {
+		const { sheets } = await makeAuthenticatedSheetsRequest<{
+			sheets?: { properties?: { title?: string } }[];
+		}>(`/spreadsheets/${spreadsheetId}`, ctx, {
+			method: 'GET',
+			query: { fields: 'sheets.properties.title' },
+		});
+		return sheets
+			?.map((s) => s.properties?.title)
+			.filter((t): t is string => Boolean(t));
+	} catch {
+		return undefined;
+	}
+}
+
 export const getRows: GoogleSheetsEndpoints['sheetsGetRows'] = async (
 	ctx,
 	input,
@@ -270,7 +289,10 @@ export const getRows: GoogleSheetsEndpoints['sheetsGetRows'] = async (
 		{ ...input },
 		'completed',
 	);
-	return result;
+	// With no tab or range named only one tab was read; the names tell the caller there are others.
+	if (input.sheetName || input.range) return result;
+	const sheetNames = await tabNames(ctx, input.spreadsheetId);
+	return sheetNames ? { ...result, sheetNames } : result;
 };
 
 export const updateRow: GoogleSheetsEndpoints['sheetsUpdateRow'] = async (

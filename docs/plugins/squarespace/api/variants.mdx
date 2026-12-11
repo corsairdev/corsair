@@ -1,0 +1,496 @@
+---
+title: "Squarespace API: Variants"
+sidebarTitle: "Variants"
+description: "Squarespace API reference for Variants: 4 `squarespace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Squarespace API reference](/plugins/squarespace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## associateImage
+
+`variants.associateImage`
+
+Associate variant image. Squarespace POST /v2/commerce/products/&#123;productId&#125;/variants/&#123;variantId&#125;/image.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.variants.associateImage({
+	productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d',
+	variantId: '61b3fd97-d478-5efc-bb2c-25401ce3d58f',
+	imageId: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `variantId` | `string` | Yes | — |
+| `imageId` | `object` | Yes | Optional; HTTPS URL to receive webhook notifications. |
+
+<AccordionGroup>
+<Accordion title="imageId full type">
+
+```text
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`variants.create`
+
+Create product variant. Squarespace POST /v2/commerce/products/&#123;productId&#125;/variants.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.variants.create({
+	productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d',
+	pricing: {},
+	sku: 'TOTE-1042',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `attributes` | `Record<string, string>` | No | Specifies attribute-value pairs for the variant. 100 char limit per key and per value with no more than six key-value pairs. Supported for PHYSICAL products only. |
+| `gtin` | `string` | No | Global Trade Item Number (GTIN). Optional. Must be 8, 12, 13, or 14 numeric digits. Whitespace, hyphens, and underscores are stripped before validation. Supported for PHYSICAL products only. |
+| `mpn` | `string` | No | Manufacturer Part Number (MPN). Optional. Must be alphanumeric and 70 characters or fewer. Whitespace, hyphens, and underscores are stripped before validation. Supported for PHYSICAL products only. |
+| `pricing` | `object` | Yes | Present for DIGITAL products only. Digital products don't have variants, so pricing is at the product level. |
+| `shippingMeasurements` | `object` | No | Measurements of the variant when it's shipped. Present for PHYSICAL products only. |
+| `sku` | `string` | Yes | Merchant-defined code that identifies the product variant. Value must be unique among variants. Leading and trailing whitespace is removed. |
+| `stock` | `object` | No | Available stock for the variant. Present for PHYSICAL products only. |
+
+<AccordionGroup>
+<Accordion title="pricing full type">
+
+```text
+{
+  basePrice?: {
+    currency?: string,
+    value?: number
+  },
+  onSale?: boolean,
+  salePrice?: {
+    currency?: string,
+    value?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shippingMeasurements full type">
+
+```text
+{
+  dimensions?: {
+    height?: number,
+    length?: number,
+    unit?: CENTIMETER | INCH,
+    width?: number
+  },
+  weight?: {
+    unit?: KILOGRAM | POUND,
+    value?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="stock full type">
+
+```text
+{
+  quantity?: number,
+  unlimited?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attributes?: Record<string, string> | null,
+  gtin?: string | null,
+  id?: string | null,
+  image?: {
+    altText?: string | null,
+    availableFormats?: string[] | null,
+    id?: string | null,
+    orderIndex?: number | null,
+    originalSize?: {
+    } | null,
+    url?: string | null
+  } | null,
+  mpn?: string | null,
+  pricing?: {
+    basePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    onSale?: boolean | null,
+    salePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  shippingMeasurements?: {
+    dimensions?: {
+      height?: number | null,
+      length?: number | null,
+      unit?: string | null,
+      width?: number | null
+    } | null,
+    weight?: {
+      unit?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  sku?: string | null,
+  stock?: {
+    quantity?: number | null,
+    unlimited?: boolean | null
+  } | null
+} | {
+  id?: string | null,
+  image?: {
+    altText?: string | null,
+    availableFormats?: string[] | null,
+    id?: string | null,
+    orderIndex?: number | null,
+    originalSize?: {
+    } | null,
+    url?: string | null
+  } | null,
+  pricing?: {
+    basePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  sku?: string | null
+} | {
+  attributes?: Record<string, string> | null,
+  id?: string | null,
+  image?: {
+    altText?: string | null,
+    availableFormats?: string[] | null,
+    id?: string | null,
+    orderIndex?: number | null,
+    originalSize?: {
+    } | null,
+    url?: string | null
+  } | null,
+  pricing?: {
+    basePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    onSale?: boolean | null,
+    salePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  sku?: string | null,
+  stock?: {
+    quantity?: number | null,
+    unlimited?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`variants.delete`
+
+Delete one product variant. Squarespace DELETE /v2/commerce/products/&#123;productId&#125;/variants/&#123;variantId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.squarespace.api.variants.delete({ productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d', variantId: '61b3fd97-d478-5efc-bb2c-25401ce3d58f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `variantId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Squarespace accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`variants.update`
+
+Update product variant. Squarespace POST /v2/commerce/products/&#123;productId&#125;/variants/&#123;variantId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.squarespace.api.variants.update({ productId: '18bd84f4-afaa-5c78-808e-244a0d037d9d', variantId: '61b3fd97-d478-5efc-bb2c-25401ce3d58f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `variantId` | `string` | Yes | — |
+| `attributes` | `object` | No | Specifies attribute-value pairs for the variant. Supported for PHYSICAL products only. |
+| `gtin` | `object` | No | Optional; HTTPS URL to receive webhook notifications. |
+| `mpn` | `object` | No | Optional; HTTPS URL to receive webhook notifications. |
+| `pricing` | `object` | No | Pricing data for the product. |
+| `shippingMeasurements` | `object` | No | Measurements of the variant when it's shipped. Supported for PHYSICAL products only. |
+| `sku` | `object` | No | Optional; HTTPS URL to receive webhook notifications. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  present?: boolean,
+  value?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="gtin full type">
+
+```text
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="mpn full type">
+
+```text
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  present?: boolean,
+  value?: {
+    basePrice?: {
+      present?: boolean,
+      value?: {
+        currency?: string,
+        value?: number
+      }
+    },
+    onSale?: {
+      present?: boolean,
+      value?: boolean
+    },
+    salePrice?: {
+      present?: boolean,
+      value?: {
+        currency?: string,
+        value?: number
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shippingMeasurements full type">
+
+```text
+{
+  present?: boolean,
+  value?: {
+    dimensions?: {
+      present?: boolean,
+      value?: {
+        height?: number,
+        length?: number,
+        unit?: CENTIMETER | INCH,
+        width?: number
+      }
+    },
+    weight?: {
+      present?: boolean,
+      value?: {
+        unit?: KILOGRAM | POUND,
+        value?: number
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sku full type">
+
+```text
+{
+  present?: boolean,
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attributes?: Record<string, string> | null,
+  gtin?: string | null,
+  id?: string | null,
+  image?: {
+    altText?: string | null,
+    availableFormats?: string[] | null,
+    id?: string | null,
+    orderIndex?: number | null,
+    originalSize?: {
+    } | null,
+    url?: string | null
+  } | null,
+  mpn?: string | null,
+  pricing?: {
+    basePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    onSale?: boolean | null,
+    salePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  shippingMeasurements?: {
+    dimensions?: {
+      height?: number | null,
+      length?: number | null,
+      unit?: string | null,
+      width?: number | null
+    } | null,
+    weight?: {
+      unit?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  sku?: string | null,
+  stock?: {
+    quantity?: number | null,
+    unlimited?: boolean | null
+  } | null
+} | {
+  id?: string | null,
+  image?: {
+    altText?: string | null,
+    availableFormats?: string[] | null,
+    id?: string | null,
+    orderIndex?: number | null,
+    originalSize?: {
+    } | null,
+    url?: string | null
+  } | null,
+  pricing?: {
+    basePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  sku?: string | null
+} | {
+  attributes?: Record<string, string> | null,
+  id?: string | null,
+  image?: {
+    altText?: string | null,
+    availableFormats?: string[] | null,
+    id?: string | null,
+    orderIndex?: number | null,
+    originalSize?: {
+    } | null,
+    url?: string | null
+  } | null,
+  pricing?: {
+    basePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    onSale?: boolean | null,
+    salePrice?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  } | null,
+  sku?: string | null,
+  stock?: {
+    quantity?: number | null,
+    unlimited?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

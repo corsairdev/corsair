@@ -1,0 +1,218 @@
+---
+title: "PingOne API: Activities"
+sidebarTitle: "Activities"
+description: "PingOne API reference for Activities: 5 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`activities.get`
+
+You can get data for one audit activity by specifying the audit activity ID. This call returns information associated with the specified audit activity. Needs the PingOne permission `audit_reporting:read:activity`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.activities.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', activityID: 'f1e2fb00-dff4-54f5-aad4-8901668f7ac0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `activityID` | `string` | Yes | The ID of the activity. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`activities.list`
+
+You can get all audit activity events for a selected environment. This call accepts SCIM filtering expressions to fine-tune the response. The filtering expression designates a time period between "2018-08-20" and "2018-08-22". If the activity event is initiated by an administrator on other administrators, this will be indicated in the response by the `adminIdentityEvent` tag value. Needs the PingOne permission `audit_reporting:read:activity`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.activities.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Adding a paging value to limit the number of resources displayed per page |
+| `filter` | `string` | No | — |
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` (or `_links.prev`) href of the previous page. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## listResources
+
+`activities.listResources`
+
+You can get all audit activity resources for a selected environment. This call accepts SCIM filtering expressions to fine-tune the response. Note: By default, this endpoint only returns the most recent 14 days of events. To access data older than 14 days, the Restore activities operation must be executed first. The filtering expression limits the results to resources where the `resourceType` is equal to `"POPULATION"`. The limit parameter specifies a maximum of 200 items are returned in the response. Needs the PingOne permission `audit_reporting:read:activity`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.activities.listResources({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', filter: 'resourceType eq "POPULATION"', limit: '200' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `filter` | `string` | No | — |
+| `limit` | `string` | No | — |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` (or `_links.prev`) href of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  environment?: {
+    href?: string | null
+  } | null,
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  resources?: {
+    id?: string | null,
+    environmentId?: string | null,
+    name?: string | null,
+    type?: string | null,
+    recordedAt?: string | null,
+    deleted?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`activities.restore`
+
+Restores activity data for the specified environment. Use this request to initiate data retrieval from cold storage, making it available for reading using the Read activity resources endpoint. See the Audit section in the PingOne Admin guide for more information on activities retrieval. Needs the PingOne permission `audit_reporting:read:activity`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.activities.restore({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', minTimestamp: '2025-09-01T00:00:00.000Z', maxTimestamp: '2025-09-17T00:09:59.999Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `minTimestamp` | `string` | Yes | — |
+| `maxTimestamp` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `minTimestamp` | `string \| null` | No | — |
+| `maxTimestamp` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`activities.search`
+
+You can use a `POST` request to get filtered audit activity events for a selected environment while removing sensitive or personal filtering information from the request URL. Needs the PingOne permission `audit_reporting:read:activity`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.activities.search({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', filter: 'recordedat gt "2026-11-01T00:00:00Z" AND recordedat lt "2026-11-30T00:00:00Z" AND actors.user.name eq "Bill"' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `filter` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+

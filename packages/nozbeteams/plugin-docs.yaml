@@ -1,0 +1,203 @@
+displayName: Nozbe Teams
+description: Manage Nozbe Teams projects, tasks, comments, reminders, tags, access, team members, and businesses through the v1 REST API.
+domain: nozbe.com
+recommendedAuth: api_key
+overviewNote: |
+  Create an API token in Nozbe Teams Settings → API tokens. Send it exactly as `Authorization: apikey <API_token>`; tokens can be scoped to one space or made global. This plugin uses the official v1 host `https://api4.nozbe.com/v1/api` and requires an API token for every operation.
+
+  Paginated collection operations support `limit` (1–10,000; provider default 100), `offset` (0 or greater; provider default 0), `sortBy` (comma-separated field names with optional leading `-` for descending order), and `fields` (comma-separated field names). The plugin forwards only query parameters published for each route. No rate limit or credit schedule is published in the OpenAPI document. HTTP 429 responses retain the shared transport's `Retry-After` handling; provider error-body contents are not surfaced to avoid returning request data or personal information.
+
+  Several PUT operations document only a generic JSON object and publish no field list. For those routes the plugin accepts a JSON object without inventing fields. Nozbe's attachment-content download and upload routes are excluded because their success response media/body contracts are absent; webhooks are not part of this API reference. CSV import is included using the documented `tasks` and `projects` multipart fields.
+references:
+  - title: Nozbe Teams API v1 reference
+    url: https://api4.nozbe.com/v1/api
+  - title: Nozbe Teams OpenAPI document
+    url: https://api4.nozbe.com/v1/api/openapi.yaml
+  - title: REST API and API token setup
+    url: https://nozbe.help/advancedfeatures/api
+apiNotes:
+  teams.update.put: The OpenAPI document defines only an unrestricted JSON object for this body and documents no writable field names.
+  projects.update.put: The OpenAPI document defines only an unrestricted JSON object for this body and documents no writable field names.
+  comments.update.put: The OpenAPI document defines only an unrestricted JSON object for this body and documents no writable field names.
+  projectAccesses.update.put: The OpenAPI document defines only an unrestricted JSON object for this body and documents no writable field names.
+  projectSections.update.put: The OpenAPI document defines only an unrestricted JSON object for this body and documents no writable field names.
+  tags.update.put: The OpenAPI document defines only an unrestricted JSON object for this body and documents no writable field names.
+  projectGroups.update.put: The OpenAPI document defines only an unrestricted JSON object for this body and documents no writable field names.
+  teamMembers.update.put: The OpenAPI document defines only an unrestricted JSON object for this body and documents no writable field names.
+  users.update.put: The OpenAPI document defines only an unrestricted JSON object for this body and documents no writable field names.
+  businessMembers.update.put: The OpenAPI document defines only an unrestricted JSON object for this body and documents no writable field names.
+  tasks.list.get: |
+    The Nozbe API PDF's GET /tasks example uses the literal filters `ended_at=null` and `priority_position[ne]=null`; keep the bracketed query key unchanged. The OpenAPI `project_id` schema permits `task_me` as a query selector; path IDs remain 16-character IDs.
+  csv.import.post: |
+    The provider documents optional `tasks` and `projects` CSV file fields. The plugin does not invent an exactly-one-field constraint that is absent from the schema, and Nozbe publishes no CSV size limit. Corsair applies a local 25 MiB safety cap to URL, base64, data-URL, and Blob inputs. In the task example, replace the sample project ID with the target project's ID before importing.
+examples:
+  read:
+    path: attachments.getById.get
+    title: Get attachment metadata
+    args:
+      commentId: '0123456789ABCDEF'
+      fileId: 'FEDCBA9876543210'
+  write:
+    path: attachments.create.post
+    title: Create attachment metadata
+    args:
+      commentId: '0123456789ABCDEF'
+      body:
+        name: agenda.pdf
+apiExamples:
+  teams.list.get:
+    call: "{ query: { limit: 25, offset: 0 } }"
+  teams.getById.get:
+    call: "{ id: '0123456789ABCDEF', query: { fields: 'name' } }"
+  teams.update.put:
+    call: "{ id: '0123456789ABCDEF', body: {} }"
+  projects.list.get:
+    call: "{ query: { limit: 25, offset: 0, team_id: '0123456789ABCDEF' } }"
+  projects.create.post:
+    call: "{ body: { name: 'Planning', team_id: '0123456789ABCDEF', is_open: true } }"
+  projects.getById.get:
+    call: "{ id: '0123456789ABCDEF' }"
+  projects.update.put:
+    call: "{ id: '0123456789ABCDEF', body: {} }"
+  projects.delete.delete:
+    call: "{ id: '0123456789ABCDEF' }"
+  projects.fromTemplate.post:
+    call: "{ id: '0123456789ABCDEF', body: {} }"
+  tasks.pollNew.get:
+    call: "{ query: { project_id: '0123456789ABCDEF' } }"
+  tasks.pollUpdated.get:
+    call: "{ query: { project_id: '0123456789ABCDEF' } }"
+  tasks.list.get:
+    call: "{ query: { limit: 25, offset: 0, project_id: '0123456789ABCDEF' } }"
+  tasks.create.post:
+    call: "{ body: { name: 'Prepare agenda' } }"
+  tasks.getById.get:
+    call: "{ id: '0123456789ABCDEF' }"
+  tasks.update.put:
+    call: "{ id: '0123456789ABCDEF', body: { name: 'Prepare agenda' } }"
+  tasks.delete.delete:
+    call: "{ id: '0123456789ABCDEF' }"
+  taskEvents.list.get:
+    call: "{ query: { task_id: '0123456789ABCDEF', limit: 25 } }"
+  taskEvents.getById.get:
+    call: "{ id: '0123456789ABCDEF' }"
+  comments.list.get:
+    call: "{ query: { task_id: '0123456789ABCDEF', limit: 25 } }"
+  comments.create.post:
+    call: "{ body: { body: 'Agenda is ready', task_id: '0123456789ABCDEF' } }"
+  comments.getById.get:
+    call: "{ id: '0123456789ABCDEF' }"
+  comments.update.put:
+    call: "{ id: '0123456789ABCDEF', body: {} }"
+  comments.delete.delete:
+    call: "{ id: '0123456789ABCDEF' }"
+  attachments.getById.get:
+    call: "{ commentId: '0123456789ABCDEF', fileId: 'FEDCBA9876543210' }"
+  attachments.delete.delete:
+    call: "{ commentId: '0123456789ABCDEF', fileId: 'FEDCBA9876543210' }"
+  attachments.list.get:
+    call: "{ commentId: '0123456789ABCDEF' }"
+  attachments.create.post:
+    call: "{ commentId: '0123456789ABCDEF', body: { name: 'agenda.pdf' } }"
+  reminders.list.get:
+    call: "{ query: { limit: 25 } }"
+  reminders.create.post:
+    call: "{ body: { task_id: '0123456789ABCDEF', remind_at: 1700000000, is_relative: false, is_all_day: false } }"
+  reminders.getById.get:
+    call: "{ id: '0123456789ABCDEF' }"
+  reminders.delete.delete:
+    call: "{ id: '0123456789ABCDEF' }"
+  taskRecurrences.list.get:
+    call: "{ query: { limit: 25 } }"
+  taskRecurrences.create.post:
+    call: "{ body: { pattern: 'FREQ=WEEKLY' } }"
+  taskRecurrences.getById.get:
+    call: "{ id: '0123456789ABCDEF' }"
+  taskRecurrences.update.put:
+    call: "{ id: '0123456789ABCDEF', body: { pattern: 'FREQ=WEEKLY' } }"
+  taskRecurrences.delete.delete:
+    call: "{ id: '0123456789ABCDEF' }"
+  projectAccesses.list.get:
+    call: "{ query: { limit: 25 } }"
+  projectAccesses.create.post:
+    call: "{ body: { project_id: '0123456789ABCDEF', member_id: 'FEDCBA9876543210', is_manager: false } }"
+  projectAccesses.getById.get:
+    call: "{ id: '0123456789ABCDEF' }"
+  projectAccesses.update.put:
+    call: "{ id: '0123456789ABCDEF', body: {} }"
+  projectAccesses.delete.delete:
+    call: "{ id: '0123456789ABCDEF' }"
+  projectSections.list.get:
+    call: "{ query: { project_id: '0123456789ABCDEF' } }"
+  projectSections.create.post:
+    call: "{ body: { project_id: '0123456789ABCDEF', name: 'Next up' } }"
+  projectSections.getById.get:
+    call: "{ id: '0123456789ABCDEF' }"
+  projectSections.update.put:
+    call: "{ id: '0123456789ABCDEF', body: {} }"
+  projectSections.delete.delete:
+    call: "{ id: '0123456789ABCDEF' }"
+  tags.list.get:
+    call: "{ query: { name: 'Planning', limit: 25 } }"
+  tags.create.post:
+    call: "{ body: { name: 'Planning' } }"
+  tags.getById.get:
+    call: "{ id: '0123456789ABCDEF' }"
+  tags.update.put:
+    call: "{ id: '0123456789ABCDEF', body: {} }"
+  tagAssignments.list.get:
+    call: "{ query: { tag_id: '0123456789ABCDEF', limit: 25 } }"
+  tagAssignments.create.post:
+    call: "{ body: { tag_id: '0123456789ABCDEF', task_id: 'FEDCBA9876543210' } }"
+  tagAssignments.getById.get:
+    call: "{ id: '0123456789ABCDEF' }"
+  tagAssignments.delete.delete:
+    call: "{ id: '0123456789ABCDEF' }"
+  projectGroups.list.get:
+    call: "{ query: { team_id: '0123456789ABCDEF', limit: 25 } }"
+  projectGroups.create.post:
+    call: "{ body: { team_id: '0123456789ABCDEF', name: 'Roadmap', is_private: false } }"
+  projectGroups.getById.get:
+    call: "{ id: '0123456789ABCDEF' }"
+  projectGroups.update.put:
+    call: "{ id: '0123456789ABCDEF', body: {} }"
+  projectGroups.delete.delete:
+    call: "{ id: '0123456789ABCDEF' }"
+  groupAssignments.list.get:
+    call: "{ query: { group_id: '0123456789ABCDEF', group_type: 'project', limit: 25 } }"
+  groupAssignments.create.post:
+    call: "{ body: { object_id: '0123456789ABCDEF', group_id: 'FEDCBA9876543210', group_type: 'project' } }"
+  groupAssignments.getById.get:
+    call: "{ id: '0123456789ABCDEF' }"
+  groupAssignments.delete.delete:
+    call: "{ id: '0123456789ABCDEF' }"
+  teamMembers.list.get:
+    call: "{ query: { limit: 25 } }"
+  teamMembers.create.post:
+    call: "{ body: { team_id: '0123456789ABCDEF', user_id: 'FEDCBA9876543210', role: 'member', status: 'active' } }"
+  teamMembers.getById.get:
+    call: "{ id: '0123456789ABCDEF' }"
+  teamMembers.update.put:
+    call: "{ id: '0123456789ABCDEF', body: {} }"
+  teamMembers.delete.delete:
+    call: "{ id: '0123456789ABCDEF' }"
+  users.list.get:
+    call: "{ query: { limit: 25 } }"
+  users.create.post:
+    call: "{ body: { name: 'Alex', color: 'avatarColor1', is_placeholder: false } }"
+  users.getById.get:
+    call: "{ id: '0123456789ABCDEF' }"
+  users.update.put:
+    call: "{ id: '0123456789ABCDEF', body: {} }"
+  csv.import.post:
+    call: "{ tasks: { base64: 'bmFtZSxwcm9qZWN0X2lkClByZXBhcmUgYWdlbmRhLDAxMjM0NTY3ODlBQkNERUYK' } }"
+  businesses.list.get:
+    call: "{ query: { limit: 25 } }"
+  businesses.getById.get:
+    call: "{ id: '0123456789ABCDEF' }"
+  businessMembers.list.get:
+    call: "{ query: { limit: 25 } }"
+  businessMembers.getById.get:
+    call: "{ id: '0123456789ABCDEF' }"
+  businessMembers.update.put:
+    call: "{ id: '0123456789ABCDEF', body: {} }"

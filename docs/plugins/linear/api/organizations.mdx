@@ -1,0 +1,459 @@
+---
+title: "Linear API: Organizations"
+sidebarTitle: "Organizations"
+description: "Linear API reference for Organizations: 5 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exists
+
+`organizations.exists`
+
+Checks whether a workspace with the given URL key exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.organizations.exists({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urlKey` | `string` | Yes | The URL key of the workspace to check. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean \| null` | No | Whether the organization exists. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## get
+
+`organizations.get`
+
+Returns the workspace associated with the credentials used for this request. Its ID and URL key identify the workspace, and its fields expose shared settings and resources.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.organizations.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aiDiscussionSummariesEnabled` | `boolean \| null` | No | Whether the workspace has enabled AI discussion summaries for issues. |
+| `aiThreadSummariesEnabled` | `boolean \| null` | No | Whether the workspace has enabled resolved thread AI summaries. |
+| `allowedFileUploadContentTypes` | `string[] \| null` | No | Allowed file MIME types or patterns, such as application/pdf or text/*. Null means no workspace-specific restriction. |
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `authSettings` | `any \| null` | No | Authentication settings, including allowed providers, administrator bypass rules, and workspace visibility during signup. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `createdIssueCount` | `number \| null` | No | Approximate total number of issues created in the workspace, including archived ones. This count is cached and may not reflect the exact real-time count. |
+| `customerCount` | `number \| null` | No | The number of active (non-archived) customers tracked in the workspace. |
+| `customersConfiguration` | `any \| null` | No | Configuration settings for the Customers feature, including revenue currency and other customer tracking preferences. |
+| `customersEnabled` | `boolean \| null` | No | Whether the Customers feature is enabled and accessible for the workspace based on the current plan. |
+| `defaultFeedSummarySchedule` | `string \| null` | No | Default schedule for how often feed summaries are generated. |
+| `defaultHomeView` | `string \| null` | No | The default home view for members of the workspace who have not chosen their own default. |
+| `defaultHomeViewTargetId` | `string \| null` | No | The id of the specific initiative, project, view, dashboard, or page tab used as the default home view. The type of entity is given by defaultHomeView. |
+| `deletionRequestedAt` | `string \| null` | No | The time at which deletion of the workspace was requested. Null if no deletion has been requested. |
+| `feedEnabled` | `boolean \| null` | No | Whether the activity feed feature is enabled for the workspace. |
+| `fiscalYearStartMonth` | `number \| null` | No | The zero-indexed month at which the fiscal year starts (0 = January, 11 = December). Defaults to 0 (January). |
+| `gitBranchFormat` | `string \| null` | No | The template format for Git branch names created from issues. Supports template variables like &#123;issueIdentifier&#125; and &#123;issueTitle&#125;. If null, the default formatting will be used. To get an issue's branch name, read the issue's branchName field instead of rendering this format. |
+| `gitLinkbackDescriptionsEnabled` | `boolean \| null` | No | Whether issue descriptions should be included in the Git integration linkback messages posted to pull requests. |
+| `gitLinkbackMessagesEnabled` | `boolean \| null` | No | Whether the Git integration linkback messages should be posted as comments on pull requests in private repositories. |
+| `gitPublicLinkbackMessagesEnabled` | `boolean \| null` | No | Whether the Git integration linkback messages should be posted as comments on pull requests in public repositories. |
+| `hipaaComplianceEnabled` | `boolean \| null` | No | Whether HIPAA compliance is enabled for the workspace. When enabled, certain data processing features are restricted to meet compliance requirements. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `initiativeUpdateReminderFrequencyInWeeks` | `number \| null` | No | The workspace default interval between initiative update reminders, in weeks. Initiatives can override the schedule. Null disables the workspace default; accepted values range from 0 to 8. |
+| `initiativeUpdateRemindersDay` | `string \| null` | No | The day of the week on which initiative update reminders are sent. |
+| `initiativeUpdateRemindersHour` | `number \| null` | No | The hour of the day (0-23) at which initiative update reminders are sent. |
+| `logoUrl` | `string \| null` | No | The URL of the workspace's logo image. Null if no logo has been uploaded. |
+| `name` | `string \| null` | No | The workspace's name. |
+| `periodUploadVolume` | `number \| null` | No | Rolling 30-day total file upload volume for the workspace, measured in megabytes. Used for enforcing upload quotas. |
+| `previousUrlKeys` | `string[] \| null` | No | Previously used URL keys for the workspace. The last 3 are kept and automatically redirected to the current URL key. |
+| `projectStatuses` | `object[] \| null` | No | The workspace's available project statuses, which define the lifecycle stages for projects. |
+| `projectUpdateReminderFrequencyInWeeks` | `number \| null` | No | The workspace default interval between project update reminders, in weeks. Projects can override the schedule. Null disables the workspace default; accepted values range from 0 to 8. |
+| `projectUpdateRemindersDay` | `string \| null` | No | The day of the week on which project update reminders are sent. |
+| `projectUpdateRemindersHour` | `number \| null` | No | The hour of the day (0-23) at which project update reminders are sent. |
+| `pullRequestIssueMode` | `string \| null` | No | How Linear suggests and links issues for pull requests that have none linked: 'off', 'suggest', or 'autoOnMerge'. |
+| `pullRequestTourEnabled` | `boolean \| null` | No | Whether the workspace generates AI Pull Request guides for new pull requests. |
+| `releaseChannel` | `string \| null` | No | The feature release channel the workspace belongs to, which controls access to pre-release features. |
+| `releasesEnabled` | `boolean \| null` | No | Whether release management is enabled for the workspace. |
+| `roadmapEnabled` | `boolean \| null` | No | Whether initiatives are enabled for the workspace. This field retains its legacy roadmap name; new integrations should use the initiative APIs. |
+| `samlEnabled` | `boolean \| null` | No | Whether SAML-based single sign-on authentication is enabled for the workspace. |
+| `scimEnabled` | `boolean \| null` | No | Whether SCIM provisioning is enabled for the workspace, allowing automated user and team management from an identity provider. |
+| `securitySettings` | `any \| null` | No | Security settings for the workspace, including role-based restrictions for invitations, team creation, label management, and other sensitive operations. |
+| `slackProjectChannelIntegration` | `object \| null` | No | The Slack integration used for auto-creating project channels. |
+| `slackProjectChannelPrefix` | `string \| null` | No | The prefix used for auto-created Slack project channels. |
+| `subscription` | `object \| null` | No | The workspace’s active billing subscription. Null if it has no active paid subscription. |
+| `suggestedBranchNameEnabled` | `boolean \| null` | No | Whether the default prompt for copying an issue or opening it in a coding tool includes a suggested Git branch name. |
+| `themeSettings` | `any \| null` | No | [ALPHA] Theme settings for the workspace. |
+| `trialEndsAt` | `string \| null` | No | The time at which the current plan trial will end. Null if the workspace is not in a trial period. |
+| `trialStartsAt` | `string \| null` | No | The time at which the current plan trial started. Null if the workspace is not in a trial period. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+| `urlKey` | `string \| null` | No | The workspace's unique URL key, used in URLs to identify the workspace. |
+| `userCount` | `number \| null` | No | The number of active (non-deactivated) users in the workspace. |
+
+<AccordionGroup>
+<Accordion title="projectStatuses full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="slackProjectChannelIntegration full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## quotas
+
+`organizations.quotas`
+
+Public resource quotas for the authenticated workspace. These are not subscription limits. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.organizations.quotas({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `filter` | `object \| null` | No | Limits the returned quotas by key or scope. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  and?: Record<string, any>[] | null,
+  key?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  or?: Record<string, any>[] | null,
+  scope?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  description?: string | null,
+  id?: string | null,
+  key?: string | null,
+  limit?: number | null,
+  name?: string | null,
+  scope?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startTrialForPlan
+
+`organizations.startTrialForPlan`
+
+Starts a trial for the workspace on the specified plan type. The workspace must not already be on a paid plan or in an active trial.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linear.api.organizations.startTrialForPlan({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Plan details for trial |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  planType: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## update
+
+`organizations.update`
+
+Updates the workspace associated with your credentials. Omitted fields keep their current values. Most changes require workspace-settings permission; project and initiative reminder schedules require schedule-management permission. Some settings also depend on the workspace’s plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.organizations.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | A partial workspace object to update the workspace with. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  aiDiscussionSummariesEnabled?: boolean | null,
+  aiThreadSummariesEnabled?: boolean | null,
+  allowedFileUploadContentTypes?: string[] | null,
+  authSettings?: {
+    allowedAuthServices?: string[] | null,
+    disableAuthServiceBypass?: boolean | null,
+    hideNonPrimaryOrganizations?: boolean | null
+  } | null,
+  defaultFeedSummarySchedule?: daily | never | weekly | null,
+  defaultHomeView?: string | null,
+  defaultHomeViewTargetId?: string | null,
+  feedEnabled?: boolean | null,
+  fiscalYearStartMonth?: number | null,
+  gitBranchFormat?: string | null,
+  gitLinkbackDescriptionsEnabled?: boolean | null,
+  gitLinkbackMessagesEnabled?: boolean | null,
+  gitPublicLinkbackMessagesEnabled?: boolean | null,
+  hipaaComplianceEnabled?: boolean | null,
+  initiativeUpdateReminderFrequencyInWeeks?: number | null,
+  initiativeUpdateRemindersDay?: Friday | Monday | Saturday | Sunday | Thursday | Tuesday | Wednesday | null,
+  initiativeUpdateRemindersHour?: number | null,
+  logoUrl?: string | null,
+  name?: string | null,
+  oauthAppReview?: boolean | null,
+  projectUpdateReminderFrequencyInWeeks?: number | null,
+  projectUpdateRemindersDay?: Friday | Monday | Saturday | Sunday | Thursday | Tuesday | Wednesday | null,
+  projectUpdateRemindersHour?: number | null,
+  pullRequestIssueMode?: string | null,
+  pullRequestTourEnabled?: boolean | null,
+  reducedPersonalInformation?: boolean | null,
+  restrictAgentInvocationToMembers?: boolean | null,
+  roadmapEnabled?: boolean | null,
+  securitySettings?: {
+    adminManagementRole?: admin | app | guest | owner | user | null,
+    agentGuidanceRole?: admin | app | guest | owner | user | null,
+    apiSettingsRole?: admin | app | guest | owner | user | null,
+    automationManagementRole?: admin | app | guest | owner | user | null,
+    importRole?: admin | app | guest | owner | user | null,
+    integrationCreationRole?: admin | app | guest | owner | user | null,
+    invitationsRole?: admin | app | guest | owner | user | null,
+    labelManagementRole?: admin | app | guest | owner | user | null,
+    personalApiKeysRole?: admin | app | guest | owner | user | null,
+    pinnedViewManagementRole?: admin | app | guest | owner | user | null,
+    teamCreationRole?: admin | app | guest | owner | user | null,
+    templateManagementRole?: admin | app | guest | owner | user | null,
+    workspaceInitiativesRole?: admin | app | guest | owner | user | null
+  } | null,
+  slackProjectChannelIntegrationId?: string | null,
+  slackProjectChannelPrefix?: string | null,
+  suggestedBranchNameEnabled?: boolean | null,
+  urlKey?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `organization` | `object \| null` | No | The workspace that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  aiDiscussionSummariesEnabled?: boolean | null,
+  aiThreadSummariesEnabled?: boolean | null,
+  allowedFileUploadContentTypes?: string[] | null,
+  archivedAt?: string | null,
+  authSettings?: any | null,
+  createdAt?: string | null,
+  createdIssueCount?: number | null,
+  customerCount?: number | null,
+  customersConfiguration?: any | null,
+  customersEnabled?: boolean | null,
+  defaultFeedSummarySchedule?: string | null,
+  defaultHomeView?: string | null,
+  defaultHomeViewTargetId?: string | null,
+  deletionRequestedAt?: string | null,
+  feedEnabled?: boolean | null,
+  fiscalYearStartMonth?: number | null,
+  gitBranchFormat?: string | null,
+  gitLinkbackDescriptionsEnabled?: boolean | null,
+  gitLinkbackMessagesEnabled?: boolean | null,
+  gitPublicLinkbackMessagesEnabled?: boolean | null,
+  hipaaComplianceEnabled?: boolean | null,
+  id?: string | null,
+  initiativeUpdateReminderFrequencyInWeeks?: number | null,
+  initiativeUpdateRemindersDay?: string | null,
+  initiativeUpdateRemindersHour?: number | null,
+  logoUrl?: string | null,
+  name?: string | null,
+  periodUploadVolume?: number | null,
+  previousUrlKeys?: string[] | null,
+  projectStatuses?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  projectUpdateReminderFrequencyInWeeks?: number | null,
+  projectUpdateRemindersDay?: string | null,
+  projectUpdateRemindersHour?: number | null,
+  pullRequestIssueMode?: string | null,
+  pullRequestTourEnabled?: boolean | null,
+  releaseChannel?: string | null,
+  releasesEnabled?: boolean | null,
+  roadmapEnabled?: boolean | null,
+  samlEnabled?: boolean | null,
+  scimEnabled?: boolean | null,
+  securitySettings?: any | null,
+  slackProjectChannelIntegration?: {
+    id?: string | null
+  } | null,
+  slackProjectChannelPrefix?: string | null,
+  subscription?: {
+    id?: string | null
+  } | null,
+  suggestedBranchNameEnabled?: boolean | null,
+  themeSettings?: any | null,
+  trialEndsAt?: string | null,
+  trialStartsAt?: string | null,
+  updatedAt?: string | null,
+  urlKey?: string | null,
+  userCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

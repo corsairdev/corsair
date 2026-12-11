@@ -1,0 +1,269 @@
+---
+title: "Eden AI API: Info"
+sidebarTitle: "Info"
+description: "Eden AI API reference for Info: 4 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSubfeature
+
+`info.getSubfeature`
+
+Get detailed information for a specific feature/subfeature. Args: feature: Feature name (e.g., 'text', 'image', 'ocr', 'translation') subfeature: Subfeature name (e.g., 'ai_detection', 'ocr', 'generation') format: Schema output format (simplified or json_schema) Returns: - Feature and subfeature display names - Request body schema (where the input fields and the model go) - Input schema - Output schema - Available providers and their models.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.info.getSubfeature({ feature: 'text', subfeature: 'moderation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | — |
+| `subfeature` | `string` | Yes | — |
+| `format` | `simplified \| json_schema` | No | Output format for schema information. |
+| `zero_data_retention` | `boolean \| null` | No | true keeps only models whose provider keeps no prompts or outputs after the response (Zero Data Retention); false keeps only those known to keep them. Models not verified yet (`zero_data_retention: null`) match neither. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string \| null` | No | — |
+| `feature_fullname` | `string \| null` | No | — |
+| `subfeature` | `string \| null` | No | — |
+| `subfeature_fullname` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `endpoints` | `object \| null` | No | — |
+| `request_schema` | `object \| null` | No | Schema of the request body sent to `endpoints.create`. The fields of `input_schema` go inside its `input` field, and `model` takes one of the `models` ids. |
+| `input_schema` | `object \| null` | No | — |
+| `output_schema` | `object \| null` | No | — |
+| `models` | `object[] \| null` | No | Models available for this subfeature: the `model` id to send, its `pricing` and `regions`, and `documentation_url`, the provider's documentation for that model (the model's own page when there is one, else the feature's, else the provider's; `null` when none is known). `requires_reference_images` is true for an edit-only model, which fails on a request without `reference_images`, and `requires_video` for a model that edits a source video, which fails without `video`. |
+| `provider_params` | `Record<string, string[]> \| null \| null` | No | The `provider_params` each provider accepts; any other parameter is rejected with 400. Each entry is a parameter path in the provider's own request format, nested keys joined with dots (e.g. `videogenerationconfig.seed`), matched case-insensitively: send the keys in the provider's own casing (`{"videoGenerationConfig": {"seed": 7}}`). An empty list means the provider accepts none. |
+
+<AccordionGroup>
+<Accordion title="endpoints full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="request_schema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="input_schema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="output_schema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="models full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFeatures
+
+`info.listFeatures`
+
+List all available features and their subfeatures. Returns features that exist in both the registry (technically supported) and database (have available providers). With ``include=schemas`` each subfeature also carries its detail-route schemas, so the whole catalog is one request.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.info.listFeatures({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `schemas \| null` | No | 'schemas' embeds in every subfeature what GET /v3/info/&#123;feature&#125;/&#123;subfeature&#125; adds: endpoints, request, input and output schemas, and provider_params. |
+| `format` | `simplified \| json_schema` | No | Output format for schema information. |
+| `zero_data_retention` | `boolean \| null` | No | true keeps only models whose provider keeps no prompts or outputs after the response (Zero Data Retention); false keeps only those known to keep them. Models not verified yet (`zero_data_retention: null`) match neither. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `features` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  name?: string | null,
+  fullname?: string | null,
+  description?: string | null | null,
+  subfeatures?: {
+    name?: string | null,
+    fullname?: string | null,
+    description?: string | null | null,
+    mode?: string | null,
+    models?: {
+    }[] | null,
+    endpoints?: {
+    } | null | null,
+    request_schema?: {
+    } | null | null,
+    input_schema?: {
+    } | null | null,
+    output_schema?: {
+    } | null | null,
+    provider_params?: Record<string, string[]> | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubfeatures
+
+`info.listSubfeatures`
+
+List all subfeatures for a specific feature. Args: feature: Feature name (e.g., 'text', 'image', 'ocr', 'translation') Returns: Feature info with display names and list of subfeatures.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.info.listSubfeatures({ feature: 'text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | Yes | — |
+| `zero_data_retention` | `boolean \| null` | No | true keeps only models whose provider keeps no prompts or outputs after the response (Zero Data Retention); false keeps only those known to keep them. Models not verified yet (`zero_data_retention: null`) match neither. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `fullname` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `subfeatures` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subfeatures full type">
+
+```text
+{
+  name?: string | null,
+  fullname?: string | null,
+  description?: string | null | null,
+  mode?: string | null,
+  models?: {
+  }[] | null,
+  endpoints?: {
+  } | null | null,
+  request_schema?: {
+  } | null | null,
+  input_schema?: {
+  } | null | null,
+  output_schema?: {
+  } | null | null,
+  provider_params?: Record<string, string[]> | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTtsVoices
+
+`info.listTtsVoices`
+
+List the voices accepted by the text-to-speech models, with language and gender. Send a listed `id` (or its `name`) as `voice` in the request input. Each voice carries the model identifiers that accept it, in the `audio/tts/{provider}[/{model}]` format.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.info.listTtsVoices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string \| null` | No | Restrict to one model, e.g. 'audio/tts/google/wavenet'. Default: every text-to-speech model available to you. |
+| `language` | `string \| null` | No | Keep voices speaking this language. A bare code ('fr') matches every region; 'fr-CA' matches that locale only. Multilingual voices are always kept. |
+| `gender` | `male \| female \| unknown \| null` | No | Keep voices of this gender. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Object type |
+| `data` | `object[] \| null` | No | Voices, sorted by provider then name. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  name?: string | null,
+  provider?: string | null,
+  models?: string[] | null,
+  languages?: string[] | null,
+  gender?: string | null,
+  preview_url?: string | null | null,
+  default?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

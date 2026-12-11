@@ -1,0 +1,1237 @@
+---
+title: "Loops API: Workflow Nodes"
+sidebarTitle: "Workflow Nodes"
+description: "Loops API reference for Workflow Nodes: 8 `loops.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Loops API reference](/plugins/loops/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addBranch
+
+`workflowNodes.addBranch`
+
+Add a branch and a child node under an existing Branch or Experiment node. Returns the created child node plus the latest workflow. - Adding a branch to a `BranchNode` creates one `AudienceFilter` child node.
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.workflowNodes.addBranch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow. |
+| `nodeId` | `string` | Yes | The ID of the BranchNode or ExperimentBranchNode that should receive one new child. |
+| `expectedRevisionId` | `string \| null` | Yes | The workflow revision token returned by the latest workflow read or mutation. Older workflows may return `null` before their first revision-aware mutation; pass `null` back as `expectedRevisionId` in that case. If the token is stale, the API returns a `409 Conflict` error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `object \| null` | No | — |
+| `workflow` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="node full type">
+
+```text
+{
+  id?: string | null,
+  typeName?: string | null,
+  nextNodeIds?: string[] | null
+}& {
+  workflowRevisionId?: string | null
+} | {
+  id?: string | null,
+  typeName?: string | null,
+  nextNodeIds?: string[] | null,
+  eventName?: string | null,
+  eventProperties?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  reEligible?: boolean | null
+}& {
+  workflowRevisionId?: string | null
+} | {
+  id?: string | null,
+  typeName?: string | null,
+  nextNodeIds?: string[] | null,
+  contactPropertyQuery?: {
+    key?: string | null,
+    is?: {
+      value?: string | number | boolean | null,
+      operator?: string | null
+    } | null,
+    was?: {
+      value?: string | number | boolean | null,
+      operator?: string | null
+    } | null
+  } | null | null,
+  reEligible?: boolean | null
+}& {
+  workflowRevisionId?: string | null
+} | {
+  id?: string | null,
+  typeName?: string | null,
+  nextNodeIds?: string[] | null,
+  mailingListId?: string | null | null,
+  reEligible?: boolean | null
+}& {
+  workflowRevisionId?: string | null
+} | {
+  id?: string | null,
+  typeName?: string | null,
+  nextNodeIds?: string[] | null
+}& {
+  workflowRevisionId?: string | null
+} | {
+  id?: string | null,
+  typeName?: string | null,
+  nextNodeIds?: string[] | null,
+  audienceFilter?: {
+    match?: string | null,
+    conditions?: (
+      {
+        type?: string | null,
+        key?: string | null,
+        operator?: string | null,
+        value?: string | number | {
+          from?: string | null,
+          to?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        status?: string | null | null
+      } | {
+        type?: string | null,
+        action?: string | null,
+        negate?: boolean | null,
+        target?: string | null,
+        id?: string | null
+      }
+    )[] | null
+  } | null | null,
+  audienceSegmentId?: string | null,
+  appliesDownstream?: boolean | null
+}& {
+  workflowRevisionId?: string | null
+} | {
+  id?: string | null,
+  typeName?: string | null,
+  nextNodeIds?: string[] | null,
+  amount?: number | null,
+  unit?: string | null
+}& {
+  workflowRevisionId?: string | null
+} | {
+  id?: string | null,
+  typeName?: string | null,
+  nextNodeIds?: string[] | null,
+  emailMessageId?: string | null,
+  subject?: string | null
+}& {
+  workflowRevisionId?: string | null
+} | {
+  id?: string | null,
+  typeName?: string | null,
+  nextNodeIds?: string[] | null
+}& {
+  workflowRevisionId?: string | null
+} | {
+  id?: string | null,
+  typeName?: string | null,
+  nextNodeIds?: string[] | null
+}& {
+  workflowRevisionId?: string | null
+} | {
+  id?: string | null,
+  typeName?: string | null,
+  nextNodeIds?: string[] | null,
+  samplingRate?: number | null
+}& {
+  workflowRevisionId?: string | null
+} | {
+  id?: string | null,
+  typeName?: string | null,
+  nextNodeIds?: string[] | null,
+  isControl?: boolean | null
+}& {
+  workflowRevisionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  workflowRevisionId?: string | null | null,
+  status?: string | null,
+  name?: string | null,
+  description?: string | null,
+  workflowGroupId?: string | null,
+  mailingListId?: string | null | null,
+  rootNodeId?: string | null,
+  nodes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`workflowNodes.create`
+
+Create a new default workflow node and return it with the latest workflow.
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.workflowNodes.create({});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  workflowId: string
+}& (
+  {
+    expectedRevisionId: string | null,
+    insertMode: between,
+    nodeTypeName: AudienceFilter | BranchNode | ExperimentBranchNode | TimerAction | SendEmailAction | VariantNode,
+    fromNodeId: string,
+    toNodeId: string
+  } | {
+    expectedRevisionId: string | null,
+    insertMode: before,
+    nodeTypeName: AudienceFilter | BranchNode | ExperimentBranchNode | TimerAction | SendEmailAction | VariantNode,
+    toNodeId?: string,
+    beforeNodeId?: string
+  }& (
+    {
+      toNodeId: string
+    } | {
+      beforeNodeId: string
+    }
+  ) | {
+    expectedRevisionId: string | null,
+    insertMode: after,
+    nodeTypeName: AudienceFilter | BranchNode | ExperimentBranchNode | TimerAction | SendEmailAction | VariantNode,
+    fromNodeId: string
+  }
+)
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `object \| null` | No | — |
+| `workflow` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="node full type">
+
+```text
+(
+  {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    eventName?: string | null,
+    eventProperties?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    reEligible?: boolean | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    contactPropertyQuery?: {
+      key?: string | null,
+      is?: {
+        value?: string | number | boolean | null,
+        operator?: string | null
+      } | null,
+      was?: {
+        value?: string | number | boolean | null,
+        operator?: string | null
+      } | null
+    } | null | null,
+    reEligible?: boolean | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    mailingListId?: string | null | null,
+    reEligible?: boolean | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    audienceFilter?: {
+      match?: string | null,
+      conditions?: (
+        {
+          type?: string | null,
+          key?: string | null,
+          operator?: string | null,
+          value?: string | number | {
+            from?: string | null,
+            to?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          status?: string | null | null
+        } | {
+          type?: string | null,
+          action?: string | null,
+          negate?: boolean | null,
+          target?: string | null,
+          id?: string | null
+        }
+      )[] | null
+    } | null | null,
+    audienceSegmentId?: string | null,
+    appliesDownstream?: boolean | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    amount?: number | null,
+    unit?: string | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    emailMessageId?: string | null,
+    subject?: string | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    samplingRate?: number | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    isControl?: boolean | null
+  }& {
+    workflowRevisionId?: string | null
+  }
+)& {
+  createdChildNodes?: (
+    {
+      id?: string | null,
+      typeName?: string | null,
+      nextNodeIds?: string[] | null
+    } | {
+      id?: string | null,
+      typeName?: string | null,
+      nextNodeIds?: string[] | null,
+      eventName?: string | null,
+      eventProperties?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      reEligible?: boolean | null
+    } | {
+      id?: string | null,
+      typeName?: string | null,
+      nextNodeIds?: string[] | null,
+      contactPropertyQuery?: {
+        key?: string | null,
+        is?: {
+          value?: string | number | boolean | null,
+          operator?: string | null
+        } | null,
+        was?: {
+          value?: string | number | boolean | null,
+          operator?: string | null
+        } | null
+      } | null | null,
+      reEligible?: boolean | null
+    } | {
+      id?: string | null,
+      typeName?: string | null,
+      nextNodeIds?: string[] | null,
+      mailingListId?: string | null | null,
+      reEligible?: boolean | null
+    } | {
+      id?: string | null,
+      typeName?: string | null,
+      nextNodeIds?: string[] | null
+    } | {
+      id?: string | null,
+      typeName?: string | null,
+      nextNodeIds?: string[] | null,
+      audienceFilter?: {
+        match?: string | null,
+        conditions?: (
+          {
+            type?: string | null,
+            key?: string | null,
+            operator?: string | null,
+            value?: string | number | {
+              from?: string | null,
+              to?: string | null
+            } | null
+          } | {
+            type?: string | null,
+            status?: string | null | null
+          } | {
+            type?: string | null,
+            action?: string | null,
+            negate?: boolean | null,
+            target?: string | null,
+            id?: string | null
+          }
+        )[] | null
+      } | null | null,
+      audienceSegmentId?: string | null,
+      appliesDownstream?: boolean | null
+    } | {
+      id?: string | null,
+      typeName?: string | null,
+      nextNodeIds?: string[] | null,
+      amount?: number | null,
+      unit?: string | null
+    } | {
+      id?: string | null,
+      typeName?: string | null,
+      nextNodeIds?: string[] | null,
+      emailMessageId?: string | null,
+      subject?: string | null
+    } | {
+      id?: string | null,
+      typeName?: string | null,
+      nextNodeIds?: string[] | null
+    } | {
+      id?: string | null,
+      typeName?: string | null,
+      nextNodeIds?: string[] | null
+    } | {
+      id?: string | null,
+      typeName?: string | null,
+      nextNodeIds?: string[] | null,
+      samplingRate?: number | null
+    } | {
+      id?: string | null,
+      typeName?: string | null,
+      nextNodeIds?: string[] | null,
+      isControl?: boolean | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  workflowRevisionId?: string | null | null,
+  status?: string | null,
+  name?: string | null,
+  description?: string | null,
+  workflowGroupId?: string | null,
+  mailingListId?: string | null | null,
+  rootNodeId?: string | null,
+  nodes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workflowNodes.delete`
+
+Delete a single workflow node. If contacts are queued at the node, Loops returns with `"status": "queuedContactsFound"` instead of deleting. Retry with `queuedContactPolicy: "discard"` to delete the node and discard those queued contacts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.loops.api.workflowNodes.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow. |
+| `nodeId` | `string` | Yes | The ID of the workflow node. |
+| `expectedRevisionId` | `string \| null` | Yes | The workflow revision token returned by the latest workflow read or mutation. Older workflows may return `null` before their first revision-aware mutation; pass `null` back as `expectedRevisionId` in that case. If the token is stale, the API returns a `409 Conflict` error. |
+| `dryRun` | `boolean` | No | If `true`, the request will be validated but the workflow will not be modified. |
+| `queuedContactPolicy` | `fail \| discard` | No | `fail` returns queued-contact impact instead of mutating. `discard` confirms that matching queued contacts should be discarded. Defaults to `fail` when omitted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  nodeIds?: string[] | null,
+  queuedContactCount?: number | null
+} | {
+  status?: string | null,
+  nodeIds?: string[] | null,
+  workflowRevisionId?: string | null,
+  queuedContactCount?: number | null,
+  workflow?: {
+    id?: string | null,
+    url?: string | null,
+    workflowRevisionId?: string | null | null,
+    status?: string | null,
+    name?: string | null,
+    description?: string | null,
+    workflowGroupId?: string | null,
+    mailingListId?: string | null | null,
+    rootNodeId?: string | null,
+    nodes?: {
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteRecursive
+
+`workflowNodes.deleteRecursive`
+
+Delete a node and its downstream subtree. If contacts are queued at any node that would be deleted, Loops returns with `"status": "queuedContactsFound"` instead of deleting.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.loops.api.workflowNodes.deleteRecursive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow. |
+| `nodeId` | `string` | Yes | The root node ID of the subtree to delete. |
+| `expectedRevisionId` | `string \| null` | Yes | The workflow revision token returned by the latest workflow read or mutation. Older workflows may return `null` before their first revision-aware mutation; pass `null` back as `expectedRevisionId` in that case. If the token is stale, the API returns a `409 Conflict` error. |
+| `dryRun` | `boolean` | No | If `true`, the request will be validated but the workflow will not be modified. |
+| `queuedContactPolicy` | `fail \| discard` | No | `fail` returns queued-contact impact instead of mutating. `discard` confirms that matching queued contacts should be discarded. Defaults to `fail` when omitted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  nodeIds?: string[] | null,
+  queuedContactCount?: number | null
+} | {
+  status?: string | null,
+  nodeIds?: string[] | null,
+  workflowRevisionId?: string | null,
+  queuedContactCount?: number | null,
+  workflow?: {
+    id?: string | null,
+    url?: string | null,
+    workflowRevisionId?: string | null | null,
+    status?: string | null,
+    name?: string | null,
+    description?: string | null,
+    workflowGroupId?: string | null,
+    mailingListId?: string | null | null,
+    rootNodeId?: string | null,
+    nodes?: {
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`workflowNodes.get`
+
+Retrieve detailed data for a single workflow node.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.workflowNodes.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow. |
+| `nodeId` | `string` | Yes | The ID of the workflow node. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    workflowId?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null
+  } | {
+    id?: string | null,
+    workflowId?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    eventName?: string | null,
+    eventProperties?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    reEligible?: boolean | null
+  } | {
+    id?: string | null,
+    workflowId?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    contactPropertyQuery?: {
+      key?: string | null,
+      is?: {
+        value?: string | number | boolean | null,
+        operator?: string | null
+      } | null,
+      was?: {
+        value?: string | number | boolean | null,
+        operator?: string | null
+      } | null
+    } | null | null,
+    reEligible?: boolean | null
+  } | {
+    id?: string | null,
+    workflowId?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    mailingListId?: string | null | null,
+    reEligible?: boolean | null
+  } | {
+    id?: string | null,
+    workflowId?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null
+  } | {
+    id?: string | null,
+    workflowId?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    audienceFilter?: {
+      match?: string | null,
+      conditions?: (
+        {
+          type?: string | null,
+          key?: string | null,
+          operator?: string | null,
+          value?: string | number | {
+            from?: string | null,
+            to?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          status?: string | null | null
+        } | {
+          type?: string | null,
+          action?: string | null,
+          negate?: boolean | null,
+          target?: string | null,
+          id?: string | null
+        }
+      )[] | null
+    } | null | null,
+    audienceSegmentId?: string | null,
+    appliesDownstream?: boolean | null
+  } | {
+    id?: string | null,
+    workflowId?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    amount?: number | null,
+    unit?: string | null
+  } | {
+    id?: string | null,
+    workflowId?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    emailMessageId?: string | null,
+    subject?: string | null
+  } | {
+    id?: string | null,
+    workflowId?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null
+  } | {
+    id?: string | null,
+    workflowId?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null
+  } | {
+    id?: string | null,
+    workflowId?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    samplingRate?: number | null
+  } | {
+    id?: string | null,
+    workflowId?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    isControl?: boolean | null
+  }
+)& {
+  workflowRevisionId?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMetrics
+
+`workflowNodes.getMetrics`
+
+Retrieve all-time email engagement metrics for a workflow `SendEmailAction` node. Nodes of any other type return a `400` response. A `SendEmailAction` node with an email that has not sent anything yet reports every counter as `0`.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.workflowNodes.getMetrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow. |
+| `nodeId` | `string` | Yes | The ID of the `SendEmailAction` node. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sends` | `number \| null` | No | — |
+| `opens` | `number \| null` | No | — |
+| `clicks` | `number \| null` | No | — |
+| `unsubscribes` | `number \| null` | No | — |
+| `spamReports` | `number \| null` | No | — |
+| `hardBounces` | `number \| null` | No | — |
+| `softBounces` | `number \| null` | No | — |
+
+
+
+---
+
+## reroute
+
+`workflowNodes.reroute`
+
+Reroute the source node's existing connection to another valid target node. Returns the updated source node and the latest workflow.
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.workflowNodes.reroute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow. |
+| `nodeId` | `string` | Yes | The ID of the source workflow node whose outgoing connection should be moved. |
+| `expectedRevisionId` | `string \| null` | Yes | The workflow revision token returned by the latest workflow read or mutation. Older workflows may return `null` before their first revision-aware mutation; pass `null` back as `expectedRevisionId` in that case. If the token is stale, the API returns a `409 Conflict` error. |
+| `newTargetNodeId` | `string` | Yes | The valid workflow node that should receive the connection from the source node. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    eventName?: string | null,
+    eventProperties?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    reEligible?: boolean | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    contactPropertyQuery?: {
+      key?: string | null,
+      is?: {
+        value?: string | number | boolean | null,
+        operator?: string | null
+      } | null,
+      was?: {
+        value?: string | number | boolean | null,
+        operator?: string | null
+      } | null
+    } | null | null,
+    reEligible?: boolean | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    mailingListId?: string | null | null,
+    reEligible?: boolean | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    audienceFilter?: {
+      match?: string | null,
+      conditions?: (
+        {
+          type?: string | null,
+          key?: string | null,
+          operator?: string | null,
+          value?: string | number | {
+            from?: string | null,
+            to?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          status?: string | null | null
+        } | {
+          type?: string | null,
+          action?: string | null,
+          negate?: boolean | null,
+          target?: string | null,
+          id?: string | null
+        }
+      )[] | null
+    } | null | null,
+    audienceSegmentId?: string | null,
+    appliesDownstream?: boolean | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    amount?: number | null,
+    unit?: string | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    emailMessageId?: string | null,
+    subject?: string | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    samplingRate?: number | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    isControl?: boolean | null
+  }& {
+    workflowRevisionId?: string | null
+  }
+)& {
+  workflow?: {
+    id?: string | null,
+    url?: string | null,
+    workflowRevisionId?: string | null | null,
+    status?: string | null,
+    name?: string | null,
+    description?: string | null,
+    workflowGroupId?: string | null,
+    mailingListId?: string | null | null,
+    rootNodeId?: string | null,
+    nodes?: {
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`workflowNodes.update`
+
+Update workflow-node-owned fields for a single node. To update a node, the workflow's `state` must not be `Sending`. Shared resources such as email messages and audience segments should be updated through their own APIs.
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.workflowNodes.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow. |
+| `nodeId` | `string` | Yes | The ID of the workflow node. |
+| `expectedRevisionId` | `string \| null` | Yes | The workflow revision token returned by the latest workflow read or mutation. Older workflows may return `null` before their first revision-aware mutation; pass `null` back as `expectedRevisionId` in that case. If the token is stale, the API returns a `409 Conflict` error. |
+| `payload` | `object` | Yes | Node-type-specific fields to update. The allowed fields depend on the existing node type. Trigger node updates may include `typeName` when changing one trigger node type to another trigger node type. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  typeName: SignupTrigger
+} | {
+  typeName?: EventTrigger,
+  eventPatternId?: string | null,
+  eventName?: string | null,
+  reEligible?: boolean
+} | {
+  typeName?: ContactPropertyTrigger,
+  contactPropertyQuery?: {
+    key: string,
+    is: {
+      value: string | number | boolean,
+      operator: any | contains | not_contains | empty | not_empty | equal | not_equal | greater_than | less_than | true | false | numeric_equal | numeric_not_equal | after | before | between
+    },
+    was: {
+      value: string | number | boolean,
+      operator: any | contains | not_contains | empty | not_empty | equal | not_equal | greater_than | less_than | true | false | numeric_equal | numeric_not_equal | after | before | between
+    }
+  },
+  reEligible?: boolean
+} | {
+  typeName?: AddToListTrigger,
+  reEligible?: boolean
+} | {
+  audienceSegmentId?: string | null,
+  audienceFilter?: {
+    match: all | any,
+    conditions: (
+      {
+        type: property,
+        key: string,
+        operator: any | contains | notContains | equals | notEquals | greaterThan | lessThan | isTrue | isFalse | empty | notEmpty | dateEmpty | dateNotEmpty | after | before | between,
+        value?: string | number | {
+          from: string,
+          to: string
+        }
+      } | {
+        type: optIn,
+        status: accepted | pending | rejected | null
+      } | {
+        type: activity,
+        action: sent | opened | clicked,
+        negate: boolean,
+        target: campaign | workflow | workflowEmail,
+        id: string
+      }
+    )[]
+  } | null,
+  appliesDownstream?: boolean
+} | {
+  amount?: number,
+  unit?: m | h | d
+} | {
+  samplingRate?: number
+} | {
+  isControl?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    eventName?: string | null,
+    eventProperties?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    reEligible?: boolean | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    contactPropertyQuery?: {
+      key?: string | null,
+      is?: {
+        value?: string | number | boolean | null,
+        operator?: string | null
+      } | null,
+      was?: {
+        value?: string | number | boolean | null,
+        operator?: string | null
+      } | null
+    } | null | null,
+    reEligible?: boolean | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    mailingListId?: string | null | null,
+    reEligible?: boolean | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    audienceFilter?: {
+      match?: string | null,
+      conditions?: (
+        {
+          type?: string | null,
+          key?: string | null,
+          operator?: string | null,
+          value?: string | number | {
+            from?: string | null,
+            to?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          status?: string | null | null
+        } | {
+          type?: string | null,
+          action?: string | null,
+          negate?: boolean | null,
+          target?: string | null,
+          id?: string | null
+        }
+      )[] | null
+    } | null | null,
+    audienceSegmentId?: string | null,
+    appliesDownstream?: boolean | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    amount?: number | null,
+    unit?: string | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    emailMessageId?: string | null,
+    subject?: string | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    samplingRate?: number | null
+  }& {
+    workflowRevisionId?: string | null
+  } | {
+    id?: string | null,
+    typeName?: string | null,
+    nextNodeIds?: string[] | null,
+    isControl?: boolean | null
+  }& {
+    workflowRevisionId?: string | null
+  }
+)& {
+  workflow?: {
+    id?: string | null,
+    url?: string | null,
+    workflowRevisionId?: string | null | null,
+    status?: string | null,
+    name?: string | null,
+    description?: string | null,
+    workflowGroupId?: string | null,
+    mailingListId?: string | null | null,
+    rootNodeId?: string | null,
+    nodes?: {
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,739 @@
+---
+title: "Codemagic API: Billing"
+sidebarTitle: "Billing"
+description: "Codemagic API reference for Billing: 14 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cards.list
+
+`billing.cards.list`
+
+Lists the cards saved for a team's billing: owner, brand, last four digits and expiry (never the full number); pages with cursor and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.billing.cards.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | A unique identifier after which the results should be returned. |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  provider_id?: string | null,
+  owner?: {
+    name?: string | null | null
+  } | null,
+  card?: {
+    brand?: string | null,
+    exp_month?: number | null,
+    exp_year?: number | null,
+    last4?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customer.get
+
+`billing.customer.get`
+
+Returns the team's billing customer record with its default payment method. Codemagic may send other billing fields too; only the default payment method is part of the contract.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.billing.customer.get({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customer?: {
+    default_payment_method?: {
+      type?: string | null,
+      provider_id?: string | null
+    } | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customer.setDefaultPaymentMethod
+
+`billing.customer.setDefaultPaymentMethod`
+
+Sets the card the team's billing customer is charged to by default (type card and the card's provider_id from billing.cards.list).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.billing.customer.setDefaultPaymentMethod({ team_id: '5f8a1c2e9b4d3a0012c7e5f1', type: 'card', provider_id: 'card_1QxR2bK9mF4tLpZ8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `type` | `card` | Yes | Kind of payment method. |
+| `provider_id` | `string` | Yes | ID at the payment provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## invoices.list
+
+`billing.invoices.list`
+
+Lists a team's invoices, newest first; pages with cursor and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.billing.invoices.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | A unique identifier after which the results should be returned. |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  provider_id?: string | null,
+  status?: string | null | null,
+  total?: number | null,
+  created_at?: string | null,
+  billing_reason?: string | null | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewInvoice
+
+`billing.previewInvoice`
+
+Previews the invoice for chosen line items. Nothing is bought.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.billing.previewInvoice({
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	line_items: [{ product_id: '60a0b1c2d3e4f56789abcdef' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `line_items` | `object[]` | Yes | — |
+| `promotion_code` | `string \| null` | No | Promotion code to apply to the preview. |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  product_id: string,
+  quantity?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  currency?: string | null,
+  period_start?: string | null,
+  period_end?: string | null,
+  line_items?: {
+    description?: string | null,
+    amount?: number | null,
+    unit_amount?: string | null,
+    quantity?: number | null
+  }[] | null,
+  subtotal?: number | null,
+  discounts?: {
+    name?: string | null | null,
+    source?: string | null,
+    amount?: number | null,
+    amount_off?: number | null | null,
+    currency?: string | null | null,
+    percent_off?: string | null | null,
+    duration?: string | null,
+    duration_in_months?: number | null | null
+  }[] | null,
+  total_excluding_tax?: number | null,
+  taxes?: {
+    description?: string | null,
+    percentage?: string | null,
+    effective_percentage?: string | null | null,
+    amount?: number | null,
+    taxable_amount?: number | null
+  }[] | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.applyPromotionCode
+
+`billing.subscriptions.applyPromotionCode`
+
+Applies a promotion code to a team's subscription, which changes what the team pays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.billing.subscriptions.applyPromotionCode({ subscription_id: 'sub_1QxR2bK9mF4tLpZ8', team_id: '5f8a1c2e9b4d3a0012c7e5f1', code: 'Qm7xK2pR9tLw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+| `code` | `string` | Yes | The promotion code to apply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## subscriptions.cancel
+
+`billing.subscriptions.cancel`
+
+Cancels a team's subscription (202); the team falls back to the free allowance when the paid period ends.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.billing.subscriptions.cancel({ subscription_id: 'sub_1QxR2bK9mF4tLpZ8', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## subscriptions.create
+
+`billing.subscriptions.create`
+
+Creates a paid subscription for a team. Codemagic charges the team's payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.billing.subscriptions.create({
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	category: 'cicd',
+	pricing_model: 'flat_rate',
+	interval: 'monthly',
+	items: [{ product_slug: 'cicd' }],
+	card: { provider_id: 'card_1QxR2bK9mF4tLpZ8' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `category` | `cicd \| codepush` | Yes | The product line a subscription belongs to. |
+| `pricing_model` | `flat_rate \| usage_based` | Yes | Pricing models a subscription can be created with. |
+| `interval` | `monthly \| annual` | Yes | How often a subscription is billed. |
+| `items` | `object[]` | Yes | — |
+| `card` | `object` | Yes | — |
+| `idempotency_key` | `string \| null` | No | Client key for this payment attempt. Reuse the same key on timeout and 5xx. Mint a new key on 400 and 422 client errors: card or promotion-code decline. On 409, re-read the team's subscriptions before retrying: an earlier attempt with this key may already have created one. |
+| `code` | `string \| null` | No | Promotion code to apply to the subscription. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  product_slug: cicd | codepush
+}[]
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  provider_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  pricing_model?: string | null,
+  status?: string | null,
+  category?: string | null,
+  trial_end_at?: string | null | null,
+  default_payment_method?: {
+    type?: string | null,
+    provider_id?: string | null
+  } | null | null,
+  provider_id?: string | null | null,
+  provider_status?: string | null | null,
+  created_at?: string | null,
+  current_period_start_at?: string | null | null,
+  current_period_end_at?: string | null | null,
+  trial_start_at?: string | null | null,
+  items?: {
+    provider_id?: string | null,
+    created_at?: string | null
+  }[] | null | null,
+  sca_secret?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.get
+
+`billing.subscriptions.get`
+
+Returns a team's subscription: pricing model, status, category, trial end, its items and, while the first payment waits on a 3-D Secure check, sca_secret (a Stripe client secret), so this read is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.billing.subscriptions.get({ subscription_id: 'sub_1QxR2bK9mF4tLpZ8', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  pricing_model?: string | null,
+  status?: string | null,
+  category?: string | null,
+  trial_end_at?: string | null | null,
+  default_payment_method?: {
+    type?: string | null,
+    provider_id?: string | null
+  } | null | null,
+  provider_id?: string | null | null,
+  provider_status?: string | null | null,
+  created_at?: string | null,
+  current_period_start_at?: string | null | null,
+  current_period_end_at?: string | null | null,
+  trial_start_at?: string | null | null,
+  items?: {
+    provider_id?: string | null,
+    created_at?: string | null
+  }[] | null | null,
+  sca_secret?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.getInvoicePreview
+
+`billing.subscriptions.getInvoicePreview`
+
+Previews the next invoice of a team's subscription: line items, subtotal, taxes, discounts, total and billing period.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.billing.subscriptions.getInvoicePreview({ subscription_id: 'sub_1QxR2bK9mF4tLpZ8', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  provider_id?: string | null,
+  status?: string | null | null,
+  total?: number | null,
+  created_at?: string | null,
+  billing_reason?: string | null | null,
+  url?: string | null | null,
+  line_items?: {
+    description?: string | null,
+    amount?: number | null,
+    quantity?: number | null,
+    unit_amount?: string | null,
+    unit_label?: string | null | null,
+    currency?: string | null,
+    interval?: string | null | null
+  }[] | null,
+  currency?: string | null,
+  period_start?: string | null,
+  period_end?: string | null,
+  subtotal?: number | null,
+  total_excluding_tax?: number | null,
+  taxes?: {
+    description?: string | null,
+    percentage?: string | null,
+    effective_percentage?: string | null | null,
+    amount?: number | null,
+    taxable_amount?: number | null
+  }[] | null,
+  discounts?: {
+    name?: string | null | null,
+    source?: string | null,
+    amount?: number | null,
+    amount_off?: number | null | null,
+    currency?: string | null | null,
+    percent_off?: string | null | null,
+    duration?: string | null,
+    duration_in_months?: number | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.list
+
+`billing.subscriptions.list`
+
+Lists a team's subscriptions: pricing model, status, category and trial end.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.billing.subscriptions.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  pricing_model?: string | null,
+  status?: string | null,
+  category?: string | null,
+  trial_end_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.listInvoices
+
+`billing.subscriptions.listInvoices`
+
+Lists the invoices of a team's subscription, newest first; pages with cursor and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.billing.subscriptions.listInvoices({ subscription_id: 'sub_1QxR2bK9mF4tLpZ8', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | A unique identifier after which the results should be returned. |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  provider_id?: string | null,
+  status?: string | null | null,
+  total?: number | null,
+  created_at?: string | null,
+  billing_reason?: string | null | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.setDefaultPaymentMethod
+
+`billing.subscriptions.setDefaultPaymentMethod`
+
+Sets the card a team's subscription is charged to (type card and the card's provider_id from billing.cards.list).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.billing.subscriptions.setDefaultPaymentMethod({
+	subscription_id: 'sub_1QxR2bK9mF4tLpZ8',
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	type: 'card',
+	provider_id: 'card_1QxR2bK9mF4tLpZ8',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+| `type` | `card` | Yes | Kind of payment method. |
+| `provider_id` | `string` | Yes | ID at the payment provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateFeatures
+
+`billing.updateFeatures`
+
+Changes the paid features of a team's subscription, which changes what the team pays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.billing.updateFeatures({ team_id: '5f8a1c2e9b4d3a0012c7e5f1', app_preview: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `app_preview` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+

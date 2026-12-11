@@ -1,0 +1,345 @@
+---
+title: "incident.io API: Status Pages"
+sidebarTitle: "Status Pages"
+description: "incident.io API reference for Status Pages: 5 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## componentsAvailability.get
+
+`statusPages.componentsAvailability.get`
+
+ShowStatusPageComponentAvailability Status Pages V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.statusPages.componentsAvailability.get({
+	start_at: '2026-12-15T10:00:00Z',
+	end_at: '2026-12-15T12:00:00Z',
+	status_page_id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	component_id: '01FCNDV6P870EA6S7TK1DSYDG1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_at` | `string` | Yes | Start of the availability window |
+| `end_at` | `string` | Yes | End of the availability window |
+| `status_page_id` | `string` | Yes | ID of the status page. You can find this by calling the ListStatusPages endpoint. |
+| `component_id` | `string` | Yes | ID of the component. You can find this by calling the ShowStatusPageStructure endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availability` | `object \| null` | No | Availability of a status page component over a requested time window. |
+
+<AccordionGroup>
+<Accordion title="availability full type">
+
+```text
+{
+  availability_percent?: string | null,
+  component_id?: string | null,
+  data_available_since?: string | null,
+  end_at?: string | null,
+  start_at?: string | null,
+  status_page_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customers.get
+
+`statusPages.customers.get`
+
+ShowStatusPageCustomerPage Status Pages V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.statusPages.customers.get({ status_page_id: '01FCNDV6P870EA6S7TK1DSYDG0', customer_id: 'acme-corp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_id` | `string` | Yes | ID of the customer status page. You can find this by calling the ListStatusPages endpoint. |
+| `customer_id` | `string` | Yes | The external_id of the customer's catalog entry |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_page` | `object \| null` | No | One customer's page on a customer status page: its status, components and incidents. |
+
+<AccordionGroup>
+<Accordion title="customer_page full type">
+
+```text
+{
+  components?: {
+    component?: {
+      component_id?: string | null,
+      description?: string | null,
+      display_uptime?: boolean | null,
+      name?: string | null,
+      status?: string | null
+    } | null,
+    group?: {
+      components?: {
+        component_id?: string | null,
+        description?: string | null,
+        display_uptime?: boolean | null,
+        name?: string | null,
+        status?: string | null
+      }[] | null,
+      description?: string | null,
+      display_aggregated_uptime?: boolean | null,
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  customer_id?: string | null,
+  maintenances?: {
+    automate_maintenance_status?: boolean | null,
+    component_maintenance_periods?: {
+      component_id?: string | null,
+      end_at?: string | null,
+      start_at?: string | null
+    }[] | null,
+    id?: string | null,
+    maintenance_status?: string | null,
+    name?: string | null,
+    published_at?: string | null,
+    status_page_id?: string | null,
+    updates?: {
+      component_statuses?: {
+        component_id?: string | null,
+        component_status?: string | null
+      }[] | null,
+      id?: string | null,
+      maintenance_status?: string | null,
+      message?: string | null,
+      published_at?: string | null,
+      status_page_maintenance_id?: string | null
+    }[] | null
+  }[] | null,
+  name?: string | null,
+  ongoing_incidents?: {
+    component_impacts?: {
+      component_id?: string | null,
+      component_status?: string | null,
+      end_at?: string | null,
+      start_at?: string | null
+    }[] | null,
+    id?: string | null,
+    incident_status?: string | null,
+    name?: string | null,
+    published_at?: string | null,
+    status_page_id?: string | null,
+    updates?: {
+      component_statuses?: {
+        component_id?: string | null,
+        component_status?: string | null
+      }[] | null,
+      id?: string | null,
+      incident_status?: string | null,
+      message?: string | null,
+      published_at?: string | null,
+      status_page_incident_id?: string | null
+    }[] | null
+  }[] | null,
+  recent_incidents?: {
+    component_impacts?: {
+      component_id?: string | null,
+      component_status?: string | null,
+      end_at?: string | null,
+      start_at?: string | null
+    }[] | null,
+    id?: string | null,
+    incident_status?: string | null,
+    name?: string | null,
+    published_at?: string | null,
+    status_page_id?: string | null,
+    updates?: {
+      component_statuses?: {
+        component_id?: string | null,
+        component_status?: string | null
+      }[] | null,
+      id?: string | null,
+      incident_status?: string | null,
+      message?: string | null,
+      published_at?: string | null,
+      status_page_incident_id?: string | null
+    }[] | null
+  }[] | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`statusPages.get`
+
+ShowStatusPage Status Pages V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.statusPages.get({ status_page_id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_id` | `string` | Yes | ID of the status page. You can find this by calling the ListStatusPages endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_page full type">
+
+```text
+{
+  description?: string | null,
+  id?: string | null,
+  name?: string | null,
+  public_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## incidentsResponseIncidents.get
+
+`statusPages.incidentsResponseIncidents.get`
+
+ListResponseIncidents Status Pages V1.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.statusPages.incidentsResponseIncidents.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0', incident_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the status page |
+| `incident_id` | `string` | Yes | ID of the status page incident |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incidents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incidents full type">
+
+```text
+{
+  id?: string | null,
+  linked_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`statusPages.list`
+
+ListStatusPages Status Pages V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.statusPages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Integer number of records to return |
+| `after` | `string` | No | An record's ID. This endpoint will return a list of records after this ID in relation to the API response order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination_meta` | `object \| null` | No | — |
+| `status_pages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status_pages full type">
+
+```text
+{
+  description?: string | null,
+  id?: string | null,
+  name?: string | null,
+  public_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

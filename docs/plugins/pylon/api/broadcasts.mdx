@@ -1,0 +1,151 @@
+---
+title: "Pylon API: Broadcasts"
+sidebarTitle: "Broadcasts"
+description: "Pylon API reference for Broadcasts: 2 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDraft
+
+`broadcasts.createDraft`
+
+Create a broadcast draft. Saves a one-off email or channel broadcast for a teammate to review and send in Pylon. This endpoint never schedules, sends, or posts previews. Recipient selection uses explicit contact or account IDs; filters and saved audiences are not supported. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.broadcasts.createDraft({
+	idempotency_key: 'maintenance-2026-12-12',
+	name: 'December maintenance notice',
+	delivery_method: 'email',
+	subject: 'Scheduled maintenance on Saturday',
+	message_html: '<p>Scheduled maintenance on Saturday from 02:00 to 04:00 UTC.</p>',
+	contact_ids: ['c9f1d3e5-7a6b-4d8f-8b0c-4a6c8e0a2c4e'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_ids` | `string[]` | No | Required for channel delivery: 1–1000 account IDs. Omit for email. |
+| `contact_ids` | `string[]` | No | Required for email delivery: 1–1000 contact IDs. Omit for channel. |
+| `delivery_method` | `email \| channel` | Yes | Delivery channel. Channel delivery uses connected Slack or Teams channels. |
+| `idempotency_key` | `string` | Yes | Stable retry key scoped to the organization and authenticated caller, at most 128 bytes. Reuse the original details and key to return the existing broadcast without overwriting edits. |
+| `left_out_accounts` | `object[]` | No | Optional accounts excluded from a channel audience, with reasons for the reviewer. |
+| `message_html` | `string` | Yes | Finished message body as HTML. |
+| `name` | `string` | Yes | Internal broadcast name. |
+| `owner_id` | `string` | No | Enabled teammate who owns the draft. Defaults to the authenticated teammate. Required for an API token that is not linked to a teammate. |
+| `send_method` | `send_once` | No | Campaign kind, independent of lifecycle state. Omission always means send_once. Only send_once is currently supported for creation. Creation always saves a draft. |
+| `sender_email_app_id` | `string` | No | Optional email support inbox. If omitted, select an inbox in the editor before sending. |
+| `subject` | `string` | No | Required for email; omit for channel broadcasts. |
+
+<AccordionGroup>
+<Accordion title="left_out_accounts full type">
+
+```text
+{
+  account_id: string,
+  reason: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audience_count?: number | null,
+  delivery_method?: string | null,
+  id?: string | null,
+  owner_id?: string | null,
+  reused?: boolean | null,
+  send_method?: string | null,
+  state?: string | null,
+  url?: string | null,
+  warning?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`broadcasts.get`
+
+Get a broadcast. Returns a broadcast summary in any lifecycle state. Recurring/series steps, branching, enrollment rules, and dynamic audience rules are not exposed. Explicit recipient IDs and the parent message are not a complete campaign definition. This endpoint never modifies or sends a broadcast. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.broadcasts.get({ id: '0b1d3f5a-7c9e-4a2b-8d4f-6a8c0e2a4c6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The broadcast ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | recurring/series steps, branching, enrollment rules, and dynamic audience rules are not exposed. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_ids?: string[] | null,
+  contact_ids?: string[] | null,
+  created_at?: string | null,
+  delivery_method?: string | null,
+  id?: string | null,
+  left_out_accounts?: {
+    account_id?: string | null,
+    reason?: string | null
+  }[] | null,
+  message_html?: string | null,
+  name?: string | null,
+  next_kickoff_at?: string | null,
+  owner_id?: string | null,
+  scheduled_for?: string | null,
+  send_method?: string | null,
+  sender_email_app_id?: string | null,
+  sent_at?: string | null,
+  state?: string | null,
+  subject?: string | null,
+  updated_at?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

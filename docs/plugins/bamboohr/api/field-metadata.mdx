@@ -1,0 +1,212 @@
+---
+title: "BambooHR API: Field Metadata"
+sidebarTitle: "Field Metadata"
+description: "BambooHR API reference for Field Metadata: 4 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listFields
+
+`fieldMetadata.listFields`
+
+Returns a list of all employee fields available in the account, including field ID, display name, data type, and whether the field is deprecated. Use this endpoint to discover which field names are valid for use with the Get Employee, Datasets, and other field-based endpoints. The response includes standard BambooHR fields as well as any custom fields configured in the account. OAuth Scopes: employee, field
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.fieldMetadata.listFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  type?: string | null,
+  alias?: string | null,
+  deprecated?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listListFields
+
+`fieldMetadata.listListFields`
+
+Returns details for all list fields in the account. Each list includes its field ID, alias, options, and whether it is manageable (editable). Lists with the `manageable` attribute set to `yes` can be modified via the PUT endpoint. Lists with the `multiple` attribute set to `yes` are fields that can have multiple values. Options with the `archived` attribute set to `yes` are soft-deleted and included so that historical data can reference the value — filter by `archived: no` to show only active options to end users. OAuth Scopes: field
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.fieldMetadata.listListFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `json` | No | Set to "json" to receive JSON output as an alternative to using the Accept header. |
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  fieldId?: number | null,
+  name?: string | null,
+  alias?: string | null | null,
+  manageable?: string | null,
+  multiple?: string | null,
+  options?: {
+    id?: number | null,
+    name?: string | null,
+    archived?: string | null,
+    createdDate?: string | null | null,
+    archivedDate?: string | null | null,
+    manageable?: string | null,
+    frequency?: string | null | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTabularFields
+
+`fieldMetadata.listTabularFields`
+
+Returns a list of all tabular (table-based) fields available in the account. Each table includes its alias and the fields it contains with their IDs, names, and types. Use this endpoint to discover which table names are valid for the table row endpoints (e.g., jobInfo, compensation, employmentStatus). For fields whose type is `list`, `multilist`, or another option-backed type, the field `id` can be matched to `fieldId` from `list-list-fields` to retrieve the account-level option list. OAuth Scopes: field
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.fieldMetadata.listTabularFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  alias?: string | null,
+  fields?: {
+    id?: number | null,
+    name?: string | null,
+    alias?: string | null,
+    type?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateListFieldValues
+
+`fieldMetadata.updateListFieldValues`
+
+Create, update, or archive options for a list field. To update an existing option, specify its `id`. To create a new option, omit `id`. To archive an option, set `archived` to `yes` — the option is soft-deleted and will continue to appear in GET responses for historical data integrity. To reactivate an archived option, set `archived` to `no`. The `archivedDate` field is server-set when an option is first archived and is not cleared if the option is later reactivated. Options on list fields with `manageable: no` cannot be modified and will return a 405. OAuth Scopes: field.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.fieldMetadata.updateListFieldValues({ listFieldId: '17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listFieldId` | `string` | Yes | The field ID of the list to update. This is the `fieldId` value returned by the GET endpoint, not the list `id`. |
+| `format` | `json` | No | Set to "json" to receive JSON output as an alternative to using the Accept header. |
+| `options` | `object[]` | No | The list field options to create, update, or archive. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: number,
+  value?: string,
+  archived?: yes | no,
+  adpCode?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The list ID. |
+| `fieldId` | `number \| null` | No | The field ID. |
+| `name` | `string \| null` | No | The display name of the list field. |
+| `alias` | `string \| null \| null` | No | The API alias for the list field. |
+| `manageable` | `string \| null` | No | Whether the list field options can be modified via the API. |
+| `multiple` | `string \| null` | No | Whether this field supports multiple values. |
+| `options` | `object[] \| null` | No | The available options for this list field. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  archived?: string | null,
+  createdDate?: string | null | null,
+  archivedDate?: string | null | null,
+  manageable?: string | null,
+  frequency?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

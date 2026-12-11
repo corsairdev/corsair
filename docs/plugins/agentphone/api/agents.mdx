@@ -1,0 +1,641 @@
+---
+title: "AgentPhone API: Agents"
+sidebarTitle: "Agents"
+description: "AgentPhone API reference for Agents: 10 `agentphone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AgentPhone API reference](/plugins/agentphone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachNumber
+
+`agents.attachNumber`
+
+Attach an existing phone number to an agent.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentphone.api.agents.attachNumber({ agentId: '123e4567-e89b-42d3-a456-426614174000', numberId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+| `numberId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| null` | No | — |
+| `number` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="number full type">
+
+```text
+{
+  id?: string | null,
+  phoneNumber?: string | null,
+  status?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`agents.create`
+
+Create Agent.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentphone.api.agents.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `voiceMode` | `webhook \| hosted` | No | — |
+| `enableMessaging` | `boolean \| null` | No | When true, hosted-mode agents can send and read SMS/iMessage during calls. Defaults to true. |
+| `modelTier` | `turbo \| balanced \| max \| realtime \| live` | No | — |
+| `systemPrompt` | `string \| null` | No | — |
+| `voicePrompt` | `string \| null` | No | Live only: speaking identity, public call purpose (who you represent and why you call), style, and verbal rules. The voice model only knows what is written here; it delegates everything else. Required with modelTier live. Business instructions stay in systemPrompt. Omit on PATCH to preserve; null or empty clears when Live is inactive. |
+| `beginMessage` | `string \| null` | No | — |
+| `voice` | `string \| null` | No | — |
+| `transferNumber` | `string \| null` | No | — |
+| `customTools` | `object[] \| null` | No | Hosted-mode only. User-defined function tools the agent can call during a call (look up a record, save call notes, etc.). Each points at your HTTPS endpoint; the voice provider invokes it and feeds the JSON response back to the agent. Ignored in webhook mode. Maximum 20 tools. |
+| `voicemailMessage` | `string \| null` | No | — |
+| `callScreeningIdentity` | `string \| null` | No | — |
+| `callScreeningPurpose` | `string \| null` | No | — |
+| `sttMode` | `fast \| accurate` | No | Speech-to-text mode. 'fast' optimizes for latency, 'accurate' optimizes for transcription accuracy (~200ms additional latency). |
+| `ambientSound` | `none \| office \| coffee-shop \| outdoor` | No | Background ambience to mask synthetic silence between turns. 'none' disables; 'office', 'coffee-shop', 'outdoor' enable a quiet bed. |
+| `denoisingMode` | `noise-cancellation \| noise-and-background-speech-cancellation` | No | Audio denoising. 'noise-cancellation' (default) handles general noise. 'noise-and-background-speech-cancellation' is more aggressive for callers in cars, cafes, or near TVs. |
+| `maxSilenceMs` | `number \| null` | No | Hang up the call after this many milliseconds of caller silence. Default 600000 (10 min). Raise for IVR/hold-music workflows; lower to fail fast on dead lines. Range 10000 (10s) to 3600000 (1 hour). |
+| `voiceSpeed` | `number \| null` | No | Voice speed multiplier. 1.0 is normal pace; lower values slow speech (0.5 is half speed), higher values speed it up (2.0 is double). Range 0.5 to 2.0. |
+| `interruptionSensitivity` | `number \| null` | No | How easily callers can interrupt the agent. 0 means the agent is never interrupted, 1 means the agent stops at the first sound. Default 0.8. Range 0.0 to 1.0. |
+| `enableBackchannel` | `boolean \| null` | No | When true, the agent interjects short filler words like 'uh-huh' or 'mhmm' during longer caller utterances. Set false to keep the agent silent while the caller is speaking. Defaults to true. |
+| `language` | `af-ZA \| ar-SA \| az-AZ \| bg-BG \| bs-BA \| ca-ES \| cs-CZ \| cy-GB \| da-DK \| de-DE \| el-GR \| en-AU \| en-GB \| en-IN \| en-NZ \| en-US \| es-419 \| es-ES \| fa-IR \| fi-FI \| fil-PH \| fr-CA \| fr-FR \| gl-ES \| he-IL \| hi-IN \| hr-HR \| hu-HU \| hy-AM \| id-ID \| is-IS \| it-IT \| ja-JP \| kk-KZ \| kn-IN \| ko-KR \| lt-LT \| lv-LV \| mk-MK \| mr-IN \| ms-MY \| ne-NP \| nl-BE \| nl-NL \| no-NO \| pl-PL \| pt-BR \| pt-PT \| ro-RO \| ru-RU \| sk-SK \| sl-SI \| sr-RS \| sv-SE \| sw-KE \| ta-IN \| th-TH \| tr-TR \| uk-UA \| ur-IN \| vi-VN \| yue-CN \| zh-CN` | No | BCP-47 locale that drives the agent's speech recognition and pronunciation. Defaults to 'en-US'. See the enum for the full set of supported codes. |
+
+<AccordionGroup>
+<Accordion title="customTools full type">
+
+```text
+{
+  name: string,
+  description: string,
+  url: string,
+  method?: GET | POST,
+  headers?: Record<string, string> | null,
+  parameters?: {
+  } | null,
+  timeoutMs?: number | null,
+  speakDuringExecution?: boolean | null,
+  executionMessage?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `voiceMode` | `string \| null` | No | — |
+| `enableMessaging` | `boolean \| null` | No | — |
+| `modelTier` | `string \| null` | No | — |
+| `systemPrompt` | `string \| null \| null` | No | — |
+| `voicePrompt` | `string \| null \| null` | No | — |
+| `beginMessage` | `string \| null \| null` | No | — |
+| `voice` | `string \| null` | No | — |
+| `transferNumber` | `string \| null \| null` | No | — |
+| `customTools` | `object[] \| null` | No | — |
+| `voicemailMessage` | `string \| null \| null` | No | — |
+| `callScreeningIdentity` | `string \| null \| null` | No | — |
+| `callScreeningPurpose` | `string \| null \| null` | No | — |
+| `sttMode` | `string \| null` | No | Speech-to-text mode. 'fast' optimizes for latency, 'accurate' optimizes for transcription accuracy (~200ms additional latency). |
+| `ambientSound` | `string \| null` | No | Background ambience to mask synthetic silence between turns. 'none' disables; 'office', 'coffee-shop', 'outdoor' enable a quiet bed. |
+| `denoisingMode` | `string \| null` | No | Audio denoising. 'noise-cancellation' (default) handles general noise. 'noise-and-background-speech-cancellation' is more aggressive for callers in cars, cafes, or near TVs. |
+| `maxSilenceMs` | `number \| null` | No | Hang up the call after this many milliseconds of caller silence. Range 10000 (10s) to 3600000 (1 hour). Default 600000 (10 min). |
+| `voiceSpeed` | `number \| null` | No | Voice speed multiplier. Range 0.5 to 2.0. Default 1.0. |
+| `interruptionSensitivity` | `number \| null` | No | How easily callers can interrupt the agent. Range 0.0 to 1.0. Default 0.8. |
+| `enableBackchannel` | `boolean \| null` | No | When true, the agent interjects short filler words like 'uh-huh' or 'mhmm' during longer caller utterances. Defaults to true. |
+| `language` | `string \| null` | No | BCP-47 locale that drives the agent's speech recognition and pronunciation. Defaults to 'en-US'. |
+| `createdAt` | `string \| null` | No | — |
+| `numbers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customTools full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="numbers full type">
+
+```text
+{
+  id?: string | null,
+  phoneNumber?: string | null,
+  status?: string | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`agents.delete`
+
+Delete Agent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentphone.api.agents.delete({ agentId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## detachNumber
+
+`agents.detachNumber`
+
+Detach a phone number from an agent (sets agentId to null).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.agents.detachNumber({ agentId: '123e4567-e89b-42d3-a456-426614174000', numberId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `numberId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`agents.get`
+
+Get a single agent with its attached numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.agents.get({ agentId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `voiceMode` | `string \| null` | No | — |
+| `enableMessaging` | `boolean \| null` | No | — |
+| `modelTier` | `string \| null` | No | — |
+| `systemPrompt` | `string \| null \| null` | No | — |
+| `voicePrompt` | `string \| null \| null` | No | — |
+| `beginMessage` | `string \| null \| null` | No | — |
+| `voice` | `string \| null` | No | — |
+| `transferNumber` | `string \| null \| null` | No | — |
+| `customTools` | `object[] \| null` | No | — |
+| `voicemailMessage` | `string \| null \| null` | No | — |
+| `callScreeningIdentity` | `string \| null \| null` | No | — |
+| `callScreeningPurpose` | `string \| null \| null` | No | — |
+| `sttMode` | `string \| null` | No | Speech-to-text mode. 'fast' optimizes for latency, 'accurate' optimizes for transcription accuracy (~200ms additional latency). |
+| `ambientSound` | `string \| null` | No | Background ambience to mask synthetic silence between turns. 'none' disables; 'office', 'coffee-shop', 'outdoor' enable a quiet bed. |
+| `denoisingMode` | `string \| null` | No | Audio denoising. 'noise-cancellation' (default) handles general noise. 'noise-and-background-speech-cancellation' is more aggressive for callers in cars, cafes, or near TVs. |
+| `maxSilenceMs` | `number \| null` | No | Hang up the call after this many milliseconds of caller silence. Range 10000 (10s) to 3600000 (1 hour). Default 600000 (10 min). |
+| `voiceSpeed` | `number \| null` | No | Voice speed multiplier. Range 0.5 to 2.0. Default 1.0. |
+| `interruptionSensitivity` | `number \| null` | No | How easily callers can interrupt the agent. Range 0.0 to 1.0. Default 0.8. |
+| `enableBackchannel` | `boolean \| null` | No | When true, the agent interjects short filler words like 'uh-huh' or 'mhmm' during longer caller utterances. Defaults to true. |
+| `language` | `string \| null` | No | BCP-47 locale that drives the agent's speech recognition and pronunciation. Defaults to 'en-US'. |
+| `createdAt` | `string \| null` | No | — |
+| `numbers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customTools full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="numbers full type">
+
+```text
+{
+  id?: string | null,
+  phoneNumber?: string | null,
+  status?: string | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agents.list`
+
+List all agents for this account.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.agents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  voiceMode?: string | null,
+  enableMessaging?: boolean | null,
+  modelTier?: string | null,
+  systemPrompt?: string | null | null,
+  voicePrompt?: string | null | null,
+  beginMessage?: string | null | null,
+  voice?: string | null,
+  transferNumber?: string | null | null,
+  customTools?: {
+  }[] | null | null,
+  voicemailMessage?: string | null | null,
+  callScreeningIdentity?: string | null | null,
+  callScreeningPurpose?: string | null | null,
+  sttMode?: string | null,
+  ambientSound?: string | null,
+  denoisingMode?: string | null,
+  maxSilenceMs?: number | null,
+  voiceSpeed?: number | null,
+  interruptionSensitivity?: number | null,
+  enableBackchannel?: boolean | null,
+  language?: string | null,
+  createdAt?: string | null,
+  numbers?: {
+    id?: string | null,
+    phoneNumber?: string | null,
+    status?: string | null,
+    type?: string | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCalls
+
+`agents.listCalls`
+
+List all calls for an agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.agents.listCalls({ agentId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agentId?: string | null | null,
+  phoneNumberId?: string | null | null,
+  phoneNumber?: string | null | null,
+  fromNumber?: string | null,
+  toNumber?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  startedAt?: string | null,
+  endedAt?: string | null | null,
+  durationSeconds?: number | null | null,
+  lastTranscriptSnippet?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConversations
+
+`agents.listConversations`
+
+List all conversations for an agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.agents.listConversations({ agentId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agentId?: string | null | null,
+  phoneNumberId?: string | null,
+  phoneNumber?: string | null,
+  participant?: string | null,
+  lastMessageAt?: string | null,
+  lastMessagePreview?: string | null,
+  messageCount?: number | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVoices
+
+`agents.listVoices`
+
+Return available voices from the configured voice provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.agents.listVoices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## update
+
+`agents.update`
+
+Update an agent's configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentphone.api.agents.update({ agentId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `voiceMode` | `webhook \| hosted` | No | — |
+| `enableMessaging` | `boolean \| null` | No | When true, hosted-mode agents can send and read SMS/iMessage during calls. |
+| `modelTier` | `turbo \| balanced \| max \| realtime \| live` | No | — |
+| `systemPrompt` | `string \| null` | No | — |
+| `voicePrompt` | `string \| null` | No | Live only: speaking identity, public call purpose (who you represent and why you call), style, and verbal rules. The voice model only knows what is written here; it delegates everything else. Required with modelTier live. Business instructions stay in systemPrompt. Omit on PATCH to preserve; null or empty clears when Live is inactive. |
+| `beginMessage` | `string \| null` | No | — |
+| `voice` | `string \| null` | No | — |
+| `transferNumber` | `string \| null` | No | — |
+| `customTools` | `object[] \| null` | No | Hosted-mode only. User-defined function tools the agent can call during a call. Replaces the full set on each update; send [] to clear all tools, or omit to leave unchanged. Ignored in webhook mode. Maximum 20 tools. |
+| `voicemailMessage` | `string \| null` | No | — |
+| `callScreeningIdentity` | `string \| null` | No | — |
+| `callScreeningPurpose` | `string \| null` | No | — |
+| `sttMode` | `fast \| accurate` | No | Speech-to-text mode. 'fast' optimizes for latency, 'accurate' optimizes for transcription accuracy (~200ms additional latency). |
+| `ambientSound` | `none \| office \| coffee-shop \| outdoor` | No | Background ambience to mask synthetic silence between turns. 'none' disables; 'office', 'coffee-shop', 'outdoor' enable a quiet bed. |
+| `denoisingMode` | `noise-cancellation \| noise-and-background-speech-cancellation` | No | Audio denoising. 'noise-cancellation' (default) handles general noise. 'noise-and-background-speech-cancellation' is more aggressive for callers in cars, cafes, or near TVs. |
+| `maxSilenceMs` | `number \| null` | No | Hang up the call after this many milliseconds of caller silence. Default 600000 (10 min). Raise for IVR/hold-music workflows; lower to fail fast on dead lines. Range 10000 (10s) to 3600000 (1 hour). |
+| `voiceSpeed` | `number \| null` | No | Voice speed multiplier. 1.0 is normal pace; lower slows speech (0.5 is half speed), higher speeds it up (2.0 is double). Range 0.5 to 2.0. |
+| `interruptionSensitivity` | `number \| null` | No | How easily callers can interrupt the agent. 0 means the agent is never interrupted, 1 means the agent stops at the first sound. Default 0.8. Range 0.0 to 1.0. |
+| `enableBackchannel` | `boolean \| null` | No | When true, the agent interjects short filler words like 'uh-huh' or 'mhmm' during longer caller utterances. Set false to keep the agent silent while the caller is speaking. |
+| `language` | `af-ZA \| ar-SA \| az-AZ \| bg-BG \| bs-BA \| ca-ES \| cs-CZ \| cy-GB \| da-DK \| de-DE \| el-GR \| en-AU \| en-GB \| en-IN \| en-NZ \| en-US \| es-419 \| es-ES \| fa-IR \| fi-FI \| fil-PH \| fr-CA \| fr-FR \| gl-ES \| he-IL \| hi-IN \| hr-HR \| hu-HU \| hy-AM \| id-ID \| is-IS \| it-IT \| ja-JP \| kk-KZ \| kn-IN \| ko-KR \| lt-LT \| lv-LV \| mk-MK \| mr-IN \| ms-MY \| ne-NP \| nl-BE \| nl-NL \| no-NO \| pl-PL \| pt-BR \| pt-PT \| ro-RO \| ru-RU \| sk-SK \| sl-SI \| sr-RS \| sv-SE \| sw-KE \| ta-IN \| th-TH \| tr-TR \| uk-UA \| ur-IN \| vi-VN \| yue-CN \| zh-CN` | No | BCP-47 locale that drives the agent's speech recognition and pronunciation. See the enum for the full set of supported codes. |
+
+<AccordionGroup>
+<Accordion title="customTools full type">
+
+```text
+{
+  name: string,
+  description: string,
+  url: string,
+  method?: GET | POST,
+  headers?: Record<string, string> | null,
+  parameters?: {
+  } | null,
+  timeoutMs?: number | null,
+  speakDuringExecution?: boolean | null,
+  executionMessage?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `voiceMode` | `string \| null` | No | — |
+| `enableMessaging` | `boolean \| null` | No | — |
+| `modelTier` | `string \| null` | No | — |
+| `systemPrompt` | `string \| null \| null` | No | — |
+| `voicePrompt` | `string \| null \| null` | No | — |
+| `beginMessage` | `string \| null \| null` | No | — |
+| `voice` | `string \| null` | No | — |
+| `transferNumber` | `string \| null \| null` | No | — |
+| `customTools` | `object[] \| null` | No | — |
+| `voicemailMessage` | `string \| null \| null` | No | — |
+| `callScreeningIdentity` | `string \| null \| null` | No | — |
+| `callScreeningPurpose` | `string \| null \| null` | No | — |
+| `sttMode` | `string \| null` | No | Speech-to-text mode. 'fast' optimizes for latency, 'accurate' optimizes for transcription accuracy (~200ms additional latency). |
+| `ambientSound` | `string \| null` | No | Background ambience to mask synthetic silence between turns. 'none' disables; 'office', 'coffee-shop', 'outdoor' enable a quiet bed. |
+| `denoisingMode` | `string \| null` | No | Audio denoising. 'noise-cancellation' (default) handles general noise. 'noise-and-background-speech-cancellation' is more aggressive for callers in cars, cafes, or near TVs. |
+| `maxSilenceMs` | `number \| null` | No | Hang up the call after this many milliseconds of caller silence. Range 10000 (10s) to 3600000 (1 hour). Default 600000 (10 min). |
+| `voiceSpeed` | `number \| null` | No | Voice speed multiplier. Range 0.5 to 2.0. Default 1.0. |
+| `interruptionSensitivity` | `number \| null` | No | How easily callers can interrupt the agent. Range 0.0 to 1.0. Default 0.8. |
+| `enableBackchannel` | `boolean \| null` | No | When true, the agent interjects short filler words like 'uh-huh' or 'mhmm' during longer caller utterances. Defaults to true. |
+| `language` | `string \| null` | No | BCP-47 locale that drives the agent's speech recognition and pronunciation. Defaults to 'en-US'. |
+| `createdAt` | `string \| null` | No | — |
+| `numbers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customTools full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="numbers full type">
+
+```text
+{
+  id?: string | null,
+  phoneNumber?: string | null,
+  status?: string | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

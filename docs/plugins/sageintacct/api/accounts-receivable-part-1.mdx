@@ -1,0 +1,6059 @@
+---
+title: "Sage Intacct API: Accounts Receivable, part 1 of 4"
+sidebarTitle: "Accounts Receivable (1/4)"
+description: "Sage Intacct API reference for Accounts Receivable, part 1 of 4: 23 `sageintacct.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `accountsReceivable.createAccountLabel` to `accountsReceivable.createRecurringInvoiceLine`. Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAccountLabel
+
+`accountsReceivable.createAccountLabel`
+
+Create an account label. Creates a new account label.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createAccountLabel({
+	id: 'Wholesale Sales',
+	description: 'Wholesale sales north america',
+	glAccount: { id: '2050' },
+	status: 'active',
+	offsetGLAccount: { id: '1200.01' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Name or other unique identifier for the account label. This unique identifier cannot be modified. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | Yes | A note about the purpose and use of the account label. |
+| `isTaxable` | `boolean \| true \| false` | No | Set to true to enable Advanced Tax to calculate the sales tax automatically. |
+| `isSubtotal` | `boolean \| true \| false` | No | Indicates whether the account label is for a subtotal type. This field applies only to entities that use the Avalara AvaTax solution. By default, Accounts Receivable is configured to display tax and subtotal fields for invoices. |
+| `isTax` | `boolean \| true \| false` | No | Indicates whether the account label is for a tax subtotal, such as sales tax or excise tax. Do not enable this field for other subtotals, such as discounts, shipping, or handling charges. This field applies only to entities that use Avalara AvaTax. |
+| `taxGroup` | `object` | No | Tax group to which the label is assigned. Account label tax groups organize taxable account labels under one tax category. Relevant only for companies configured to use Advanced Tax and only if this account label is not a subtotal. |
+| `taxCode` | `string \| number \| null` | No | Avalara tax code assigned to the AR account label. This field is applicable when Avalara tax calculation is enabled. |
+| `offsetGLAccount` | `object` | No | General ledger account where the system posts offsets to items posted to this label. This is typically a receivables account. |
+| `glAccount` | `object` | Yes | General ledger account this AR account label is assigned to. |
+| `revenueRecognitionTemplate` | `object` | No | — |
+| `deferredRevenueGLAccount` | `object` | No | — |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="taxGroup full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="offsetGLAccount full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="glAccount full type">
+
+```text
+{
+  href?: any,
+  id?: string | number,
+  key?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="revenueRecognitionTemplate full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="deferredRevenueGLAccount full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAdjustment
+
+`accountsReceivable.createAdjustment`
+
+Create an adjustment. Creates a new adjustment.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createAdjustment({
+	customer: { id: 'C-00005' },
+	createdDate: '2026-09-09',
+	description: 'Lyon USD Adj',
+	adjustmentSummary: { id: 'AR Summary: 2026/09/09 Batch' },
+	baseCurrency: { paidDate: '2026-09-09', currency: 'USD' },
+	txnCurrency: { currency: 'USD' },
+	lines: [{
+		txnCurrency: { amount: '120.03', currency: 'USD' },
+		glAccount: { id: '2990' },
+		dimensions: {
+			location: { id: 'CA' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `txnType` | `any` | No | Set by Intacct; left out when sent. |
+| `adjustmentNumber` | `string \| number \| null` | No | Number that can be used to track the AR adjustment. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `contacts` | `object` | No | Associated contacts for the AR adjustment. |
+| `state` | `reversed \| reversal \| draft \| submitted \| partiallyApproved \| declined \| noValue \| posted \| paid \| partiallyPaid \| selected` | No | Processing state of the AR adjustment.<br />The state can be modified through workflow operations like Submit and Reverse, but cannot be changed using the PATCH operation. |
+| `description` | `string \| number \| null` | No | Description of the AR adjustment. |
+| `documentNumber` | `string \| number` | No | Invoice number selected as a reference for the adjustment. |
+| `baseCurrency` | `object` | No | For multi-currency companies, the base currency for the adjustment. |
+| `txnCurrency` | `object` | No | For multi-currency companies, the transaction currency for the adjustment. |
+| `exchangeRate` | `object` | No | Exchange rate details used to calculate the base amount. |
+| `moduleKey` | `any` | No | Set by Intacct; left out when sent. |
+| `customer` | `object` | No | The customer who is the target of the AR adjustment. |
+| `createdDate` | `string \| number` | Yes | Date the adjustment was created. |
+| `glPostingDate` | `string \| number` | No | GL posting date. |
+| `taxSolution` | `object` | No | Tax solution details for this adjustment. |
+| `invoiceType` | `any` | No | Set by Intacct; left out when sent. |
+| `invoiceMode` | `any` | No | Set by Intacct; left out when sent. |
+| `eInvoiceStatus` | `any` | No | Set by Intacct; left out when sent. |
+| `attachment` | `object` | No | Supporting document for the adjustment. |
+| `adjustmentSummary` | `object` | No | Payment summary details for this adjustment. Summaries are collections of the same types of transactions grouped together for processing. |
+| `lines` | `object[]` | No | Line items of the AR adjustment. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  billTo?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  shipTo?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    tax?: {
+      taxId?: string | number | null,
+      group?: {
+        key?: string | number | null,
+        id?: string | number | null,
+        href?: any
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="baseCurrency full type">
+
+```text
+{
+  currency?: string | number,
+  totalPaid?: any,
+  totalSelected?: any,
+  totalDue?: string | number,
+  totalAmountEntered?: any,
+  paidDate?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="txnCurrency full type">
+
+```text
+{
+  currency?: string | number,
+  totalEntered?: any,
+  totalSelected?: any,
+  totalPaid?: any,
+  totalDue?: any
+}
+```
+</Accordion>
+
+<Accordion title="exchangeRate full type">
+
+```text
+{
+  date?: string | number,
+  rate?: string | number,
+  typeId?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: string | number,
+  totalDue?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="taxSolution full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="adjustmentSummary full type">
+
+```text
+{
+  href?: any,
+  key?: number | string,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  id?: any,
+  key?: any,
+  memo?: string | number,
+  lineNumber?: any,
+  baseCurrency?: any,
+  txnCurrency?: {
+    currency?: string | number,
+    amount?: string | number
+  },
+  exchangeRate?: {
+    date?: string | number,
+    rate?: string | number,
+    typeId?: string | number
+  },
+  adjustmentType?: any,
+  isTax?: any,
+  accountLabel?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  taxEntries?: {
+    key?: any,
+    id?: any,
+    baseTaxAmount?: string | number,
+    txnTaxAmount?: string | number,
+    taxRate?: number | string,
+    orderEntryTaxDetail?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    adjustmentLine?: any
+  }[],
+  arAdjustment?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: (string | number | null)& (string | number),
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: (string | number | null)& (string | number),
+      href?: (string | number)& (string | number)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  overrideOffsetGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: (string | number)& (string | number),
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAdjustmentLine
+
+`accountsReceivable.createAdjustmentLine`
+
+Create an adjustment line. Creates a new adjustment line.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createAdjustmentLine({
+	arAdjustment: { key: '350' },
+	txnCurrency: { amount: '50' },
+	glAccount: { id: '4000' },
+	dimensions: {
+		location: { key: '1' },
+		department: { id: '4' },
+		project: { key: '9' },
+		customer: { key: '42' },
+		item: { key: '1' },
+		employee: { key: '11' },
+		class: { key: '3' },
+	},
+	memo: 'Created memo for adjustment line charges',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `memo` | `string \| number` | No | Memo to describe the line item. |
+| `lineNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `baseCurrency` | `any` | No | Set by Intacct; left out when sent. |
+| `txnCurrency` | `object` | No | Transaction currency for the line item. |
+| `exchangeRate` | `object` | No | Exchange rate details used to calculate the base amount. |
+| `adjustmentType` | `any` | No | Set by Intacct; left out when sent. |
+| `isTax` | `any` | No | Set by Intacct; left out when sent. |
+| `accountLabel` | `object` | No | Label for the AR account. |
+| `taxEntries` | `object[]` | No | Tax entries for the adjustment line. |
+| `arAdjustment` | `object` | Yes | Header-level details for the adjustment that owns this adjustment line. |
+| `dimensions` | `object` | No | — |
+| `glAccount` | `object` | Yes | — |
+| `overrideOffsetGLAccount` | `object` | No | An alternative AR offset account that overrides the default offset GL account for the adjustment line item. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="txnCurrency full type">
+
+```text
+{
+  currency?: string | number,
+  amount?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="exchangeRate full type">
+
+```text
+{
+  date?: string | number,
+  rate?: string | number,
+  typeId?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="accountLabel full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="taxEntries full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  baseTaxAmount?: string | number,
+  txnTaxAmount?: string | number,
+  taxRate?: number | string,
+  orderEntryTaxDetail?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  adjustmentLine?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="arAdjustment full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  location?: {
+    key?: (string | number | null)& (string | number),
+    id?: (string | number | null)& (string | number),
+    name?: (string | number | null)& (string | number),
+    href?: (string | number)& (string | number)
+  },
+  department?: {
+    key?: (string | number | null)& (string | number),
+    id?: (string | number | null)& (string | number),
+    name?: (string | number | null)& (string | number),
+    href?: (string | number)& (string | number)
+  },
+  employee?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  project?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  customer?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  item?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  warehouse?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  class?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  task?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  costType?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  asset?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  contract?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  affiliateEntity?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any,
+    name?: any
+  },
+  loanAccount?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  workOrder?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  propertyLease?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="glAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="overrideOffsetGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAdvance
+
+`accountsReceivable.createAdvance`
+
+Create an advance. Creates a new advance. If Accounts Receivable automatic summaries are enabled, you must include either a `financialEntity` in `paymentInformation` or a `glAccount` with an `undepositedGLAccountNumber` to successfully create an advance. If the Accounts Receivable application is configured to Enable Account Labels, you must include an `accountLabel` in the items array to create an advance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createAdvance({
+	customer: { id: 'C-00019' },
+	paymentInformation: {
+		paymentDate: '2026-09-09',
+		receiptDate: '2026-09-09',
+		paymentMethod: 'printedCheck',
+		financialEntity: { id: 'BOA' },
+	},
+	advanceSummary: { id: '511' },
+	items: [{
+		glAccount: { id: '2200' },
+		accountLabel: { id: 'Travel', key: '14', href: '/objects/accounts-receivable/account-label/14' },
+		txnAmount: '500',
+		dimensions: {
+			location: { id: 'CA' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `recordType` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `referenceNumber` | `string \| number` | No | Number used in searches or reports, such as a transaction number from the bank, a purchase order number, or an account number. This number is listed in the GL Details report. |
+| `description` | `string \| number` | No | Brief description of the advance payment. |
+| `advanceNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `state` | `reversed \| reversal \| draft \| reconciled \| fullyApplied \| partiallyApplied \| posted \| selected` | No | Processing state of the AR advance.<br />The state can be modified through workflow operations like Submit and Reverse, but cannot be changed using the PATCH operation. |
+| `totalEntered` | `string \| number` | No | Total amount of the AR advance. |
+| `txnTotalEntered` | `string \| number` | No | Total transaction amount of the AR advance. |
+| `paymentInformation` | `object` | No | Payment information for the AR advance. |
+| `reconciliationGroup` | `any` | No | Set by Intacct; left out when sent. |
+| `isSystemGenerated` | `any` | No | Set by Intacct; left out when sent. |
+| `createdDate` | `any` | No | Set by Intacct; left out when sent. |
+| `deposit` | `any` | No | Set by Intacct; left out when sent. |
+| `advanceSummary` | `object` | No | Payment summary details for this advance. Summaries are collections of the same types of transactions grouped together for processing. |
+| `customer` | `object` | Yes | Customer from whom the advance was received. |
+| `glAccount` | `object` | No | GL account associated with the advance. |
+| `attachment` | `object` | No | Supporting document for the advance. |
+| `items` | `object[]` | No | Line items of the advance. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `audit` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  paymentDate?: string | number,
+  totalPaid?: any,
+  totalSelected?: any,
+  txnTotalSelected?: any,
+  txnTotalPaid?: any,
+  totalDue?: any,
+  totalTxnAmountDue?: any,
+  paymentMethod?: printedCheck | creditCard | eft | cash | ach,
+  receiptDate?: string | number,
+  financialEntity?: {
+    key?: any,
+    id?: string | number,
+    entityId?: string | number,
+    txnAmount?: any,
+    baseAmount?: any,
+    currency?: any,
+    baseCurrency?: any,
+    href?: any
+  },
+  currency?: {
+    exchangeRateDate?: string | number,
+    exchangeRateTypeId?: string | number,
+    exchangeRate?: number | string,
+    baseCurrency?: string | number,
+    txnCurrency?: string | number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="advanceSummary full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  href?: any,
+  id?: string | number,
+  key?: string | number,
+  name?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="glAccount full type">
+
+```text
+{
+  href?: any,
+  id?: string | number,
+  key?: string | number,
+  undepositedGLAccountNumber?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  baseAmount?: any,
+  txnAmount?: string | number,
+  memo?: string | number,
+  currency?: {
+    baseCurrency?: any,
+    txnCurrency?: any,
+    exchangeRate?: {
+      date?: any,
+      rate?: any,
+      typeId?: any
+    }
+  },
+  lineNumber?: any,
+  paymentInformation?: {
+    totalPaid?: any,
+    txnTotalPaid?: any,
+    totalSelected?: any,
+    txnTotalSelected?: any
+  },
+  baseLocation?: {
+    key?: (string | number)& (string | number),
+    id?: (string | number)& (string | number),
+    name?: any,
+    href?: (string | number)& (string | number)
+  },
+  bank?: any,
+  accountLabel?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: (string | number | null)& (string | number),
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: (string | number | null)& (string | number),
+      href?: (string | number)& (string | number)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  arAdvance?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAdvanceLine
+
+`accountsReceivable.createAdvanceLine`
+
+Create an advance line. Creates a new advance line.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createAdvanceLine({
+	arAdvance: { key: '89' },
+	glAccount: { id: '2200' },
+	txnAmount: '2500.00',
+	accountLabel: { id: 'Bank Fees' },
+	dimensions: {
+		location: { key: '1' },
+		department: { key: '4' },
+		project: { key: '8' },
+		employee: { key: '24' },
+		item: { key: '1' },
+		class: { key: '1' },
+	},
+	memo: 'Created memo for advance line charges',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `baseAmount` | `any` | No | Set by Intacct; left out when sent. |
+| `txnAmount` | `string \| number` | Yes | Amount for the AR advance line item in the transaction currency. |
+| `memo` | `string \| number` | No | Memo about the line item. |
+| `currency` | `object` | No | Currency details for the advance line item. |
+| `lineNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `paymentInformation` | `object` | No | Payment information for the AR advance line item. |
+| `baseLocation` | `object` | No | — |
+| `bank` | `any` | No | Set by Intacct; left out when sent. |
+| `accountLabel` | `object` | No | — |
+| `glAccount` | `object` | Yes | — |
+| `dimensions` | `object` | No | — |
+| `arAdvance` | `any` | No | Set by Intacct; left out when sent. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  baseCurrency?: any,
+  txnCurrency?: any,
+  exchangeRate?: {
+    date?: any,
+    rate?: any,
+    typeId?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  totalPaid?: any,
+  txnTotalPaid?: any,
+  totalSelected?: any,
+  txnTotalSelected?: any
+}
+```
+</Accordion>
+
+<Accordion title="baseLocation full type">
+
+```text
+{
+  key?: (string | number)& (string | number),
+  id?: (string | number)& (string | number),
+  name?: any,
+  href?: (string | number)& (string | number)
+}
+```
+</Accordion>
+
+<Accordion title="accountLabel full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="glAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  location?: {
+    key?: (string | number | null)& (string | number),
+    id?: (string | number | null)& (string | number),
+    name?: (string | number | null)& (string | number),
+    href?: (string | number)& (string | number)
+  },
+  department?: {
+    key?: (string | number | null)& (string | number),
+    id?: (string | number | null)& (string | number),
+    name?: (string | number | null)& (string | number),
+    href?: (string | number)& (string | number)
+  },
+  employee?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  project?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  customer?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  item?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  warehouse?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  class?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  task?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  costType?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  asset?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  contract?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  affiliateEntity?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any,
+    name?: any
+  },
+  loanAccount?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  workOrder?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  propertyLease?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createBillbackTemplate
+
+`accountsReceivable.createBillbackTemplate`
+
+Create a bill back template. Creates a new bill back template. Several configuration steps must be completed before creating bill back templates. For more information, see Set up inter-entity bill back in the Sage Intacct Help Center.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createBillbackTemplate({
+	id: 'BBT-FR2US',
+	description: 'BBT France to US',
+	enableInterEntityPostings: true,
+	lines: [{
+		invoiceGLAccount: { key: '194' },
+		billGLAccount: { key: '109' },
+		department: { key: '9' },
+		memo: 'For France',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the bill back template. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | Yes | Description of the template. |
+| `enableInterEntityPostings` | `boolean \| true \| false` | No | Indicates whether to post directly to the mapped inter-entity offset accounts instead of the Accounts Receivable and Accounts Payable offset accounts. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `lines` | `object[]` | No | Lines for the bill back template. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  lineNumber?: any,
+  memo?: string | number,
+  invoiceGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  billGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  department?: {
+    key?: string | number,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  billbackTemplate?: {
+    id?: any,
+    key?: string | number,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createBillbackTemplateLine
+
+`accountsReceivable.createBillbackTemplateLine`
+
+Create a bill back template line. Creates a new bill back template line.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createBillbackTemplateLine({
+	billbackTemplate: { key: '1' },
+	invoiceGLAccount: { key: '194' },
+	billGLAccount: { key: '207' },
+	department: { id: '11' },
+	memo: 'Created memo for billback template line',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `lineNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `memo` | `string \| number` | No | Memo about the line item. |
+| `invoiceGLAccount` | `object` | Yes | GL account for the associated invoice line. |
+| `billGLAccount` | `object` | Yes | GL account for the associated bill line. |
+| `department` | `object` | No | Department to include on associated invoices and bills. |
+| `billbackTemplate` | `object` | Yes | Header level details for the billback template lines. |
+
+<AccordionGroup>
+<Accordion title="invoiceGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="billGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="billbackTemplate full type">
+
+```text
+{
+  id?: any,
+  key?: string | number,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCustomer
+
+`accountsReceivable.createCustomer`
+
+Create a customer. Creates a new customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createCustomer({
+	id: 'CUST-002',
+	name: 'Starluck',
+	taxId: '12-3456789',
+	creditLimit: 50000,
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | No | Unique ID for the customer. |
+| `name` | `string \| number` | Yes | Name of the customer, which is usually the company name. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| activeNonPosting \| inactive \| null` | No | Status of the dimension object:<br /><br />* `active` - Transactions can be posted to this dimension member and it can be used in reports.<br />* `activeNonPosting` - Transactions cannot be posted to the dimension member but it can be used in reports.<br />* `inactive` - The dimension member cannot be used for transactions or reports. |
+| `customerType` | `object` | No | The category assigned to the customer (for example, Consultants, Subcontractors, or Equipment). |
+| `parent` | `object` | No | Parent customer, which creates a customer hierarchy. |
+| `salesRepresentative` | `object` | No | Name of the employee responsible for this customer account. |
+| `taxId` | `string \| number` | No | Tax identification number for the customer. |
+| `electronicAddress` | `string \| number` | No | Deprecated. Use `contacts.default.electronicAddress` instead. |
+| `defaultRevenueGLAccount` | `object` | No | GL account for customer revenue. |
+| `shippingMethod` | `object` | No | How goods are shipped to the customer. |
+| `creditLimit` | `number \| string` | No | Credit limit extended to the customer. |
+| `isOnHold` | `boolean \| true \| false` | No | Indicates whether the customer is on credit hold. |
+| `contacts` | `object` | No | Contacts for the customer. |
+| `contactList` | `object[]` | No | List of contacts for the customer. |
+| `audit` | `object` | No | — |
+| `restrictions` | `object` | No | — |
+| `customerEmailTemplates` | `object[]` | No | Email templates for the customer. |
+| `discountPercent` | `string \| number` | No | Discount percentage for the customer. |
+| `term` | `object` | No | AR term for the customer, which are the rules for extending credit to the customer. |
+| `advanceBillBy` | `string \| number` | No | Bill in advance setting, which instructs Sage Intacct to create billing schedules that automatically start before a contract line starts. |
+| `advanceBillByType` | `"" \| days \| months` | No | Bill in advance type to indicate whether the advance value is number of days or months. |
+| `totalDue` | `any` | No | Set by Intacct; left out when sent. |
+| `lastInvoiceCreatedDate` | `any` | No | Set by Intacct; left out when sent. |
+| `lastStatementGeneratedDate` | `any` | No | Set by Intacct; left out when sent. |
+| `resaleNumber` | `number \| string` | No | Deprecated. Use the `customerResaleNumber` field instead. |
+| `customerResaleNumber` | `string \| number` | No | Resale number, which applies to customers who are resellers of your company's products or services. |
+| `deliveryOptions` | `print \| email \| both` | No | Delivery option for the customer's statements. |
+| `overridePriceList` | `customer \| billingContact \| shippingContact` | No | By default, the customer price list is assigned to the entire customer, including the customer contacts. But, you can override the customer price list with the corresponding options for either the billing or shipping contact. |
+| `customerMessage` | `object` | No | Message to include on the customer's invoice. |
+| `currency` | `string \| number` | No | Currency for the customer. |
+| `emailOptIn` | `boolean \| true \| false` | No | Indicates whether the customer accepts emailed invoices. |
+| `activationDate` | `any` | No | Set by Intacct; left out when sent. |
+| `subscriptionEndDate` | `any` | No | Set by Intacct; left out when sent. |
+| `territory` | `object` | No | The sales territory to which the customer is assigned. |
+| `enableOnlineACHPayment` | `boolean \| true \| false` | No | Deprecated. This field is no longer supported. |
+| `enableOnlineCardPayment` | `boolean \| true \| false` | No | Deprecated. This field is no longer supported. |
+| `isOneTimeUse` | `boolean \| true \| false` | No | Indicates whether the customer is designated as a one-time customer not included in standard lookup lists. |
+| `disableRefund` | `boolean \| true \| false` | No | Indicates whether refunds are disabled for the customer. |
+| `vendor` | `object` | No | Vendor associated with the customer. |
+| `accountGroup` | `object` | No | Customer GL group to control the GL account that transactions with the customer should post to. |
+| `accountLabel` | `object` | No | Label for the AR account associated with the customer. |
+| `attachment` | `object` | No | Attachment that serves as a supporting document for the customer. |
+| `retainagePercentage` | `number \| string` | No | Default retainage percentage for the customer. Retainage must be enabled for a customer and a Construction subscription is required to enable this capability. |
+| `notes` | `string \| number` | No | Notes or comments about the customer. |
+| `priceList` | `object` | No | Price list associated with the customer. |
+| `priceSchedule` | `object` | No | Price schedule associated with the customer. |
+| `overrideOffsetGLAccount` | `object` | No | Default AR override offset account for this customer. |
+| `customerRestriction` | `unrestricted \| rootOnly \| restricted` | No | Customer visibility type. |
+| `restrictedLocations` | `object[]` | No | Restricted locations for the customer. |
+| `restrictedDepartments` | `object[]` | No | Restricted departments for the customer. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `customerAccountHealth` | `object` | No | Customer account health indicators and metrics. |
+| `printTemplates` | `object` | No | Default print templates to use when AR and Order Entry documents are printed for the customer.<br />Specify any one template, multiple templates, or all templates, depending on the document types<br />that will be printed for the customer. |
+| `webURL` | `any` | No | Set by Intacct; left out when sent. |
+
+<AccordionGroup>
+<Accordion title="customerType full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="salesRepresentative full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="defaultRevenueGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="shippingMethod full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  default?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    lastName?: string | number | null,
+    firstName?: string | number | null,
+    middleName?: string | number | null,
+    prefix?: string | number | null,
+    printAs?: string | number,
+    email1?: string | number | null,
+    email2?: string | number | null,
+    phone1?: string | number | null,
+    phone2?: string | number | null,
+    mobile?: string | number | null,
+    pager?: string | number | null,
+    fax?: string | number | null,
+    URL1?: string | number | null,
+    URL2?: string | number | null,
+    companyName?: string | number | null,
+    mailingAddress?: {
+      addressLine1?: string | number | null,
+      addressLine2?: string | number | null,
+      addressLine3?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      postCode?: string | number | null,
+      country?: string | number | null,
+      isoCountryCode?: string | number | null
+    },
+    showInContactList?: boolean | true | false,
+    tax?: {
+      isTaxable?: boolean | true | false,
+      group?: {
+        key?: string | number,
+        id?: string | number,
+        href?: any
+      },
+      solution?: {
+        key?: string | number,
+        id?: string | number,
+        href?: any
+      }
+    },
+    electronicInvoiceDetails?: {
+      legalCategory?: string | number,
+      mainActivity?: string | number,
+      typeOfCompany?: string | number,
+      registeredCapital?: number | string,
+      valueAddedTaxRegime?: string | number
+    },
+    internationalTaxId?: string | number,
+    electronicAddress?: string | number
+  },
+  primary?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  billTo?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  shipTo?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="contactList full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  categoryName?: string | number,
+  href?: any,
+  contact?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  customer?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="restrictions full type">
+
+```text
+{
+  restrictionType?: unrestricted | rootOnly | restricted | null
+}
+```
+</Accordion>
+
+<Accordion title="customerEmailTemplates full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  customer?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  txnDefinition?: {
+    href?: any,
+    key?: any,
+    id?: string | number
+  },
+  txnDefinitionName?: string | number,
+  emailTemplate?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    templateType?: any,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="customerMessage full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  message?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="territory full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  isSystemGenerated?: boolean | true | false,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="accountGroup full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="accountLabel full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="priceList full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="priceSchedule full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="overrideOffsetGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="restrictedLocations full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  location?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  locationGroup?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  customer?: {
+    key?: any,
+    id?: any,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="restrictedDepartments full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  department?: any,
+  departmentGroup?: any,
+  customer?: {
+    key?: any,
+    id?: any,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="customerAccountHealth full type">
+
+```text
+{
+  healthScore?: number | string,
+  healthStatus?: healthy | atRisk | escalated,
+  churnRisk?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="printTemplates full type">
+
+```text
+{
+  arInvoice?: {
+    key?: string | number | null,
+    id?: string | number | null
+  },
+  orderEntryQuote?: {
+    key?: string | number | null,
+    id?: string | number | null
+  },
+  orderEntryOrder?: {
+    key?: string | number | null,
+    id?: string | number | null
+  },
+  orderEntryList?: {
+    key?: string | number | null,
+    id?: string | number | null
+  },
+  orderEntryInvoice?: {
+    key?: string | number | null,
+    id?: string | number | null
+  },
+  orderEntryAdjustment?: {
+    key?: string | number | null,
+    id?: string | number | null
+  },
+  orderEntryOther?: {
+    key?: string | number | null,
+    id?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCustomerEmailTemplate
+
+`accountsReceivable.createCustomerEmailTemplate`
+
+Create a customer email template. Creates a new customer email template.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createCustomerEmailTemplate({
+	customer: { key: '127' },
+	emailTemplate: { key: '4' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `customer` | `object` | Yes | Customer associated with the email template. |
+| `txnDefinition` | `object` | No | This field has been deprecated. Use the `txnDefinitionName` field instead. |
+| `txnDefinitionName` | `string \| number` | No | Type of transaction that will use the email template. |
+| `emailTemplate` | `object` | Yes | Associated email template. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="txnDefinition full type">
+
+```text
+{
+  href?: any,
+  key?: any,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="emailTemplate full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  templateType?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCustomerGroup
+
+`accountsReceivable.createCustomerGroup`
+
+Create a customer group. Creates a new customer group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createCustomerGroup({
+	id: 'CustGroup4',
+	name: 'Customer Group 4',
+	description: 'Charity service customers',
+	groupType: 'all',
+	memberFilter: {
+		object: 'accounts-receivable/customer',
+		filterExpression: 'and',
+		filters: [{
+			$contains: { id: 'Cust' },
+		}],
+		orderBy: [{ id: 'asc' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the customer group. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `name` | `string \| number` | Yes | Name of the customer group. |
+| `description` | `string \| number` | No | Additional information about the customer group. |
+| `groupType` | `all \| specific` | No | Type of group membership that determines which customers are included in the group.<br />* `specific` - Specify the customers to include and their order in the `groupMembers` array.<br />* `all` - All customers that match the `memberFilter` criteria. |
+| `memberFilter` | `object` | No | One or more filters to select the customers to include in the customer group. Can be used in addition to the `groupMembers` array to filter from a selected list of customers. |
+| `groupMembers` | `object[]` | No | Members of the customer group and their sort order. Only applicable when the `groupType` is set to `specific`. |
+| `isDimensionStructure` | `boolean \| true \| false` | No | Indicates whether a dimension structure is created from the group. If true, the group can be added to the rows or columns of a financial report. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="memberFilter full type">
+
+```text
+{
+  object?: string | number,
+  filters?: (
+    {
+      $eq?: {
+        id?: any,
+        name?: any,
+        measurements.area?: any,
+        status?: any,
+        billable?: any,
+        projectId?: any
+      }
+    } | {
+      $ne?: Record<string, string | number | null | number | string | null | number | string | null | boolean | true | false>
+    } | {
+      $lt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $lte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $gt?: Record<string, string | number | number | string | number | string>
+    } | {
+      $gte?: Record<string, string | number | number | string | number | string | boolean | true | false>
+    } | {
+      $in?: {
+        projectStatus.id?: any
+      }
+    } | {
+      $notIn?: Record<string, (string | number | number | string | number | string | boolean | true | false)[]>
+    } | {
+      $contains?: {
+        id?: any
+      }
+    } | {
+      $notContains?: Record<string, string | number | number | string | number | string>
+    } | {
+      $startsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notStartsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $endsWith?: Record<string, string | number | number | string | number | string>
+    } | {
+      $notEndsWith?: Record<string, string | number | number | string | number | string>
+    }
+  )[],
+  filterExpression?: string | number,
+  orderBy?: {
+    id?: any,
+    name?: any
+  }[],
+  size?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="groupMembers full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any,
+  sortOrder?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCustomerItemCrossReference
+
+`accountsReceivable.createCustomerItemCrossReference`
+
+Create a customer item cross reference. Creates a new customer item cross reference.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createCustomerItemCrossReference({
+	customer: { key: '406' },
+	item: { key: '275' },
+	itemAliasId: 'CUST-SKU-8821',
+	itemAliasDescription: 'Wireless Keyboard - Customer Catalog',
+	unit: 'Each',
+	referenceType: 'customer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `customer` | `object` | Yes | Customer associated with the customer item cross reference. |
+| `item` | `object` | Yes | Item associated with the customer item cross reference. |
+| `referenceType` | `customer` | No | Reference type for the customer item cross reference. |
+| `itemAliasId` | `string \| number` | Yes | Cross-reference item ID used by the customer for this item. |
+| `itemAliasDescription` | `string \| number` | No | Description of the customer item alias. |
+| `unit` | `string \| number` | No | Unit of measure for the customer item cross reference. |
+| `referenceTypeContext` | `internal \| external` | No | Reference type context for the customer item cross reference. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCustomerMessage
+
+`accountsReceivable.createCustomerMessage`
+
+Create a customer message. Creates a new customer message.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createCustomerMessage({ id: 'New Customer Message', message: 'We look forward to doing business with you!', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the customer message. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `message` | `string \| number` | Yes | Text content of the customer message. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCustomerRefund
+
+`accountsReceivable.createCustomerRefund`
+
+Create a customer refund. Creates a new customer refund.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createCustomerRefund({
+	financialEntity: { id: 'BOA' },
+	paymentMethod: 'eft',
+	customer: { id: '1' },
+	payTo: { key: '746' },
+	refundDate: '2026-10-15',
+	baseCurrency: { refundAmount: '150' },
+	refundDetails: [{
+		negativeInvoice: { key: '68' },
+		txnRefundAmount: '50',
+	}, {
+		negativeInvoice: { key: '69' },
+		txnRefundAmount: '100',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `state` | `posted \| voided \| draft` | No | Current state of the customer refund. |
+| `paymentMethod` | `eft \| processInAP \| electronicPayment` | Yes | Payment method for the customer refund. Specify `eft` or `electronicPayment` to record a paid refund or `processInAP` to pay the customer refund in AP. |
+| `paymentProvider` | `object` | No | For electronic payment refunds, the payment provider used to process the customer refund. Applies when the payment method is `electronicPayment`. |
+| `providerDocumentNumber` | `string \| number \| null` | No | For electronic payment refunds, the document number of the original payment transaction. Applies when the payment method is `electronicPayment`. |
+| `isElectronicPaymentRefund` | `any` | No | Set by Intacct; left out when sent. |
+| `electronicPaymentRefundStatus` | `any` | No | Set by Intacct; left out when sent. |
+| `documentNumber` | `string \| number` | No | Document number for the customer refund. |
+| `description` | `string \| number` | No | Description for the customer refund. |
+| `paymentDate` | `string \| number` | No | Date the customer refund was paid. |
+| `refundDate` | `string \| number` | Yes | Date the customer refund was created. |
+| `baseCurrency` | `object` | No | For multi-currency companies, base currency details for the refund. |
+| `txnCurrency` | `object` | No | Transaction currency details for the refund. |
+| `exchangeRate` | `any` | No | Set by Intacct; left out when sent. |
+| `bankReconciliationStatus` | `cleared \| inTransit \| ""` | No | Bank reconciliation status of the customer refund. A value of `cleared` indicates that the refund has been reconciled. A value of `inTransit` indicates that it has not. |
+| `bankReconciliationDate` | `string \| number` | No | Date the customer refund was reconciled. |
+| `apBill` | `any` | No | Set by Intacct; left out when sent. |
+| `refundSummary` | `object` | No | AR summary that the customer refund belongs to. A summary is a collection of transactions grouped together for processing. |
+| `customer` | `object` | Yes | Customer associated with the customer refund. |
+| `bankCurrency` | `object` | No | Details of the bank through which the refund was made. |
+| `financialEntity` | `object` | Yes | Financial account from which the refund payment will be made. |
+| `payTo` | `object` | Yes | Pay-to contact for the customer refund. |
+| `attachment` | `object` | No | Supporting document for the customer refund. |
+| `refundDetails` | `object[]` | No | — |
+| `lines` | `object[]` | No | Lines for the customer refund. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="paymentProvider full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="baseCurrency full type">
+
+```text
+{
+  currency?: string | number,
+  refundAmount?: string | number,
+  totalPaid?: any,
+  totalDue?: any,
+  totalSelected?: any
+}
+```
+</Accordion>
+
+<Accordion title="txnCurrency full type">
+
+```text
+{
+  currency?: string | number,
+  refundAmount?: string | number,
+  totalPaid?: any,
+  totalDue?: any,
+  totalSelected?: any
+}
+```
+</Accordion>
+
+<Accordion title="refundSummary full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="bankCurrency full type">
+
+```text
+{
+  currency?: any,
+  amount?: any,
+  txnAmount?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="financialEntity full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number,
+  currency?: any
+}
+```
+</Accordion>
+
+<Accordion title="payTo full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="refundDetails full type">
+
+```text
+{
+  negativeInvoice?: any,
+  txnRefundAmount: any
+}[]
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  baseCurrency?: any,
+  txnCurrency?: any,
+  exchangeRate?: any,
+  bank?: any,
+  memo?: string | number,
+  lineNumber?: any,
+  customerRefund?: any,
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: (string | number | null)& (string | number),
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: (string | number | null)& (string | number),
+      href?: (string | number)& (string | number)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: (string | number)& (string | number),
+  modifiedDateTime?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCustomerType
+
+`accountsReceivable.createCustomerType`
+
+Create a customer type. Creates a new customer type.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createCustomerType({ id: 'Top Level Customer', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the customer type. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `parent` | `object` | No | Parent customer type in the hierarchy. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createDunningLevel
+
+`accountsReceivable.createDunningLevel`
+
+Create a dunning level. Creates a new dunning level. Use naming conventions to establish levels for different customer types, company entities, and amount owed ranges. To learn more, see Add dunning levels in the Sage Intacct Help Center.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createDunningLevel({
+	id: 'L1 Dunning level',
+	dunningThreshold: { minDays: 0, maxDays: 100, txnCurrency: 'USD' },
+	printTemplateName: 'L1 Dunning Notice',
+	noticeSequenceName: 'Ar-Rec',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique ID for the dunning level. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `printTemplate` | `object` | No | Deprecated. Use `printTemplateName` instead. |
+| `printTemplateName` | `string \| number` | Yes | Name of the printed document template assigned to the dunning level. |
+| `dunningThreshold` | `object` | No | Overdue days and amount thresholds for the dunning level. |
+| `noticeSequence` | `object` | No | Deprecated. Use `noticeSequenceName` instead. |
+| `noticeSequenceName` | `string \| number` | Yes | Name of the numbering sequence assigned to the dunning level. |
+| `emailTemplate` | `object` | No | Email template assigned to the dunning level. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="printTemplate full type">
+
+```text
+{
+  key?: any,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="dunningThreshold full type">
+
+```text
+{
+  minDays?: number | string,
+  maxDays?: number | string,
+  minAmount?: string | number,
+  maxAmount?: string | number,
+  baseCurrency?: string | number,
+  txnCurrency?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="noticeSequence full type">
+
+```text
+{
+  key?: any,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="emailTemplate full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createDunningNotice
+
+`accountsReceivable.createDunningNotice`
+
+Create a dunning notice. Creates a new dunning notice.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createDunningNotice({
+	basedOn: 'dueDate',
+	asOfDate: '2026-04-18',
+	dunningLevel: { id: 'L1' },
+	printTemplateName: 'L1 DL Doc Template',
+	dunningCustomers: [{
+		customer: { id: '1' },
+		noticeEmail: { bcc: null, cc: null, to: 'accounts@mycompany.com' },
+		sendPrintedNotice: false,
+		sendEmailNotice: false,
+	}, {
+		customer: { id: 'BTI' },
+		noticeEmail: { bcc: null, cc: null, to: 'accounts@mycompany.com' },
+		sendPrintedNotice: false,
+		sendEmailNotice: false,
+	}],
+	sender: { email: 'bblank@mycompany.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | No | System-assigned unique key for the dunning notice. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `basedOn` | `invoiceDate \| dueDate` | Yes | Method used to filter due invoices, based on the invoice date or due date. |
+| `asOfDate` | `string \| number` | Yes | Date used to determine which invoices are included in the dunning notice. For example, if `asOfDate` is set to 2026-06-15 and `basedOn` is set to `dueDate`, notices are sent to customers who have invoices due by 2026-06-15. |
+| `currency` | `any` | No | Set by Intacct; left out when sent. |
+| `baseCurrency` | `any` | No | Set by Intacct; left out when sent. |
+| `printTemplateName` | `string \| number` | Yes | Name of the printed document template to use for the dunning notice. |
+| `sender` | `object` | No | Information about the sender of the dunning notice. |
+| `attachInvoice` | `boolean \| true \| false` | No | Indicates whether invoices are attached to the dunning notice. |
+| `dunningLevel` | `object` | Yes | Dunning level for the dunning notice. |
+| `emailTemplate` | `object` | No | Email template for the dunning notice. |
+| `dunningCustomers` | `object[]` | No | Customers included in the dunning notice. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  email?: string | number,
+  name?: string | number,
+  phone?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="dunningLevel full type">
+
+```text
+{
+  href?: any,
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="emailTemplate full type">
+
+```text
+{
+  href?: any,
+  key?: string | number | null,
+  id?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="dunningCustomers full type">
+
+```text
+{
+  key?: any,
+  id?: string | number,
+  href?: any,
+  dunningNoticeCustomerId?: any,
+  noticeEmail?: {
+    date?: string | number,
+    to?: string | number | null,
+    cc?: string | number | null,
+    bcc?: string | number | null
+  },
+  deliveryMethod?: printed | emailed | both,
+  totalAmountOverdue?: any,
+  totalTxnAmountOverdue?: any,
+  invoiceCount?: any,
+  dunningNotice?: any,
+  dunningLevel?: any,
+  emailTemplate?: any,
+  dunningNoticeAttachment?: any,
+  customer?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  sendPrintedNotice?: boolean | true | false,
+  sendEmailNotice?: boolean | true | false,
+  invoices?: {
+    key?: any,
+    id?: any,
+    href?: any,
+    dunningCustomer?: {
+      key?: any,
+      id?: any,
+      href?: any
+    },
+    arInvoice?: any,
+    audit?: {
+      createdDateTime?: any,
+      modifiedDateTime?: any,
+      createdBy?: any,
+      modifiedBy?: any,
+      createdByUser?: any,
+      modifiedByUser?: any
+    },
+    ia::operation?: delete
+  }[],
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  entity?: {
+    key?: (string | number | null)& (string | number),
+    id?: any,
+    name?: any,
+    href?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createInvoice
+
+`accountsReceivable.createInvoice`
+
+Create an invoice. Creates a new invoice. For the invoice to be posted, you must specify at least the account and an amount for each line item.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createInvoice({
+	invoiceNumber: 'SI-0034',
+	customer: { id: 'C-00019' },
+	customerMessage: { id: 'welcome message' },
+	referenceNumber: 'B9R456',
+	description: 'Regular invoice',
+	term: { id: 'N15' },
+	invoiceDate: '2026-08-31',
+	dueDate: '2026-08-31',
+	currency: {
+		txnCurrency: 'USD',
+		exchangeRate: { date: '2026-08-31', typeId: 'Intacct Daily Rate', rate: 0.05112 },
+	},
+	contacts: {
+		payTo: { id: 'Power Aerospace Materials(C1)' },
+		returnTo: { id: 'Power Aerospace Materials(C1)' },
+	},
+	lines: [{
+		txnAmount: '100.40',
+		glAccount: { id: '5004' },
+		accountLabel: { id: 'SWL001' },
+		dimensions: {
+			department: { id: 'SA' },
+			location: { id: 'CA' },
+			customer: { id: '1652' },
+		},
+	}, {
+		txnAmount: '-10',
+		glAccount: { id: '5004' },
+		accountLabel: { id: 'SWL001' },
+		dimensions: {
+			department: { id: 'SA' },
+			location: { id: 'CA' },
+			customer: { id: '1652' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `action` | `submit \| draft` | No | Deprecated. Use the `state` field instead. |
+| `recordType` | `any` | No | Set by Intacct; left out when sent. |
+| `moduleKey` | `any` | No | Set by Intacct; left out when sent. |
+| `invoiceNumber` | `string \| number` | No | Invoice number. If document sequencing is configured, the number is auto-generated. |
+| `state` | `reversed \| reversal \| draft \| submitted \| partiallyApproved \| declined \| noValue \| posted \| paid \| partiallyPaid \| selected` | No | An invoice's state shows the current status of the invoice within the workflow.<br />The state can be modified through workflow operations like Submit and Reverse, but cannot be changed using the PATCH operation. |
+| `dueInDays` | `any` | No | Set by Intacct; left out when sent. |
+| `referenceNumber` | `string \| number` | No | Customer purchase order number or another reference number. |
+| `description` | `string \| number` | No | Description of the invoice, which prints on the Customer Ledger report. |
+| `documentId` | `string \| number` | No | Deprecated. Use the `salesDocument` field instead. |
+| `salesDocument` | `any` | No | Set by Intacct; left out when sent. |
+| `discountCutOffDate` | `any` | No | Set by Intacct; left out when sent. |
+| `invoiceDate` | `string \| number` | Yes | Date the invoice was created. |
+| `dueDate` | `string \| number` | Yes | Date the invoice is due. |
+| `currency` | `object` | No | Currency details for this invoice. |
+| `totalBaseAmount` | `any` | No | Set by Intacct; left out when sent. |
+| `totalBaseAmountDue` | `any` | No | Set by Intacct; left out when sent. |
+| `totalTxnAmount` | `any` | No | Set by Intacct; left out when sent. |
+| `totalTxnAmountDue` | `any` | No | Set by Intacct; left out when sent. |
+| `dunningCount` | `any` | No | Set by Intacct; left out when sent. |
+| `customerMessage` | `object` | No | Message to include on the customer's invoice. |
+| `recurringSchedule` | `any` | No | Set by Intacct; left out when sent. |
+| `paymentInformation` | `any` | No | Set by Intacct; left out when sent. |
+| `contacts` | `object` | No | Contacts associated with the invoice. |
+| `isSystemGeneratedDocument` | `any` | No | Set by Intacct; left out when sent. |
+| `billbackTemplate` | `object` | No | For AR inter-entity bill back configurations, the template used to create a matching bill. |
+| `createAPBill` | `boolean \| true \| false` | No | **Deprecated.** This field is no longer required and will be ignored.<br />The matching bill is now created automatically when `billbackTemplate` is provided, if AR is configured for inter-entity bill back. |
+| `attachment` | `object` | No | Supporting document attached to the invoice. |
+| `customer` | `object` | No | Customer to receive the invoice. |
+| `term` | `object` | No | Term details for the invoice. |
+| `taxSolution` | `object` | No | Tax solution details for this invoice. |
+| `invoiceType` | `invoice \| eInvoice \| eReporting \| null` | No | Invoice type indicating whether the invoice is a regular invoice (`invoice`), an electronic invoice (`eInvoice`),<br />or an invoice reported to the tax agency because it is not eligible for e-invoicing (`eReporting`). |
+| `invoiceMode` | `tlb1 \| tps1 \| b1 \| s1 \| null` | No | Invoice mode for France e-invoicing workflows; applicable only for France e-invoice enabled entities.<br />The invoice mode is based on the `invoiceType` value. For `eReporting`, specify `tlb1` (goods) or `tps1` (services). For `eInvoice`, specify `b1` or `s1`.<br /><br />Supported values:<br />- `tlb1` - E-Reporting mode for goods.<br />- `tps1` - E-Reporting mode for services.<br />- `b1` - Submission of an e-invoice for goods.<br />- `s1` - Submission of an e-invoice for services.<br /><br />Leave this field blank when `invoiceType` is `invoice`. |
+| `eInvoiceStatus` | `any` | No | Set by Intacct; left out when sent. |
+| `dispute` | `object` | No | France e-invoicing dispute information. |
+| `refuse` | `object` | No | France e-invoicing refusal information. |
+| `invoiceSummary` | `object` | No | Summary details for this invoice. Summaries are collections of the same types of transactions grouped together for processing. |
+| `downloadURL` | `any` | No | Set by Intacct; left out when sent. |
+| `allowOnlinePayment` | `any` | No | Set by Intacct; left out when sent. |
+| `providerPayment` | `object` | No | Provider payment details for the invoice. |
+| `retainage` | `any` | No | Set by Intacct; left out when sent. |
+| `projectContract` | `any` | No | Set by Intacct; left out when sent. |
+| `projectContractBilling` | `any` | No | Set by Intacct; left out when sent. |
+| `architect` | `any` | No | Set by Intacct; left out when sent. |
+| `projectContractBillingInvoiceSummary` | `object` | No | Project contract billing summary totals on the invoice. (Construction subscription). |
+| `lines` | `object[]` | No | Line items of the invoice. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+| `webURL` | `any` | No | Set by Intacct; left out when sent. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  baseCurrency?: string | number,
+  txnCurrency?: string | number,
+  exchangeRate?: {
+    date?: string | number,
+    rate?: number | string,
+    typeId?: string | number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="customerMessage full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  message?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  payTo?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  returnTo?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    tax?: {
+      taxId?: string | number | null,
+      group?: {
+        key?: string | number | null,
+        id?: string | number | null,
+        href?: any
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="billbackTemplate full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  emailOption?: any,
+  customerDue?: any,
+  deliveryOptions?: print | email | both,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="taxSolution full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="dispute full type">
+
+```text
+{
+  reason?: any,
+  notes?: any
+}
+```
+</Accordion>
+
+<Accordion title="refuse full type">
+
+```text
+{
+  reason?: any,
+  notes?: any
+}
+```
+</Accordion>
+
+<Accordion title="invoiceSummary full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  glPostingDate?: string | number,
+  isSummaryOpen?: any,
+  isSummaryPosted?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="providerPayment full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  state?: any
+}
+```
+</Accordion>
+
+<Accordion title="projectContractBillingInvoiceSummary full type">
+
+```text
+{
+  originalContractAmount?: any,
+  netApprovedChangesAmount?: any,
+  revisedContractAmount?: any,
+  completedFromPriorApplicationAmount?: any,
+  completedToDateAmount?: any,
+  lessPreviousBillingAmount?: any,
+  currentDueAmount?: any,
+  balanceToFinishAmount?: any,
+  taxAmount?: any,
+  chargeAmount?: any,
+  discountAmount?: any,
+  changesApprovedPriorMonth?: {
+    additionsAmount?: any,
+    deductionsAmount?: any
+  },
+  changesApprovedThisMonth?: {
+    additionsAmount?: any,
+    deductionsAmount?: any
+  },
+  retainage?: {
+    amountRetained?: any,
+    billedAmount?: any,
+    netChangeHeldAmount?: any,
+    heldToDateAmount?: any,
+    billedToDateAmount?: any,
+    balanceToDateAmount?: any,
+    previousBalanceAmount?: any,
+    totalEarnedLessAmount?: any
+  },
+  orderEntryDocument?: any,
+  accountsReceivableInvoice?: any,
+  project?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  overrideOffsetGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  baseAmount?: any,
+  txnAmount?: string | number,
+  memo?: string | number,
+  currency?: any,
+  paymentInformation?: any,
+  allocation?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  lineNumber?: any,
+  isSubtotal?: any,
+  baseLocation?: any,
+  createdDate?: any,
+  accountLabel?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  isSummarized?: any,
+  retainage?: any,
+  projectContract?: any,
+  projectContractLine?: any,
+  taxEntries?: {
+    key?: any,
+    id?: any,
+    baseTaxAmount?: string | number,
+    txnTaxAmount?: string | number,
+    taxRate?: number | string,
+    orderEntryTaxDetail?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    invoiceLine?: any
+  }[],
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: (string | number | null)& (string | number),
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: (string | number | null)& (string | number),
+      href?: (string | number)& (string | number)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  invoice?: {
+    id?: any,
+    key?: string | number,
+    href?: any
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: (string | number)& (string | number),
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createInvoiceLine
+
+`accountsReceivable.createInvoiceLine`
+
+Create an invoice line. Creates a new invoice line.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createInvoiceLine({
+	invoice: { key: '350' },
+	txnAmount: '70.00',
+	glAccount: { id: '4000' },
+	dimensions: {
+		location: { key: '1' },
+		department: { key: '4' },
+		project: { key: '9' },
+		customer: { key: '42' },
+		item: { key: '1' },
+		employee: { key: '11' },
+		class: { key: '3' },
+	},
+	memo: 'Created memo for invoice line charges',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `glAccount` | `object` | Yes | General Ledger (GL) account associated with the line item. |
+| `overrideOffsetGLAccount` | `object` | No | An alternative AR account to override the default GL AR account for the invoice line item. |
+| `baseAmount` | `any` | No | Set by Intacct; left out when sent. |
+| `txnAmount` | `string \| number` | Yes | Amount for the AR invoice line item in the transaction currency. |
+| `memo` | `string \| number` | No | Memo or notes about the AR invoice line item. |
+| `currency` | `any` | No | Set by Intacct; left out when sent. |
+| `paymentInformation` | `any` | No | Set by Intacct; left out when sent. |
+| `allocation` | `object` | No | Transaction allocation template for the line item, which distributes the invoice amount across specified dimensions. |
+| `lineNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `isSubtotal` | `any` | No | Set by Intacct; left out when sent. |
+| `baseLocation` | `any` | No | Set by Intacct; left out when sent. |
+| `createdDate` | `any` | No | Set by Intacct; left out when sent. |
+| `accountLabel` | `object` | No | Account label for the invoice line item. |
+| `isSummarized` | `any` | No | Set by Intacct; left out when sent. |
+| `retainage` | `any` | No | Set by Intacct; left out when sent. |
+| `projectContract` | `any` | No | Set by Intacct; left out when sent. |
+| `projectContractLine` | `any` | No | Set by Intacct; left out when sent. |
+| `taxEntries` | `object[]` | No | Tax entries for the AR invoice. |
+| `dimensions` | `object` | No | — |
+| `invoice` | `object` | Yes | Header level details for the AR invoice. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="glAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="overrideOffsetGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="allocation full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="accountLabel full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="taxEntries full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  baseTaxAmount?: string | number,
+  txnTaxAmount?: string | number,
+  taxRate?: number | string,
+  orderEntryTaxDetail?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  invoiceLine?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  location?: {
+    key?: (string | number | null)& (string | number),
+    id?: (string | number | null)& (string | number),
+    name?: (string | number | null)& (string | number),
+    href?: (string | number)& (string | number)
+  },
+  department?: {
+    key?: (string | number | null)& (string | number),
+    id?: (string | number | null)& (string | number),
+    name?: (string | number | null)& (string | number),
+    href?: (string | number)& (string | number)
+  },
+  employee?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  project?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  customer?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  item?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  warehouse?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  class?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  task?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  costType?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  asset?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  contract?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  affiliateEntity?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any,
+    name?: any
+  },
+  loanAccount?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  workOrder?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  propertyLease?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: any,
+  key?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createManualDeposit
+
+`accountsReceivable.createManualDeposit`
+
+Create a manual deposit. Creates a new manual deposit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createManualDeposit({
+	customer: { id: 'CNXT' },
+	financialEntity: { id: 'CITI' },
+	createdDate: '2026-06-03',
+	manualDepositSummary: { id: '2226' },
+	lines: [{
+		paymentInformation: { txnAmount: '150.00' },
+		glAccount: { id: '1200' },
+		accountLabel: { id: 'sale01' },
+		dimensions: {
+			location: { id: '1' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `createdDate` | `string \| number` | Yes | Date the manual deposit was created. |
+| `recordType` | `any` | No | Set by Intacct; left out when sent. |
+| `financialEntity` | `object` | Yes | Financial institution where the deposit was made. |
+| `depositId` | `string \| number \| null` | No | The deposit ID correlates the manual deposit with the actual deposit slip from the bank.<br />For example, the deposit ID can be the transaction number from the bank or a note such<br />as `Deposit Slip of MM/DD/YYYY`. |
+| `description` | `string \| number \| null` | No | Description of the manual deposit. |
+| `contacts` | `object` | No | Associated contacts for the manual deposit. |
+| `documentNumber` | `string \| number \| null` | No | Invoice number to apply the payment against. |
+| `bankName` | `string \| number` | No | This field has been deprecated. Use the `financialEntity.name` field instead. |
+| `state` | `any` | No | Set by Intacct; left out when sent. |
+| `manualDepositSummary` | `object` | Yes | Specifies the summary the deposit is added to. This field is applicable only if your company has configured AR to use manually created summaries (the summary frequency for manual deposits is set to `user-specified`). |
+| `paymentInformation` | `any` | No | Set by Intacct; left out when sent. |
+| `currency` | `object` | No | Currency details for the deposit. |
+| `customer` | `object` | Yes | Customer who made the payment. |
+| `lines` | `object[]` | No | Lines for the manual deposit. |
+| `audit` | `any` | No | Set by Intacct; left out when sent. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="financialEntity full type">
+
+```text
+{
+  entityId?: string | number,
+  id?: string | number,
+  key?: string | number,
+  name?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  billTo?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  shipTo?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="manualDepositSummary full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  baseCurrency?: string | number,
+  txnCurrency?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  memo?: string | number | null,
+  lineNumber?: any,
+  currency?: {
+    baseCurrency?: any,
+    txnCurrency?: any
+  },
+  paymentInformation?: any,
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  accountLabel?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number | null),
+      id?: (string | number | null)& (string | number | null),
+      name?: any,
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number | null),
+      id?: (string | number | null)& (string | number | null),
+      name?: any,
+      href?: (string | number)& (string | number)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  manualDeposit?: any,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPayment
+
+`accountsReceivable.createPayment`
+
+Create a payment. Creates a new payment. To successfully create a payment, you must include either the `entityId` for a `financialEntity` or the `id` for an `undepositedGLAccount` in your request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createPayment({
+	body: {
+		financialEntity: { id: 'BOA' },
+		paymentMethod: 'cash',
+		customer: { id: 'Cust-00064' },
+		documentNumber: '1567',
+		paymentSummary: { receiptDate: '2024-03-23' },
+		txnCurrency: { currency: 'USD' },
+		baseCurrency: { currency: 'USD' },
+		paymentDetails: [{
+			arInvoice: { id: '2085' },
+			txnCurrency: { paymentAmount: '60.00' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  recordType?: any,
+  payerName?: string | number,
+  financialEntity?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    entityId?: string | number,
+    entityType?: any,
+    name?: any,
+    currency?: any,
+    txnAmount?: any,
+    baseAmount?: any,
+    baseCurrency?: any
+  },
+  state?: complete | reconciled | draft | reversed | reversal,
+  multiEntityPayment?: {
+    key?: any,
+    id?: any,
+    href?: any
+  },
+  paymentMethod?: printedCheck | creditCard | eft | cash | onlineChargeCard | onlineAchDebit | paymentAcceptanceService | null,
+  documentNumber?: string | number,
+  description?: string | number,
+  baseCurrency?: {
+    currency?: string | number,
+    amountToPay?: string | number,
+    totalAmount?: any,
+    totalPaid?: any,
+    totalDue?: any
+  },
+  txnCurrency?: {
+    currency?: string | number,
+    amountToPay?: string | number,
+    totalAmount?: string | number,
+    totalPaid?: any,
+    totalDue?: any
+  },
+  exchangeRate?: any,
+  bankReconciliationStatus?: any,
+  bankReconciliationDate?: any,
+  referenceNumber?: string | number | null,
+  paymentSummary?: {
+    key?: string | number,
+    id?: string | number,
+    receiptDate?: string | number,
+    title?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  undepositedGLAccount?: {
+    href?: any,
+    id?: string | number | null,
+    key?: string | number | null
+  },
+  customer?: {
+    key?: string | number,
+    entity?: any,
+    id?: string | number,
+    name?: string | number,
+    href?: any
+  },
+  attachment?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  paidDate?: string | number,
+  overPaymentDimensions?: {
+    customerId?: string | number,
+    locationId?: string | number,
+    departmentId?: string | number,
+    classId?: string | number,
+    projectId?: string | number
+  },
+  overPaymentAmount?: string | number,
+  contacts?: {
+    payTo?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    }
+  },
+  paymentDetails?: {
+    key?: any,
+    id?: any,
+    href?: any,
+    paymentDate?: any,
+    discountDate?: string | number,
+    baseCurrency?: {
+      paymentAmount?: string | number | null,
+      inlineAmount?: any,
+      adjustmentAmount?: any,
+      postedAdvanceAmount?: any,
+      negativeInvoiceAmount?: any,
+      postedOverPaymentAmount?: any
+    },
+    txnCurrency?: {
+      currency?: any,
+      paymentAmount?: string | number | null,
+      inlineAmount?: string | number | null,
+      adjustmentAmount?: string | number | null,
+      postedAdvanceAmount?: string | number | null,
+      postedOverPaymentAmount?: string | number | null,
+      negativeInvoiceAmount?: string | number | null
+    },
+    inlineTxn?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    },
+    inlineTxnLine?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    },
+    postedAdvance?: any,
+    postedAdvanceLine?: any,
+    postedOverPayment?: any,
+    postedOverPaymentLine?: any,
+    negativeInvoice?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    },
+    negativeInvoiceLine?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    },
+    arAdjustment?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    },
+    arAdjustmentLine?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    },
+    arInvoice?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    arInvoiceLine?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    arAdvance?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    },
+    arAdvanceLine?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    },
+    arPostedOverPayment?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    },
+    arPostedOverPaymentLine?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    },
+    arPayment?: any,
+    arPaymentLine?: any,
+    positiveAdjustment?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    },
+    positiveAdjustmentLine?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    },
+    audit?: {
+      createdDateTime?: any,
+      modifiedDateTime?: any,
+      createdBy?: any,
+      modifiedBy?: any,
+      createdByUser?: any,
+      modifiedByUser?: any
+    },
+    ia::operation?: delete
+  }[],
+  lines?: {
+    id?: any,
+    key?: any,
+    href?: any,
+    memo?: string | number,
+    baseCurrency?: any,
+    txnCurrency?: any,
+    exchangeRate?: any,
+    bank?: any,
+    lineNumber?: any,
+    isOverpaid?: any,
+    allocation?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any
+    },
+    arPayment?: any,
+    glAccount?: {
+      key?: string | number,
+      id?: string | number,
+      name?: string | number,
+      href?: any
+    },
+    offsetGLAccount?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    dimensions?: {
+      location?: {
+        key?: (string | number | null)& (string | number),
+        id?: (string | number | null)& (string | number),
+        name?: (string | number | null)& (string | number),
+        href?: (string | number)& (string | number)
+      },
+      department?: {
+        key?: (string | number | null)& (string | number),
+        id?: (string | number | null)& (string | number),
+        name?: (string | number | null)& (string | number),
+        href?: (string | number)& (string | number)
+      },
+      employee?: {
+        key?: string | number | null,
+        id?: string | number | null,
+        name?: any,
+        href?: any
+      },
+      project?: {
+        key?: string | number | null,
+        id?: string | number | null,
+        name?: any,
+        href?: any
+      },
+      customer?: {
+        key?: string | number | null,
+        id?: string | number | null,
+        name?: any,
+        href?: any
+      },
+      vendor?: {
+        key?: string | number | null,
+        id?: string | number | null,
+        name?: any,
+        href?: any
+      },
+      item?: {
+        key?: string | number | null,
+        id?: string | number | null,
+        name?: any,
+        href?: any
+      },
+      warehouse?: {
+        key?: string | number | null,
+        id?: string | number | null,
+        name?: any,
+        href?: any
+      },
+      class?: {
+        key?: string | number | null,
+        id?: string | number | null,
+        name?: any,
+        href?: any
+      },
+      task?: {
+        id?: string | number | null,
+        key?: string | number | null,
+        name?: any,
+        href?: any
+      },
+      costType?: {
+        id?: string | number | null,
+        key?: string | number | null,
+        name?: any,
+        href?: any
+      },
+      asset?: {
+        id?: string | number | null,
+        key?: string | number | null,
+        name?: any,
+        href?: any
+      },
+      contract?: {
+        id?: string | number | null,
+        key?: string | number | null,
+        name?: any,
+        href?: any
+      },
+      affiliateEntity?: {
+        key?: string | number | null,
+        id?: string | number | null,
+        href?: any,
+        name?: any
+      },
+      loanAccount?: {
+        id?: string | number | null,
+        key?: string | number | null,
+        name?: any,
+        href?: any
+      },
+      workOrder?: {
+        key?: string | number | null,
+        id?: string | number | null,
+        name?: any,
+        href?: any
+      },
+      propertyLease?: {
+        key?: string | number | null,
+        id?: string | number | null,
+        name?: any,
+        href?: any
+      }
+    },
+    audit?: {
+      createdDateTime?: any,
+      modifiedDateTime?: any,
+      createdBy?: any,
+      modifiedBy?: any,
+      createdByUser?: any,
+      modifiedByUser?: any
+    },
+    ia::operation?: delete
+  }[],
+  audit?: {
+    createdDateTime?: (string | number)& (string | number),
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  webURL?: any,
+  entity?: {
+    key?: any,
+    id?: any,
+    name?: any,
+    href?: any
+  },
+  ia::operation?: delete
+}& (any & any)
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPaymentSummary
+
+`accountsReceivable.createPaymentSummary`
+
+Create a payment summary. Creates a new payment summary. To learn about permissions and other requirements to create a summary, see Create a summary - Accounts Receivable in the Sage Intacct Help Center.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createPaymentSummary({
+	body: {
+		name: 'Reversed Receipts (Bank-BOA): 2025/04/12 Batch',
+		glPostingDate: '2025-04-18',
+		status: 'active',
+		state: 'open',
+		preventGLPosting: false,
+		bankAccount: { id: 'BOA' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  name?: string | number,
+  summaryCreationType?: any,
+  glPostingDate?: string | number | null,
+  recordType?: any,
+  totalAmount?: any,
+  state?: open | closed,
+  parent?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  preventGLPosting?: boolean | true | false | null,
+  bankAccount?: {
+    key?: any,
+    id?: string | number,
+    currency?: string | number,
+    href?: any
+  },
+  undepositedGLAccount?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  isQuickPaymentSummary?: boolean | true | false,
+  entity?: {
+    key?: any,
+    id?: any,
+    name?: any,
+    href?: any
+  },
+  status?: active | inactive,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+} | {
+  key?: any,
+  id?: any,
+  href?: any,
+  name?: string | number,
+  summaryCreationType?: any,
+  glPostingDate?: string | number | null,
+  recordType?: any,
+  totalAmount?: any,
+  state?: open | closed,
+  parent?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  preventGLPosting?: boolean | true | false | null,
+  bankAccount: {
+    key?: any,
+    id?: string | number,
+    currency?: string | number,
+    href?: any
+  },
+  undepositedGLAccount?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any
+  },
+  isQuickPaymentSummary?: boolean | true | false,
+  entity?: {
+    key?: any,
+    id?: any,
+    name?: any,
+    href?: any
+  },
+  status?: active | inactive,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRecurringInvoice
+
+`accountsReceivable.createRecurringInvoice`
+
+Create a recurring invoice. Creates a new recurring invoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createRecurringInvoice({
+	description: 'Monthly premium subscription',
+	term: { key: '25' },
+	invoiceNumber: 'AR-INV',
+	referenceNumber: 'PO1223',
+	customer: { key: '10' },
+	currency: { txnCurrency: 'USD', baseCurrency: 'USD' },
+	payment: {
+		paymentMethod: 'onlineChargeCard',
+		payInFull: true,
+		accountType: 'bank',
+		bankAccountId: 'BOA',
+	},
+	schedule: {
+		startDate: '2026-03-11',
+		repeatBy: 'month',
+		repeatInterval: '2',
+		emailNotifications: 'joe.smith@mycompany.com',
+	},
+	lines: [{
+		description: 'line 1',
+		glAccount: { key: '194' },
+		txnAmount: '250.00',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `invoiceNumber` | `string \| number` | Yes | Each occurrence of the invoice is numbered incrementally based on the sequence type defined in Company Setup - Document Sequence. |
+| `totalEntered` | `any` | No | Set by Intacct; left out when sent. |
+| `taxSolution` | `object` | No | Tax solution associated with the invoice. |
+| `description` | `string \| number \| null` | No | Description of the recurring invoice. |
+| `referenceNumber` | `string \| number` | No | A number, such as a purchase order or account number, that may be useful in searches for or reports on this invoice. |
+| `enableOnlinePayment` | `boolean \| true \| false` | No | Indicates whether invoices created from this recurring invoice are enabled for online payment through a Payment Acceptance Services (PAS) provider. |
+| `recurringReferenceUUID` | `any` | No | Set by Intacct; left out when sent. |
+| `scheduledOperation` | `object` | No | Scheduled operation associated with the recurring invoice. |
+| `schedule` | `object` | No | Settings that establish the recurrence schedule. |
+| `term` | `object` | No | Payment term used to calculate the due date, discounts, and penalties for the invoice. |
+| `contract` | `object` | No | — |
+| `currency` | `object` | No | — |
+| `customerMessage` | `object` | No | Message to include on the customer's invoice. |
+| `txnTotalEntered` | `string \| number` | No | Total transaction amount entered. |
+| `contacts` | `object` | No | Contacts for the invoice. |
+| `customer` | `object` | No | Customer to receive the invoice. |
+| `payment` | `object` | No | Payment details for invoices generated from this recurring invoice. |
+| `attachment` | `object` | No | Supporting document for the invoice. |
+| `lines` | `object[]` | No | Line items of the invoice. |
+| `audit` | `any` | No | Set by Intacct; left out when sent. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
+
+<AccordionGroup>
+<Accordion title="taxSolution full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="scheduledOperation full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  startDate?: string | number,
+  endDate?: string | number | null,
+  repeatCount?: string | number | null,
+  repeatInterval?: string | number | null,
+  repeatBy?: none | day | week | month | year | endOfMonth,
+  scheduleEnd?: never | numberOfOccurrences | endDate,
+  nextExecutionDate?: any,
+  lastExecutionDate?: any,
+  txnCount?: any,
+  emailNotifications?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="term full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="contract full type">
+
+```text
+{
+  id?: string | number | null,
+  description?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  baseCurrency?: string | number,
+  txnCurrency?: string | number,
+  exchangeRate?: number | string | null,
+  exchangeRateTypeId?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="customerMessage full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  message?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  billTo?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  shipTo?: {
+    key?: string | number,
+    id?: string | number,
+    tax?: {
+      taxId?: string | number | null,
+      group?: {
+        key?: string | number | null,
+        id?: string | number | null,
+        href?: any
+      }
+    },
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  paymentMethod?: none | printedCheck | creditCard | eft | cash | onlineChargeCard | onlineAchDebit | onlinePayment,
+  paymentAmount?: string | number | null,
+  creditCardType?: visa | mc | discover | amex | diners | other | null,
+  accountType?: bank | undepositedFundsAccount | null,
+  payInFull?: boolean | true | false,
+  bankAccountId?: string | number | null,
+  bankAccountID?: string | number | null,
+  undepositedFundsAccountId?: string | number | null,
+  customerCreditCard?: {
+    key?: string | number | null,
+    id?: string | number | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  description?: string | number | null,
+  amount?: string | number,
+  lineNumber?: any,
+  txnAmount?: string | number,
+  totalTxnAmount?: string | number,
+  isBillable?: boolean | true | false,
+  currency?: {
+    baseCurrency?: any,
+    txnCurrency?: any,
+    exchangeRateDate?: any,
+    exchangeRate?: any,
+    exchangeRateTypeId?: any
+  },
+  isTax?: boolean | true | false,
+  isSubTotal?: boolean | true | false,
+  allocation?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  accountLabel?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  taxDetail?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    taxRate?: any,
+    taxPercent?: any,
+    href?: any
+  },
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  deferredRevenueGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  glAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  dimensions?: {
+    location?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: (string | number | null)& (string | number),
+      href?: (string | number)& (string | number)
+    },
+    department?: {
+      key?: (string | number | null)& (string | number),
+      id?: (string | number | null)& (string | number),
+      name?: (string | number | null)& (string | number),
+      href?: (string | number)& (string | number)
+    },
+    employee?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    project?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    customer?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    vendor?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    item?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    warehouse?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    class?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    task?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    costType?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    asset?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    contract?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    affiliateEntity?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      href?: any,
+      name?: any
+    },
+    loanAccount?: {
+      id?: string | number | null,
+      key?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    workOrder?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    },
+    propertyLease?: {
+      key?: string | number | null,
+      id?: string | number | null,
+      name?: any,
+      href?: any
+    }
+  },
+  offsetGLAccount?: {
+    key?: string | number | null,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  taxEntries?: {
+    key?: any,
+    id?: any,
+    baseTaxAmount?: string | number,
+    txnTaxAmount?: string | number,
+    taxRate?: number | string,
+    orderEntryTaxDetail?: {
+      key?: string | number,
+      id?: string | number,
+      href?: any
+    },
+    recurringInvoiceLine?: any
+  }[],
+  recurringInvoice?: {
+    id?: string | number,
+    key?: string | number,
+    href?: any
+  },
+  status?: active | inactive,
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRecurringInvoiceLine
+
+`accountsReceivable.createRecurringInvoiceLine`
+
+Create a recurring invoice line. Creates a new recurring invoice line.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.accountsReceivable.createRecurringInvoiceLine({
+	recurringInvoice: { key: '3' },
+	txnAmount: '50.00',
+	glAccount: { id: '4000' },
+	dimensions: {
+		location: { key: '1' },
+		vendor: { key: '209' },
+		department: { key: '77' },
+		project: { key: '27' },
+		customer: { key: 'HC' },
+	},
+	memo: 'server charges bill',
+	accountLabel: { key: '28' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number \| null` | No | Additional details about the line item. |
+| `amount` | `string \| number` | No | Base amount of the line item. |
+| `lineNumber` | `any` | No | Set by Intacct; left out when sent. |
+| `txnAmount` | `string \| number` | Yes | Transaction amount of the line item. |
+| `totalTxnAmount` | `string \| number` | No | For tax-inclusive recurring invoices, the total transaction amount. |
+| `isBillable` | `boolean \| true \| false` | No | Indicates whether the line item is billable. |
+| `currency` | `object` | No | Currency information for the line item. |
+| `isTax` | `boolean \| true \| false` | No | Indicates whether the line item is taxable. |
+| `isSubTotal` | `boolean \| true \| false` | No | Indicates whether the line item is a subtotal. |
+| `allocation` | `object` | No | Transaction allocation for the line item. |
+| `accountLabel` | `object` | No | Account label for the account that the line item is assigned to. |
+| `taxDetail` | `object` | No | For companies subscribed to the Taxes application, the tax category for the line item. |
+| `startDate` | `string \| number \| null` | No | Revenue recognition start date. |
+| `endDate` | `string \| number \| null` | No | Revenue recognition end date. |
+| `deferredRevenueGLAccount` | `object` | No | GL account for deferred revenue on the line item. |
+| `glAccount` | `object` | Yes | GL account the line item is assigned to. |
+| `dimensions` | `object` | No | — |
+| `offsetGLAccount` | `object` | No | GL account for discounts and penalties. |
+| `taxEntries` | `object[]` | No | Tax entries for the line item. |
+| `recurringInvoice` | `object` | Yes | Header level details for the recurring invoice lines. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `memo` | `any` | No | Sent or returned in the vendor's own sample, though the spec doesn't declare it. |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  baseCurrency?: any,
+  txnCurrency?: any,
+  exchangeRateDate?: any,
+  exchangeRate?: any,
+  exchangeRateTypeId?: any
+}
+```
+</Accordion>
+
+<Accordion title="allocation full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="accountLabel full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="taxDetail full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  taxRate?: any,
+  taxPercent?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="deferredRevenueGLAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="glAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="dimensions full type">
+
+```text
+{
+  location?: {
+    key?: (string | number | null)& (string | number),
+    id?: (string | number | null)& (string | number),
+    name?: (string | number | null)& (string | number),
+    href?: (string | number)& (string | number)
+  },
+  department?: {
+    key?: (string | number | null)& (string | number),
+    id?: (string | number | null)& (string | number),
+    name?: (string | number | null)& (string | number),
+    href?: (string | number)& (string | number)
+  },
+  employee?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  project?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  customer?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  vendor?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  item?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  warehouse?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  class?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  task?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  costType?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  asset?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  contract?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  affiliateEntity?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    href?: any,
+    name?: any
+  },
+  loanAccount?: {
+    id?: string | number | null,
+    key?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  workOrder?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  },
+  propertyLease?: {
+    key?: string | number | null,
+    id?: string | number | null,
+    name?: any,
+    href?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="offsetGLAccount full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="taxEntries full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  baseTaxAmount?: string | number,
+  txnTaxAmount?: string | number,
+  taxRate?: number | string,
+  orderEntryTaxDetail?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  recurringInvoiceLine?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="recurringInvoice full type">
+
+```text
+{
+  id?: string | number,
+  key?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

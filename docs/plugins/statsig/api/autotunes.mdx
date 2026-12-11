@@ -1,0 +1,1804 @@
+---
+title: "Statsig API: Autotunes"
+sidebarTitle: "Autotunes"
+description: "Statsig API reference for Autotunes: 25 `statsig.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Statsig API reference](/plugins/statsig/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`autotunes.create`
+
+Create Autotune (POST /console/v1/autotunes).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.autotunes.create({
+	variants: [{ name: 'checkout_redesign', json: '{"checkout_v2":true}' }, { name: 'checkout_redesign', json: '{"checkout_v2":true}' }],
+	successEvent: 'checkout_completed',
+	explorationWindow: '1hr',
+	attributionWindow: '1hr',
+	winnerThreshold: '80%',
+	name: 'checkout_redesign',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | A brief summary of what the autotune is being used for. |
+| `variants` | `object[]` | Yes | An array of Variant objects. |
+| `successEvent` | `string` | Yes | The event you are trying to optimize for. |
+| `successEventValue` | `string` | No | The value that should come with the event for it to be considered successful. |
+| `explorationWindow` | `1 \| 24 \| 48 \| 168 \| 336 \| 1hr \| 24hr \| 48hr \| 168hr \| 336hr \| 1hrs \| 24hrs \| 48hrs \| 168hrs \| 336hrs` | Yes | The initial time period where Autotune will equally split the traffic. |
+| `attributionWindow` | `1 \| 2 \| 4 \| 24 \| 1hr \| 2hr \| 4hr \| 24hr \| 1hrs \| 2hrs \| 4hrs \| 24hrs` | Yes | The maximum duration between the exposure and success event that counts as a success. |
+| `attributionWindowUnit` | `min \| hour \| day` | No | Time unit of attribution window |
+| `explorationWindowRate` | `number` | No | Exploration window rate |
+| `longtermExplorationAllocation` | `number` | No | Long term exploration allocation |
+| `winnerThreshold` | `80% \| 90% \| 95% \| 98% \| 99%` | Yes | The "probability of best" threshold a variant needs to achieve for Autotune to declare it the winner, stop collecting data, and direct all traffic. |
+| `metadataField` | `string` | No | Metadata field containing the numeric value to optimize for. If this field is null, autotune optimizes for the existence of a follow-up event. This is only used for contextual autotunes. |
+| `higherIsBetter` | `boolean` | No | Whether to optimize for an increase or decrease in the metadata field value. Default is true. This is only used for contextual autotunes. |
+| `isContextual` | `boolean` | No | Makes this autotune contextual |
+| `metricSourceID` | `string` | No | Warehouse-native metric source that supplies success data. Accepts the source `id` or `name`. The response returns the source `id`. |
+| `linkedExperimentName` | `string` | No | Linked experiment to measure the success of the Autotune |
+| `goalRichText` | `string` | No | Autotune goal |
+| `optimizationParameter` | `occurrence \| value` | No | Optimize for event occurrence vs value |
+| `valueColumn` | `string` | No | Metric source column to optimize for |
+| `featureList` | `string[]` | No | List of features that should be included in the analysis |
+| `excludedFeatureList` | `string[]` | No | Features to exclude from contextual Autotune analysis, even if included in `featureList`. Omit to leave unchanged on update, or send `[]` to clear the list. |
+| `name` | `string` | Yes | The name that was originally given to the autotune on creation but formatted as an ID ("A Autotune" -&gt; "a_autotune"). |
+| `idType` | `string` | No | idType of the autotune (userID, stableID, or a customID). Defaults to userID if not provided |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  name: string,
+  json: any,
+  size?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | null,
+  variants?: {
+    name?: string | null,
+    json?: any | null,
+    size?: number | null,
+    id?: string | null
+  }[] | null,
+  successEvent?: string | null,
+  successEventValue?: string | null,
+  explorationWindow?: string | null,
+  attributionWindow?: string | null,
+  attributionWindowUnit?: string | null,
+  explorationWindowRate?: number | null,
+  longtermExplorationAllocation?: number | null,
+  winnerThreshold?: string | null,
+  metadataField?: string | null,
+  higherIsBetter?: boolean | null,
+  isContextual?: boolean | null,
+  metricSourceID?: string | null,
+  linkedExperimentName?: string | null,
+  goalRichText?: string | null,
+  optimizationParameter?: string | null,
+  valueColumn?: string | null,
+  featureList?: string[] | null,
+  excludedFeatureList?: string[] | null,
+  inlineTargetingRulesJSON?: string | null | null,
+  inlineTargetingRules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null
+  }[] | null,
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isStarted?: boolean | null,
+  winner?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`autotunes.delete`
+
+Delete Autotune (DELETE /console/v1/autotunes/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.autotunes.delete({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  message?: string | null,
+  data?: {
+    review_id?: string | null,
+    status?: string | null,
+    type?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`autotunes.get`
+
+Read Autotune (GET /console/v1/autotunes/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.autotunes.get({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | null,
+  variants?: {
+    name?: string | null,
+    json?: any | null,
+    size?: number | null,
+    id?: string | null
+  }[] | null,
+  successEvent?: string | null,
+  successEventValue?: string | null,
+  explorationWindow?: string | null,
+  attributionWindow?: string | null,
+  attributionWindowUnit?: string | null,
+  explorationWindowRate?: number | null,
+  longtermExplorationAllocation?: number | null,
+  winnerThreshold?: string | null,
+  metadataField?: string | null,
+  higherIsBetter?: boolean | null,
+  isContextual?: boolean | null,
+  metricSourceID?: string | null,
+  linkedExperimentName?: string | null,
+  goalRichText?: string | null,
+  optimizationParameter?: string | null,
+  valueColumn?: string | null,
+  featureList?: string[] | null,
+  excludedFeatureList?: string[] | null,
+  inlineTargetingRulesJSON?: string | null | null,
+  inlineTargetingRules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null
+  }[] | null,
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isStarted?: boolean | null,
+  winner?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`autotunes.list`
+
+List Autotune (GET /console/v1/autotunes).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.autotunes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | null,
+  variants?: {
+    name?: string | null,
+    json?: any | null,
+    size?: number | null,
+    id?: string | null
+  }[] | null,
+  successEvent?: string | null,
+  successEventValue?: string | null,
+  explorationWindow?: string | null,
+  attributionWindow?: string | null,
+  attributionWindowUnit?: string | null,
+  explorationWindowRate?: number | null,
+  longtermExplorationAllocation?: number | null,
+  winnerThreshold?: string | null,
+  metadataField?: string | null,
+  higherIsBetter?: boolean | null,
+  isContextual?: boolean | null,
+  metricSourceID?: string | null,
+  linkedExperimentName?: string | null,
+  goalRichText?: string | null,
+  optimizationParameter?: string | null,
+  valueColumn?: string | null,
+  featureList?: string[] | null,
+  excludedFeatureList?: string[] | null,
+  inlineTargetingRulesJSON?: string | null | null,
+  inlineTargetingRules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null
+  }[] | null,
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isStarted?: boolean | null,
+  winner?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## makeDecision.replace
+
+`autotunes.makeDecision.replace`
+
+Finish Experiment Early.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.autotunes.makeDecision.replace({ id: 'checkout_redesign', decisionReason: 'Your reason for stopping early' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `decisionReason` | `string` | Yes | The reason for making the decision to update the experiment status |
+| `removeTargeting` | `boolean` | No | Indicates whether to remove targeting from the experiment |
+| `holdout` | `number` | No | Integer percentage of users to hold back when shipping with holdback. Must be an integer between 0 and 50 (inclusive): the launched group size is computed as 100 - holdout * 2, so values above 50 would produce a negative-sized launched group. When set, the experiment remains live with a holdback group so long-term impact can be measured before making a final decision. Requires the ship_experiment_with_holdout gate to be enabled for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## overrides.create
+
+`autotunes.overrides.create`
+
+Update Autotune Overrides.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.autotunes.overrides.create({
+	id: 'checkout_redesign',
+	overrides: [{ type: 'gate', id: 'checkout_redesign', groupID: 'Control' }],
+	userIDOverrides: [{
+		groupID: 'Control',
+		ids: ['checkout_redesign'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `overrides` | `object[]` | Yes | Array of autotune overrides, each specifying type, ID, and variant ID. |
+| `userIDOverrides` | `object[]` | Yes | Array of user ID overrides, specifying which users to force into autotune variants. |
+
+<AccordionGroup>
+<Accordion title="overrides full type">
+
+```text
+{
+  type: gate | segment,
+  id: string,
+  groupID: string,
+  environment?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="userIDOverrides full type">
+
+```text
+{
+  groupID: string,
+  ids: string[],
+  environment?: string | null,
+  unitType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  overrides?: {
+    type?: string | null,
+    id?: string | null,
+    groupID?: string | null,
+    environment?: string | null | null
+  }[] | null,
+  userIDOverrides?: {
+    groupID?: string | null,
+    ids?: string[] | null,
+    environment?: string | null | null,
+    unitType?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overrides.delete
+
+`autotunes.overrides.delete`
+
+Delete Autotune Overrides.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.autotunes.overrides.delete({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  overrides?: {
+    type?: string | null,
+    id?: string | null,
+    groupID?: string | null,
+    environment?: string | null | null
+  }[] | null,
+  userIDOverrides?: {
+    groupID?: string | null,
+    ids?: string[] | null,
+    environment?: string | null | null,
+    unitType?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overrides.get
+
+`autotunes.overrides.get`
+
+Get Autotune Overrides.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.autotunes.overrides.get({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  overrides?: {
+    type?: string | null,
+    id?: string | null,
+    groupID?: string | null,
+    environment?: string | null | null
+  }[] | null,
+  userIDOverrides?: {
+    groupID?: string | null,
+    ids?: string[] | null,
+    environment?: string | null | null,
+    unitType?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overrides.update
+
+`autotunes.overrides.update`
+
+Partially Update Autotune Overrides.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.autotunes.overrides.update({
+	id: 'checkout_redesign',
+	overrides: [{ type: 'gate', id: 'checkout_redesign', groupID: 'Control' }],
+	userIDOverrides: [{
+		groupID: 'Control',
+		ids: ['checkout_redesign'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `overrides` | `object[]` | Yes | Array of autotune overrides, each specifying type, ID, and variant ID. |
+| `userIDOverrides` | `object[]` | Yes | Array of user ID overrides, specifying which users to force into autotune variants. |
+
+<AccordionGroup>
+<Accordion title="overrides full type">
+
+```text
+{
+  type: gate | segment,
+  id: string,
+  groupID: string,
+  environment?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="userIDOverrides full type">
+
+```text
+{
+  groupID: string,
+  ids: string[],
+  environment?: string | null,
+  unitType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  overrides?: {
+    type?: string | null,
+    id?: string | null,
+    groupID?: string | null,
+    environment?: string | null | null
+  }[] | null,
+  userIDOverrides?: {
+    groupID?: string | null,
+    ids?: string[] | null,
+    environment?: string | null | null,
+    unitType?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overridesConditional.delete
+
+`autotunes.overridesConditional.delete`
+
+Delete a Single Autotune Override.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.autotunes.overridesConditional.delete({
+	id: 'checkout_redesign',
+	type: 'gate',
+	name: 'checkout_redesign',
+	groupID: 'Control',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Autotune name |
+| `type` | `gate \| segment` | Yes | Override type |
+| `name` | `string` | Yes | Name of the gate or segment being overridden |
+| `groupID` | `string` | Yes | The autotune variant name the override targets |
+| `environment` | `string` | No | Environment the override is scoped to. Omit to target the override that applies to all environments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  overrides?: {
+    type?: string | null,
+    id?: string | null,
+    groupID?: string | null,
+    environment?: string | null | null
+  }[] | null,
+  userIDOverrides?: {
+    groupID?: string | null,
+    ids?: string[] | null,
+    environment?: string | null | null,
+    unitType?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overridesUserID.delete
+
+`autotunes.overridesUserID.delete`
+
+Delete a Single Autotune User ID Override.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.autotunes.overridesUserID.delete({ id: 'checkout_redesign', userID: 'checkout-user-42', groupID: 'Control' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Autotune name |
+| `userID` | `string` | Yes | User ID to remove from the override |
+| `groupID` | `string` | Yes | The autotune variant name the override targets |
+| `unitType` | `string` | No | The unit type of the override. Defaults to the autotune unit type when omitted. |
+| `environment` | `string` | No | Environment the override is scoped to. Omit to target the override that applies to all environments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  overrides?: {
+    type?: string | null,
+    id?: string | null,
+    groupID?: string | null,
+    environment?: string | null | null
+  }[] | null,
+  userIDOverrides?: {
+    groupID?: string | null,
+    ids?: string[] | null,
+    environment?: string | null | null,
+    unitType?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`autotunes.replace`
+
+Fully Update Autotune.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.autotunes.replace({
+	id: 'checkout_redesign',
+	variants: [{ name: 'checkout_redesign', json: '{"checkout_v2":true}' }, { name: 'checkout_redesign', json: '{"checkout_v2":true}' }],
+	successEvent: 'checkout_completed',
+	explorationWindow: '1hr',
+	attributionWindow: '1hr',
+	winnerThreshold: '80%',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `description` | `string` | No | A brief summary of what the autotune is being used for. |
+| `variants` | `object[]` | Yes | An array of Variant objects. |
+| `successEvent` | `string` | Yes | The event you are trying to optimize for. |
+| `successEventValue` | `string` | No | The value that should come with the event for it to be considered successful. |
+| `explorationWindow` | `1 \| 24 \| 48 \| 168 \| 336 \| 1hr \| 24hr \| 48hr \| 168hr \| 336hr \| 1hrs \| 24hrs \| 48hrs \| 168hrs \| 336hrs` | Yes | The initial time period where Autotune will equally split the traffic. |
+| `attributionWindow` | `1 \| 2 \| 4 \| 24 \| 1hr \| 2hr \| 4hr \| 24hr \| 1hrs \| 2hrs \| 4hrs \| 24hrs` | Yes | The maximum duration between the exposure and success event that counts as a success. |
+| `attributionWindowUnit` | `min \| hour \| day` | No | Time unit of attribution window |
+| `explorationWindowRate` | `number` | No | Exploration window rate |
+| `longtermExplorationAllocation` | `number` | No | Long term exploration allocation |
+| `winnerThreshold` | `80% \| 90% \| 95% \| 98% \| 99%` | Yes | The "probability of best" threshold a variant needs to achieve for Autotune to declare it the winner, stop collecting data, and direct all traffic. |
+| `metadataField` | `string` | No | Metadata field containing the numeric value to optimize for. If this field is null, autotune optimizes for the existence of a follow-up event. This is only used for contextual autotunes. |
+| `higherIsBetter` | `boolean` | No | Whether to optimize for an increase or decrease in the metadata field value. Default is true. This is only used for contextual autotunes. |
+| `isContextual` | `boolean` | No | Whether this is a contextual autotune |
+| `metricSourceID` | `string` | No | Warehouse-native metric source that supplies success data. Accepts the source `id` or `name`. The response returns the source `id`. |
+| `linkedExperimentName` | `string` | No | Linked experiment to measure the success of the Autotune |
+| `goalRichText` | `string` | No | Autotune goal |
+| `optimizationParameter` | `occurrence \| value` | No | Optimize for event occurrence vs value |
+| `valueColumn` | `string` | No | Metric source column to optimize for |
+| `featureList` | `string[]` | No | List of features that should be included in the analysis |
+| `excludedFeatureList` | `string[]` | No | Features to exclude from contextual Autotune analysis, even if included in `featureList`. Omit to leave unchanged on update, or send `[]` to clear the list. |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  name: string,
+  json: any,
+  size?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | null,
+  variants?: {
+    name?: string | null,
+    json?: any | null,
+    size?: number | null,
+    id?: string | null
+  }[] | null,
+  successEvent?: string | null,
+  successEventValue?: string | null,
+  explorationWindow?: string | null,
+  attributionWindow?: string | null,
+  attributionWindowUnit?: string | null,
+  explorationWindowRate?: number | null,
+  longtermExplorationAllocation?: number | null,
+  winnerThreshold?: string | null,
+  metadataField?: string | null,
+  higherIsBetter?: boolean | null,
+  isContextual?: boolean | null,
+  metricSourceID?: string | null,
+  linkedExperimentName?: string | null,
+  goalRichText?: string | null,
+  optimizationParameter?: string | null,
+  valueColumn?: string | null,
+  featureList?: string[] | null,
+  excludedFeatureList?: string[] | null,
+  inlineTargetingRulesJSON?: string | null | null,
+  inlineTargetingRules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null
+  }[] | null,
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isStarted?: boolean | null,
+  winner?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reset
+
+`autotunes.reset`
+
+Reset Experiment (PUT /console/v1/autotunes/&#123;id&#125;/reset).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.statsig.api.autotunes.reset({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## reviews.create
+
+`autotunes.reviews.create`
+
+Create Autotune Review.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.autotunes.reviews.create({ id: 'checkout_redesign', type: 'start' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `start \| scheduled_start \| scheduled_start_edit \| reallocate \| make_decision \| delete \| disable_reviews_locally` | Yes | The kind of autotune change the review proposes. |
+| `description` | `string` | No | Human-readable description of the proposed change. Optional; recorded empty when omitted. |
+| `reviewer_ids` | `string[]` | No | User IDs to request review from. |
+| `reviewer_group_ids` | `string[]` | No | Reviewer group IDs to request review from. |
+| `reason` | `string` | No | Optional reason recorded with the change, applied when committed (e.g. reset / decision reason). |
+| `winning_group_id` | `string` | No | For `make_decision`: the group to ship. Required. |
+| `remove_targeting` | `boolean` | No | For `make_decision`: drop targeting on ship (default false). |
+| `remove_overrides` | `boolean` | No | For `make_decision`: drop overrides on ship (default false). |
+| `start_date` | `string` | No | For `start`: optional scheduled start date. |
+| `start_time` | `number` | No | For `scheduled_start`: epoch-ms time to schedule the start. Required. |
+| `new_time` | `number` | No | For `scheduled_start_edit`: epoch-ms time to reschedule the start to. Required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: Record<string, any> | null,
+    proposed?: Record<string, any> | null,
+    unavailable_reason?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviews.delete
+
+`autotunes.reviews.delete`
+
+Cancel Autotune Review.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.autotunes.reviews.delete({ id: 'checkout_redesign', reviewID: 'review_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## reviews.get
+
+`autotunes.reviews.get`
+
+Get Autotune Review (GET /console/v1/autotunes/&#123;id&#125;/reviews/&#123;reviewID&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.autotunes.reviews.get({ id: 'checkout_redesign', reviewID: 'review_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: Record<string, any> | null,
+    proposed?: Record<string, any> | null,
+    unavailable_reason?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviews.list
+
+`autotunes.reviews.list`
+
+List Autotune Reviews.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.autotunes.reviews.list({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: Record<string, any> | null,
+    proposed?: Record<string, any> | null,
+    unavailable_reason?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviews.replace
+
+`autotunes.reviews.replace`
+
+Edit Autotune Review.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.autotunes.reviews.replace({ id: 'checkout_redesign', reviewID: 'review_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+| `description` | `string` | No | New description. Omit to keep the current value. |
+| `reviewer_ids` | `string[]` | No | Replacement reviewer user IDs. Omit to keep the current set. |
+| `reviewer_group_ids` | `string[]` | No | Replacement reviewer group IDs. Omit to keep the current set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: Record<string, any> | null,
+    proposed?: Record<string, any> | null,
+    unavailable_reason?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviewsApprove.replace
+
+`autotunes.reviewsApprove.replace`
+
+Approve Autotune Review.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.autotunes.reviewsApprove.replace({ id: 'checkout_redesign', reviewID: 'review_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+| `reason` | `string` | No | Optional comment recorded with the approval. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: Record<string, any> | null,
+    proposed?: Record<string, any> | null,
+    unavailable_reason?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviewsCommit.replace
+
+`autotunes.reviewsCommit.replace`
+
+Commit Autotune Review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.statsig.api.autotunes.reviewsCommit.replace({ id: 'checkout_redesign', reviewID: 'review_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Current review status after the commit attempt. A non-final webhook status means the reviewed change was not applied. |
+
+
+
+---
+
+## reviewsReject.replace
+
+`autotunes.reviewsReject.replace`
+
+Reject Autotune Review.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.autotunes.reviewsReject.replace({ id: 'checkout_redesign', reviewID: 'review_01HXYZ', reason: 'Roll out the validated checkout change.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+| `reason` | `string` | Yes | Required reason for rejecting the review. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: Record<string, any> | null,
+    proposed?: Record<string, any> | null,
+    unavailable_reason?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scheduleStart.create
+
+`autotunes.scheduleStart.create`
+
+Schedule Autotune Start.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.autotunes.scheduleStart.create({ id: 'checkout_redesign', scheduledTime: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `scheduledTime` | `number` | Yes | Unix timestamp (in milliseconds) to schedule the experiment to start |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## start
+
+`autotunes.start`
+
+Start Autotune Experiment.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.autotunes.start({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## team.replace
+
+`autotunes.team.replace`
+
+Update Autotune Team.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.autotunes.team.replace({ id: 'checkout_redesign', teamID: '4pjeXYDjC2WinSgOiII7wh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `teamID` | `string \| null` | Yes | Assigns an existing team in your project. Set `null` to remove the team, unless your project requires teams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`autotunes.update`
+
+Partially Update Autotune.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.autotunes.update({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `description` | `string` | No | A brief summary of what the autotune is being used for. |
+| `variants` | `object[]` | No | An array of Variant objects. |
+| `successEvent` | `string` | No | The event you are trying to optimize for. |
+| `successEventValue` | `string` | No | The value that should come with the event for it to be considered successful. |
+| `explorationWindow` | `1 \| 24 \| 48 \| 168 \| 336 \| 1hr \| 24hr \| 48hr \| 168hr \| 336hr \| 1hrs \| 24hrs \| 48hrs \| 168hrs \| 336hrs` | No | The initial time period where Autotune will equally split the traffic. |
+| `attributionWindow` | `1 \| 2 \| 4 \| 24 \| 1hr \| 2hr \| 4hr \| 24hr \| 1hrs \| 2hrs \| 4hrs \| 24hrs` | No | The maximum duration between the exposure and success event that counts as a success. |
+| `attributionWindowUnit` | `min \| hour \| day` | No | Time unit of attribution window |
+| `explorationWindowRate` | `number` | No | Exploration window rate |
+| `longtermExplorationAllocation` | `number` | No | Long term exploration allocation |
+| `winnerThreshold` | `80% \| 90% \| 95% \| 98% \| 99%` | No | The "probability of best" threshold a variant needs to achieve for Autotune to declare it the winner, stop collecting data, and direct all traffic. |
+| `metadataField` | `string` | No | Metadata field containing the numeric value to optimize for. If this field is null, autotune optimizes for the existence of a follow-up event. This is only used for contextual autotunes. |
+| `higherIsBetter` | `boolean` | No | Whether to optimize for an increase or decrease in the metadata field value. Default is true. This is only used for contextual autotunes. |
+| `isContextual` | `boolean` | No | Whether this is a contextual autotune |
+| `metricSourceID` | `string` | No | Warehouse-native metric source that supplies success data. Accepts the source `id` or `name`. The response returns the source `id`. |
+| `linkedExperimentName` | `string` | No | Linked experiment to measure the success of the Autotune |
+| `goalRichText` | `string` | No | Autotune goal |
+| `optimizationParameter` | `occurrence \| value` | No | Optimize for event occurrence vs value |
+| `valueColumn` | `string` | No | Metric source column to optimize for |
+| `featureList` | `string[]` | No | List of features that should be included in the analysis |
+| `excludedFeatureList` | `string[]` | No | Features to exclude from contextual Autotune analysis, even if included in `featureList`. Omit to leave unchanged on update, or send `[]` to clear the list. |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  name: string,
+  json: any,
+  size?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | null,
+  variants?: {
+    name?: string | null,
+    json?: any | null,
+    size?: number | null,
+    id?: string | null
+  }[] | null,
+  successEvent?: string | null,
+  successEventValue?: string | null,
+  explorationWindow?: string | null,
+  attributionWindow?: string | null,
+  attributionWindowUnit?: string | null,
+  explorationWindowRate?: number | null,
+  longtermExplorationAllocation?: number | null,
+  winnerThreshold?: string | null,
+  metadataField?: string | null,
+  higherIsBetter?: boolean | null,
+  isContextual?: boolean | null,
+  metricSourceID?: string | null,
+  linkedExperimentName?: string | null,
+  goalRichText?: string | null,
+  optimizationParameter?: string | null,
+  valueColumn?: string | null,
+  featureList?: string[] | null,
+  excludedFeatureList?: string[] | null,
+  inlineTargetingRulesJSON?: string | null | null,
+  inlineTargetingRules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null
+  }[] | null,
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isStarted?: boolean | null,
+  winner?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

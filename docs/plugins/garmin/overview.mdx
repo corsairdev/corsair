@@ -1,0 +1,130 @@
+---
+title: "Garmin plugin"
+sidebarTitle: "Overview"
+description: "Read your own Garmin Connect activities, sleep, heart rate, HRV, stress, Body Battery, steps, weight, VO2 max and nutrition through the Garmin Connect Personal API (28 operations)."
+---
+
+Use **Garmin** through Corsair: one client, typed API calls.
+
+This plugin uses the Garmin Connect Personal API, which gives a Garmin user programmatic access to their own Garmin Connect data with a key they create themselves (Garmin Connect web, Settings &gt; Personal API Key, valid 30 days to one year). Garmin says it "is intended for individual Garmin users who want programmatic access to their own data. It is not intended for commercial applications serving multiple end users"; each account here uses its owner's own key for their own data. Garmin's business APIs (Health, Activity, Training) need Garmin's approval and are a separate program.
+
+The key is never sent to the data routes: the plugin trades it for a 24-hour bearer token at the token endpoint, caches it per account, mints a new one an hour before it expires, and once more if a call answers 401. A key that expired or was deleted comes back as a token exchange error with Garmin's reason. Accounts in China use `personal.connectapi.garmin.cn`: set `region: 'china'` for the default tenant, or store `region` on the account.
+
+Every operation reads. Date ranges have Garmin's limits (steps and stress up to 28 days, hydration, sleep and Body Battery up to 31, weight up to 364, daily summaries up to a year). When Garmin has nothing for the day or range (HTTP 204, or 200 with an empty body, routine for a wearable), the JSON operations answer `{ noData: true, status }` instead of failing, as Garmin's own client returns `None`; the HRV routes add Garmin's documented `reason` to a 204. `activities.download` is the exception: an empty file is an error. An answer whose body breaks off is an error too, never no data. Dates are `YYYY-MM-DD`, and the day or range each route reads is required. `activities.download` returns the activity's original file (a zip) as a file output. The data is the user's own health data, including women's health data and activity GPS. Other Garmin users' names and photos on likes and comments, sensor serial numbers and expiring image links are left out.
+
+**What you get:**
+
+- 28 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/garmin better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/garmin better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/garmin better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/garmin better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { garmin } from '@corsair-dev/garmin';
+
+export const corsair = createCorsair({
+	plugins: [
+		garmin(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Garmin API key before the first call: `pnpm corsair setup --plugin=garmin --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+garmin()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'garmin',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get last night's sleep**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.garmin.api.sleep.getDaily({ date: '2026-08-24' });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/garmin/api) reference._
+
+
+See the full list on the [API](/plugins/garmin/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/garmin/api">
+    Every `garmin.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,186 @@
+---
+title: "LiteScrape API: Web"
+sidebarTitle: "Web"
+description: "LiteScrape API reference for Web: 2 `litescrape.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LiteScrape API reference](/plugins/litescrape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## fetch
+
+`web.fetch`
+
+Render a public web page and return it as Markdown, HTML or text (Alpha)
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.web.fetch({ url: 'https://example.com', respond_with: 'markdown' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Public HTTP(S) URL to capture, 1-8,192 characters. Include http:// or https://; bare domains are rejected. The host must be public, on port 80 or 443, without embedded credentials. |
+| `remove_overlay` | `boolean \| null` | No | Remove modal and cookie-banner overlays from the page. |
+| `detach_invisibles` | `boolean \| null` | No | Drop display:none elements from the page. |
+| `wait_for_selector` | `string \| string[] \| null` | No | CSS selector to wait for after navigation, 1-2,048 characters. POST also accepts a list of 1-16 selectors. |
+| `set_cookies` | `string[] \| null` | No | POST only. 1-100 cookies in Set-Cookie syntax (name=value; Path=/; Domain=...), one line each, up to 4,096 characters. |
+| `user_agent` | `string \| null` | No | User-Agent for the page request, 1-1,024 characters without control characters. Defaults to the browser's own. |
+| `inject_page_script` | `string[] \| null` | No | POST only. 1-8 scripts (source, or a URL to a script), up to 8,192 characters each, run in the main frame. |
+| `inject_frame_script` | `string[] \| null` | No | POST only. 1-8 scripts (source, or a URL to a script), up to 8,192 characters each, run in every frame. |
+| `page_timeout` | `number \| null` | No | Seconds from 1 through 180 for page loading and browser operations. Cannot extend the total request budget set by timeout. |
+| `locale` | `string \| null` | No | Browser locale as a language tag, 2-64 characters. Defaults to the browser's own. |
+| `referer` | `string \| null` | No | HTTP(S) URL sent as the Referer. |
+| `assert_status_code` | `number \| null` | No | Expected origin HTTP status, 100-599. A different status is rejected; otherwise a rendered error page is a successful capture. |
+| `viewport` | `object \| null` | No | POST only. Browser viewport; width and height are required. Default: 1280 x 1280. |
+| `robots_txt` | `string \| null` | No | User agent, 1-256 characters, to check against the site's robots.txt; disallowed URLs are rejected. |
+| `respond_timing` | `html \| visible-content \| mutation-idle \| resource-idle \| media-idle \| network-idle \| null` | No | Page readiness condition to reach before responding. |
+| `respond_with` | `string \| null` | No | Output format: content (default; main content as Markdown, or the whole page when extraction keeps too little), markdown (whole page as Markdown), html, text, frontmatter (content plus front matter), or a '+' combination such as markdown+frontmatter. For screenshots use /api/web/screenshot. |
+| `with_links_summary` | `boolean \| all \| null` | No | true, false or all: add a links list to the response. |
+| `with_images_summary` | `boolean \| null` | No | Add an images list to the response. |
+| `retain_images` | `none \| all \| alt \| null` | No | Images to keep: all (default), alt (alt text only) or none. |
+| `retain_links` | `none \| all \| text \| gpt-oss \| null` | No | Links to keep: all (default), text (link text only), none, or gpt-oss (citation format with a links summary). |
+| `retain_media` | `none \| text \| link \| image \| html \| null` | No | How video, audio and embedded video appear: none, text, link (default), image or html. |
+| `preset` | `reader \| index \| research \| agent \| spider \| null` | No | Option preset. Fills only the options the request leaves unset. |
+| `no_gfm` | `boolean \| table \| null` | No | true, false or table: disable GitHub-flavored Markdown, or only its tables. |
+| `target_selector` | `string \| string[] \| null` | No | CSS selector to extract, 1-2,048 characters; POST also accepts a list of 1-16 selectors. Implies waiting for the selector. Match-all selectors are rejected. |
+| `remove_selector` | `string \| string[] \| null` | No | CSS selector removed before extraction, 1-2,048 characters; POST also accepts a list of 1-16 selectors. |
+| `keep_img_data_url` | `boolean \| null` | No | Keep inline data: images in Markdown. |
+| `with_iframe` | `boolean \| quoted \| null` | No | true, false or quoted: include iframe content before extraction. |
+| `with_shadow_dom` | `boolean \| null` | No | Include open shadow DOM content before extraction. |
+| `engine` | `auto \| browser \| curl \| null` | No | auto (default; lightweight HTTP first, a browser when needed), browser, or curl (no JavaScript). |
+| `token_budget` | `number \| null` | No | Integer 1-10,000,000. Reject the page when its token count exceeds the budget. |
+| `markdown` | `object \| null` | No | POST only. Markdown formatting options. |
+| `markdown_chunking` | `true \| h1 \| h2 \| h3 \| h4 \| h5 \| structured \| s1 \| s2 \| s3 \| s4 \| s5 \| null` | No | true, h1-h5, structured or s1-s5: split the Markdown and return chunks. |
+| `max_tokens` | `number \| null` | No | Integer 500-10,000,000. Trim content to this many tokens. |
+| `base` | `initial \| final \| null` | No | Resolve relative links against the requested URL (initial, default) or the final URL after redirects (final). |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+<AccordionGroup>
+<Accordion title="viewport full type">
+
+```text
+{
+  width: number,
+  height: number,
+  device_scale_factor?: number | null,
+  is_mobile?: boolean | null,
+  is_landscape?: boolean | null,
+  has_touch?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="markdown full type">
+
+```text
+{
+  heading_style?: setext | atx | null,
+  hr?: string | null,
+  bullet_list_marker?: - | + | * | null,
+  em_delimiter?: _ | * | null,
+  strong_delimiter?: __ | ** | null,
+  link_style?: inlined | referenced | discarded | null,
+  link_reference_style?: full | collapsed | shortcut | discarded | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `content` | `string \| null \| null` | No | — |
+| `html` | `string \| null \| null` | No | — |
+| `text` | `string \| null \| null` | No | — |
+| `markdown` | `string \| null \| null` | No | — |
+| `published_time` | `string \| null \| null` | No | — |
+| `num_pages` | `number \| null \| null` | No | — |
+| `warning` | `string \| null \| null` | No | — |
+| `images` | `Record<string, any> \| any[] \| null \| null` | No | — |
+| `links` | `Record<string, any> \| any[] \| null \| null` | No | — |
+| `usage` | `Record<string, any> \| null \| null` | No | — |
+| `metadata` | `Record<string, any> \| null \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+
+
+---
+
+## screenshot
+
+`web.screenshot`
+
+Capture a web page screenshot, returned as base64 PNG data in screenshot_base64 (Alpha)
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.web.screenshot({ url: 'https://example.com', full_page: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Public HTTP(S) URL to capture, 1-8,192 characters. Include http:// or https://; bare domains are rejected. The host must be public, on port 80 or 443, without embedded credentials. |
+| `remove_overlay` | `boolean \| null` | No | Remove modal and cookie-banner overlays from the page. |
+| `detach_invisibles` | `boolean \| null` | No | Drop display:none elements from the page. |
+| `wait_for_selector` | `string \| string[] \| null` | No | CSS selector to wait for after navigation, 1-2,048 characters. POST also accepts a list of 1-16 selectors. |
+| `set_cookies` | `string[] \| null` | No | POST only. 1-100 cookies in Set-Cookie syntax (name=value; Path=/; Domain=...), one line each, up to 4,096 characters. |
+| `user_agent` | `string \| null` | No | User-Agent for the page request, 1-1,024 characters without control characters. Defaults to the browser's own. |
+| `inject_page_script` | `string[] \| null` | No | POST only. 1-8 scripts (source, or a URL to a script), up to 8,192 characters each, run in the main frame. |
+| `inject_frame_script` | `string[] \| null` | No | POST only. 1-8 scripts (source, or a URL to a script), up to 8,192 characters each, run in every frame. |
+| `page_timeout` | `number \| null` | No | Seconds from 1 through 180 for page loading and browser operations. Cannot extend the total request budget set by timeout. |
+| `locale` | `string \| null` | No | Browser locale as a language tag, 2-64 characters. Defaults to the browser's own. |
+| `referer` | `string \| null` | No | HTTP(S) URL sent as the Referer. |
+| `assert_status_code` | `number \| null` | No | Expected origin HTTP status, 100-599. A different status is rejected; otherwise a rendered error page is a successful capture. |
+| `viewport` | `object \| null` | No | POST only. Browser viewport; width and height are required. Default: 1280 x 1280. |
+| `robots_txt` | `string \| null` | No | User agent, 1-256 characters, to check against the site's robots.txt; disallowed URLs are rejected. |
+| `respond_timing` | `html \| visible-content \| mutation-idle \| resource-idle \| media-idle \| network-idle \| null` | No | Page readiness condition to reach before responding. |
+| `full_page` | `boolean` | No | Capture the full page when true. The default, false, captures the viewport. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+<AccordionGroup>
+<Accordion title="viewport full type">
+
+```text
+{
+  width: number,
+  height: number,
+  device_scale_factor?: number | null,
+  is_mobile?: boolean | null,
+  is_landscape?: boolean | null,
+  has_touch?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `screenshot_base64` | `string \| null` | No | Base64-encoded PNG bytes, without a data URL prefix. |
+| `full_page` | `boolean \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+
+
+---
+

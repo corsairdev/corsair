@@ -1,0 +1,299 @@
+---
+title: "Companies House API: Charges"
+sidebarTitle: "Charges"
+description: "Companies House API reference for Charges: 2 `companieshouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Companies House API reference](/plugins/companieshouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`charges.get`
+
+Read one registered charge against a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.charges.get({ company_number: '00000006', charge_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number that the charge is required for. |
+| `charge_id` | `string` | Yes | The id of the charge details that are required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | — |
+| `id` | `string \| null` | No | The id of the charge |
+| `charge_code` | `string \| null` | No | The charge code is a replacement of the mortgage description |
+| `classification` | `object \| object[] \| null` | No | Classification information |
+| `charge_number` | `number \| null` | No | The charge number is used to reference an individual charge |
+| `status` | `string \| null` | No | The status of the charge. For enumeration descriptions see `status` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) |
+| `assests_ceased_released` | `string \| null` | No | Cease/release information about the charge. For enumeration descriptions see `assets-ceased-released` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/mortgage_descriptions.yml) |
+| `acquired_on` | `string \| null` | No | The date the property or undertaking was acquired on |
+| `delivered_on` | `string \| null` | No | The date the charge was submitted to Companies House |
+| `resolved_on` | `string \| null` | No | The date the issue was resolved on |
+| `covering_instrument_date` | `string \| null` | No | The date by which the series of debentures were created |
+| `created_on` | `string \| null` | No | The date the charge was created |
+| `satisfied_on` | `string \| null` | No | The date the charge was satisfied |
+| `particulars` | `object \| object[] \| null` | No | Details of charge or undertaking |
+| `secured_details` | `object \| object[] \| null` | No | Information about what is secured against this charge |
+| `scottish_alterations` | `object[] \| null` | No | Information about alterations for Scottish companies |
+| `more_than_four_persons_entitled` | `boolean \| null` | No | Charge has more than four person entitled |
+| `persons_entitled` | `object[] \| null` | No | People that are entitled to the charge |
+| `transactions` | `object[] \| null` | No | Transactions that have been filed for the charge. |
+| `insolvency_cases` | `object[] \| null` | No | Transactions that have been filed for the charge. |
+| `links` | `object \| object[] \| null` | No | The resources related to this charge |
+
+<AccordionGroup>
+<Accordion title="classification full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+} | {
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="particulars full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null,
+  contains_floating_charge?: boolean | null,
+  contains_fixed_charge?: boolean | null,
+  floating_charge_covers_all?: boolean | null,
+  contains_negative_pledge?: boolean | null,
+  chargor_acting_as_bare_trustee?: boolean | null
+} | {
+  type?: string | null,
+  description?: string | null,
+  contains_floating_charge?: boolean | null,
+  contains_fixed_charge?: boolean | null,
+  floating_charge_covers_all?: boolean | null,
+  contains_negative_pledge?: boolean | null,
+  chargor_acting_as_bare_trustee?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="secured_details full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+} | {
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scottish_alterations full type">
+
+```text
+{
+  has_alterations_to_order?: boolean | null,
+  has_alterations_to_prohibitions?: boolean | null,
+  has_alterations_to_provisions?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="persons_entitled full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  filing_type?: string | null,
+  delivered_on?: string | null,
+  insolvency_case_number?: string | null,
+  links?: {
+    filing?: string | null,
+    insolvency_case?: string | null
+  } | {
+    filing?: string | null,
+    insolvency_case?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="insolvency_cases full type">
+
+```text
+{
+  case_number?: string | null,
+  links?: {
+    case?: string | null
+  } | {
+    case?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | {
+  self?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`charges.list`
+
+List the charges registered against a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.charges.list({ company_number: '00000006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number that the charge list is required for. |
+| `items_per_page` | `number` | No | The number of charges to return per page. |
+| `start_index` | `number` | No | The index into the entire result set that this result page starts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `total_count` | `number \| null` | No | Total number of charges returned by the API (filtering applies). |
+| `unfiltered_count` | `number \| null` | No | Total number of charges before filtering. |
+| `satisfied_count` | `number \| null` | No | Number of satisfied charges |
+| `part_satisfied_count` | `number \| null` | No | Number of satisfied charges |
+| `items` | `object[] \| null` | No | List of charges |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  etag?: string | null,
+  id?: string | null,
+  charge_code?: string | null,
+  classification?: {
+    type?: string | null,
+    description?: string | null
+  } | {
+    type?: string | null,
+    description?: string | null
+  }[] | null,
+  charge_number?: number | null,
+  status?: string | null,
+  assests_ceased_released?: string | null,
+  acquired_on?: string | null,
+  delivered_on?: string | null,
+  resolved_on?: string | null,
+  covering_instrument_date?: string | null,
+  created_on?: string | null,
+  satisfied_on?: string | null,
+  particulars?: {
+    type?: string | null,
+    description?: string | null,
+    contains_floating_charge?: boolean | null,
+    contains_fixed_charge?: boolean | null,
+    floating_charge_covers_all?: boolean | null,
+    contains_negative_pledge?: boolean | null,
+    chargor_acting_as_bare_trustee?: boolean | null
+  } | {
+    type?: string | null,
+    description?: string | null,
+    contains_floating_charge?: boolean | null,
+    contains_fixed_charge?: boolean | null,
+    floating_charge_covers_all?: boolean | null,
+    contains_negative_pledge?: boolean | null,
+    chargor_acting_as_bare_trustee?: boolean | null
+  }[] | null,
+  secured_details?: {
+    type?: string | null,
+    description?: string | null
+  } | {
+    type?: string | null,
+    description?: string | null
+  }[] | null,
+  scottish_alterations?: {
+    has_alterations_to_order?: boolean | null,
+    has_alterations_to_prohibitions?: boolean | null,
+    has_alterations_to_provisions?: boolean | null
+  }[] | null,
+  more_than_four_persons_entitled?: boolean | null,
+  persons_entitled?: {
+    name?: string | null
+  }[] | null,
+  transactions?: {
+    filing_type?: string | null,
+    delivered_on?: string | null,
+    insolvency_case_number?: string | null,
+    links?: {
+      filing?: string | null,
+      insolvency_case?: string | null
+    } | {
+      filing?: string | null,
+      insolvency_case?: string | null
+    }[] | null
+  }[] | null,
+  insolvency_cases?: {
+    case_number?: string | null,
+    links?: {
+      case?: string | null
+    } | {
+      case?: string | null
+    }[] | null
+  }[] | null,
+  links?: {
+    self?: string | null
+  } | {
+    self?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

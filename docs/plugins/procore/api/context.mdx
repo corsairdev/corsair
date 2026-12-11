@@ -1,0 +1,1140 @@
+---
+title: "Procore API: Context"
+sidebarTitle: "Context"
+description: "Procore API reference for Context: 16 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkGetCreate
+
+`context.bulkGetCreate`
+
+Bulk get or create contexts. Get or create a context for each entry and return its context id, whether it was created, and its layers with their groups. Accepts 1 to 100 entries as a JSON array, each in the same shape as a single get or create request. Entries the caller cannot access are left out of the response. Results are in request order.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.context.bulkGetCreate({
+	company_id: '8',
+	project_id: '6778',
+	items: [{ context_type: 'document_revision', context_type_id: '505743', name: 'Context A' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  context_type: document_revision | document_container | FileVersion | folders_attachments | specification_section_revision | drawing_revision | SubmittalLog | SubmittalLogApprover,
+  context_type_id: string,
+  sub_context_type?: NONE | PIN,
+  sub_context_type_id?: string,
+  scope_type?: NONE | prostore,
+  scope_id?: string,
+  settings?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  context_type?: string | null,
+  context_type_id?: string | number | null,
+  sub_context_type?: string | null,
+  sub_context_type_id?: string | number | null,
+  scope_type?: string | null,
+  scope_id?: string | number | null,
+  context_id?: string | number | null,
+  created?: boolean | null,
+  layers?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | null,
+    context_id?: string | number | null,
+    company_id?: string | number | null,
+    project_id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    created_by_id?: string | number | null,
+    deleted?: boolean | null,
+    visibility?: boolean | null,
+    order_index?: number | string | null,
+    settings?: Record<string, any> | null,
+    groups?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      layer_id?: string | number | null,
+      company_id?: string | number | null,
+      project_id?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      created_by_id?: string | number | null,
+      deleted?: boolean | null,
+      visibility?: boolean | null,
+      order_index?: number | string | null,
+      color?: string | number | null,
+      settings?: Record<string, any> | null,
+      editable?: boolean | null,
+      allow_delete?: boolean | null,
+      system_generated_read_only?: boolean | null,
+      layer_type?: string | null,
+      sub_context_type_id?: string | number | null
+    }[] | null,
+    editable?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNew
+
+`context.createNew`
+
+Create a new context for organizing layers within a document.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.context.createNew({
+	company_id: '8',
+	project_id: '6778',
+	context_type: 'document_revision',
+	context_type_id: '505743',
+	name: 'Context A',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `name` | `string` | Yes | — |
+| `context_type` | `document_revision \| document_container \| FileVersion \| folders_attachments \| specification_section_revision \| drawing_revision \| SubmittalLog \| SubmittalLogApprover` | Yes | — |
+| `context_type_id` | `string` | Yes | — |
+| `sub_context_type` | `NONE \| PIN` | No | — |
+| `sub_context_type_id` | `string` | No | — |
+| `scope_type` | `NONE \| prostore` | No | — |
+| `scope_id` | `string` | No | — |
+| `settings` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  context_type?: string | null,
+  context_type_id?: string | number | null,
+  sub_context_type?: string | null,
+  sub_context_type_id?: string | number | null,
+  scope_type?: string | null,
+  scope_id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by_id?: string | number | null,
+  deleted?: boolean | null,
+  settings?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNewCompanyLevel
+
+`context.createNewCompanyLevel`
+
+Create a new company-level context. Create a new context for organizing layers within a company-level document.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.context.createNewCompanyLevel({
+	company_id: '8',
+	context_type: 'document_revision',
+	context_type_id: '505743',
+	name: 'Context A',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `name` | `string` | Yes | — |
+| `context_type` | `document_revision \| document_container \| FileVersion \| folders_attachments \| specification_section_revision \| drawing_revision \| SubmittalLog \| SubmittalLogApprover` | Yes | — |
+| `context_type_id` | `string` | Yes | — |
+| `sub_context_type` | `NONE \| PIN` | No | — |
+| `sub_context_type_id` | `string` | No | — |
+| `scope_type` | `NONE \| prostore` | No | — |
+| `scope_id` | `string` | No | — |
+| `settings` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  context_type?: string | null,
+  context_type_id?: string | number | null,
+  sub_context_type?: string | null,
+  sub_context_type_id?: string | number | null,
+  scope_type?: string | null,
+  scope_id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by_id?: string | number | null,
+  deleted?: boolean | null,
+  settings?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteById
+
+`context.deleteById`
+
+Delete context by ID. Delete a context and all its associated layers, groups, and markups using context ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.context.deleteById({ company_id: '8', project_id: '6778', context_id: '804866' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `context_id` | `string` | Yes | Unique identifier of the context |
+| `skip_resource_deletion` | `boolean` | No | When true, skip deletion of associated resources (markups) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteByQueryParameters
+
+`context.deleteByQueryParameters`
+
+Delete context by query parameters. Delete a context and all its associated layers, groups, and markups by query parameters. Needs approval: it deletes every context its query matches (the plugin refuses a call with no filter).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.context.deleteByQueryParameters({
+	company_id: '8',
+	project_id: '6778',
+	context_type: 'drawing_revision',
+	context_type_id: '562817',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `context_type` | `string` | No | Context type to filter by |
+| `context_type_id` | `string` | No | Context type ID to filter by |
+| `sub_context_type` | `string` | No | Sub-context type to filter by |
+| `sub_context_type_id` | `string` | No | Sub-context type ID to filter by |
+| `skip_resource_deletion` | `boolean` | No | When true, skip deletion of associated resources (markups) |
+| `scope_type` | `string` | No | Attachment scope. Required for Submittals. |
+| `scope_id` | `string` | No | Prostore file id when scope_type is prostore. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCompanyLevelById
+
+`context.deleteCompanyLevelById`
+
+Delete company-level context by ID. Delete a company-level context and all its associated layers, groups, and markups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.context.deleteCompanyLevelById({ company_id: '8', context_id: '804866' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `context_id` | `string` | Yes | Unique identifier of the context |
+| `skip_resource_deletion` | `boolean` | No | When true, skip deletion of associated resources (markups) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getById
+
+`context.getById`
+
+Get context by ID. Retrieve a specific context by its internal ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.context.getById({ company_id: '8', project_id: '6778', context_id: '804866' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `context_id` | `string` | Yes | Unique identifier of the context |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  context_type?: string | null,
+  context_type_id?: string | number | null,
+  sub_context_type?: string | null,
+  sub_context_type_id?: string | number | null,
+  scope_type?: string | null,
+  scope_id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by_id?: string | number | null,
+  deleted?: boolean | null,
+  settings?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCompanyLevelById
+
+`context.getCompanyLevelById`
+
+Get company-level context by ID. Retrieve a specific company-level context by its internal ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.context.getCompanyLevelById({ company_id: '8', context_id: '804866' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `context_id` | `string` | Yes | Unique identifier of the context |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  context_type?: string | null,
+  context_type_id?: string | number | null,
+  sub_context_type?: string | null,
+  sub_context_type_id?: string | number | null,
+  scope_type?: string | null,
+  scope_id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by_id?: string | number | null,
+  deleted?: boolean | null,
+  settings?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForCompany
+
+`context.getForCompany`
+
+Get company-level Contexts. Returns all company-level contexts with pagination and filtering.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.context.getForCompany({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `page` | `number` | No | Page number for pagination (1-based) |
+| `per_page` | `number` | No | Number of items per page (max 5000 for ids_only) |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_before?: string,
+  updated_at?: string,
+  id?: string,
+  context_type_id?: string,
+  subcontext_type_id?: string,
+  scope_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getorcreateCompanyLevelWithHierarchy
+
+`context.getorcreateCompanyLevelWithHierarchy`
+
+Get or create company-level context with hierarchy. Get existing company-level context hierarchy or create a new one with default layers.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.context.getorcreateCompanyLevelWithHierarchy({
+	company_id: '8',
+	context_type: 'document_revision',
+	context_type_id: '505743',
+	name: 'Context A',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `name` | `string` | Yes | — |
+| `context_type` | `document_revision \| document_container \| FileVersion \| folders_attachments \| specification_section_revision \| drawing_revision \| SubmittalLog \| SubmittalLogApprover` | Yes | — |
+| `context_type_id` | `string` | Yes | — |
+| `sub_context_type` | `NONE \| PIN` | No | — |
+| `sub_context_type_id` | `string` | No | — |
+| `scope_type` | `NONE \| prostore` | No | — |
+| `scope_id` | `string` | No | — |
+| `settings` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  context?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    context_type?: string | null,
+    context_type_id?: string | number | null,
+    sub_context_type?: string | null,
+    sub_context_type_id?: string | number | null,
+    company_id?: string | number | null,
+    project_id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    created_by_id?: string | number | null,
+    deleted?: boolean | null,
+    settings?: Record<string, any> | null,
+    layers?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      type?: string | null,
+      context_id?: string | number | null,
+      company_id?: string | number | null,
+      project_id?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      created_by_id?: string | number | null,
+      deleted?: boolean | null,
+      visibility?: boolean | null,
+      order_index?: number | string | null,
+      settings?: Record<string, any> | null,
+      groups?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        layer_id?: string | number | null,
+        company_id?: string | number | null,
+        project_id?: string | number | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        created_by_id?: string | number | null,
+        deleted?: boolean | null,
+        visibility?: boolean | null,
+        order_index?: number | string | null,
+        color?: string | number | null,
+        settings?: Record<string, any> | null,
+        editable?: boolean | null,
+        allow_delete?: boolean | null,
+        system_generated_read_only?: boolean | null,
+        layer_type?: string | null,
+        sub_context_type_id?: string | number | null
+      }[] | null,
+      editable?: boolean | null
+    }[] | null
+  } | null,
+  created?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getorcreateWithHierarchy
+
+`context.getorcreateWithHierarchy`
+
+Get or create context with hierarchy. Get existing context hierarchy or create a new context with default layers.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.context.getorcreateWithHierarchy({
+	company_id: '8',
+	project_id: '6778',
+	context_type: 'document_revision',
+	context_type_id: '505743',
+	name: 'Context A',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `name` | `string` | Yes | — |
+| `context_type` | `document_revision \| document_container \| FileVersion \| folders_attachments \| specification_section_revision \| drawing_revision \| SubmittalLog \| SubmittalLogApprover` | Yes | — |
+| `context_type_id` | `string` | Yes | — |
+| `sub_context_type` | `NONE \| PIN` | No | — |
+| `sub_context_type_id` | `string` | No | — |
+| `scope_type` | `NONE \| prostore` | No | — |
+| `scope_id` | `string` | No | — |
+| `settings` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  context?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    context_type?: string | null,
+    context_type_id?: string | number | null,
+    sub_context_type?: string | null,
+    sub_context_type_id?: string | number | null,
+    company_id?: string | number | null,
+    project_id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    created_by_id?: string | number | null,
+    deleted?: boolean | null,
+    settings?: Record<string, any> | null,
+    layers?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      type?: string | null,
+      context_id?: string | number | null,
+      company_id?: string | number | null,
+      project_id?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      created_by_id?: string | number | null,
+      deleted?: boolean | null,
+      visibility?: boolean | null,
+      order_index?: number | string | null,
+      settings?: Record<string, any> | null,
+      groups?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        layer_id?: string | number | null,
+        company_id?: string | number | null,
+        project_id?: string | number | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        created_by_id?: string | number | null,
+        deleted?: boolean | null,
+        visibility?: boolean | null,
+        order_index?: number | string | null,
+        color?: string | number | null,
+        settings?: Record<string, any> | null,
+        editable?: boolean | null,
+        allow_delete?: boolean | null,
+        system_generated_read_only?: boolean | null,
+        layer_type?: string | null,
+        sub_context_type_id?: string | number | null
+      }[] | null,
+      editable?: boolean | null
+    }[] | null
+  } | null,
+  created?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`context.list`
+
+Get Contexts. Returns all contexts with pagination and filtering.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.context.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `page` | `number` | No | Page number for pagination (1-based) |
+| `per_page` | `number` | No | Number of items per page (max 5000 for ids_only) |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_before?: string,
+  updated_at?: string,
+  id?: string,
+  context_type_id?: string,
+  subcontext_type_id?: string,
+  scope_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchCompanyLevelLayerStructure
+
+`context.searchCompanyLevelLayerStructure`
+
+Get company-level layer structure. Retrieve or create the complete hierarchy (contexts -&gt; layers -&gt; groups) for a company-level document.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.context.searchCompanyLevelLayerStructure({ company_id: '8', context_type: 'document_revision', context_type_id: '505743' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `context_type` | `document_revision \| document_container \| FileVersion \| folders_attachments \| specification_section_revision \| drawing_revision \| SubmittalLog \| SubmittalLogApprover` | Yes | — |
+| `context_type_id` | `string` | Yes | — |
+| `sub_context_type` | `NONE \| PIN` | No | — |
+| `sub_context_type_id` | `string` | No | — |
+| `scope_type` | `NONE \| prostore` | No | — |
+| `scope_id` | `string` | No | — |
+| `include_groups` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  context?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    context_type?: string | null,
+    context_type_id?: string | number | null,
+    sub_context_type?: string | null,
+    sub_context_type_id?: string | number | null,
+    company_id?: string | number | null,
+    project_id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    created_by_id?: string | number | null,
+    deleted?: boolean | null,
+    settings?: Record<string, any> | null,
+    layers?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      type?: string | null,
+      context_id?: string | number | null,
+      company_id?: string | number | null,
+      project_id?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      created_by_id?: string | number | null,
+      deleted?: boolean | null,
+      visibility?: boolean | null,
+      order_index?: number | string | null,
+      settings?: Record<string, any> | null,
+      groups?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        layer_id?: string | number | null,
+        company_id?: string | number | null,
+        project_id?: string | number | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        created_by_id?: string | number | null,
+        deleted?: boolean | null,
+        visibility?: boolean | null,
+        order_index?: number | string | null,
+        color?: string | number | null,
+        settings?: Record<string, any> | null,
+        editable?: boolean | null,
+        allow_delete?: boolean | null,
+        system_generated_read_only?: boolean | null,
+        layer_type?: string | null,
+        sub_context_type_id?: string | number | null
+      }[] | null,
+      editable?: boolean | null
+    }[] | null
+  } | null,
+  created?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchCompleteLayerStructure
+
+`context.searchCompleteLayerStructure`
+
+Get complete layer structure. Retrieve or create the complete hierarchy (contexts -&gt; layers -&gt; groups) by context type.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.context.searchCompleteLayerStructure({
+	company_id: '8',
+	project_id: '6778',
+	context_type: 'document_revision',
+	context_type_id: '505743',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `context_type` | `document_revision \| document_container \| FileVersion \| folders_attachments \| specification_section_revision \| drawing_revision \| SubmittalLog \| SubmittalLogApprover` | Yes | — |
+| `context_type_id` | `string` | Yes | — |
+| `sub_context_type` | `NONE \| PIN` | No | — |
+| `sub_context_type_id` | `string` | No | — |
+| `scope_type` | `NONE \| prostore` | No | — |
+| `scope_id` | `string` | No | — |
+| `include_groups` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  context?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    context_type?: string | null,
+    context_type_id?: string | number | null,
+    sub_context_type?: string | null,
+    sub_context_type_id?: string | number | null,
+    company_id?: string | number | null,
+    project_id?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    created_by_id?: string | number | null,
+    deleted?: boolean | null,
+    settings?: Record<string, any> | null,
+    layers?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      type?: string | null,
+      context_id?: string | number | null,
+      company_id?: string | number | null,
+      project_id?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      created_by_id?: string | number | null,
+      deleted?: boolean | null,
+      visibility?: boolean | null,
+      order_index?: number | string | null,
+      settings?: Record<string, any> | null,
+      groups?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        layer_id?: string | number | null,
+        company_id?: string | number | null,
+        project_id?: string | number | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        created_by_id?: string | number | null,
+        deleted?: boolean | null,
+        visibility?: boolean | null,
+        order_index?: number | string | null,
+        color?: string | number | null,
+        settings?: Record<string, any> | null,
+        editable?: boolean | null,
+        allow_delete?: boolean | null,
+        system_generated_read_only?: boolean | null,
+        layer_type?: string | null,
+        sub_context_type_id?: string | number | null
+      }[] | null,
+      editable?: boolean | null
+    }[] | null
+  } | null,
+  created?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`context.update`
+
+Update context. Update an existing context Takes `company_id`, `project_id`, `context_id`; optional `name`, `settings`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.context.update({
+	company_id: '8',
+	project_id: '6778',
+	context_id: '804866',
+	name: 'Context A',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `context_id` | `string` | Yes | Unique identifier of the context |
+| `name` | `string` | No | — |
+| `settings` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  context_type?: string | null,
+  context_type_id?: string | number | null,
+  sub_context_type?: string | null,
+  sub_context_type_id?: string | number | null,
+  scope_type?: string | null,
+  scope_id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by_id?: string | number | null,
+  deleted?: boolean | null,
+  settings?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateForCompany
+
+`context.updateForCompany`
+
+Update company-level context. Update an existing company-level context.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.context.updateForCompany({ company_id: '8', context_id: '804866', name: 'Context A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `context_id` | `string` | Yes | Unique identifier of the context |
+| `name` | `string` | No | — |
+| `settings` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  context_type?: string | null,
+  context_type_id?: string | number | null,
+  sub_context_type?: string | null,
+  sub_context_type_id?: string | number | null,
+  scope_type?: string | null,
+  scope_id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by_id?: string | number | null,
+  deleted?: boolean | null,
+  settings?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

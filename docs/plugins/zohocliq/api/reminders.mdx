@@ -1,0 +1,133 @@
+---
+title: "Zoho Cliq API: Reminders"
+sidebarTitle: "Reminders"
+description: "Zoho Cliq API reference for Reminders: 4 `zohocliq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Cliq API reference](/plugins/zohocliq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchEdit
+
+`reminders.batchEdit`
+
+Batch edit reminders.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.reminders.batchEdit({
+	reminders: [{ reminder_id: '3888833000000114027', time: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminders` | `object[]` | Yes | List of reminder objects to reschedule.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: 25 per request.&lt;br&gt; |
+
+<AccordionGroup>
+<Accordion title="reminders full type">
+
+```text
+{
+  reminder_id: string,
+  time: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getInChat
+
+`reminders.getInChat`
+
+Get reminders in a chat.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.reminders.getInChat({ chat_id: '2890538000000012345', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Unique identifier of the chat or channel. Use this to scope the reminders retrieval to a specific conversation. |
+| `limit` | `number` | Yes | Number of results per page.&lt;br&gt; &lt;b&gt;Minimum&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum&lt;/b&gt;: &lt;code&gt;25&lt;/code&gt; |
+| `next_set_token` | `string` | No | Token to retrieve the next set of reminders. Pass the value returned by the previous response unchanged.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;255&lt;/code&gt; characters&lt;br&gt; Allowed characters: letters, digits and &lt;code&gt;+ _ - / % =&lt;/code&gt; only. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## triggerNotification
+
+`reminders.triggerNotification`
+
+Trigger reminder notification to assignees.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.reminders.triggerNotification({ reminder_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminder_id` | `string` | Yes | Unique identifier of the reminder whose assignees should be notified immediately. Must be a reminder assigned to other users, not a self-assigned reminder.&lt;br&gt;To retrieve this ID, use the &lt;a href="#get-reminders-in-a-chat" target="_blank"&gt;Get reminders in a chat&lt;/a&gt; endpoint or the &lt;a href="https://www.zoho.com/cliq/help/restapi/v2/reminders/#get-list-of-all-reminders" target="_blank"&gt;List all reminders (v2)&lt;/a&gt;. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateStatus
+
+`reminders.updateStatus`
+
+Update reminder status.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.reminders.updateStatus({ reminder_id: '3888833000000114027', status: 'completed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminder_id` | `string` | Yes | Unique identifier of the reminder to update. Use this to target the specific recurring reminder whose status needs to be marked as completed.&lt;br&gt;To retrieve this ID, use the &lt;a href="#get-reminders-in-a-chat" target="_blank"&gt;Get reminders in a chat&lt;/a&gt; endpoint or the &lt;a href="https://www.zoho.com/cliq/help/restapi/v2/reminders/#get-list-of-all-reminders" target="_blank"&gt;List all reminders (v2)&lt;/a&gt;. |
+| `status` | `completed` | Yes | New status to apply to the reminder.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;completed&lt;/code&gt;: Marks the reminder as done. When used with &lt;code&gt;apply_to: all_occurrences&lt;/code&gt;, marks all occurrences of a recurring reminder as completed.&lt;/li&gt; &lt;/ul&gt; |
+| `apply_to` | `all_occurrences` | No | Scope of the status update. Optional.&lt;br&gt; &lt;b&gt;Allowed values&lt;/b&gt;:&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;all_occurrences&lt;/code&gt;: Applies the status update across every occurrence of a recurring reminder. Not applicable for one-time reminders.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,539 @@
+---
+title: "BambooHR API: Training"
+sidebarTitle: "Training"
+description: "BambooHR API reference for Training: 12 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEmployeeTrainingRecord
+
+`training.createEmployeeTrainingRecord`
+
+Creates a new training record for the specified employee. The 'completed' date (yyyy-mm-dd) and 'type' (training type ID) are required. Optional fields include instructor, hours, credits, notes, and cost. The authenticated caller must have permission to add trainings for the employee. OAuth Scopes: training.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.training.createEmployeeTrainingRecord({ employeeId: 1, completed: '2025-01-15', type: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The internal employee ID of the employee to add a training record to. |
+| `completed` | `string` | Yes | Completed is a required field and must be in yyyy-mm-dd format. |
+| `cost` | `object` | No | Optional cost for the training record. |
+| `instructor` | `string` | No | Name of the training instructor. |
+| `hours` | `number` | No | Number of hours for the training. |
+| `credits` | `number` | No | Credits earned for the training. |
+| `notes` | `string` | No | Optional notes about the training record. |
+| `type` | `number` | Yes | This must be an existing training type ID. |
+
+<AccordionGroup>
+<Accordion title="cost full type">
+
+```text
+{
+  currency?: string,
+  amount?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the training record. |
+| `employeeId` | `string \| null` | No | The internal employee ID of the employee associated with the training, returned as a string. |
+| `completed` | `string \| null` | No | Completed is a date in the format yyyy-mm-dd. |
+| `notes` | `string \| null \| null` | No | Notes left on the training record. Null when not set. |
+| `instructor` | `string \| null \| null` | No | Name of the instructor. Null when not set or when disabled by company training settings. |
+| `credits` | `string \| null \| null` | No | Credits earned for the training record, returned as a string. Null when not set or when disabled by company training settings. |
+| `hours` | `string \| null \| null` | No | Hours associated with the training record, returned as a string. Null when not set or when disabled by company training settings. |
+| `cost` | `string \| null \| null` | No | The cost in the format '&#123;amount&#125; &#123;currency&#125;', e.g. '50.00 USD'. May be null or empty string when not set. |
+| `type` | `string \| number \| null` | No | The training type ID. Returned as a string on update/list responses, and as an integer on create responses. |
+
+
+
+---
+
+## createTrainingCategory
+
+`training.createTrainingCategory`
+
+Creates a new training category. The 'name' field is required. Returns the created TrainingCategory on success. The authenticated caller must have access to training settings. OAuth Scopes: training.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.training.createTrainingCategory({ name: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the new training category. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the training category. |
+| `name` | `string \| null` | No | The name of the training category. |
+
+
+
+---
+
+## createTrainingType
+
+`training.createTrainingType`
+
+Creates a new training type. Only 'name' is required; all other fields are optional. When 'renewable' is true, 'frequency' (months between renewals) must also be provided. The 'dueFromHireDate' field is only valid when 'required' is true. The authenticated caller must have access to training settings. OAuth Scopes: training.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.training.createTrainingType({ name: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the new training type. |
+| `frequency` | `number` | No | The frequency is the (optional) amount of months between renewing trainings. Not valid if training are not renewable. |
+| `renewable` | `boolean` | No | Renewable is optional but if you are setting it to true you must pass a frequency which is the months between renewals. |
+| `category` | `object` | No | The category is optional and you can pass either a category id or a category name. |
+| `required` | `boolean` | No | Is this a required training? |
+| `dueFromHireDate` | `number` | No | Number of days before the training is due for new hires. Not valid unless training is required. |
+| `linkUrl` | `string` | No | Optional URL that can be included with a training. |
+| `description` | `string` | No | Description for the training. |
+| `allowEmployeesToMarkComplete` | `boolean` | No | Allows all employees who can view the training to be able to mark it complete. |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id?: number,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the training |
+| `name` | `string \| null` | No | Name of the training type. |
+| `renewable` | `boolean \| null` | No | If true, training will be renewed based off of frequency. |
+| `frequency` | `number \| null` | No | The frequency is the (optional) amount of months between renewing trainings. Not valid if training are not renewable. |
+| `dueFromHireDate` | `number \| null` | No | Number of days before the training is due for new hires. Not valid if training is not required. |
+| `required` | `boolean \| null \| null` | No | Whether this is a required training. Null when not set. |
+| `category` | `object \| any[] \| null` | No | The training category when set, or an empty array when no category is assigned. |
+| `linkUrl` | `string \| null \| null` | No | Optional URL that can be included with a training. Null when not set. |
+| `description` | `string \| null \| null` | No | Description for the training. Null when not set. |
+| `allowEmployeesToMarkComplete` | `boolean \| null` | No | Allows all employees who can view the training to be able to mark it complete. |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteEmployeeTrainingRecord
+
+`training.deleteEmployeeTrainingRecord`
+
+Delete an existing employee training record. The authenticated caller must have permission to view and edit the employee and training type. OAuth Scopes: training.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.training.deleteEmployeeTrainingRecord({ employeeTrainingRecordId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeTrainingRecordId` | `number` | Yes | The ID of the training record to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteTrainingCategory
+
+`training.deleteTrainingCategory`
+
+Delete an existing training category. The authenticated caller must have access to training settings. OAuth Scopes: training.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.training.deleteTrainingCategory({ trainingCategoryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trainingCategoryId` | `number` | Yes | The ID of the training category to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteTrainingType
+
+`training.deleteTrainingType`
+
+Delete an existing training type. The authenticated caller must have access to training settings. Deleting a training type will only be successful if all employee trainings for this type have been removed prior to this request. OAuth Scopes: training.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.training.deleteTrainingType({ trainingTypeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trainingTypeId` | `number` | Yes | The ID of the training type to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## listEmployeeRecords
+
+`training.listEmployeeRecords`
+
+Returns all training records for the specified employee as an object keyed by training record ID. Use the optional 'type' query parameter to filter by training type ID. Fields such as instructor, credits, hours, and cost are only included when enabled in the company's training settings. The authenticated caller must have permission to view the employee. OAuth Scopes: training
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.training.listEmployeeRecords({ employeeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The internal employee ID of the employee to get a list of trainings for. |
+| `type` | `number` | No | Optional training type ID to filter records. Omitting this parameter returns all training records for the employee. |
+
+
+
+**Output:** `object \| any[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: number | null,
+  employeeId?: string | null,
+  completed?: string | null,
+  notes?: string | null | null,
+  instructor?: string | null | null,
+  credits?: string | null | null,
+  hours?: string | null | null,
+  cost?: string | null | null,
+  type?: string | number | null
+}> | any[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTrainingCategories
+
+`training.listTrainingCategories`
+
+Returns all training categories for the company as an object keyed by category ID. Each entry contains the category ID and name. The authenticated caller must have access to training settings. OAuth Scopes: training
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.training.listTrainingCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: number | null,
+  name?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTrainingTypes
+
+`training.listTrainingTypes`
+
+Returns all training types for the company as an object keyed by training type ID. Each entry includes the training name, renewable status, renewal frequency, required status, due-date window for new hires, category, link URL, description, and self-completion permission. The authenticated caller must have access to training settings. OAuth Scopes: training
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.training.listTrainingTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: number | null,
+  name?: string | null,
+  renewable?: boolean | null,
+  frequency?: number | null,
+  dueFromHireDate?: number | null,
+  required?: boolean | null | null,
+  category?: {
+    id?: number | null,
+    name?: string | null
+  } | any[] | null,
+  linkUrl?: string | null | null,
+  description?: string | null | null,
+  allowEmployeesToMarkComplete?: boolean | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateEmployeeTrainingRecord
+
+`training.updateEmployeeTrainingRecord`
+
+Updates an existing employee training record. The 'completed' date (yyyy-mm-dd) is required; all other fields are optional. Returns the updated TrainingRecord with HTTP 201. Returns 405 when the record cannot be updated. The authenticated caller must have permission to edit trainings for the employee. OAuth Scopes: training.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.training.updateEmployeeTrainingRecord({ employeeTrainingRecordId: 1, completed: '2025-01-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeTrainingRecordId` | `number` | Yes | The ID of the training record to update. |
+| `completed` | `string` | Yes | Completed is the only required field and must be in yyyy-mm-dd format. The other parameters are optional. |
+| `cost` | `object` | No | Optional cost for the training record. |
+| `instructor` | `string` | No | Name of the training instructor. |
+| `hours` | `number` | No | Number of hours for the training. |
+| `credits` | `number` | No | Credits earned for the training. |
+| `notes` | `string` | No | Optional notes about the training record. |
+
+<AccordionGroup>
+<Accordion title="cost full type">
+
+```text
+{
+  currency?: string,
+  amount?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the training record. |
+| `employeeId` | `string \| null` | No | The internal employee ID of the employee associated with the training, returned as a string. |
+| `completed` | `string \| null` | No | Completed is a date in the format yyyy-mm-dd. |
+| `notes` | `string \| null \| null` | No | Notes left on the training record. Null when not set. |
+| `instructor` | `string \| null \| null` | No | Name of the instructor. Null when not set or when disabled by company training settings. |
+| `credits` | `string \| null \| null` | No | Credits earned for the training record, returned as a string. Null when not set or when disabled by company training settings. |
+| `hours` | `string \| null \| null` | No | Hours associated with the training record, returned as a string. Null when not set or when disabled by company training settings. |
+| `cost` | `string \| null \| null` | No | The cost in the format '&#123;amount&#125; &#123;currency&#125;', e.g. '50.00 USD'. May be null or empty string when not set. |
+| `type` | `string \| number \| null` | No | The training type ID. Returned as a string on update/list responses, and as an integer on create responses. |
+
+
+
+---
+
+## updateTrainingCategory
+
+`training.updateTrainingCategory`
+
+Updates the name of an existing training category. Returns 409 if a category with the same name already exists. The authenticated caller must have access to training settings. OAuth Scopes: training.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.training.updateTrainingCategory({ trainingCategoryId: 1, name: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trainingCategoryId` | `number` | Yes | The ID of the training category to update. |
+| `name` | `string` | Yes | Name of the training category. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the training category. |
+| `name` | `string \| null` | No | The name of the training category. |
+
+
+
+---
+
+## updateTrainingType
+
+`training.updateTrainingType`
+
+Updates an existing training type. Only provided fields are updated. To remove a category, pass an empty string or null for the category field. Returns 405 when the training type cannot be modified. The authenticated caller must have access to training settings. OAuth Scopes: training.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.training.updateTrainingType({ trainingTypeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trainingTypeId` | `number` | Yes | The ID of the training type to update. |
+| `name` | `string` | No | Name of the training type. |
+| `frequency` | `number` | No | The frequency is the (optional) amount of months between renewing trainings. Not valid if training are not renewable. |
+| `renewable` | `boolean` | No | Renewable is optional but if you are setting it to true you must pass a frequency. |
+| `category` | `object` | No | Category is optional and passing an empty value will remove the category from the training type. Passing a name will assign the training type to the new training category. |
+| `required` | `boolean` | No | Is this a required training? |
+| `dueFromHireDate` | `number` | No | Number of days before the training is due for new hires. Not valid unless training is required. |
+| `linkUrl` | `string` | No | Optional URL that can be included with a training. |
+| `description` | `string` | No | Description for the training. |
+| `allowEmployeesToMarkComplete` | `boolean` | No | Allows all employees who can view the training to be able to mark it complete. |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id?: number,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the training |
+| `name` | `string \| null` | No | Name of the training type. |
+| `renewable` | `boolean \| null` | No | If true, training will be renewed based off of frequency. |
+| `frequency` | `number \| null` | No | The frequency is the (optional) amount of months between renewing trainings. Not valid if training are not renewable. |
+| `dueFromHireDate` | `number \| null` | No | Number of days before the training is due for new hires. Not valid if training is not required. |
+| `required` | `boolean \| null \| null` | No | Whether this is a required training. Null when not set. |
+| `category` | `object \| any[] \| null` | No | The training category when set, or an empty array when no category is assigned. |
+| `linkUrl` | `string \| null \| null` | No | Optional URL that can be included with a training. Null when not set. |
+| `description` | `string \| null \| null` | No | Description for the training. Null when not set. |
+| `allowEmployeesToMarkComplete` | `boolean \| null` | No | Allows all employees who can view the training to be able to mark it complete. |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

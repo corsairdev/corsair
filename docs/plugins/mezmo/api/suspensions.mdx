@@ -1,0 +1,134 @@
+---
+title: "Mezmo API: Suspensions"
+sidebarTitle: "Suspensions"
+description: "Mezmo API reference for Suspensions: 4 `mezmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mezmo API reference](/plugins/mezmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## begin
+
+`suspensions.begin`
+
+Initiate Ingestion Suspension Requires the log:manage permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.mezmo.api.suspensions.begin({});
+```
+
+**Input:** _empty object_
+
+This operation only starts the two-step suspension flow and returns a confirmation token. Call suspensions.confirm to actually stop ingestion.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | No | — |
+
+
+
+---
+
+## confirm
+
+`suspensions.confirm`
+
+Confirm Ingestion Suspension Requires the log:manage permission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mezmo.api.suspensions.confirm({
+	body: { token: '00000000-0000-4000-8000-000000000001' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+This operation stops ingestion. Mezmo warns that data sent while ingestion is suspended is lost. Use suspensions.resume to restore ingestion.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  token: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+
+
+
+---
+
+## getStatus
+
+`suspensions.getStatus`
+
+Get Ingestion Status Requires the log:read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.mezmo.api.suspensions.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isIngesting` | `boolean` | No | — |
+
+
+
+---
+
+## resume
+
+`suspensions.resume`
+
+Resume Ingestion Requires the log:manage permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.mezmo.api.suspensions.resume({});
+```
+
+**Input:** _empty object_
+
+Restores ingestion after a confirmed suspension.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+
+
+
+---
+

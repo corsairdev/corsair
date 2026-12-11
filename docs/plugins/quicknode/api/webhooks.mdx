@@ -1,0 +1,545 @@
+---
+title: "QuickNode API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "QuickNode API reference for Webhooks: 10 `quicknode.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickNode API reference](/plugins/quicknode/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`webhooks.activate`
+
+Activates a Webhook: startFrom last resumes where it stopped, latest starts at the chain tip. Each delivered payload uses 30 API credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.webhooks.activate({ id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d', startFrom: 'last' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the webhook. |
+| `startFrom` | `last \| latest` | Yes | Where to start processing from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | QuickNode accepted the call; it answered with no body. |
+
+
+
+---
+
+## createFromTemplate
+
+`webhooks.createFromTemplate`
+
+Creates a Webhook from a template (evmWalletFilter, evmContractEvents, solanaWalletFilter and others) on a network, posting matches to destination_attributes.url. It starts active. Wallet templates also create a Key-Value Store list for the wallets (wh_&lt;id&gt;_wallets). Deliveries are signed with the account's stored webhook secret, which the plugin sends as its security_token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.webhooks.createFromTemplate({
+	templateId: 'evmWalletFilter',
+	name: 'corsair-plugin-test',
+	network: 'ethereum-mainnet',
+	destination_attributes: { url: 'https://hooks.acme.dev/quicknode', compression: 'none' },
+	templateArgs: {
+		wallets: ['0xd8da6bf26964af9d7eed9e03e53415d37aa96045'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `evmWalletFilter \| evmContractEvents \| evmAbiFilter \| solanaWalletFilter \| bitcoinWalletFilter \| xrplWalletFilter \| hyperliquidWalletEventsFilter \| stellarWalletTransactionsSourceAccountFilter \| stellarWalletTransfers` | Yes | The template ID. |
+| `name` | `string` | Yes | A name for your webhook. |
+| `network` | `abstract-mainnet \| abstract-testnet \| arbitrum-mainnet \| arbitrum-sepolia \| arc-mainnet \| arc-testnet \| ault-mainnet \| ault-testnet \| avalanche-fuji \| avalanche-mainnet \| base-mainnet \| base-sepolia \| bch-mainnet \| bch-testnet \| bera-bepolia \| bera-mainnet \| bitcoin-mainnet \| bitcoin-testnet4 \| bnbchain-mainnet \| bnbchain-testnet \| celo-mainnet \| cyber-mainnet \| doge-mainnet \| elysium-mainnet \| elysium-testnet \| ethereum-hoodi \| ethereum-mainnet \| ethereum-sepolia \| flare-mainnet \| flare-testnet \| flow-mainnet \| flow-testnet \| fluent-testnet \| fraxtal-mainnet \| gnosis-mainnet \| gravity-alpham \| hedera-mainnet \| hedera-testnet \| hemi-mainnet \| hemi-testnet \| hypercore-mainnet \| hyperevm-mainnet \| hyperevm-testnet \| injective-mainnet \| injective-testnet \| ink-mainnet \| ink-sepolia \| joc-mainnet \| kaia-mainnet \| kaia-testnet \| katana-mainnet \| linea-mainnet \| ltc-mainnet \| ltc-testnet \| mantle-mainnet \| mantle-sepolia \| megaeth-mainnet \| moca-testnet \| mode-mainnet \| monad-mainnet \| monad-testnet \| morph-hoodi \| morph-mainnet \| nova-mainnet \| optimism-mainnet \| optimism-sepolia \| peaq-mainnet \| plasma-mainnet \| plasma-testnet \| polygon-amoy \| polygon-mainnet \| ritual-mainnet \| robinhood-mainnet \| robinhood-testnet \| scroll-mainnet \| sei-mainnet \| sei-testnet \| solana-devnet \| solana-mainnet \| solana-testnet \| soneium-mainnet \| sonic-mainnet \| stellar-mainnet \| stellar-testnet \| tempo-mainnet \| tempo-testnet \| tron-mainnet \| unichain-mainnet \| unichain-sepolia \| vana-mainnet \| vana-moksha \| worldchain-mainnet \| worldchain-sepolia \| xlayer-mainnet \| xlayer-testnet \| xrp-mainnet \| xrp-testnet \| xrplevm-mainnet \| xrplevm-testnet \| zerog-galileo \| zerog-mainnet \| zksync-mainnet \| zksync-sepolia \| zora-mainnet` | Yes | The network for this webhook. |
+| `notification_email` | `string` | No | Notify when webhook is terminated. |
+| `destination_attributes` | `object` | Yes | Where deliveries go: url and compression (none or gzip). The plugin signs them with the account's stored webhook secret (its security_token), the one the plugin verifies deliveries with. |
+| `templateArgs` | `object` | Yes | The template's settings, given inline or as a Key-Value Store list name: evmWalletFilter, bitcoinWalletFilter, xrplWalletFilter and hyperliquidWalletEventsFilter take `wallets` (or `walletsListName`); evmContractEvents takes `contracts` and `eventHashes`; evmAbiFilter takes `abi` (a JSON string) and optional `contracts`; solanaWalletFilter takes `accounts`. |
+
+<AccordionGroup>
+<Accordion title="destination_attributes full type">
+
+```text
+{
+  url?: string,
+  compression?: none | gzip
+}
+```
+</Accordion>
+
+<Accordion title="templateArgs full type">
+
+```text
+{
+  wallets?: string[],
+  walletsListName?: string,
+  accounts?: string[],
+  contracts?: string[],
+  eventHashes?: string[],
+  abi?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook |
+| `created_at` | `string \| null` | No | The timestamp when the webhook was created |
+| `name` | `string \| null` | No | The webhook name |
+| `network` | `string \| null` | No | The network of the webhook |
+| `notification_email` | `string \| null` | No | Email for termination notifications |
+| `destination_attributes` | `object \| null` | No | Webhook destination configuration |
+| `sequence` | `number \| null` | No | The last delivered block from the data range |
+| `status` | `string \| null` | No | The current status of the webhook |
+| `templateId` | `string \| null` | No | The template ID used to create this webhook. |
+| `templateArgs` | `object \| null` | No | The template arguments (kv store list names). |
+
+<AccordionGroup>
+<Accordion title="destination_attributes full type">
+
+```text
+{
+  url?: string | null,
+  security_token?: string | null,
+  compression?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="templateArgs full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Deletes a Webhook; its deliveries stop. A Webhook made from a wallet template keeps the Key-Value Store list QuickNode made for its wallets (wh_&lt;id&gt;_wallets): remove it with kv.lists.delete.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.webhooks.delete({ id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | QuickNode accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteAll
+
+`webhooks.deleteAll`
+
+Deletes every Webhook of the account; all their deliveries stop.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.webhooks.deleteAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | QuickNode accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Returns a Webhook: name, network, template and its settings, status and destination (its URL and signing token, so this read is rated destructive).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.webhooks.get({ id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook |
+| `created_at` | `string \| null` | No | The timestamp when the webhook was created |
+| `name` | `string \| null` | No | The webhook name |
+| `network` | `string \| null` | No | The network of the webhook |
+| `notification_email` | `string \| null` | No | Email for termination notifications |
+| `destination_attributes` | `object \| null` | No | Webhook destination configuration |
+| `sequence` | `number \| null` | No | The last delivered block from the data range |
+| `status` | `string \| null` | No | The current status of the webhook |
+| `templateId` | `string \| null` | No | The template ID used for this webhook. |
+| `templateArgs` | `object \| null` | No | The template arguments (kv store list names). |
+
+<AccordionGroup>
+<Accordion title="destination_attributes full type">
+
+```text
+{
+  url?: string | null,
+  security_token?: string | null,
+  compression?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="templateArgs full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEnabledCount
+
+`webhooks.getEnabledCount`
+
+Returns how many of the account's Webhooks are active.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.webhooks.getEnabledCount({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total count of enabled webhooks |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Lists the account's Webhooks: name, network, template, status and destination (its URL and signing token, so this read is rated destructive). Pages with limit and offset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of webhooks to return. Default: 20 |
+| `offset` | `number` | No | The offset to start from. Default: 0 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of webhook objects, each containing the following fields: |
+| `pageInfo` | `object \| null` | No | Pagination information for the results |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  network?: string | null,
+  notification_email?: string | null,
+  destination_attributes?: {
+    url?: string | null,
+    security_token?: string | null,
+    compression?: string | null
+  } | null,
+  sequence?: number | null,
+  status?: string | null,
+  templateId?: string | null,
+  templateArgs?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`webhooks.pause`
+
+Pauses a Webhook; it keeps its settings, and activate resumes it.
+
+**Risk:** `write`
+
+```ts
+await corsair.quicknode.api.webhooks.pause({ id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | QuickNode accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Changes a Webhook's name, filter function, notification email or destination (URL, compression). Deliveries stay signed with the account's stored webhook secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.webhooks.update({ id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the webhook. |
+| `name` | `string` | No | A name for your webhook. |
+| `filter_function` | `string` | No | JS/ECMAScript compliant filter encoded in base64. Note: This parameter is only valid for existing webhooks that were created with custom filters. Template-based webhooks cannot update this field — use the Update Webhook Template endpoint instead. |
+| `notification_email` | `string` | No | Notify when webhook is terminated. |
+| `destination_attributes` | `object` | No | Where deliveries go: url and compression (none or gzip). The plugin signs them with the account's stored webhook secret (its security_token), the one the plugin verifies deliveries with. |
+
+<AccordionGroup>
+<Accordion title="destination_attributes full type">
+
+```text
+{
+  url?: string,
+  compression?: none | gzip
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook |
+| `created_at` | `string \| null` | No | The timestamp when the webhook was created |
+| `name` | `string \| null` | No | The webhook name |
+| `network` | `string \| null` | No | The network of the webhook |
+| `notification_email` | `string \| null` | No | Email for termination notifications |
+| `destination_attributes` | `object \| null` | No | Webhook destination configuration |
+| `sequence` | `number \| null` | No | The last delivered block from the data range |
+| `status` | `string \| null` | No | The current status of the webhook |
+| `templateId` | `string \| null` | No | The template ID used for this webhook. |
+| `templateArgs` | `object \| null` | No | The template arguments (kv store list names). |
+
+<AccordionGroup>
+<Accordion title="destination_attributes full type">
+
+```text
+{
+  url?: string | null,
+  security_token?: string | null,
+  compression?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="templateArgs full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTemplate
+
+`webhooks.updateTemplate`
+
+Changes a template Webhook's settings (templateArgs: wallets, contracts, event hashes, ABI or a list name), name, notification email or destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.webhooks.updateTemplate({ webhookId: 'f6ad6459-b5ad-4183-b370-1c1388e47e83', templateId: 'evmWalletFilter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | The ID of the webhook to update. |
+| `templateId` | `evmWalletFilter \| evmContractEvents \| evmAbiFilter \| solanaWalletFilter \| bitcoinWalletFilter \| xrplWalletFilter \| hyperliquidWalletEventsFilter \| stellarWalletTransactionsSourceAccountFilter \| stellarWalletTransfers` | Yes | The template ID. |
+| `name` | `string` | No | The name of the webhook. |
+| `notification_email` | `string` | No | Notify when webhook is terminated. |
+| `destination_attributes` | `object` | No | Where deliveries go: url and compression (none or gzip). The plugin signs them with the account's stored webhook secret (its security_token), the one the plugin verifies deliveries with. |
+| `templateArgs` | `object` | No | The template's settings, given inline or as a Key-Value Store list name: evmWalletFilter, bitcoinWalletFilter, xrplWalletFilter and hyperliquidWalletEventsFilter take `wallets` (or `walletsListName`); evmContractEvents takes `contracts` and `eventHashes`; evmAbiFilter takes `abi` (a JSON string) and optional `contracts`; solanaWalletFilter takes `accounts`. |
+
+<AccordionGroup>
+<Accordion title="destination_attributes full type">
+
+```text
+{
+  url?: string,
+  compression?: none | gzip
+}
+```
+</Accordion>
+
+<Accordion title="templateArgs full type">
+
+```text
+{
+  wallets?: string[],
+  walletsListName?: string,
+  accounts?: string[],
+  contracts?: string[],
+  eventHashes?: string[],
+  abi?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook |
+| `created_at` | `string \| null` | No | The timestamp when the webhook was created |
+| `name` | `string \| null` | No | The webhook name |
+| `network` | `string \| null` | No | The network of the webhook |
+| `notification_email` | `string \| null` | No | Email for termination notifications |
+| `destination_attributes` | `object \| null` | No | Webhook destination configuration |
+| `sequence` | `number \| null` | No | The last delivered block from the data range |
+| `status` | `string \| null` | No | The current status of the webhook |
+| `templateId` | `string \| null` | No | The template ID used for this webhook. |
+| `templateArgs` | `object \| null` | No | The template arguments (kv store list names). To add or remove items from a referenced list, use the Key-Value Store API's Update List endpoint (/key-value-store/rest-api/lists/upsert-list). |
+
+<AccordionGroup>
+<Accordion title="destination_attributes full type">
+
+```text
+{
+  url?: string | null,
+  security_token?: string | null,
+  compression?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="templateArgs full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1174 @@
+---
+title: "Samsara API: Assets"
+sidebarTitle: "Assets"
+description: "Samsara API reference for Assets: 17 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`assets.create`
+
+Create a new asset. Rate limit: 100 requests/min. Token scope: Write Assets (Assets). Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.assets.create({ licensePlate: 'XHK1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object[]` | No | A list of attributes to assign to the asset. If provided, this replaces the asset's entire set of attribute associations with exactly this list; omit this field to leave existing attribute associations unchanged, or pass an empty array to clear them. |
+| `externalIds` | `Record<string, string>` | No | A map of external ids |
+| `licensePlate` | `string` | No | The license plate of the asset. |
+| `make` | `string` | No | The OEM/manufacturer of the asset. Updates to this field are restricted. |
+| `model` | `string` | No | The model of the asset. Updates to this field are restricted. |
+| `name` | `string` | No | The human-readable name of the asset. This is set by a fleet administrator and will appear in both Samsara’s cloud dashboard as well as the Samsara Driver mobile app. By default, this name is the serial number of the Samsara Asset Gateway. It can be set or updated through the Samsara Dashboard or through the API at any time. |
+| `notes` | `string` | No | These are generic notes about the asset. Can be set or updated through the Samsara Dashboard or the API at any time. |
+| `readingsIngestionEnabled` | `boolean` | No | Indicates whether the asset is expected to have data ingested using the Readings API. Do not set this to true for an asset that has, or is intended to have, a connected gateway. |
+| `regulationMode` | `mixed \| regulated \| unregulated` | No | Whether or not the asset is regulated, unregulated (non-CMV), or a mixed use unregulated asset. Primarily used with vehicles. Valid values: `mixed`, `regulated`, `unregulated` |
+| `serialNumber` | `string` | No | The serial number of the asset. This can be an internal serial number or used to hold legacy VIN/PIN numbers such as ones of shorter lengths. |
+| `tagIds` | `string[]` | No | An array of IDs of tags to associate with this asset. If provided, this replaces the asset's entire set of tag associations with exactly this list; omit this field to leave existing tag associations unchanged, or pass an empty array to clear them. If your access to the API is scoped by one or more tags, this field is required to pass in. |
+| `type` | `uncategorized \| trailer \| equipment \| unpowered \| vehicle` | No | The operational context in which the asset interacts with the Samsara system. Examples: Vehicle (eg: truck, bus...), Trailer (eg: dry van, reefer, flatbed...), Powered Equipment (eg: dozer, crane...), Unpowered Equipment (eg: container, dumpster...), or Uncategorized. Valid values: `uncategorized`, `trailer`, `equipment`, `unpowered`, `vehicle` |
+| `vin` | `string` | No | The unique 17-digit VIN (Vehicle Identification Number) or PIN (Product Identification Number) of the asset. |
+| `year` | `number` | No | The model year of the asset. Updates to this field are restricted. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  dateValues?: string[],
+  id?: string,
+  name?: string,
+  numberValues?: number[],
+  stringValues?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Representation of a vehicle trailer or other equipment to be tracked. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    dateValues?: (string | number)[] | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    numberValues?: (number | string)[] | null,
+    stringValues?: (string | number)[] | null
+  }[] | null,
+  createdAtTime?: string | number | null,
+  externalIds?: Record<string, string | number> | null,
+  id?: string | number | null,
+  licensePlate?: string | number | null,
+  make?: string | number | null,
+  model?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  readingsIngestionEnabled?: boolean | null,
+  regulationMode?: string | null,
+  serialNumber?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null,
+  type?: string | null,
+  updatedAtTime?: string | number | null,
+  vin?: string | number | null,
+  year?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAssignment
+
+`assets.createAssignment`
+
+Create an asset assignment. Rate limit: 100 requests/min. Token scope: Write Assignments (Assignments). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.assets.createAssignment({ assetId: '281474978683353', assigneeId: '494123', assigneeType: 'driver' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string` | Yes | Samsara ID of the asset. |
+| `assigneeId` | `string` | Yes | Samsara ID of the assignee. |
+| `assigneeType` | `driver \| asset \| geofence` | Yes | Type of the assignee. This required field has no default. Valid values: `driver`, `asset`, `geofence` |
+| `expectedEndTime` | `string` | No | Optional. The expected end time of the assignment in RFC 3339 format. Must be strictly after the current time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Asset assignment object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null
+  } | null,
+  assignee?: {
+    assigneeType?: string | null,
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null
+  } | null,
+  endTime?: string | number | null,
+  expectedEndTime?: string | number | null,
+  startTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`assets.delete`
+
+Delete an existing asset. Rate limit: 100 requests/min. Token scope: Write Assets (Assets).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.assets.delete({ id: '495335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A filter selecting a single asset by id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## getLocation
+
+`assets.getLocation`
+
+This endpoint is still on our legacy API. List historical locations for a given asset. Rate limit: 25 requests/sec. Token scope: Read Equipment Statistics (Equipment).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.assets.getLocation({ startMs: 1, endMs: 1, assetId: 85328 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startMs` | `number` | Yes | Timestamp in milliseconds representing the start of the period to fetch, inclusive. Used in combination with endMs. |
+| `endMs` | `number` | Yes | Timestamp in milliseconds representing the end of the period to fetch, inclusive. Used in combination with startMs. |
+| `assetId` | `number` | Yes | Samsara asset ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locations` | `object[] \| null` | No | Asset location details. |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  latitude?: number | string | null,
+  location?: string | number | null,
+  longitude?: number | string | null,
+  speedMilesPerHour?: number | string | null,
+  time?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReefer
+
+`assets.getReefer`
+
+List stats for a given reefer. Fetch the reefer-specific stats of an asset. Rate limit: 25 requests/sec. Token scope: Read Trailers (Trailers).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.assets.getReefer({ startMs: 1, endMs: 1, assetId: 85328 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startMs` | `number` | Yes | Timestamp in milliseconds representing the start of the period to fetch, inclusive. Used in combination with endMs. |
+| `endMs` | `number` | Yes | Timestamp in milliseconds representing the end of the period to fetch, inclusive. Used in combination with startMs. |
+| `assetId` | `number` | Yes | ID of the asset. Must contain only digits 0-9. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetType` | `string \| number \| null` | No | Asset type |
+| `id` | `number \| string \| null` | No | Asset ID |
+| `name` | `string \| number \| null` | No | Asset name |
+| `reeferStats` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reeferStats full type">
+
+```text
+{
+  alarms?: {
+    alarms?: {
+      alarmCode?: number | string | null,
+      description?: string | number | null,
+      operatorAction?: string | number | null,
+      severity?: number | string | null
+    }[] | null,
+    changedAtMs?: number | string | null
+  }[] | null,
+  engineHours?: {
+    changedAtMs?: number | string | null,
+    engineHours?: number | string | null
+  }[] | null,
+  fuelPercentages?: {
+    changedAtMs?: number | string | null,
+    fuelPercentage?: number | string | null
+  }[] | null,
+  powerStatus?: {
+    changedAtMs?: number | string | null,
+    status?: string | number | null
+  }[] | null,
+  returnAirTemp?: {
+    changedAtMs?: number | string | null,
+    tempInMilliC?: number | string | null
+  }[] | null,
+  setPoint?: {
+    changedAtMs?: number | string | null,
+    tempInMilliC?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`assets.list`
+
+List all assets. Up to 300 assets will be returned per page. Rate limit: 5 requests/sec. Token scope: Read Assets (Assets).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.assets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `uncategorized \| trailer \| equipment \| unpowered \| vehicle` | No | The operational context in which the asset interacts with the Samsara system. Examples: Vehicle (eg: truck, bus...), Trailer (eg: dry van, reefer, flatbed...), Powered Equipment (eg: dozer, crane...), Unpowered Equipment (eg: container, dumpster...), or Uncategorized. Valid values: `uncategorized`, `trailer`, `equipment`, `unpowered`, `vehicle` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `updatedAfterTime` | `string` | No | A filter on data to have an updated at time after or equal to this specified time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `includeExternalIds` | `boolean` | No | Optional boolean indicating whether to return external IDs on supported entities |
+| `includeTags` | `boolean` | No | Optional boolean indicating whether to return tags on supported entities |
+| `tagIds` | `string` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `ids` | `string[]` | No | A filter on the data based on this comma-separated list of asset IDs and External IDs. |
+| `externalIds` | `string[]` | No | A filter on the data based on this comma-separated list of external IDs. Example: `externalIds=maintenanceId:250020,vin:1HGBH41JXMN109186` |
+| `attributeValueIds` | `string` | No | A filter on the data based on this comma-separated list of attribute value IDs. Only entities associated with ALL of the referenced values will be returned (i.e. the intersection of the sets of entities with each value). Example: `attributeValueIds=076efac2-83b5-47aa-ba36-18428436dcac,6707b3f0-23b9-4fe3-b7be-11be34aea544` |
+| `attributes` | `string[]` | No | A filter on the data to return entities within given range query (only for numeric and date attributes) separated by a comma. Only entities meeting all the conditions will be returned. At least one bound must be provided. Example: `attributes=Length:range(8,)&attributes=Length:range(10,20)&attributes=Date:range(2025-01-01,2025-01-31)` |
+| `includeAttributes` | `boolean` | No | Optional boolean indicating whether to return attributes on supported entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of assets |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    dateValues?: (string | number)[] | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    numberValues?: (number | string)[] | null,
+    stringValues?: (string | number)[] | null
+  }[] | null,
+  createdAtTime?: string | number | null,
+  externalIds?: Record<string, string | number> | null,
+  id?: string | number | null,
+  licensePlate?: string | number | null,
+  make?: string | number | null,
+  model?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  readingsIngestionEnabled?: boolean | null,
+  regulationMode?: string | null,
+  serialNumber?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null,
+  type?: string | null,
+  updatedAtTime?: string | number | null,
+  vin?: string | number | null,
+  year?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAllCurrentLocations
+
+`assets.listAllCurrentLocations`
+
+List current location for all assets. Fetch current locations of all assets. Token scope: Read Equipment Statistics (Equipment).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.assets.listAllCurrentLocations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startingAfter` | `string` | No | Pagination parameter indicating the cursor position to continue returning results after. Used in conjunction with the 'limit' parameter. Mutually exclusive with 'endingBefore' parameter. |
+| `endingBefore` | `string` | No | Pagination parameter indicating the cursor position to return results before. Used in conjunction with the 'limit' parameter. Mutually exclusive with 'startingAfter' parameter. |
+| `limit` | `number` | No | Pagination parameter indicating the number of results to return in this request. Used in conjunction with either 'startingAfter' or 'endingBefore'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  assetSerialNumber?: string | number | null,
+  cable?: {
+    assetType?: string | number | null
+  } | null,
+  engineHours?: number | string | null,
+  id?: number | string | null,
+  location?: {
+    latitude?: number | string | null,
+    location?: string | number | null,
+    longitude?: number | string | null,
+    speedMilesPerHour?: number | string | null,
+    timeMs?: number | string | null
+  }[] | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null,
+  hasPrevPage?: boolean | null,
+  startCursor?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssignments
+
+`assets.listAssignments`
+
+List active asset assignments for the authorized organization. This endpoint only returns currently active assignments. During Beta, response ordering is implementation-defined and will stabilize before GA when database-backed pagination lands. Rate limit: 5 requests/sec. Token scope: Read Assignments (Assignments). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.assets.listAssignments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeExternalIds` | `boolean` | No | Optional boolean indicating whether to return external IDs for the referenced asset and assignee objects. Defaults to false. |
+| `assetIds` | `string[]` | No | Optional comma-separated list of asset IDs to filter on. IDs may be Samsara asset IDs or external IDs in the format key:value. The response contains the union of matching assets. |
+| `assigneeIds` | `string[]` | No | Optional comma-separated list of assignee IDs to filter on. IDs may be Samsara assignee IDs or external IDs in the format key:value. The response contains the union of matching assignees. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of active asset assignments. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: {
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null
+  } | null,
+  assignee?: {
+    assigneeType?: string | null,
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null
+  } | null,
+  endTime?: string | number | null,
+  expectedEndTime?: string | number | null,
+  startTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssociations
+
+`assets.listAssociations`
+
+List asset associations. List associations between vehicles and peripheral devices within a given time range. Associations represent the relationship between a central device (vehicle) and a peripheral device (e.g. asset tag). An association with a null endTime is still active. If no endTime query parameter is provided, all associations from startTime onward are returned, including currently active (open) associations. Rate limit: 5 requests/sec. Token scope: Read Assets (Assets). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.assets.listAssociations({
+	peripheralIds: ['Association peripheralId'],
+	startTime: 'Association startTime',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `peripheralIds` | `string[]` | Yes | A comma-separated list of peripheral asset IDs to filter associations by. (Example: 1234,5678) |
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | No | An end time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). If not provided, all associations from startTime onward are returned, including currently active (open) associations. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of asset associations matching the filter criteria. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  associationEndTime?: string | number | null,
+  associationStartTime?: string | number | null,
+  centralId?: string | number | null,
+  peripheralId?: string | number | null,
+  peripheralName?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDepreciationTransactions
+
+`assets.listDepreciationTransactions`
+
+Get depreciation transactions. Returns depreciation and adjustment transactions for assets. Transactions are returned in ascending order by the selected time field. Use queryByTimeField=updatedAtTime for incremental sync. Rate limit: 5 requests/sec. Token scope: Read Assets (Assets). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.assets.listDepreciationTransactions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | No | RFC 3339 timestamp. Inclusive start of the range, compared against queryByTimeField. Required when querying by eventTime; optional when querying by updatedAtTime. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | No | RFC 3339 timestamp. Exclusive end of the range, compared against queryByTimeField. If omitted, the range is open-ended. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `queryByTimeField` | `eventTime \| updatedAtTime` | No | Time field compared with startTime and endTime. Defaults to eventTime for organizations enabled for event-time queries; otherwise updatedAtTime. Valid values: `eventTime`, `updatedAtTime` |
+| `assetIds` | `string[]` | No | Filter by asset IDs. Up to 50 ids. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Depreciation transactions |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: {
+    amount?: string | number | null,
+    currency?: string | null
+  } | null,
+  assetId?: string | number | null,
+  costCenterId?: string | number | null,
+  createdAt?: string | number | null,
+  eventTime?: string | number | null,
+  id?: string | number | null,
+  note?: string | number | null,
+  transactionType?: string | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeviceRecoveryMissing
+
+`assets.listDeviceRecoveryMissing`
+
+List missing device recovery assets. List all assets that are currently marked as missing for the organization. Rate limit: 5 requests/sec. Token scope: Read Assets (Assets). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.assets.listDeviceRecoveryMissing({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of assets currently marked as missing. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  initiated_at_ms?: number | string | null,
+  initiated_by_user_id?: number | string | null,
+  name?: string | number | null,
+  note?: string | number | null,
+  notification_recipients?: {
+    email?: string | number | null,
+    name?: string | number | null,
+    notification_types?: string[] | null,
+    user_id?: number | string | null
+  }[] | null,
+  update_source?: string | null,
+  updated_at_ms?: number | string | null,
+  updated_by_user_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInputs
+
+`assets.listInputs`
+
+List asset inputs data in an organization. This endpoint will return data collected from the inputs of your organization's assets based on the time parameters passed in. Results are paginated. If you include an endTime, the endpoint will return data up until that point. If you don’t include an endTime, you can continue to poll the API real-time with the pagination cursor that gets returned on every call. The endpoint will only return data up until the endTime that has been processed by the server at the time of the original request. You will need to request the same [startTime, endTime) range again to receive data for assets processed after the original request time. This endpoint sorts data by time ascending. Rate limit: 10 requests/sec. Token scope: Read Assets (Assets). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.assets.listInputs({
+	ids: ['495335'],
+	type: 'auxInput1',
+	startTime: 'Stream startTime',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Comma-separated list of asset IDs. Limited to 100 ID's for each request. |
+| `type` | `auxInput1 \| auxInput2 \| auxInput3 \| auxInput4 \| auxInput5 \| auxInput6 \| auxInput7 \| auxInput8 \| auxInput9 \| auxInput10 \| auxInput11 \| auxInput12 \| auxInput13 \| analogInput1Voltage \| analogInput2Voltage \| analogInput1Current \| analogInput2Current \| batteryVoltage` | Yes | Input stat type to query for. Valid values: `auxInput1`, `auxInput2`, `auxInput3`, `auxInput4`, `auxInput5`, `auxInput6`, `auxInput7`, `auxInput8`, `auxInput9`, `auxInput10`, `auxInput11`, `auxInput12`, `auxInput13`, `analogInput1Voltage`, `analogInput2Voltage`, `analogInput1Current`, `analogInput2Current`, `batteryVoltage` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | No | An end time in RFC 3339 format. Defaults to never if not provided; if not provided then pagination will not cease, and a valid pagination cursor will always be returned. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `includeExternalIds` | `boolean` | No | Optional boolean indicating whether to return external IDs on supported entities |
+| `includeTags` | `boolean` | No | Optional boolean indicating whether to return tags on supported entities |
+| `includeAttributes` | `boolean` | No | Optional boolean indicating whether to return attributes on supported entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of assets inputs objects. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: {
+    attributes?: {
+      dateValues?: (string | number)[] | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      numberValues?: (number | string)[] | null,
+      stringValues?: (string | number)[] | null
+    }[] | null,
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      parentTagId?: string | number | null
+    }[] | null
+  } | null,
+  auxInput?: {
+    name?: string | number | null
+  } | null,
+  happenedAtTime?: string | number | null,
+  units?: string | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReefers
+
+`assets.listReefers`
+
+List stats for all reefers. Fetches all reefers and reefer-specific stats. Token scope: Read Trailers (Trailers).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.assets.listReefers({ startMs: 1, endMs: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startMs` | `number` | Yes | Timestamp in milliseconds representing the start of the period to fetch, inclusive. Used in combination with endMs. |
+| `endMs` | `number` | Yes | Timestamp in milliseconds representing the end of the period to fetch, inclusive. Used in combination with startMs. |
+| `startingAfter` | `string` | No | Pagination parameter indicating the cursor position to continue returning results after. Used in conjunction with the 'limit' parameter. Mutually exclusive with 'endingBefore' parameter. |
+| `endingBefore` | `string` | No | Pagination parameter indicating the cursor position to return results before. Used in conjunction with the 'limit' parameter. Mutually exclusive with 'startingAfter' parameter. |
+| `limit` | `number` | No | Pagination parameter indicating the number of results to return in this request. Used in conjunction with either 'startingAfter' or 'endingBefore'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assetType?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  reeferStats?: {
+    ambientAirTemperature?: {
+      changedAtMs?: number | string | null,
+      tempInMilliC?: number | string | null
+    }[] | null,
+    dischargeAirTemperature?: {
+      changedAtMs?: number | string | null,
+      tempInMilliC?: number | string | null
+    }[] | null,
+    engineHours?: {
+      changedAtMs?: number | string | null,
+      engineHours?: number | string | null
+    }[] | null,
+    fuelPercentage?: {
+      changedAtMs?: number | string | null,
+      fuelPercentage?: number | string | null
+    }[] | null,
+    powerStatus?: {
+      changedAtMs?: number | string | null,
+      status?: string | null
+    }[] | null,
+    reeferAlarms?: {
+      alarms?: {
+        alarmCode?: number | string | null,
+        description?: string | number | null,
+        operatorAction?: string | number | null,
+        severity?: number | string | null
+      }[] | null,
+      changedAtMs?: number | string | null
+    }[] | null,
+    returnAirTemperature?: {
+      changedAtMs?: number | string | null,
+      tempInMilliC?: number | string | null
+    }[] | null,
+    setPoint?: {
+      changedAtMs?: number | string | null,
+      tempInMilliC?: number | string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null,
+  hasPrevPage?: boolean | null,
+  startCursor?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markMissing
+
+`assets.markMissing`
+
+Mark an asset as missing. Optionally specify a note and notification recipients who will receive email updates. Rate limit: 100 requests/min. Token scope: Write Assets (Assets). Samsara marks this endpoint beta. Needs approval: it marks an asset missing, which emails the people set up for recovery alerts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.assets.markMissing({ id: '421167', note: 'Asset was last seen at warehouse A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the asset. This can be a Samsara internal ID or an external ID in the format `key:value`. |
+| `note` | `string` | No | Optional note when marking asset as missing. |
+| `notification_recipients` | `object[]` | No | List of users to notify when asset is marked as missing. |
+
+<AccordionGroup>
+<Accordion title="notification_recipients full type">
+
+```text
+{
+  notification_types: email[],
+  user_id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An asset currently marked as missing, including notification recipients. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  initiated_at_ms?: number | string | null,
+  initiated_by_user_id?: number | string | null,
+  name?: string | number | null,
+  note?: string | number | null,
+  notification_recipients?: {
+    email?: string | number | null,
+    name?: string | number | null,
+    notification_types?: string[] | null,
+    user_id?: number | string | null
+  }[] | null,
+  update_source?: string | null,
+  updated_at_ms?: number | string | null,
+  updated_by_user_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recover
+
+`assets.recover`
+
+Mark an asset as recovered. Mark a missing asset as recovered. Provide the recovery status, reason for being missing, and optional additional details. Rate limit: 100 requests/min. Token scope: Write Assets (Assets). Samsara marks this endpoint beta. Needs approval: its answer carries a presigned link Samsara documents as temporary (anyone holding it can open or upload the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.assets.recover({
+	id: '421167',
+	missing_reason: 'MISPLACED',
+	recovery_status: 'YES',
+	status: 'RECOVERED',
+	additional_details: 'Found in warehouse B',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the asset. This can be a Samsara internal ID or an external ID in the format `key:value`. |
+| `additional_details` | `string` | No | Optional additional details about the recovery. |
+| `missing_reason` | `MISPLACED \| STOLEN \| NOT_SURE` | Yes | The reason the asset was marked as missing. Valid values: `MISPLACED`, `STOLEN`, `NOT_SURE` |
+| `recovery_status` | `YES \| NO \| NOT_SURE` | Yes | Whether the asset has been physically recovered. Valid values: `YES`, `NO`, `NOT_SURE` |
+| `status` | `RECOVERED` | Yes | The recovery status to set for the asset. Valid values: `RECOVERED` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A recovered asset with its recovery details, including recovery photos. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  note?: string | number | null,
+  notification_recipients?: {
+    email?: string | number | null,
+    name?: string | number | null,
+    notification_types?: string[] | null,
+    user_id?: number | string | null
+  }[] | null,
+  recovery_photos?: {
+    start_ms?: number | string | null,
+    status?: string | null,
+    url?: string | number | null,
+    url_expires_at_ms?: number | string | null
+  }[] | null,
+  update_source?: string | null,
+  updated_at_ms?: number | string | null,
+  updated_by_user_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unassignAssignment
+
+`assets.unassignAssignment`
+
+Unassign an asset assignment. Unassign an active asset assignment. Rate limit: 100 requests/min. Token scope: Write Assignments (Assignments). Samsara marks this endpoint beta. Needs approval: its action (unassign) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.assets.unassignAssignment({ assetId: '281474978683353' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string` | Yes | Samsara ID of the asset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`assets.update`
+
+Update an existing asset. Rate limit: 100 requests/min. Token scope: Write Assets (Assets). Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.assets.update({ id: '495335', licensePlate: 'XHK1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the asset to update. Can be either a unique Samsara ID or an [external ID](https://developers.samsara.com/docs/external-ids) for the asset. |
+| `attributes` | `object[]` | No | A list of attributes to assign to the asset. If provided, this replaces the asset's entire set of attribute associations with exactly this list; omit this field to leave existing attribute associations unchanged, or pass an empty array to clear them. |
+| `externalIds` | `Record<string, string>` | No | A map of external ids |
+| `licensePlate` | `string` | No | The license plate of the asset. |
+| `make` | `string` | No | The OEM/manufacturer of the asset. Updates to this field are restricted. |
+| `model` | `string` | No | The model of the asset. Updates to this field are restricted. |
+| `name` | `string` | No | The human-readable name of the asset. This is set by a fleet administrator and will appear in both Samsara’s cloud dashboard as well as the Samsara Driver mobile app. By default, this name is the serial number of the Samsara Asset Gateway. It can be set or updated through the Samsara Dashboard or through the API at any time. |
+| `notes` | `string` | No | These are generic notes about the asset. Can be set or updated through the Samsara Dashboard or the API at any time. |
+| `readingsIngestionEnabled` | `boolean` | No | Indicates whether the asset is expected to have data ingested using the Readings API. Do not set this to true for an asset that has, or is intended to have, a connected gateway. |
+| `regulationMode` | `mixed \| regulated \| unregulated` | No | Whether or not the asset is regulated, unregulated (non-CMV), or a mixed use unregulated asset. Primarily used with vehicles. Valid values: `mixed`, `regulated`, `unregulated` |
+| `serialNumber` | `string` | No | The serial number of the asset. This can be an internal serial number or used to hold legacy VIN/PIN numbers such as ones of shorter lengths. |
+| `tagIds` | `string[]` | No | An array of IDs of tags to associate with this asset. If provided, this replaces the asset's entire set of tag associations with exactly this list; omit this field to leave existing tag associations unchanged, or pass an empty array to clear them. If your access to the API is scoped by one or more tags, this field is required to pass in. |
+| `type` | `uncategorized \| trailer \| equipment \| unpowered \| vehicle` | No | The operational context in which the asset interacts with the Samsara system. Examples: Vehicle (eg: truck, bus...), Trailer (eg: dry van, reefer, flatbed...), Powered Equipment (eg: dozer, crane...), Unpowered Equipment (eg: container, dumpster...), or Uncategorized. Valid values: `uncategorized`, `trailer`, `equipment`, `unpowered`, `vehicle` |
+| `vin` | `string` | No | The unique 17-digit VIN (Vehicle Identification Number) or PIN (Product Identification Number) of the asset. |
+| `year` | `number` | No | The model year of the asset. Updates to this field are restricted. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  dateValues?: string[],
+  id?: string,
+  name?: string,
+  numberValues?: number[],
+  stringValues?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Representation of a vehicle trailer or other equipment to be tracked. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    dateValues?: (string | number)[] | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    numberValues?: (number | string)[] | null,
+    stringValues?: (string | number)[] | null
+  }[] | null,
+  createdAtTime?: string | number | null,
+  externalIds?: Record<string, string | number> | null,
+  id?: string | number | null,
+  licensePlate?: string | number | null,
+  make?: string | number | null,
+  model?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  readingsIngestionEnabled?: boolean | null,
+  regulationMode?: string | null,
+  serialNumber?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null,
+  type?: string | null,
+  updatedAtTime?: string | number | null,
+  vin?: string | number | null,
+  year?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

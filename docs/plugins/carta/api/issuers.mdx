@@ -1,0 +1,5474 @@
+---
+title: "Carta API: Issuers"
+sidebarTitle: "Issuers"
+description: "Carta API reference for Issuers: 39 `carta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Carta API reference](/plugins/carta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDraftOptionGrant
+
+`issuers.createDraftOptionGrant`
+
+Create a draft option grant. A draft option grant is an option grant that is either still being finalized or that has not yet received board consent and approval. Scope: readwrite_issuer_draftsecurities.
+
+**Risk:** `write`
+
+```ts
+await corsair.carta.api.issuers.createDraftOptionGrant({
+	issuerId: '611',
+	draftOptionGrantSetId: '2',
+	draftOptionGrant: {
+		stockOptionType: 'STOCK_OPTION_TYPE_ISO',
+		grantReason: 'GRANT_REASON_NEW_HIRE',
+		quantity: { value: '1000.0' },
+		earlyExercise: false,
+		exercisePrice: {
+			currency_code: 'USD',
+			amount: { value: '100.0' },
+		},
+		stakeholder: {
+			name: 'Jane Doe',
+			email: 'jane.doe@example.com',
+			employeeId: 'adsfc123',
+			type: 'STAKEHOLDER_TYPE_INDIVIDUAL',
+			relationship: 'STAKEHOLDER_RELATIONSHIP_EMPLOYEE',
+		},
+		compliance: {
+			countryOfResidency: { value: 'USA' },
+			stateOfResidency: { value: 'US-CA' },
+		},
+		notes: 'Additional note about drafting',
+		createTime: { value: '2024-02-29T18:18:00Z' },
+		updateTime: { value: '2024-02-29T18:18:00Z' },
+		vesting: {
+			templateId: '6eeb0b6f-84c4-4071-8d94-9f0cefd59230',
+			startDate: { year: 2024, month: 2, day: 29 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer of the grant. |
+| `draftOptionGrantSetId` | `string` | Yes | The identifier of the draft option grant set will contain the draft option grant. <br /> The “LATEST” string can be used as an `draft_option_grant_set_id` in case you don’t want to pin a specific draft option grant set. <br /> By using LATEST, it will look for the most recently created draft option grant set for the issuer, and create the draft option grant in that set. <br /> If no draft option grant set exists, it will create a new draft option grant set and use it. |
+| `draftOptionGrant` | `object` | Yes | The draft option grant to be created |
+
+<AccordionGroup>
+<Accordion title="draftOptionGrant full type">
+
+```text
+{
+  id?: any,
+  draftOptionGrantSetId?: any,
+  issuerId?: any,
+  optionGrantId?: any,
+  state?: any,
+  stockOptionType?: STOCK_OPTION_TYPE_ISO | STOCK_OPTION_TYPE_NSO | STOCK_OPTION_TYPE_INTL | STOCK_OPTION_TYPE_EMI | STOCK_OPTION_TYPE_CSOP | STOCK_OPTION_TYPE_102_CG | STOCK_OPTION_TYPE_102_OI | STOCK_OPTION_TYPE_NON_TRUSTEE | STOCK_OPTION_TYPE_3I | STOCK_OPTION_TYPE_UNAPPROVED,
+  grantReason?: GRANT_REASON_NEW_HIRE | GRANT_REASON_MERIT | GRANT_REASON_PROMOTION | GRANT_REASON_REFRESH | GRANT_REASON_CORPORATE_TRANSACTION | GRANT_REASON_RELATIONSHIP_CHANGE | GRANT_REASON_RETENTION | GRANT_REASON_ADVISOR | GRANT_REASON_CONSULTANT | GRANT_REASON_BOARD,
+  quantity?: {
+    value?: string
+  },
+  earlyExercise?: boolean,
+  exercisePrice?: {
+    currencyCode?: {
+      value?: string
+    },
+    amount?: {
+      value?: string
+    },
+    currency_code?: any
+  },
+  stakeholder?: {
+    name?: string,
+    email?: string,
+    employeeId?: string,
+    type?: STAKEHOLDER_TYPE_INDIVIDUAL | STAKEHOLDER_TYPE_NON_INDIVIDUAL,
+    relationship?: STAKEHOLDER_RELATIONSHIP_ADVISOR | STAKEHOLDER_RELATIONSHIP_EX_ADVISOR | STAKEHOLDER_RELATIONSHIP_BOARD_MEMBER | STAKEHOLDER_RELATIONSHIP_CONSULTANT | STAKEHOLDER_RELATIONSHIP_EX_CONSULTANT | STAKEHOLDER_RELATIONSHIP_EMPLOYEE | STAKEHOLDER_RELATIONSHIP_EX_EMPLOYEE | STAKEHOLDER_RELATIONSHIP_EXECUTIVE | STAKEHOLDER_RELATIONSHIP_FOUNDER | STAKEHOLDER_RELATIONSHIP_INVESTOR | STAKEHOLDER_RELATIONSHIP_INTERNATIONAL_EMPLOYEE | STAKEHOLDER_RELATIONSHIP_OFFICER | STAKEHOLDER_RELATIONSHIP_OTHER | STAKEHOLDER_RELATIONSHIP_EX_BOARD_MEMBER | STAKEHOLDER_RELATIONSHIP_EX_INTERNATIONAL_EMPLOYEE | STAKEHOLDER_RELATIONSHIP_EX_FOUNDER
+  },
+  compliance?: {
+    countryOfResidency?: {
+      value?: string
+    },
+    stateOfResidency?: {
+      value?: string
+    },
+    federalExemption?: RULE_701 | SECTION_4_A_2 | SECTION_4_1_1_2 | SECTION_4_A_7 | RULE_144 | REG_D_506_B | REG_D_506_C | REG_D_506 | REG_D_505 | REG_D_504 | REG_S | REG_A_TIER_1 | REG_A_TIER_2 | REG_CF | SECTION_756 | SCHEDULE_11A | NON_US | OTHER | SMALL_SCALE | SOPHISTICATED | SENIOR_MANAGEMENT
+  },
+  vesting?: {
+    templateId?: string,
+    startDate?: {
+      year?: number,
+      month?: number,
+      day?: number
+    },
+    acceleration?: {
+      name: string,
+      terms: string
+    }
+  },
+  notes?: string,
+  createTime?: any,
+  updateTime?: any,
+  customLabel?: string,
+  boardApproval?: BOARD_APPROVAL_NOT_APPROVED | BOARD_APPROVAL_APPROVED,
+  boardApprovalDate?: {
+    year?: number,
+    month?: number,
+    day?: number
+  },
+  grantDate?: {
+    year?: number,
+    month?: number,
+    day?: number
+  },
+  expirationDate?: {
+    year?: number,
+    month?: number,
+    day?: number
+  },
+  exercisePeriods?: {
+    voluntaryTerminationCount?: number,
+    voluntaryTerminationPeriod?: EXERCISE_PERIOD_DAY | EXERCISE_PERIOD_MONTH | EXERCISE_PERIOD_YEAR,
+    involuntaryTerminationCauseCount?: number,
+    involuntaryTerminationCausePeriod?: EXERCISE_PERIOD_DAY | EXERCISE_PERIOD_MONTH | EXERCISE_PERIOD_YEAR,
+    involuntaryTerminationCount?: number,
+    involuntaryTerminationPeriod?: EXERCISE_PERIOD_DAY | EXERCISE_PERIOD_MONTH | EXERCISE_PERIOD_YEAR,
+    deathExerciseCount?: number,
+    deathExercisePeriod?: EXERCISE_PERIOD_DAY | EXERCISE_PERIOD_MONTH | EXERCISE_PERIOD_YEAR,
+    disabilityExerciseCount?: number,
+    disabilityExercisePeriod?: EXERCISE_PERIOD_DAY | EXERCISE_PERIOD_MONTH | EXERCISE_PERIOD_YEAR,
+    retirementExerciseCount?: number,
+    retirementExercisePeriod?: EXERCISE_PERIOD_DAY | EXERCISE_PERIOD_MONTH | EXERCISE_PERIOD_YEAR
+  },
+  documents?: {
+    formOfOptionAgreement?: {
+      name?: any,
+      url?: any,
+      fileId?: string
+    },
+    formOfExerciseAgreement?: {
+      name?: any,
+      url?: any,
+      fileId?: string
+    },
+    equityIncentivePlan?: {
+      name?: any,
+      url?: any,
+      fileId?: string
+    },
+    additionalDocuments?: {
+      name?: any,
+      url?: any,
+      fileId?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  draftOptionGrant?: {
+    id?: string | null,
+    draftOptionGrantSetId?: string | null,
+    issuerId?: string | null,
+    optionGrantId?: string | null,
+    state?: string | null,
+    stockOptionType?: string | null,
+    grantReason?: string | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    earlyExercise?: boolean | null,
+    exercisePrice?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    stakeholder?: {
+      name?: string | null,
+      email?: string | null,
+      employeeId?: string | null,
+      type?: string | null,
+      relationship?: string | null
+    } | null,
+    compliance?: {
+      countryOfResidency?: {
+        value?: string | null
+      } | null,
+      stateOfResidency?: {
+        value?: string | null
+      } | null,
+      federalExemption?: string | null
+    } | null,
+    vesting?: {
+      templateId?: string | null,
+      startDate?: {
+        year?: number | null,
+        month?: number | null,
+        day?: number | null
+      } | null,
+      acceleration?: {
+        name?: string | null,
+        terms?: string | null
+      } | null
+    } | null,
+    notes?: string | null,
+    createTime?: {
+      value?: string | null
+    } | null,
+    updateTime?: {
+      value?: string | null
+    } | null,
+    customLabel?: string | null,
+    boardApproval?: string | null,
+    boardApprovalDate?: {
+      year?: number | null,
+      month?: number | null,
+      day?: number | null
+    } | null,
+    grantDate?: {
+      year?: number | null,
+      month?: number | null,
+      day?: number | null
+    } | null,
+    expirationDate?: {
+      year?: number | null,
+      month?: number | null,
+      day?: number | null
+    } | null,
+    exercisePeriods?: {
+      voluntaryTerminationCount?: number | null,
+      voluntaryTerminationPeriod?: string | null,
+      involuntaryTerminationCauseCount?: number | null,
+      involuntaryTerminationCausePeriod?: string | null,
+      involuntaryTerminationCount?: number | null,
+      involuntaryTerminationPeriod?: string | null,
+      deathExerciseCount?: number | null,
+      deathExercisePeriod?: string | null,
+      disabilityExerciseCount?: number | null,
+      disabilityExercisePeriod?: string | null,
+      retirementExerciseCount?: number | null,
+      retirementExercisePeriod?: string | null
+    } | null,
+    documents?: {
+      formOfOptionAgreement?: {
+        name?: string | null,
+        url?: string | null,
+        fileId?: string | null
+      } | null,
+      formOfExerciseAgreement?: {
+        name?: string | null,
+        url?: string | null,
+        fileId?: string | null
+      } | null,
+      equityIncentivePlan?: {
+        name?: string | null,
+        url?: string | null,
+        fileId?: string | null
+      } | null,
+      additionalDocuments?: {
+        name?: string | null,
+        url?: string | null,
+        fileId?: string | null
+      }[] | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createSecondaryTransaction
+
+`issuers.createSecondaryTransaction`
+
+Creates a secondary transaction in draft and returns it under `secondaryTransaction`, including its `secondaryTransactionId`. Persist that id: every later call is addressed by it. A secondary transaction in draft is not a placeholder. Creating one soft-locks every security in it, so those shares can't be exercised or sold elsewhere in Carta, and it starts the issuer's review. Create a secondary transaction only for a trade you intend to complete. It stays in draft until it settles or is canceled, and the lock is released then. "Draft" means the trade is not yet on the cap table. That only changes after you call Finalize Secondary Transaction and the issuer approves the cap-table update. Carta takes the soft lock itself; there is no lock call for you to make and no lock resource on this API. The transfer versus repurchase distinction is carried by `rightOfFirstRefusal.outcome` rather than by separate endpoints: `EXERCISED_BY_COMPANY` drives the repurchase path, and the other two drive the transfer path. `buyerInformation` is required on the transfer path and unused for a repurchase, where the issuer is the counterparty. The response returns the full secondary transaction nested under `secondaryTransaction`: the fields you sent, plus Carta's `secondaryTransactionId` and `state`. Both outcomes return `200`, so branch on `secondaryTransaction.state`: - `PENDING_SETTLEMENT`: certificates only. Move the money, then call Finalize Secondary Transaction. - `PENDING_ISSUER_OPTION_COST_REVIEW`: at least one option grant. The issuer must approve the option cost and withholding first. You'll be emailed when it's approved, or you can poll Get Secondary Transaction; then read the tax figures. Send who decided the right of first refusal, and when, in `rightOfFirstRefusal.decidedByName` and `rightOfFirstRefusal.decidedAt`. The issuer sees both before approving. Retrying. `externalReferenceId` makes this call safe to retry. If you lose the response (a timeout or dropped connection), send the same request again. When a transaction with that `externalReferenceId` already exists, Carta creates nothing, takes no new lock, and answers `409`. When that transaction belongs to this issuer, the `409` carries an `ErrorInfo` detail whose `reason` is `RESOURCE_ALREADY_EXISTS` and whose `metadata.secondaryTransactionId` names it; read it with Get Secondary Transaction for its current state. The `409` does not compare the payloads: the id is that of the transaction the reference first created, whatever this request carried. A `409` with no `secondaryTransactionId` means another issuer's transaction holds the reference; choose another. Soft-locks every security in the trade and starts the issuer's review. Scope: readwrite_issuer_secondarytransactions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.carta.api.issuers.createSecondaryTransaction({
+	issuerId: '611',
+	externalReferenceId: 'ABC-2026-0041',
+	rightOfFirstRefusal: { outcome: 'WAIVED', decidedAt: '2026-10-20T15:00:00Z', decidedByName: 'Jane Doe, General Counsel' },
+	buyerInformation: { firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com' },
+	pricePerShare: {
+		currencyCode: 'USD',
+		amount: { value: '10.00' },
+	},
+	securities: [{
+		securityType: 'option_grant',
+		securityId: '482913',
+		stockOptionType: 'NSO',
+		quantity: { value: '5000' },
+	}, {
+		securityType: 'option_grant',
+		securityId: '482914',
+		stockOptionType: 'ISO',
+		quantity: { value: '2000' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer the secondary transaction is recorded under. Every security in `securities` must belong to it. |
+| `externalReferenceId` | `string` | Yes | Your own reference for this trade, unique within Carta. Stored verbatim and echoed back on every response so you can reconcile against your records. Carta's identifier for the transaction is `secondaryTransactionId`. Resending the same reference on create is how Carta recognises a retry: it answers `409`, naming the transaction the reference already created when that transaction belongs to this issuer. |
+| `rightOfFirstRefusal` | `object` | Yes | The issuer's right-of-first-refusal decision: its outcome, when it was made and who made it. The outcome carries the transfer versus repurchase distinction. The issuer sees all three before approving the cap-table update. |
+| `buyerInformation` | `object` | No | The buyer receiving the securities. Required when `rightOfFirstRefusal.outcome` is `WAIVED` or `EXERCISED_BY_STAKEHOLDER`; omit for `EXERCISED_BY_COMPANY`, where the issuer is the counterparty. Drives stakeholder creation in Carta where the buyer does not already exist. |
+| `pricePerShare` | `object` | Yes | The sale price for ONE share, applied to every entry in `securities`. Carta records each line's proceeds as price times quantity and the transaction total as the sum of those lines, so no total is sent. `currencyCode` must be USD for V1; any other value is rejected. |
+| `securities` | `object[]` | Yes | The securities being sold, one entry per security. Every entry must belong to `issuerId`, and no security may appear twice. For an option grant Carta derives the resulting certificate from the grant by cashless exercise. On read, each entry also carries its settlement outcome and — for option grants once the issuer has approved option cost — its tax reference. |
+
+<AccordionGroup>
+<Accordion title="rightOfFirstRefusal full type">
+
+```text
+{
+  outcome: WAIVED | EXERCISED_BY_COMPANY | EXERCISED_BY_STAKEHOLDER,
+  decidedAt: string,
+  decidedByName: string
+}
+```
+</Accordion>
+
+<Accordion title="buyerInformation full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string,
+  entityName?: string,
+  email: string
+}
+```
+</Accordion>
+
+<Accordion title="pricePerShare full type">
+
+```text
+{
+  currencyCode?: any,
+  amount?: {
+    value?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="securities full type">
+
+```text
+{
+  securityType: string,
+  securityId: string,
+  stockOptionType?: string,
+  quantity: {
+    value?: string
+  },
+  newCertificateId?: any,
+  effectiveTransferDate?: any,
+  taxReference?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  secondaryTransaction?: {
+    secondaryTransactionId?: string | null,
+    externalReferenceId?: string | null,
+    state?: string | null,
+    rightOfFirstRefusal?: {
+      outcome?: string | null,
+      decidedAt?: string | null,
+      decidedByName?: string | null
+    } | null,
+    buyerInformation?: {
+      firstName?: string | null,
+      lastName?: string | null,
+      entityName?: string | null,
+      email?: string | null
+    } | null,
+    pricePerShare?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    securities?: {
+      securityType?: string | null,
+      securityId?: string | null,
+      stockOptionType?: string | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      newCertificateId?: string | null,
+      effectiveTransferDate?: {
+        value?: string | null
+      } | null,
+      taxReference?: {
+        taxLineItems?: {
+          name?: string | null,
+          withholdingAmount?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null,
+          exerciseCost?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null
+        }[] | null
+      } | null
+    }[] | null,
+    finalizedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## finalizeSecondaryTransaction
+
+`issuers.finalizeSecondaryTransaction`
+
+Confirms that you have completed all money movement for the secondary transaction — on the option path the exercise cost and taxes to the issuer plus the sale proceeds, on the certificate path the sale proceeds. Required on both paths. The secondary transaction is identified by the path, and the request body is empty. The response returns the full secondary transaction as it now stands, nested under `secondaryTransaction`. On the certificate path you may move money any time before calling this, as there is no withholding to wait for. On the option path, wait for the issuer to approve option cost. You'll be emailed when it's approved, or you can poll Get Secondary Transaction. Carta settles with the withholding the issuer approved there, which you read on each option grant's `taxReference` from Get Secondary Transaction. Finalizing does not itself commit the cap table. Carta emails the issuer, who approves or edits the proposed cap-table update and provides the transfer agreement for the trade; on approval the transaction moves to `TRANSACTION_CREATED` and then `SETTLING`, and Carta then creates the exercise for option grants, transfers the certificate, and commits the update, reaching `SETTLED`. By this point your money movement is complete and irreversible, so the settled notification is a reconciliation signal, not a payment trigger. After you finalize, if settlement fails or is deferred, the transaction returns to `PENDING_SETTLEMENT`; see that state. Calling Finalize Secondary Transaction again is safe and has no effect. Retrying. This call is safe to retry. Once a Finalize Secondary Transaction has succeeded, calling it again returns the secondary transaction in whatever state it has since reached, including `SETTLED`, and does not notify the issuer a second time. A secondary transaction that was never finalized can only be finalized from `PENDING_SETTLEMENT`; from any other state, for example one still awaiting option cost review or one `CANCELED`, the call fails with `400`. Confirms that all money movement for the trade is done. Scope: readwrite_issuer_secondarytransactions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.carta.api.issuers.finalizeSecondaryTransaction({
+	body: {},
+	issuerId: '611',
+	secondaryTransactionId: '7',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer the transaction belongs to. |
+| `secondaryTransactionId` | `string` | Yes | Carta's identifier for the secondary transaction to finalize, as returned by Create Secondary Transaction. This advances an existing transaction; it does not create one. |
+| `body` | `Record<string, any>` | Yes | The request to the Finalize Secondary Transaction endpoint. The secondary transaction is identified by the path, and the body is empty. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  secondaryTransaction?: {
+    secondaryTransactionId?: string | null,
+    externalReferenceId?: string | null,
+    state?: string | null,
+    rightOfFirstRefusal?: {
+      outcome?: string | null,
+      decidedAt?: string | null,
+      decidedByName?: string | null
+    } | null,
+    buyerInformation?: {
+      firstName?: string | null,
+      lastName?: string | null,
+      entityName?: string | null,
+      email?: string | null
+    } | null,
+    pricePerShare?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    securities?: {
+      securityType?: string | null,
+      securityId?: string | null,
+      stockOptionType?: string | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      newCertificateId?: string | null,
+      effectiveTransferDate?: {
+        value?: string | null
+      } | null,
+      taxReference?: {
+        taxLineItems?: {
+          name?: string | null,
+          withholdingAmount?: {
+            currencyCode?: any | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null,
+          exerciseCost?: {
+            currencyCode?: any | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null
+        }[] | null
+      } | null
+    }[] | null,
+    finalizedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCapitalizationTable
+
+`issuers.getCapitalizationTable`
+
+Retrieve an issuer's capitalization table by share class. This view of the capitalization table contains information about the issuer's outstanding securities broken down by share classes. Scope: read_issuer_capitalizationtablesummary.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.getCapitalizationTable({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer. |
+| `asOfDate` | `string` | No | Retrieves the capitalization table as of the given date, specified as an ISO 8601 extended format calendar date (https://en.wikipedia.org/wiki/ISO_8601#Calendar_dates), i.e. 'YYYY-MM-DD'. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  capitalizationTable?: {
+    issuerId?: string | null,
+    asOfDate?: {
+      value?: string | null
+    } | null,
+    summary?: {
+      fullyDilutedShares?: {
+        value?: string | null
+      } | null,
+      outstandingShares?: {
+        value?: string | null
+      } | null,
+      cashRaised?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      companyFullyDilutedShares?: {
+        value?: string | null
+      } | null,
+      companyOutstandingShares?: {
+        value?: string | null
+      } | null
+    } | null,
+    shareClassSummaries?: {
+      shareClassId?: string | null,
+      optionPoolIds?: string[] | null,
+      fullyDilutedShares?: {
+        value?: string | null
+      } | null,
+      outstandingShares?: {
+        value?: string | null
+      } | null,
+      cashRaised?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null
+    }[] | null,
+    optionPoolSummaries?: {
+      optionPoolId?: string | null,
+      shareClassId?: string | null,
+      fullyDilutedShares?: {
+        value?: string | null
+      } | null,
+      outstandingEquityAwardDerivatives?: {
+        value?: string | null
+      } | null,
+      outstandingCommittedRestrictedStockAwards?: {
+        value?: string | null
+      } | null,
+      name?: string | null,
+      authorizedShares?: {
+        value?: string | null
+      } | null,
+      terminatedDatetime?: {
+        value?: string | null
+      } | null
+    }[] | null,
+    warrantBlockSummaries?: {
+      warrantBlockId?: string | null,
+      shareClassId?: string | null,
+      fullyDilutedShares?: {
+        value?: string | null
+      } | null,
+      outstandingWarrants?: {
+        value?: string | null
+      } | null,
+      cashRaised?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null
+    }[] | null,
+    noteBlockSummaries?: {
+      noteBlockId?: string | null,
+      cashRaised?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      principal?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      interest?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCertificate
+
+`issuers.getCertificate`
+
+Retrieve a certificate. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.getCertificate({ id: '1', issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer owning the certificate to retrieve. |
+| `id` | `string` | Yes | The identifier of the certificate to retrieve. Accepts either the certificate's numeric `id` or its `securityId` UUID, which equals `securityId` on List Transactions. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  certificate?: {
+    id?: string | null,
+    securityId?: string | null,
+    shareClassId?: string | null,
+    vestingScheduleTemplateId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    shareClassName?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    securityLabel?: string | null,
+    pricePerShare?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    canceledDate?: {
+      value?: string | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToPoolQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToTreasuryQuantity?: {
+      value?: string | null
+    } | null,
+    lastModifiedDatetime?: {
+      value?: string | null
+    } | null,
+    precededBy?: {
+      reason?: string | null,
+      securities?: {
+        id?: string | null,
+        type?: string | null,
+        label?: string | null
+      }[] | null
+    } | null,
+    dividendAccrualStartDate?: {
+      value?: string | null
+    } | null,
+    returnedInvestedCapital?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    unreturnedInvestedCapital?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    form83bFilingStatus?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getConvertibleNote
+
+`issuers.getConvertibleNote`
+
+Retrieve convertible note. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.getConvertibleNote({ id: '1', issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer owning the convertible note to retrieve |
+| `id` | `string` | Yes | The identifier of the convertible note to retrieve. Accepts either the convertible note's numeric `id` or its `securityId` UUID, which equals `securityId` on List Transactions. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  convertibleNote?: {
+    id?: string | null,
+    securityId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    issueDatetime?: {
+      value?: string | null
+    } | null,
+    conversionDatetime?: {
+      value?: string | null
+    } | null,
+    canceledDatetime?: {
+      value?: string | null
+    } | null,
+    cashPaid?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    maturityDatetime?: {
+      value?: string | null
+    } | null,
+    interest?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    noteBlock?: {
+      id?: string | null,
+      name?: string | null,
+      prefix?: string | null,
+      noteType?: string | null,
+      status?: string | null
+    } | null,
+    interestAccrualPeriod?: string | null,
+    interestRate?: {
+      value?: string | null
+    } | null,
+    interestCompoundingPeriod?: string | null,
+    dayCountBasis?: string | null,
+    priceCap?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    discountPercentage?: {
+      value?: string | null
+    } | null,
+    changeInControlPercent?: {
+      value?: string | null
+    } | null,
+    conversionTrigger?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDraftOptionGrant
+
+`issuers.getDraftOptionGrant`
+
+Retrieve a draft option grant. A draft option grant is an option grant that is either still being finalized or that has not yet received board consent and approval. Scope: read_issuer_draftsecurities, readwrite_issuer_draftsecurities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.getDraftOptionGrant({ draftOptionGrantId: '3', draftOptionGrantSetId: '2', issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer of the grant. |
+| `draftOptionGrantSetId` | `string` | Yes | The identifier of the draft option grant set that contains the requested draft option grant. |
+| `draftOptionGrantId` | `string` | Yes | The identifier of the requested draft option grant. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  draftOptionGrant?: {
+    id?: string | null,
+    draftOptionGrantSetId?: string | null,
+    issuerId?: string | null,
+    optionGrantId?: string | null,
+    state?: string | null,
+    stockOptionType?: string | null,
+    grantReason?: string | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    earlyExercise?: boolean | null,
+    exercisePrice?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    stakeholder?: {
+      name?: string | null,
+      email?: string | null,
+      employeeId?: string | null,
+      type?: string | null,
+      relationship?: string | null
+    } | null,
+    compliance?: {
+      countryOfResidency?: {
+        value?: string | null
+      } | null,
+      stateOfResidency?: {
+        value?: string | null
+      } | null,
+      federalExemption?: string | null
+    } | null,
+    vesting?: {
+      templateId?: string | null,
+      startDate?: {
+        year?: number | null,
+        month?: number | null,
+        day?: number | null
+      } | null,
+      acceleration?: {
+        name?: string | null,
+        terms?: string | null
+      } | null
+    } | null,
+    notes?: string | null,
+    createTime?: {
+      value?: string | null
+    } | null,
+    updateTime?: {
+      value?: string | null
+    } | null,
+    customLabel?: string | null,
+    boardApproval?: string | null,
+    boardApprovalDate?: {
+      year?: number | null,
+      month?: number | null,
+      day?: number | null
+    } | null,
+    grantDate?: {
+      year?: number | null,
+      month?: number | null,
+      day?: number | null
+    } | null,
+    expirationDate?: {
+      year?: number | null,
+      month?: number | null,
+      day?: number | null
+    } | null,
+    exercisePeriods?: {
+      voluntaryTerminationCount?: number | null,
+      voluntaryTerminationPeriod?: string | null,
+      involuntaryTerminationCauseCount?: number | null,
+      involuntaryTerminationCausePeriod?: string | null,
+      involuntaryTerminationCount?: number | null,
+      involuntaryTerminationPeriod?: string | null,
+      deathExerciseCount?: number | null,
+      deathExercisePeriod?: string | null,
+      disabilityExerciseCount?: number | null,
+      disabilityExercisePeriod?: string | null,
+      retirementExerciseCount?: number | null,
+      retirementExercisePeriod?: string | null
+    } | null,
+    documents?: {
+      formOfOptionAgreement?: {
+        name?: string | null,
+        url?: string | null,
+        fileId?: string | null
+      } | null,
+      formOfExerciseAgreement?: {
+        name?: string | null,
+        url?: string | null,
+        fileId?: string | null
+      } | null,
+      equityIncentivePlan?: {
+        name?: string | null,
+        url?: string | null,
+        fileId?: string | null
+      } | null,
+      additionalDocuments?: {
+        name?: string | null,
+        url?: string | null,
+        fileId?: string | null
+      }[] | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getIssuer
+
+`issuers.getIssuer`
+
+Retrieve an issuer. Scope: read_issuer_info.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.getIssuer({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the issuer to retrieve. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  issuer?: {
+    id?: string | null,
+    legalName?: string | null,
+    doingBusinessAsName?: string | null,
+    website?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOptionGrant
+
+`issuers.getOptionGrant`
+
+Retrieves an option grant. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.getOptionGrant({ id: '1', issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer that issued the option grant. |
+| `id` | `string` | Yes | The identifier of the option grant to retrieve. Accepts either the option grant's numeric `id` or its `securityId` UUID, which equals `securityId` on List Transactions. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  optionGrant?: {
+    id?: string | null,
+    securityId?: string | null,
+    shareClassId?: string | null,
+    vestingScheduleTemplateId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    equityIncentivePlanName?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    vestingStartDate?: {
+      value?: string | null
+    } | null,
+    boardApprovalDate?: {
+      value?: string | null
+    } | null,
+    stakeholderAcceptanceDate?: {
+      value?: string | null
+    } | null,
+    canceledDate?: {
+      value?: string | null
+    } | null,
+    grantExpirationDate?: {
+      value?: string | null
+    } | null,
+    lastExercisableDate?: {
+      value?: string | null
+    } | null,
+    disqualificationDate?: {
+      value?: string | null
+    } | null,
+    isoNsoSplit?: boolean | null,
+    stockOptionType?: string | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    outstandingQuantity?: {
+      value?: string | null
+    } | null,
+    vestedQuantity?: {
+      value?: string | null
+    } | null,
+    exercisedQuantity?: {
+      value?: string | null
+    } | null,
+    exercisePrice?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    securityLabel?: string | null,
+    earlyExercisable?: boolean | null,
+    vestingEvents?: {
+      id?: string | null,
+      vestDate?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      isoQuantity?: {
+        value?: string | null
+      } | null,
+      nsoQuantity?: {
+        value?: string | null
+      } | null,
+      performanceCondition?: boolean | null,
+      vested?: boolean | null,
+      maxQuantity?: {
+        value?: string | null
+      } | null,
+      targetQuantity?: {
+        value?: string | null
+      } | null,
+      vestedQuantity?: {
+        value?: string | null
+      } | null
+    }[] | null,
+    exercises?: {
+      quantity?: {
+        value?: string | null
+      } | null,
+      fairMarketValueAsOfDate?: {
+        value?: string | null
+      } | null,
+      exerciseDate?: {
+        value?: string | null
+      } | null,
+      status?: string | null,
+      certificateId?: string | null,
+      exerciseType?: string | null,
+      qualified?: boolean | null,
+      exerciseId?: string | null
+    }[] | null,
+    terminationDate?: {
+      value?: string | null
+    } | null,
+    vestingSchedule?: {
+      name?: string | null,
+      lastModifiedDate?: {
+        value?: string | null
+      } | null,
+      startDate?: {
+        value?: string | null
+      } | null,
+      endDate?: {
+        value?: string | null
+      } | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null,
+    forfeitedQuantity?: {
+      value?: string | null
+    } | null,
+    expiredQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToPoolQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToTreasuryQuantity?: {
+      value?: string | null
+    } | null,
+    lastModifiedDatetime?: {
+      value?: string | null
+    } | null,
+    exercisePeriods?: {
+      voluntaryTerminationCount?: number | null,
+      voluntaryTerminationPeriod?: string | null,
+      involuntaryTerminationCauseCount?: number | null,
+      involuntaryTerminationCausePeriod?: string | null,
+      involuntaryTerminationCount?: number | null,
+      involuntaryTerminationPeriod?: string | null,
+      deathExerciseCount?: number | null,
+      deathExercisePeriod?: string | null,
+      disabilityExerciseCount?: number | null,
+      disabilityExercisePeriod?: string | null,
+      retirementExerciseCount?: number | null,
+      retirementExercisePeriod?: string | null
+    } | null,
+    shareClassName?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPhantom
+
+`issuers.getPhantom`
+
+Retrieve a phantom (also known as CBU — Cash Bonus Unit). The `id` path parameter accepts either the phantom's numeric `id` or its `securityId` UUID. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.getPhantom({ id: '1', issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer that issued the phantom. |
+| `id` | `string` | Yes | The identifier of the phantom to retrieve. Accepts either the phantom's numeric `id` or its `securityId` UUID, which equals `securityId` on List Transactions. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  phantom?: {
+    id?: string | null,
+    securityId?: string | null,
+    shareClassId?: string | null,
+    vestingScheduleTemplateId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    equityPlanId?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    boardApprovalDate?: {
+      value?: string | null
+    } | null,
+    grantExpirationDate?: {
+      value?: string | null
+    } | null,
+    canceledDate?: {
+      value?: string | null
+    } | null,
+    terminationDate?: {
+      value?: string | null
+    } | null,
+    lastExercisableDate?: {
+      value?: string | null
+    } | null,
+    lastModifiedDatetime?: {
+      value?: string | null
+    } | null,
+    vestingStartDate?: {
+      value?: string | null
+    } | null,
+    vestingSchedule?: {
+      name?: string | null,
+      lastModifiedDate?: {
+        value?: string | null
+      } | null,
+      startDate?: {
+        value?: string | null
+      } | null,
+      endDate?: {
+        value?: string | null
+      } | null
+    } | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    outstandingQuantity?: {
+      value?: string | null
+    } | null,
+    vestedQuantity?: {
+      value?: string | null
+    } | null,
+    exercisedQuantity?: {
+      value?: string | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null,
+    forfeitedQuantity?: {
+      value?: string | null
+    } | null,
+    expiredQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToPoolQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToTreasuryQuantity?: {
+      value?: string | null
+    } | null,
+    baseValue?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    upperPrice?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    earlyExercisable?: boolean | null,
+    threshold?: {
+      amount?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      type?: string | null
+    } | null,
+    dilutive?: boolean | null,
+    exercises?: {
+      exercisedQuantity?: {
+        value?: string | null
+      } | null,
+      withheldQuantity?: {
+        value?: string | null
+      } | null,
+      settledQuantity?: {
+        value?: string | null
+      } | null,
+      exerciseDate?: {
+        value?: string | null
+      } | null,
+      certificateId?: string | null,
+      cashAcquired?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      cashAcquiredDate?: {
+        value?: string | null
+      } | null
+    }[] | null,
+    settlements?: {
+      settledDate?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      canceledQuantity?: {
+        value?: string | null
+      } | null,
+      forfeitedQuantity?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      pricePerUnit?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPiu
+
+`issuers.getPiu`
+
+Retrieve a PIU (Profits Interest Unit). The `id` path parameter accepts either the PIU's numeric `id` or its `securityId` UUID. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.getPiu({ id: '1', issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer that issued the PIU. |
+| `id` | `string` | Yes | The identifier of the PIU to retrieve. Accepts either the PIU's numeric `id` or its `securityId` UUID, which equals `securityId` on List Transactions. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  piu?: {
+    id?: string | null,
+    securityId?: string | null,
+    shareClassId?: string | null,
+    vestingScheduleTemplateId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    equityPlanId?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    boardApprovalDate?: {
+      value?: string | null
+    } | null,
+    vestingStartDate?: {
+      value?: string | null
+    } | null,
+    vestingSchedule?: {
+      name?: string | null,
+      lastModifiedDate?: {
+        value?: string | null
+      } | null,
+      startDate?: {
+        value?: string | null
+      } | null,
+      endDate?: {
+        value?: string | null
+      } | null
+    } | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    outstandingQuantity?: {
+      value?: string | null
+    } | null,
+    vestedQuantity?: {
+      value?: string | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToPoolQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToTreasuryQuantity?: {
+      value?: string | null
+    } | null,
+    canceledDate?: {
+      value?: string | null
+    } | null,
+    terminationDate?: {
+      value?: string | null
+    } | null,
+    lastModifiedDatetime?: {
+      value?: string | null
+    } | null,
+    threshold?: {
+      amount?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      type?: string | null
+    } | null,
+    acquisitionCost?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    cashPaid?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    precededBySecurityId?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRestrictedStockAward
+
+`issuers.getRestrictedStockAward`
+
+Retrieve a restricted stock award. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.getRestrictedStockAward({ id: '1', issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer owning the restricted stock award to retrieve. |
+| `id` | `string` | Yes | The identifier of the restricted stock award to retrieve. Accepts either the restricted stock award's numeric `id` or its `securityId` UUID, which equals `securityId` on List Transactions. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  restrictedStockAward?: {
+    id?: string | null,
+    securityId?: string | null,
+    shareClassId?: string | null,
+    vestingScheduleTemplateId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    equityIncentivePlanName?: string | null,
+    shareClassName?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    vestingStartDate?: {
+      value?: string | null
+    } | null,
+    boardApprovalDate?: {
+      value?: string | null
+    } | null,
+    stakeholderAcceptanceDate?: {
+      value?: string | null
+    } | null,
+    canceledDate?: {
+      value?: string | null
+    } | null,
+    terminationDate?: {
+      value?: string | null
+    } | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    vestedQuantity?: {
+      value?: string | null
+    } | null,
+    securityLabel?: string | null,
+    pricePerShare?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    vestingEvents?: {
+      id?: string | null,
+      vestDate?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      performanceCondition?: boolean | null,
+      vested?: boolean | null,
+      maxQuantity?: {
+        value?: string | null
+      } | null,
+      targetQuantity?: {
+        value?: string | null
+      } | null,
+      vestedQuantity?: {
+        value?: string | null
+      } | null
+    }[] | null,
+    vestingSchedule?: {
+      name?: string | null,
+      lastModifiedDate?: {
+        value?: string | null
+      } | null,
+      startDate?: {
+        value?: string | null
+      } | null,
+      endDate?: {
+        value?: string | null
+      } | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToPoolQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToTreasuryQuantity?: {
+      value?: string | null
+    } | null,
+    lastModifiedDatetime?: {
+      value?: string | null
+    } | null,
+    precededBy?: {
+      reason?: string | null,
+      securities?: {
+        id?: string | null,
+        type?: string | null,
+        label?: string | null
+      }[] | null
+    } | null,
+    form83bFilingStatus?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRestrictedStockUnit
+
+`issuers.getRestrictedStockUnit`
+
+Retrieve a restricted stock unit. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.getRestrictedStockUnit({ id: '1', issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer owning the restricted stock unit to retrieve. |
+| `id` | `string` | Yes | The identifier of the restricted stock unit to retrieve. Accepts either the restricted stock unit's numeric `id` or its `securityId` UUID, which equals `securityId` on List Transactions. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  restrictedStockUnit?: {
+    id?: string | null,
+    securityId?: string | null,
+    shareClassId?: string | null,
+    vestingScheduleTemplateId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    equityIncentivePlanName?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    vestingStartDate?: {
+      value?: string | null
+    } | null,
+    boardApprovalDate?: {
+      value?: string | null
+    } | null,
+    stakeholderAcceptanceDate?: {
+      value?: string | null
+    } | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    vestedQuantity?: {
+      value?: string | null
+    } | null,
+    releasedQuantity?: {
+      value?: string | null
+    } | null,
+    releasePricePerShare?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    netSettledQuantity?: {
+      value?: string | null
+    } | null,
+    securityLabel?: string | null,
+    vestingEvents?: {
+      id?: string | null,
+      vestDate?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      performanceCondition?: boolean | null,
+      vested?: boolean | null,
+      maxQuantity?: {
+        value?: string | null
+      } | null,
+      targetQuantity?: {
+        value?: string | null
+      } | null,
+      vestedQuantity?: {
+        value?: string | null
+      } | null
+    }[] | null,
+    canceledDate?: {
+      value?: string | null
+    } | null,
+    terminationDate?: {
+      value?: string | null
+    } | null,
+    settlements?: {
+      settlementDate?: {
+        value?: string | null
+      } | null,
+      releaseQuantity?: {
+        value?: string | null
+      } | null,
+      saleQuantity?: {
+        value?: string | null
+      } | null,
+      withholdingQuantity?: {
+        value?: string | null
+      } | null,
+      netSettlementQuantity?: {
+        value?: string | null
+      } | null,
+      settlementPrice?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      certificateId?: string | null,
+      certificateLabel?: string | null
+    }[] | null,
+    vestingSchedule?: {
+      name?: string | null,
+      lastModifiedDate?: {
+        value?: string | null
+      } | null,
+      startDate?: {
+        value?: string | null
+      } | null,
+      endDate?: {
+        value?: string | null
+      } | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null,
+    forfeitedQuantity?: {
+      value?: string | null
+    } | null,
+    expiredQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToPoolQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToTreasuryQuantity?: {
+      value?: string | null
+    } | null,
+    lastModifiedDatetime?: {
+      value?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSecondaryTransaction
+
+`issuers.getSecondaryTransaction`
+
+Retrieves the full secondary transaction, nested under `secondaryTransaction` in the response: its current state, and one entry per security carrying that security's settlement outcome and — for option grants, once the issuer has approved option cost — its tax reference. Option grants carry no `taxReference` until the issuer approves option cost, because Carta's estimate can still change in review; see `taxReference` for the states in which it appears. Once present, it is the final withholding the issuer approved, which Carta settles with. Read the issuer-approved tax withholding figures here before moving money. Finalize Secondary Transaction also returns them, but by then the money has already moved. Each tax line carries a `withholdingAmount` and an `exerciseCost`; aggregate the lines yourself, as there is no summary block. Net proceeds to the seller are the sale amount less the exercise cost and withholding, aggregated across securities. These figures are informational reference only. Carta moves no money — you use them to calculate the net proceeds owed to the seller and to determine your withholding obligations before releasing payment. A line on which no jurisdiction withholds returns a `taxReference` whose `taxLineItems` array is empty, not a line item with a zero amount. That is common for an ISO line, but not universal: a jurisdiction that withholds on an ISO exercise (e.g. Pennsylvania) returns line items for it. Handle the empty array rather than assuming at least one line item is present. Scope: read_issuer_secondarytransactions, readwrite_issuer_secondarytransactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.getSecondaryTransaction({ issuerId: '611', secondaryTransactionId: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer the transaction belongs to. |
+| `secondaryTransactionId` | `string` | Yes | Carta's identifier for the transaction to retrieve, as returned by Create Secondary Transaction. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  secondaryTransaction?: {
+    secondaryTransactionId?: string | null,
+    externalReferenceId?: string | null,
+    state?: string | null,
+    rightOfFirstRefusal?: {
+      outcome?: string | null,
+      decidedAt?: string | null,
+      decidedByName?: string | null
+    } | null,
+    buyerInformation?: {
+      firstName?: string | null,
+      lastName?: string | null,
+      entityName?: string | null,
+      email?: string | null
+    } | null,
+    pricePerShare?: {
+      currencyCode?: any | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    securities?: {
+      securityType?: string | null,
+      securityId?: string | null,
+      stockOptionType?: string | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      newCertificateId?: string | null,
+      effectiveTransferDate?: {
+        value?: string | null
+      } | null,
+      taxReference?: {
+        taxLineItems?: {
+          name?: string | null,
+          withholdingAmount?: {
+            currencyCode?: any | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null,
+          exerciseCost?: {
+            currencyCode?: any | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null
+        }[] | null
+      } | null
+    }[] | null,
+    finalizedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStakeholder
+
+`issuers.getStakeholder`
+
+Retrieve a stakeholder. A stakeholder is a person or entity that has been issued a security by an issuer and is, therefore, on the issuer's capitalization table. Scope: read_issuer_stakeholders.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.getStakeholder({ id: '1', issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer owning the stakeholder to retrieve. |
+| `id` | `string` | Yes | The identifier of the stakeholder to retrieve. Accepts either the stakeholder's `id` or its `uuid`, which equals `stakeholderId` on List Transactions. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  stakeholder?: {
+    id?: string | null,
+    issuerId?: string | null,
+    fullName?: string | null,
+    email?: string | null,
+    employeeId?: string | null,
+    relationship?: string | null,
+    group?: string | null,
+    entityType?: string | null,
+    address?: {
+      country?: string | null
+    } | null,
+    uuid?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStakeholderCapitalizationTable
+
+`issuers.getStakeholderCapitalizationTable`
+
+Retrieve an issuer's capitalization table by stakeholder. This view of the capitalization table contains information about the issuer's outstanding securities broken into stakeholder groups. A stakeholder group is a group of stakeholders holding their securities in the same portfolio or parent organization. Scope: read_issuer_stakeholdercapitalizationtable.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.getStakeholderCapitalizationTable({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer whose stakeholder capitalization table is being retrieved. |
+| `asOfDate` | `string` | No | Retrieve stakeholder capitalization table state as of given `as_of_date`. Format:  'YYYY-MM-DD'<br /><br />Retrieve stakeholder capitalization table state as of given `asOfDate`, specified as an ISO-8601 calendar date (https://en.wikipedia.org/wiki/ISO_8601) in the format of 'YYYY-MM-DD'. |
+| `pageSize` | `number` | No | The maximum number of StakeholderGroups to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 StakeholderGroups will be returned.<br /><br />The maximum value is 100; values above 100 will be coerced to 100. |
+| `pageToken` | `string` | No | A page token, received from a previous Get Stakeholder Capitalization Table call. Provide this token to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to `GetStakeholderCapitalizationTable` must match the call that received the page token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  stakeholderCapitalizationTable?: {
+    issuerId?: string | null,
+    asOfDate?: {
+      value?: string | null
+    } | null,
+    stakeholderGroups?: {
+      stakeholderGroupId?: string | null,
+      stakeholderGroupName?: string | null,
+      stakeholders?: {
+        stakeholderId?: string | null,
+        stakeholderName?: string | null,
+        summary?: {
+          fullyDilutedShares?: {
+            value?: string | null
+          } | null,
+          outstandingShares?: {
+            value?: string | null
+          } | null,
+          cashRaised?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null
+        } | null,
+        shareClassSummaries?: {
+          shareClassId?: string | null,
+          name?: string | null,
+          fullyDilutedShares?: {
+            value?: string | null
+          } | null,
+          outstandingShares?: {
+            value?: string | null
+          } | null,
+          cashRaised?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null
+        }[] | null,
+        optionPoolSummaries?: {
+          optionPoolId?: string | null,
+          name?: string | null,
+          shareClassId?: string | null,
+          outstandingEquityAwardDerivatives?: {
+            value?: string | null
+          } | null,
+          outstandingCommittedRestrictedStockAwards?: {
+            value?: string | null
+          } | null
+        }[] | null,
+        warrantBlockSummaries?: {
+          warrantBlockId?: string | null,
+          name?: string | null,
+          shareClassId?: string | null,
+          fullyDilutedShares?: {
+            value?: string | null
+          } | null,
+          outstandingWarrants?: {
+            value?: string | null
+          } | null,
+          cashRaised?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null
+        }[] | null,
+        noteBlockSummaries?: {
+          noteBlockId?: string | null,
+          cashRaised?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null,
+          principal?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null,
+          interest?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null,
+          outstandingDebt?: {
+            currencyCode?: {
+              value?: string | null
+            } | null,
+            amount?: {
+              value?: string | null
+            } | null
+          } | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      summary?: {
+        fullyDilutedShares?: {
+          value?: string | null
+        } | null,
+        outstandingShares?: {
+          value?: string | null
+        } | null,
+        cashRaised?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null
+      } | null,
+      shareClassSummaries?: {
+        shareClassId?: string | null,
+        name?: string | null,
+        fullyDilutedShares?: {
+          value?: string | null
+        } | null,
+        outstandingShares?: {
+          value?: string | null
+        } | null,
+        cashRaised?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null
+      }[] | null,
+      optionPoolSummaries?: {
+        optionPoolId?: string | null,
+        name?: string | null,
+        shareClassId?: string | null,
+        outstandingEquityAwardDerivatives?: {
+          value?: string | null
+        } | null,
+        outstandingCommittedRestrictedStockAwards?: {
+          value?: string | null
+        } | null
+      }[] | null,
+      warrantBlockSummaries?: {
+        warrantBlockId?: string | null,
+        name?: string | null,
+        shareClassId?: string | null,
+        fullyDilutedShares?: {
+          value?: string | null
+        } | null,
+        outstandingWarrants?: {
+          value?: string | null
+        } | null,
+        cashRaised?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null
+      }[] | null,
+      noteBlockSummaries?: {
+        noteBlockId?: string | null,
+        cashRaised?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        principal?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        interest?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        outstandingDebt?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        name?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStakeholderEquitySummary
+
+`issuers.getStakeholderEquitySummary`
+
+Retrieves a summary of a stakeholder's equity positions — certificates, option grants (ISO and NSO), restricted stock awards, and restricted stock units — at a given issuer. Covers 4 security types. Warrants, convertible notes, SARs, CBUs, and PIUs are not included. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.getStakeholderEquitySummary({ issuerId: '611', stakeholderId: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer. |
+| `stakeholderId` | `string` | Yes | The identifier of the stakeholder. |
+| `asOfDate` | `string` | No | Return the equity summary as of this date, specified as an ISO 8601 extended format calendar date (https://en.wikipedia.org/wiki/ISO_8601#Calendar_dates), i.e. 'YYYY-MM-DD'. Defaults to today when omitted. |
+| `includeCanceled` | `boolean` | No | When true, canceled securities are included in exercised and settled quantity totals. Canceled securities are always excluded from total, vested, and outstanding quantities. Defaults to false. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  equitySummary?: {
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    asOfDate?: {
+      value?: string | null
+    } | null,
+    totals?: {
+      awardCount?: number | null,
+      totalQuantity?: {
+        value?: string | null
+      } | null,
+      totalIsoQuantity?: {
+        value?: string | null
+      } | null,
+      totalNsoQuantity?: {
+        value?: string | null
+      } | null
+    } | null,
+    certificates?: {
+      aggregations?: {
+        totalQuantity?: {
+          value?: string | null
+        } | null,
+        vestedQuantity?: {
+          value?: string | null
+        } | null,
+        awardCount?: number | null
+      } | null,
+      awards?: {
+        id?: string | null,
+        shareClassId?: string | null,
+        shareClassName?: string | null,
+        quantity?: {
+          value?: string | null
+        } | null,
+        vestedQuantity?: {
+          value?: string | null
+        } | null,
+        status?: string | null,
+        issueDate?: string | null
+      }[] | null
+    } | null,
+    optionGrants?: {
+      aggregations?: {
+        totalIsoQuantity?: {
+          value?: string | null
+        } | null,
+        totalNsoQuantity?: {
+          value?: string | null
+        } | null,
+        vestedIsoQuantity?: {
+          value?: string | null
+        } | null,
+        vestedNsoQuantity?: {
+          value?: string | null
+        } | null,
+        exercisedIsoQuantity?: {
+          value?: string | null
+        } | null,
+        exercisedNsoQuantity?: {
+          value?: string | null
+        } | null,
+        awardCount?: number | null
+      } | null,
+      awards?: {
+        id?: string | null,
+        equityPlanId?: string | null,
+        totalIsoQuantity?: {
+          value?: string | null
+        } | null,
+        totalNsoQuantity?: {
+          value?: string | null
+        } | null,
+        vestedIsoQuantity?: {
+          value?: string | null
+        } | null,
+        vestedNsoQuantity?: {
+          value?: string | null
+        } | null,
+        exercisedIsoQuantity?: {
+          value?: string | null
+        } | null,
+        exercisedNsoQuantity?: {
+          value?: string | null
+        } | null,
+        exercisePrice?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        status?: string | null,
+        grantDate?: string | null,
+        expirationDate?: string | null,
+        canceledDate?: string | null
+      }[] | null
+    } | null,
+    restrictedStockAwards?: {
+      aggregations?: {
+        totalQuantity?: {
+          value?: string | null
+        } | null,
+        vestedQuantity?: {
+          value?: string | null
+        } | null,
+        settledQuantity?: {
+          value?: string | null
+        } | null,
+        awardCount?: number | null
+      } | null,
+      awards?: {
+        id?: string | null,
+        equityPlanId?: string | null,
+        quantity?: {
+          value?: string | null
+        } | null,
+        vestedQuantity?: {
+          value?: string | null
+        } | null,
+        settledQuantity?: {
+          value?: string | null
+        } | null,
+        status?: string | null,
+        grantDate?: string | null,
+        canceledDate?: string | null
+      }[] | null
+    } | null,
+    restrictedStockUnits?: {
+      aggregations?: {
+        totalQuantity?: {
+          value?: string | null
+        } | null,
+        vestedQuantity?: {
+          value?: string | null
+        } | null,
+        settledQuantity?: {
+          value?: string | null
+        } | null,
+        remainingQuantity?: {
+          value?: string | null
+        } | null,
+        awardCount?: number | null
+      } | null,
+      awards?: {
+        id?: string | null,
+        equityPlanId?: string | null,
+        quantity?: {
+          value?: string | null
+        } | null,
+        vestedQuantity?: {
+          value?: string | null
+        } | null,
+        settledQuantity?: {
+          value?: string | null
+        } | null,
+        remainingQuantity?: {
+          value?: string | null
+        } | null,
+        status?: string | null,
+        grantDate?: string | null,
+        canceledDate?: string | null
+      }[] | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStockSplitAssetChanges
+
+`issuers.getStockSplitAssetChanges`
+
+For a set of securities you hold and a reference time, reports whether a stock split has occurred for the issuer since that time and, for each affected security, its pre- and post-split quantity and price. Store the returned `asOf` timestamp and send it back as `since` on the next request to reconcile incrementally. Up to 1000 securities may be requested per call; hold more than that and you must page through them in batches. `splitOccurredSince` can be `true` while `affectedAssets` is empty: a split occurred for the issuer, but none of the securities in your request were affected. Scope: read_issuer_info.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.getStockSplitAssetChanges({
+	issuerId: '611',
+	securities: [{ securityType: 'string', securityId: 'string' }],
+	since: { value: '2021-01-01T18:18:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer that owns the securities. |
+| `securities` | `object[]` | Yes | The securities to check for stock-split-driven changes. At most 1000 securities may be provided per request. |
+| `since` | `object` | Yes | The reference time. Only stock splits that occurred after this time are considered. Provide the `asOf` value from a previous response rather than a time from your own clock. |
+
+<AccordionGroup>
+<Accordion title="securities full type">
+
+```text
+{
+  securityType: string,
+  securityId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="since full type">
+
+```text
+{
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  splitOccurredSince?: boolean | null,
+  mostRecentSplitEffectiveDate?: {
+    value?: string | null
+  } | null,
+  affectedAssets?: {
+    securityType?: string | null,
+    securityId?: string | null,
+    preSplitQuantity?: {
+      value?: string | null
+    } | null,
+    postSplitQuantity?: {
+      value?: string | null
+    } | null,
+    preSplitPrice?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    postSplitPrice?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null
+  }[] | null,
+  asOf?: {
+    value?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getWarrant
+
+`issuers.getWarrant`
+
+Retrieve a warrant. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.getWarrant({ id: '1', issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer owning the warrant to retrieve. |
+| `id` | `string` | Yes | The identifier of the warrant to retrieve. Accepts either the warrant's numeric `id` or its `securityId` UUID, which equals `securityId` on List Transactions. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  warrant?: {
+    id?: string | null,
+    securityId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    issueDatetime?: {
+      value?: string | null
+    } | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    canceledDatetime?: {
+      value?: string | null
+    } | null,
+    warrantBlock?: {
+      id?: string | null,
+      name?: string | null,
+      prefix?: string | null,
+      shareClassId?: string | null,
+      boardApprovalDatetime?: {
+        value?: string | null
+      } | null,
+      exercisePrice?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null
+    } | null,
+    vestingSchedule?: {
+      name?: string | null,
+      lastModifiedDate?: {
+        value?: string | null
+      } | null,
+      startDate?: {
+        value?: string | null
+      } | null,
+      endDate?: {
+        value?: string | null
+      } | null
+    } | null,
+    exercises?: {
+      exercisedQuantity?: {
+        value?: string | null
+      } | null,
+      withheldQuantity?: {
+        value?: string | null
+      } | null,
+      settledQuantity?: {
+        value?: string | null
+      } | null,
+      exerciseDatetime?: {
+        value?: string | null
+      } | null,
+      certificateId?: string | null
+    }[] | null,
+    purchasePrice?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null,
+    expiredQuantity?: {
+      value?: string | null
+    } | null,
+    vestedQuantity?: {
+      value?: string | null
+    } | null,
+    outstandingQuantity?: {
+      value?: string | null
+    } | null,
+    vestingStartDate?: {
+      value?: string | null
+    } | null,
+    exercisePrice?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    boardApprovalDatetime?: {
+      value?: string | null
+    } | null,
+    expirationDatetime?: {
+      value?: string | null
+    } | null,
+    lastModifiedDatetime?: {
+      value?: string | null
+    } | null,
+    shareClassId?: string | null,
+    vestingScheduleTemplateId?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCertificates
+
+`issuers.listCertificates`
+
+Retrieve certificates. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listCertificates({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer owning the certificates to retrieve. |
+| `pageSize` | `number` | No | The maximum number of certificates to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 funds will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous List Certificates response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to `certificates` must match the call that provided the page token. |
+| `lastModifiedDatetimeAfter` | `string` | No | Return certificates that were last modified on or after this date and time. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. |
+| `lastModifiedDatetimeBefore` | `string` | No | Return certificates that were last modified on or before this date and time. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  certificates?: {
+    id?: string | null,
+    securityId?: string | null,
+    shareClassId?: string | null,
+    vestingScheduleTemplateId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    shareClassName?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    securityLabel?: string | null,
+    pricePerShare?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    canceledDate?: {
+      value?: string | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToPoolQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToTreasuryQuantity?: {
+      value?: string | null
+    } | null,
+    lastModifiedDatetime?: {
+      value?: string | null
+    } | null,
+    precededBy?: {
+      reason?: string | null,
+      securities?: {
+        id?: string | null,
+        type?: string | null,
+        label?: string | null
+      }[] | null
+    } | null,
+    dividendAccrualStartDate?: {
+      value?: string | null
+    } | null,
+    returnedInvestedCapital?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    unreturnedInvestedCapital?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    form83bFilingStatus?: string | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listConvertibleNotes
+
+`issuers.listConvertibleNotes`
+
+Retrieve convertible notes. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listConvertibleNotes({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer owning the convertible notes to retrieve. |
+| `pageSize` | `number` | No | The maximum number of convertible notes to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 convertible notes will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous `ListConvertibleNotes` response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to `ListConvertibleNotes` must match the call that provided the page token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  convertibleNotes?: {
+    id?: string | null,
+    securityId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    issueDatetime?: {
+      value?: string | null
+    } | null,
+    conversionDatetime?: {
+      value?: string | null
+    } | null,
+    canceledDatetime?: {
+      value?: string | null
+    } | null,
+    cashPaid?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    maturityDatetime?: {
+      value?: string | null
+    } | null,
+    interest?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    noteBlock?: {
+      id?: string | null,
+      name?: string | null,
+      prefix?: string | null,
+      noteType?: string | null,
+      status?: string | null
+    } | null,
+    interestAccrualPeriod?: string | null,
+    interestRate?: {
+      value?: string | null
+    } | null,
+    interestCompoundingPeriod?: string | null,
+    dayCountBasis?: string | null,
+    priceCap?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    discountPercentage?: {
+      value?: string | null
+    } | null,
+    changeInControlPercent?: {
+      value?: string | null
+    } | null,
+    conversionTrigger?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFairMarketValues
+
+`issuers.listFairMarketValues`
+
+Retrieve the fair market values of an issuer, which are the values of the issuer's securities as determined by the issuer's 409a valuations. Scope: read_issuer_valuations.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listFairMarketValues({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer whose fair market values are being retrieved. |
+| `pageSize` | `number` | No | The maximum number of fair market values to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 fair market values will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous List Fair Market Values response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters must be kept consistent with those used in the request where the page token was obtained. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fairMarketValues?: {
+    id?: string | null,
+    effectiveDate?: {
+      value?: string | null
+    } | null,
+    expirationDate?: {
+      value?: string | null
+    } | null,
+    staleDate?: {
+      value?: string | null
+    } | null,
+    shareClassValuations?: {
+      shareClassId?: string | null,
+      shareClassName?: string | null,
+      common?: boolean | null,
+      price?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInterests
+
+`issuers.listInterests`
+
+Retrieves interests for the issuer. Scope: read_issuer_interests.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listInterests({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer that issued the interests. |
+| `asOfDate` | `string` | No | Retrieves the interests as of the given date, specified as an ISO 8601 extended format calendar date (https://en.wikipedia.org/wiki/ISO_8601#Calendar_dates), i.e. 'YYYY-MM-DD'. |
+| `pageSize` | `number` | No | The maximum number of interests to return. The service may return fewer than this value.<br /><br />If unspecified, at most 100 interests will be returned.<br /><br />The maximum value is 100; values above 100 will be coerced to 100. |
+| `pageToken` | `string` | No | The page token received from a previous List Interests call. Provide this token to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to List Interests must match the call that received the page token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  asOfDate?: {
+    value?: string | null
+  } | null,
+  interests?: {
+    id?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    interestLabel?: string | null,
+    interestTypeName?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    acceptanceDate?: {
+      value?: string | null
+    } | null,
+    thresholdDetails?: {
+      amount?: {
+        value?: string | null
+      } | null,
+      type?: string | null
+    } | null,
+    exercisePrice?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    originalIssuePrice?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    investedCapital?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    accruedValue?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    issuedQuantity?: {
+      value?: string | null
+    } | null,
+    outstandingQuantity?: {
+      value?: string | null
+    } | null,
+    outstandingVestedQuantity?: {
+      value?: string | null
+    } | null,
+    exercisedQuantity?: {
+      value?: string | null
+    } | null,
+    repurchasedQuantity?: {
+      value?: string | null
+    } | null,
+    cancelledQuantity?: {
+      value?: string | null
+    } | null,
+    forfeitedQuantity?: {
+      value?: string | null
+    } | null,
+    vestingSchedule?: {
+      name?: string | null,
+      startDate?: {
+        value?: string | null
+      } | null
+    } | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listIssuers
+
+`issuers.listIssuers`
+
+Retrieve issuers. Scope: read_issuer_info.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listIssuers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The maximum number of issuers to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 issuers will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous List Issuers response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters must be kept consistent with those used in the request where the page token was obtained. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  issuers?: {
+    id?: string | null,
+    legalName?: string | null,
+    doingBusinessAsName?: string | null,
+    website?: string | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOptionExercises
+
+`issuers.listOptionExercises`
+
+Retrieve option exercises. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listOptionExercises({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer that issued the option exercises to retrieve. |
+| `pageSize` | `number` | No | The maximum number of option exercises to return. The service may return fewer than this value. If unspecified, at most 25 option exercises will be returned. The maximum value is 100; values above 100 will be coerced to 100. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous List Option Exercises response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to `optionGrants` must match the call that provided the page token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  optionExercises?: {
+    id?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    optionGrantId?: string | null,
+    certificateId?: string | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    exerciseTime?: {
+      value?: string | null
+    } | null,
+    state?: string | null,
+    exerciseType?: string | null,
+    recordType?: string | null,
+    taxWithholding?: {
+      name?: string | null,
+      rate?: {
+        value?: string | null
+      } | null,
+      taxes?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      jurisdiction?: {
+        city?: string | null,
+        countrySubdivision?: {
+          value?: string | null
+        } | null,
+        country?: {
+          value?: string | null
+        } | null
+      } | null
+    }[] | null,
+    moneyMovement?: {
+      completionDate?: {
+        value?: string | null
+      } | null
+    } | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOptionGrants
+
+`issuers.listOptionGrants`
+
+Retrieve option grants. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listOptionGrants({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer that issued the option grants to retrieve. |
+| `pageSize` | `number` | No | The maximum number of option grants to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 funds will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous List Option Grants response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to `optionGrants` must match the call that provided the page token. |
+| `lastModifiedDatetimeAfter` | `string` | No | Return option grants that were last modified on or after this date and time. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. |
+| `lastModifiedDatetimeBefore` | `string` | No | Return option grants that were last modified on or before this date and time. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  optionGrants?: {
+    id?: string | null,
+    securityId?: string | null,
+    shareClassId?: string | null,
+    vestingScheduleTemplateId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    equityIncentivePlanName?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    vestingStartDate?: {
+      value?: string | null
+    } | null,
+    boardApprovalDate?: {
+      value?: string | null
+    } | null,
+    stakeholderAcceptanceDate?: {
+      value?: string | null
+    } | null,
+    canceledDate?: {
+      value?: string | null
+    } | null,
+    grantExpirationDate?: {
+      value?: string | null
+    } | null,
+    lastExercisableDate?: {
+      value?: string | null
+    } | null,
+    disqualificationDate?: {
+      value?: string | null
+    } | null,
+    isoNsoSplit?: boolean | null,
+    stockOptionType?: string | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    outstandingQuantity?: {
+      value?: string | null
+    } | null,
+    vestedQuantity?: {
+      value?: string | null
+    } | null,
+    exercisedQuantity?: {
+      value?: string | null
+    } | null,
+    exercisePrice?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    securityLabel?: string | null,
+    earlyExercisable?: boolean | null,
+    vestingEvents?: {
+      id?: string | null,
+      vestDate?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      isoQuantity?: {
+        value?: string | null
+      } | null,
+      nsoQuantity?: {
+        value?: string | null
+      } | null,
+      performanceCondition?: boolean | null,
+      vested?: boolean | null,
+      maxQuantity?: {
+        value?: string | null
+      } | null,
+      targetQuantity?: {
+        value?: string | null
+      } | null,
+      vestedQuantity?: {
+        value?: string | null
+      } | null
+    }[] | null,
+    exercises?: {
+      quantity?: {
+        value?: string | null
+      } | null,
+      fairMarketValueAsOfDate?: {
+        value?: string | null
+      } | null,
+      exerciseDate?: {
+        value?: string | null
+      } | null,
+      status?: string | null,
+      certificateId?: string | null,
+      exerciseType?: string | null,
+      qualified?: boolean | null,
+      exerciseId?: string | null
+    }[] | null,
+    terminationDate?: {
+      value?: string | null
+    } | null,
+    vestingSchedule?: {
+      name?: string | null,
+      lastModifiedDate?: {
+        value?: string | null
+      } | null,
+      startDate?: {
+        value?: string | null
+      } | null,
+      endDate?: {
+        value?: string | null
+      } | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null,
+    forfeitedQuantity?: {
+      value?: string | null
+    } | null,
+    expiredQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToPoolQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToTreasuryQuantity?: {
+      value?: string | null
+    } | null,
+    lastModifiedDatetime?: {
+      value?: string | null
+    } | null,
+    exercisePeriods?: {
+      voluntaryTerminationCount?: number | null,
+      voluntaryTerminationPeriod?: string | null,
+      involuntaryTerminationCauseCount?: number | null,
+      involuntaryTerminationCausePeriod?: string | null,
+      involuntaryTerminationCount?: number | null,
+      involuntaryTerminationPeriod?: string | null,
+      deathExerciseCount?: number | null,
+      deathExercisePeriod?: string | null,
+      disabilityExerciseCount?: number | null,
+      disabilityExercisePeriod?: string | null,
+      retirementExerciseCount?: number | null,
+      retirementExercisePeriod?: string | null
+    } | null,
+    shareClassName?: string | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPhantoms
+
+`issuers.listPhantoms`
+
+Retrieve phantoms (also known as CBU — Cash Bonus Unit). Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listPhantoms({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer that issued the phantoms to retrieve. |
+| `pageSize` | `number` | No | The maximum number of phantoms to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 phantoms will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous List Phantoms response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to List Phantoms must match the call that provided the page token. |
+| `lastModifiedDatetimeAfter` | `string` | No | Return phantoms that were last modified on or after this date and time. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. |
+| `lastModifiedDatetimeBefore` | `string` | No | Return phantoms that were last modified on or before this date and time. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  phantoms?: {
+    id?: string | null,
+    securityId?: string | null,
+    shareClassId?: string | null,
+    vestingScheduleTemplateId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    equityPlanId?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    boardApprovalDate?: {
+      value?: string | null
+    } | null,
+    grantExpirationDate?: {
+      value?: string | null
+    } | null,
+    canceledDate?: {
+      value?: string | null
+    } | null,
+    terminationDate?: {
+      value?: string | null
+    } | null,
+    lastExercisableDate?: {
+      value?: string | null
+    } | null,
+    lastModifiedDatetime?: {
+      value?: string | null
+    } | null,
+    vestingStartDate?: {
+      value?: string | null
+    } | null,
+    vestingSchedule?: {
+      name?: string | null,
+      lastModifiedDate?: {
+        value?: string | null
+      } | null,
+      startDate?: {
+        value?: string | null
+      } | null,
+      endDate?: {
+        value?: string | null
+      } | null
+    } | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    outstandingQuantity?: {
+      value?: string | null
+    } | null,
+    vestedQuantity?: {
+      value?: string | null
+    } | null,
+    exercisedQuantity?: {
+      value?: string | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null,
+    forfeitedQuantity?: {
+      value?: string | null
+    } | null,
+    expiredQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToPoolQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToTreasuryQuantity?: {
+      value?: string | null
+    } | null,
+    baseValue?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    upperPrice?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    earlyExercisable?: boolean | null,
+    threshold?: {
+      amount?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      type?: string | null
+    } | null,
+    dilutive?: boolean | null,
+    exercises?: {
+      exercisedQuantity?: {
+        value?: string | null
+      } | null,
+      withheldQuantity?: {
+        value?: string | null
+      } | null,
+      settledQuantity?: {
+        value?: string | null
+      } | null,
+      exerciseDate?: {
+        value?: string | null
+      } | null,
+      certificateId?: string | null,
+      cashAcquired?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      cashAcquiredDate?: {
+        value?: string | null
+      } | null
+    }[] | null,
+    settlements?: {
+      settledDate?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      canceledQuantity?: {
+        value?: string | null
+      } | null,
+      forfeitedQuantity?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      pricePerUnit?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPius
+
+`issuers.listPius`
+
+Retrieve PIUs (Profits Interest Units). Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listPius({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer that issued the PIUs to retrieve. |
+| `pageSize` | `number` | No | The maximum number of PIUs to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 PIUs will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous List PIUs response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to List PIUs must match the call that provided the page token. |
+| `lastModifiedDatetimeAfter` | `string` | No | Return PIUs that were last modified on or after this date and time. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. |
+| `lastModifiedDatetimeBefore` | `string` | No | Return PIUs that were last modified on or before this date and time. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pius?: {
+    id?: string | null,
+    securityId?: string | null,
+    shareClassId?: string | null,
+    vestingScheduleTemplateId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    equityPlanId?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    boardApprovalDate?: {
+      value?: string | null
+    } | null,
+    vestingStartDate?: {
+      value?: string | null
+    } | null,
+    vestingSchedule?: {
+      name?: string | null,
+      lastModifiedDate?: {
+        value?: string | null
+      } | null,
+      startDate?: {
+        value?: string | null
+      } | null,
+      endDate?: {
+        value?: string | null
+      } | null
+    } | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    outstandingQuantity?: {
+      value?: string | null
+    } | null,
+    vestedQuantity?: {
+      value?: string | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToPoolQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToTreasuryQuantity?: {
+      value?: string | null
+    } | null,
+    canceledDate?: {
+      value?: string | null
+    } | null,
+    terminationDate?: {
+      value?: string | null
+    } | null,
+    lastModifiedDatetime?: {
+      value?: string | null
+    } | null,
+    threshold?: {
+      amount?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      type?: string | null
+    } | null,
+    acquisitionCost?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    cashPaid?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    precededBySecurityId?: string | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPointsOfContact
+
+`issuers.listPointsOfContact`
+
+Retrieve points of contact for a given issuer. More information about issuer contacts can be found in this support article. Scope: read_issuer_info.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listPointsOfContact({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer whose points of contact are being retrieved. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pointsOfContact?: {
+    issuerId?: string | null,
+    userFullName?: string | null,
+    userEmail?: string | null,
+    type?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRestrictedStockAwards
+
+`issuers.listRestrictedStockAwards`
+
+Retrieve restricted stock awards. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listRestrictedStockAwards({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer owning the restricted stock awards to retrieve. |
+| `pageSize` | `number` | No | The maximum number of restricted stock awards to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 funds will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous List Restricted Stock Awards response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to `restrictedStockAwards` must match the call that provided the page token. |
+| `lastModifiedDatetimeAfter` | `string` | No | Return restricted stock awards that were last modified on or after this date and time. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. |
+| `lastModifiedDatetimeBefore` | `string` | No | Return restricted stock awards that were last modified on or before this date and time. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  restrictedStockAwards?: {
+    id?: string | null,
+    securityId?: string | null,
+    shareClassId?: string | null,
+    vestingScheduleTemplateId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    equityIncentivePlanName?: string | null,
+    shareClassName?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    vestingStartDate?: {
+      value?: string | null
+    } | null,
+    boardApprovalDate?: {
+      value?: string | null
+    } | null,
+    stakeholderAcceptanceDate?: {
+      value?: string | null
+    } | null,
+    canceledDate?: {
+      value?: string | null
+    } | null,
+    terminationDate?: {
+      value?: string | null
+    } | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    vestedQuantity?: {
+      value?: string | null
+    } | null,
+    securityLabel?: string | null,
+    pricePerShare?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    vestingEvents?: {
+      id?: string | null,
+      vestDate?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      performanceCondition?: boolean | null,
+      vested?: boolean | null,
+      maxQuantity?: {
+        value?: string | null
+      } | null,
+      targetQuantity?: {
+        value?: string | null
+      } | null,
+      vestedQuantity?: {
+        value?: string | null
+      } | null
+    }[] | null,
+    vestingSchedule?: {
+      name?: string | null,
+      lastModifiedDate?: {
+        value?: string | null
+      } | null,
+      startDate?: {
+        value?: string | null
+      } | null,
+      endDate?: {
+        value?: string | null
+      } | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToPoolQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToTreasuryQuantity?: {
+      value?: string | null
+    } | null,
+    lastModifiedDatetime?: {
+      value?: string | null
+    } | null,
+    precededBy?: {
+      reason?: string | null,
+      securities?: {
+        id?: string | null,
+        type?: string | null,
+        label?: string | null
+      }[] | null
+    } | null,
+    form83bFilingStatus?: string | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRestrictedStockUnits
+
+`issuers.listRestrictedStockUnits`
+
+Retrieve restricted stock units. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listRestrictedStockUnits({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer owning the restricted stock units to retrieve. |
+| `pageSize` | `number` | No | The maximum number of restricted stock units to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 funds will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous List Restricted Stock Units response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to `restrictedStockUnits` must match the call that provided the page token. |
+| `lastModifiedDatetimeAfter` | `string` | No | Return restricted stock units that were last modified on or after this date and time. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. |
+| `lastModifiedDatetimeBefore` | `string` | No | Return restricted stock units that were last modified on or before this date and time. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  restrictedStockUnits?: {
+    id?: string | null,
+    securityId?: string | null,
+    shareClassId?: string | null,
+    vestingScheduleTemplateId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    equityIncentivePlanName?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    vestingStartDate?: {
+      value?: string | null
+    } | null,
+    boardApprovalDate?: {
+      value?: string | null
+    } | null,
+    stakeholderAcceptanceDate?: {
+      value?: string | null
+    } | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    vestedQuantity?: {
+      value?: string | null
+    } | null,
+    releasedQuantity?: {
+      value?: string | null
+    } | null,
+    releasePricePerShare?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    netSettledQuantity?: {
+      value?: string | null
+    } | null,
+    securityLabel?: string | null,
+    vestingEvents?: {
+      id?: string | null,
+      vestDate?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      performanceCondition?: boolean | null,
+      vested?: boolean | null,
+      maxQuantity?: {
+        value?: string | null
+      } | null,
+      targetQuantity?: {
+        value?: string | null
+      } | null,
+      vestedQuantity?: {
+        value?: string | null
+      } | null
+    }[] | null,
+    canceledDate?: {
+      value?: string | null
+    } | null,
+    terminationDate?: {
+      value?: string | null
+    } | null,
+    settlements?: {
+      settlementDate?: {
+        value?: string | null
+      } | null,
+      releaseQuantity?: {
+        value?: string | null
+      } | null,
+      saleQuantity?: {
+        value?: string | null
+      } | null,
+      withholdingQuantity?: {
+        value?: string | null
+      } | null,
+      netSettlementQuantity?: {
+        value?: string | null
+      } | null,
+      settlementPrice?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      certificateId?: string | null,
+      certificateLabel?: string | null
+    }[] | null,
+    vestingSchedule?: {
+      name?: string | null,
+      lastModifiedDate?: {
+        value?: string | null
+      } | null,
+      startDate?: {
+        value?: string | null
+      } | null,
+      endDate?: {
+        value?: string | null
+      } | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null,
+    forfeitedQuantity?: {
+      value?: string | null
+    } | null,
+    expiredQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToPoolQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToTreasuryQuantity?: {
+      value?: string | null
+    } | null,
+    lastModifiedDatetime?: {
+      value?: string | null
+    } | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSars
+
+`issuers.listSars`
+
+Retrieve stock appreciation rights (SARs). Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listSars({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer that issued the SARs to retrieve. |
+| `pageSize` | `number` | No | The maximum number of SARs to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 SARs will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous List SARs response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to List SARs must match the call that provided the page token. |
+| `lastModifiedDatetimeAfter` | `string` | No | Return SARs that were last modified on or after this date and time. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. |
+| `lastModifiedDatetimeBefore` | `string` | No | Return SARs that were last modified on or before this date and time. Uses UTC and is specified in ISO 8601 format (https://en.wikipedia.org/wiki/ISO_8601), i.e. 'YYYY-MM-DDThh:mm:ssZ'. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sars?: {
+    id?: string | null,
+    securityId?: string | null,
+    shareClassId?: string | null,
+    vestingScheduleTemplateId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    equityPlanId?: string | null,
+    issueDate?: {
+      value?: string | null
+    } | null,
+    boardApprovalDate?: {
+      value?: string | null
+    } | null,
+    grantExpirationDate?: {
+      value?: string | null
+    } | null,
+    canceledDate?: {
+      value?: string | null
+    } | null,
+    terminationDate?: {
+      value?: string | null
+    } | null,
+    lastExercisableDate?: {
+      value?: string | null
+    } | null,
+    lastModifiedDatetime?: {
+      value?: string | null
+    } | null,
+    vestingStartDate?: {
+      value?: string | null
+    } | null,
+    vestingSchedule?: {
+      name?: string | null,
+      lastModifiedDate?: {
+        value?: string | null
+      } | null,
+      startDate?: {
+        value?: string | null
+      } | null,
+      endDate?: {
+        value?: string | null
+      } | null
+    } | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    outstandingQuantity?: {
+      value?: string | null
+    } | null,
+    vestedQuantity?: {
+      value?: string | null
+    } | null,
+    exercisedQuantity?: {
+      value?: string | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null,
+    forfeitedQuantity?: {
+      value?: string | null
+    } | null,
+    expiredQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToPoolQuantity?: {
+      value?: string | null
+    } | null,
+    returnedToTreasuryQuantity?: {
+      value?: string | null
+    } | null,
+    exercisePrice?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    earlyExercisable?: boolean | null,
+    threshold?: {
+      amount?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      type?: string | null
+    } | null,
+    exercises?: {
+      exercisedQuantity?: {
+        value?: string | null
+      } | null,
+      withheldQuantity?: {
+        value?: string | null
+      } | null,
+      settledQuantity?: {
+        value?: string | null
+      } | null,
+      exerciseDate?: {
+        value?: string | null
+      } | null,
+      certificateId?: string | null,
+      cashAcquired?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      cashAcquiredDate?: {
+        value?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listShareClasses
+
+`issuers.listShareClasses`
+
+Retrieve an issuer's share classes. Scope: read_issuer_shareclasses.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listShareClasses({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer that has issued the share classes to retrieve. |
+| `asOfDate` | `string` | No | Retrieve share classes as of the given date. Expected format for this date is ISO 8601 complete calendar date (https://en.wikipedia.org/wiki/ISO_8601#Calendar_dates); i.e., 'YYYY-MM-DD'<br /><br />Retrieves share classes as of the given date, specified as an ISO 8601 extended format calendar date (https://en.wikipedia.org/wiki/ISO_8601#Calendar_dates), i.e. 'YYYY-MM-DD'. |
+| `pageSize` | `number` | No | The maximum number of share classes to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 share classes will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous List Share Classes response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters must be kept consistent with those used in the request where the page token was obtained. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shareClasses?: {
+    id?: string | null,
+    issuerId?: string | null,
+    name?: string | null,
+    prefix?: string | null,
+    type?: string | null,
+    authorizedShareCount?: {
+      value?: string | null
+    } | null,
+    parValue?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    seniority?: number | null,
+    pariPassu?: boolean | null,
+    preferredShareClassDetails?: {
+      rightsAndPreferences?: {
+        originalIssuePrice?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        conversionPrice?: {
+          currencyCode?: {
+            value?: string | null
+          } | null,
+          amount?: {
+            value?: string | null
+          } | null
+        } | null,
+        conversionRatio?: {
+          value?: string | null
+        } | null,
+        multiplier?: {
+          value?: string | null
+        } | null,
+        participating?: boolean | null,
+        participationCap?: {
+          value?: string | null
+        } | null
+      } | null,
+      dividendDetails?: {
+        dividendType?: string | null,
+        dividendDetails?: {
+          dividendYield?: {
+            value?: string | null
+          } | null,
+          dividendAccrualType?: string | null,
+          dividendAccrualPeriod?: string | null,
+          dividendInterestType?: string | null
+        } | null
+      } | null
+    } | null,
+    uuid?: string | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStakeholders
+
+`issuers.listStakeholders`
+
+Retrieve stakeholders. A stakeholder is a person or entity that has been issued a security by an issuer and is, therefore, on the issuer's capitalization table. Scope: read_issuer_stakeholders.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listStakeholders({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer owning the stakeholders to retrieve. |
+| `pageSize` | `number` | No | The maximum number of stakeholders to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 stakeholders will be returned.<br /><br />The maximum value is 100; values above 100 will be coerced to 100. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous List Stakeholders response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters must be kept consistent with those used in the request where the page token was obtained. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  stakeholders?: {
+    id?: string | null,
+    issuerId?: string | null,
+    fullName?: string | null,
+    email?: string | null,
+    employeeId?: string | null,
+    relationship?: string | null,
+    group?: string | null,
+    entityType?: string | null,
+    address?: {
+      country?: string | null
+    } | null,
+    uuid?: string | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTransactions
+
+`issuers.listTransactions`
+
+Retrieve transaction history for securities belonging to an issuer, filtered by security type. Use the `type` query parameter to specify the security type. Supported values: `option` (option grants), `rsu` (restricted stock unit awards), `rsa` (restricted stock awards), `certificate` (certificates), `warrant` (warrants), `convertible` (convertible notes), `piu` (profits interest units), `sar` (stock appreciation rights), `phantom` (phantom equity / cash bonus units). For option grants, each item in the response represents a single grant with its full lifecycle: issuance, exercises, and cancellations (if applicable). A repricing appears as a cancellation with `reason=OPTION_CANCELLATION_REASON_REPRICED` on the original grant, and a new grant whose issuance has `issuanceReason=OPTION_ISSUANCE_REASON_REPRICED` and a `precededBySecurityId` naming the original grant. For RSU awards, each item represents a single award with its full lifecycle: issuance, settlements, and cancellations (if applicable). For RSAs, each item represents a single award with its full lifecycle: issuance and cancellations (if applicable). For certificates, each item represents a single certificate with its full lifecycle: issuance and cancellations (if applicable). For warrants, each item represents a single warrant with its full lifecycle: issuance, exercises, transfers, and cancellations (if applicable). For convertible notes, each item represents a single note with its full lifecycle: issuance and cancellations (if applicable). A conversion appears as a cancellation with `reason=CONVERTIBLE_CANCELLATION_REASON_CONVERTED`. A transferred note includes a `precededBySecurityId` on its issuance. For PIUs (Profits Interest Units), each item represents a single PIU with its full lifecycle: issuance and cancellations (if applicable). For Phantom equity (also known as CBU — Cash Bonus Unit), each item represents a single phantom with its full lifecycle: issuance and cancellations (if applicable). Phantom equity is cash-settled — settlements are represented as cancellations, not exercises. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listTransactions({ issuerId: '611', type: 'option' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer whose transactions to retrieve. |
+| `pageSize` | `number` | No | The maximum number of securities (with their transactions) to return. The service may return fewer than this value.<br /><br />If unspecified, at most 50 securities will be returned.<br /><br />The maximum value is 1000; values above 1000 will be coerced to 1000. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters must match the call that provided the page token. |
+| `type` | `option \| rsu \| rsa \| certificate \| warrant \| convertible \| piu \| sar \| phantom` | Yes | The security type to filter transactions by. Required.<br /><br />Supported values:<br />- `option` — option grant transactions (issuance, exercises, cancellation)<br />- `rsu` — restricted stock unit award transactions (issuance, settlements, cancellation)<br />- `rsa` — restricted stock award transactions (issuance, cancellation)<br />- `certificate` — certificate transactions (issuance, cancellation)<br />- `warrant` — warrant transactions (issuance, exercises, transfers, cancellation)<br />- `convertible` — convertible note transactions (issuance, cancellation)<br />- `piu` — profits interest unit transactions (issuance, cancellation)<br />- `sar` — stock appreciation right transactions (issuance, exercises, cancellation)<br />- `phantom` — phantom equity transactions (issuance, cancellation) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  optionTransactions?: {
+    securityId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    issuance?: {
+      issueDatetime?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      stockOptionType?: string | null,
+      exercisePrice?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      equityPlanId?: string | null,
+      shareClassId?: string | null,
+      expirationDatetime?: {
+        value?: string | null
+      } | null,
+      vestingScheduleTemplateId?: string | null,
+      issuanceReason?: string | null,
+      precededBySecurityId?: string | null
+    } | null,
+    exercises?: {
+      id?: string | null,
+      sharesAcquiredDatetime?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      exerciseMethod?: string | null,
+      recordType?: string | null,
+      resultingSecurityId?: string | null,
+      resultingSecurityType?: string | null,
+      resultingSecurityLabel?: string | null
+    }[] | null,
+    cancellations?: {
+      effectiveDatetime?: {
+        value?: string | null
+      } | null,
+      reason?: string | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      terminationDatetime?: {
+        value?: string | null
+      } | null,
+      forfeitureDatetime?: {
+        value?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  rsuTransactions?: {
+    securityId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    issuance?: {
+      issueDatetime?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      equityPlanId?: string | null,
+      shareClassId?: string | null,
+      vestingScheduleTemplateId?: string | null
+    } | null,
+    settlements?: {
+      id?: string | null,
+      settlementDatetime?: {
+        value?: string | null
+      } | null,
+      settledQuantity?: {
+        value?: string | null
+      } | null,
+      withheldQuantity?: {
+        value?: string | null
+      } | null,
+      resultingSecurityId?: string | null,
+      resultingSecurityType?: string | null,
+      resultingSecurityLabel?: string | null
+    }[] | null,
+    cancellations?: {
+      effectiveDatetime?: {
+        value?: string | null
+      } | null,
+      reason?: string | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      terminationDatetime?: {
+        value?: string | null
+      } | null,
+      forfeitureDatetime?: {
+        value?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  rsaTransactions?: {
+    securityId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    issuance?: {
+      issueDatetime?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      acquisitionCost?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      equityPlanId?: string | null,
+      shareClassId?: string | null,
+      vestingScheduleTemplateId?: string | null
+    } | null,
+    cancellations?: {
+      effectiveDatetime?: {
+        value?: string | null
+      } | null,
+      reason?: string | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      terminationDatetime?: {
+        value?: string | null
+      } | null,
+      forfeitureDatetime?: {
+        value?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  certificateTransactions?: {
+    securityId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    issuance?: {
+      issueDatetime?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      acquisitionCost?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      equityPlanId?: string | null,
+      shareClassId?: string | null,
+      vestingScheduleTemplateId?: string | null,
+      issuanceReason?: string | null,
+      precededBySecurityId?: string | null
+    } | null,
+    cancellations?: {
+      effectiveDatetime?: {
+        value?: string | null
+      } | null,
+      reason?: string | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      terminationDatetime?: {
+        value?: string | null
+      } | null,
+      forfeitureDatetime?: {
+        value?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  warrantTransactions?: {
+    securityId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    issuance?: {
+      issueDatetime?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      exercisePrice?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      purchasePrice?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      shareClassId?: string | null,
+      vestingScheduleTemplateId?: string | null,
+      expirationDatetime?: {
+        value?: string | null
+      } | null
+    } | null,
+    exercises?: {
+      sharesAcquiredDatetime?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      withheldQuantity?: {
+        value?: string | null
+      } | null,
+      settledQuantity?: {
+        value?: string | null
+      } | null,
+      resultingSecurityId?: string | null,
+      resultingSecurityType?: string | null,
+      resultingSecurityLabel?: string | null
+    }[] | null,
+    transfers?: {
+      transferredDatetime?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      resultingSecurityId?: string | null,
+      resultingSecurityLabel?: string | null
+    }[] | null,
+    cancellations?: {
+      effectiveDatetime?: {
+        value?: string | null
+      } | null,
+      reason?: string | null,
+      quantity?: {
+        value?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  convertibleTransactions?: {
+    securityId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    issuance?: {
+      issueDatetime?: {
+        value?: string | null
+      } | null,
+      principal?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      valuationCap?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      discountPercentage?: {
+        value?: string | null
+      } | null,
+      conversionTrigger?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      maturityDatetime?: {
+        value?: string | null
+      } | null,
+      noteBlockId?: string | null,
+      precededBySecurityId?: string | null,
+      interestRate?: {
+        value?: string | null
+      } | null,
+      interestAccrualPeriod?: string | null,
+      interestCompoundingPeriod?: string | null,
+      dayCountBasis?: string | null
+    } | null,
+    cancellations?: {
+      effectiveDatetime?: {
+        value?: string | null
+      } | null,
+      reason?: string | null,
+      principal?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null,
+  piuTransactions?: {
+    securityId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    issuance?: {
+      issueDatetime?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      acquisitionCost?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      equityPlanId?: string | null,
+      shareClassId?: string | null,
+      vestingScheduleTemplateId?: string | null,
+      issuanceReason?: string | null,
+      precededBySecurityId?: string | null
+    } | null,
+    cancellations?: {
+      effectiveDatetime?: {
+        value?: string | null
+      } | null,
+      reason?: string | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      terminationDatetime?: {
+        value?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  sarTransactions?: {
+    securityId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    issuance?: {
+      issueDatetime?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      exercisePrice?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      equityPlanId?: string | null,
+      shareClassId?: string | null,
+      vestingScheduleTemplateId?: string | null,
+      expirationDatetime?: {
+        value?: string | null
+      } | null
+    } | null,
+    exercises?: {
+      sharesAcquiredDatetime?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      withheldQuantity?: {
+        value?: string | null
+      } | null,
+      settledQuantity?: {
+        value?: string | null
+      } | null,
+      resultingSecurityId?: string | null,
+      resultingSecurityType?: string | null,
+      resultingSecurityLabel?: string | null,
+      cashAcquired?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null
+    }[] | null,
+    cancellations?: {
+      effectiveDatetime?: {
+        value?: string | null
+      } | null,
+      reason?: string | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      terminationDatetime?: {
+        value?: string | null
+      } | null,
+      forfeitureDatetime?: {
+        value?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  phantomTransactions?: {
+    securityId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    issuance?: {
+      issueDatetime?: {
+        value?: string | null
+      } | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      baseValue?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      upperPrice?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null,
+      dilutive?: boolean | null,
+      equityPlanId?: string | null,
+      shareClassId?: string | null,
+      vestingScheduleTemplateId?: string | null,
+      expirationDatetime?: {
+        value?: string | null
+      } | null
+    } | null,
+    cancellations?: {
+      effectiveDatetime?: {
+        value?: string | null
+      } | null,
+      reason?: string | null,
+      quantity?: {
+        value?: string | null
+      } | null,
+      terminationDatetime?: {
+        value?: string | null
+      } | null,
+      forfeitureDatetime?: {
+        value?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVestingScheduleTemplates
+
+`issuers.listVestingScheduleTemplates`
+
+Retrieve vesting schedule templates. These templates are used to create vesting schedules for securities issued by the issuer. For example, these templates can be referenced in the Create Draft Option Grant endpoint. Scope: read_issuer_securitiestemplates.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listVestingScheduleTemplates({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer that has issued the share classes to retrieve. |
+| `pageSize` | `number` | No | The maximum number of vesting schedule templates to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 vesting schedule templates will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous List Vesting Schedule Templates response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters must be kept consistent with those used in the request where the page token was obtained. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  vestingScheduleTemplates?: {
+    id?: string | null,
+    issuerId?: string | null,
+    name?: string | null,
+    description?: string | null,
+    vestingScheduleType?: string | null,
+    uuid?: string | null,
+    periods?: {
+      order?: number | null,
+      percentage?: {
+        value?: string | null
+      } | null,
+      vestingMethod?: string | null,
+      vestingOccurs?: string | null,
+      length?: number | null,
+      lengthUnit?: string | null,
+      immediatePercentage?: {
+        value?: string | null
+      } | null,
+      cliffPercentage?: {
+        value?: string | null
+      } | null,
+      cliffLength?: number | null,
+      cliffLengthUnit?: string | null,
+      milestoneName?: string | null,
+      performanceCondition?: {
+        name?: string | null,
+        description?: string | null,
+        type?: string | null,
+        minPayoutPercentage?: {
+          value?: string | null
+        } | null,
+        maxPayoutPercentage?: {
+          value?: string | null
+        } | null,
+        vestsPostTermination?: boolean | null,
+        evaluationDate?: {
+          value?: string | null
+        } | null,
+        payoutPercentage?: {
+          value?: string | null
+        } | null,
+        status?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWarrants
+
+`issuers.listWarrants`
+
+Retrieve warrants. Scope: read_issuer_securities, readwrite_issuer_securities.
+
+**Risk:** `read`
+
+```ts
+await corsair.carta.api.issuers.listWarrants({ issuerId: '611' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer owning the warrants to retrieve. |
+| `pageSize` | `number` | No | The maximum number of warrants to return. The service may return fewer than this value.<br /><br />If unspecified, at most 25 warrants will be returned.<br /><br />The maximum value is 50; values above 50 will be coerced to 50. |
+| `pageToken` | `string` | No | A page token received as `nextPageToken` in a previous `ListWarrants` response. Provide this to retrieve the subsequent page.<br /><br />When paginating, all other parameters provided to `ListWarrants` must match the call that provided the page token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  warrants?: {
+    id?: string | null,
+    securityId?: string | null,
+    issuerId?: string | null,
+    stakeholderId?: string | null,
+    securityLabel?: string | null,
+    issueDatetime?: {
+      value?: string | null
+    } | null,
+    quantity?: {
+      value?: string | null
+    } | null,
+    canceledDatetime?: {
+      value?: string | null
+    } | null,
+    warrantBlock?: {
+      id?: string | null,
+      name?: string | null,
+      prefix?: string | null,
+      shareClassId?: string | null,
+      boardApprovalDatetime?: {
+        value?: string | null
+      } | null,
+      exercisePrice?: {
+        currencyCode?: {
+          value?: string | null
+        } | null,
+        amount?: {
+          value?: string | null
+        } | null
+      } | null
+    } | null,
+    vestingSchedule?: {
+      name?: string | null,
+      lastModifiedDate?: {
+        value?: string | null
+      } | null,
+      startDate?: {
+        value?: string | null
+      } | null,
+      endDate?: {
+        value?: string | null
+      } | null
+    } | null,
+    exercises?: {
+      exercisedQuantity?: {
+        value?: string | null
+      } | null,
+      withheldQuantity?: {
+        value?: string | null
+      } | null,
+      settledQuantity?: {
+        value?: string | null
+      } | null,
+      exerciseDatetime?: {
+        value?: string | null
+      } | null,
+      certificateId?: string | null
+    }[] | null,
+    purchasePrice?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    canceledQuantity?: {
+      value?: string | null
+    } | null,
+    expiredQuantity?: {
+      value?: string | null
+    } | null,
+    vestedQuantity?: {
+      value?: string | null
+    } | null,
+    outstandingQuantity?: {
+      value?: string | null
+    } | null,
+    vestingStartDate?: {
+      value?: string | null
+    } | null,
+    exercisePrice?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    boardApprovalDatetime?: {
+      value?: string | null
+    } | null,
+    expirationDatetime?: {
+      value?: string | null
+    } | null,
+    lastModifiedDatetime?: {
+      value?: string | null
+    } | null,
+    shareClassId?: string | null,
+    vestingScheduleTemplateId?: string | null
+  }[] | null,
+  nextPageToken?: string | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMoneyMovement
+
+`issuers.updateMoneyMovement`
+
+Updates money movement information for an option exercise. Records money movement for an option exercise. Scope: readwrite_issuer_securities.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.carta.api.issuers.updateMoneyMovement({
+	issuerId: '611',
+	exerciseId: '21',
+	moneyMovement: {
+		completionDate: { value: '2021-01-01T18:18:00Z' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer that issued the option exercises to update money movement information for. |
+| `exerciseId` | `string` | Yes | The identifier of the option exercise to update money movement information for. |
+| `moneyMovement` | `object` | No | The money movement information to update. |
+
+<AccordionGroup>
+<Accordion title="moneyMovement full type">
+
+```text
+{
+  completionDate?: {
+    value?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  issuerId?: string | null,
+  exerciseId?: string | null,
+  moneyMovement?: {
+    completionDate?: {
+      value?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTaxWithholding
+
+`issuers.updateTaxWithholding`
+
+Updates tax withholding information for an option exercise. Records tax withholding for an option exercise. Scope: readwrite_issuer_securities.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.carta.api.issuers.updateTaxWithholding({
+	issuerId: '611',
+	exerciseId: '21',
+	taxWithholdings: [{
+		name: 'string',
+		rate: { value: '100.57' },
+		taxes: {
+			currencyCode: 'USD',
+			amount: { value: '1000.77' },
+		},
+		jurisdiction: {
+			city: 'San Francisco',
+			countrySubdivision: { value: 'US-CA' },
+			country: { value: 'USA' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuerId` | `string` | Yes | The identifier of the issuer that issued the option exercises to update tax withholding information for. |
+| `exerciseId` | `string` | Yes | The identifier of the option exercise to update tax withholding information for. |
+| `taxWithholdings` | `object[]` | No | The tax withholdings information to update. |
+
+<AccordionGroup>
+<Accordion title="taxWithholdings full type">
+
+```text
+{
+  name?: string,
+  rate?: {
+    value?: string
+  },
+  taxes?: {
+    currencyCode?: any,
+    amount?: {
+      value?: string
+    }
+  },
+  jurisdiction?: {
+    city?: string,
+    countrySubdivision?: {
+      value?: string
+    },
+    country?: {
+      value?: string
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  issuerId?: string | null,
+  exerciseId?: string | null,
+  taxWithholdings?: {
+    name?: string | null,
+    rate?: {
+      value?: string | null
+    } | null,
+    taxes?: {
+      currencyCode?: {
+        value?: string | null
+      } | null,
+      amount?: {
+        value?: string | null
+      } | null
+    } | null,
+    jurisdiction?: {
+      city?: string | null,
+      countrySubdivision?: {
+        value?: string | null
+      } | null,
+      country?: {
+        value?: string | null
+      } | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

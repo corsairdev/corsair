@@ -1,0 +1,158 @@
+---
+title: "HaloPSA API: Outgoing Queue"
+sidebarTitle: "Outgoing Queue"
+description: "HaloPSA API reference for Outgoing Queue: 4 `halopsa.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HaloPSA API reference](/plugins/halopsa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`outgoingQueue.createOrUpdate`
+
+Send (or resend) queued outgoing messages: the body is the list of outgoing message ids (`ids`). It sends (or resends) the queued outgoing messages with these ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.halopsa.api.outgoingQueue.createOrUpdate({
+	ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HaloPSA accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`outgoingQueue.delete`
+
+Delete one outgoing message record (Outgoing) by id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.halopsa.api.outgoingQueue.delete({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`outgoingQueue.get`
+
+Get one outgoing message record (Outgoing) by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.outgoingQueue.get({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `includeattachments` | `boolean` | No | — |
+| `includedetails` | `boolean` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`outgoingQueue.list`
+
+List outgoing message records (Outgoing). Page with pageinate, page_size and page_no; count caps the records returned. Halo answers HTTP 500 unless the list is paged, so pageinate is required (live).
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.outgoingQueue.list({ pageinate: true, page_size: 25, page_no: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `idonly` | `boolean` | No | — |
+| `mailbox_id` | `number` | No | — |
+| `order` | `string` | No | — |
+| `order2` | `string` | No | — |
+| `order3` | `string` | No | — |
+| `order4` | `string` | No | — |
+| `order5` | `string` | No | — |
+| `orderdesc` | `boolean` | No | — |
+| `orderdesc2` | `boolean` | No | — |
+| `orderdesc3` | `boolean` | No | — |
+| `orderdesc4` | `boolean` | No | — |
+| `orderdesc5` | `boolean` | No | — |
+| `page_no` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `pageinate` | `boolean` | Yes | Send true, with page_size and page_no: Halo answers this list with HTTP 500 when it is not paged. |
+| `status_id` | `number` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

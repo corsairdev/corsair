@@ -1,0 +1,177 @@
+---
+title: "Greenhouse API: Future Job Permissions"
+sidebarTitle: "Future Job Permissions"
+description: "Greenhouse API reference for Future Job Permissions: 3 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`futureJobPermissions.create`
+
+Grants a user a role on future jobs, optionally limited to a department, office or both, and returns the permission. A user holds one future job permission per department and office pair. Posting an existing pair replaces its role. When the granted user is a Site Admin, the call creates nothing and returns no body. The permission does not grant the role on existing jobs. For roles on existing jobs, use `POST /v3/user_job_permissions`. Requires harvest:future_job_permissions:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.futureJobPermissions.create({ user_id: 1, role_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_id` | `number` | No | Id of the department to scope this permission to. Future jobs created in this department (optionally combined with `office_id`) will grant the user the specified role. Mutually exclusive with `external_department_id`. Omit both department fields and both office fields to grant the role on every future job in the organization. From `GET /v3/departments`. |
+| `external_department_id` | `string` | No | Partner-supplied `external_id` of the department to scope this permission to. Resolved to a Greenhouse `department_id` in the caller's organization; unknown values are rejected. Mutually exclusive with `department_id`. |
+| `user_id` | `number` | Yes | Id of the user who should receive the role on matching future jobs. Must reference a user in the caller's organization. From `GET /v3/users`. |
+| `office_id` | `number` | No | Id of the office to scope this permission to. Future jobs created in this office (optionally combined with `department_id`) will grant the user the specified role. Mutually exclusive with `external_office_id`. Omit both office fields and both department fields to grant the role on every future job in the organization. From `GET /v3/offices`. |
+| `external_office_id` | `string` | No | Partner-supplied `external_id` of the office to scope this permission to. Resolved to a Greenhouse `office_id` in the caller's organization; unknown values are rejected. Mutually exclusive with `office_id`. |
+| `role_id` | `number` | Yes | Id of the `job_admin` role to grant on matching future jobs, from `GET /v3/user_roles`. The API refuses other role types. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  department_id?: number | null | null,
+  user_id?: number | null,
+  office_id?: number | null | null,
+  role_id?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`futureJobPermissions.delete`
+
+Deletes a future job permission, so jobs created later do not grant its role. Roles it already granted on existing jobs stay in place. To remove them, use `DELETE /v3/user_job_permissions/{id}`. The call also removes the user as a default approver from approval flows they lose access to. This can remove them from every approval flow. Requires harvest:future_job_permissions:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.futureJobPermissions.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`futureJobPermissions.list`
+
+Lists future job permissions, each granting one user a role on jobs created later. Users other than Site Admins and service accounts get an empty list. A null `department_id` or `office_id` matches every department or office. For roles on existing jobs, use `GET /v3/user_job_permissions`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:future_job_permissions:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.futureJobPermissions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `department_ids` | `number[]` | No | Return only future job permissions scoped to these department ids. Rows with a null `department_id` are not returned. |
+| `office_ids` | `number[]` | No | Return only future job permissions scoped to these office ids. Rows with a null `office_id` are not returned. |
+| `user_ids` | `number[]` | No | Return only future job permissions granted to these Greenhouse user ids. |
+| `role_ids` | `number[]` | No | Return only future job permissions assigning these permission role ids (maps to `organization_role_id`). |
+| `fields` | `(created_at \| department_id \| id \| office_id \| role_id \| updated_at \| user_id)[]` | No | Comma separated list of fields to return |
+| `external_department_id` | `string` | No | Return only future job permissions scoped to the department with this partner-supplied `external_id`. Resolved against departments in the caller's organization; unknown values match no records. |
+| `external_office_id` | `string` | No | Return only future job permissions scoped to the office with this partner-supplied `external_id`. Resolved against offices in the caller's organization; unknown values match no records. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  department_id?: number | null | null,
+  user_id?: number | null,
+  office_id?: number | null | null,
+  role_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

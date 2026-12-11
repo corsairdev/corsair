@@ -1,0 +1,238 @@
+---
+title: "Mollie API: Files"
+sidebarTitle: "Files"
+description: "Mollie API reference for Files: 3 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`files.get`
+
+Beta: the specification may still change. Retrieves the details of a previously uploaded file.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.files.get({ fileId: 'file_1A2B3C4D5E' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a file object. Will always contain the string `file` for this endpoint. |
+| `id` | `string \| null` | No | — |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `expiresAt` | `string \| null` | No | The file's date and time of expiration, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `filename` | `string \| null` | No | The original filename. |
+| `sizeInBytes` | `number \| null` | No | File size in bytes. |
+| `purpose` | `string \| null` | No | The purpose of the file. |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. |
+| `status` | `string \| null` | No | The current status of the file. |
+| `statusReason` | `string \| null \| null` | No | A more detailed explanation of the file's status. It will be `null` when the status is `pending` or `accepted`. |
+| `_links` | `object \| null` | No | An object with several URL objects relevant to the file. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`files.list`
+
+Beta: the specification may still change. Retrieves a list of files uploaded to the platform.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `purpose` | `dispute-evidence` | No | The purpose of the file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  files?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    createdAt?: string | null,
+    expiresAt?: string | null,
+    filename?: string | null,
+    sizeInBytes?: number | null,
+    purpose?: string | null,
+    profileId?: string | null,
+    status?: string | null,
+    statusReason?: string | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Beta: the specification may still change. Uploads a file to the platform. The file must be sent as multipart/form-data and comply with RFC 2388. Currently, only files with the purpose `dispute-evidence` are accepted. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.mollie.api.files.upload({
+	purpose: 'dispute-evidence',
+	file: { base64: 'JVBERi0xLjQKJcfsj6IKMSAwIG9iago8PC9UeXBlL0NhdGFsb2c+PgplbmRvYmoKdHJhaWxlcgo8PC9Sb290IDEgMCBSPj4KJSVFT0YK', filename: 'delivery-receipt.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `file` | `string \| object \| custom` | Yes | A file to upload. Make sure that the specifications follow RFC 2388, which defines file transfers for the multipart/form-data protocol. |
+| `purpose` | `dispute-evidence` | Yes | The purpose of the file. |
+| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) this entity will belong to. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a file object. Will always contain the string `file` for this endpoint. |
+| `id` | `string \| null` | No | — |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `expiresAt` | `string \| null` | No | The file's date and time of expiration, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `filename` | `string \| null` | No | The original filename. |
+| `sizeInBytes` | `number \| null` | No | File size in bytes. |
+| `purpose` | `string \| null` | No | The purpose of the file. |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. |
+| `status` | `string \| null` | No | The current status of the file. |
+| `statusReason` | `string \| null \| null` | No | A more detailed explanation of the file's status. It will be `null` when the status is `pending` or `accepted`. |
+| `_links` | `object \| null` | No | An object with several URL objects relevant to the file. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

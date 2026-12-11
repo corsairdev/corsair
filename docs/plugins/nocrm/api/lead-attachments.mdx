@@ -1,0 +1,162 @@
+---
+title: "noCRM API: Lead Attachments"
+sidebarTitle: "Lead Attachments"
+description: "noCRM API reference for Lead Attachments: 4 `nocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [noCRM API reference](/plugins/nocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leadAttachments.create`
+
+Create an attachment for the specified lead from the uploaded file.
+
+**Risk:** `write`
+
+```ts
+await corsair.nocrm.api.leadAttachments.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number` | Yes | Lead's id. The identifier of the lead. |
+| `attachment` | `object` | Yes | The information of the uploaded file |
+
+POST /api/v2/leads/&#123;lead_id&#125;/attachments as multipart, with attachment &#123;filename, contentType, base64&#125;.
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  filename: string,
+  contentType: string,
+  base64: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`leadAttachments.delete`
+
+Delete an attachment for the specified lead from the uploaded file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nocrm.api.leadAttachments.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number` | Yes | Lead's id. The identifier of the lead. |
+| `id` | `number` | Yes | Attachment's id. The identifier of the attachment on the lead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`leadAttachments.get`
+
+Retrieve one attachment url for the specified lead. The url returned allows the download of the attachment for a short period of time. It only returns the urls for the attachments of kind attachment. The other attachments coming from accounting for example cannot be downloaded.
+
+**Risk:** `read`
+
+```ts
+await corsair.nocrm.api.leadAttachments.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number` | Yes | Lead's id. The identifier of the lead. |
+| `id` | `number` | Yes | Attachment's id. The identifier of the attachment of kind attachment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`leadAttachments.list`
+
+Retrieve all attachments for the specified lead. It includes all the files that have been attached but also if you have an integration with Freshbooks, QuickBooks or Factomos, the estimate and invoices attached to the lead. To differenciate the different kind of attachments, the attribute kind will specify where the attachment is coming from. The possible values are attachment, business_card, freshbooks_estimate, freshbooks_invoice, quickbooks_estimate, quickbooks_invoice, factomos_estimate, factomos_invoice, dropbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.nocrm.api.leadAttachments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number` | Yes | Lead's id. The identifier of the lead. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  url?: string | null,
+  content_type?: string | null,
+  kind?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

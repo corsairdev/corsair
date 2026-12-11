@@ -1,0 +1,113 @@
+---
+title: "Float API: Accounts"
+sidebarTitle: "Accounts"
+description: "Float API reference for Accounts: 2 `float.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Float API reference](/plugins/float/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`accounts.get`
+
+Retrieve a single account.
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.accounts.get({ account_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | The account ID |
+| `expand` | `string` | No | Use `people_id` to return an additional `people_id` field that can reference a record on `/people`, or `null` if a guest |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number \| null` | No | The ID of this account |
+| `name` | `string \| null` | No | The name of the account |
+| `email` | `string \| null` | No | Email address for this account |
+| `timezone` | `string \| null` | No | Timezone as a TZ identifier, set when using the time logging timer function |
+| `avatar` | `string \| null` | No | URL of an image file representing the account as an avatar |
+| `account_type` | `number \| null` | No | (**Deprecated** - new fields coming soon) High level permissions of the account; `1` = Account Owner, `2` = Admin, `4` = Member, `5` = Billing, `7` = Manager |
+| `access` | `number \| null` | No | (**Deprecated** - new fields coming soon) Used in conjunction with `account_type` to determine granular permissions, see response description |
+| `department_filter` | `number[] \| null` | No | A list of department IDs if this account is filtered by one or more departments, or `null` if it is not filtered |
+| `view_rights` | `number \| null` | No | (**Deprecated** - see `access`) Do they have rights to view the team? `1` = Yes, `0` = No |
+| `edit_rights` | `number \| null` | No | (**Deprecated** - see `access`) If a Member, do they have rights to edit their schedule? `1` = Yes, `0` = No |
+| `last_login` | `string \| null` | No | The date and time this account last signed in. This reflects authentication (sign-in), not general activity, a user may remain signed in and may only need to authenticate every 14 days. |
+| `active` | `number \| null` | No | Is this account active? `1` = Yes, `0` = No |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+| `people_id` | `number \| null` | No | Associated person ID when expanded. |
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List accounts (GET /accounts).
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string` | No | Use `people_id` to return an additional `people_id` field that can reference a record on `/people`, or `null` if a guest |
+| `page` | `number \| string` | No | The page number of the page of results to return, default `1` |
+| `perPage` | `number` | No | The number of items per page, max is `200` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as page to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  account_id?: number | null,
+  name?: string | null,
+  email?: string | null,
+  timezone?: string | null,
+  avatar?: string | null,
+  account_type?: number | null,
+  access?: number | null,
+  department_filter?: number[] | null,
+  view_rights?: number | null,
+  edit_rights?: number | null,
+  last_login?: string | null,
+  active?: number | null,
+  created?: string | null,
+  modified?: string | null,
+  people_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

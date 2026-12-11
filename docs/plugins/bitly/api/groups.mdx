@@ -1,0 +1,1739 @@
+---
+title: "Bitly API: Groups"
+sidebarTitle: "Groups"
+description: "Bitly API reference for Groups: 30 `bitly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bitly API reference](/plugins/bitly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createExport
+
+`groups.createExport`
+
+Build a CSV export synchronously and return it inline as a base64 data URI plus metadata. The export_type field selects the CSV shape: link_engagements_batch (engagement metrics for explicit bitlinks or a filter), links_list (link metadata roster), or qr_codes_list (QR code metadata roster). Row caps apply per request: 200 rows when metrics are included (link_engagements_batch, or include_metrics on a list export); 1000 rows for metadata-only list exports.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.createExport({ group_guid: 'Ba1bc23dE4F', export_type: 'links_list' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `export_type` | `link_engagements_batch \| links_list \| qr_codes_list` | Yes | Which export shape to produce. |
+| `bitlinks` | `string[]` | No | Fully qualified bitlinks (e.g. "bit.ly/abc"). Used by export_type link_engagements_batch when the caller already knows the exact links. Mutually exclusive with filter (provide one or the other). |
+| `unix_from` | `number` | No | Start of the metrics date range (Unix seconds, UTC). Clamped to the caller's tier data window. For link_engagements_batch, required together with unix_to unless the tier max-history default applies. For links_list or qr_codes_list, used when include_metrics is true. |
+| `unix_to` | `number` | No | End of the metrics date range (Unix seconds, UTC). See unix_from. |
+| `filter` | `object` | No | Search constraints used to resolve links or QR codes for export. Required for links_list and qr_codes_list. |
+| `include_metrics` | `boolean` | No | When true on links_list or qr_codes_list, append clicks, scans, and button_clicks columns and apply the 200-row cap. Requires unix_from and unix_to (or tier-default window behavior where applicable). |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  tags?: string[],
+  domain?: string,
+  archived?: on | off | both,
+  query?: string,
+  created_after?: number,
+  created_before?: number,
+  campaign_guid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_type` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | Suggested download filename for the CSV. |
+| `media_type` | `string \| null` | No | — |
+| `row_count` | `number \| null` | No | Number of data rows in the CSV (excluding the header row). |
+| `column_count` | `number \| null` | No | — |
+| `columns` | `string[] \| null` | No | CSV column headers in order. |
+| `size_bytes` | `number \| null` | No | Size of the raw CSV bytes before base64 encoding. |
+| `data_uri` | `string \| null` | No | CSV file as a data:text/csv;base64,... URI. |
+| `unix_from` | `number \| null` | No | Metrics window start (Unix seconds) when metrics are included in the export. |
+| `unix_to` | `number \| null` | No | Metrics window end (Unix seconds) when metrics are included in the export. |
+| `truncated` | `boolean \| null` | No | True when the match set exceeded the per-request row cap and only the first cap rows were exported. |
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Returns one group: its name, the user's role in it, whether it is active, its organization, and the custom domains (`bsds`) it can shorten with.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.get({ group_guid: 'Ba1bc23dE4F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `references` | `Record<string, string> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `guid` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `organization_guid` | `string \| null` | No | — |
+| `bsds` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getAgenticTrafficRollup
+
+`groups.getAgenticTrafficRollup`
+
+Get the total agentic traffic (AI agents and assistants) count over the last 90 days for a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getAgenticTrafficRollup({ group_guid: 'Ba1bc23dE4F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `total_clicks` | `number \| null` | No | — |
+
+
+
+---
+
+## getClicks
+
+`groups.getClicks`
+
+Returns the number of clicks on a group's links, one count per `unit` (minute, hour, day, week or month) for the last `units` units (-1 for all), ending at `unit_reference` (default: now). Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getClicks({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ts?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEngagementsOverTime
+
+`groups.getEngagementsOverTime`
+
+Get group engagement metrics over time for all links in a group. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getEngagementsOverTime({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ts?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFeatureUsage
+
+`groups.getFeatureUsage`
+
+Get a group's current feature limit usage, optionally provide limit name(s) for usage on specific limit(s).
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getFeatureUsage({ group_guid: 'Ba1bc23dE4F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `name` | `string[]` | No | The limit name you would like usage for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string \| null` | No | the group's guid |
+| `limit_usage` | `object[] \| null` | No | an array of all of the group's consumable feature usage |
+
+<AccordionGroup>
+<Accordion title="limit_usage full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistoricalUsage
+
+`groups.getHistoricalUsage`
+
+Get a group's historical usage for specific limit(s) and date range. Refer to GET /v4/groups/&#123;group_guid&#125;/feature_usage endpoint response for available limit names.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getHistoricalUsage({ group_guid: 'Ba1bc23dE4F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `name` | `string[]` | No | The limit name you would like usage for |
+| `start_date` | `string` | No | The start date for the date range |
+| `end_date` | `string` | No | The end date for the date range |
+| `unit` | `day \| week \| month` | No | the unit of time queried for (day, week, month) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string \| null` | No | the group's guid |
+| `unit` | `string \| null` | No | A unit of time (day, week, or month) |
+| `start_date` | `string \| null` | No | Start date (format "2006-01-02") of the historical usage |
+| `end_date` | `string \| null` | No | End date (format "2006-01-02") of the historical usage |
+| `historical_limit_usage` | `object[] \| null` | No | an array of all of the group's historical feature usage |
+
+<AccordionGroup>
+<Accordion title="historical_limit_usage full type">
+
+```text
+{
+  name?: string | null,
+  usage?: {
+    count?: number | null,
+    unit_start?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLinkClicksByCity
+
+`groups.getLinkClicksByCity`
+
+Returns clicks on a group's links by city, over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getLinkClicksByCity({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+| `other_metrics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  city?: string | null,
+  subregion?: string | null,
+  region?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="other_metrics full type">
+
+```text
+{
+  other_city_clicks?: number | null,
+  no_city_clicks?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLinkClicksByCountry
+
+`groups.getLinkClicksByCountry`
+
+Returns clicks on a group's links by country, over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getLinkClicksByCountry({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLinkClicksByDevice
+
+`groups.getLinkClicksByDevice`
+
+Returns clicks on a group's links by device type, over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getLinkClicksByDevice({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLinkClicksByReferrer
+
+`groups.getLinkClicksByReferrer`
+
+Returns clicks on a group's links by referrer, over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getLinkClicksByReferrer({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLinkClicksOverTime
+
+`groups.getLinkClicksOverTime`
+
+Returns clicks on a group's links over time, one count per `unit` (minute, hour, day, week or month) for the last `units` units (-1 for all), ending at `unit_reference` (default: now). Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getLinkClicksOverTime({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ts?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetricsByCity
+
+`groups.getMetricsByCity`
+
+Returns the geographic origins of click traffic by city for the specified group. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getMetricsByCity({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+| `other_metrics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  city?: string | null,
+  subregion?: string | null,
+  region?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="other_metrics full type">
+
+```text
+{
+  other_city_clicks?: number | null,
+  no_city_clicks?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetricsByCountry
+
+`groups.getMetricsByCountry`
+
+Returns the geographic origins of click traffic by country for the specified group. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getMetricsByCountry({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetricsByDevice
+
+`groups.getMetricsByDevice`
+
+Returns the device types generating click traffic to the specified group's links. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getMetricsByDevice({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  device_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetricsByReferrer
+
+`groups.getMetricsByReferrer`
+
+Returns metrics by referrer for the specified group's links. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getMetricsByReferrer({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetricsByReferringNetwork
+
+`groups.getMetricsByReferringNetwork`
+
+Returns metrics by referring networks for the specified group's links. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getMetricsByReferringNetwork({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPreferences
+
+`groups.getPreferences`
+
+Returns a group's preferences: its `domain_preference`, the domain new links use when no `domain` is given.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getPreferences({ group_guid: 'Ba1bc23dE4F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string \| null` | No | — |
+| `domain_preference` | `string \| null` | No | — |
+
+
+
+---
+
+## getScansByCity
+
+`groups.getScansByCity`
+
+Get QR code scan metrics for a group broken down by city. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getScansByCity({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+| `other_metrics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  city?: string | null,
+  subregion?: string | null,
+  region?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="other_metrics full type">
+
+```text
+{
+  other_city_clicks?: number | null,
+  no_city_clicks?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScansByCountry
+
+`groups.getScansByCountry`
+
+Get QR code scan metrics for a group broken down by country. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getScansByCountry({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScansOverTime
+
+`groups.getScansOverTime`
+
+Returns QR code scan counts for a group over time, one count per `unit` (minute, hour, day, week or month) for the last `units` units (-1 for all), ending at `unit_reference` (default: now). Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getScansOverTime({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ts?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShortenCounts
+
+`groups.getShortenCounts`
+
+Returns how many links were created in a group, one count per `unit` (minute, hour, day, week or month) for the last `units` units (-1 for all), ending at `unit_reference` (default: now). Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getShortenCounts({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  key?: string | null,
+  value?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTopLinksAndQrCodes
+
+`groups.getTopLinksAndQrCodes`
+
+Returns the bitlinks and decoupled QR codes in a group with the most engagements over the requested time window. `links` and `qr_codes` are separate lists; `sorted_engagements` is the combined ranking across both, in descending order by engagement count, each entry's id naming a bitlink or a QR code guid. A coupled QR code is listed by its bitlink id.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getTopLinksAndQrCodes({ group_guid: 'Ba1bc23dE4F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | No | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | No | An integer representing the time units to query data for. pass -1 to return all units of time. |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+| `size` | `number` | No | The quantity of items to be be returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `qr_codes` | `object[] \| null` | No | — |
+| `sorted_engagements` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  references?: Record<string, string> | null,
+  link?: string | null,
+  id?: string | null,
+  long_url?: string | null,
+  title?: string | null,
+  archived?: boolean | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  client_id?: string | null,
+  custom_bitlinks?: string[] | null,
+  tags?: string[] | null,
+  launchpad_ids?: string[] | null,
+  qr_code_ids?: string[] | null,
+  deeplinks?: {
+    guid?: string | null,
+    bitlink?: string | null,
+    app_uri_path?: string | null,
+    install_url?: string | null,
+    app_guid?: string | null,
+    os?: string | null,
+    install_type?: string | null,
+    created?: string | null,
+    modified?: string | null,
+    brand_guid?: string | null
+  }[] | null,
+  is_deleted?: boolean | null,
+  campaign_ids?: string[] | null,
+  expiration_at?: string | null,
+  dynamic_routing?: {
+    long_url?: string | null,
+    country_match?: string[] | null,
+    country_exclude?: string[] | null,
+    region_match?: string[] | null,
+    region_exclude?: string[] | null,
+    device_match?: string[] | null,
+    device_exclude?: string[] | null,
+    os_match?: string[] | null,
+    os_exclude?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="qr_codes full type">
+
+```text
+{
+  qrcode_id?: string | null,
+  group_guid?: string | null,
+  title?: string | null,
+  is_customized?: boolean | null,
+  serialized_content?: string | null,
+  qr_code_type?: string | null,
+  long_urls?: string[] | null,
+  bitlink_id?: string | null,
+  domain?: string | null,
+  is_gs1?: boolean | null,
+  created_by?: string | null,
+  tags?: string[] | null,
+  archived?: boolean | null,
+  expiration_at?: string | null,
+  dynamic_routing?: {
+    long_url?: string | null,
+    country_match?: string[] | null,
+    country_exclude?: string[] | null,
+    region_match?: string[] | null,
+    region_exclude?: string[] | null,
+    device_match?: string[] | null,
+    device_exclude?: string[] | null,
+    os_match?: string[] | null,
+    os_exclude?: string[] | null
+  }[] | null,
+  created?: string | null,
+  modified?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sorted_engagements full type">
+
+```text
+{
+  engagements?: number | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTopLinksByClicks
+
+`groups.getTopLinksByClicks`
+
+Returns a group's links ranked by clicks, over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getTopLinksByClicks({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `sorted_links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  references?: Record<string, string> | null,
+  link?: string | null,
+  id?: string | null,
+  long_url?: string | null,
+  title?: string | null,
+  archived?: boolean | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  client_id?: string | null,
+  custom_bitlinks?: string[] | null,
+  tags?: string[] | null,
+  launchpad_ids?: string[] | null,
+  qr_code_ids?: string[] | null,
+  deeplinks?: {
+    guid?: string | null,
+    bitlink?: string | null,
+    app_uri_path?: string | null,
+    install_url?: string | null,
+    app_guid?: string | null,
+    os?: string | null,
+    install_type?: string | null,
+    created?: string | null,
+    modified?: string | null,
+    brand_guid?: string | null
+  }[] | null,
+  is_deleted?: boolean | null,
+  campaign_ids?: string[] | null,
+  expiration_at?: string | null,
+  dynamic_routing?: {
+    long_url?: string | null,
+    country_match?: string[] | null,
+    country_exclude?: string[] | null,
+    region_match?: string[] | null,
+    region_exclude?: string[] | null,
+    device_match?: string[] | null,
+    device_exclude?: string[] | null,
+    os_match?: string[] | null,
+    os_exclude?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sorted_links full type">
+
+```text
+{
+  clicks?: number | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTopLinksByEngagement
+
+`groups.getTopLinksByEngagement`
+
+Returns a group's links ranked by engagements (clicks plus QR code scans), over the last `units` `unit`s (minute, hour, day, week or month; -1 for all time), ending at `unit_reference` (default: now); `size` caps the rows. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getTopLinksByEngagement({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `sorted_links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  references?: Record<string, string> | null,
+  link?: string | null,
+  id?: string | null,
+  long_url?: string | null,
+  title?: string | null,
+  archived?: boolean | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  client_id?: string | null,
+  custom_bitlinks?: string[] | null,
+  tags?: string[] | null,
+  launchpad_ids?: string[] | null,
+  qr_code_ids?: string[] | null,
+  deeplinks?: {
+    guid?: string | null,
+    bitlink?: string | null,
+    app_uri_path?: string | null,
+    install_url?: string | null,
+    app_guid?: string | null,
+    os?: string | null,
+    install_type?: string | null,
+    created?: string | null,
+    modified?: string | null,
+    brand_guid?: string | null
+  }[] | null,
+  is_deleted?: boolean | null,
+  campaign_ids?: string[] | null,
+  expiration_at?: string | null,
+  dynamic_routing?: {
+    long_url?: string | null,
+    country_match?: string[] | null,
+    country_exclude?: string[] | null,
+    region_match?: string[] | null,
+    region_exclude?: string[] | null,
+    device_match?: string[] | null,
+    device_exclude?: string[] | null,
+    os_match?: string[] | null,
+    os_exclude?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sorted_links full type">
+
+```text
+{
+  clicks?: number | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTopQrCodesByScans
+
+`groups.getTopQrCodesByScans`
+
+Get top performing QR codes by scan count for all codes in a group. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.getTopQrCodesByScans({ group_guid: 'Ba1bc23dE4F', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+| `decoupled` | `boolean` | No | When true, ranks results by decoupled QR scan count and returns a TopLinksAndQRCodes response with links and QR codes partitioned into separate lists and a unified sorted_engagements ordering. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    references?: Record<string, string> | null,
+    link?: string | null,
+    id?: string | null,
+    long_url?: string | null,
+    title?: string | null,
+    archived?: boolean | null,
+    created_at?: string | null,
+    created_by?: string | null,
+    client_id?: string | null,
+    custom_bitlinks?: string[] | null,
+    tags?: string[] | null,
+    launchpad_ids?: string[] | null,
+    qr_code_ids?: string[] | null,
+    deeplinks?: {
+      guid?: string | null,
+      bitlink?: string | null,
+      app_uri_path?: string | null,
+      install_url?: string | null,
+      app_guid?: string | null,
+      os?: string | null,
+      install_type?: string | null,
+      created?: string | null,
+      modified?: string | null,
+      brand_guid?: string | null
+    }[] | null,
+    is_deleted?: boolean | null,
+    campaign_ids?: string[] | null,
+    expiration_at?: string | null,
+    dynamic_routing?: {
+      long_url?: string | null,
+      country_match?: string[] | null,
+      country_exclude?: string[] | null,
+      region_match?: string[] | null,
+      region_exclude?: string[] | null,
+      device_match?: string[] | null,
+      device_exclude?: string[] | null,
+      os_match?: string[] | null,
+      os_exclude?: string[] | null
+    }[] | null
+  }[] | null,
+  sorted_links?: {
+    clicks?: number | null,
+    id?: string | null
+  }[] | null
+} | {
+  links?: {
+    references?: Record<string, string> | null,
+    link?: string | null,
+    id?: string | null,
+    long_url?: string | null,
+    title?: string | null,
+    archived?: boolean | null,
+    created_at?: string | null,
+    created_by?: string | null,
+    client_id?: string | null,
+    custom_bitlinks?: string[] | null,
+    tags?: string[] | null,
+    launchpad_ids?: string[] | null,
+    qr_code_ids?: string[] | null,
+    deeplinks?: {
+      guid?: string | null,
+      bitlink?: string | null,
+      app_uri_path?: string | null,
+      install_url?: string | null,
+      app_guid?: string | null,
+      os?: string | null,
+      install_type?: string | null,
+      created?: string | null,
+      modified?: string | null,
+      brand_guid?: string | null
+    }[] | null,
+    is_deleted?: boolean | null,
+    campaign_ids?: string[] | null,
+    expiration_at?: string | null,
+    dynamic_routing?: {
+      long_url?: string | null,
+      country_match?: string[] | null,
+      country_exclude?: string[] | null,
+      region_match?: string[] | null,
+      region_exclude?: string[] | null,
+      device_match?: string[] | null,
+      device_exclude?: string[] | null,
+      os_match?: string[] | null,
+      os_exclude?: string[] | null
+    }[] | null
+  }[] | null,
+  qr_codes?: {
+    qrcode_id?: string | null,
+    group_guid?: string | null,
+    title?: string | null,
+    is_customized?: boolean | null,
+    serialized_content?: string | null,
+    qr_code_type?: string | null,
+    long_urls?: string[] | null,
+    bitlink_id?: string | null,
+    domain?: string | null,
+    is_gs1?: boolean | null,
+    created_by?: string | null,
+    tags?: string[] | null,
+    archived?: boolean | null,
+    expiration_at?: string | null,
+    dynamic_routing?: {
+      long_url?: string | null,
+      country_match?: string[] | null,
+      country_exclude?: string[] | null,
+      region_match?: string[] | null,
+      region_exclude?: string[] | null,
+      device_match?: string[] | null,
+      device_exclude?: string[] | null,
+      os_match?: string[] | null,
+      os_exclude?: string[] | null
+    }[] | null,
+    created?: string | null,
+    modified?: string | null
+  }[] | null,
+  sorted_engagements?: {
+    engagements?: number | null,
+    id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`groups.list`
+
+Returns the groups the user belongs to, with each group's name, role, organization and the custom domains (`bsds`) it can shorten with. Pass `organization_guid` to list one organization's groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.list({ organization_guid: 'Oa1bcd234eF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_guid` | `string` | No | A GUID for a Bitly organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  references?: Record<string, string> | null,
+  name?: string | null,
+  guid?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  is_active?: boolean | null,
+  role?: string | null,
+  organization_guid?: string | null,
+  bsds?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`groups.listTags`
+
+Returns the tags currently used in the specified group. Maximum 1000.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.groups.listTags({ group_guid: 'Ba1bc23dE4F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `type` | `bitlink \| qr_code` | No | Tag set to return; defaults to bitlink |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Renames a group, moves it to another `organization_guid`, or sets the custom domains (`bsds`) it can shorten with.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bitly.api.groups.update({
+	group_guid: 'Ba1bc23dE4F',
+	name: 'My New Group',
+	organization_guid: 'Oa1bcd234eF',
+	bsds: ['chauncey.ly'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `name` | `string` | No | — |
+| `organization_guid` | `string` | No | — |
+| `bsds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `references` | `Record<string, string> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `guid` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `organization_guid` | `string \| null` | No | — |
+| `bsds` | `string[] \| null` | No | — |
+
+
+
+---
+
+## updatePreferences
+
+`groups.updatePreferences`
+
+Sets a group's `domain_preference`, the domain new links use when no `domain` is given.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitly.api.groups.updatePreferences({ group_guid: 'Ba1bc23dE4F', domain_preference: 'chauncey.ly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `domain_preference` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string \| null` | No | — |
+| `domain_preference` | `string \| null` | No | — |
+
+
+
+---
+

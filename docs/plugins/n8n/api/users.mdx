@@ -1,0 +1,222 @@
+---
+title: "n8n API: Users"
+sidebarTitle: "Users"
+description: "n8n API reference for Users: 5 `n8n.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [n8n API reference](/plugins/n8n/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeRole
+
+`users.changeRole`
+
+Change a user's global role. Change a user's global role Requires the user:changeRole API key scope. Needs a licence with feat:advancedPermissions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.users.changeRole({ userId: 'example', newRoleName: 'global:admin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The ID of the user. |
+| `newRoleName` | `global:admin \| global:member \| global:chatUser \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete user. Delete a user from your instance. Requires the user:delete API key scope. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.users.delete({ userId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The ID of the user. |
+| `transferId` | `string` | No | ID of the project to transfer the deleted user's workflows and credentials to. Omit to delete those resources instead of transferring them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get user by ID/Email. Retrieve a user from your instance. Only available for the instance owner. Requires the user:read API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.users.get({ userId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The ID or email of the user. |
+| `includeRole` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `firstName` | `string \| null \| null` | No | — |
+| `lastName` | `string \| null \| null` | No | — |
+| `isPending` | `boolean \| null` | No | Whether the user finished setting up their account in response to the invitation (true) or not (false). |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `mfaEnabled` | `boolean \| null` | No | Whether the user has multi-factor authentication (MFA/2FA) enabled. |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+## invite
+
+`users.invite`
+
+Create multiple users. Create one or more users. Requires the user:create API key scope. Sends an invitation email to each address when the instance has email set up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.users.invite({
+	users: [{ email: 'ada@example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  email: string,
+  role?: global:admin | global:member | global:chatUser | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user?: {
+    id?: string | null,
+    email?: string | null,
+    inviteAcceptUrl?: string | null,
+    emailSent?: boolean | null,
+    role?: string | null
+  } | null,
+  error?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`users.list`
+
+Retrieve all users. Retrieve all users from your instance. Only available for the instance owner. Requires the user:list API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `includeRole` | `boolean` | No | — |
+| `projectId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Paginate through users by setting the cursor parameter to a nextCursor attribute returned by a previous request. Default value fetches the first page of the collection. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  isPending?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  mfaEnabled?: boolean | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,854 @@
+---
+title: "Linear API: Customer Needs"
+sidebarTitle: "Customer Needs"
+description: "Linear API reference for Customer Needs: 8 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`customerNeeds.archive`
+
+Archives a customer need so it can be removed from active request lists without permanently deleting it. Use customerNeedUnarchive to restore the saved need.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.customerNeeds.archive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the customer need to archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  archivedAt?: string | null,
+  attachment?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  body?: string | null,
+  comment?: {
+    id?: string | null
+  } | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  priority?: number | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  projectAttachment?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`customerNeeds.create`
+
+Records customer feedback, optionally linked to an issue. Unlinked requests require Customer Signals to be enabled. You can identify the customer, add Markdown feedback, or link a source attachment. Multiple requests can be recorded for the same customer and issue.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.customerNeeds.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The customer need to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  attachmentId?: string | null,
+  attachmentUrl?: string | null,
+  body?: string | null,
+  commentId?: string | null,
+  createAsUser?: string | null,
+  createdAt?: string | null,
+  customerExternalId?: string | null,
+  customerId?: string | null,
+  displayIconUrl?: string | null,
+  id?: string | null,
+  issueId?: string | null,
+  priority?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `need` | `object \| null` | No | The customer need entity that was created or updated by the mutation. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="need full type">
+
+```text
+{
+  archivedAt?: string | null,
+  attachment?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  body?: string | null,
+  comment?: {
+    id?: string | null
+  } | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  priority?: number | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  projectAttachment?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromAttachment
+
+`customerNeeds.createFromAttachment`
+
+Creates a customer need from an existing issue attachment. If that attachment already has an archived need, the need is restored and follows the attachment’s current issue. An existing active need is not duplicated.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.customerNeeds.createFromAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The customer need to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  attachmentId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `need` | `object \| null` | No | The customer need entity that was created or updated by the mutation. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="need full type">
+
+```text
+{
+  archivedAt?: string | null,
+  attachment?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  body?: string | null,
+  comment?: {
+    id?: string | null
+  } | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  priority?: number | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  projectAttachment?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customerNeeds.delete`
+
+Permanently deletes a customer need. By default, its associated issue or project attachment is also deleted. Set keepAttachment to true to retain that source attachment; the linked issue or project is kept.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.customerNeeds.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the customer need to delete. |
+| `keepAttachment` | `boolean \| null` | No | Whether to keep the attachment associated with the customer need. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## get
+
+`customerNeeds.get`
+
+Retrieves a single customer need by ID or hash.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.customerNeeds.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hash` | `string \| null` | No | The hash prefix of the customer need to retrieve (minimum 8 characters). Cannot be used together with id. |
+| `id` | `string \| null` | No | The UUID of the customer need to retrieve. Cannot be used together with hash. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `attachment` | `object \| null` | No | The issue attachment linked to this need. Populated when the need originates from an intake source (e.g., Slack, Intercom) or when a URL is manually provided. Provides a link back to the original source of the customer feedback. Mutually exclusive with projectAttachment. |
+| `body` | `string \| null` | No | Manually supplied feedback in Markdown. Null if no body was set; content also includes feedback extracted from the source attachment. |
+| `comment` | `object \| null` | No | An optional comment providing additional context for this need. Null if the need was not created from or associated with a specific comment. |
+| `content` | `string \| null` | No | The effective Markdown content shown for this customer need. Returns the manually stored body when present, otherwise falls back to content extracted from the source attachment. Null if no content is available. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `creator` | `object \| null` | No | The user recorded as the creator of this customer request. Null if no creator was recorded or the user was deleted. |
+| `customer` | `object \| null` | No | The customer organization this need belongs to. Null if the need has not yet been associated with a customer. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `issue` | `object \| null` | No | The issue linked to this request. Null for requests linked directly to a project or another source. |
+| `originalIssue` | `object \| null` | No | The original issue recorded when this request moved during an issue merge. Moving the request explicitly with customerNeedUpdate clears this reference. Null when no original issue is recorded or that issue was deleted. |
+| `priority` | `number \| null` | No | Whether the customer need is important or not. 0 = Not important, 1 = Important. |
+| `project` | `object \| null` | No | The project linked to this request, either directly or through its issue. Null if no project is associated. |
+| `projectAttachment` | `object \| null` | No | The project attachment linked to this need. Populated when the need originates from an intake source or when a URL is manually provided for a project-level need. Provides a link back to the original source of the customer feedback. Mutually exclusive with attachment. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+| `url` | `string \| null` | No | The URL of the source attachment linked to this need, if any. Returns the URL from either the issue attachment or project attachment. Null if the need has no attached source. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="issue full type">
+
+```text
+{
+  id?: string | null,
+  identifier?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="originalIssue full type">
+
+```text
+{
+  id?: string | null,
+  identifier?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="projectAttachment full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customerNeeds.list`
+
+All customer needs in the workspace, with optional filtering. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.customerNeeds.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `filter` | `object \| null` | No | Filter returned customer needs. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  and?: Record<string, any>[] | null,
+  comment?: Record<string, any> | null,
+  createdAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  customer?: Record<string, any> | null,
+  id?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  issue?: Record<string, any> | null,
+  or?: Record<string, any>[] | null,
+  priority?: {
+    eq?: number | null,
+    gt?: number | null,
+    gte?: number | null,
+    in?: number[] | null,
+    lt?: number | null,
+    lte?: number | null,
+    neq?: number | null,
+    nin?: number[] | null
+  } | null,
+  project?: Record<string, any> | null,
+  updatedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  archivedAt?: string | null,
+  attachment?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  body?: string | null,
+  comment?: {
+    id?: string | null
+  } | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  priority?: number | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  projectAttachment?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  updatedAt?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`customerNeeds.unarchive`
+
+Restores an archived customer need. The need must currently be archived; its saved feedback and associations are kept.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.customerNeeds.unarchive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the customer need to unarchive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  archivedAt?: string | null,
+  attachment?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  body?: string | null,
+  comment?: {
+    id?: string | null
+  } | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  priority?: number | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  projectAttachment?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customerNeeds.update`
+
+Updates a customer request, including its feedback, customer, priority, or issue association. Only manually added source attachments can be replaced or removed. Use clearAttachment to remove such a source; moving the request to another issue also moves its source attachment.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.customerNeeds.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clearAttachment` | `boolean \| null` | No | Whether to remove the manually added source attachment. Sources managed by an integration cannot be removed this way. A different, nonempty attachmentUrl takes precedence. |
+| `id` | `string` | Yes | The identifier of the customer need to update. |
+| `input` | `object` | Yes | The properties of the customer need to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  applyPriorityToRelatedNeeds?: boolean | null,
+  attachmentUrl?: string | null,
+  body?: string | null,
+  customerExternalId?: string | null,
+  customerId?: string | null,
+  id?: string | null,
+  issueId?: string | null,
+  priority?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `need` | `object \| null` | No | The customer need entity that was created or updated by the mutation. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `updatedRelatedNeeds` | `object[] \| null` | No | Additional customer needs from the same customer on the same issue/project that were updated when applyPriorityToRelatedNeeds was set. |
+
+<AccordionGroup>
+<Accordion title="need full type">
+
+```text
+{
+  archivedAt?: string | null,
+  attachment?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  body?: string | null,
+  comment?: {
+    id?: string | null
+  } | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  priority?: number | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  projectAttachment?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedRelatedNeeds full type">
+
+```text
+{
+  archivedAt?: string | null,
+  attachment?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  body?: string | null,
+  comment?: {
+    id?: string | null
+  } | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  originalIssue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  priority?: number | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  projectAttachment?: {
+    id?: string | null,
+    title?: string | null
+  } | null,
+  updatedAt?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
