@@ -191,3 +191,59 @@ it('sends a receipt as the documented fileContent multipart field', async () => 
 		(fetch.mock.calls[0]?.[1]?.body as FormData).get('fileContent'),
 	).toMatchObject({ name: 'receipt.pdf' });
 });
+
+it('sends the ERP posting confirmation as JSON to the Financial Integration gateway', async () => {
+	const result = [
+		{ docId: 'example-doc', postingConfirmationResult: 'SUCCESS' },
+	];
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response(result));
+	const { sapconcur: c } = createCorsair({
+		plugins: [sapconcur({ key: token, geolocation: emea })],
+	});
+	const body = {
+		systemId: 'test-erp',
+		postingConfirmations: [
+			{
+				docId: 'example-doc',
+				overallPostingStatusCode: 'success' as const,
+				systemMessages: [],
+			},
+		],
+	};
+	await expect(
+		c.api.financialTransactions.postErpPostingConfirmations({
+			docType: 'expense',
+			...body,
+		}),
+	).resolves.toEqual(result);
+	const [url, init] = fetch.mock.calls[0] ?? [];
+	expect(String(url)).toBe(
+		`${emea}/financialintegration/fi/v4/companies/transactiontypes/expense/transactions/postingconfirmations`,
+	);
+	expect(new Headers(init?.headers).get('Content-Type')).toBe(
+		'application/json',
+	);
+	expect(JSON.parse(String(init?.body))).toEqual(body);
+});
+
+it('returns documented arrays from expense collections and report form fields', async () => {
+	const expenses = [{ expenseId: 'example-expense' }];
+	const fields = [{ fieldId: 'Name', dataType: 'String' }];
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response(expenses))
+		.mockResolvedValueOnce(response([]))
+		.mockResolvedValueOnce(response(fields));
+	const { sapconcur: c } = createCorsair({
+		plugins: [sapconcur({ key: token, geolocation: emea })],
+	});
+	await expect(c.api.expenses.listForReport(args)).resolves.toEqual(expenses);
+	await expect(
+		c.api.expenses.listItemizations({ ...args, expenseId: 'example-expense' }),
+	).resolves.toEqual([]);
+	await expect(c.api.reports.getFormFields({ reportId })).resolves.toEqual(
+		fields,
+	);
+});

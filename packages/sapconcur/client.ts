@@ -152,7 +152,11 @@ export async function makeSapConcurRequest(
 		} catch {
 			throw new Error('SapConcur request could not reach the API');
 		}
-		const body = await readResponse(response).catch(() => undefined);
+		const body = await readResponse(response).catch(() => {
+			if (response.ok && options.method === 'GET')
+				throw new Error('Could not read the SAP Concur API response');
+			return undefined;
+		});
 		if (response.ok) {
 			const location = safeLocation(response.headers.get('Location'), origin);
 			return { status: response.status, body, location };

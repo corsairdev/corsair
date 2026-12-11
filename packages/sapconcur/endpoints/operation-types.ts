@@ -663,13 +663,6 @@ export type SapConcurConcurRequestVendorInput = {
 /** Comment when the workflow action is ‘sendback’. */
 export type SapConcurConcurRequestWorkflowActionInput = string;
 
-export type SapConcurFinancialIntegrationServiceAcknowledgeRequestInput = {
-	/** The ERP Id that acknowledged the document. */
-	systemId: string;
-	/** The list of document ID's that to be acknowledged. */
-	ids: Array<string>;
-};
-
 export type SapConcurInvoicePayAmountDTOInput = {
 	amount: string;
 	currency?: string;
@@ -2197,7 +2190,7 @@ export type SapConcurFinancialIntegrationServiceEntityModelFIDocument = {
 	entityId?: string | null;
 	companyUuid?: string | null;
 	erpSystemId?: string | null;
-	document?: Record<string, SapConcurJsonValue> | null;
+	document?: (Record<string, SapConcurJsonValue> | string) | null;
 	documentBlob?: SapConcurFinancialIntegrationServiceDocumentBlob | null;
 	docStatus?: string | null;
 	links?: Array<SapConcurFinancialIntegrationServiceLink> | null;
@@ -2746,8 +2739,6 @@ export type SapConcurOperationInputs = {
 			| 'obligation'
 			| 'requestobligation'
 			| 'reportobligation';
-		/** Acknowledge Request */
-		acknowledgeRequest: SapConcurFinancialIntegrationServiceAcknowledgeRequestInput;
 		/** The ERP Id that acknowledged the document. */
 		systemId: string;
 		/** The list of document ID's that to be acknowledged. */
@@ -2790,586 +2781,43 @@ export type SapConcurOperationInputs = {
 			| 'obligation'
 			| 'requestobligation'
 			| 'reportobligation';
-		/** Payment Confirmation Request */
-		request?: {
-			cookies?: Array<{
-				name?: string;
-				value?: string;
-				comment?: string;
-				domain?: string;
-				maxAge?: number;
-				path?: string;
-				secure?: boolean;
-				version?: number;
-				httpOnly?: boolean;
+		systemId: string;
+		processingConfirmation: Array<{
+			docId: string;
+			processingStatusCode: string;
+			additionalMessage?: string;
+			clearingDetails?: Array<{
+				clearingDate?: string;
+				clearingCurrency?: string;
+				clearingAmount?: number;
+				receiver?:
+					| {
+							receiverId?: string;
+							receiverName?: string;
+							receiverType?: string;
+					  }
+					| Array<{
+							receiverId?: string;
+							receiverName?: string;
+							receiverType?: string;
+					  }>;
+				clearingReference?:
+					| {
+							companyCode?: string;
+							financialDocumentId?: string;
+							fiscalYear?: string;
+							paymentRef?: string;
+							paymentMethod?: string;
+					  }
+					| Array<{
+							companyCode?: string;
+							financialDocumentId?: string;
+							fiscalYear?: string;
+							paymentRef?: string;
+							paymentMethod?: string;
+					  }>;
 			}>;
-			session?: {
-				creationTime?: number;
-				attributeNames?: Record<string, SapConcurJsonValue>;
-				servletContext?: {
-					majorVersion?: number;
-					minorVersion?: number;
-					sessionTimeout?: number;
-					attributeNames?: Record<string, SapConcurJsonValue>;
-					serverInfo?: string;
-					initParameterNames?: Record<string, SapConcurJsonValue>;
-					servletContextName?: string;
-					contextPath?: string;
-					servletNames?: Record<string, SapConcurJsonValue>;
-					effectiveMajorVersion?: number;
-					effectiveMinorVersion?: number;
-					servlets?: Record<string, SapConcurJsonValue>;
-					servletRegistrations?: Record<
-						string,
-						{
-							mappings?: Array<string>;
-							runAsRole?: string;
-							initParameters?: Record<string, string>;
-							name?: string;
-							className?: string;
-						}
-					>;
-					filterRegistrations?: Record<
-						string,
-						{
-							servletNameMappings?: Array<string>;
-							urlPatternMappings?: Array<string>;
-							initParameters?: Record<string, string>;
-							name?: string;
-							className?: string;
-						}
-					>;
-					sessionCookieConfig?: {
-						domain?: string;
-						secure?: boolean;
-						comment?: string;
-						path?: string;
-						maxAge?: number;
-						httpOnly?: boolean;
-						name?: string;
-					};
-					sessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-					defaultSessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-					effectiveSessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-					jspConfigDescriptor?: {
-						taglibs?: Array<{
-							taglibURI?: string;
-							taglibLocation?: string;
-						}>;
-						jspPropertyGroups?: Array<{
-							elIgnored?: string;
-							scriptingInvalid?: string;
-							pageEncoding?: string;
-							isXml?: string;
-							includePreludes?: Array<string>;
-							includeCodas?: Array<string>;
-							deferredSyntaxAllowedAsLiteral?: string;
-							trimDirectiveWhitespaces?: string;
-							errorOnUndeclaredNamespace?: string;
-							buffer?: string;
-							defaultContentType?: string;
-							urlPatterns?: Array<string>;
-						}>;
-					};
-					virtualServerName?: string;
-					requestCharacterEncoding?: string;
-					responseCharacterEncoding?: string;
-					classLoader?: {
-						parent?: {
-							name?: string;
-							unnamedModule?: {
-								layer?: Record<string, SapConcurJsonValue>;
-								name?: string;
-								descriptor?: {
-									open?: boolean;
-									automatic?: boolean;
-								};
-								named?: boolean;
-								annotations?: Array<Record<string, SapConcurJsonValue>>;
-								declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-								packages?: Array<string>;
-							};
-							defaultAssertionStatus?: boolean;
-							registeredAsParallelCapable?: boolean;
-							definedPackages?: Array<{
-								name?: string;
-								specificationTitle?: string;
-								specificationVersion?: string;
-								specificationVendor?: string;
-								implementationTitle?: string;
-								implementationVersion?: string;
-								implementationVendor?: string;
-								annotations?: Array<Record<string, SapConcurJsonValue>>;
-								declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-								sealed?: boolean;
-							}>;
-						};
-						name?: string;
-						unnamedModule?: {
-							layer?: Record<string, SapConcurJsonValue>;
-							name?: string;
-							descriptor?: {
-								open?: boolean;
-								automatic?: boolean;
-							};
-							named?: boolean;
-							annotations?: Array<Record<string, SapConcurJsonValue>>;
-							declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-							packages?: Array<string>;
-						};
-						defaultAssertionStatus?: boolean;
-						registeredAsParallelCapable?: boolean;
-						definedPackages?: Array<{
-							name?: string;
-							specificationTitle?: string;
-							specificationVersion?: string;
-							specificationVendor?: string;
-							implementationTitle?: string;
-							implementationVersion?: string;
-							implementationVendor?: string;
-							annotations?: Array<Record<string, SapConcurJsonValue>>;
-							declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-							sealed?: boolean;
-						}>;
-					};
-				};
-				sessionContext?: {
-					ids?: Record<string, SapConcurJsonValue>;
-				};
-				lastAccessedTime?: number;
-				maxInactiveInterval?: number;
-				valueNames?: Array<string>;
-				new?: boolean;
-				id?: string;
-			};
-			queryString?: string;
-			remoteUser?: string;
-			requestURI?: string;
-			userPrincipal?: {
-				name?: string;
-			};
-			contextPath?: string;
-			requestURL?: {
-				length?: number;
-			};
-			headerNames?: Record<string, SapConcurJsonValue>;
-			parts?: Array<{
-				contentType?: string;
-				headerNames?: Array<string>;
-				submittedFileName?: string;
-				name?: string;
-				size?: number;
-				inputStream?: Record<string, SapConcurJsonValue>;
-			}>;
-			servletPath?: string;
-			pathInfo?: string;
-			httpServletMapping?: {
-				pattern?: string;
-				servletName?: string;
-				matchValue?: string;
-				mappingMatch?:
-					| 'CONTEXT_ROOT'
-					| 'DEFAULT'
-					| 'EXACT'
-					| 'EXTENSION'
-					| 'PATH';
-			};
-			trailerFieldsReady?: boolean;
-			authType?: string;
-			pathTranslated?: string;
-			requestedSessionId?: string;
-			requestedSessionIdValid?: boolean;
-			requestedSessionIdFromCookie?: boolean;
-			requestedSessionIdFromURL?: boolean;
-			requestedSessionIdFromUrl?: boolean;
-			trailerFields?: Record<string, string>;
-			method?: string;
-			contentLengthLong?: number;
-			contentType?: string;
-			localPort?: number;
-			localName?: string;
-			locale?: {
-				script?: string;
-				country?: string;
-				variant?: string;
-				extensionKeys?: Array<string>;
-				unicodeLocaleAttributes?: Array<string>;
-				unicodeLocaleKeys?: Array<string>;
-				iso3Language?: string;
-				iso3Country?: string;
-				displayLanguage?: string;
-				displayScript?: string;
-				displayCountry?: string;
-				displayVariant?: string;
-				displayName?: string;
-				language?: string;
-			};
-			contentLength?: number;
-			reader?: Record<string, SapConcurJsonValue>;
-			parameterNames?: Record<string, SapConcurJsonValue>;
-			serverName?: string;
-			attributeNames?: Record<string, SapConcurJsonValue>;
-			serverPort?: number;
-			parameterMap?: Record<string, Array<string>>;
-			asyncSupported?: boolean;
-			dispatcherType?: 'FORWARD' | 'INCLUDE' | 'REQUEST' | 'ASYNC' | 'ERROR';
-			remotePort?: number;
-			secure?: boolean;
-			servletContext?: {
-				majorVersion?: number;
-				minorVersion?: number;
-				sessionTimeout?: number;
-				attributeNames?: Record<string, SapConcurJsonValue>;
-				serverInfo?: string;
-				initParameterNames?: Record<string, SapConcurJsonValue>;
-				servletContextName?: string;
-				contextPath?: string;
-				servletNames?: Record<string, SapConcurJsonValue>;
-				effectiveMajorVersion?: number;
-				effectiveMinorVersion?: number;
-				servlets?: Record<string, SapConcurJsonValue>;
-				servletRegistrations?: Record<
-					string,
-					{
-						mappings?: Array<string>;
-						runAsRole?: string;
-						initParameters?: Record<string, string>;
-						name?: string;
-						className?: string;
-					}
-				>;
-				filterRegistrations?: Record<
-					string,
-					{
-						servletNameMappings?: Array<string>;
-						urlPatternMappings?: Array<string>;
-						initParameters?: Record<string, string>;
-						name?: string;
-						className?: string;
-					}
-				>;
-				sessionCookieConfig?: {
-					domain?: string;
-					secure?: boolean;
-					comment?: string;
-					path?: string;
-					maxAge?: number;
-					httpOnly?: boolean;
-					name?: string;
-				};
-				sessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-				defaultSessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-				effectiveSessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-				jspConfigDescriptor?: {
-					taglibs?: Array<{
-						taglibURI?: string;
-						taglibLocation?: string;
-					}>;
-					jspPropertyGroups?: Array<{
-						elIgnored?: string;
-						scriptingInvalid?: string;
-						pageEncoding?: string;
-						isXml?: string;
-						includePreludes?: Array<string>;
-						includeCodas?: Array<string>;
-						deferredSyntaxAllowedAsLiteral?: string;
-						trimDirectiveWhitespaces?: string;
-						errorOnUndeclaredNamespace?: string;
-						buffer?: string;
-						defaultContentType?: string;
-						urlPatterns?: Array<string>;
-					}>;
-				};
-				virtualServerName?: string;
-				requestCharacterEncoding?: string;
-				responseCharacterEncoding?: string;
-				classLoader?: {
-					parent?: {
-						name?: string;
-						unnamedModule?: {
-							layer?: Record<string, SapConcurJsonValue>;
-							name?: string;
-							descriptor?: {
-								open?: boolean;
-								automatic?: boolean;
-							};
-							named?: boolean;
-							annotations?: Array<Record<string, SapConcurJsonValue>>;
-							declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-							packages?: Array<string>;
-						};
-						defaultAssertionStatus?: boolean;
-						registeredAsParallelCapable?: boolean;
-						definedPackages?: Array<{
-							name?: string;
-							specificationTitle?: string;
-							specificationVersion?: string;
-							specificationVendor?: string;
-							implementationTitle?: string;
-							implementationVersion?: string;
-							implementationVendor?: string;
-							annotations?: Array<Record<string, SapConcurJsonValue>>;
-							declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-							sealed?: boolean;
-						}>;
-					};
-					name?: string;
-					unnamedModule?: {
-						layer?: Record<string, SapConcurJsonValue>;
-						name?: string;
-						descriptor?: {
-							open?: boolean;
-							automatic?: boolean;
-						};
-						named?: boolean;
-						annotations?: Array<Record<string, SapConcurJsonValue>>;
-						declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-						packages?: Array<string>;
-					};
-					defaultAssertionStatus?: boolean;
-					registeredAsParallelCapable?: boolean;
-					definedPackages?: Array<{
-						name?: string;
-						specificationTitle?: string;
-						specificationVersion?: string;
-						specificationVendor?: string;
-						implementationTitle?: string;
-						implementationVersion?: string;
-						implementationVendor?: string;
-						annotations?: Array<Record<string, SapConcurJsonValue>>;
-						declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-						sealed?: boolean;
-					}>;
-				};
-			};
-			characterEncoding?: string;
-			remoteAddr?: string;
-			remoteHost?: string;
-			locales?: Record<string, SapConcurJsonValue>;
-			localAddr?: string;
-			asyncStarted?: boolean;
-			asyncContext?: {
-				timeout?: number;
-				request?: {
-					contentLengthLong?: number;
-					contentType?: string;
-					localPort?: number;
-					localName?: string;
-					locale?: {
-						script?: string;
-						country?: string;
-						variant?: string;
-						extensionKeys?: Array<string>;
-						unicodeLocaleAttributes?: Array<string>;
-						unicodeLocaleKeys?: Array<string>;
-						iso3Language?: string;
-						iso3Country?: string;
-						displayLanguage?: string;
-						displayScript?: string;
-						displayCountry?: string;
-						displayVariant?: string;
-						displayName?: string;
-						language?: string;
-					};
-					contentLength?: number;
-					reader?: Record<string, SapConcurJsonValue>;
-					parameterNames?: Record<string, SapConcurJsonValue>;
-					serverName?: string;
-					attributeNames?: Record<string, SapConcurJsonValue>;
-					serverPort?: number;
-					parameterMap?: Record<string, Array<string>>;
-					asyncSupported?: boolean;
-					dispatcherType?:
-						| 'FORWARD'
-						| 'INCLUDE'
-						| 'REQUEST'
-						| 'ASYNC'
-						| 'ERROR';
-					remotePort?: number;
-					secure?: boolean;
-					servletContext?: {
-						majorVersion?: number;
-						minorVersion?: number;
-						sessionTimeout?: number;
-						attributeNames?: Record<string, SapConcurJsonValue>;
-						serverInfo?: string;
-						initParameterNames?: Record<string, SapConcurJsonValue>;
-						servletContextName?: string;
-						contextPath?: string;
-						servletNames?: Record<string, SapConcurJsonValue>;
-						effectiveMajorVersion?: number;
-						effectiveMinorVersion?: number;
-						servlets?: Record<string, SapConcurJsonValue>;
-						servletRegistrations?: Record<
-							string,
-							{
-								mappings?: Array<string>;
-								runAsRole?: string;
-								initParameters?: Record<string, string>;
-								name?: string;
-								className?: string;
-							}
-						>;
-						filterRegistrations?: Record<
-							string,
-							{
-								servletNameMappings?: Array<string>;
-								urlPatternMappings?: Array<string>;
-								initParameters?: Record<string, string>;
-								name?: string;
-								className?: string;
-							}
-						>;
-						sessionCookieConfig?: {
-							domain?: string;
-							secure?: boolean;
-							comment?: string;
-							path?: string;
-							maxAge?: number;
-							httpOnly?: boolean;
-							name?: string;
-						};
-						sessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-						defaultSessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-						effectiveSessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-						jspConfigDescriptor?: {
-							taglibs?: Array<{
-								taglibURI?: string;
-								taglibLocation?: string;
-							}>;
-							jspPropertyGroups?: Array<{
-								elIgnored?: string;
-								scriptingInvalid?: string;
-								pageEncoding?: string;
-								isXml?: string;
-								includePreludes?: Array<string>;
-								includeCodas?: Array<string>;
-								deferredSyntaxAllowedAsLiteral?: string;
-								trimDirectiveWhitespaces?: string;
-								errorOnUndeclaredNamespace?: string;
-								buffer?: string;
-								defaultContentType?: string;
-								urlPatterns?: Array<string>;
-							}>;
-						};
-						virtualServerName?: string;
-						requestCharacterEncoding?: string;
-						responseCharacterEncoding?: string;
-						classLoader?: {
-							parent?: {
-								name?: string;
-								unnamedModule?: {
-									layer?: Record<string, SapConcurJsonValue>;
-									name?: string;
-									descriptor?: {
-										open?: boolean;
-										automatic?: boolean;
-									};
-									named?: boolean;
-									annotations?: Array<Record<string, SapConcurJsonValue>>;
-									declaredAnnotations?: Array<
-										Record<string, SapConcurJsonValue>
-									>;
-									packages?: Array<string>;
-								};
-								defaultAssertionStatus?: boolean;
-								registeredAsParallelCapable?: boolean;
-								definedPackages?: Array<{
-									name?: string;
-									specificationTitle?: string;
-									specificationVersion?: string;
-									specificationVendor?: string;
-									implementationTitle?: string;
-									implementationVersion?: string;
-									implementationVendor?: string;
-									annotations?: Array<Record<string, SapConcurJsonValue>>;
-									declaredAnnotations?: Array<
-										Record<string, SapConcurJsonValue>
-									>;
-									sealed?: boolean;
-								}>;
-							};
-							name?: string;
-							unnamedModule?: {
-								layer?: Record<string, SapConcurJsonValue>;
-								name?: string;
-								descriptor?: {
-									open?: boolean;
-									automatic?: boolean;
-								};
-								named?: boolean;
-								annotations?: Array<Record<string, SapConcurJsonValue>>;
-								declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-								packages?: Array<string>;
-							};
-							defaultAssertionStatus?: boolean;
-							registeredAsParallelCapable?: boolean;
-							definedPackages?: Array<{
-								name?: string;
-								specificationTitle?: string;
-								specificationVersion?: string;
-								specificationVendor?: string;
-								implementationTitle?: string;
-								implementationVersion?: string;
-								implementationVendor?: string;
-								annotations?: Array<Record<string, SapConcurJsonValue>>;
-								declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-								sealed?: boolean;
-							}>;
-						};
-					};
-					characterEncoding?: string;
-					remoteAddr?: string;
-					remoteHost?: string;
-					locales?: Record<string, SapConcurJsonValue>;
-					localAddr?: string;
-					asyncStarted?: boolean;
-					scheme?: string;
-					protocol?: string;
-					inputStream?: {
-						ready?: boolean;
-						finished?: boolean;
-						readListener?: Record<string, SapConcurJsonValue>;
-					};
-				};
-				response?: {
-					locale?: {
-						script?: string;
-						country?: string;
-						variant?: string;
-						extensionKeys?: Array<string>;
-						unicodeLocaleAttributes?: Array<string>;
-						unicodeLocaleKeys?: Array<string>;
-						iso3Language?: string;
-						iso3Country?: string;
-						displayLanguage?: string;
-						displayScript?: string;
-						displayCountry?: string;
-						displayVariant?: string;
-						displayName?: string;
-						language?: string;
-					};
-					contentType?: string;
-					outputStream?: {
-						ready?: boolean;
-						writeListener?: Record<string, SapConcurJsonValue>;
-					};
-					contentLength?: number;
-					bufferSize?: number;
-					writer?: Record<string, SapConcurJsonValue>;
-					contentLengthLong?: number;
-					committed?: boolean;
-					characterEncoding?: string;
-				};
-			};
-			scheme?: string;
-			protocol?: string;
-			inputStream?: {
-				ready?: boolean;
-				finished?: boolean;
-				readListener?: Record<string, SapConcurJsonValue>;
-			};
-		};
+		}>;
 	};
 	'financialTransactions.postErpPostingConfirmations': {
 		/** Concur Route */
@@ -3383,586 +2831,25 @@ export type SapConcurOperationInputs = {
 			| 'obligation'
 			| 'requestobligation'
 			| 'reportobligation';
-		/** Posting Confirmation Request */
-		request?: {
-			cookies?: Array<{
-				name?: string;
-				value?: string;
-				comment?: string;
-				domain?: string;
-				maxAge?: number;
-				path?: string;
-				secure?: boolean;
-				version?: number;
-				httpOnly?: boolean;
+		systemId: string;
+		postingConfirmations: Array<{
+			docId: string;
+			overallPostingStatusCode: 'error' | 'success';
+			postingDocs?: Array<{
+				companyId: string;
+				documentNumber?: string;
+				postingDate?: string;
+				fiscalYear?: number | string;
+				paymentRelevantLineItems?: Array<SapConcurJsonValue>;
 			}>;
-			session?: {
-				creationTime?: number;
-				attributeNames?: Record<string, SapConcurJsonValue>;
-				servletContext?: {
-					majorVersion?: number;
-					minorVersion?: number;
-					sessionTimeout?: number;
-					attributeNames?: Record<string, SapConcurJsonValue>;
-					serverInfo?: string;
-					initParameterNames?: Record<string, SapConcurJsonValue>;
-					servletContextName?: string;
-					contextPath?: string;
-					servletNames?: Record<string, SapConcurJsonValue>;
-					effectiveMajorVersion?: number;
-					effectiveMinorVersion?: number;
-					servlets?: Record<string, SapConcurJsonValue>;
-					servletRegistrations?: Record<
-						string,
-						{
-							mappings?: Array<string>;
-							runAsRole?: string;
-							initParameters?: Record<string, string>;
-							name?: string;
-							className?: string;
-						}
-					>;
-					filterRegistrations?: Record<
-						string,
-						{
-							servletNameMappings?: Array<string>;
-							urlPatternMappings?: Array<string>;
-							initParameters?: Record<string, string>;
-							name?: string;
-							className?: string;
-						}
-					>;
-					sessionCookieConfig?: {
-						domain?: string;
-						secure?: boolean;
-						comment?: string;
-						path?: string;
-						maxAge?: number;
-						httpOnly?: boolean;
-						name?: string;
-					};
-					sessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-					defaultSessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-					effectiveSessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-					jspConfigDescriptor?: {
-						taglibs?: Array<{
-							taglibURI?: string;
-							taglibLocation?: string;
-						}>;
-						jspPropertyGroups?: Array<{
-							elIgnored?: string;
-							scriptingInvalid?: string;
-							pageEncoding?: string;
-							isXml?: string;
-							includePreludes?: Array<string>;
-							includeCodas?: Array<string>;
-							deferredSyntaxAllowedAsLiteral?: string;
-							trimDirectiveWhitespaces?: string;
-							errorOnUndeclaredNamespace?: string;
-							buffer?: string;
-							defaultContentType?: string;
-							urlPatterns?: Array<string>;
-						}>;
-					};
-					virtualServerName?: string;
-					requestCharacterEncoding?: string;
-					responseCharacterEncoding?: string;
-					classLoader?: {
-						parent?: {
-							name?: string;
-							unnamedModule?: {
-								layer?: Record<string, SapConcurJsonValue>;
-								name?: string;
-								descriptor?: {
-									open?: boolean;
-									automatic?: boolean;
-								};
-								named?: boolean;
-								annotations?: Array<Record<string, SapConcurJsonValue>>;
-								declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-								packages?: Array<string>;
-							};
-							defaultAssertionStatus?: boolean;
-							registeredAsParallelCapable?: boolean;
-							definedPackages?: Array<{
-								name?: string;
-								specificationTitle?: string;
-								specificationVersion?: string;
-								specificationVendor?: string;
-								implementationTitle?: string;
-								implementationVersion?: string;
-								implementationVendor?: string;
-								annotations?: Array<Record<string, SapConcurJsonValue>>;
-								declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-								sealed?: boolean;
-							}>;
-						};
-						name?: string;
-						unnamedModule?: {
-							layer?: Record<string, SapConcurJsonValue>;
-							name?: string;
-							descriptor?: {
-								open?: boolean;
-								automatic?: boolean;
-							};
-							named?: boolean;
-							annotations?: Array<Record<string, SapConcurJsonValue>>;
-							declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-							packages?: Array<string>;
-						};
-						defaultAssertionStatus?: boolean;
-						registeredAsParallelCapable?: boolean;
-						definedPackages?: Array<{
-							name?: string;
-							specificationTitle?: string;
-							specificationVersion?: string;
-							specificationVendor?: string;
-							implementationTitle?: string;
-							implementationVersion?: string;
-							implementationVendor?: string;
-							annotations?: Array<Record<string, SapConcurJsonValue>>;
-							declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-							sealed?: boolean;
-						}>;
-					};
-				};
-				sessionContext?: {
-					ids?: Record<string, SapConcurJsonValue>;
-				};
-				lastAccessedTime?: number;
-				maxInactiveInterval?: number;
-				valueNames?: Array<string>;
-				new?: boolean;
-				id?: string;
-			};
-			queryString?: string;
-			remoteUser?: string;
-			requestURI?: string;
-			userPrincipal?: {
-				name?: string;
-			};
-			contextPath?: string;
-			requestURL?: {
-				length?: number;
-			};
-			headerNames?: Record<string, SapConcurJsonValue>;
-			parts?: Array<{
-				contentType?: string;
-				headerNames?: Array<string>;
-				submittedFileName?: string;
-				name?: string;
-				size?: number;
-				inputStream?: Record<string, SapConcurJsonValue>;
+			systemMessages: Array<{
+				concurTransactionLineItemId?: string;
+				messageId?: string;
+				messageLanguage?: string;
+				messageShortText?: string;
+				messageLongText?: string | Array<string>;
 			}>;
-			servletPath?: string;
-			pathInfo?: string;
-			httpServletMapping?: {
-				pattern?: string;
-				servletName?: string;
-				matchValue?: string;
-				mappingMatch?:
-					| 'CONTEXT_ROOT'
-					| 'DEFAULT'
-					| 'EXACT'
-					| 'EXTENSION'
-					| 'PATH';
-			};
-			trailerFieldsReady?: boolean;
-			authType?: string;
-			pathTranslated?: string;
-			requestedSessionId?: string;
-			requestedSessionIdValid?: boolean;
-			requestedSessionIdFromCookie?: boolean;
-			requestedSessionIdFromURL?: boolean;
-			requestedSessionIdFromUrl?: boolean;
-			trailerFields?: Record<string, string>;
-			method?: string;
-			contentLengthLong?: number;
-			contentType?: string;
-			localPort?: number;
-			localName?: string;
-			locale?: {
-				script?: string;
-				country?: string;
-				variant?: string;
-				extensionKeys?: Array<string>;
-				unicodeLocaleAttributes?: Array<string>;
-				unicodeLocaleKeys?: Array<string>;
-				iso3Language?: string;
-				iso3Country?: string;
-				displayLanguage?: string;
-				displayScript?: string;
-				displayCountry?: string;
-				displayVariant?: string;
-				displayName?: string;
-				language?: string;
-			};
-			contentLength?: number;
-			reader?: Record<string, SapConcurJsonValue>;
-			parameterNames?: Record<string, SapConcurJsonValue>;
-			serverName?: string;
-			attributeNames?: Record<string, SapConcurJsonValue>;
-			serverPort?: number;
-			parameterMap?: Record<string, Array<string>>;
-			asyncSupported?: boolean;
-			dispatcherType?: 'FORWARD' | 'INCLUDE' | 'REQUEST' | 'ASYNC' | 'ERROR';
-			remotePort?: number;
-			secure?: boolean;
-			servletContext?: {
-				majorVersion?: number;
-				minorVersion?: number;
-				sessionTimeout?: number;
-				attributeNames?: Record<string, SapConcurJsonValue>;
-				serverInfo?: string;
-				initParameterNames?: Record<string, SapConcurJsonValue>;
-				servletContextName?: string;
-				contextPath?: string;
-				servletNames?: Record<string, SapConcurJsonValue>;
-				effectiveMajorVersion?: number;
-				effectiveMinorVersion?: number;
-				servlets?: Record<string, SapConcurJsonValue>;
-				servletRegistrations?: Record<
-					string,
-					{
-						mappings?: Array<string>;
-						runAsRole?: string;
-						initParameters?: Record<string, string>;
-						name?: string;
-						className?: string;
-					}
-				>;
-				filterRegistrations?: Record<
-					string,
-					{
-						servletNameMappings?: Array<string>;
-						urlPatternMappings?: Array<string>;
-						initParameters?: Record<string, string>;
-						name?: string;
-						className?: string;
-					}
-				>;
-				sessionCookieConfig?: {
-					domain?: string;
-					secure?: boolean;
-					comment?: string;
-					path?: string;
-					maxAge?: number;
-					httpOnly?: boolean;
-					name?: string;
-				};
-				sessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-				defaultSessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-				effectiveSessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-				jspConfigDescriptor?: {
-					taglibs?: Array<{
-						taglibURI?: string;
-						taglibLocation?: string;
-					}>;
-					jspPropertyGroups?: Array<{
-						elIgnored?: string;
-						scriptingInvalid?: string;
-						pageEncoding?: string;
-						isXml?: string;
-						includePreludes?: Array<string>;
-						includeCodas?: Array<string>;
-						deferredSyntaxAllowedAsLiteral?: string;
-						trimDirectiveWhitespaces?: string;
-						errorOnUndeclaredNamespace?: string;
-						buffer?: string;
-						defaultContentType?: string;
-						urlPatterns?: Array<string>;
-					}>;
-				};
-				virtualServerName?: string;
-				requestCharacterEncoding?: string;
-				responseCharacterEncoding?: string;
-				classLoader?: {
-					parent?: {
-						name?: string;
-						unnamedModule?: {
-							layer?: Record<string, SapConcurJsonValue>;
-							name?: string;
-							descriptor?: {
-								open?: boolean;
-								automatic?: boolean;
-							};
-							named?: boolean;
-							annotations?: Array<Record<string, SapConcurJsonValue>>;
-							declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-							packages?: Array<string>;
-						};
-						defaultAssertionStatus?: boolean;
-						registeredAsParallelCapable?: boolean;
-						definedPackages?: Array<{
-							name?: string;
-							specificationTitle?: string;
-							specificationVersion?: string;
-							specificationVendor?: string;
-							implementationTitle?: string;
-							implementationVersion?: string;
-							implementationVendor?: string;
-							annotations?: Array<Record<string, SapConcurJsonValue>>;
-							declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-							sealed?: boolean;
-						}>;
-					};
-					name?: string;
-					unnamedModule?: {
-						layer?: Record<string, SapConcurJsonValue>;
-						name?: string;
-						descriptor?: {
-							open?: boolean;
-							automatic?: boolean;
-						};
-						named?: boolean;
-						annotations?: Array<Record<string, SapConcurJsonValue>>;
-						declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-						packages?: Array<string>;
-					};
-					defaultAssertionStatus?: boolean;
-					registeredAsParallelCapable?: boolean;
-					definedPackages?: Array<{
-						name?: string;
-						specificationTitle?: string;
-						specificationVersion?: string;
-						specificationVendor?: string;
-						implementationTitle?: string;
-						implementationVersion?: string;
-						implementationVendor?: string;
-						annotations?: Array<Record<string, SapConcurJsonValue>>;
-						declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-						sealed?: boolean;
-					}>;
-				};
-			};
-			characterEncoding?: string;
-			remoteAddr?: string;
-			remoteHost?: string;
-			locales?: Record<string, SapConcurJsonValue>;
-			localAddr?: string;
-			asyncStarted?: boolean;
-			asyncContext?: {
-				timeout?: number;
-				request?: {
-					contentLengthLong?: number;
-					contentType?: string;
-					localPort?: number;
-					localName?: string;
-					locale?: {
-						script?: string;
-						country?: string;
-						variant?: string;
-						extensionKeys?: Array<string>;
-						unicodeLocaleAttributes?: Array<string>;
-						unicodeLocaleKeys?: Array<string>;
-						iso3Language?: string;
-						iso3Country?: string;
-						displayLanguage?: string;
-						displayScript?: string;
-						displayCountry?: string;
-						displayVariant?: string;
-						displayName?: string;
-						language?: string;
-					};
-					contentLength?: number;
-					reader?: Record<string, SapConcurJsonValue>;
-					parameterNames?: Record<string, SapConcurJsonValue>;
-					serverName?: string;
-					attributeNames?: Record<string, SapConcurJsonValue>;
-					serverPort?: number;
-					parameterMap?: Record<string, Array<string>>;
-					asyncSupported?: boolean;
-					dispatcherType?:
-						| 'FORWARD'
-						| 'INCLUDE'
-						| 'REQUEST'
-						| 'ASYNC'
-						| 'ERROR';
-					remotePort?: number;
-					secure?: boolean;
-					servletContext?: {
-						majorVersion?: number;
-						minorVersion?: number;
-						sessionTimeout?: number;
-						attributeNames?: Record<string, SapConcurJsonValue>;
-						serverInfo?: string;
-						initParameterNames?: Record<string, SapConcurJsonValue>;
-						servletContextName?: string;
-						contextPath?: string;
-						servletNames?: Record<string, SapConcurJsonValue>;
-						effectiveMajorVersion?: number;
-						effectiveMinorVersion?: number;
-						servlets?: Record<string, SapConcurJsonValue>;
-						servletRegistrations?: Record<
-							string,
-							{
-								mappings?: Array<string>;
-								runAsRole?: string;
-								initParameters?: Record<string, string>;
-								name?: string;
-								className?: string;
-							}
-						>;
-						filterRegistrations?: Record<
-							string,
-							{
-								servletNameMappings?: Array<string>;
-								urlPatternMappings?: Array<string>;
-								initParameters?: Record<string, string>;
-								name?: string;
-								className?: string;
-							}
-						>;
-						sessionCookieConfig?: {
-							domain?: string;
-							secure?: boolean;
-							comment?: string;
-							path?: string;
-							maxAge?: number;
-							httpOnly?: boolean;
-							name?: string;
-						};
-						sessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-						defaultSessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-						effectiveSessionTrackingModes?: Array<'COOKIE' | 'URL' | 'SSL'>;
-						jspConfigDescriptor?: {
-							taglibs?: Array<{
-								taglibURI?: string;
-								taglibLocation?: string;
-							}>;
-							jspPropertyGroups?: Array<{
-								elIgnored?: string;
-								scriptingInvalid?: string;
-								pageEncoding?: string;
-								isXml?: string;
-								includePreludes?: Array<string>;
-								includeCodas?: Array<string>;
-								deferredSyntaxAllowedAsLiteral?: string;
-								trimDirectiveWhitespaces?: string;
-								errorOnUndeclaredNamespace?: string;
-								buffer?: string;
-								defaultContentType?: string;
-								urlPatterns?: Array<string>;
-							}>;
-						};
-						virtualServerName?: string;
-						requestCharacterEncoding?: string;
-						responseCharacterEncoding?: string;
-						classLoader?: {
-							parent?: {
-								name?: string;
-								unnamedModule?: {
-									layer?: Record<string, SapConcurJsonValue>;
-									name?: string;
-									descriptor?: {
-										open?: boolean;
-										automatic?: boolean;
-									};
-									named?: boolean;
-									annotations?: Array<Record<string, SapConcurJsonValue>>;
-									declaredAnnotations?: Array<
-										Record<string, SapConcurJsonValue>
-									>;
-									packages?: Array<string>;
-								};
-								defaultAssertionStatus?: boolean;
-								registeredAsParallelCapable?: boolean;
-								definedPackages?: Array<{
-									name?: string;
-									specificationTitle?: string;
-									specificationVersion?: string;
-									specificationVendor?: string;
-									implementationTitle?: string;
-									implementationVersion?: string;
-									implementationVendor?: string;
-									annotations?: Array<Record<string, SapConcurJsonValue>>;
-									declaredAnnotations?: Array<
-										Record<string, SapConcurJsonValue>
-									>;
-									sealed?: boolean;
-								}>;
-							};
-							name?: string;
-							unnamedModule?: {
-								layer?: Record<string, SapConcurJsonValue>;
-								name?: string;
-								descriptor?: {
-									open?: boolean;
-									automatic?: boolean;
-								};
-								named?: boolean;
-								annotations?: Array<Record<string, SapConcurJsonValue>>;
-								declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-								packages?: Array<string>;
-							};
-							defaultAssertionStatus?: boolean;
-							registeredAsParallelCapable?: boolean;
-							definedPackages?: Array<{
-								name?: string;
-								specificationTitle?: string;
-								specificationVersion?: string;
-								specificationVendor?: string;
-								implementationTitle?: string;
-								implementationVersion?: string;
-								implementationVendor?: string;
-								annotations?: Array<Record<string, SapConcurJsonValue>>;
-								declaredAnnotations?: Array<Record<string, SapConcurJsonValue>>;
-								sealed?: boolean;
-							}>;
-						};
-					};
-					characterEncoding?: string;
-					remoteAddr?: string;
-					remoteHost?: string;
-					locales?: Record<string, SapConcurJsonValue>;
-					localAddr?: string;
-					asyncStarted?: boolean;
-					scheme?: string;
-					protocol?: string;
-					inputStream?: {
-						ready?: boolean;
-						finished?: boolean;
-						readListener?: Record<string, SapConcurJsonValue>;
-					};
-				};
-				response?: {
-					locale?: {
-						script?: string;
-						country?: string;
-						variant?: string;
-						extensionKeys?: Array<string>;
-						unicodeLocaleAttributes?: Array<string>;
-						unicodeLocaleKeys?: Array<string>;
-						iso3Language?: string;
-						iso3Country?: string;
-						displayLanguage?: string;
-						displayScript?: string;
-						displayCountry?: string;
-						displayVariant?: string;
-						displayName?: string;
-						language?: string;
-					};
-					contentType?: string;
-					outputStream?: {
-						ready?: boolean;
-						writeListener?: Record<string, SapConcurJsonValue>;
-					};
-					contentLength?: number;
-					bufferSize?: number;
-					writer?: Record<string, SapConcurJsonValue>;
-					contentLengthLong?: number;
-					committed?: boolean;
-					characterEncoding?: string;
-				};
-			};
-			scheme?: string;
-			protocol?: string;
-			inputStream?: {
-				ready?: boolean;
-				finished?: boolean;
-				readListener?: Record<string, SapConcurJsonValue>;
-			};
-		};
+		}>;
 	};
 	'invoicePayments.getExtractedInvoiceList': {
 		/** page */
@@ -4336,21 +3223,14 @@ export type SapConcurOperationInputs = {
 		comment?: string | null;
 		/** The details from the customData fields. These fields may not have data, depending on the configuration. */
 		customData?: Array<{
-			id?: string;
+			id: string;
 			value?: string;
-			code?: string;
-			listItemId?: string;
+			isValid?: boolean;
 		}> | null;
 		/** The expense report name input by the user. */
 		name?: string | null;
 		/** Whether paper receipts have been received for the report. */
 		isPaperReceiptsReceived?: boolean | null;
-		/** The unique identifier of the custom field. Examples: custom1, orgUnit1 */
-		id: string | null;
-		/** Whether the value returned is valid or not. This value is returned for custom fields of all data types and is specifically evaluated for list items to represent the current status. Default: true */
-		isValid?: boolean | null;
-		/** The value of the custom field. This field can have values for all the supported data types such as text, integer, boolean and listItemId. Maximum length: 48 characters */
-		value?: string | null;
 	};
 	'travelRequests.create': {
 		/** The unique identifier of the Request owner for whom the Request will be created */
@@ -5298,7 +4178,7 @@ type SapConcurDocumentedOutputs = {
 		invoiceId?: string | null;
 		governmentInvoiceId?: string | null;
 	};
-	'expenses.listForReport': {
+	'expenses.listForReport': Array<{
 		expenseId?: string | null;
 		approverAdjustedAmount?: {
 			value?: number | null;
@@ -5371,8 +4251,8 @@ type SapConcurDocumentedOutputs = {
 			method?: string | null;
 			isTemplated?: boolean | null;
 		}> | null;
-	};
-	'expenses.listItemizations': {
+	}>;
+	'expenses.listItemizations': Array<{
 		expenseId?: string | null;
 		approverAdjustedAmount?: {
 			value?: number | null;
@@ -5445,7 +4325,7 @@ type SapConcurDocumentedOutputs = {
 			method?: string | null;
 			isTemplated?: boolean | null;
 		}> | null;
-	};
+	}>;
 	'financialTransactions.acknowledge':
 		| Array<SapConcurFinancialIntegrationServiceAcknowledgeResponseItem>
 		| SapConcurFinancialIntegrationServiceExceptionJsonInfo;
@@ -5516,7 +4396,61 @@ type SapConcurDocumentedOutputs = {
 		reportNumber?: string | null;
 		approvalStatus?: string | null;
 	};
-	'reports.getFormFields': Record<string, SapConcurJsonValue>;
+	'reports.getFormFields':
+		| Array<{
+				parentFieldId?: string | null;
+				controlType?: string | null;
+				dataType?: string | null;
+				fieldAccess?: string | null;
+				fieldId?: string | null;
+				formFieldId?: string | null;
+				fieldName?: string | null;
+				fieldSequence?: number | null;
+				hasLineSeparator?: boolean | null;
+				isCopyDownSource?: boolean | null;
+				listId?: string | null;
+				listLevel?: number | null;
+				isExternalList?: boolean | null;
+				maximumLength?: number | null;
+				isRequired?: boolean | null;
+				tooltip?: string | null;
+				validationExpression?: string | null;
+				validationMessage?: string | null;
+				itemizationCopyDownAction?: string | null;
+				requiredForAutoSave?: boolean | null;
+				referenceLink?: string | null;
+				defaultValue?: Record<string, SapConcurJsonValue> | null;
+				targetFieldSettings?: Array<Record<string, SapConcurJsonValue>> | null;
+		  }>
+		| {
+				formFields?: Array<{
+					parentFieldId?: string | null;
+					controlType?: string | null;
+					dataType?: string | null;
+					fieldAccess?: string | null;
+					fieldId?: string | null;
+					formFieldId?: string | null;
+					fieldName?: string | null;
+					fieldSequence?: number | null;
+					hasLineSeparator?: boolean | null;
+					isCopyDownSource?: boolean | null;
+					listId?: string | null;
+					listLevel?: number | null;
+					isExternalList?: boolean | null;
+					maximumLength?: number | null;
+					isRequired?: boolean | null;
+					tooltip?: string | null;
+					validationExpression?: string | null;
+					validationMessage?: string | null;
+					itemizationCopyDownAction?: string | null;
+					requiredForAutoSave?: boolean | null;
+					referenceLink?: string | null;
+					defaultValue?: Record<string, SapConcurJsonValue> | null;
+					targetFieldSettings?: Array<
+						Record<string, SapConcurJsonValue>
+					> | null;
+				}> | null;
+		  };
 	'reports.update': {
 		/** SapConcur accepted the call; it answered with no body. */
 		success: true;

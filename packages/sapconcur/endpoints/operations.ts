@@ -261,11 +261,14 @@ export function createSapConcurOperation<Id extends SapConcurOperationId>(
 			...(sanitized === undefined ? {} : { body: sanitized }),
 			...(location ? { location } : {}),
 		};
-		if (received === undefined || operation.response === 'empty' || location) {
+		if (received === undefined || operation.response === 'empty') {
 			return completed as SapConcurOperationOutputs[Id];
 		}
 		const parsed = getSapConcurOutputSchema(id).safeParse(sanitized);
-		if (parsed.success) return parsed.data as SapConcurOperationOutputs[Id];
+		if (parsed.success)
+			return (
+				location ? { ...completed, body: parsed.data } : parsed.data
+			) as SapConcurOperationOutputs[Id];
 		if (operation.method !== 'GET')
 			return completed as SapConcurOperationOutputs[Id];
 		throw new Error(

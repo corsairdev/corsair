@@ -7,7 +7,7 @@ description: "Read SAP Concur expense reports, travel requests and reimbursement
 category: finance
 recommendedAuth: oauth_2
 overviewNote: |
-  Connect a local OAuth 2.0 application and use the geolocation issued with the token. Company and user grants have different scopes. Workflow approvals, cash advances and payment updates require approval.
+  Connect a local OAuth 2.0 application and use the geolocation issued with the token. Company and user grants have different scopes. Configure a permission policy that requires approval for destructive calls, including workflow approvals, cash advances and payment updates.
   After OAuth authorization, store the returned geolocation on the connected account or set the geolocation option for the default account. The self-hosted refresh flow retains changes to the geolocation and refresh token. Use only the scopes assigned to your SAP Concur application.
 examples:
   read:
@@ -62,13 +62,13 @@ apiExamples:
   expenses.listItemizations:
     args: {"userID": "32C2FCC3-B2E8-4907-9672-5B3F49B1C643", "contextType": "TRAVELER", "reportId": "764428DD6A664AF0BFCB", "expenseId": "32C2FCC3-B2E8-4907-9672-5B3F49B1C643"}
   financialTransactions.acknowledge:
-    args: {"docType": "expense", "acknowledgeRequest": {"ids": ["32C2FCC3-B2E8-4907-9672-5B3F49B1C643"], "systemId": "example"}, "ids": ["32C2FCC3-B2E8-4907-9672-5B3F49B1C643"], "systemId": "example"}
+    args: {"docType": "expense", "ids": ["32C2FCC3-B2E8-4907-9672-5B3F49B1C643"], "systemId": "example"}
   financialTransactions.getTransactionDocs:
     args: {"docType": "expense"}
   financialTransactions.postErpPaymentConfirmations:
-    args: {"docType": "expense"}
+    args: {"docType": "expense", "systemId": "test-erp", "processingConfirmation": [{"docId": "example-document", "processingStatusCode": "CP"}]}
   financialTransactions.postErpPostingConfirmations:
-    args: {"docType": "expense"}
+    args: {"docType": "expense", "systemId": "test-erp", "postingConfirmations": [{"docId": "example-document", "overallPostingStatusCode": "success", "systemMessages": []}]}
   invoicePayments.getExtractedInvoiceList:
     args: {}
   invoicePayments.getPaidInvoiceList:
@@ -114,7 +114,7 @@ apiExamples:
   reports.update:
     args: {"userID": "32C2FCC3-B2E8-4907-9672-5B3F49B1C643", "contextType": "TRAVELER", "reportId": "764428DD6A664AF0BFCB", "reportSource": "example"}
   reports.updateSubmitted:
-    args: {"reportId": "764428DD6A664AF0BFCB", "id": "32C2FCC3-B2E8-4907-9672-5B3F49B1C643"}
+    args: {"reportId": "764428DD6A664AF0BFCB", "customData": [{"id": "custom09", "value": "Operations"}]}
   travelRequests.create:
     args: {}
   travelRequests.createAgencyProposal:

@@ -6,7 +6,9 @@ beforeEach(() => {
 	unexpectedFetch = undefined;
 	if (
 		basename(expect.getState().testPath) === 'api.test.ts' &&
-		process.env.SAPCONCUR_API_KEY
+		process.env.SAPCONCUR_ACCESS_TOKEN &&
+		process.env.SAPCONCUR_REPORT_ID &&
+		process.env.SAPCONCUR_USER_ID
 	) {
 		return;
 	}
