@@ -3,8 +3,11 @@ const credential =
 const credentialUrl =
 	/[?&](?:token|key|password|sso|sig|signature|secret|code|x-amz-[\w-]+)=/i;
 
-export function maskEmarsysOutput(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(maskEmarsysOutput);
+// Provider output is untrusted JSON until credential fields have been removed.
+export function maskEmarsysOutput(value: unknown, depth = 0): unknown {
+	if (depth > 64) return '[REDACTED]';
+	if (Array.isArray(value))
+		return value.map((item) => maskEmarsysOutput(item, depth + 1));
 	if (typeof value === 'string' && credentialUrl.test(value))
 		return '[REDACTED]';
 	if (typeof value !== 'object' || value === null) return value;
@@ -13,7 +16,7 @@ export function maskEmarsysOutput(value: unknown): unknown {
 			const normalized = field.replace(/([a-z0-9])([A-Z])/g, '$1_$2');
 			return credential.test(normalized)
 				? []
-				: [[field, maskEmarsysOutput(item)]];
+				: [[field, maskEmarsysOutput(item, depth + 1)]];
 		}),
 	);
 }

@@ -367,3 +367,20 @@ it('sends a single event or a batch containing an attachment', async () => {
 		mock.mock.calls.slice(1).map(([, init]) => JSON.parse(String(init?.body))),
 	).toEqual([single, batch]);
 });
+
+it('retains the status of deeply nested provider errors without unbounded recursion', async () => {
+	const corsair = createCorsair({ plugins: [emarsys(options)] });
+	const deepError = '{"payload":'.repeat(10_000) + 'null' + '}'.repeat(10_000);
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(token())
+		.mockResolvedValueOnce(
+			new Response(deepError, {
+				status: 400,
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
+	await expect(
+		corsair.emarsys.api.programs.listPrograms({}),
+	).rejects.toMatchObject({ status: 400 });
+});
