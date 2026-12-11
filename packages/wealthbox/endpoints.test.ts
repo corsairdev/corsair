@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { wealthboxEndpointsNested } from './endpoints/catalog';
 import { getWealthboxOutputSchema } from './endpoints/openapi-schema';
 import type { WealthboxContext } from './index';
@@ -155,14 +156,57 @@ it('masks government and bank identifiers from contacts', async () => {
 			first_name: 'Kevin',
 			passport_number: 'unit-id',
 			drivers_license: { number: 'unit-license' },
-			custom_fields: [{ name: 'Social Security Number', value: 'unit-tax' }],
+			custom_fields: [
+				{ name: 'Social Security Number', value: 'unit-tax' },
+				{ label: 'SSN', value: 'unit-ssn' },
+			],
 			accounts: [{ bank_account_number: 'unit-bank', name: 'Savings' }],
 		}),
 	);
 	await expect(endpoint('contacts.get')(ctx, { id: 1 })).resolves.toEqual({
 		id: 1,
 		first_name: 'Kevin',
-		custom_fields: [{ name: 'Social Security Number' }],
+		custom_fields: [{ name: 'Social Security Number' }, { label: 'SSN' }],
 		accounts: [{ name: 'Savings' }],
 	});
+});
+
+it('retries an OAuth read with a refreshed bearer credential after a 401', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'wealthbox', 'harbor');
+		const corsair = createCorsair({
+			plugins: [wealthbox({ authType: 'oauth_2' })],
+			database: db.db,
+			kek: Buffer.alloc(32, 31).toString('base64'),
+			multiTenancy: true,
+		});
+		const app = corsair.keys.wealthbox;
+		const connected = corsair.withTenant('harbor').wealthbox;
+		await app.issue_new_dek();
+		await app.set_client_id('unit-client');
+		await app.set_client_secret('unit-secret');
+		await connected.keys.issue_new_dek();
+		await connected.keys.set_access_token('unit-old');
+		await connected.keys.set_refresh_token('unit-refresh');
+		await connected.keys.set_expires_at(
+			String(Math.floor(Date.now() / 1000) + 3600),
+		);
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(reply({ message: 'Expired token' }, 401))
+			.mockResolvedValueOnce(
+				reply({ access_token: 'unit-new', expires_in: 3600 }),
+			)
+			.mockResolvedValueOnce(reply({ id: 1 }));
+		await expect(connected.api.profile.get({})).resolves.toMatchObject({
+			id: 1,
+		});
+		expect(mock).toHaveBeenCalledTimes(3);
+		expect(
+			new Headers(mock.mock.calls[2]?.[1]?.headers).get('authorization'),
+		).toBe('Bearer unit-new');
+	} finally {
+		db.cleanup();
+	}
 });

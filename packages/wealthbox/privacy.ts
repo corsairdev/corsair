@@ -6,13 +6,15 @@ const signedLink =
 /** Secrets can appear inside a custom field, a nested record or webhook data. */
 export function maskWealthboxOutput(value: unknown): unknown {
 	if (typeof value === 'string')
-		return signedLink.test(value) ? '[REDACTED]' : value;
+		return value.replace(/https?:\/\/[^\s<>"']+/gi, (url) =>
+			signedLink.test(url) ? '[REDACTED]' : url,
+		);
 	if (Array.isArray(value)) return value.map(maskWealthboxOutput);
 	if (value === null || typeof value !== 'object') return value;
 	const record = Object.fromEntries(Object.entries(value));
 	const label = String(record.name ?? record.label ?? '');
 	if (
-		/(?:social security|passport|driver.{0,3}license|green card|tax id|bank account|routing number|password|api key)/i.test(
+		/(?:\bssn\b|social security|passport|driver.{0,3}license|green card|tax id|bank account|routing number|password|api key)/i.test(
 			label,
 		) &&
 		Object.hasOwn(record, 'value')

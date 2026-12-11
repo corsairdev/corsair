@@ -145,9 +145,17 @@ export function wealthbox<const T extends WealthboxPluginOptions>(
 					plugin: 'wealthbox',
 					tokenUrl: 'https://app.crmworkspace.com/oauth/token',
 				});
+				const refreshable = ctx as WealthboxKeyBuilderContext & {
+					_refreshAuth?: () => Promise<string>;
+				};
+				const refresh = refreshable._refreshAuth;
+				if (refresh) {
+					refreshable._refreshAuth = async () =>
+						JSON.stringify({ token: await refresh(), oauth: true });
+				}
 				return JSON.stringify({ token, oauth: true });
 			}
-			if (ctx.tenantId === 'default' && options.key)
+			if ((ctx.tenantId ?? 'default') === 'default' && !ctx.keys && options.key)
 				return JSON.stringify({ token: options.key, oauth: false });
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
