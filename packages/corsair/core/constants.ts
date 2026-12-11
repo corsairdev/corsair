@@ -708,6 +708,7 @@ export const BaseProviders = [
 	'microsoftfabric',
 	'microsoftintune',
 	'microsoftplanner',
+	'microsoftpurview',
 	'microsoftsentinel',
 	'microsofttodo',
 	'millionverifier',
@@ -1956,6 +1957,7 @@ export const ProviderDisplayNames = {
 	microsoftfabric: 'Microsoft Fabric',
 	microsoftintune: 'Microsoft Intune',
 	microsoftplanner: 'Microsoft Planner',
+	microsoftpurview: 'Microsoft Purview',
 	microsoftsentinel: 'Microsoft Sentinel',
 	microsofttodo: 'Microsoft To Do',
 	millionverifier: 'MillionVerifier',
@@ -3211,6 +3213,7 @@ export type AllProviders =
 	| 'microsoftfabric'
 	| 'microsoftintune'
 	| 'microsoftplanner'
+	| 'microsoftpurview'
 	| 'microsoftsentinel'
 	| 'microsofttodo'
 	| 'millionverifier'
