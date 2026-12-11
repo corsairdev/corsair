@@ -772,7 +772,7 @@ export type SapConcurPurchaseRequestlineItemInput = {
 	/** The type of receipt. If not supplied, the API will use the purchaseType to set this field to NONE for SERVICES, or QUANTITY_RECEIPT for GOODS. If you are using SAP Concur Receiving and need to enter Goods Receipts against the resulting PO lines use QUANTITY_RECEIPT. Supported values:… */
 	receiptType?: string;
 	/** The date by which the purchase order must be fulfilled in format YYYY-MM-DD. Example: 2018-03-23. */
-	neededByDate?: SapConcurJsonValue;
+	neededByDate?: string;
 	/** Unit of Measure (UOM) code for the purchase request item. Accepted values are the UOM Codes set up in the Unit of Measure configuration in Concur Invoice. If not supplied, the API will default a UOM based on the defaults for goods and services. */
 	uoMCode?: string;
 	/** The total shipping cost for the item. */
@@ -781,8 +781,8 @@ export type SapConcurPurchaseRequestlineItemInput = {
 	tax?: string;
 	/** An Id value that helps to identify the line item. This could be a value such as the vendor’s part number or the manufacturer number. */
 	supplierPartId?: string;
-	/** A URL related to the item. You can have multiple URLs per item, enclosed in quotes and comma separated. */
-	url?: string;
+	/** URLs related to the line item. */
+	url?: Array<string>;
 	/** Notes related to the item that display on the transmitted purchase order PDF to the vendor. */
 	notesToVendor?: string;
 	/** Internal comments related to this record. */
@@ -2957,12 +2957,6 @@ export type SapConcurOperationInputs = {
 		concurCorrelationid?: string;
 		/** A description of the purchase request. */
 		description?: string;
-		/** The employee that is requesting the items. This is the UUID of the employee. Either UserId or UserEmail or UserLoginId is required to identify the employee. */
-		userId: string;
-		/** The employee that is requesting the items. This is the employee’s email. Either UserId or UserEmail or UserLoginId is required to identify the employee. */
-		userEmail: string;
-		/** The employee that is requesting the items. This is the employee’s Login Id. Either UserId or UserEmail or UserLoginId is required to identify the employee. */
-		userLoginId: string;
 		/** The external identifier of the policy that should be associated with the purchase request. If not supplied, the API will use the default policy set up for the user group assigned to the requesting employee. This is the External Id from the Invoice Policy configuration. Clients will need to get… */
 		policyExternalId?: string;
 		/** The 3-letter ISO 4217 currency code of the currency that is associated with the purchase request. This code will be used for all items on this request. Example: USD. */
@@ -3024,15 +3018,19 @@ export type SapConcurOperationInputs = {
 		/** The billing address of the Purchase Request to be used for invoicing. The accepted value is the address code from the BillTo record. If not supplied the API will use the policy’s default BillTo address. */
 		billToAddressCode?: string;
 		/** Requested items or services related to this Purchase Request. */
-		lineItems: SapConcurPurchaseRequestlineItemInput;
-	};
+		lineItems: Array<SapConcurPurchaseRequestlineItemInput>;
+	} & (
+		| { userId: string; userEmail?: never; userLoginId?: never }
+		| { userId?: never; userEmail: string; userLoginId?: never }
+		| { userId?: never; userEmail?: never; userLoginId: string }
+	);
 	'purchaseRequests.get': {
 		/** Concur specific custom header used for technical support in the form of a RFC 4122 A Universally Unique IDentifier (UUID) URN Namespace. */
 		concurCorrelationid?: string;
 		/** The identifier for the purchase request. */
 		id: string;
 		/** Specifies mode for Get Purchase Request Details. Supported value: COMPACT. */
-		mode: string;
+		mode: 'COMPACT';
 	};
 	'quickExpenses.create': {
 		/** A SAP Concur specific custom header used for technical support. */

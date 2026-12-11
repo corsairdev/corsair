@@ -416,7 +416,7 @@ export const sapconcurEndpointMeta = {
 	'purchaseRequests.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a Purchase Request based on provided header and line item details. If the request is valid it creates a purchase request and returns back a unique identifier to get the purchase request details.',
+			'Creates a purchase request from header details and line items. Identify the employee with one of userId, userEmail or userLoginId. Returns the new purchase request ID.',
 	},
 	'purchaseRequests.get': {
 		riskLevel: 'read',

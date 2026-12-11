@@ -38,6 +38,58 @@ it('encodes the report context and sends the locale and OAuth token', async () =
 	expect(headers.get('Accept-Language')).toBe('en-US');
 });
 
+it('sends COMPACT mode when retrieving a purchase request', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response({ purchaseRequestId: userID }));
+	const c = createCorsair({
+		plugins: [sapconcur({ key: token, geolocation: origin })],
+	});
+	await expect(
+		c.sapconcur.api.purchaseRequests.get({ id: userID, mode: 'COMPACT' }),
+	).resolves.toMatchObject({ purchaseRequestId: userID });
+	const [url, init] = fetch.mock.calls[0] ?? [];
+	expect(String(url)).toBe(
+		`${origin}/purchaserequest/v4/purchaserequests/${userID}?mode=COMPACT`,
+	);
+	expect(init?.method).toBe('GET');
+});
+
+it.each([
+	{ userId: userID },
+	{ userEmail: 'buyer@example.test' },
+	{ userLoginId: 'buyer-login' },
+])(
+	'creates a purchase request with one employee identifier and line item arrays',
+	async (employee) => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response({ id: userID }, 202));
+		const c = createCorsair({
+			plugins: [sapconcur({ key: token, geolocation: origin })],
+		});
+		const lineItems = [
+			{
+				purchaseType: 'GOODS',
+				vendorCode: 'VEN1',
+				vendorAddressCode: 'ADDR1',
+				description: 'Office supplies',
+				quantity: '1',
+				unitPrice: '12.50',
+				url: ['https://example.test/item'],
+			},
+		];
+		const input = { ...employee, currencyCode: 'USD', lineItems };
+		await expect(
+			c.sapconcur.api.purchaseRequests.create(input),
+		).resolves.toMatchObject({ id: userID });
+		const [url, init] = fetch.mock.calls[0] ?? [];
+		expect(String(url)).toBe(`${origin}/purchaserequest/v4/purchaserequests`);
+		expect(init?.method).toBe('POST');
+		expect(JSON.parse(String(init?.body))).toEqual(input);
+	},
+);
+
 it('prefers stored OAuth credentials and geolocation field by field with a database', async () => {
 	const env = createTestDatabase();
 	try {

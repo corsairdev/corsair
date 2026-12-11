@@ -12,24 +12,22 @@ Part of the [SAP Concur API reference](/plugins/sapconcur/api), which lists ever
 
 `purchaseRequests.create`
 
-Create a Purchase Request based on provided header and line item details. If the request is valid it creates a purchase request and returns back a unique identifier to get the purchase request details.
+Creates a purchase request from header details and line items. Identify the employee with one of userId, userEmail or userLoginId. Returns the new purchase request ID.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.sapconcur.api.purchaseRequests.create({
 	userId: '32C2FCC3-B2E8-4907-9672-5B3F49B1C643',
-	userEmail: 'ada@example.com',
-	userLoginId: 'example',
 	currencyCode: 'USD',
-	lineItems: {
-		purchaseType: 'example',
-		vendorCode: 'example',
-		vendorAddressCode: 'example',
-		description: 'example',
+	lineItems: [{
+		purchaseType: 'GOODS',
+		vendorCode: 'VEN1',
+		vendorAddressCode: 'ADDR1',
+		description: 'Office supplies',
 		quantity: '1',
 		unitPrice: '12.50',
-	},
+	}],
 });
 ```
 
@@ -39,9 +37,9 @@ await corsair.sapconcur.api.purchaseRequests.create({
 |------|------|----------|-------------|
 | `concurCorrelationid` | `string` | No | Concur specific custom header used for technical support in the form of a RFC 4122 A Universally Unique IDentifier (UUID) URN Namespace. |
 | `description` | `string` | No | A description of the purchase request. |
-| `userId` | `string` | Yes | The employee that is requesting the items. This is the UUID of the employee. Either UserId or UserEmail or UserLoginId is required to identify the employee. |
-| `userEmail` | `string` | Yes | The employee that is requesting the items. This is the employee’s email. Either UserId or UserEmail or UserLoginId is required to identify the employee. |
-| `userLoginId` | `string` | Yes | The employee that is requesting the items. This is the employee’s Login Id. Either UserId or UserEmail or UserLoginId is required to identify the employee. |
+| `userId` | `string` | No | The employee that is requesting the items. This is the UUID of the employee. Either UserId or UserEmail or UserLoginId is required to identify the employee. |
+| `userEmail` | `string` | No | The employee that is requesting the items. This is the employee’s email. Either UserId or UserEmail or UserLoginId is required to identify the employee. |
+| `userLoginId` | `string` | No | The employee that is requesting the items. This is the employee’s Login Id. Either UserId or UserEmail or UserLoginId is required to identify the employee. |
 | `policyExternalId` | `string` | No | The external identifier of the policy that should be associated with the purchase request. If not supplied, the API will use the default policy set up for the user group assigned to the requesting employee. This is the External Id from the Invoice Policy configuration. Clients will need to get these Ids from their SAP Concur contact if they need to assign policies other than the group default. |
 | `currencyCode` | `string` | Yes | The 3-letter ISO 4217 currency code of the currency that is associated with the purchase request. This code will be used for all items on this request. Example: USD. |
 | `notesToSupplier` | `string` | No | Notes to print on the transmitted purchase order PDF sent to the supplier. |
@@ -72,7 +70,7 @@ await corsair.sapconcur.api.purchaseRequests.create({
 | `custom24` | `string` | No | A value that can be applied to a custom field 24 that is part of the purchase request header form. |
 | `shipToAddressCode` | `string` | No | The shipping address of the Purchase Request. The accepted value is the address code from ShipTo record. If not supplied, the API will use the requesting user’s default shipping address. |
 | `billToAddressCode` | `string` | No | The billing address of the Purchase Request to be used for invoicing. The accepted value is the address code from the BillTo record. If not supplied the API will use the policy’s default BillTo address. |
-| `lineItems` | `object` | Yes | — |
+| `lineItems` | `object[]` | Yes | Requested items or services related to this Purchase Request. |
 
 <AccordionGroup>
 <Accordion title="lineItems full type">
@@ -87,12 +85,12 @@ await corsair.sapconcur.api.purchaseRequests.create({
   unitPrice: string,
   expenseType?: string,
   receiptType?: string,
-  neededByDate?: any,
+  neededByDate?: string,
   uoMCode?: string,
   shipping?: string,
   tax?: string,
   supplierPartId?: string,
-  url?: string,
+  url?: string[],
   notesToVendor?: string,
   comments?: string,
   custom1?: string,
@@ -115,7 +113,7 @@ await corsair.sapconcur.api.purchaseRequests.create({
   custom18?: string,
   custom19?: string,
   custom20?: string
-}
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -162,7 +160,7 @@ await corsair.sapconcur.api.purchaseRequests.get({ id: '32C2FCC3-B2E8-4907-9672-
 |------|------|----------|-------------|
 | `concurCorrelationid` | `string` | No | Concur specific custom header used for technical support in the form of a RFC 4122 A Universally Unique IDentifier (UUID) URN Namespace. |
 | `id` | `string` | Yes | The identifier for the purchase request. |
-| `mode` | `string` | Yes | Specifies mode for Get Purchase Request Details. Supported value: COMPACT. |
+| `mode` | `COMPACT` | Yes | Specifies mode for Get Purchase Request Details. Supported value: COMPACT. |
 
 
 

@@ -406,21 +406,23 @@ function schemaFromOpenApi(
 			) {
 				objectSchema = z.strictObject(shape);
 			}
-			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
-			// of those fields must be set.
-			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];
+			// A required-only union on a request requires one matching field set.
+			const alternatives = strict
+				? requiredAlternatives(value.oneOf ?? value.anyOf)
+				: [];
+			const exactlyOne = Array.isArray(value.oneOf);
 			if (alternatives.length > 0) {
 				objectSchema = objectSchema.superRefine((input, ctx) => {
 					const given = input as Record<string, unknown>;
-					const met = alternatives.some((names) =>
+					const matches = alternatives.filter((names) =>
 						names.every(
 							(name) => given[name] !== undefined && given[name] !== null,
 						),
 					);
-					if (!met) {
+					if (matches.length === 0 || (exactlyOne && matches.length !== 1)) {
 						ctx.addIssue({
 							code: 'custom',
-							message: `SapConcur needs at least one of: ${alternatives
+							message: `SapConcur needs ${exactlyOne ? 'exactly one' : 'at least one'} of: ${alternatives
 								.map((names) => names.join(' + '))
 								.join(', ')}`,
 						});

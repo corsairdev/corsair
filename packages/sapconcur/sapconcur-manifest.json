@@ -2523,16 +2523,17 @@
             "description": "The billing address of the Purchase Request to be used for invoicing. The accepted value is the address code from the BillTo record. If not supplied the API will use the policy’s default BillTo address."
           },
           "lineItems": {
-            "$ref": "PurchaseRequestlineItem",
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "PurchaseRequestlineItem" },
             "description": "Requested items or services related to this Purchase Request."
           }
         },
-        "required": [
-          "userId",
-          "userEmail",
-          "userLoginId",
-          "currencyCode",
-          "lineItems"
+        "required": ["currencyCode", "lineItems"],
+        "oneOf": [
+          { "required": ["userId"] },
+          { "required": ["userEmail"] },
+          { "required": ["userLoginId"] }
         ]
       },
       "output": {
@@ -2564,8 +2565,9 @@
           },
           "mode": {
             "type": "string",
+            "enum": ["COMPACT"],
             "description": "Specifies mode for Get Purchase Request Details. Supported value: COMPACT.",
-            "x-corsair-in": "parameter"
+            "x-corsair-in": "query"
           }
         },
         "required": ["id", "mode"]
@@ -9672,7 +9674,8 @@
           "description": "The type of receipt. If not supplied, the API will use the purchaseType to set this field to NONE for SERVICES, or QUANTITY_RECEIPT for GOODS. If you are using SAP Concur Receiving and need to enter Goods Receipts against the resulting PO lines use QUANTITY_RECEIPT. Supported values: QUANTITY_RECEIPT, NONE."
         },
         "neededByDate": {
-          "type": "date",
+          "type": "string",
+          "format": "date",
           "description": "The date by which the purchase order must be fulfilled in format YYYY-MM-DD. Example: 2018-03-23."
         },
         "uoMCode": {
@@ -9692,8 +9695,9 @@
           "description": "An Id value that helps to identify the line item. This could be a value such as the vendor’s part number or the manufacturer number."
         },
         "url": {
-          "type": "string",
-          "description": "A URL related to the item. You can have multiple URLs per item, enclosed in quotes and comma separated."
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "URLs related to the line item."
         },
         "notesToVendor": {
           "type": "string",
