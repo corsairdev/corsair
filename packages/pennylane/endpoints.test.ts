@@ -248,3 +248,28 @@ describe('errors', () => {
 		);
 	});
 });
+
+it.each([123456789, '123456789'])(
+	'masks numeric and string echoes of registration filter %j',
+	async (value) => {
+		reply(422, {
+			message: 'Invalid registration number',
+			diagnostic: {
+				registration: 123456789,
+				displayedRegistration: '123456789',
+				row: 17,
+			},
+		});
+		const error = await endpointFor('customers.list')(ctx(), {
+			filter: JSON.stringify([{ field: 'reg_no', operator: 'eq', value }]),
+		}).catch((reason: unknown) => reason);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).body).toMatchObject({
+			diagnostic: {
+				registration: '[REDACTED]',
+				displayedRegistration: '[REDACTED]',
+				row: 17,
+			},
+		});
+	},
+);

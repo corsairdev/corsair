@@ -491,7 +491,7 @@ const WHOLE_WORD_BELOW = 6;
 const SECRET_KEY =
 	/(?:^|_)(?:password|secret|token|credential|otp|pin|phone|email|address|name|first_?name|last_?name|display_?name|company_?name|iban|bic|account_no|sort_code|id|idempotency_key)(?:_|$)/i;
 
-type SentString = { text: string; wholeWord: boolean };
+type SentString = { text: string; wholeWord: boolean; privateNumber?: boolean };
 
 type WireSchema = Record<string, unknown>;
 
@@ -518,7 +518,7 @@ function schemaVariants(schema: unknown, depth = 0): WireSchema[] {
 }
 
 function sentStrings(request: ApiError['request']): SentString[] {
-	const found = new Map<string, boolean>();
+	const found = new Map<string, SentString>();
 	const operation = pennylaneOperations.find(
 		(item) => item.method === request.method && item.path === request.url,
 	);
@@ -532,13 +532,15 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		]),
 	);
 	const add = (text: string, secret: boolean, wholeWord = false) => {
-		if (
-			text.length >= (secret ? 1 : 3) &&
-			/[\p{L}\p{N}]/u.test(text) &&
-			!found.has(text)
-		) {
-			found.set(text, wholeWord || text.length < WHOLE_WORD_BELOW);
-		}
+		if (text.length < (secret ? 1 : 3) || !/[\p{L}\p{N}]/u.test(text)) return;
+		const previous = found.get(text);
+		found.set(text, {
+			text,
+			wholeWord:
+				previous?.wholeWord ?? (wholeWord || text.length < WHOLE_WORD_BELOW),
+			privateNumber:
+				previous?.privateNumber === true || (secret && /^\d+$/.test(text)),
+		});
 	};
 
 	const visit = (
@@ -622,7 +624,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 	}
 	visit(request.path, root, 0, false);
-	return [...found].map(([text, wholeWord]) => ({ text, wholeWord }));
+	return [...found.values()];
 }
 
 function escapeRegExp(text: string): string {
@@ -650,6 +652,11 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		}
 		return text;
 	}
+	if (
+		typeof value === 'number' &&
+		sent.some((item) => item.privateNumber && item.text === String(value))
+	)
+		return REDACTED;
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
