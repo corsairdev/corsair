@@ -89,17 +89,24 @@ function countTasks(value: unknown): number {
 	return 1 + ('tasks' in value ? countTasks(value.tasks) : 0);
 }
 
+function hasTaskBody(id: string): boolean {
+	return (
+		/^tasks\.(?:create|update)/.test(id) &&
+		!id.startsWith('tasks.updateTimelog')
+	);
+}
+
 const taskPropertyNames = new Set([
 	'__proto__',
 	'constructor',
 	'prototype',
-	...[
-		quireDefinitions.CreateTaskBody?.properties,
-		quireDefinitions.BulkUpdateTaskItem?.properties,
-		...quireOperations
-			.filter((operation) => operation.id.startsWith('tasks.'))
-			.map((operation) => operation.input.properties),
-	].flatMap((properties) => Object.keys(properties ?? {})),
+	...Object.keys(quireDefinitions.CreateTaskBody?.properties ?? {}),
+	...Object.keys(quireDefinitions.BulkUpdateTaskItem?.properties ?? {}),
+	...quireOperations
+		.filter(({ id }) => hasTaskBody(id))
+		.flatMap(({ id }) => quireInputFields(id))
+		.filter((field) => field.in === 'body')
+		.map((field) => field.wire),
 ]);
 
 /** Flatten validated custom values into each task record using Quire's field names. */
@@ -194,10 +201,7 @@ export function createQuireOperation<Id extends QuireOperationId>(
 		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
-			if (
-				/^tasks\.(?:create|update)/.test(id) &&
-				!id.startsWith('tasks.updateTimelog')
-			) {
+			if (hasTaskBody(id)) {
 				request.body = taskBodyWithCustomFields(request.body);
 			}
 			if (

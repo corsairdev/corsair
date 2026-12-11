@@ -139,19 +139,34 @@ it('adds a task and its nested task and redirects no credentials', async () => {
 		createQuireOperation('tasks.create')(ctx, {
 			oid,
 			name: 'Brand new start',
-			customFields: { Priority: 3 },
+			return: 'full',
+			customFields: { Priority: 3, limit: 5, return: 'internal' },
 			tasks: [{ name: 'Plan the rollout', customFields: { Approved: false } }],
 		}),
 	).resolves.toEqual(task);
 	const { url, init, headers } = sent(mock);
-	expect(url.href).toBe(`https://quire.io/api/task/${oid}`);
+	expect(url.href).toBe(`https://quire.io/api/task/${oid}?return=full`);
 	expect(init?.method).toBe('POST');
 	expect(headers.get('content-type')).toBe('application/json');
 	expect(JSON.parse(String(init?.body))).toEqual({
 		name: 'Brand new start',
 		Priority: 3,
+		limit: 5,
+		return: 'internal',
 		tasks: [{ name: 'Plan the rollout', Approved: false }],
 	});
+});
+
+it('rejects a custom field that would overwrite a built-in task body field', async () => {
+	const mock = queue();
+	await expect(
+		createQuireOperation('tasks.create')(ctx, {
+			oid,
+			name: 'Keep this name',
+			customFields: { name: 'Overwrite this name' },
+		}),
+	).rejects.toThrow('Quire custom field names cannot replace task properties');
+	expect(mock).not.toHaveBeenCalled();
 });
 
 it('keeps documented null fields when clearing task and field settings', async () => {
