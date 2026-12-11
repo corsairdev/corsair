@@ -131,26 +131,26 @@ pnpm add @corsair-dev/planningcenteronline
 | `people.workflow.get` | `planningcenteronline.api.people.workflow.get` | `read` | Read a Workflow in Planning Center People using API version 2026-10-05. |
 | `people.workflow.list` | `planningcenteronline.api.people.workflow.list` | `read` | List Workflow records in Planning Center People using API version 2026-10-05. Use the response links and metadata to navigate pages. |
 | `people.workflow.update` | `planningcenteronline.api.people.workflow.update` | `write` | Update a Workflow in Planning Center People using API version 2026-10-05. |
-| `people.workflowCard.create` | `planningcenteronline.api.people.workflowCard.create` | `write` | Create a WorkflowCard in Planning Center People using API version 2026-10-05. |
+| `people.workflowCard.create` | `planningcenteronline.api.people.workflowCard.create` | `destructive` | Create a WorkflowCard in Planning Center People using API version 2026-10-05. |
 | `people.workflowCard.delete` | `planningcenteronline.api.people.workflowCard.delete` | `destructive` | Delete a WorkflowCard in Planning Center People using API version 2026-10-05. |
 | `people.workflowCard.get` | `planningcenteronline.api.people.workflowCard.get` | `read` | Read a WorkflowCard in Planning Center People using API version 2026-10-05. |
 | `people.workflowCard.list` | `planningcenteronline.api.people.workflowCard.list` | `read` | List WorkflowCard records in Planning Center People using API version 2026-10-05. Use the response links and metadata to navigate pages. |
-| `people.workflowCard.update` | `planningcenteronline.api.people.workflowCard.update` | `write` | Update a WorkflowCard in Planning Center People using API version 2026-10-05. |
-| `publishing.channel.create` | `planningcenteronline.api.publishing.channel.create` | `write` | Create a Channel in Planning Center Publishing using API version 2024-03-25. |
+| `people.workflowCard.update` | `planningcenteronline.api.people.workflowCard.update` | `destructive` | Update a WorkflowCard in Planning Center People using API version 2026-10-05. |
+| `publishing.channel.create` | `planningcenteronline.api.publishing.channel.create` | `destructive` | Create a Channel in Planning Center Publishing using API version 2024-03-25. |
 | `publishing.channel.delete` | `planningcenteronline.api.publishing.channel.delete` | `destructive` | Delete a Channel in Planning Center Publishing using API version 2024-03-25. |
 | `publishing.channel.get` | `planningcenteronline.api.publishing.channel.get` | `read` | Read a Channel in Planning Center Publishing using API version 2024-03-25. |
 | `publishing.channel.list` | `planningcenteronline.api.publishing.channel.list` | `read` | List Channel records in Planning Center Publishing using API version 2024-03-25. Use the response links and metadata to navigate pages. |
-| `publishing.channel.update` | `planningcenteronline.api.publishing.channel.update` | `write` | Update a Channel in Planning Center Publishing using API version 2024-03-25. |
-| `publishing.episode.create` | `planningcenteronline.api.publishing.episode.create` | `write` | Create a Episode in Planning Center Publishing using API version 2024-03-25. |
+| `publishing.channel.update` | `planningcenteronline.api.publishing.channel.update` | `destructive` | Update a Channel in Planning Center Publishing using API version 2024-03-25. |
+| `publishing.episode.create` | `planningcenteronline.api.publishing.episode.create` | `destructive` | Create a Episode in Planning Center Publishing using API version 2024-03-25. |
 | `publishing.episode.delete` | `planningcenteronline.api.publishing.episode.delete` | `destructive` | Delete a Episode in Planning Center Publishing using API version 2024-03-25. |
 | `publishing.episode.get` | `planningcenteronline.api.publishing.episode.get` | `read` | Read a Episode in Planning Center Publishing using API version 2024-03-25. |
 | `publishing.episode.list` | `planningcenteronline.api.publishing.episode.list` | `read` | List Episode records in Planning Center Publishing using API version 2024-03-25. Use the response links and metadata to navigate pages. |
-| `publishing.episode.update` | `planningcenteronline.api.publishing.episode.update` | `write` | Update a Episode in Planning Center Publishing using API version 2024-03-25. |
-| `publishing.series.create` | `planningcenteronline.api.publishing.series.create` | `write` | Create a Series in Planning Center Publishing using API version 2024-03-25. |
+| `publishing.episode.update` | `planningcenteronline.api.publishing.episode.update` | `destructive` | Update a Episode in Planning Center Publishing using API version 2024-03-25. |
+| `publishing.series.create` | `planningcenteronline.api.publishing.series.create` | `destructive` | Create a Series in Planning Center Publishing using API version 2024-03-25. |
 | `publishing.series.delete` | `planningcenteronline.api.publishing.series.delete` | `destructive` | Delete a Series in Planning Center Publishing using API version 2024-03-25. |
 | `publishing.series.get` | `planningcenteronline.api.publishing.series.get` | `read` | Read a Series in Planning Center Publishing using API version 2024-03-25. |
 | `publishing.series.list` | `planningcenteronline.api.publishing.series.list` | `read` | List Series records in Planning Center Publishing using API version 2024-03-25. Use the response links and metadata to navigate pages. |
-| `publishing.series.update` | `planningcenteronline.api.publishing.series.update` | `write` | Update a Series in Planning Center Publishing using API version 2024-03-25. |
+| `publishing.series.update` | `planningcenteronline.api.publishing.series.update` | `destructive` | Update a Series in Planning Center Publishing using API version 2024-03-25. |
 | `publishing.speaker.get` | `planningcenteronline.api.publishing.speaker.get` | `read` | Read a Speaker in Planning Center Publishing using API version 2024-03-25. |
 | `publishing.speaker.list` | `planningcenteronline.api.publishing.speaker.list` | `read` | List Speaker records in Planning Center Publishing using API version 2024-03-25. Use the response links and metadata to navigate pages. |
 | `registrations.attendee.get` | `planningcenteronline.api.registrations.attendee.get` | `read` | Read a Attendee in Planning Center Registrations using API version 2025-05-01. |

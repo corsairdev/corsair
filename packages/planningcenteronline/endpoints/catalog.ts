@@ -1525,7 +1525,7 @@ export const planningcenteronlineEndpointMeta = {
 			'Update a Workflow in Planning Center People using API version 2026-10-05.',
 	},
 	'people.workflowCard.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a WorkflowCard in Planning Center People using API version 2026-10-05.',
 	},
@@ -1545,12 +1545,12 @@ export const planningcenteronlineEndpointMeta = {
 			'List WorkflowCard records in Planning Center People using API version 2026-10-05. Use the response links and metadata to navigate pages.',
 	},
 	'people.workflowCard.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update a WorkflowCard in Planning Center People using API version 2026-10-05.',
 	},
 	'publishing.channel.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a Channel in Planning Center Publishing using API version 2024-03-25.',
 	},
@@ -1570,12 +1570,12 @@ export const planningcenteronlineEndpointMeta = {
 			'List Channel records in Planning Center Publishing using API version 2024-03-25. Use the response links and metadata to navigate pages.',
 	},
 	'publishing.channel.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update a Channel in Planning Center Publishing using API version 2024-03-25.',
 	},
 	'publishing.episode.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a Episode in Planning Center Publishing using API version 2024-03-25.',
 	},
@@ -1595,12 +1595,12 @@ export const planningcenteronlineEndpointMeta = {
 			'List Episode records in Planning Center Publishing using API version 2024-03-25. Use the response links and metadata to navigate pages.',
 	},
 	'publishing.episode.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update a Episode in Planning Center Publishing using API version 2024-03-25.',
 	},
 	'publishing.series.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a Series in Planning Center Publishing using API version 2024-03-25.',
 	},
@@ -1620,7 +1620,7 @@ export const planningcenteronlineEndpointMeta = {
 			'List Series records in Planning Center Publishing using API version 2024-03-25. Use the response links and metadata to navigate pages.',
 	},
 	'publishing.series.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update a Series in Planning Center Publishing using API version 2024-03-25.',
 	},

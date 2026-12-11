@@ -181,3 +181,18 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+it('requires approval to enroll people or publish content', () => {
+	for (const id of [
+		'people.workflowCard.create',
+		'people.workflowCard.update',
+		'publishing.channel.create',
+		'publishing.channel.update',
+		'publishing.episode.create',
+		'publishing.episode.update',
+		'publishing.series.create',
+		'publishing.series.update',
+	] as const) {
+		expect(planningcenteronlineEndpointMeta[id].riskLevel).toBe('destructive');
+	}
+});
