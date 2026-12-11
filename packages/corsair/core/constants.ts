@@ -95,6 +95,7 @@ export const BaseProviders = [
 	'aws',
 	'axiom',
 	'ayrshare',
+	'azureblobstorage',
 	'azuredevops',
 	'backendless',
 	'bamboohr',
@@ -1272,6 +1273,7 @@ export const ProviderDisplayNames = {
 	aws: 'AWS',
 	axiom: 'Axiom',
 	ayrshare: 'Ayrshare',
+	azureblobstorage: 'Azure Blob Storage',
 	azuredevops: 'Azure DevOps',
 	backendless: 'Backendless',
 	bamboohr: 'BambooHR',
@@ -2456,6 +2458,7 @@ export type AllProviders =
 	| 'aws'
 	| 'axiom'
 	| 'ayrshare'
+	| 'azureblobstorage'
 	| 'azuredevops'
 	| 'backendless'
 	| 'bamboohr'
