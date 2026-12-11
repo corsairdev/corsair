@@ -10,7 +10,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { getOAuthAccessToken } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { tryGetStoredKey } from './client';
 import {
 	fortnoxEndpointSchemas,
 	fortnoxEndpointsNested,
@@ -151,8 +152,19 @@ export function fortnox<const T extends FortnoxPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: FortnoxKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
-				return options.key;
+			const storedToken = await tryGetStoredKey(() =>
+				ctx.keys?.get_access_token?.(),
+			);
+			const refreshToken = await tryGetStoredKey(() =>
+				ctx.keys?.get_refresh_token?.(),
+			);
+			if (!refreshToken) {
+				const key =
+					storedToken ||
+					((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
+				if (key) return key;
+				throw new AuthMissingError('fortnox', 'oauth_2');
+			}
 			return getOAuthAccessToken(ctx, {
 				plugin: 'fortnox',
 				tokenUrl: 'https://apps.fortnox.se/oauth-v1/token',

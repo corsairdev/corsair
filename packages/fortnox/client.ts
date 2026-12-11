@@ -20,7 +20,7 @@ const NO_DEK_ERROR_PATTERN = /no dek found/i;
  * and propagates.
  */
 export async function tryGetStoredKey(
-	getter: () => Promise<string | null | undefined>,
+	getter: () => Promise<string | null | undefined> | undefined,
 ): Promise<string | undefined> {
 	try {
 		const value = await getter();
