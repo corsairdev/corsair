@@ -171,3 +171,80 @@ it('uses a default option with empty database keys, then prefers a stored key', 
 		db.cleanup();
 	}
 });
+
+it('rejects a later optional path value when an earlier path value is omitted', async () => {
+	const fetch = jest.mocked(globalThis.fetch);
+	await expect(
+		client().programs.listDirectory({ categoryId: 1 }),
+	).rejects.toThrow('Supply earlier Adtraction path inputs');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('distinguishes no matching transactions from a missing transaction update', async () => {
+	const fetch = jest.mocked(globalThis.fetch);
+	fetch.mockResolvedValueOnce(
+		Response.json({ message: 'No transactions found.' }),
+	);
+	const body = {
+		fromDate: '2026-12-01T00:00:00Z',
+		toDate: '2026-12-10T00:00:00Z',
+		transactionStatus: 5 as const,
+	};
+	await expect(client().advertiserTransactions.list({ body })).resolves.toEqual(
+		[],
+	);
+	fetch.mockResolvedValueOnce(
+		Response.json({
+			message: 'Order with orderId:AB could not be found.',
+			status: 200,
+		}),
+	);
+	await expect(
+		client().advertiserTransactions.update({
+			body: { orderId: 'AB', transactionStatus: 5 },
+		}),
+	).rejects.toMatchObject({
+		status: 404,
+		message: 'Adtraction could not find the transaction.',
+	});
+});
+
+it('uses the adjustment report’s documented local dates and lowercase currency filter', async () => {
+	const fetch = jest.mocked(globalThis.fetch);
+	fetch.mockResolvedValueOnce(Response.json([]));
+	const body = {
+		fromDate: '2026-09-01',
+		toDate: '2026-09-30T12:30',
+		currency: 'sek',
+	};
+	await expect(client().partnerAdjustments.list({ body })).resolves.toEqual([]);
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual(body);
+});
+
+it('returns a standalone file above the core inline default and accepts case-insensitive PDF media type', async () => {
+	const fetch = jest.mocked(globalThis.fetch);
+	const bytes = Buffer.alloc(700001);
+	fetch.mockResolvedValueOnce(
+		new Response(bytes, { headers: { 'Content-Type': 'Application/PDF' } }),
+	);
+	await expect(
+		client().payments.downloadSpecification({ paymentId: 1401232332 }),
+	).resolves.toMatchObject({
+		byteLength: bytes.length,
+		contentType: 'application/pdf',
+		contentBase64: bytes.toString('base64'),
+	});
+});
+
+it('does not replay an exclusive coupon after a transport failure', async () => {
+	const fetch = jest.mocked(globalThis.fetch);
+	fetch.mockRejectedValueOnce(new Error('connection lost'));
+	await expect(
+		client().exclusiveCoupons.get({
+			programId: 42,
+			channelId: 7,
+			uniqueId: 'test-claim',
+		}),
+	).rejects.toThrow('Adtraction connection failed');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});

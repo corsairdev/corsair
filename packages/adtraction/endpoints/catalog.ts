@@ -4,6 +4,15 @@ import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import { define } from './define';
 
+// Adjustment reports also accept Stockholm-local dates and times.
+const adjustmentDate = z.union([
+	z.iso.date(),
+	z
+		.string()
+		.regex(
+			/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/,
+		),
+]);
 const operations = {
 	'commissions.listTypes': define(
 		'GET',
@@ -625,36 +634,23 @@ const operations = {
 					.nullish(),
 			}),
 		),
-		{ body: 'body', replayable: true },
+		{ body: 'body', replayable: true, noResults: true },
 	),
 	'partnerAdjustments.list': define(
 		'POST',
 		'/v2/partner/transactions/adjustments',
 		{
 			body: z.strictObject({
-				fromDate: z
-					.string()
-					.regex(
-						/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/,
-					),
-				toDate: z
-					.string()
-					.regex(
-						/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/,
-					),
-				lastUpdated: z
-					.string()
-					.regex(
-						/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/,
-					)
-					.optional(),
+				fromDate: adjustmentDate,
+				toDate: adjustmentDate,
+				lastUpdated: adjustmentDate.optional(),
 				programId: z.int().positive().optional(),
 				paymentStatus: z
 					.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
 					.optional(),
 				currency: z
 					.string()
-					.regex(/^[A-Z]{3}$/)
+					.regex(/^[A-Z]{3}$/i)
 					.optional(),
 			}),
 		},
@@ -1119,7 +1115,7 @@ const operations = {
 				conversionRatio: z.number().nullish(),
 			}),
 		),
-		{ body: 'body', replayable: true },
+		{ body: 'body', replayable: true, preserveGroupKeys: true },
 	),
 	'partnerStatistics.listByProgram': define(
 		'POST',
@@ -1456,51 +1452,62 @@ const operations = {
 					.nullish(),
 			}),
 		),
-		{ body: 'body', replayable: true },
+		{ body: 'body', replayable: true, noResults: true },
 	),
 	'advertiserTransactions.update': define(
 		'PUT',
 		'/v2/advertiser/transactions',
 		{
-			body: z.strictObject({
-				orderId: z.string(),
-				transactionStatus: z.union([z.literal(1), z.literal(5)]).optional(),
-				rejectReason: z.number().optional(),
-				orderValue: z.number().optional(),
-				productCategoryData: z
-					.array(
-						z.strictObject({ categoryId: z.string(), orderValue: z.number() }),
-					)
-					.optional(),
-			}),
+			body: z
+				.strictObject({
+					orderId: z.string(),
+					transactionStatus: z.union([z.literal(1), z.literal(5)]).optional(),
+					rejectReason: z
+						.int()
+						.min(1)
+						.max(14)
+						.refine((value) => value !== 13)
+						.optional(),
+					orderValue: z.number().nonnegative().optional(),
+					productCategoryData: z
+						.array(
+							z.strictObject({
+								categoryId: z.string(),
+								orderValue: z.number().nonnegative(),
+							}),
+						)
+						.optional(),
+				})
+				.refine(
+					(body) =>
+						body.transactionStatus !== undefined ||
+						body.orderValue !== undefined ||
+						Boolean(body.productCategoryData?.length),
+					{
+						message:
+							'Supply transactionStatus, orderValue, or productCategoryData.',
+					},
+				)
+				.refine(
+					(body) =>
+						body.rejectReason === undefined || body.transactionStatus === 5,
+					{ message: 'rejectReason requires rejected status.' },
+				),
 		},
 		z.looseObject({
-			success: z.boolean().nullish(),
+			success: z.literal(true),
 			errors: z.array(z.string()).nullish(),
 		}),
-		{ body: 'body' },
+		{ body: 'body', updateTransaction: true },
 	),
 	'advertiserAdjustments.list': define(
 		'POST',
 		'/v2/advertiser/transactions/adjustments',
 		{
 			body: z.strictObject({
-				fromDate: z
-					.string()
-					.regex(
-						/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/,
-					),
-				toDate: z
-					.string()
-					.regex(
-						/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/,
-					),
-				lastUpdated: z
-					.string()
-					.regex(
-						/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/,
-					)
-					.optional(),
+				fromDate: adjustmentDate,
+				toDate: adjustmentDate,
+				lastUpdated: adjustmentDate.optional(),
 				partnerId: z.int().positive().optional(),
 				paymentStatus: z
 					.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
@@ -1822,7 +1829,7 @@ const operations = {
 			coupon: z.string().nullish(),
 			validTo: z.string().nullish(),
 		}),
-		{ optionalPath: ['channelId', 'uniqueId'] },
+		{ noReplay: true, optionalPath: ['channelId', 'uniqueId'] },
 	),
 	'publicTrackingLinks.create': define(
 		'POST',

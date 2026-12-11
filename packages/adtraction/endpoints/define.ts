@@ -1,4 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import type { Method } from '../client';
 import { requestAdtraction } from '../client';
@@ -9,6 +10,10 @@ type Options = {
 	optionalPath?: readonly string[];
 	metadata?: readonly string[];
 	replayable?: boolean;
+	noReplay?: boolean;
+	noResults?: boolean;
+	updateTransaction?: boolean;
+	preserveGroupKeys?: boolean;
 	file?: { filename: string; contentType: string };
 	body?: 'body';
 };
@@ -62,13 +67,20 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 		}
 
 		const values = parsed.data as Record<string, unknown>;
+		let skipped = false;
 		const path = route
 			.replace(/\{([\w-]+)\}/g, (_, field: string) => {
 				if (
 					values[field] === undefined &&
 					options.optionalPath?.includes(field)
-				)
+				) {
+					skipped = true;
 					return '';
+				}
+				if (skipped)
+					throw new Error(
+						'Supply earlier Adtraction path inputs before later ones.',
+					);
 				const value = String(values[field]);
 				if (value === '.' || value === '..')
 					throw new Error('Invalid Adtraction path identifier.');
@@ -88,12 +100,38 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 			query,
 			options.body ? values.body : undefined,
 			values,
-			method === 'GET' || options.replayable === true,
+			!options.noReplay && (method === 'GET' || options.replayable === true),
 			options.metadata,
 			options.file,
+			options.preserveGroupKeys,
 		);
 		if (answer.value === undefined) return { ok: true, status: answer.status };
-		const checked = output.safeParse(answer.value);
+		const text =
+			typeof answer.value === 'string'
+				? answer.value
+				: (answer.value as { message?: unknown })?.message;
+		const message = typeof text === 'string' ? text.trim() : '';
+		if (
+			options.updateTransaction &&
+			/^Order with orderId:.*could not be found\.$/i.test(message)
+		) {
+			throw new ApiError(
+				{ method, url: 'Adtraction API' },
+				{
+					status: 404,
+					statusText: '',
+					ok: false,
+					url: 'https://api.adtraction.net',
+					body: {},
+				},
+				'Adtraction could not find the transaction.',
+			);
+		}
+		const value =
+			options.noResults && /^No transactions found[.!]?$/i.test(message)
+				? []
+				: answer.value;
+		const checked = output.safeParse(value);
 		if (checked.success) return checked.data;
 		if (method !== 'GET' && !options.replayable)
 			return { ok: true, status: answer.status, body: answer.value };

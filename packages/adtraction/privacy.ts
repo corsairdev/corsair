@@ -1,7 +1,7 @@
 const alphanumeric = /[\p{L}\p{N}]/u;
 const secretField =
 	/^(?:authorization|password|(?:api|access|secret|client)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|share[_-]?key|signing[_-]?secret|signature|headers|webhook[_-]?url|email(?:[_-]?address)?|account[_-]?number|bank[_-]?account|iban|bic|gclid|tax[_-]?id|vat[_-]?number|personal[_-]?number|latitude|longitude)$/i;
-const email = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
+const email = /(?<![\w.+-])[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
 const phone =
 	/(?:\+\d{7,15}|(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)[-. ]?|\d{3}[-. ])\d{3}[-. ]\d{4})\b/g;
 const vendor =
@@ -26,7 +26,12 @@ export function errorRedactor(
 				)
 			)
 				return;
-			if (secretField.test(name) || value.length >= 3) add(value);
+			if (
+				secretField.test(name) ||
+				/^orderId$/i.test(name) ||
+				value.length >= 3
+			)
+				add(value);
 		} else if (Array.isArray(value)) {
 			for (const item of value) visit(item, name);
 		} else if (typeof value === 'object' && value !== null) {

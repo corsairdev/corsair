@@ -54,17 +54,22 @@ async function readFile(
 			stream.releaseLock();
 		}
 	}
-	const received = response.headers.get('content-type')?.split(';')[0];
+	const received = response.headers
+		.get('content-type')
+		?.split(';')[0]
+		?.trim()
+		.toLowerCase();
 	if (
 		received &&
-		![spec.contentType, 'application/octet-stream', 'application/csv'].includes(
-			received,
-		)
+		received !== spec.contentType &&
+		received !== 'application/octet-stream' &&
+		!(spec.contentType === 'text/csv' && received === 'application/csv')
 	) {
 		throw new Error('Adtraction returned an unexpected download media type.');
 	}
 	return toFileOutput(Buffer.concat(chunks, length), spec.contentType, {
 		filename: spec.filename,
+		maxBytes: downloadLimit,
 	});
 }
 
@@ -78,6 +83,7 @@ export async function requestAdtraction(
 	replayable: boolean,
 	metadata?: readonly string[],
 	file?: { filename: string; contentType: string },
+	preserveGroupKeys = false,
 ) {
 	if (!/^[\x21-\x7e]+$/.test(key))
 		throw new Error('Invalid Adtraction API token.');
@@ -112,9 +118,20 @@ export async function requestAdtraction(
 		const raw = await response.text().catch(() => undefined);
 		const data = raw === undefined ? undefined : readJson(raw);
 		if (response.ok) {
-			if (raw === undefined && replayable)
+			if (raw === undefined)
 				throw new Error('Could not read the Adtraction response.');
-			const cleaned = maskAdtractionOutput(data, [key]);
+			const cleaned =
+				preserveGroupKeys &&
+				data &&
+				typeof data === 'object' &&
+				!Array.isArray(data)
+					? Object.fromEntries(
+							Object.entries(data).map(([name, group]) => [
+								String(maskAdtractionOutput(name, [key])),
+								maskAdtractionOutput(group, [key]),
+							]),
+						)
+					: maskAdtractionOutput(data, [key]);
 			const headers = metadata?.map((name) => {
 				const value = response.headers.get(name);
 				return [
@@ -137,23 +154,30 @@ export async function requestAdtraction(
 		}
 
 		const reset = quotaReset(response.headers);
+		const hint = response.headers.get('Retry-After');
+		const seconds = numeric(hint);
+		const date = hint && seconds === undefined ? Date.parse(hint) : Number.NaN;
 		const retryAfter =
-			response.status === 429
-				? numeric(response.headers.get('Retry-After')) !== undefined
-					? Math.max(
-							0,
-							(numeric(response.headers.get('Retry-After')) ?? 0) * 1000,
-						)
-					: reset === undefined
-						? undefined
-						: Math.max(0, reset - Date.now())
-				: undefined;
+			response.status !== 429
+				? undefined
+				: seconds !== undefined
+					? Math.max(0, seconds * 1000)
+					: Number.isFinite(date)
+						? Math.max(0, date - Date.now())
+						: reset === undefined
+							? undefined
+							: Math.max(0, reset - Date.now());
 		const wait =
 			retryAfter ??
-			(response.status === 429 || (response.status >= 500 && replayable)
+			(response.status === 429 || response.status >= 500
 				? 1000 * 2 ** attempt
 				: undefined);
-		if (wait !== undefined && attempt < 3 && waited + wait <= 60_000) {
+		if (
+			replayable &&
+			wait !== undefined &&
+			attempt < 3 &&
+			waited + wait <= 60_000
+		) {
 			await delay(wait);
 			waited += wait;
 			continue;
@@ -161,7 +185,7 @@ export async function requestAdtraction(
 
 		const scrub = errorRedactor([key], sent);
 		const details = (value: unknown): string[] => {
-			if (typeof value === 'string') return [scrub(value.slice(0, 1500))];
+			if (typeof value === 'string') return [scrub(value).slice(0, 1500)];
 			if (Array.isArray(value)) return value.slice(0, 10).flatMap(details);
 			if (!value || typeof value !== 'object') return [];
 			const item = value as Record<string, unknown>;
