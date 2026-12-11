@@ -47,6 +47,19 @@ function digest(value: string) {
 	return createHash('sha256').update(value).digest();
 }
 
+const personalField =
+	/^(?:customer|first[-_]?name|last[-_]?name|full[-_]?name|email(?:[-_]?address)?|phone(?:[-_]?number)?|(?:billing|shipping)?[-_]?address|ip[-_]?address)$/i;
+
+function withoutCustomerDetails(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(withoutCustomerDetails);
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([name]) => !personalField.test(name))
+			.map(([name, child]) => [name, withoutCustomerDetails(child)]),
+	);
+}
+
 function events(
 	names: readonly string[],
 ): CorsairWebhook<ThrivecartContext, Event, Event> {
@@ -84,7 +97,9 @@ function events(
 			}
 			return {
 				success: true,
-				data: payload.parse(maskThrivecartOutput(parsed.data)),
+				data: payload.parse(
+					withoutCustomerDetails(maskThrivecartOutput(parsed.data)),
+				),
 			};
 		},
 	};

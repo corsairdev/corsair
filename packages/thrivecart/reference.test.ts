@@ -16,6 +16,7 @@ function body(slug: string, secret: string) {
 			webhook_id: 'delivery-1',
 			order_id: '42',
 			'customer[name]': 'Taylor',
+			'customer[email]': 'mock-buyer@example.com',
 			'order[charges][0][reference]': 'product-1',
 			'fulfillment[url]': 'https://example.com/private-confirmation',
 		}),
@@ -87,14 +88,13 @@ it('routes form deliveries to two named tenants and verifies the whole stored se
 			{
 				tenant: 'harbor',
 				event: {
-					customer: { name: 'Taylor' },
 					order: { charges: { 0: { reference: 'product-1' } } },
 				},
 			},
 			{ tenant: 'northside', event: { webhook_id: 'delivery-1' } },
 		]);
 		expect(JSON.stringify(seen)).not.toMatch(
-			/thrivecart_secret|private-confirmation/,
+			/thrivecart_secret|private-confirmation|Taylor|mock-buyer@example.com/,
 		);
 	} finally {
 		db.cleanup();
