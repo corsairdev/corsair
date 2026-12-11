@@ -1,0 +1,408 @@
+---
+title: "Holded API: Production Orders"
+sidebarTitle: "Production Orders"
+description: "Holded API reference for Production Orders: 5 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`productionOrders.create`
+
+Required permission: `inventory:production-orders.write` Creates a new production order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.productionOrders.create({
+	manufactured_product: { product_id: 'example', name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | — |
+| `date` | `string` | No | Issue date in ISO 8601 format |
+| `due_date` | `string` | No | Due date in ISO 8601 format |
+| `contact_id` | `string` | No | — |
+| `contact_name` | `string` | No | — |
+| `supplier_id` | `string` | No | — |
+| `supplier_name` | `string` | No | — |
+| `notes` | `string` | No | — |
+| `currency` | `string` | No | — |
+| `language` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `source_warehouse_id` | `string` | No | — |
+| `destination_warehouse_id` | `string` | No | — |
+| `manufacturing_pipeline_id` | `string` | No | — |
+| `manufactured_product` | `object` | Yes | — |
+| `materials` | `object[]` | No | — |
+| `is_valued` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="manufactured_product full type">
+
+```text
+{
+  product_id: string,
+  name: string,
+  sku?: string,
+  kind?: simple | lots | pack | variants | serialnumbers,
+  quantity?: number,
+  variant_ids?: {
+    id: string,
+    units?: number | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="materials full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  type?: product | service | line,
+  kind?: simple | lots | variants | serialnumbers | pack,
+  product_id?: string | null,
+  units?: number,
+  price?: number,
+  sku?: string,
+  barcode?: string,
+  factory_code?: string,
+  secondary_ids?: {
+    id: string,
+    units: number,
+    sku: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`productionOrders.delete`
+
+Required permission: `inventory:production-orders.write` Permanently deletes a production order. This action cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.productionOrders.delete({ productionOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productionOrderId` | `string` | Yes | Production Order ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`productionOrders.get`
+
+Required permission: `inventory:production-orders.read` Retrieves the full details of a single production order by its unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.productionOrders.get({ productionOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productionOrderId` | `string` | Yes | Production Order ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  document_number?: string | null,
+  contact_id?: string | null | null,
+  contact_name?: string | null | null,
+  supplier_id?: string | null | null,
+  supplier_name?: string | null | null,
+  description?: string | null,
+  date?: string | null | null,
+  due_date?: string | null | null,
+  cost?: string | null,
+  currency?: string | null,
+  tags?: string[] | null,
+  manufacturing_pipeline_id?: string | null | null,
+  manufactured_product?: {
+    product_id?: string | null,
+    name?: string | null,
+    sku?: string | null,
+    kind?: string | null,
+    quantity?: string | null,
+    variant_ids?: {
+      id?: string | null,
+      units?: number | null | null
+    }[] | null
+  } | null | null,
+  source_warehouse_id?: string | null | null,
+  destination_warehouse_id?: string | null | null,
+  is_built?: boolean | null,
+  is_valued?: boolean | null,
+  notes?: string | null,
+  language?: string | null,
+  subtotal?: string | null,
+  total?: string | null,
+  materials?: {
+    product_id?: string | null | null,
+    service_id?: string | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    price?: string | null,
+    units?: string | null,
+    type?: string | null,
+    sku?: string | null | null,
+    barcode?: string | null | null,
+    factory_code?: string | null | null
+  }[] | null,
+  files?: string[] | null | null,
+  from?: {
+    id?: string | null,
+    doc_type?: string | null
+  } | null | null,
+  converted_to?: {
+    id?: string | null,
+    doc_type?: string | null
+  }[] | null | null,
+  number_line_id?: string | null | null,
+  design_id?: string | null | null,
+  is_pdf?: boolean | null,
+  user_id?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`productionOrders.list`
+
+Required permission: `inventory:production-orders.read` Returns a paginated list of production orders in your account. Results are cursor-paginated: the response includes a `cursor` value and a `has_more` boolean. Pass the `cursor` to the next request to fetch the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.productionOrders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of production orders to return per page. Defaults to 50, maximum 200. |
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    document_number?: string | null,
+    contact_id?: string | null | null,
+    contact_name?: string | null | null,
+    supplier_id?: string | null | null,
+    supplier_name?: string | null | null,
+    description?: string | null,
+    date?: string | null | null,
+    due_date?: string | null | null,
+    cost?: string | null,
+    currency?: string | null,
+    tags?: string[] | null,
+    manufacturing_pipeline_id?: string | null | null,
+    manufactured_product?: {
+      product_id?: string | null,
+      name?: string | null,
+      sku?: string | null,
+      kind?: string | null,
+      quantity?: string | null,
+      variant_ids?: {
+        id?: string | null,
+        units?: number | null | null
+      }[] | null
+    } | null | null,
+    source_warehouse_id?: string | null | null,
+    destination_warehouse_id?: string | null | null,
+    is_built?: boolean | null,
+    is_valued?: boolean | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`productionOrders.update`
+
+Required permission: `inventory:production-orders.write` Updates an existing production order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.productionOrders.update({ productionOrderId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productionOrderId` | `string` | Yes | Production Order ID (24-char hex ObjectId) |
+| `description` | `string` | No | — |
+| `date` | `string` | No | Issue date in ISO 8601 format |
+| `due_date` | `string` | No | Due date in ISO 8601 format |
+| `contact_id` | `string` | No | — |
+| `contact_name` | `string` | No | — |
+| `supplier_id` | `string` | No | — |
+| `supplier_name` | `string` | No | — |
+| `notes` | `string` | No | — |
+| `currency` | `string` | No | — |
+| `language` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `source_warehouse_id` | `string` | No | — |
+| `destination_warehouse_id` | `string` | No | — |
+| `manufacturing_pipeline_id` | `string` | No | — |
+| `manufactured_product` | `object` | No | — |
+| `materials` | `object[]` | No | — |
+| `is_valued` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="manufactured_product full type">
+
+```text
+{
+  product_id: string,
+  name: string,
+  sku?: string,
+  kind?: simple | lots | pack | variants | serialnumbers,
+  quantity?: number,
+  variant_ids?: {
+    id: string,
+    units?: number | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="materials full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  type?: product | service | line,
+  kind?: simple | lots | variants | serialnumbers | pack,
+  product_id?: string | null,
+  units?: number,
+  price?: number,
+  sku?: string,
+  barcode?: string,
+  factory_code?: string,
+  secondary_ids?: {
+    id: string,
+    units: number,
+    sku: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

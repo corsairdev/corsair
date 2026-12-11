@@ -1,0 +1,1021 @@
+---
+title: "athenahealth API: Patients"
+sidebarTitle: "Patients"
+description: "athenahealth API reference for Patients: 4 `athenahealth.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [athenahealth API reference](/plugins/athenahealth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`patients.get`
+
+Get specific patient record.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.patients.get({ patientId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `patientId` | `number` | Yes | patientid |
+| `departmentId` | `number` | No | This is the ID for the department of the patient you are retrieving. If you are calling this on an enterprise practice with multiple financial groups (also called "provider groups"), this will ensure you are retrieving the correct patient and not a copy that is in a different department. |
+| `showallpatientdepartmentstatus` | `boolean` | No | Include an array of all departments the patient is a part of along with all statuses for those departments. |
+| `limitlocalpatientid` | `boolean` | No | If set, will return local patient id tied to the passed in DepartmentID. |
+| `checkuseraccess` | `boolean` | No | If set, validate that the session user has access to the patient record. May only be used in conjunction with INTERNALUSE and SESSIONUSER, and DEPARTMENTID. DEPARTMENTID is required because user access is department-specific. If the user does not have access to the patient record, returns a 403 error. |
+| `showprivacycustomfields` | `boolean` | No | Include privacy custom fields for the patient when SHOWCUSTOMFIELDS also set to true. |
+| `confidentialitycode` | `string[]` | No | A comma separated list of confidentiality codes to filter patients by. If not set defaults to include all confidentiality codes. Supported codes: 'N' and 'R'. |
+| `showportalstatus` | `boolean` | No | If set, will include portal enrollment status in response. |
+| `showallclaims` | `boolean` | No | Include information on claims where there is no outstanding patient balance. (Only to be used when showbalancedetails is selected.) |
+| `showinsurance` | `boolean` | No | Include patient insurance information. |
+| `show2015edcehrtvalues` | `boolean` | No | Use 2015 Ed. CEHRT compliant strings for describing gender identity and sexual orientation. |
+| `showprivacyinfo` | `boolean` | No | If set, will return the privacy information of the patient. |
+| `showlocalpatientid` | `boolean` | No | If set, will show local patient id. |
+| `showbalancedetails` | `boolean` | No | Show detailed information on patient balances. |
+| `showpreviouspatientids` | `boolean` | No | If set, will show the previous patient ID this patient was merged from. |
+| `showfullssn` | `boolean` | No | If set, will show full SSN instead of a masked number. |
+| `showcustomfields` | `boolean` | No | Include custom fields for the patient. |
+| `THIRDPARTYUSERNAME` | `string` | No | User name of the patient in the third party application. |
+| `PATIENTFACINGCALL` | `boolean` | No | When 'true' is passed we will collect relevant data and store in our database. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  address1?: string | null,
+  address2?: string | null,
+  agriculturalworker?: string | null,
+  agriculturalworkertype?: string | null,
+  allpatientstatuses?: {
+    departmentid?: number | null,
+    primaryproviderid?: string | null,
+    status?: string | null
+  }[] | null,
+  altfirstname?: string | null,
+  assignedsexatbirth?: string | null,
+  balances?: {
+    balance?: string | null,
+    cleanbalance?: boolean | null,
+    collectionsbalance?: string | null,
+    contracts?: {
+      availablebalance?: string | null,
+      contractclass?: string | null,
+      maxamount?: string | null
+    }[] | null,
+    departmentlist?: string | null,
+    paymentplanbalance?: string | null,
+    providergroupid?: number | null
+  }[] | null,
+  caresummarydeliverypreference?: string | null,
+  city?: string | null,
+  claimbalancedetails?: {
+    claimdetails?: {
+      amount?: number | null,
+      chargeleveldetail?: {
+        amount?: number | null,
+        description?: string | null,
+        id?: number | null,
+        procedurecode?: string | null,
+        procedurecodeothermodifier?: string | null,
+        procedurecodesubmitted?: string | null,
+        servicedate?: string | null,
+        transactions?: {
+          amount?: number | null,
+          date?: string | null,
+          description?: number | null,
+          epaymentid?: number | null,
+          id?: number | null,
+          transfertype?: string | null,
+          type?: string | null
+        }[] | null
+      }[] | null,
+      claimid?: number | null,
+      cleanbalance?: boolean | null,
+      departmentid?: number | null,
+      patientbalance?: number | null,
+      servicedate?: string | null,
+      supervisingproviderid?: number | null
+    }[] | null,
+    departmentids?: string | null,
+    providergroupid?: number | null
+  }[] | null,
+  confidentialitycode?: string | null,
+  consenttocall?: boolean | null,
+  consenttotext?: boolean | null,
+  contacthomephone?: string | null,
+  contactmobilephone?: string | null,
+  contactname?: string | null,
+  contactpreference?: string | null,
+  contactpreference_announcement_email?: boolean | null,
+  contactpreference_announcement_phone?: boolean | null,
+  contactpreference_announcement_sms?: boolean | null,
+  contactpreference_appointment_email?: boolean | null,
+  contactpreference_appointment_phone?: boolean | null,
+  contactpreference_appointment_sms?: boolean | null,
+  contactpreference_billing_email?: boolean | null,
+  contactpreference_billing_phone?: boolean | null,
+  contactpreference_billing_sms?: boolean | null,
+  contactpreference_lab_email?: boolean | null,
+  contactpreference_lab_phone?: boolean | null,
+  contactpreference_lab_sms?: boolean | null,
+  contactrelationship?: string | null,
+  countrycode?: string | null,
+  countrycode3166?: string | null,
+  customfields?: {
+    customfieldid?: string | null,
+    customfieldvalue?: string | null,
+    optionid?: string | null
+  }[] | null,
+  deceaseddate?: string | null,
+  defaultpharmacyncpdpid?: string | null,
+  departmentid?: string | null,
+  detailedprivacyinfo?: {
+    checkboxesconfigured?: number | null,
+    insuredsignature?: {
+      insuredsignatureeffectivedate?: string | null,
+      insuredsignatureexpirationdate?: string | null,
+      isinsuredsignatureonfile?: boolean | null
+    } | null,
+    patientsignature?: {
+      ispatientsignatureonfile?: boolean | null,
+      patientsignatureeffectivedate?: string | null,
+      patientsignatureexpirationdate?: string | null
+    } | null,
+    privacynotice?: {
+      isprivacynoticeonfile?: boolean | null,
+      privacynoticegivendate?: string | null,
+      privacynoticenotgivennote?: string | null,
+      privacynoticenotgivenreason?: string | null
+    } | null
+  } | null,
+  dob?: string | null,
+  donotcall?: boolean | null,
+  driverslicense?: boolean | null,
+  driverslicenseexpirationdate?: string | null,
+  driverslicensestateid?: string | null,
+  driverslicenseurl?: string | null,
+  email?: string | null,
+  emailexists?: boolean | null,
+  employeraddress?: string | null,
+  employercity?: string | null,
+  employerfax?: string | null,
+  employerid?: string | null,
+  employername?: string | null,
+  employerphone?: string | null,
+  employerstate?: string | null,
+  employerzip?: string | null,
+  ethnicitycode?: string | null,
+  ethnicitycodes?: string[] | null,
+  firstappointment?: string | null,
+  firstname?: string | null,
+  genderidentity?: string | null,
+  genderidentityother?: string | null,
+  guarantoraddress1?: string | null,
+  guarantoraddress2?: string | null,
+  guarantoraddresssameaspatient?: boolean | null,
+  guarantorcity?: string | null,
+  guarantorcountrycode?: string | null,
+  guarantorcountrycode3166?: string | null,
+  guarantordob?: string | null,
+  guarantoremail?: string | null,
+  guarantoremployerid?: string | null,
+  guarantorfirstname?: string | null,
+  guarantorlastname?: string | null,
+  guarantormiddlename?: string | null,
+  guarantorphone?: string | null,
+  guarantorrelationshiptopatient?: string | null,
+  guarantorstate?: string | null,
+  guarantorsuffix?: string | null,
+  guarantorzip?: string | null,
+  guardianfirstname?: string | null,
+  guardianlastname?: string | null,
+  guardianmiddlename?: string | null,
+  guardiansuffix?: string | null,
+  hasmobile?: boolean | null,
+  homebound?: boolean | null,
+  homeless?: string | null,
+  homelesstype?: string | null,
+  homephone?: string | null,
+  industrycode?: string | null,
+  insurances?: {
+    adjusterfax?: string | null,
+    adjusterfirstname?: string | null,
+    adjusterlastname?: string | null,
+    adjusterphone?: string | null,
+    anotherpartyresponsible?: boolean | null,
+    autoaccidentstate?: string | null,
+    cancelled?: string | null,
+    cancelledby?: string | null,
+    caseinjurydate?: string | null,
+    casepolicytypename?: string | null,
+    ccmstatusid?: number | null,
+    ccmstatusname?: string | null,
+    coinsurancepercent?: number | null,
+    confidentialitycode?: string | null,
+    copays?: {
+      copayamount?: string | null,
+      copaytype?: number | null
+    }[] | null,
+    coveragetype?: {
+      coveragetypecode?: number | null,
+      coveragetypedescription?: string | null
+    }[] | null,
+    created?: string | null,
+    createdby?: string | null,
+    deletednote?: string | null,
+    descriptionofinjury?: string | null,
+    eligibilitylastchecked?: string | null,
+    eligibilitymessage?: string | null,
+    eligibilityreason?: string | null,
+    eligibilitystatus?: string | null,
+    employerid?: string | null,
+    expirationdate?: string | null,
+    icd10codes?: string[] | null,
+    icd9codes?: number[] | null,
+    injuredbodypart?: string | null,
+    insuranceclaimnumber?: string | null,
+    insuranceid?: string | null,
+    insuranceidnumber?: string | null,
+    insurancepackageaddress1?: string | null,
+    insurancepackageaddress2?: string | null,
+    insurancepackagecity?: string | null,
+    insurancepackageid?: number | null,
+    insurancepackagepayerid?: string | null,
+    insurancepackagestate?: string | null,
+    insurancepackagezip?: string | null,
+    insurancepayername?: string | null,
+    insurancephone?: string | null,
+    insuranceplandisplayname?: string | null,
+    insuranceplanname?: string | null,
+    insurancepolicyholder?: string | null,
+    insurancepolicyholderaddress1?: string | null,
+    insurancepolicyholderaddress2?: string | null,
+    insurancepolicyholdercity?: string | null,
+    insurancepolicyholdercountrycode?: string | null,
+    insurancepolicyholdercountryiso3166?: string | null,
+    insurancepolicyholderdob?: string | null,
+    insurancepolicyholderfirstname?: string | null,
+    insurancepolicyholderlastname?: string | null,
+    insurancepolicyholdermiddlename?: string | null,
+    insurancepolicyholdersex?: string | null,
+    insurancepolicyholderssn?: string | null,
+    insurancepolicyholderstate?: string | null,
+    insurancepolicyholdersuffix?: string | null,
+    insurancepolicyholderzip?: string | null,
+    insuranceproducttype?: string | null,
+    insurancetype?: string | null,
+    insuredentitytypeid?: number | null,
+    insuredidnumber?: string | null,
+    insuredpcp?: string | null,
+    insuredpcpid?: number | null,
+    insuredpcpnpi?: number | null,
+    insuredreferringprovider?: string | null,
+    insuredreferringproviderid?: number | null,
+    ircid?: number | null,
+    ircname?: string | null,
+    issuedate?: string | null,
+    lastupdated?: string | null,
+    lastupdatedby?: string | null,
+    note?: string | null,
+    packageexpirationdate?: string | null,
+    paymentplanid?: number | null,
+    pendinginsurancepackageid?: number | null,
+    pendinginsurancepackagename?: string | null,
+    policynumber?: string | null,
+    relatedtoautoaccident?: boolean | null,
+    relatedtoemployment?: boolean | null,
+    relatedtootheraccident?: boolean | null,
+    relationshiptoinsured?: string | null,
+    relationshiptoinsuredid?: number | null,
+    repricername?: string | null,
+    repricerphone?: string | null,
+    sequencenumber?: number | null,
+    slidingfeeplanid?: number | null,
+    stateofreportedinjury?: string | null,
+    workcompboardnumber?: string | null
+  }[] | null,
+  language6392code?: string | null,
+  lastappointment?: string | null,
+  lastemail?: string | null,
+  lastname?: string | null,
+  lastupdated?: string | null,
+  lastupdatedby?: string | null,
+  localpatientid?: string | null,
+  maritalstatus?: string | null,
+  maritalstatusname?: string | null,
+  medicationhistoryconsentverified?: boolean | null,
+  middlename?: string | null,
+  mobilecarrierid?: string | null,
+  mobilephone?: string | null,
+  mothersmaidenname?: string | null,
+  nextkinname?: string | null,
+  nextkinphone?: string | null,
+  nextkinrelationship?: string | null,
+  notes?: string | null,
+  occupationcode?: string | null,
+  onlinestatementonly?: boolean | null,
+  patientid?: string | null,
+  patientphotourl?: string | null,
+  portalaccessgiven?: boolean | null,
+  portalsignatureonfile?: boolean | null,
+  portalstatus?: {
+    blockedfailedlogins?: boolean | null,
+    entitytodisplay?: string | null,
+    familyblockedfailedlogins?: boolean | null,
+    familyregistered?: boolean | null,
+    lastlogindate?: string | null,
+    lastloginentity?: string | null,
+    noportal?: boolean | null,
+    portalregistrationdate?: string | null,
+    registered?: boolean | null,
+    status?: string | null,
+    termsaccepted?: boolean | null
+  }[] | null,
+  portaltermsonfile?: boolean | null,
+  povertylevelcalculated?: number | null,
+  povertylevelfamilysize?: string | null,
+  povertylevelfamilysizedeclined?: boolean | null,
+  povertylevelincomedeclined?: boolean | null,
+  povertylevelincomepayperiod?: string | null,
+  povertylevelincomeperpayperiod?: string | null,
+  povertylevelincomerangedeclined?: boolean | null,
+  preferredname?: string | null,
+  preferredpronouns?: string | null,
+  previousname?: {
+    familyname?: string | null,
+    givenname?: string | null
+  } | null,
+  previouspatientids?: number[] | null,
+  primarydepartmentid?: string | null,
+  primaryproviderid?: string | null,
+  privacyinformationverified?: boolean | null,
+  publichousing?: string | null,
+  race?: string[] | null,
+  racecode?: string | null,
+  racename?: string | null,
+  referralsourceid?: string | null,
+  referralsourceother?: string | null,
+  registrationdate?: string | null,
+  schoolbasedhealthcenter?: string | null,
+  sex?: string | null,
+  sexualorientation?: string | null,
+  sexualorientationother?: string | null,
+  smsoptindate?: string | null,
+  state?: string | null,
+  status?: string | null,
+  suffix?: string | null,
+  testpatient?: boolean | null,
+  veteran?: string | null,
+  workphone?: string | null,
+  zip?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`patients.list`
+
+Get list of patients for a practice.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.patients.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mobilephone` | `string` | No | The patient's mobile phone number. On input, 'declined' can be used to indicate no number. (Alternatively, hasmobile can also be set to false. "declined" simply does this for you.) Invalid numbers in a GET/PUT will be ignored. Patient phone numbers and other data may change, and one phone number may be associated with multiple patients. You are responsible for taking additional steps to verify patient identity and for using this data in accordance with applicable law, including HIPAA. Invalid numbers in a POST will be ignored, possibly resulting in an error. |
+| `email` | `string` | No | Patient's email address. 'declined' can be used to indicate just that. |
+| `contactpreference_billing_phone` | `boolean` | No | If set, the patient has indicated a preference to get or not get "billing" communications delivered via phone. Note that this will not be present if the practice or patient has not set it. |
+| `show2015edcehrtvalues` | `boolean` | No | When true, 2015 Ed. CEHRT compliant strings will be returned for describing gender identity and sexual orientation. |
+| `contactrelationship` | `CHILD \| COUSIN \| FRIEND \| GUARDIAN \| OTHER \| PARENT \| SIBLING \| SPOUSE` | No | Emergency contact relationship (one of SPOUSE, PARENT, CHILD, SIBLING, FRIEND, COUSIN, GUARDIAN, OTHER) |
+| `agriculturalworker` | `N \| P \| Y` | No | Used to identify this patient as an agricultural worker. Only settable if client has Social Determinant fields turned on. |
+| `guarantorcountrycode3166` | `string` | No | Guarantor's country code (ISO 3166-1) (Max length: 20) |
+| `mobilecarrierid` | `string` | No | The ID of the mobile carrier, from /mobilecarriers or the list below. |
+| `guardianmiddlename` | `string` | No | The middle name of the patient's guardian. |
+| `workphone` | `string` | No | The patient's work phone number. Generally not used to contact a patient. Invalid numbers in a GET/PUT will be ignored. Patient phone numbers and other data may change, and one phone number may be associated with multiple patients. You are responsible for taking additional steps to verify patient identity and for using this data in accordance with applicable law, including HIPAA. Invalid numbers in a POST will be ignored, possibly resulting in an error. |
+| `city` | `string` | No | Patient's city (Max length: 30) |
+| `homelesstype` | `DOUBLINGUP \| SHELTER \| OTHER \| PERMANENT \| STREET \| TRANSITIONAL \| UNKNOWN \| UNSPECIFIED` | No | For patients that are homeless, provides more detail regarding the patient's homeless situation. Only settable if client has Social Determinant fields turned on. |
+| `departmentId` | `number` | No | Primary (registration) department ID. A special value of -1 can be used to search for cases where, due to an unusual import or other reasons, the registration department is not set. |
+| `schoolbasedhealthcenter` | `N \| P \| Y` | No | Used to identify this patient as school-based health center patient. Only settable if client has Social Determinant fields turned on. |
+| `contactpreference_billing_sms` | `boolean` | No | If set, the patient has indicated a preference to get or not get "billing" communications delivered via SMS. Note that this will not be present if the practice or patient has not set it.For SMS, there is specific terms of service language that must be used when displaying this as an option to be turned on. Turning on must be an action by the patient, not a practice user. |
+| `contactpreference` | `HOMEPHONE \| MAIL \| MOBILEPHONE \| PORTAL \| WORKPHONE` | No | The MU-required field for "preferred contact method". This is not used by any automated systems. |
+| `consenttotext` | `boolean` | No | The flag is used to record the consent of a patient to receive text messages per FCC requirements. In order for this to be true, a valid mobile phone number must be set and the practice setting "Hide SMS Opt-in option" must be set to Off. |
+| `ethnicitycode` | `string` | No | Ethnicity of the patient, using the 2.16.840.1.113883.5.50 codeset. See http://www.hl7.org/implement/standards/fhir/terminologies-v3.html Special case: use "declined" to indicate that the patient declined to answer. |
+| `address1` | `string` | No | Patient's address - 1st line (Max length: 100) |
+| `dob` | `string` | No | Patient's DOB (mm/dd/yyyy) |
+| `preferredname` | `string` | No | The patient's preferred name (i.e. nickname). |
+| `contacthomephone` | `string` | No | Emergency contact home phone. Invalid numbers in a GET/PUT will be ignored. Patient phone numbers and other data may change, and one phone number may be associated with multiple patients. You are responsible for taking additional steps to verify patient identity and for using this data in accordance with applicable law, including HIPAA. Invalid numbers in a POST will be ignored, possibly resulting in an error. |
+| `primarydepartmentid` | `string` | No | The patient's "current" department. This field is not always set by the practice. |
+| `guarantorzip` | `string` | No | Guarantor's zip |
+| `ssn` | `string` | No | — |
+| `contactpreference_announcement_email` | `boolean` | No | If set, the patient has indicated a preference to get or not get "announcement" communications delivered via email. Note that this will not be present if the practice or patient has not set it.For completeness, turning email off is supported via the API, but it is discouraged. When email is off, patients may not not get messages from the patient portal. |
+| `employerphone` | `string` | No | The patient's employer's phone number. Normally, this is set by setting employerid. However, setting this value can be used to override this on an individual patient. Invalid numbers in a GET/PUT will be ignored. Patient phone numbers and other data may change, and one phone number may be associated with multiple patients. You are responsible for taking additional steps to verify patient identity and for using this data in accordance with applicable law, including HIPAA. Invalid numbers in a POST will be ignored, possibly resulting in an error. |
+| `guarantorfirstname` | `string` | No | Guarantor's first name (Max length: 20) |
+| `guardiansuffix` | `string` | No | The suffix of the patient's guardian. |
+| `appointmentdepartmentid` | `number` | No | The ID of the department associated with the upcoming appointment. |
+| `contactpreference_announcement_phone` | `boolean` | No | If set, the patient has indicated a preference to get or not get "announcement" communications delivered via phone. Note that this will not be present if the practice or patient has not set it. |
+| `driverslicensenumber` | `string` | No | The number of the patient's driver's license (Max length: 20) |
+| `guarantorphone` | `string` | No | Guarantor's phone number. Invalid numbers in a GET/PUT will be ignored. Patient phone numbers and other data may change, and one phone number may be associated with multiple patients. You are responsible for taking additional steps to verify patient identity and for using this data in accordance with applicable law, including HIPAA. Invalid numbers in a POST will be ignored, possibly resulting in an error. |
+| `consenttocall` | `boolean` | No | The flag is used to record the consent of a patient to receive automated calls per FCC requirements. The requested legal language is 'Entry of any telephone contact number constitutes written consent to receive any automated, prerecorded, and artificial voice telephone calls initiated by the Practice. To alter or revoke this consent, visit the Patient Portal "Contact Preferences" page.' |
+| `povertylevelincomerangedeclined` | `boolean` | No | Indicates whether or not the patient declines to provide an income level. |
+| `contactpreference_appointment_phone` | `boolean` | No | If set, the patient has indicated a preference to get or not get "appointment" communications delivered via phone. Note that this will not be present if the practice or patient has not set it. |
+| `lastname` | `string` | No | Patient's last name (Max length: 20) |
+| `contactpreference_billing_email` | `boolean` | No | If set, the patient has indicated a preference to get or not get "billing" communications delivered via email. Note that this will not be present if the practice or patient has not set it.For completeness, turning email off is supported via the API, but it is discouraged. When email is off, patients may not not get messages from the patient portal. |
+| `driverslicenseexpirationdate` | `string` | No | The expiration date of the patient's driver's license. |
+| `homeless` | `N \| P \| Y` | No | Used to identify this patient as homeless. Only settable if client has Social Determinant fields turned on. |
+| `patientidlist` | `string` | No | A comma separated list of patientids to search for. |
+| `povertylevelincomepayperiod` | `BIWEEK \| MONTH \| WEEK \| YEAR` | No | Patient's pay period (used for determining poverty level). Only settable if client has Federal Poverty Level fields turned on. |
+| `nextkinname` | `string` | No | The full name of the next of kin. |
+| `industrycode` | `string` | No | Industry of the patient. The full set of supported codes can be found using the GET '/industries' endpoint. |
+| `caresummarydeliverypreference` | `string` | No | The patient's preference for care summary delivery. |
+| `nextkinphone` | `string` | No | The next of kin phone number. Invalid numbers in a GET/PUT will be ignored. Patient phone numbers and other data may change, and one phone number may be associated with multiple patients. You are responsible for taking additional steps to verify patient identity and for using this data in accordance with applicable law, including HIPAA. Invalid numbers in a POST will be ignored, possibly resulting in an error. |
+| `registrationdate` | `string` | No | Date the patient was registered. |
+| `guarantorcity` | `string` | No | Guarantor's city (Max length: 30) |
+| `guarantorlastname` | `string` | No | Guarantor's last name (Max length: 20) |
+| `contactpreference_appointment_sms` | `boolean` | No | If set, the patient has indicated a preference to get or not get "appointment" communications delivered via SMS. Note that this will not be present if the practice or patient has not set it.For SMS, there is specific terms of service language that must be used when displaying this as an option to be turned on. Turning on must be an action by the patient, not a practice user. |
+| `driverslicensestateid` | `string` | No | The state of the patient's driver's license. This is in the form of a 2 letter state code. (Max length: 20) |
+| `address2` | `string` | No | Patient's address - 2nd line (Max length: 100) |
+| `povertylevelfamilysize` | `number` | No | Patient's family size (used for determining poverty level). Only settable if client has Federal Poverty Level fields turned on. |
+| `suffix` | `string` | No | Patient's name suffix (Max length: 20) |
+| `zip` | `string` | No | Patient's zip. Matching occurs on first 5 characters. |
+| `contactpreference_announcement_sms` | `boolean` | No | If set, the patient has indicated a preference to get or not get "announcement" communications delivered via SMS. Note that this will not be present if the practice or patient has not set it.For SMS, there is specific terms of service language that must be used when displaying this as an option to be turned on. Turning on must be an action by the patient, not a practice user. |
+| `guardianlastname` | `string` | No | The last name of the patient's guardian. |
+| `guarantormiddlename` | `string` | No | Guarantor's middle name (Max length: 20) |
+| `guarantordob` | `string` | No | Guarantor's DOB (mm/dd/yyyy) |
+| `ethnicitycodes` | `string` | No | Ethnicity of the patient, using the 2.16.840.1.113883.5.50 codeset. See http://www.hl7.org/implement/standards/fhir/terminologies-v3.html Special case: use "declined" to indicate that the patient declined to answer. Multiple values or a tab-seperated list of codes is acceptable for multiple ethnicities for input. The first ethnicity will be considered "primary". Note: you must update all values at once if you update any. |
+| `guardianfirstname` | `string` | No | The first name of the patient's guardian. |
+| `homeboundyn` | `boolean` | No | If the patient is homebound, this is true. |
+| `hierarchicalcode` | `string` | No | The patient race hierarchical code (Max length: 20) |
+| `omitbalances` | `boolean` | No | When true, current patient balances will not be calculated and the "balances" parameters will be omitted, speeding up the /patients endpoint. |
+| `nextkinrelationship` | `CHILD \| COUSIN \| FRIEND \| GUARDIAN \| OTHER \| PARENT \| SIBLING \| SPOUSE` | No | The next of kin relationship (one of SPOUSE, PARENT, CHILD, SIBLING, FRIEND, COUSIN, GUARDIAN, OTHER) |
+| `omitphotoinformation` | `boolean` | No | When true, current patient photo information will not be determined (and "patientphoto" and "patientphotourl" will be omitted), speeding up the /patients endpoint. |
+| `guarantorrelationshiptopatient` | `string` | No | The guarantor's relationship to the patient |
+| `povertylevelfamilysizedeclined` | `boolean` | No | Indicates if the patient delcines to provide "povertylevelfamilysize". Should be set to Yes if the patient declines. |
+| `firstname` | `string` | No | Patient's legal first name (Max length: 20) |
+| `confidentialitycode` | `string[]` | No | A comma separated list of confidentiality codes to filter patients by. If not set defaults to include all confidentiality codes. Supported codes: 'N' and 'R'. |
+| `portalaccessgiven` | `string` | No | This flag is set if the patient has been given access to the portal. This may be set by the API user if a patient has been given access to the portal "by providing a preprinted brochure or flyer showing the URL where patients can access their Patient Care Summaries." The practiceinfo endpoint can provide the portal URL. While technically allowed, it would be very unusual to set this to false via the API. |
+| `omitdefaultpharmacy` | `boolean` | No | When true, the default NCPDPID for patients will not be determined (and "defaultpharmacyncpdpid' will be omitted), speeding up the /patients endpoint. |
+| `guarantorsuffix` | `string` | No | Guarantor's name suffix (Max length: 20) |
+| `publichousing` | `N \| P \| Y` | No | Used to identify this patient as living in public housing. Only settable if client has Social Determinant fields turned on. |
+| `language6392code` | `string` | No | Language of the patient, using the ISO 639.2 code. (http://www.loc.gov/standards/iso639-2/php/code_list.php; "T" or terminology code) Special case: use "declined" to indicate that the patient declined to answer. |
+| `occupationcode` | `string` | No | Occupation of the patient. The full set of supported codes can be found using the GET '/occupations' endpoint. |
+| `contactpreference_lab_sms` | `boolean` | No | If set, the patient has indicated a preference to get or not get "lab" communications delivered via SMS. Note that this will not be present if the practice or patient has not set it.For SMS, there is specific terms of service language that must be used when displaying this as an option to be turned on. Turning on must be an action by the patient, not a practice user. |
+| `guarantoraddress1` | `string` | No | Guarantor's address (Max length: 100) |
+| `povertylevelincomeperpayperiod` | `number` | No | Patient's income per specified pay period (used for determining poverty level). Only settable if client has Federal Poverty Level fields turned on. |
+| `referralsourceid` | `string` | No | The referral / "how did you hear about us" ID. |
+| `primaryproviderid` | `string` | No | The "primary" provider for this patient, if set. |
+| `defaultpharmacyncpdpid` | `string` | No | The NCPDP ID of the patient's preferred pharmacy. See http://www.ncpdp.org/ for details. Note: if updating this field, please make sure to have a CLINICALORDERTYPEGROUPID field as well. |
+| `employerid` | `number` | No | The patient's employer's ID (from /employers call) |
+| `maritalstatus` | `D \| M \| P \| X \| S \| U \| W` | No | Marital Status (D=Divorced, M=Married, S=Single, U=Unknown, W=Widowed, X=Separated, P=Partner) |
+| `status` | `a \| d \| i \| p` | No | The "status" of the patient, one of active, inactive, prospective, or deleted. |
+| `race` | `string` | No | The patient race, using the 2.16.840.1.113883.5.104 codeset. See http://www.hl7.org/implement/standards/fhir/terminologies-v3.html Special case: use "declined" to indicate that the patient declined to answer. Multiple values or a tab-seperated list of codes is acceptable for multiple races for input. The first race will be considered "primary". Note: you must update all values at once if you update any. |
+| `sex` | `F \| M` | No | Patient's sex (M/F) |
+| `agriculturalworkertype` | `MIGRANT \| SEASONAL \| UNSPECIFIED` | No | For patients that are agricultural workers, identifies the type of worker. Only settable if client has Social Determinant fields turned on. |
+| `contactpreference_appointment_email` | `boolean` | No | If set, the patient has indicated a preference to get or not get "appointment" communications delivered via email. Note that this will not be present if the practice or patient has not set it.For completeness, turning email off is supported via the API, but it is discouraged. When email is off, patients may not not get messages from the patient portal. |
+| `contactpreference_lab_email` | `boolean` | No | If set, the patient has indicated a preference to get or not get "lab" communications delivered via email. Note that this will not be present if the practice or patient has not set it.For completeness, turning email off is supported via the API, but it is discouraged. When email is off, patients may not not get messages from the patient portal. |
+| `homephone` | `string` | No | The patient's home phone number. Invalid numbers in a GET/PUT will be ignored. Patient phone numbers and other data may change, and one phone number may be associated with multiple patients. You are responsible for taking additional steps to verify patient identity and for using this data in accordance with applicable law, including HIPAA. Invalid numbers in a POST will be ignored, possibly resulting in an error. |
+| `guarantorstate` | `string` | No | Guarantor's state (2 letter abbreviation) |
+| `appointmentproviderid` | `string` | No | The ID of the provider associated with the upcoming appointment. |
+| `guarantoraddress2` | `string` | No | Guarantor's address - line 2 (Max length: 100) |
+| `middlename` | `string` | No | Patient's middle name (Max length: 20) |
+| `firstnameused` | `string` | No | First name the patient uses - may differ from legal first name (Max length: 20) |
+| `contactpreference_lab_phone` | `boolean` | No | If set, the patient has indicated a preference to get or not get "lab" communications delivered via phone. Note that this will not be present if the practice or patient has not set it. |
+| `povertylevelcalculated` | `100 \| 125 \| 175 \| 250` | No | Patient's poverty level (% of the Federal Poverty Level), as calculated from family size, income per pay period, pay period, and state. Typically only valued if client has Federal Poverty Level fields turned on. |
+| `guarantorssn` | `string` | No | Guarantor's SSN |
+| `guarantoremail` | `string` | No | Guarantor's email address |
+| `contactname` | `string` | No | The name of the (emergency) person to contact about the patient. The contactname, contactrelationship, contacthomephone, and contactmobilephone fields are all related to the emergency contact for the patient. They are NOT related to the contractpreference_* fields. (Max length: 20) |
+| `hasmobileyn` | `string` | No | Set to false if a client has declined a phone number. |
+| `onlinestatementonlyyn` | `string` | No | Set to true if a patient wishes to get e-statements instead of paper statements. Should only be set for patients with an email address and clients with athenaCommunicator. The language we use in the portal is, "Future billing statements will be sent to you securely via your Patient Portal account. You will receive an email notice when new statements are available." This language is not required, but it is given as a suggestion. |
+| `notes` | `string` | No | Notes associated with this patient. |
+| `countrycode3166` | `string` | No | Patient's country code (ISO 3166-1) (Max length: 20) |
+| `povertylevelincomedeclined` | `boolean` | No | Indicates if the patient delcines to provide "povertylevelincomeperpayperiod". Should be set to Yes if the patient declines. |
+| `state` | `string` | No | Patient's state (2 letter abbreviation) |
+| `anyphone` | `string` | No | Any phone number for the patient. Patient phone numbers and other data may change, and one phone number may be associated with multiple patients. You are responsible for taking additional steps to verify patient identity and for using this data in accordance with applicable law, including HIPAA. |
+| `guarantoremployerid` | `number` | No | The guaranror's employer's ID (from /employers call) |
+| `contactmobilephone` | `string` | No | Emergency contact mobile phone. Invalid numbers in a GET/PUT will be ignored. Patient phone numbers and other data may change, and one phone number may be associated with multiple patients. You are responsible for taking additional steps to verify patient identity and for using this data in accordance with applicable law, including HIPAA. Invalid numbers in a POST will be ignored, possibly resulting in an error. |
+| `clinicalordertypegroupid` | `string` | No | The clinical order type group of the clinical provider (Prescription: 10, Lab: 11, Vaccinations: 16). |
+| `deceaseddate` | `string` | No | If present, the date on which a patient died. |
+| `upcomingappointmenthours` | `number` | No | Used to identify patients with appointments scheduled within the upcoming input hours (maximum 24). Also includes results from the previous 2 hours. |
+| `veteran` | `N \| P \| Y` | No | Used to identify this patient as a veteran. Only settable if client has Social Determinant fields turned on. |
+| `limit` | `number` | No | Number of entries to return (default 10, max 1000)Please note that this endpoint has a different default and max than normal. |
+| `offset` | `number` | No | Starting point of entries; 0-indexed |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  next?: string | null,
+  patients?: {
+    address1?: string | null,
+    address2?: string | null,
+    agriculturalworker?: string | null,
+    agriculturalworkertype?: string | null,
+    balances?: {
+      balance?: string | null,
+      cleanbalance?: boolean | null,
+      collectionsbalance?: string | null,
+      contracts?: {
+        availablebalance?: string | null,
+        contractclass?: string | null,
+        maxamount?: string | null
+      }[] | null,
+      departmentids?: string | null,
+      paymentplanbalance?: string | null,
+      providergroupid?: number | null
+    }[] | null,
+    caresummarydeliverypreference?: string | null,
+    city?: string | null,
+    claimbalancedetails?: string | null,
+    confidentialitycode?: string | null,
+    consenttocall?: boolean | null,
+    consenttotext?: boolean | null,
+    contacthomephone?: string | null,
+    contactmobilephone?: string | null,
+    contactname?: string | null,
+    contactpreference?: string | null,
+    contactpreference_announcement_email?: boolean | null,
+    contactpreference_announcement_phone?: boolean | null,
+    contactpreference_announcement_sms?: boolean | null,
+    contactpreference_appointment_email?: boolean | null,
+    contactpreference_appointment_phone?: boolean | null,
+    contactpreference_appointment_sms?: boolean | null,
+    contactpreference_billing_email?: boolean | null,
+    contactpreference_billing_phone?: boolean | null,
+    contactpreference_billing_sms?: boolean | null,
+    contactpreference_lab_email?: boolean | null,
+    contactpreference_lab_phone?: boolean | null,
+    contactpreference_lab_sms?: boolean | null,
+    contactrelationship?: string | null,
+    countrycode?: string | null,
+    countrycode3166?: string | null,
+    customfields?: {
+      customfieldid?: string | null,
+      customfieldvalue?: string | null,
+      optionid?: string | null,
+      referringproviderid?: string | null
+    }[] | null,
+    deceaseddate?: string | null,
+    defaultpharmacyncpdpid?: string | null,
+    departmentid?: string | null,
+    dob?: string | null,
+    donotcall?: boolean | null,
+    driverslicense?: boolean | null,
+    driverslicenseexpirationdate?: string | null,
+    driverslicensestateid?: string | null,
+    driverslicenseurl?: string | null,
+    email?: string | null,
+    emailexists?: boolean | null,
+    employeraddress?: string | null,
+    employercity?: string | null,
+    employerfax?: string | null,
+    employerid?: string | null,
+    employername?: string | null,
+    employerphone?: string | null,
+    employerstate?: string | null,
+    employerzip?: string | null,
+    ethnicitycode?: string | null,
+    ethnicitycodes?: string | null,
+    firstappointment?: string | null,
+    firstname?: string | null,
+    firstnameused?: string | null,
+    guarantoraddress1?: string | null,
+    guarantoraddress2?: string | null,
+    guarantoraddresssameaspatient?: boolean | null,
+    guarantorcity?: string | null,
+    guarantorcountrycode?: string | null,
+    guarantorcountrycode3166?: string | null,
+    guarantordob?: string | null,
+    guarantoremail?: string | null,
+    guarantoremployerid?: string | null,
+    guarantorfirstname?: string | null,
+    guarantorlastname?: string | null,
+    guarantormiddlename?: string | null,
+    guarantorphone?: string | null,
+    guarantorrelationshiptopatient?: string | null,
+    guarantorstate?: string | null,
+    guarantorsuffix?: string | null,
+    guarantorzip?: string | null,
+    guardianfirstname?: string | null,
+    guardianlastname?: string | null,
+    guardianmiddlename?: string | null,
+    guardiansuffix?: string | null,
+    hasmobile?: boolean | null,
+    hierarchicalcode?: string | null,
+    homebound?: boolean | null,
+    homeless?: string | null,
+    homelesstype?: string | null,
+    homephone?: string | null,
+    industrycode?: string | null,
+    insurances?: {
+      adjusterfax?: string | null,
+      adjusterfirstname?: string | null,
+      adjusterlastname?: string | null,
+      adjusterphone?: string | null,
+      anotherpartyresponsible?: boolean | null,
+      autoaccidentstate?: string | null,
+      cancelled?: string | null,
+      cancelledby?: string | null,
+      caseinjurydate?: string | null,
+      casepolicytypename?: string | null,
+      ccmstatusid?: number | null,
+      ccmstatusname?: string | null,
+      coinsurancepercent?: number | null,
+      confidentialitycode?: string | null,
+      copays?: string | null,
+      coveragetype?: string | null,
+      created?: string | null,
+      createdby?: string | null,
+      deletednote?: string | null,
+      descriptionofinjury?: string | null,
+      eligibilitylastchecked?: string | null,
+      eligibilitymessage?: string | null,
+      eligibilityreason?: string | null,
+      eligibilitystatus?: string | null,
+      employerid?: string | null,
+      expirationdate?: string | null,
+      icd10codes?: string | null,
+      icd9codes?: string | null,
+      injuredbodypart?: string | null,
+      insuranceclaimnumber?: string | null,
+      insuranceid?: string | null,
+      insuranceidnumber?: string | null,
+      insurancepackageaddress1?: string | null,
+      insurancepackageaddress2?: string | null,
+      insurancepackagecity?: string | null,
+      insurancepackageid?: number | null,
+      insurancepackagepayerid?: string | null,
+      insurancepackagestate?: string | null,
+      insurancepackagezip?: string | null,
+      insurancepayername?: string | null,
+      insurancephone?: string | null,
+      insuranceplandisplayname?: string | null,
+      insuranceplanname?: string | null,
+      insurancepolicyholder?: string | null,
+      insurancepolicyholderaddress1?: string | null,
+      insurancepolicyholderaddress2?: string | null,
+      insurancepolicyholdercity?: string | null,
+      insurancepolicyholdercountrycode?: string | null,
+      insurancepolicyholdercountryiso3166?: string | null,
+      insurancepolicyholderdob?: string | null,
+      insurancepolicyholderfirstname?: string | null,
+      insurancepolicyholderlastname?: string | null,
+      insurancepolicyholdermiddlename?: string | null,
+      insurancepolicyholdersex?: string | null,
+      insurancepolicyholderssn?: string | null,
+      insurancepolicyholderstate?: string | null,
+      insurancepolicyholdersuffix?: string | null,
+      insurancepolicyholderzip?: string | null,
+      insuranceproducttype?: string | null,
+      insurancetype?: string | null,
+      insuredentitytypeid?: number | null,
+      insuredidnumber?: string | null,
+      insuredpcp?: string | null,
+      insuredpcpid?: number | null,
+      insuredpcpnpi?: number | null,
+      insuredreferringprovider?: string | null,
+      insuredreferringproviderid?: number | null,
+      ircid?: number | null,
+      ircname?: string | null,
+      issuedate?: string | null,
+      lastupdated?: string | null,
+      lastupdatedby?: string | null,
+      note?: string | null,
+      packageexpirationdate?: string | null,
+      paymentplanid?: number | null,
+      pendinginsurancepackageid?: number | null,
+      pendinginsurancepackagename?: string | null,
+      policynumber?: string | null,
+      relatedtoautoaccident?: boolean | null,
+      relatedtoemployment?: boolean | null,
+      relatedtootheraccident?: boolean | null,
+      relationshiptoinsured?: string | null,
+      relationshiptoinsuredid?: number | null,
+      repricername?: string | null,
+      repricerphone?: string | null,
+      sequencenumber?: number | null,
+      slidingfeeplanid?: number | null,
+      stateofreportedinjury?: string | null,
+      workcompboardnumber?: string | null
+    }[] | null,
+    language6392code?: string | null,
+    lastappointment?: string | null,
+    lastemail?: string | null,
+    lastname?: string | null,
+    maritalstatus?: string | null,
+    maritalstatusname?: string | null,
+    medicationhistoryconsentverified?: boolean | null,
+    middlename?: string | null,
+    mobilecarrierid?: string | null,
+    mobilephone?: string | null,
+    mothersmaidenname?: string | null,
+    nextkinname?: string | null,
+    nextkinphone?: string | null,
+    nextkinrelationship?: string | null,
+    notes?: string | null,
+    occupationcode?: string | null,
+    onlinestatementonly?: boolean | null,
+    patientid?: string | null,
+    patientphotourl?: string | null,
+    portalaccessgiven?: boolean | null,
+    portalsignatureonfile?: boolean | null,
+    portalstatus?: string | null,
+    portaltermsonfile?: boolean | null,
+    povertylevelcalculated?: string | null,
+    povertylevelfamilysize?: string | null,
+    povertylevelfamilysizedeclined?: boolean | null,
+    povertylevelincomedeclined?: boolean | null,
+    povertylevelincomepayperiod?: string | null,
+    povertylevelincomeperpayperiod?: string | null,
+    povertylevelincomerangedeclined?: boolean | null,
+    preferredname?: string | null,
+    previousname?: {
+    } | null,
+    primarydepartmentid?: string | null,
+    primaryproviderid?: string | null,
+    privacyinformationverified?: boolean | null,
+    publichousing?: string | null,
+    race?: string | null,
+    racename?: string | null,
+    referralsourceid?: string | null,
+    registrationdate?: string | null,
+    schoolbasedhealthcenter?: string | null,
+    sex?: string | null,
+    state?: string | null,
+    status?: string | null,
+    suffix?: string | null,
+    testpatient?: boolean | null,
+    veteran?: string | null,
+    workphone?: string | null,
+    zip?: string | null
+  }[] | null,
+  previous?: string | null,
+  totalcount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAppointments
+
+`patients.listAppointments`
+
+Get list of patient's appointments.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.patients.listAppointments({ patientId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `patientId` | `number` | Yes | patientid |
+| `showpatientinstructions` | `boolean` | No | Show indicator to include the patient instructions |
+| `showpast` | `false \| true` | No | Show appointments that were before today |
+| `showtelehealth` | `boolean` | No | Show indicator for if this is a native athenatelehealth appointment |
+| `sortorder` | `datetime` | No | Sort order by appointment date |
+| `enddate` | `string` | No | End of the appointment search date range (mm/dd/yyyy). Inclusive. |
+| `showexpectedprocedurecodes` | `false \| true` | No | Show expected procedure codes. |
+| `showcopay` | `boolean` | No | By default, the expected co-pay is returned. For performance purposes, you can set this to false and copay will not be populated. |
+| `showcancelled` | `false \| true` | No | Show cancelled appointments |
+| `startdate` | `string` | No | Start of the appointment search date range (mm/dd/yyyy). Inclusive. |
+| `limit` | `number` | No | Number of entries to return (default 1500, max 5000) |
+| `offset` | `number` | No | Starting point of entries; 0-indexed |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  appointments?: {
+    appointmentcancelreasonid?: string | null,
+    appointmentcopay?: {
+    } | null,
+    appointmentid?: string | null,
+    appointmentmessage?: string | null,
+    appointmentstatus?: string | null,
+    appointmenttype?: string | null,
+    appointmenttypeid?: string | null,
+    cancelleddate?: string | null,
+    copay?: number | null,
+    customfields?: {
+      customfieldid?: string | null,
+      customfieldvalue?: string | null,
+      optionid?: string | null,
+      referringproviderid?: string | null
+    }[] | null,
+    date?: string | null,
+    departmentid?: string | null,
+    duration?: number | null,
+    nativeathenatelehealth?: boolean | null,
+    patientappointmenttypename?: string | null,
+    providerid?: string | null,
+    rescheduledappointmentid?: string | null,
+    starttime?: string | null,
+    stopexamdatetime?: string | null,
+    stopsignoff?: string | null,
+    useexpectedprocedurecodes?: {
+      procedurecode?: string | null,
+      procedurecodedescription?: string | null
+    }[] | null
+  }[] | null,
+  next?: string | null,
+  previous?: string | null,
+  totalcount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInsurance
+
+`patients.listInsurance`
+
+Get patient's insurance packages.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.patients.listInsurance({ patientId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `patientId` | `number` | Yes | patientid |
+| `departmentId` | `number` | No | If set, we will use the department id in an attempt to find the local patient. |
+| `showfullssn` | `boolean` | No | If set, will show full SSN instead of a masked number. |
+| `showcancelled` | `boolean` | No | If set, include cancelled and expired insurances. |
+| `limit` | `number` | No | Number of entries to return (default 100, max 5000)Please note that this endpoint has a different default than normal. |
+| `offset` | `number` | No | Starting point of entries; 0-indexed |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  insurances?: {
+    adjusterfax?: string | null,
+    adjusterfirstname?: string | null,
+    adjusterlastname?: string | null,
+    adjusterphone?: string | null,
+    anotherpartyresponsible?: boolean | null,
+    autoaccidentstate?: string | null,
+    cancelled?: string | null,
+    cancelledby?: string | null,
+    caseinjurydate?: string | null,
+    casepolicytypename?: string | null,
+    ccmstatusid?: number | null,
+    ccmstatusname?: string | null,
+    coinsurancepercent?: number | null,
+    confidentialitycode?: string | null,
+    copays?: {
+      copayamount?: string | null,
+      copaytype?: number | null
+    }[] | null,
+    coveragetype?: {
+      coveragetypecode?: number | null,
+      coveragetypedescription?: string | null
+    }[] | null,
+    created?: string | null,
+    createdby?: string | null,
+    deletednote?: string | null,
+    descriptionofinjury?: string | null,
+    eligibilitylastchecked?: string | null,
+    eligibilitymessage?: string | null,
+    eligibilityreason?: string | null,
+    eligibilitystatus?: string | null,
+    employerid?: string | null,
+    expirationdate?: string | null,
+    icd10codes?: string[] | null,
+    icd9codes?: number[] | null,
+    injuredbodypart?: string | null,
+    insuranceclaimnumber?: string | null,
+    insuranceid?: string | null,
+    insuranceidnumber?: string | null,
+    insurancepackageaddress1?: string | null,
+    insurancepackageaddress2?: string | null,
+    insurancepackagecity?: string | null,
+    insurancepackageid?: number | null,
+    insurancepackagepayerid?: string | null,
+    insurancepackagestate?: string | null,
+    insurancepackagezip?: string | null,
+    insurancepayername?: string | null,
+    insurancephone?: string | null,
+    insuranceplandisplayname?: string | null,
+    insuranceplanname?: string | null,
+    insurancepolicyholder?: string | null,
+    insurancepolicyholderaddress1?: string | null,
+    insurancepolicyholderaddress2?: string | null,
+    insurancepolicyholdercity?: string | null,
+    insurancepolicyholdercountrycode?: string | null,
+    insurancepolicyholdercountryiso3166?: string | null,
+    insurancepolicyholderdob?: string | null,
+    insurancepolicyholderfirstname?: string | null,
+    insurancepolicyholderlastname?: string | null,
+    insurancepolicyholdermiddlename?: string | null,
+    insurancepolicyholdersex?: string | null,
+    insurancepolicyholderssn?: string | null,
+    insurancepolicyholderstate?: string | null,
+    insurancepolicyholdersuffix?: string | null,
+    insurancepolicyholderzip?: string | null,
+    insuranceproducttype?: string | null,
+    insurancetype?: string | null,
+    insuredentitytypeid?: number | null,
+    insuredidnumber?: string | null,
+    insuredpcp?: string | null,
+    insuredpcpid?: number | null,
+    insuredpcpnpi?: number | null,
+    insuredreferringprovider?: string | null,
+    insuredreferringproviderid?: number | null,
+    ircid?: number | null,
+    ircname?: string | null,
+    issuedate?: string | null,
+    lastupdated?: string | null,
+    lastupdatedby?: string | null,
+    note?: string | null,
+    packageexpirationdate?: string | null,
+    paymentplanid?: number | null,
+    pendinginsurancepackageid?: number | null,
+    pendinginsurancepackagename?: string | null,
+    policynumber?: string | null,
+    relatedtoautoaccident?: boolean | null,
+    relatedtoemployment?: boolean | null,
+    relatedtootheraccident?: boolean | null,
+    relationshiptoinsured?: string | null,
+    relationshiptoinsuredid?: number | null,
+    repricername?: string | null,
+    repricerphone?: string | null,
+    sequencenumber?: number | null,
+    slidingfeeplanid?: number | null,
+    stateofreportedinjury?: string | null,
+    workcompboardnumber?: string | null
+  }[] | null,
+  next?: string | null,
+  previous?: string | null,
+  totalcount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

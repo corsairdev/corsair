@@ -1,0 +1,327 @@
+---
+title: "Holded API: Shift Assignments"
+sidebarTitle: "Shift Assignments"
+description: "Holded API reference for Shift Assignments: 6 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchDeleteAssignments
+
+`shiftAssignments.batchDeleteAssignments`
+
+Required permission: `team:shifts.write` Deletes a batch of shift assignments from a single calendar in one call. For a draft calendar each assignment is removed without leaving a trace. For a published calendar each assignment is archived instead, so it stays out of the calendar matrix without being physically removed. Non-existent assignments, and assignments belonging to a different calendar or account, are silently skipped: the response always returns 200 with the count of assignments actually deleted or archived, never a per-id error report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.shiftAssignments.batchDeleteAssignments({ calendar_id: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | Yes | Shift calendar every assignment belongs to. |
+| `assignment_ids` | `string[]` | No | Assignments to delete, up to 100 items. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deleted?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAssignment
+
+`shiftAssignments.createAssignment`
+
+Required permission: `team:shifts.write` Assigns a shift to one or more employees over a date range within a shift calendar. Each assignment copies the shift data (name, color, times) at the moment of creation. end_date defaults to start_date; frequency and work_days pick the dates of the range. When start_date differs from end_date, the assignments are grouped under a shared series (recurrency). Pairs listed in exclusions are left out of the range and never appear in the response. Assignments are created unpublished (draft), so they are not yet visible to employees. Returns in items one entry per created (employee, date) pair with its assignment id. The number of employees multiplied by the number of dates of the range cannot exceed 2000.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.shiftAssignments.createAssignment({
+	calendar_id: '507f1f77bcf86cd799439011',
+	shift_id: '507f1f77bcf86cd799439011',
+	employee_ids: ['507f1f77bcf86cd799439011'],
+	start_date: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | Yes | Shift calendar the assignments belong to. |
+| `shift_id` | `string` | Yes | Shift template to assign. |
+| `employee_ids` | `string[]` | Yes | Employees to assign. Each one gets an assignment for every date of the range; employees multiplied by dates cannot exceed 2000. |
+| `start_date` | `string` | Yes | First date of the assignment range. |
+| `end_date` | `string \| null` | No | Last date of the assignment range, not earlier than start_date. Defaults to start_date when omitted. |
+| `frequency` | `daily \| weekly \| monthly \| null` | No | How often the series repeats. "weekly" repeats on the given work_days; "daily" repeats every day; "monthly" repeats on the same day of month as start_date, clamped to the last day in shorter months. Defaults to "weekly" when omitted. |
+| `work_days` | `(mon \| tue \| wed \| thu \| fri \| sat \| sun)[]` | No | Days of the week to create assignments for. Only allowed when frequency is "weekly"; every day is used when omitted. |
+| `note` | `string \| null` | No | Optional note (max 1000 characters). |
+| `start_time` | `string \| null` | No | Start time in HH:MM format, sent together with end_time. Defaults to the shift start time when omitted. |
+| `end_time` | `string \| null` | No | End time in HH:MM format, sent together with start_time. Defaults to the shift end time when omitted. |
+| `flexible_schedule` | `boolean \| null` | No | Whether the assignments have a flexible schedule. Defaults to the shift setting when omitted. |
+| `duration_minutes` | `number \| null` | No | Manual override of the total duration in minutes for a flexible schedule; must be positive. Ignored for non-flexible schedules. |
+| `exclusions` | `object[]` | No | Employee/date pairs to leave out of the range. A pair covered by a series is kept as a cancelled occurrence, so a later edit of that series never recreates it. |
+
+<AccordionGroup>
+<Accordion title="exclusions full type">
+
+```text
+{
+  employee_id: string,
+  date: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    employee_id?: string | null,
+    date?: string | null,
+    id?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAssignment
+
+`shiftAssignments.deleteAssignment`
+
+Required permission: `team:shifts.write` Deletes a shift assignment. If its calendar is a draft, the assignment is soft-deleted. If the calendar is published, the assignment is flagged as deleted instead, keeping it visible in the calendar matrix. If the assignment belongs to a recurring series, only this occurrence is affected and it is kept linked to the series as an exception. Idempotent: deleting an already-deleted assignment also returns 204.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.shiftAssignments.deleteAssignment({ calendarId: '507f1f77bcf86cd799439011', assignmentId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Shift calendar ID (24-character hexadecimal ObjectId) |
+| `assignmentId` | `string` | Yes | Shift assignment ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## getAssignment
+
+`shiftAssignments.getAssignment`
+
+Required permission: `team:shifts.read` Returns a single shift assignment with its shift, employee, date, status and, when the assignment belongs to a recurring series, its recurrency. Soft-deleted assignments are returned with `status: "deleted"`.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.shiftAssignments.getAssignment({ calendarId: '507f1f77bcf86cd799439011', assignmentId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Shift calendar ID (24-character hexadecimal ObjectId) |
+| `assignmentId` | `string` | Yes | Shift assignment ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  calendar_id?: string | null,
+  shift_id?: string | null,
+  shift_name?: string | null,
+  employee_id?: string | null,
+  date?: string | null,
+  status?: string | null,
+  recurrency_id?: string | null | null,
+  is_recurrency_exception?: boolean | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAssignments
+
+`shiftAssignments.listAssignments`
+
+Required permission: `team:shifts.read` Returns shift assignments across every calendar of the account, ordered by identifier. Soft-deleted assignments are included and reported with `status: "deleted"`.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.shiftAssignments.listAssignments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `employee_id` | `string` | No | Filter by employee. |
+| `start_date` | `string` | No | Inclusive lower bound of the assignment date (ISO 8601). The instant is converted to the account time zone and only its calendar day is used. |
+| `end_date` | `string` | No | Inclusive upper bound of the assignment date (ISO 8601), not before start_date. The instant is converted to the account time zone and only its calendar day is used. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    calendar_id?: string | null,
+    shift_id?: string | null,
+    shift_name?: string | null,
+    employee_id?: string | null,
+    date?: string | null,
+    status?: string | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAssignment
+
+`shiftAssignments.updateAssignment`
+
+Required permission: `team:shifts.write` Updates a single assignment occurrence: its shift, employee, date, schedule, breaks, note and location. The shift calendar is immutable — move the assignment to a different calendar by deleting it and creating a new one there. When the assignment belongs to a recurring series, it is marked as an exception linked to that series (it keeps its recurrency id) instead of being detached from it. A deleted assignment can still be updated: the request responds 204 and the assignment stays deleted.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.shiftAssignments.updateAssignment({
+	calendarId: '507f1f77bcf86cd799439011',
+	assignmentId: '507f1f77bcf86cd799439011',
+	shift_id: '507f1f77bcf86cd799439011',
+	employee_id: '507f1f77bcf86cd799439011',
+	date: 'example',
+	name: 'example',
+	color: '#336699',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Shift calendar ID (24-character hexadecimal ObjectId) |
+| `assignmentId` | `string` | Yes | Shift assignment ID (24-character hexadecimal ObjectId) |
+| `shift_id` | `string` | Yes | Shift template the assignment is linked to. |
+| `employee_id` | `string` | Yes | Employee to assign. Must exist in the account. |
+| `date` | `string` | Yes | Date the assignment applies to. |
+| `name` | `string` | Yes | Name shown for this assignment. |
+| `color` | `string` | Yes | Hex color code shown for this assignment. |
+| `flexible_schedule` | `boolean` | No | Whether the assignment has a flexible schedule (no fixed start/end times). Defaults to false. |
+| `start_time` | `string \| null` | No | Start time (HH:MM). Required unless flexible_schedule is true. |
+| `end_time` | `string \| null` | No | End time (HH:MM). Required unless flexible_schedule is true. A value earlier than start_time is a valid overnight shift. |
+| `duration_minutes` | `number \| null` | No | Total duration in minutes for a flexible schedule; must be positive. |
+| `note` | `string \| null` | No | Optional note (max 500 characters). |
+| `location` | `string \| null` | No | Optional location (max 255 characters). |
+| `breaks` | `object[] \| null` | No | Breaks of a fixed schedule. Each break defines either "duration_minutes" or a "start_time"/"end_time" range, never both. Must be empty for flexible schedules. |
+
+<AccordionGroup>
+<Accordion title="breaks full type">
+
+```text
+{
+  duration_minutes?: number | null,
+  start_time?: string | null,
+  end_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

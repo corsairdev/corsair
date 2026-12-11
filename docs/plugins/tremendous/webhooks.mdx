@@ -1,0 +1,109 @@
+---
+title: "Tremendous webhooks"
+sidebarTitle: "Webhooks"
+description: "Tremendous incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Tremendous plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/tremendous/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `campaigns`
+  - [`created`](/plugins/tremendous/webhooks/campaigns#created) (`campaigns.created`)
+  - [`deleted`](/plugins/tremendous/webhooks/campaigns#deleted) (`campaigns.deleted`)
+- `connectedOrganizationMembers`
+  - [`deleted`](/plugins/tremendous/webhooks/connected-organization-members#deleted) (`connectedOrganizationMembers.deleted`)
+- `connectedOrganizations`
+  - [`deleted`](/plugins/tremendous/webhooks/connected-organizations#deleted) (`connectedOrganizations.deleted`)
+  - [`oauthGranted`](/plugins/tremendous/webhooks/connected-organizations#oauth-granted) (`connectedOrganizations.oauthGranted`)
+  - [`registered`](/plugins/tremendous/webhooks/connected-organizations#registered) (`connectedOrganizations.registered`)
+  - [`statusApproved`](/plugins/tremendous/webhooks/connected-organizations#status-approved) (`connectedOrganizations.statusApproved`)
+  - [`statusRejected`](/plugins/tremendous/webhooks/connected-organizations#status-rejected) (`connectedOrganizations.statusRejected`)
+- `fraudReviews`
+  - [`blocked`](/plugins/tremendous/webhooks/fraud-reviews#blocked) (`fraudReviews.blocked`)
+  - [`released`](/plugins/tremendous/webhooks/fraud-reviews#released) (`fraudReviews.released`)
+- `fundingSources`
+  - [`created`](/plugins/tremendous/webhooks/funding-sources#created) (`fundingSources.created`)
+  - [`deleted`](/plugins/tremendous/webhooks/funding-sources#deleted) (`fundingSources.deleted`)
+  - [`funded`](/plugins/tremendous/webhooks/funding-sources#funded) (`fundingSources.funded`)
+- `invoices`
+  - [`created`](/plugins/tremendous/webhooks/invoices#created) (`invoices.created`)
+  - [`deleted`](/plugins/tremendous/webhooks/invoices#deleted) (`invoices.deleted`)
+  - [`paid`](/plugins/tremendous/webhooks/invoices#paid) (`invoices.paid`)
+- `members`
+  - [`created`](/plugins/tremendous/webhooks/members#created) (`members.created`)
+  - [`deleted`](/plugins/tremendous/webhooks/members#deleted) (`members.deleted`)
+- `orders`
+  - [`approved`](/plugins/tremendous/webhooks/orders#approved) (`orders.approved`)
+  - [`canceled`](/plugins/tremendous/webhooks/orders#canceled) (`orders.canceled`)
+  - [`created`](/plugins/tremendous/webhooks/orders#created) (`orders.created`)
+  - [`failed`](/plugins/tremendous/webhooks/orders#failed) (`orders.failed`)
+- `products`
+  - [`added`](/plugins/tremendous/webhooks/products#added) (`products.added`)
+  - [`removed`](/plugins/tremendous/webhooks/products#removed) (`products.removed`)
+  - [`updated`](/plugins/tremendous/webhooks/products#updated) (`products.updated`)
+- `reports`
+  - [`generationFailed`](/plugins/tremendous/webhooks/reports#generation-failed) (`reports.generationFailed`)
+  - [`generationSucceeded`](/plugins/tremendous/webhooks/reports#generation-succeeded) (`reports.generationSucceeded`)
+- `rewards`
+  - [`canceled`](/plugins/tremendous/webhooks/rewards#canceled) (`rewards.canceled`)
+  - [`deliveryFailed`](/plugins/tremendous/webhooks/rewards#delivery-failed) (`rewards.deliveryFailed`)
+  - [`deliverySucceeded`](/plugins/tremendous/webhooks/rewards#delivery-succeeded) (`rewards.deliverySucceeded`)
+  - [`flagged`](/plugins/tremendous/webhooks/rewards#flagged) (`rewards.flagged`)
+- `topups`
+  - [`created`](/plugins/tremendous/webhooks/topups#created) (`topups.created`)
+  - [`fullyCredited`](/plugins/tremendous/webhooks/topups#fully-credited) (`topups.fullyCredited`)
+  - [`partiallyCredited`](/plugins/tremendous/webhooks/topups#partially-credited) (`topups.partiallyCredited`)
+  - [`rejected`](/plugins/tremendous/webhooks/topups#rejected) (`topups.rejected`)
+  - [`reversed`](/plugins/tremendous/webhooks/topups#reversed) (`topups.reversed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Tremendous has 36 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Campaigns | 2 | [Campaigns](/plugins/tremendous/webhooks/campaigns) |
+| Connected Organization Members | 1 | [Connected Organization Members](/plugins/tremendous/webhooks/connected-organization-members) |
+| Connected Organizations | 5 | [Connected Organizations](/plugins/tremendous/webhooks/connected-organizations) |
+| Fraud Reviews | 2 | [Fraud Reviews](/plugins/tremendous/webhooks/fraud-reviews) |
+| Funding Sources | 3 | [Funding Sources](/plugins/tremendous/webhooks/funding-sources) |
+| Invoices | 3 | [Invoices](/plugins/tremendous/webhooks/invoices) |
+| Members | 2 | [Members](/plugins/tremendous/webhooks/members) |
+| Orders | 4 | [Orders](/plugins/tremendous/webhooks/orders) |
+| Products | 3 | [Products](/plugins/tremendous/webhooks/products) |
+| Reports | 2 | [Reports](/plugins/tremendous/webhooks/reports) |
+| Rewards | 4 | [Rewards](/plugins/tremendous/webhooks/rewards) |
+| Topups | 5 | [Topups](/plugins/tremendous/webhooks/topups) |

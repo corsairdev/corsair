@@ -1,0 +1,321 @@
+---
+title: "Maxio API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Maxio API reference for Webhooks: 6 `maxio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maxio API reference](/plugins/maxio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEndpoint
+
+`webhooks.createEndpoint`
+
+Creates an endpoint and assigns a list of webhook subscriptions (events) to it. See the [Webhooks Reference](page:introduction/webhooks/webhooks-reference#events) page for available events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.webhooks.createEndpoint({
+	endpoint: {
+		url: 'https://example.com/article',
+		webhook_subscriptions: ['billing_date_change'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `endpoint` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  url: string,
+  webhook_subscriptions: (billing_date_change | component_allocation_change | chjs_tokenization_failure | chjs_tokenization_success | customer_create | customer_update | dunning_step_reached | expiring_card | expiration_date_change | invoice_issued | invoice_pending | metered_usage | payment_failure | payment_success | direct_debit_payment_pending | direct_debit_payment_paid_out | direct_debit_payment_rejected | prepaid_subscription_balance_changed | prepaid_usage | refund_failure | refund_success | renewal_failure | renewal_success | signup_failure | signup_success | statement_closed | statement_settled | subscription_card_update | subscription_group_card_update | subscription_product_change | subscription_product_change_scheduled | subscription_state_change | trial_end_notice | upcoming_renewal_notice | upgrade_downgrade_failure | upgrade_downgrade_success | pending_cancellation_change | subscription_prepayment_account_balance_changed | subscription_service_credit_account_balance_changed)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  endpoint?: {
+    id?: number | null,
+    url?: string | null,
+    site_id?: number | null,
+    status?: string | null,
+    webhook_subscriptions?: string[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enable
+
+`webhooks.enable`
+
+Enables webhooks for your site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.webhooks.enable({ webhooks_enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `webhooks_enabled` | `boolean` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webhooks_enabled?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Retrieves a list of webhooks. You can pass query parameters if you want to filter webhooks. See the [Webhooks](page:introduction/webhooks/webhooks) documentation for more information.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `successful \| failed \| pending \| paused` | No | — |
+| `since_date` | `string` | No | — |
+| `until_date` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `order` | `newest_first \| oldest_first` | No | — |
+| `subscription` | `number` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webhook?: {
+    event?: string | null,
+    id?: number | null,
+    created_at?: string | null,
+    last_error?: string | null,
+    last_error_at?: string | null,
+    accepted_at?: string | null | null,
+    last_sent_at?: string | null,
+    last_sent_url?: string | null,
+    successful?: boolean | null,
+    body?: string | null,
+    signature?: string | null,
+    signature_hmac_sha_256?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEndpoints
+
+`webhooks.listEndpoints`
+
+Lists endpoints configured for a site.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.webhooks.listEndpoints({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  site_id?: number | null,
+  status?: string | null,
+  webhook_subscriptions?: string[] | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replay
+
+`webhooks.replay`
+
+Replays webhooks. Posting to this endpoint does not immediately resend the webhooks. They are added to a queue and sent as soon as possible, depending on available system resources. You can submit an array of up to 1000 webhook IDs in the replay request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.webhooks.replay({
+	ids: [42],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `ids` | `number[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateEndpoint
+
+`webhooks.updateEndpoint`
+
+Updates an Endpoint. You can change the `url` of your endpoint or the list of `webhook_subscriptions` to which you are subscribed. See the [Webhooks Reference](page: introduction/webhooks/webhooks-reference#events) page for available events. Always send a complete list of events to which you want to subscribe. Sending a PUT request for an existing endpoint with an empty list of `webhook_subscriptions` will unsubscribe all events. If you want to unsubscribe from a specific event, send a list of `webhook_subscriptions` without the specific event key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.webhooks.updateEndpoint({
+	endpointId: 1,
+	endpoint: {
+		url: 'https://example.com/article',
+		webhook_subscriptions: ['billing_date_change'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `number` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `endpoint` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  url: string,
+  webhook_subscriptions: (billing_date_change | component_allocation_change | chjs_tokenization_failure | chjs_tokenization_success | customer_create | customer_update | dunning_step_reached | expiring_card | expiration_date_change | invoice_issued | invoice_pending | metered_usage | payment_failure | payment_success | direct_debit_payment_pending | direct_debit_payment_paid_out | direct_debit_payment_rejected | prepaid_subscription_balance_changed | prepaid_usage | refund_failure | refund_success | renewal_failure | renewal_success | signup_failure | signup_success | statement_closed | statement_settled | subscription_card_update | subscription_group_card_update | subscription_product_change | subscription_product_change_scheduled | subscription_state_change | trial_end_notice | upcoming_renewal_notice | upgrade_downgrade_failure | upgrade_downgrade_success | pending_cancellation_change | subscription_prepayment_account_balance_changed | subscription_service_credit_account_balance_changed)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  endpoint?: {
+    id?: number | null,
+    url?: string | null,
+    site_id?: number | null,
+    status?: string | null,
+    webhook_subscriptions?: string[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

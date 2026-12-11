@@ -1,0 +1,1969 @@
+---
+title: "athenahealth API: Appointments"
+sidebarTitle: "Appointments"
+description: "athenahealth API reference for Appointments: 19 `athenahealth.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [athenahealth API reference](/plugins/athenahealth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## book
+
+`appointments.book`
+
+Book an open appointment slot for a patient. The practice can send a confirmation email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.athenahealth.api.appointments.book({ appointmentId: 1, patientid: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | appointmentid |
+| `reasonid` | `number` | No | The appointment reason ID to be booked. This field is required for booking appointments for web-based scheduling and is a reason that is retrieved from the /patientappointmentreasons call. |
+| `urgentyn` | `boolean` | No | Set this field in order to set the urgent flag in athena (if the practice settings allow for this). |
+| `patientid` | `number` | Yes | The athenaNet patient ID. |
+| `bookingnote` | `string` | No | A note from the patient about why this appointment is being booked |
+| `departmentid` | `number` | No | The athenaNet department ID. |
+| `insuranceinfo` | `object` | No | Patient insurance information, which will be added to the note on the appointment. |
+| `nopatientcase` | `boolean` | No | By default, we create a patient case upon booking an appointment for new patients. Setting this to true bypasses that patient case. |
+| `appointmenttypeid` | `number` | No | The appointment type to be booked. This field should never be used for booking appointments for web-based scheduling. The use of this field is reserved for digital check-in (aka "kiosk") or an application used by practice staff. One of this or reasonid is required. |
+| `showencounterprep` | `boolean` | No | Show encounter prep status for the encounter associated with an appointment. |
+| `appointmentticklerid` | `number` | No | The athenaNet tickler ID. Set this field to associate the tickler with the appoinmtent being booked. |
+| `donotsendconfirmationemail` | `boolean` | No | For clients with athenaCommunicator, certain appointment types can be configured to have an appointment confirmation email sent to the patient at time of appointment booking. If this parameter is set to true, that email will not be sent. This should only be used if you plan on sending a confirmation email via another method. |
+| `ignoreschedulablepermission` | `boolean` | No | By default, we allow booking of appointments marked as schedulable via the web. This flag allows you to bypass that restriction for booking. |
+
+<AccordionGroup>
+<Accordion title="insuranceinfo full type">
+
+```text
+{
+  insurancenote?: string,
+  insurancephone?: string,
+  insurancecompany?: string,
+  insurancegroupid?: string,
+  insuranceidnumber?: string,
+  insuranceplanname?: string,
+  insurancepolicyholder?: string,
+  patientrelationshiptopolicyholder?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  appointmentcopay?: {
+    collectedforappointment?: number | null,
+    collectedforother?: number | null,
+    insurancecopay?: number | null
+  } | null,
+  appointmentid?: string | null,
+  appointmentstatus?: string | null,
+  appointmenttype?: string | null,
+  appointmenttypeid?: string | null,
+  chargeentrynotrequired?: boolean | null,
+  chargeentrynotrequiredreason?: string | null,
+  claims?: {
+    appointmentid?: string | null,
+    billedproviderid?: string | null,
+    billedservicedate?: string | null,
+    chargeamount?: string | null,
+    claimcreateddate?: string | null,
+    claimid?: string | null,
+    diagnoses?: {
+      deleteddiagnosis?: string | null,
+      diagnosiscategory?: string | null,
+      diagnosiscodeset?: string | null,
+      diagnosisdescription?: string | null,
+      diagnosisid?: string | null,
+      diagnosisrawcode?: string | null
+    }[] | null,
+    patientpayer?: string | null,
+    primaryinsurancepayer?: string | null,
+    procedures?: {
+      allowableamount?: string | null,
+      allowablemax?: string | null,
+      allowablemin?: string | null,
+      chargeamount?: string | null,
+      procedurecategory?: string | null,
+      procedurecode?: string | null,
+      proceduredescription?: string | null,
+      transactionid?: string | null
+    }[] | null,
+    referringproviderid?: number | null,
+    secondaryinsurancepayer?: string | null,
+    transactiondetails?: string | null,
+    transactionid?: string | null
+  }[] | null,
+  copay?: string | null,
+  date?: string | null,
+  departmentid?: string | null,
+  duration?: number | null,
+  encounterid?: string | null,
+  encounterprep?: boolean | null,
+  encounterstate?: string | null,
+  encounterstatus?: string | null,
+  frozen?: boolean | null,
+  hl7providerid?: number | null,
+  insurances?: {
+    adjusterfax?: string | null,
+    adjusterfirstname?: string | null,
+    adjusterlastname?: string | null,
+    adjusterphone?: string | null,
+    anotherpartyresponsible?: boolean | null,
+    autoaccidentstate?: string | null,
+    cancelled?: string | null,
+    cancelledby?: string | null,
+    caseinjurydate?: string | null,
+    casepolicytypename?: string | null,
+    ccmstatusid?: number | null,
+    ccmstatusname?: string | null,
+    coinsurancepercent?: number | null,
+    confidentialitycode?: string | null,
+    copays?: string | null,
+    coveragetype?: string | null,
+    created?: string | null,
+    createdby?: string | null,
+    deletednote?: string | null,
+    descriptionofinjury?: string | null,
+    eligibilitylastchecked?: string | null,
+    eligibilitymessage?: string | null,
+    eligibilityreason?: string | null,
+    eligibilitystatus?: string | null,
+    employerid?: string | null,
+    expirationdate?: string | null,
+    icd10codes?: string | null,
+    icd9codes?: string | null,
+    injuredbodypart?: string | null,
+    insuranceclaimnumber?: string | null,
+    insuranceid?: string | null,
+    insuranceidnumber?: string | null,
+    insurancepackageaddress1?: string | null,
+    insurancepackageaddress2?: string | null,
+    insurancepackagecity?: string | null,
+    insurancepackageid?: number | null,
+    insurancepackagepayerid?: string | null,
+    insurancepackagestate?: string | null,
+    insurancepackagezip?: string | null,
+    insurancepayername?: string | null,
+    insurancephone?: string | null,
+    insuranceplandisplayname?: string | null,
+    insuranceplanname?: string | null,
+    insurancepolicyholder?: string | null,
+    insurancepolicyholderaddress1?: string | null,
+    insurancepolicyholderaddress2?: string | null,
+    insurancepolicyholdercity?: string | null,
+    insurancepolicyholdercountrycode?: string | null,
+    insurancepolicyholdercountryiso3166?: string | null,
+    insurancepolicyholderdob?: string | null,
+    insurancepolicyholderfirstname?: string | null,
+    insurancepolicyholderlastname?: string | null,
+    insurancepolicyholdermiddlename?: string | null,
+    insurancepolicyholdersex?: string | null,
+    insurancepolicyholderssn?: string | null,
+    insurancepolicyholderstate?: string | null,
+    insurancepolicyholdersuffix?: string | null,
+    insurancepolicyholderzip?: string | null,
+    insuranceproducttype?: string | null,
+    insurancetype?: string | null,
+    insuredentitytypeid?: number | null,
+    insuredidnumber?: string | null,
+    insuredpcp?: string | null,
+    insuredpcpid?: number | null,
+    insuredpcpnpi?: number | null,
+    insuredreferringprovider?: string | null,
+    insuredreferringproviderid?: number | null,
+    ircid?: number | null,
+    ircname?: string | null,
+    issuedate?: string | null,
+    lastupdated?: string | null,
+    lastupdatedby?: string | null,
+    note?: string | null,
+    packageexpirationdate?: string | null,
+    paymentplanid?: number | null,
+    pendinginsurancepackageid?: number | null,
+    pendinginsurancepackagename?: string | null,
+    policynumber?: string | null,
+    relatedtoautoaccident?: boolean | null,
+    relatedtoemployment?: boolean | null,
+    relatedtootheraccident?: boolean | null,
+    relationshiptoinsured?: string | null,
+    relationshiptoinsuredid?: number | null,
+    repricername?: string | null,
+    repricerphone?: string | null,
+    sequencenumber?: number | null,
+    slidingfeeplanid?: number | null,
+    stateofreportedinjury?: string | null,
+    workcompboardnumber?: string | null
+  }[] | null,
+  patient?: string | null,
+  patientappointmenttypename?: string | null,
+  patientid?: string | null,
+  patientlocationid?: string | null,
+  providerid?: string | null,
+  referringproviderid?: string | null,
+  renderingproviderid?: string | null,
+  rescheduledappointmentid?: string | null,
+  startcheckin?: string | null,
+  starttime?: string | null,
+  stopcheckin?: string | null,
+  stopexamdatetime?: string | null,
+  stopsignoff?: string | null,
+  supervisingproviderid?: string | null,
+  urgent?: boolean | null,
+  useexpectedprocedurecodes?: {
+    procedurecode?: string | null,
+    procedurecodedescription?: string | null
+  }[] | null,
+  visitid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancel
+
+`appointments.cancel`
+
+Cancel a patient’s booked appointment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.athenahealth.api.appointments.cancel({ appointmentId: 1, patientid: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | appointmentid |
+| `patientid` | `number` | Yes | The athenaNet patient ID. |
+| `nopatientcase` | `boolean` | No | By default, we create a patient case upon booking an appointment for new patients. Setting this to true bypasses that patient case. |
+| `cancellationreason` | `string` | No | A text explanation why the appointment is being cancelled |
+| `appointmentcancelreasonid` | `number` | No | Passing in this parameter will override the default cancel reason. Valid reasons can be retrieved via a call to the GET /appointmentcancelreasons endpoint. |
+| `ignoreschedulablepermission` | `boolean` | No | By default, we allow cancellation of all appointments. When set to false, this flag forces the API to respect the web settings for cancellation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelCheckIn
+
+`appointments.cancelCheckIn`
+
+Cancel appointment check-in process.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.athenahealth.api.appointments.cancelCheckIn({ appointmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | appointmentid |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  message?: string | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## checkIn
+
+`appointments.checkIn`
+
+Check in this appointment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.athenahealth.api.appointments.checkIn({ appointmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | appointmentid |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  message?: string | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## checkOut
+
+`appointments.checkOut`
+
+Complete appointment check-out process.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.athenahealth.api.appointments.checkOut({ appointmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | appointmentid |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  errormessage?: string | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createSlot
+
+`appointments.createSlot`
+
+Create a new appointment slot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.athenahealth.api.appointments.createSlot({
+	appointmentdate: '12/01/2026',
+	appointmenttime: ['09:30'],
+	departmentid: 1,
+	providerid: 1,
+	appointmenttypeid: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reasonid` | `number` | No | The appointment reason (/patientappointmentreasons) to be created. Either this or a raw appointment type ID must be provided. |
+| `providerid` | `number` | Yes | The athenaNet provider ID. |
+| `departmentid` | `number` | Yes | The athenaNet department ID. |
+| `appointmentdate` | `string` | Yes | The appointment date for the new open appointment slot (mm/dd/yyyy). |
+| `appointmenttime` | `string[]` | Yes | The time (hh24:mi) for the new appointment slot. Multiple times (either as a comma delimited list or multiple POSTed values) are allowed. 24 hour time. |
+| `appointmenttypeid` | `number` | No | The appointment type ID to be created. Either this or a reason must be provided. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  appointmentids?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteOpen
+
+`appointments.deleteOpen`
+
+Delete an open appointment slot from the provider’s calendar.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.athenahealth.api.appointments.deleteOpen({ appointmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | appointmentid |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  appointmentid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`appointments.get`
+
+Get appointment details.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.appointments.get({ appointmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | appointmentid |
+| `showpatientinstructions` | `boolean` | No | Show indicator to include the patient instructions. |
+| `confidentialitycode` | `string[]` | No | A comma separated list of confidentiality codes to filter patients by. If not set defaults to include all confidentiality codes. Supported codes: 'N' and 'R'. |
+| `showpatientdetail` | `boolean` | No | Include patient information for each patient associated with an appointment. |
+| `showtelehealth` | `boolean` | No | Show indicator for if this is a native athenatelehealth appointment |
+| `showexpectedprocedurecodes` | `boolean` | No | Show expected procedure codes |
+| `showclaimdetail` | `boolean` | No | Include claim information, if available, associated with the appointment. |
+| `showinsurance` | `boolean` | No | Include patient insurance information. |
+| `showcopay` | `boolean` | No | By default, the expected co-pay is returned. For performance purposes, you can set this to false and copay will not be populated. |
+| `showcustomfields` | `boolean` | No | Show indicator to include the appointment custom fields. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  appointmentcopay?: {
+  } | null,
+  appointmentid?: string | null,
+  appointmentmessage?: string | null,
+  appointmentstatus?: string | null,
+  appointmenttype?: string | null,
+  appointmenttypeid?: string | null,
+  chargeentrynotrequired?: boolean | null,
+  chargeentrynotrequiredreason?: string | null,
+  claims?: {
+    appointmentid?: string | null,
+    billedproviderid?: string | null,
+    billedservicedate?: string | null,
+    chargeamount?: string | null,
+    claimcreateddate?: string | null,
+    claimid?: string | null,
+    diagnoses?: {
+      deleteddiagnosis?: string | null,
+      diagnosiscategory?: string | null,
+      diagnosiscodeset?: string | null,
+      diagnosisdescription?: string | null,
+      diagnosisid?: string | null,
+      diagnosisrawcode?: string | null
+    }[] | null,
+    patientpayer?: string | null,
+    primaryinsurancepayer?: string | null,
+    procedures?: {
+      allowableamount?: string | null,
+      allowablemax?: string | null,
+      allowablemin?: string | null,
+      chargeamount?: string | null,
+      procedurecategory?: string | null,
+      procedurecode?: string | null,
+      proceduredescription?: string | null,
+      transactionid?: string | null
+    }[] | null,
+    referringproviderid?: number | null,
+    secondaryinsurancepayer?: string | null,
+    transactiondetails?: string | null,
+    transactionid?: string | null
+  }[] | null,
+  copay?: number | null,
+  customfields?: {
+    customfieldid?: string | null,
+    customfieldvalue?: string | null,
+    optionid?: string | null,
+    referringproviderid?: string | null
+  }[] | null,
+  date?: string | null,
+  departmentid?: string | null,
+  duration?: number | null,
+  encounterid?: string | null,
+  encounterprep?: boolean | null,
+  encounterstate?: string | null,
+  encounterstatus?: string | null,
+  frozen?: boolean | null,
+  hl7providerid?: number | null,
+  insurances?: {
+    adjusterfax?: string | null,
+    adjusterfirstname?: string | null,
+    adjusterlastname?: string | null,
+    adjusterphone?: string | null,
+    anotherpartyresponsible?: boolean | null,
+    autoaccidentstate?: string | null,
+    cancelled?: string | null,
+    cancelledby?: string | null,
+    caseinjurydate?: string | null,
+    casepolicytypename?: string | null,
+    ccmstatusid?: number | null,
+    ccmstatusname?: string | null,
+    coinsurancepercent?: number | null,
+    confidentialitycode?: string | null,
+    copays?: string | null,
+    coveragetype?: string | null,
+    created?: string | null,
+    createdby?: string | null,
+    deletednote?: string | null,
+    descriptionofinjury?: string | null,
+    eligibilitylastchecked?: string | null,
+    eligibilitymessage?: string | null,
+    eligibilityreason?: string | null,
+    eligibilitystatus?: string | null,
+    employerid?: string | null,
+    expirationdate?: string | null,
+    icd10codes?: string | null,
+    icd9codes?: string | null,
+    injuredbodypart?: string | null,
+    insuranceclaimnumber?: string | null,
+    insuranceid?: string | null,
+    insuranceidnumber?: string | null,
+    insurancepackageaddress1?: string | null,
+    insurancepackageaddress2?: string | null,
+    insurancepackagecity?: string | null,
+    insurancepackageid?: number | null,
+    insurancepackagepayerid?: string | null,
+    insurancepackagestate?: string | null,
+    insurancepackagezip?: string | null,
+    insurancepayername?: string | null,
+    insurancephone?: string | null,
+    insuranceplandisplayname?: string | null,
+    insuranceplanname?: string | null,
+    insurancepolicyholder?: string | null,
+    insurancepolicyholderaddress1?: string | null,
+    insurancepolicyholderaddress2?: string | null,
+    insurancepolicyholdercity?: string | null,
+    insurancepolicyholdercountrycode?: string | null,
+    insurancepolicyholdercountryiso3166?: string | null,
+    insurancepolicyholderdob?: string | null,
+    insurancepolicyholderfirstname?: string | null,
+    insurancepolicyholderlastname?: string | null,
+    insurancepolicyholdermiddlename?: string | null,
+    insurancepolicyholdersex?: string | null,
+    insurancepolicyholderssn?: string | null,
+    insurancepolicyholderstate?: string | null,
+    insurancepolicyholdersuffix?: string | null,
+    insurancepolicyholderzip?: string | null,
+    insuranceproducttype?: string | null,
+    insurancetype?: string | null,
+    insuredentitytypeid?: number | null,
+    insuredidnumber?: string | null,
+    insuredpcp?: string | null,
+    insuredpcpid?: number | null,
+    insuredpcpnpi?: number | null,
+    insuredreferringprovider?: string | null,
+    insuredreferringproviderid?: number | null,
+    ircid?: number | null,
+    ircname?: string | null,
+    issuedate?: string | null,
+    lastupdated?: string | null,
+    lastupdatedby?: string | null,
+    note?: string | null,
+    packageexpirationdate?: string | null,
+    paymentplanid?: number | null,
+    pendinginsurancepackageid?: number | null,
+    pendinginsurancepackagename?: string | null,
+    policynumber?: string | null,
+    relatedtoautoaccident?: boolean | null,
+    relatedtoemployment?: boolean | null,
+    relatedtootheraccident?: boolean | null,
+    relationshiptoinsured?: string | null,
+    relationshiptoinsuredid?: number | null,
+    repricername?: string | null,
+    repricerphone?: string | null,
+    sequencenumber?: number | null,
+    slidingfeeplanid?: number | null,
+    stateofreportedinjury?: string | null,
+    workcompboardnumber?: string | null
+  }[] | null,
+  nativeathenatelehealth?: boolean | null,
+  patient?: string | null,
+  patientappointmenttypename?: string | null,
+  patientid?: string | null,
+  patientlocationid?: string | null,
+  providerid?: string | null,
+  referringproviderid?: string | null,
+  renderingproviderid?: string | null,
+  rescheduledappointmentid?: string | null,
+  startcheckin?: string | null,
+  starttime?: string | null,
+  stopcheckin?: string | null,
+  stopexamdatetime?: string | null,
+  stopsignoff?: string | null,
+  supervisingproviderid?: string | null,
+  urgent?: boolean | null,
+  useexpectedprocedurecodes?: {
+    procedurecode?: string | null,
+    procedurecodedescription?: string | null
+  }[] | null,
+  visitid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCheckIn
+
+`appointments.getCheckIn`
+
+Returns the list of conditions required before check-in.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.appointments.getCheckIn({ appointmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | appointmentid |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  complete?: boolean | null,
+  fields?: {
+    error?: string | null,
+    field?: string | null,
+    formname?: string | null,
+    status?: string | null,
+    valid?: boolean | null
+  }[] | {
+  } | null,
+  name?: string | null,
+  required?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getConfirmation
+
+`appointments.getConfirmation`
+
+Get appointment confirmation status.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.appointments.getConfirmation({ appointmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | appointmentid |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  confirmationname?: string | null,
+  shortname?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBooked
+
+`appointments.listBooked`
+
+Get list of booked appointments.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.appointments.listBooked({ startdate: '12/01/2026', enddate: '12/07/2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `showpatientinstructions` | `boolean` | No | Show indicator to include the patient instructions. |
+| `showpatientdetail` | `boolean` | No | Include patient information for each patient associated with an appointment. |
+| `patientId` | `number` | No | The athenaNet patient ID. If operating in a Provider Group Enterprise practice, this should be the enterprise patient ID. |
+| `useprovidernpimatching` | `boolean` | No | Match the appointment provider id to an NPI Canonical Id |
+| `startlastmodified` | `string` | No | Identify appointments modified after this date/time (mm/dd/yyyy hh:mi:ss). Inclusive. |
+| `showexpectedprocedurecodes` | `boolean` | No | Show the expetcted procedurecodes. |
+| `showcustomfields` | `boolean` | No | Show indicator to include the appointment custom fields. |
+| `showcancelled` | `boolean` | No | Include appointments that have been cancelled. |
+| `appointmentTypeId` | `number` | No | Filter by appointment type ID. |
+| `appointmentstatus` | `2 \| 3 \| 4 \| f \| x` | No | Filter appointments by status. |
+| `departmentId` | `number` | No | The athenaNet department ID. |
+| `providerId` | `number[]` | No | The athenaNet provider ID. Multiple IDs (either as a comma delimited list or multiple POSTed values) are allowed. |
+| `confidentialitycode` | `string[]` | No | A comma separated list of confidentiality codes to filter patients by. If not set defaults to include all confidentiality codes. Supported codes: 'N' and 'R'. |
+| `showinsurance` | `boolean` | No | Include patient insurance information. Shows insurance packages for the appointment if any are selected, and all patient packages otherwise. |
+| `scheduledstartdate` | `string` | No | Start of the appointment scheduled search date range (mm/dd/yyyy). Inclusive. |
+| `showremindercalldetail` | `boolean` | No | Include all remindercall related results, if available, associated with an appointment. |
+| `endlastmodified` | `string` | No | Identify appointments modified prior to this date/time (mm/dd/yyyy hh:mi:ss). Inclusive. Note: This can only be used if a startlastmodified value is supplied as well. |
+| `enddate` | `string` | Yes | End of the appointment search date range (mm/dd/yyyy). Inclusive. |
+| `showclaimdetail` | `boolean` | No | Include claim information, if available, associated with an appointment. |
+| `showcopay` | `boolean` | No | By default, the expected co-pay is returned. For performance purposes, you can set this to false and copay will not be populated. |
+| `scheduledenddate` | `string` | No | End of the appointment scheduled search date range (mm/dd/yyyy). Inclusive. |
+| `startdate` | `string` | Yes | Start of the appointment search date range (mm/dd/yyyy). Inclusive. |
+| `limit` | `number` | No | Number of entries to return (default 1000, max 10000)Please note that this endpoint has a different default and max than normal. |
+| `offset` | `number` | No | Starting point of entries; 0-indexed |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  appointments?: {
+    appointmentconfirmationid?: string | null,
+    appointmentconfirmationname?: string | null,
+    appointmentcopay?: {
+      collectedforappointment?: number | null,
+      collectedforother?: number | null,
+      insurancecopay?: number | null
+    } | null,
+    appointmentid?: string | null,
+    appointmentmessage?: string | null,
+    appointmentnotes?: {
+      displayonschedule?: boolean | null,
+      id?: number | null,
+      text?: string | null
+    }[] | null,
+    appointmentstatus?: string | null,
+    appointmenttype?: string | null,
+    appointmenttypeid?: string | null,
+    cancelledby?: string | null,
+    cancelleddatetime?: string | null,
+    cancelreasonid?: string | null,
+    cancelreasonname?: string | null,
+    cancelreasonnoshow?: boolean | null,
+    cancelreasonslotavailable?: boolean | null,
+    chargeentrynotrequired?: boolean | null,
+    chargeentrynotrequiredreason?: string | null,
+    checkindatetime?: string | null,
+    checkoutdatetime?: string | null,
+    claims?: {
+      appointmentid?: string | null,
+      billedproviderid?: string | null,
+      billedservicedate?: string | null,
+      chargeamount?: string | null,
+      claimcreateddate?: string | null,
+      claimid?: string | null,
+      diagnoses?: {
+        deleteddiagnosis?: string | null,
+        diagnosiscategory?: string | null,
+        diagnosiscodeset?: string | null,
+        diagnosisdescription?: string | null,
+        diagnosisid?: string | null,
+        diagnosisrawcode?: string | null
+      }[] | null,
+      patientpayer?: string | null,
+      primaryinsurancepayer?: string | null,
+      procedures?: {
+        allowableamount?: string | null,
+        allowablemax?: string | null,
+        allowablemin?: string | null,
+        chargeamount?: string | null,
+        procedurecategory?: string | null,
+        procedurecode?: string | null,
+        proceduredescription?: string | null,
+        transactionid?: string | null
+      }[] | null,
+      referringproviderid?: number | null,
+      secondaryinsurancepayer?: string | null,
+      transactiondetails?: string | null,
+      transactionid?: string | null
+    }[] | null,
+    coordinatorenterprise?: boolean | null,
+    copay?: string | null,
+    customfields?: {
+      customfieldid?: string | null,
+      customfieldvalue?: string | null,
+      optionid?: string | null,
+      referringproviderid?: string | null
+    }[] | null,
+    date?: string | null,
+    departmentid?: string | null,
+    duration?: number | null,
+    encounterid?: string | null,
+    encounterstate?: string | null,
+    encounterstatus?: string | null,
+    frozen?: boolean | null,
+    hl7providerid?: number | null,
+    insurances?: {
+      adjusterfax?: string | null,
+      adjusterfirstname?: string | null,
+      adjusterlastname?: string | null,
+      adjusterphone?: string | null,
+      anotherpartyresponsible?: boolean | null,
+      autoaccidentstate?: string | null,
+      cancelled?: string | null,
+      cancelledby?: string | null,
+      caseinjurydate?: string | null,
+      casepolicytypename?: string | null,
+      ccmstatusid?: number | null,
+      ccmstatusname?: string | null,
+      coinsurancepercent?: number | null,
+      confidentialitycode?: string | null,
+      copays?: string | null,
+      coveragetype?: string | null,
+      created?: string | null,
+      createdby?: string | null,
+      deletednote?: string | null,
+      descriptionofinjury?: string | null,
+      eligibilitylastchecked?: string | null,
+      eligibilitymessage?: string | null,
+      eligibilityreason?: string | null,
+      eligibilitystatus?: string | null,
+      employerid?: string | null,
+      expirationdate?: string | null,
+      icd10codes?: string | null,
+      icd9codes?: string | null,
+      injuredbodypart?: string | null,
+      insuranceclaimnumber?: string | null,
+      insuranceid?: string | null,
+      insuranceidnumber?: string | null,
+      insurancepackageaddress1?: string | null,
+      insurancepackageaddress2?: string | null,
+      insurancepackagecity?: string | null,
+      insurancepackageid?: number | null,
+      insurancepackagepayerid?: string | null,
+      insurancepackagestate?: string | null,
+      insurancepackagezip?: string | null,
+      insurancepayername?: string | null,
+      insurancephone?: string | null,
+      insuranceplandisplayname?: string | null,
+      insuranceplanname?: string | null,
+      insurancepolicyholder?: string | null,
+      insurancepolicyholderaddress1?: string | null,
+      insurancepolicyholderaddress2?: string | null,
+      insurancepolicyholdercity?: string | null,
+      insurancepolicyholdercountrycode?: string | null,
+      insurancepolicyholdercountryiso3166?: string | null,
+      insurancepolicyholderdob?: string | null,
+      insurancepolicyholderfirstname?: string | null,
+      insurancepolicyholderlastname?: string | null,
+      insurancepolicyholdermiddlename?: string | null,
+      insurancepolicyholdersex?: string | null,
+      insurancepolicyholderssn?: string | null,
+      insurancepolicyholderstate?: string | null,
+      insurancepolicyholdersuffix?: string | null,
+      insurancepolicyholderzip?: string | null,
+      insuranceproducttype?: string | null,
+      insurancetype?: string | null,
+      insuredentitytypeid?: number | null,
+      insuredidnumber?: string | null,
+      insuredpcp?: string | null,
+      insuredpcpid?: number | null,
+      insuredpcpnpi?: number | null,
+      insuredreferringprovider?: string | null,
+      insuredreferringproviderid?: number | null,
+      ircid?: number | null,
+      ircname?: string | null,
+      issuedate?: string | null,
+      lastupdated?: string | null,
+      lastupdatedby?: string | null,
+      note?: string | null,
+      packageexpirationdate?: string | null,
+      paymentplanid?: number | null,
+      pendinginsurancepackageid?: number | null,
+      pendinginsurancepackagename?: string | null,
+      policynumber?: string | null,
+      relatedtoautoaccident?: boolean | null,
+      relatedtoemployment?: boolean | null,
+      relatedtootheraccident?: boolean | null,
+      relationshiptoinsured?: string | null,
+      relationshiptoinsuredid?: number | null,
+      repricername?: string | null,
+      repricerphone?: string | null,
+      sequencenumber?: number | null,
+      slidingfeeplanid?: number | null,
+      stateofreportedinjury?: string | null,
+      workcompboardnumber?: string | null
+    }[] | null,
+    lastmodified?: string | null,
+    lastmodifiedby?: string | null,
+    patient?: string | null,
+    patientappointmenttypename?: string | null,
+    patientid?: string | null,
+    patientlocationid?: string | null,
+    providerid?: string | null,
+    referringproviderid?: string | null,
+    reminderdetails?: {
+      calltime?: string | null,
+      messageresultid?: string | null,
+      messagetype?: string | null,
+      result?: string | null
+    }[] | null,
+    renderingproviderid?: string | null,
+    rescheduledappointmentid?: string | null,
+    scheduledby?: string | null,
+    scheduleddatetime?: string | null,
+    startcheckin?: string | null,
+    startcheckoutdatetime?: string | null,
+    starttime?: string | null,
+    stopcheckin?: string | null,
+    stopexamdatetime?: string | null,
+    stopintakedatetime?: string | null,
+    stopsignoff?: string | null,
+    suggestedoverbooking?: string | null,
+    supervisingproviderid?: number | null,
+    templateappointmentid?: string | null,
+    templateappointmenttypeid?: string | null,
+    urgent?: boolean | null,
+    useexpectedprocedurecodes?: {
+      procedurecode?: string | null,
+      procedurecodedescription?: string | null
+    }[] | null,
+    visitid?: string | null
+  }[] | null,
+  next?: string | null,
+  previous?: string | null,
+  totalcount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBookedByDepartment
+
+`appointments.listBookedByDepartment`
+
+Get list of booked appointments for multiple departments and providers.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.appointments.listBookedByDepartment({
+	departmentId: [1],
+	startdate: '12/01/2026',
+	enddate: '12/07/2026',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `showpatientinstructions` | `boolean` | No | Show indicator to include the patient instructions. |
+| `showpatientdetail` | `boolean` | No | Include patient information for each patient associated with an appointment. |
+| `patientId` | `number` | No | The athenaNet patient ID. If operating in a Provider Group Enterprise practice, this should be the enterprise patient ID. |
+| `useprovidernpimatching` | `boolean` | No | Match the appointment provider id to an NPI Canonical Id |
+| `startlastmodified` | `string` | No | Identify appointments modified after this date/time (mm/dd/yyyy hh:mi:ss). Inclusive. |
+| `showexpectedprocedurecodes` | `boolean` | No | Show the expetcted procedurecodes. |
+| `showcustomfields` | `boolean` | No | Show indicator to include the appointment custom fields. |
+| `showcancelled` | `boolean` | No | Include appointments that have been cancelled. |
+| `appointmentTypeId` | `number` | No | Filter by appointment type ID. |
+| `appointmentstatus` | `2 \| 3 \| 4 \| f \| x` | No | Filter appointments by status. |
+| `departmentId` | `number[]` | No | The athenaNet department ID. Multiple IDs (either as a comma delimited list or multiple POSTed values) are allowed. |
+| `providerId` | `number[]` | No | The athenaNet provider ID. Multiple IDs (either as a comma delimited list or multiple POSTed values) are allowed. |
+| `confidentialitycode` | `string[]` | No | A comma separated list of confidentiality codes to filter patients by. If not set defaults to include all confidentiality codes. Supported codes: 'N' and 'R'. |
+| `showinsurance` | `boolean` | No | Include patient insurance information. Shows insurance packages for the appointment if any are selected, and all patient packages otherwise. |
+| `scheduledstartdate` | `string` | No | Start of the appointment scheduled search date range (mm/dd/yyyy). Inclusive. |
+| `showremindercalldetail` | `boolean` | No | Include all remindercall related results, if available, associated with an appointment. |
+| `endlastmodified` | `string` | No | Identify appointments modified prior to this date/time (mm/dd/yyyy hh:mi:ss). Inclusive. Note: This can only be used if a startlastmodified value is supplied as well. |
+| `enddate` | `string` | Yes | End of the appointment search date range (mm/dd/yyyy). Inclusive. |
+| `showclaimdetail` | `boolean` | No | Include claim information, if available, associated with an appointment. |
+| `showcopay` | `boolean` | No | By default, the expected co-pay is returned. For performance purposes, you can set this to false and copay will not be populated. |
+| `scheduledenddate` | `string` | No | End of the appointment scheduled search date range (mm/dd/yyyy). Inclusive. |
+| `startdate` | `string` | Yes | Start of the appointment search date range (mm/dd/yyyy). Inclusive. |
+| `limit` | `number` | No | Number of entries to return (default 1000, max 10000)Please note that this endpoint has a different default and max than normal. |
+| `offset` | `number` | No | Starting point of entries; 0-indexed |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  appointments?: {
+    appointmentconfirmationid?: string | null,
+    appointmentconfirmationname?: string | null,
+    appointmentcopay?: {
+      collectedforappointment?: number | null,
+      collectedforother?: number | null,
+      insurancecopay?: number | null
+    } | null,
+    appointmentid?: string | null,
+    appointmentmessage?: string | null,
+    appointmentnotes?: {
+      displayonschedule?: boolean | null,
+      id?: number | null,
+      text?: string | null
+    }[] | null,
+    appointmentstatus?: string | null,
+    appointmenttype?: string | null,
+    appointmenttypeid?: string | null,
+    cancelledby?: string | null,
+    cancelleddatetime?: string | null,
+    cancelreasonid?: string | null,
+    cancelreasonname?: string | null,
+    cancelreasonnoshow?: boolean | null,
+    cancelreasonslotavailable?: boolean | null,
+    chargeentrynotrequired?: boolean | null,
+    chargeentrynotrequiredreason?: string | null,
+    checkindatetime?: string | null,
+    checkoutdatetime?: string | null,
+    claims?: {
+      appointmentid?: string | null,
+      billedproviderid?: string | null,
+      billedservicedate?: string | null,
+      chargeamount?: string | null,
+      claimcreateddate?: string | null,
+      claimid?: string | null,
+      diagnoses?: {
+        deleteddiagnosis?: string | null,
+        diagnosiscategory?: string | null,
+        diagnosiscodeset?: string | null,
+        diagnosisdescription?: string | null,
+        diagnosisid?: string | null,
+        diagnosisrawcode?: string | null
+      }[] | null,
+      patientpayer?: string | null,
+      primaryinsurancepayer?: string | null,
+      procedures?: {
+        allowableamount?: string | null,
+        allowablemax?: string | null,
+        allowablemin?: string | null,
+        chargeamount?: string | null,
+        procedurecategory?: string | null,
+        procedurecode?: string | null,
+        proceduredescription?: string | null,
+        transactionid?: string | null
+      }[] | null,
+      referringproviderid?: number | null,
+      secondaryinsurancepayer?: string | null,
+      transactiondetails?: string | null,
+      transactionid?: string | null
+    }[] | null,
+    coordinatorenterprise?: boolean | null,
+    copay?: string | null,
+    customfields?: {
+      customfieldid?: string | null,
+      customfieldvalue?: string | null,
+      optionid?: string | null,
+      referringproviderid?: string | null
+    }[] | null,
+    date?: string | null,
+    departmentid?: string | null,
+    duration?: number | null,
+    encounterid?: string | null,
+    encounterstate?: string | null,
+    encounterstatus?: string | null,
+    frozen?: boolean | null,
+    hl7providerid?: number | null,
+    insurances?: {
+      adjusterfax?: string | null,
+      adjusterfirstname?: string | null,
+      adjusterlastname?: string | null,
+      adjusterphone?: string | null,
+      anotherpartyresponsible?: boolean | null,
+      autoaccidentstate?: string | null,
+      cancelled?: string | null,
+      cancelledby?: string | null,
+      caseinjurydate?: string | null,
+      casepolicytypename?: string | null,
+      ccmstatusid?: number | null,
+      ccmstatusname?: string | null,
+      coinsurancepercent?: number | null,
+      confidentialitycode?: string | null,
+      copays?: string | null,
+      coveragetype?: string | null,
+      created?: string | null,
+      createdby?: string | null,
+      deletednote?: string | null,
+      descriptionofinjury?: string | null,
+      eligibilitylastchecked?: string | null,
+      eligibilitymessage?: string | null,
+      eligibilityreason?: string | null,
+      eligibilitystatus?: string | null,
+      employerid?: string | null,
+      expirationdate?: string | null,
+      icd10codes?: string | null,
+      icd9codes?: string | null,
+      injuredbodypart?: string | null,
+      insuranceclaimnumber?: string | null,
+      insuranceid?: string | null,
+      insuranceidnumber?: string | null,
+      insurancepackageaddress1?: string | null,
+      insurancepackageaddress2?: string | null,
+      insurancepackagecity?: string | null,
+      insurancepackageid?: number | null,
+      insurancepackagepayerid?: string | null,
+      insurancepackagestate?: string | null,
+      insurancepackagezip?: string | null,
+      insurancepayername?: string | null,
+      insurancephone?: string | null,
+      insuranceplandisplayname?: string | null,
+      insuranceplanname?: string | null,
+      insurancepolicyholder?: string | null,
+      insurancepolicyholderaddress1?: string | null,
+      insurancepolicyholderaddress2?: string | null,
+      insurancepolicyholdercity?: string | null,
+      insurancepolicyholdercountrycode?: string | null,
+      insurancepolicyholdercountryiso3166?: string | null,
+      insurancepolicyholderdob?: string | null,
+      insurancepolicyholderfirstname?: string | null,
+      insurancepolicyholderlastname?: string | null,
+      insurancepolicyholdermiddlename?: string | null,
+      insurancepolicyholdersex?: string | null,
+      insurancepolicyholderssn?: string | null,
+      insurancepolicyholderstate?: string | null,
+      insurancepolicyholdersuffix?: string | null,
+      insurancepolicyholderzip?: string | null,
+      insuranceproducttype?: string | null,
+      insurancetype?: string | null,
+      insuredentitytypeid?: number | null,
+      insuredidnumber?: string | null,
+      insuredpcp?: string | null,
+      insuredpcpid?: number | null,
+      insuredpcpnpi?: number | null,
+      insuredreferringprovider?: string | null,
+      insuredreferringproviderid?: number | null,
+      ircid?: number | null,
+      ircname?: string | null,
+      issuedate?: string | null,
+      lastupdated?: string | null,
+      lastupdatedby?: string | null,
+      note?: string | null,
+      packageexpirationdate?: string | null,
+      paymentplanid?: number | null,
+      pendinginsurancepackageid?: number | null,
+      pendinginsurancepackagename?: string | null,
+      policynumber?: string | null,
+      relatedtoautoaccident?: boolean | null,
+      relatedtoemployment?: boolean | null,
+      relatedtootheraccident?: boolean | null,
+      relationshiptoinsured?: string | null,
+      relationshiptoinsuredid?: number | null,
+      repricername?: string | null,
+      repricerphone?: string | null,
+      sequencenumber?: number | null,
+      slidingfeeplanid?: number | null,
+      stateofreportedinjury?: string | null,
+      workcompboardnumber?: string | null
+    }[] | null,
+    lastmodified?: string | null,
+    lastmodifiedby?: string | null,
+    patient?: string | null,
+    patientappointmenttypename?: string | null,
+    patientid?: string | null,
+    patientlocationid?: string | null,
+    providerid?: string | null,
+    referringproviderid?: string | null,
+    reminderdetails?: {
+      calltime?: string | null,
+      messageresultid?: string | null,
+      messagetype?: string | null,
+      result?: string | null
+    }[] | null,
+    renderingproviderid?: string | null,
+    rescheduledappointmentid?: string | null,
+    scheduledby?: string | null,
+    scheduleddatetime?: string | null,
+    startcheckin?: string | null,
+    startcheckoutdatetime?: string | null,
+    starttime?: string | null,
+    stopcheckin?: string | null,
+    stopexamdatetime?: string | null,
+    stopintakedatetime?: string | null,
+    stopsignoff?: string | null,
+    suggestedoverbooking?: string | null,
+    supervisingproviderid?: number | null,
+    templateappointmentid?: string | null,
+    templateappointmenttypeid?: string | null,
+    urgent?: boolean | null,
+    useexpectedprocedurecodes?: {
+      procedurecode?: string | null,
+      procedurecodedescription?: string | null
+    }[] | null,
+    visitid?: string | null
+  }[] | null,
+  next?: string | null,
+  previous?: string | null,
+  totalcount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBookedByIds
+
+`appointments.listBookedByIds`
+
+Get list of booked appointments by passing multiple appointmentids.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.appointments.listBookedByIds({
+	appointmentids: [101, 102],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `showpatientinstructions` | `boolean` | No | Show indicator to include the patient instructions. |
+| `appointmentids` | `number[]` | Yes | The athenaNet appointment ID. Multiple appointment IDs (either as a comma delimited list or multiple POSTed values) are allowed. Maximum number of input Appointment IDs are limited due to performance constraints. |
+| `showremindercalldetail` | `boolean` | No | Include all remindercall related results, if available, associated with an appointment. |
+| `showpatientdetail` | `boolean` | No | Include patient information for each patient associated with an appointment. |
+| `confidentialitycode` | `string[]` | No | A comma separated list of confidentiality codes to filter patients by. If not set defaults to include all confidentiality codes. Supported codes: 'N' and 'R'. |
+| `showexpectedprocedurecodes` | `boolean` | No | Show the expetcted procedurecodes. |
+| `showclaimdetail` | `boolean` | No | Include claim information, if available, associated with an appointment. |
+| `showinsurance` | `boolean` | No | Include patient insurance information. Shows insurance packages for the appointment if any are selected, and all patient packages otherwise. |
+| `showcopay` | `boolean` | No | By default, the expected co-pay is returned. For performance purposes, you can set this to false and copay will not be populated. |
+| `showcustomfields` | `boolean` | No | Show indicator to include the appointment custom fields. |
+| `showcancelled` | `boolean` | No | Include appointments that have been cancelled. |
+| `limit` | `number` | No | Number of entries to return (default 1000, max 10000)Please note that this endpoint has a different default and max than normal. |
+| `offset` | `number` | No | Starting point of entries; 0-indexed |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  appointments?: {
+    appointmentconfirmationid?: string | null,
+    appointmentconfirmationname?: string | null,
+    appointmentcopay?: {
+      collectedforappointment?: number | null,
+      collectedforother?: number | null,
+      insurancecopay?: number | null
+    } | null,
+    appointmentid?: string | null,
+    appointmentmessage?: string | null,
+    appointmentnotes?: {
+      displayonschedule?: boolean | null,
+      id?: number | null,
+      text?: string | null
+    }[] | null,
+    appointmentstatus?: string | null,
+    appointmenttype?: string | null,
+    appointmenttypeid?: string | null,
+    cancelledby?: string | null,
+    cancelleddatetime?: string | null,
+    cancelreasonid?: string | null,
+    cancelreasonname?: string | null,
+    cancelreasonnoshow?: boolean | null,
+    cancelreasonslotavailable?: boolean | null,
+    chargeentrynotrequired?: boolean | null,
+    chargeentrynotrequiredreason?: string | null,
+    checkindatetime?: string | null,
+    checkoutdatetime?: string | null,
+    claims?: {
+      appointmentid?: string | null,
+      billedproviderid?: string | null,
+      billedservicedate?: string | null,
+      chargeamount?: string | null,
+      claimcreateddate?: string | null,
+      claimid?: string | null,
+      diagnoses?: {
+        deleteddiagnosis?: string | null,
+        diagnosiscategory?: string | null,
+        diagnosiscodeset?: string | null,
+        diagnosisdescription?: string | null,
+        diagnosisid?: string | null,
+        diagnosisrawcode?: string | null
+      }[] | null,
+      patientpayer?: string | null,
+      primaryinsurancepayer?: string | null,
+      procedures?: {
+        allowableamount?: string | null,
+        allowablemax?: string | null,
+        allowablemin?: string | null,
+        chargeamount?: string | null,
+        procedurecategory?: string | null,
+        procedurecode?: string | null,
+        proceduredescription?: string | null,
+        transactionid?: string | null
+      }[] | null,
+      referringproviderid?: number | null,
+      secondaryinsurancepayer?: string | null,
+      transactiondetails?: string | null,
+      transactionid?: string | null
+    }[] | null,
+    coordinatorenterprise?: boolean | null,
+    copay?: string | null,
+    customfields?: {
+      customfieldid?: string | null,
+      customfieldvalue?: string | null,
+      optionid?: string | null,
+      referringproviderid?: string | null
+    }[] | null,
+    date?: string | null,
+    departmentid?: string | null,
+    duration?: number | null,
+    encounterid?: string | null,
+    encounterstate?: string | null,
+    encounterstatus?: string | null,
+    frozen?: boolean | null,
+    hl7providerid?: number | null,
+    insurances?: {
+      adjusterfax?: string | null,
+      adjusterfirstname?: string | null,
+      adjusterlastname?: string | null,
+      adjusterphone?: string | null,
+      anotherpartyresponsible?: boolean | null,
+      autoaccidentstate?: string | null,
+      cancelled?: string | null,
+      cancelledby?: string | null,
+      caseinjurydate?: string | null,
+      casepolicytypename?: string | null,
+      ccmstatusid?: number | null,
+      ccmstatusname?: string | null,
+      coinsurancepercent?: number | null,
+      confidentialitycode?: string | null,
+      copays?: string | null,
+      coveragetype?: string | null,
+      created?: string | null,
+      createdby?: string | null,
+      deletednote?: string | null,
+      descriptionofinjury?: string | null,
+      eligibilitylastchecked?: string | null,
+      eligibilitymessage?: string | null,
+      eligibilityreason?: string | null,
+      eligibilitystatus?: string | null,
+      employerid?: string | null,
+      expirationdate?: string | null,
+      icd10codes?: string | null,
+      icd9codes?: string | null,
+      injuredbodypart?: string | null,
+      insuranceclaimnumber?: string | null,
+      insuranceid?: string | null,
+      insuranceidnumber?: string | null,
+      insurancepackageaddress1?: string | null,
+      insurancepackageaddress2?: string | null,
+      insurancepackagecity?: string | null,
+      insurancepackageid?: number | null,
+      insurancepackagepayerid?: string | null,
+      insurancepackagestate?: string | null,
+      insurancepackagezip?: string | null,
+      insurancepayername?: string | null,
+      insurancephone?: string | null,
+      insuranceplandisplayname?: string | null,
+      insuranceplanname?: string | null,
+      insurancepolicyholder?: string | null,
+      insurancepolicyholderaddress1?: string | null,
+      insurancepolicyholderaddress2?: string | null,
+      insurancepolicyholdercity?: string | null,
+      insurancepolicyholdercountrycode?: string | null,
+      insurancepolicyholdercountryiso3166?: string | null,
+      insurancepolicyholderdob?: string | null,
+      insurancepolicyholderfirstname?: string | null,
+      insurancepolicyholderlastname?: string | null,
+      insurancepolicyholdermiddlename?: string | null,
+      insurancepolicyholdersex?: string | null,
+      insurancepolicyholderssn?: string | null,
+      insurancepolicyholderstate?: string | null,
+      insurancepolicyholdersuffix?: string | null,
+      insurancepolicyholderzip?: string | null,
+      insuranceproducttype?: string | null,
+      insurancetype?: string | null,
+      insuredentitytypeid?: number | null,
+      insuredidnumber?: string | null,
+      insuredpcp?: string | null,
+      insuredpcpid?: number | null,
+      insuredpcpnpi?: number | null,
+      insuredreferringprovider?: string | null,
+      insuredreferringproviderid?: number | null,
+      ircid?: number | null,
+      ircname?: string | null,
+      issuedate?: string | null,
+      lastupdated?: string | null,
+      lastupdatedby?: string | null,
+      note?: string | null,
+      packageexpirationdate?: string | null,
+      paymentplanid?: number | null,
+      pendinginsurancepackageid?: number | null,
+      pendinginsurancepackagename?: string | null,
+      policynumber?: string | null,
+      relatedtoautoaccident?: boolean | null,
+      relatedtoemployment?: boolean | null,
+      relatedtootheraccident?: boolean | null,
+      relationshiptoinsured?: string | null,
+      relationshiptoinsuredid?: number | null,
+      repricername?: string | null,
+      repricerphone?: string | null,
+      sequencenumber?: number | null,
+      slidingfeeplanid?: number | null,
+      stateofreportedinjury?: string | null,
+      workcompboardnumber?: string | null
+    }[] | null,
+    lastmodified?: string | null,
+    lastmodifiedby?: string | null,
+    patient?: string | null,
+    patientappointmenttypename?: string | null,
+    patientid?: string | null,
+    patientlocationid?: string | null,
+    providerid?: string | null,
+    referringproviderid?: string | null,
+    reminderdetails?: {
+      calltime?: string | null,
+      messageresultid?: string | null,
+      messagetype?: string | null,
+      result?: string | null
+    }[] | null,
+    renderingproviderid?: string | null,
+    rescheduledappointmentid?: string | null,
+    scheduledby?: string | null,
+    scheduleddatetime?: string | null,
+    startcheckin?: string | null,
+    startcheckoutdatetime?: string | null,
+    starttime?: string | null,
+    stopcheckin?: string | null,
+    stopexamdatetime?: string | null,
+    stopintakedatetime?: string | null,
+    stopsignoff?: string | null,
+    suggestedoverbooking?: string | null,
+    supervisingproviderid?: number | null,
+    templateappointmentid?: string | null,
+    templateappointmenttypeid?: string | null,
+    urgent?: boolean | null,
+    useexpectedprocedurecodes?: {
+      procedurecode?: string | null,
+      procedurecodedescription?: string | null
+    }[] | null,
+    visitid?: string | null
+  }[] | null,
+  next?: string | null,
+  previous?: string | null,
+  totalcount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOpen
+
+`appointments.listOpen`
+
+Get list of open appointment slots.
+
+**Risk:** `read`
+
+```ts
+await corsair.athenahealth.api.appointments.listOpen({
+	departmentId: [1],
+	startdate: '12/01/2026',
+	enddate: '12/07/2026',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentTypeId` | `number` | No | Normally, an appointment reason ID should be used which will map to the correct underlying appointment type in athenaNet. This field will ignore the practice's existing setup for what should be scheduled. Please consult with athenahealth before using. Either an appointmenttypeid or a reasonid must be specified or no results will be returned. |
+| `departmentId` | `number[]` | Yes | The athenaNet department ID. |
+| `providerId` | `number[]` | No | The athenaNet provider ID. Required if a reasonid other than -1 is specified. |
+| `showfrozenslots` | `boolean` | No | By default, we hide appointments that are frozen from being returned via the API. This flag allows you to show frozen slots in the set of results returned. |
+| `ignoreschedulablepermission` | `boolean` | No | By default, we show only appointments that are are available to scheduled via the API. This flag allows you to bypass that restriction for viewing available appointments (but you still may not be able to schedule based on this permission!). This flag does not, however, show the full schedule (that is, appointments that are already booked). |
+| `enddate` | `string` | No | End of the appointment search date range (mm/dd/yyyy). Inclusive. Defaults to seven days from startdate. |
+| `bypassscheduletimechecks` | `boolean` | No | Bypass checks that usually require returned appointments to be some amount of hours in the future (as configured by the practice, defaulting to 24 hours), and also ignores the setting that only shows appointments for a certain number of days in the future (also configurable by the practice, defaulting to 90 days). |
+| `reasonid` | `number[]` | No | The athenaNet patient appointment reason ID, from GET /patientappointmentreasons. While this is not technically required due to some unusual use cases, it is highly recommended for most calls. We do allow a special value of -1 for the reasonid. This reasonid will return open, web-schedulable slots regardless of reason. However, slots returned using a search of -1 may return slots that are not bookable by any reason ID (they may be bookable by specific appointment type IDs instead). This argument allows multiple valid reason IDs to be specified (e.g. reasonid=1,2,3), so if you are looking for slots that match "any" reason, it is recommended that you enumerate the set of reasons you are looking for. Either a reasonid or an appointmenttypeid must be specified or no results will be returned. If a reasonid other than -1 is specified then a providerid must also be specified. |
+| `startdate` | `string` | No | Start of the appointment search date range (mm/dd/yyyy). Inclusive. Defaults to today. |
+| `limit` | `number` | No | Number of entries to return (default 1000, max 10000)Please note that this endpoint has a different default and max than normal. |
+| `offset` | `number` | No | Starting point of entries; 0-indexed |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  appointments?: {
+    appointmentid?: number | null,
+    appointmenttype?: string | null,
+    appointmenttypeid?: number | null,
+    date?: string | null,
+    departmentid?: number | null,
+    duration?: number | null,
+    frozen?: boolean | null,
+    localproviderid?: number | null,
+    patientappointmenttypename?: string | null,
+    providerid?: number | null,
+    reasonid?: number | null,
+    renderingproviderid?: number | null,
+    starttime?: string | null,
+    validappointmenttypeids?: number | null
+  }[] | null,
+  next?: string | null,
+  previous?: string | null,
+  totalcount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reschedule
+
+`appointments.reschedule`
+
+Move a patient’s appointment to a new open slot. The move can trigger practice notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.athenahealth.api.appointments.reschedule({ appointmentId: 1, patientid: 1, newappointmentid: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | appointmentid |
+| `reasonid` | `number` | No | The appointment reason ID to be booked. If not provided, the same reason used in the original appointment will be used. Note: when getting open appointment slots, a special reason of -1 will return appointment slots for any reason. This is not recommended, however, because actual availability does depend on a real reason. In addition, appointment availability when using -1 does not account for the ability to not allow appointments to be scheduled too close to the current time (because that limit is set on a per appointment reason basis). |
+| `patientid` | `number` | Yes | The athenaNet patient ID. |
+| `nopatientcase` | `boolean` | No | By default, we create a patient case upon booking an appointment for new patients. Setting this to true bypasses that patient case. |
+| `newappointmentid` | `number` | Yes | The appointment ID of the new appointment. (The appointment ID in the URL is the ID of the currently scheduled appointment.) |
+| `reschedulereason` | `string` | No | A text explanation why the appointment is being rescheduled |
+| `appointmentcancelreasonid` | `number` | No | The appointment cancel reason id for cancellation of the original appointment. Use GET /appointmentcancelreasons to retrieve a list of cancel reasons. |
+| `ignoreschedulablepermission` | `boolean` | No | By default, we allow booking of appointments marked as schedulable via the web. This flag allows you to bypass that restriction for booking. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  appointmentcopay?: {
+    collectedforappointment?: number | null,
+    collectedforother?: number | null,
+    insurancecopay?: number | null
+  } | null,
+  appointmentid?: string | null,
+  appointmentstatus?: string | null,
+  appointmenttype?: string | null,
+  appointmenttypeid?: string | null,
+  claims?: {
+    appointmentid?: string | null,
+    billedproviderid?: string | null,
+    billedservicedate?: string | null,
+    chargeamount?: string | null,
+    claimcreateddate?: string | null,
+    claimid?: string | null,
+    diagnoses?: {
+      deleteddiagnosis?: string | null,
+      diagnosiscategory?: string | null,
+      diagnosiscodeset?: string | null,
+      diagnosisdescription?: string | null,
+      diagnosisid?: string | null,
+      diagnosisrawcode?: string | null
+    }[] | null,
+    patientpayer?: string | null,
+    primaryinsurancepayer?: string | null,
+    procedures?: {
+      allowableamount?: string | null,
+      allowablemax?: string | null,
+      allowablemin?: string | null,
+      chargeamount?: string | null,
+      procedurecategory?: string | null,
+      procedurecode?: string | null,
+      proceduredescription?: string | null,
+      transactionid?: string | null
+    }[] | null,
+    referringproviderid?: number | null,
+    secondaryinsurancepayer?: string | null,
+    transactiondetails?: string | null,
+    transactionid?: string | null
+  }[] | null,
+  copay?: string | null,
+  date?: string | null,
+  departmentid?: string | null,
+  duration?: number | null,
+  frozen?: boolean | null,
+  hl7providerid?: number | null,
+  patient?: string | null,
+  patientappointmenttypename?: string | null,
+  patientid?: string | null,
+  providerid?: string | null,
+  referringproviderid?: string | null,
+  renderingproviderid?: string | null,
+  rescheduledappointmentid?: string | null,
+  startcheckin?: string | null,
+  starttime?: string | null,
+  stopcheckin?: string | null,
+  stopexamdatetime?: string | null,
+  stopsignoff?: string | null,
+  supervisingproviderid?: string | null,
+  urgent?: boolean | null,
+  useexpectedprocedurecodes?: {
+    procedurecode?: string | null,
+    procedurecodedescription?: string | null
+  }[] | null,
+  visitid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setFrozen
+
+`appointments.setFrozen`
+
+Freeze appointment slot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.athenahealth.api.appointments.setFrozen({ appointmentId: 1, freeze: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | appointmentid |
+| `freeze` | `boolean` | Yes | If true, slot will be frozen, if false, slot will be unfrozen |
+| `includeoverlapping` | `by provider \| by department \| by providernpi` | No | Whether the freeze is scoped by provider, department, or provider NPI |
+| `requirescancellation` | `boolean` | No | If true, appointment can be cancelled, if false, cannot cancel the appointment |
+| `excludebookedappointments` | `boolean` | No | Required and only allowed if includeoverlapping is set |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  appointmentsaffected?: number | null,
+  appointmentsfound?: number | null,
+  errormessage?: string | null,
+  slotsaffected?: number | null,
+  slotsfound?: number | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## startCheckIn
+
+`appointments.startCheckIn`
+
+Initiate appointment check-in process.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.athenahealth.api.appointments.startCheckIn({ appointmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | appointmentid |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  message?: string | null,
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateBooked
+
+`appointments.updateBooked`
+
+Update booked appointment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.athenahealth.api.appointments.updateBooked({ appointmentId: 101, departmentid: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | appointmentid |
+| `providerid` | `number` | No | New rendering provider for this appointment. |
+| `departmentid` | `number` | No | New department ID for this appointment. |
+| `appointmenttypeid` | `number` | No | New appointment type ID for this appointment. |
+| `schedulingproviderid` | `number` | No | New scheduling provider ID for this appointment. |
+| `supervisingproviderid` | `number` | No | New supervisingprovider ID for this appointment. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateConfirmation
+
+`appointments.updateConfirmation`
+
+Update appointment confirmation status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.athenahealth.api.appointments.updateConfirmation({ appointmentId: 1, appointmentconfirmationid: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `number` | Yes | appointmentid |
+| `appointmentconfirmationid` | `number` | Yes | The appointment's confirmation status. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
