@@ -131,5 +131,10 @@ export async function requestHubRise(ctx: HubRiseContext, request: Request) {
 			body: { error: { code, message }, errors: details },
 		},
 		`HubRise HTTP ${response.status}${reason ? `: ${reason}` : ''}`,
+		{
+			retryAfter: response.headers.has('Retry-After')
+				? retryDelay(response, 0)
+				: undefined,
+		},
 	);
 }

@@ -147,30 +147,55 @@ const orderMetadata = {
 	private_ref: text,
 	custom_fields: customFields.optional(),
 };
-export const orderInput = z.strictObject({
-	...orderMetadata,
-	ref: text,
-	service_type: z.enum(['delivery', 'collection', 'eat_in']).optional(),
-	service_type_ref: text,
-	channel: text,
-	expected_time: at,
-	expected_time_pickup: z.boolean().optional(),
-	asap: z.boolean().optional(),
-	customer_notes: text,
-	items: z.array(item).min(1),
-	deals: z
-		.record(z.string(), z.strictObject({ name: text, ref: text }))
-		.optional(),
-	discounts: z.array(discount).optional(),
-	charges: z.array(charge).optional(),
-	payments: z.array(payment).optional(),
-	coupon_codes: z.array(z.string()).optional(),
-	customer_id: id.optional(),
-	customer_list_id: id.optional(),
-	customer_private_ref: text,
-	customer: guestInput.optional(),
-	loyalty_operations: z.array(loyaltyRef).optional(),
-});
+export const orderInput = z
+	.strictObject({
+		...orderMetadata,
+		status: orderStatus,
+		ref: text,
+		service_type: z.enum(['delivery', 'collection', 'eat_in']).optional(),
+		service_type_ref: text,
+		channel: text,
+		expected_time: at,
+		expected_time_pickup: z.boolean().optional(),
+		asap: z.boolean().optional(),
+		customer_notes: text,
+		items: z.array(item).min(1).optional(),
+		deals: z
+			.record(z.string(), z.strictObject({ name: text, ref: text }))
+			.optional(),
+		discounts: z.array(discount).optional(),
+		charges: z.array(charge).optional(),
+		payments: z.array(payment).optional(),
+		coupon_codes: z.array(z.string()).optional(),
+		customer_id: id.optional(),
+		customer_list_id: id.optional(),
+		customer_private_ref: text,
+		customer: guestInput.optional(),
+		loyalty_operations: z.array(loyaltyRef).optional(),
+	})
+	.refine(
+		(order) => {
+			const hasReference =
+				order.customer_list_id !== undefined ||
+				order.customer_private_ref !== undefined;
+			if (
+				hasReference &&
+				(!order.customer_list_id || !order.customer_private_ref)
+			)
+				return false;
+			return (
+				Number(order.customer_id !== undefined) +
+					Number(hasReference) +
+					Number(order.customer !== undefined) <=
+				1
+			);
+		},
+		{
+			message:
+				'Choose an existing customer ID, a list and private reference, or guest customer data.',
+		},
+	);
+
 const editElement = <T extends z.ZodType>(shape: T) =>
 	z
 		.array(

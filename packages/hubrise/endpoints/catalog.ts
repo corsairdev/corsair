@@ -356,9 +356,9 @@ const operations = {
 	'catalogImages.list': define(
 		'GET',
 		'/v1/catalogs/{catalog_id}/images',
-		{ catalog_id: id },
+		{ catalog_id: id, private_ref: z.string().optional() },
 		z.array(catalogItem),
-		{},
+		{ query: ['private_ref'] },
 	),
 	'catalogImages.get': define(
 		'GET',

@@ -88,7 +88,9 @@ export function event<const R extends string, const T extends string>(
 					};
 				}
 			}
-			const parsed = payload.safeParse(cleanHubRiseOutput(body, [secret]));
+			const parsed = payload.safeParse(
+				cleanHubRiseOutput(body, [secret], true),
+			);
 			if (!parsed.success)
 				return {
 					success: false,

@@ -81,3 +81,29 @@ it('uses the connected tenant’s callback secret and OAuth token', async () => 
 		await db.cleanup();
 	}
 });
+
+it('keeps resource IDs and removes first and last names from callback states', async () => {
+	const c = createCorsair({
+		plugins: [hubrise({ webhookRoute: route, webhookSecret: secret })],
+	});
+	const payload = {
+		id: 'event_2',
+		resource_type: 'customer',
+		event_type: 'update',
+		created_at: '2026-12-11T09:00:00Z',
+		customer_id: 'c_1',
+		new_state: { id: 'c_1', first_name: 'Jo', last_name: 'Doe' },
+	};
+	const input = JSON.stringify(payload);
+	await expect(
+		c.hubrise.webhooks.customers.updated.handler({
+			payload,
+			rawBody: input,
+			headers: sig(input),
+			query: { hubrise_route: route },
+		}),
+	).resolves.toEqual({
+		success: true,
+		data: { ...payload, new_state: { id: 'c_1' } },
+	});
+});

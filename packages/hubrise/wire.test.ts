@@ -175,3 +175,45 @@ it.each(cases)(
 		);
 	},
 );
+
+it('creates status-only orders and rejects missing status or mixed customer selectors', async () => {
+	reply({ id: 'ord1', status: 'new' }, 201);
+	await expect(
+		api().orders.create({ body: { status: 'new' } }),
+	).resolves.toHaveProperty('id', 'ord1');
+	expect(JSON.parse(String(request('POST', '/location/orders')?.body))).toEqual(
+		{ status: 'new' },
+	);
+	await expect(api().orders.create({ body: {} } as never)).rejects.toThrow(
+		'Invalid HubRise input.',
+	);
+	await expect(
+		api().orders.create({
+			body: {
+				status: 'new',
+				customer_id: '123',
+				customer: { first_name: 'Jo' },
+			},
+		}),
+	).rejects.toThrow('Choose an existing customer ID');
+	await expect(
+		api().orders.create({ body: { status: 'new', customer_list_id: '123' } }),
+	).rejects.toThrow('Choose an existing customer ID');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+it('sends the documented private ref filter with catalog images', async () => {
+	reply([]);
+	await expect(
+		api().catalogImages.list({ catalog_id: 'cat1', private_ref: 'sample/ref' }),
+	).resolves.toEqual([]);
+	request('GET', '/catalogs/cat1/images?private_ref=sample%2Fref');
+});
+it('redacts a short customer name echoed by HubRise', async () => {
+	reply({ message: 'Name Jo is invalid.' }, 400);
+	await expect(
+		api().customers.create({
+			customer_list_id: 'list1',
+			body: { first_name: 'Jo' },
+		}),
+	).rejects.toThrow('HubRise HTTP 400: Name [REDACTED] is invalid.');
+});

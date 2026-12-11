@@ -47,6 +47,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 			changeFrequency: 'monthly',
 			priority: 0.5,
 		},
+		{
+			url: 'https://corsair.dev/brand',
+			changeFrequency: 'monthly',
+			priority: 0.4,
+		},
 		...COMPARE_SLUGS.map((slug) => ({
 			url: `https://corsair.dev/compare/${slug}`,
 			changeFrequency: 'monthly' as const,

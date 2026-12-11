@@ -1,7 +1,8 @@
 const alphanumeric = /[\p{L}\p{N}]/u;
 const secretField =
 	/^(?:authorization|password|token|secret|(?:api|access|secret|client)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|(?:[a-z0-9]+[_-])*(?:key|secret|token|password|access[_-]?code)|(?:driver[_-])?(?:email|phone|latitude|longitude)|collection[_-]?code|address[_-]?[12]|postal[_-]?code|birth[_-]?date|driver[_-]?pickup[_-]?url|token[_-]?secret|latitude|longitude)$/i;
-const email = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
+const personalName = /^(?:(?:first|last|full|driver)[_-]?)name$/i;
+const email = /(?<![\w.+-])[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
 const phone =
 	/(?:\+\d{7,15}|(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)[-. ]?|\d{3}[-. ])\d{3}[-. ]\d{4})\b/g;
 const vendor =
@@ -24,7 +25,12 @@ export function errorRedactor(
 				/^(limit|offset|sort|mode|state|filter|type|post_format)$/i.test(name)
 			)
 				return;
-			if (secretField.test(name) || value.length >= 3) add(value);
+			if (
+				secretField.test(name) ||
+				personalName.test(name) ||
+				value.length >= 3
+			)
+				add(value);
 		} else if (Array.isArray(value)) {
 			for (const item of value) visit(item, name);
 		} else if (typeof value === 'object' && value !== null) {
@@ -85,14 +91,21 @@ export function errorRedactor(
 export function cleanHubRiseOutput(
 	value: unknown,
 	credentials: readonly string[],
+	webhook = false,
 ): unknown {
 	if (Array.isArray(value))
-		return value.map((item) => cleanHubRiseOutput(item, credentials));
+		return value.map((item) => cleanHubRiseOutput(item, credentials, webhook));
 	if (value !== null && typeof value === 'object') {
 		return Object.fromEntries(
 			Object.entries(value)
-				.filter(([key]) => !secretField.test(key))
-				.map(([key, item]) => [key, cleanHubRiseOutput(item, credentials)]),
+				.filter(
+					([key]) =>
+						!secretField.test(key) && !(webhook && personalName.test(key)),
+				)
+				.map(([key, item]) => [
+					key,
+					cleanHubRiseOutput(item, credentials, webhook),
+				]),
 		);
 	}
 	if (typeof value !== 'string') return value;

@@ -12,7 +12,7 @@ type Options = {
 	paged?: boolean;
 };
 
-const empty = z.object({ ok: z.literal(true), status: z.number() });
+const empty = z.strictObject({ ok: z.literal(true), status: z.number() });
 const fallback = empty.extend({ body: z.unknown() });
 
 export function define<S extends z.ZodRawShape, O extends z.ZodType>(
