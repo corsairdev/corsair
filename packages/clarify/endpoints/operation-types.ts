@@ -1846,9 +1846,9 @@ export type ClarifyOperationInputs = {
 		/** Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`. */
 		sortOrder?: {
 			/** The field name to sort by. */
-			column?: string;
+			column: string;
 			/** The sort direction. */
-			dir?: 'ASC' | 'DESC';
+			dir: 'ASC' | 'DESC';
 		};
 		/** Nested filter object, e.g. `filter[event]=clicked&filter[status]=completed`. */
 		filter?: {
@@ -2240,9 +2240,9 @@ export type ClarifyOperationInputs = {
 		/** Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`. */
 		sortOrder?: {
 			/** The field name to sort by. */
-			column?: string;
+			column: string;
 			/** The sort direction. */
-			dir?: 'ASC' | 'DESC';
+			dir: 'ASC' | 'DESC';
 		};
 		/** Nested filter object, e.g. `filter[type]=static&filter[state]=published`. */
 		filter?: {
@@ -2269,9 +2269,9 @@ export type ClarifyOperationInputs = {
 		/** Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`. */
 		sortOrder?: {
 			/** The field name to sort by. */
-			column?: string;
+			column: string;
 			/** The sort direction. */
-			dir?: 'ASC' | 'DESC';
+			dir: 'ASC' | 'DESC';
 		};
 		/** Nested filter object, e.g. `filter[entity]=deal&filter[type]=static`. */
 		filter?: {
@@ -2436,9 +2436,9 @@ export type ClarifyOperationInputs = {
 		/** Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`. */
 		sortOrder?: {
 			/** The field name to sort by. */
-			column?: string;
+			column: string;
 			/** The sort direction. */
-			dir?: 'ASC' | 'DESC';
+			dir: 'ASC' | 'DESC';
 		};
 		/** When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. */
 		silent?: boolean;
@@ -2607,9 +2607,9 @@ export type ClarifyOperationInputs = {
 		/** Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`. */
 		sortOrder?: {
 			/** The field name to sort by. */
-			column?: string;
+			column: string;
 			/** The sort direction. */
-			dir?: 'ASC' | 'DESC';
+			dir: 'ASC' | 'DESC';
 		};
 		/** Comma-separated list of nested relationship paths to resolve, relative to the parent record, e.g. `include=companies.deals`. */
 		include?: string;
@@ -2751,9 +2751,9 @@ export type ClarifyOperationInputs = {
 		/** Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`. */
 		sortOrder?: {
 			/** The field name to sort by. */
-			column?: string;
+			column: string;
 			/** The sort direction. */
-			dir?: 'ASC' | 'DESC';
+			dir: 'ASC' | 'DESC';
 		};
 		/** Comma-separated relationship names to embed under `relationships` and return in `included`, e.g. `include=company,deals`. */
 		include?: string;
@@ -2790,9 +2790,9 @@ export type ClarifyOperationInputs = {
 		/** Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`. */
 		sortOrder?: {
 			/** The field name to sort by. */
-			column?: string;
+			column: string;
 			/** The sort direction. */
-			dir?: 'ASC' | 'DESC';
+			dir: 'ASC' | 'DESC';
 		};
 		/** Comma-separated relationship names to embed under `relationships` and return in `included`, e.g. `include=company,deals`. */
 		include?: string;
@@ -2906,9 +2906,9 @@ export type ClarifyOperationInputs = {
 		/** Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`. */
 		sortOrder?: {
 			/** The field name to sort by. */
-			column?: string;
+			column: string;
 			/** The sort direction. */
-			dir?: 'ASC' | 'DESC';
+			dir: 'ASC' | 'DESC';
 		};
 	};
 	'schemas.listObjects': Record<string, never>;
@@ -2932,9 +2932,9 @@ export type ClarifyOperationInputs = {
 		/** Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`. */
 		sortOrder?: {
 			/** The field name to sort by. */
-			column?: string;
+			column: string;
 			/** The sort direction. */
-			dir?: 'ASC' | 'DESC';
+			dir: 'ASC' | 'DESC';
 		};
 	};
 	'workspaces.get': Record<string, never>;

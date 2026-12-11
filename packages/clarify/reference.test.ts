@@ -403,3 +403,25 @@ it('does not treat a provider success property as an acknowledgment', async () =
 		/documented schema/,
 	);
 });
+
+it('requires a complete sort selector and sends both sort fields to the collection', async () => {
+	const client = api();
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: [] }));
+	const missingDirection = {
+		object: 'person',
+		sortOrder: { column: '_created_at' },
+	};
+	await expect(
+		client.resources.list(missingDirection as never),
+	).rejects.toThrow(/sortOrder.*dir/);
+	expect(mock).not.toHaveBeenCalled();
+	await client.resources.list({
+		object: 'person',
+		sortOrder: { column: '_created_at', dir: 'DESC' },
+	});
+	const query = new URL(String(mock.mock.calls[0]?.[0])).searchParams;
+	expect(query.get('sortOrder[column]')).toBe('_created_at');
+	expect(query.get('sortOrder[dir]')).toBe('DESC');
+});
