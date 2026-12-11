@@ -55,7 +55,7 @@ export type LinodeOpenApiSchema = z.infer<typeof OpenApiSchemaDocument>;
 type LinodeManifest = z.infer<typeof LinodeManifestSchema>;
 
 export const linodeManifest =
-	// `unknown` is necessary because a JSON import's inferred type is too wide to assign directly; schema.test.ts parses the file with LinodeManifestSchema.
+	// `unknown` is necessary because a JSON import's inferred type is too wide to assign directly; endpoints.test.ts parses the file with LinodeManifestSchema.
 	linodeManifestJson as unknown as LinodeManifest;
 
 export const linodeOperations: readonly LinodeOperationDefinition[] =

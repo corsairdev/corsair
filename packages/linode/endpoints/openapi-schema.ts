@@ -35,6 +35,9 @@ function compile(node: LinodeOpenApiSchema, input: boolean): z.ZodType {
 		definitions.set(name, schema);
 		return schema;
 	}
+	if (Array.isArray(node.oneOf) && node.oneOf.length) {
+		return z.union(node.oneOf.map((member) => compile(record(member), input)));
+	}
 	if (Array.isArray(node.allOf)) {
 		const merged = node.allOf.reduce<Record<string, unknown>>(
 			(fields, part) => {
@@ -94,7 +97,7 @@ function compile(node: LinodeOpenApiSchema, input: boolean): z.ZodType {
 			const choices = Array.isArray(node.enum)
 				? node.enum.filter((item): item is string => typeof item === 'string')
 				: [];
-			schema = input && choices.length ? z.enum(choices) : text;
+			schema = choices.length ? z.enum(choices) : text;
 			if (input && node.format === 'date') schema = z.iso.date();
 			if (input && node.format === 'date-time')
 				schema = z.iso.datetime({ offset: true });
@@ -119,6 +122,8 @@ function compile(node: LinodeOpenApiSchema, input: boolean): z.ZodType {
 					: number.refine(Number.isInteger, 'Expected an integer');
 			if (input && typeof node.minimum === 'number')
 				number = number.min(node.minimum);
+			if (input && typeof node.maximum === 'number')
+				number = number.max(node.maximum);
 			schema = number;
 			break;
 		}

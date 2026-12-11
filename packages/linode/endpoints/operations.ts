@@ -79,6 +79,12 @@ export function createLinodeOperation<Id extends LinodeOperationId>(
 					break;
 			}
 		}
+		if (
+			id === 'volumes.attach' &&
+			body.persist_across_boots === false &&
+			body.config_id !== undefined
+		)
+			throw new Error('A temporary volume attachment cannot specify config_id');
 		const result = await makeLinodeRequest(ctx.key, {
 			method: operation.method,
 			path: operation.path,

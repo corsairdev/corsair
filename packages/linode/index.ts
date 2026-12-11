@@ -109,7 +109,8 @@ export function linode<const T extends LinodePluginOptions>(
 				'linodes:read_write',
 				'volumes:read_write',
 				'images:read_only',
-				'account:read_only',
+				'account:read_write',
+				'events:read_only',
 			],
 			tokenAuthMethod: 'body',
 		},
@@ -145,9 +146,11 @@ export function linode<const T extends LinodePluginOptions>(
 					},
 				);
 			}
-			if ((!ctx.tenantId || ctx.tenantId === 'default') && options.key)
-				return options.key;
-			const stored = await ctx.keys.get_api_key();
+			const stored = ctx.keys
+				? await ctx.keys.get_api_key()
+				: ctx.tenantId === 'default'
+					? options.key
+					: undefined;
 			if (!stored) throw new AuthMissingError('linode', 'api_key');
 			return stored;
 		},

@@ -13,7 +13,7 @@ export type LinodeRequest = {
 const contact =
 	/(?<![\w.%+-])[\w.%+-]{1,64}@[\w.-]{1,253}\.[a-z]{2,63}|\+\d[\d ().-]{5,18}\d|(?<!\w)\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\w)/gi;
 const vendor =
-	/(?<![\w.@-])(?:support@linode[.]com|(?:[\w-]+[.])*linode[.]com)(?![\w.-])/gi;
+	/(?<![\w.@-])(?:support@linode[.]com|(?:www[.]|api[.]|login[.]|cloud[.])?linode[.]com)(?![\w-]|[.][\w-])/gi;
 
 function escapePattern(value: string): string {
 	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -26,7 +26,7 @@ function requestValues(input: LinodeRequest): string[] {
 			if (
 				!/^(type|sort|order|action)$/.test(field) &&
 				typeof value === 'string' &&
-				value.length >= 3
+				/[\p{L}\p{N}]/u.test(value)
 			)
 				values.push(value);
 		}
@@ -40,8 +40,16 @@ function scrub(value: string, sensitive: readonly string[]): string {
 	);
 	const ranges: [number, number][] = [];
 	const mark = (start: number, end: number) => {
-		if (vendorSpans.some(([left, right]) => left <= start && end <= right))
-			return;
+		let low = 0;
+		let high = vendorSpans.length;
+		while (low < high) {
+			const mid = Math.floor((low + high) / 2);
+			const span = vendorSpans[mid];
+			if (span && span[0] <= start) low = mid + 1;
+			else high = mid;
+		}
+		const span = vendorSpans[low - 1];
+		if (span && end <= span[1]) return;
 		ranges.push([start, end]);
 	};
 	for (const match of value.matchAll(contact))

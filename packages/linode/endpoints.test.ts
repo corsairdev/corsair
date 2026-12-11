@@ -1,9 +1,11 @@
 import { createCorsair } from 'corsair/core';
 import { linodeApiError } from './client';
 import { createLinodeOperation, LINODE_OPERATION_IDS } from './endpoints';
+import { LinodeManifestSchema } from './endpoints/manifest';
 import type { LinodeOperationId } from './endpoints/operation-types';
 import type { LinodeContext } from './index';
 import { linode } from './index';
+import manifest from './linode-manifest.json';
 import contracts from './reference-fixtures.json';
 
 const key = 'mock-linode-token';
@@ -210,4 +212,74 @@ it('returns a 429 immediately when Retry-After exceeds the total budget', async 
 		createLinodeOperation('instances.list')(ctx, {}),
 	).rejects.toMatchObject({ status: 429, retryAfter: 61000 });
 	expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+it('preserves the documented string tag identifier and group-shared image marker', async () => {
+	const event = {
+		id: 123,
+		entity: { id: 'cluster', type: 'tag', label: 'cluster' },
+	};
+	const image = { id: 'linode/debian11', is_shared: 'none' };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(event))
+		.mockResolvedValueOnce(Response.json(image));
+	expect(
+		await createLinodeOperation('events.get')(ctx, { eventId: 123 }),
+	).toEqual(event);
+	expect(
+		await createLinodeOperation('images.get')(ctx, {
+			imageId: 'linode/debian11',
+		}),
+	).toEqual(image);
+});
+
+it('rejects out-of-range and contradictory arguments before sending a request', async () => {
+	const send = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		createLinodeOperation('volumes.attach')(ctx, {
+			volumeId: 12345,
+			linode_id: 123,
+			persist_across_boots: false,
+			config_id: 3,
+		}),
+	).rejects.toThrow('cannot specify config_id');
+	await expect(
+		createLinodeOperation('instances.rename')(ctx, {
+			linodeId: 123,
+			label: 'app.',
+		}),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		createLinodeOperation('instances.list')(ctx, { page_size: 501 }),
+	).rejects.toThrow('Invalid input');
+	expect(send).not.toHaveBeenCalled();
+});
+
+it('redacts short labels and customer-owned subdomains from provider errors', async () => {
+	const rejectLabel = (label: string) =>
+		Response.json(
+			{ errors: [{ reason: `Label ${label} already exists.` }] },
+			{ status: 400 },
+		);
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(rejectLabel('qa'))
+		.mockResolvedValueOnce(rejectLabel('team.linode.com'));
+	await expect(
+		createLinodeOperation('volumes.rename')(ctx, {
+			volumeId: 12345,
+			label: 'qa',
+		}),
+	).rejects.toThrow('Label [REDACTED] already exists.');
+	await expect(
+		createLinodeOperation('instances.rename')(ctx, {
+			linodeId: 123,
+			label: 'team.linode.com',
+		}),
+	).rejects.toThrow('Label [REDACTED] already exists.');
+});
+
+it('validates the bundled operation manifest', () => {
+	expect(LinodeManifestSchema.parse(manifest).operations).toHaveLength(24);
 });

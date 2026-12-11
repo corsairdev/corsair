@@ -202,7 +202,7 @@ type LinodeProviderOutputs = {
 		id?: number | null;
 		percent_complete?: number | null;
 		entity?: {
-			id?: number | null;
+			id?: (number | string) | null;
 			type?: string | null;
 			label?: string | null;
 		} | null;
@@ -224,7 +224,7 @@ type LinodeProviderOutputs = {
 			id?: number | null;
 			percent_complete?: number | null;
 			entity?: {
-				id?: number | null;
+				id?: (number | string) | null;
 				type?: string | null;
 				label?: string | null;
 			} | null;
@@ -249,7 +249,7 @@ type LinodeProviderOutputs = {
 		size?: number | null;
 		total_size?: number | null;
 		is_public?: boolean | null;
-		is_shared?: boolean | null;
+		is_shared?: (boolean | string) | null;
 		deprecated?: boolean | null;
 		tags?: Array<string> | null;
 		capabilities?: Array<string> | null;
@@ -272,7 +272,7 @@ type LinodeProviderOutputs = {
 			size?: number | null;
 			total_size?: number | null;
 			is_public?: boolean | null;
-			is_shared?: boolean | null;
+			is_shared?: (boolean | string) | null;
 			deprecated?: boolean | null;
 			tags?: Array<string> | null;
 			capabilities?: Array<string> | null;
