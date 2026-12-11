@@ -1,0 +1,1142 @@
+---
+title: "Zeplin API: Versions"
+sidebarTitle: "Versions"
+description: "Zeplin API reference for Versions: 4 `zeplin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zeplin API reference](/plugins/zeplin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`versions.create`
+
+Create a new screen version in the project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zeplin.api.versions.create({
+	project_id: '5db81e73e1e36ee19f138c1a',
+	screen_id: '5dbad85a76ea51c1f35b6f69',
+	commit_message: 'Updated layout',
+	commit_color: 'green',
+	image: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+W2ioAAAAASUVORK5CYII=', filename: 'login.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project id |
+| `screen_id` | `string` | Yes | Screen id |
+| `image` | `string \| object \| custom` | Yes | Binary data of the screen image. The image has to be in JPEG or PNG format, and its size cannot exceed 5MB. |
+| `commit_message` | `string` | No | Commit message for the screen version |
+| `commit_color` | `yellow \| orange \| peach \| green \| turquoise` | No | Commit color for the screen version |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`versions.get`
+
+Get details of the screen version.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.versions.get({ project_id: '5db81e73e1e36ee19f138c1a', screen_id: '5dbad85a76ea51c1f35b6f69', version_id: '5dbad85a76ea51c1f35b6f69' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project id |
+| `screen_id` | `string` | Yes | Screen id |
+| `version_id` | `string` | Yes | Screen version id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  creator?: {
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    emotar?: string | null,
+    avatar?: string | null,
+    last_seen?: number | null
+  } | null,
+  commit?: {
+    message?: string | null,
+    author?: {
+      id?: string | null,
+      email?: string | null,
+      username?: string | null,
+      emotar?: string | null,
+      avatar?: string | null,
+      last_seen?: number | null
+    } | null,
+    color?: {
+      r?: number | null,
+      g?: number | null,
+      b?: number | null,
+      a?: number | null
+    } | null
+  } | null,
+  image_url?: string | null,
+  thumbnails?: {
+    small?: string | null,
+    medium?: string | null,
+    large?: string | null
+  } | null,
+  source?: string & any | null,
+  source_file_url?: string | null,
+  width?: number | null,
+  height?: number | null,
+  background_color?: {
+    source_id?: string | null,
+    r?: number | null,
+    g?: number | null,
+    b?: number | null,
+    a?: number | null
+  } | null,
+  density_scale?: number | null,
+  links?: {
+    rect?: {
+      width?: number | null,
+      height?: number | null,
+      x?: number | null,
+      y?: number | null
+    } | null,
+    destination?: {
+      name?: string | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  grid?: {
+    horizontal_offset?: number | null,
+    vertical_offset?: number | null,
+    vertical?: {
+      gutter_width?: number | null,
+      column_width?: number | null,
+      number_of_cols?: number | null,
+      gutters_on_outside?: boolean | null
+    } | null,
+    horizontal?: {
+      gutter_height?: number | null,
+      row_height?: number | null,
+      number_of_rows?: number | null
+    } | null
+  } | null,
+  layers?: {
+    id?: string | null,
+    source_id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    rect?: {
+      width?: number | null,
+      height?: number | null,
+      x?: number | null,
+      y?: number | null,
+      absolute?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    fills?: {
+      type?: string | null,
+      color?: {
+        source_id?: string | null,
+        r?: number | null,
+        g?: number | null,
+        b?: number | null,
+        a?: number | null
+      } | null,
+      gradient?: {
+        type?: string | null,
+        angle?: number | null,
+        scale?: number | null,
+        color_stops?: {
+          color?: {
+            source_id?: string | null,
+            r?: number | null,
+            g?: number | null,
+            b?: number | null,
+            a?: number | null
+          } | null,
+          position?: number | null
+        }[] | null,
+        opacity?: number | null
+      } | null,
+      blend_mode?: string | null
+    }[] | null,
+    borders?: {
+      position?: string | null,
+      thickness?: number | null,
+      fill?: {
+        type?: string | null,
+        color?: {
+          source_id?: string | null,
+          r?: number | null,
+          g?: number | null,
+          b?: number | null,
+          a?: number | null
+        } | null,
+        gradient?: {
+          type?: string | null,
+          angle?: number | null,
+          scale?: number | null,
+          color_stops?: {
+            color?: {
+              source_id?: string | null,
+              r?: number | null,
+              g?: number | null,
+              b?: number | null,
+              a?: number | null
+            } | null,
+            position?: number | null
+          }[] | null,
+          opacity?: number | null
+        } | null,
+        blend_mode?: string | null
+      } | null
+    }[] | null,
+    shadows?: {
+      type?: string | null,
+      offset_x?: number | null,
+      offset_y?: number | null,
+      blur_radius?: number | null,
+      spread?: number | null,
+      color?: {
+        source_id?: string | null,
+        r?: number | null,
+        g?: number | null,
+        b?: number | null,
+        a?: number | null
+      } | null
+    }[] | null,
+    blur?: {
+      type?: string | null,
+      radius?: number | null
+    } | null,
+    opacity?: number | null,
+    blend_mode?: string | null,
+    border_radius?: number | null,
+    rotation?: number | null,
+    exportable?: boolean | null,
+    content?: string | null,
+    text_styles?: {
+      range?: {
+        location?: number | null,
+        length?: number | null
+      } | null,
+      style?: {
+        postscript_name?: string | null,
+        font_family?: string | null,
+        font_size?: number | null,
+        font_weight?: number | null,
+        font_style?: string | null,
+        font_stretch?: number | null,
+        line_height?: number | null,
+        letter_spacing?: number | null,
+        text_align?: string | null,
+        color?: {
+          source_id?: string | null,
+          r?: number | null,
+          g?: number | null,
+          b?: number | null,
+          a?: number | null
+        } | null
+      } | null
+    }[] | null,
+    layers?: {
+      id?: string | null,
+      source_id?: string | null,
+      type?: string | null,
+      name?: string | null,
+      rect?: {
+        width?: number | null,
+        height?: number | null,
+        x?: number | null,
+        y?: number | null,
+        absolute?: {
+          x?: number | null,
+          y?: number | null
+        } | null
+      } | null,
+      fills?: {
+        type?: string | null,
+        color?: {
+          source_id?: string | null,
+          r?: number | null,
+          g?: number | null,
+          b?: number | null,
+          a?: number | null
+        } | null,
+        gradient?: {
+          type?: string | null,
+          angle?: number | null,
+          scale?: number | null,
+          color_stops?: {
+            color?: {
+              source_id?: string | null,
+              r?: number | null,
+              g?: number | null,
+              b?: number | null,
+              a?: number | null
+            } | null,
+            position?: number | null
+          }[] | null,
+          opacity?: number | null
+        } | null,
+        blend_mode?: string | null
+      }[] | null,
+      borders?: {
+        position?: string | null,
+        thickness?: number | null,
+        fill?: {
+          type?: string | null,
+          color?: {
+            source_id?: string | null,
+            r?: number | null,
+            g?: number | null,
+            b?: number | null,
+            a?: number | null
+          } | null,
+          gradient?: {
+            type?: string | null,
+            angle?: number | null,
+            scale?: number | null,
+            color_stops?: {
+              color?: {
+                source_id?: string | null,
+                r?: number | null,
+                g?: number | null,
+                b?: number | null,
+                a?: number | null
+              } | null,
+              position?: number | null
+            }[] | null,
+            opacity?: number | null
+          } | null,
+          blend_mode?: string | null
+        } | null
+      }[] | null,
+      shadows?: {
+        type?: string | null,
+        offset_x?: number | null,
+        offset_y?: number | null,
+        blur_radius?: number | null,
+        spread?: number | null,
+        color?: {
+          source_id?: string | null,
+          r?: number | null,
+          g?: number | null,
+          b?: number | null,
+          a?: number | null
+        } | null
+      }[] | null,
+      blur?: {
+        type?: string | null,
+        radius?: number | null
+      } | null,
+      opacity?: number | null,
+      blend_mode?: string | null,
+      border_radius?: number | null,
+      rotation?: number | null,
+      exportable?: boolean | null,
+      content?: string | null,
+      text_styles?: {
+        range?: {
+          location?: number | null,
+          length?: number | null
+        } | null,
+        style?: {
+          postscript_name?: string | null,
+          font_family?: string | null,
+          font_size?: number | null,
+          font_weight?: number | null,
+          font_style?: string | null,
+          font_stretch?: number | null,
+          line_height?: number | null,
+          letter_spacing?: number | null,
+          text_align?: string | null,
+          color?: {
+            source_id?: string | null,
+            r?: number | null,
+            g?: number | null,
+            b?: number | null,
+            a?: number | null
+          } | null
+        } | null
+      }[] | null,
+      layers?: (recursive)[] | null,
+      component_name?: string | null,
+      layout?: {
+        direction?: string | null,
+        distribution?: string | null,
+        gap?: number | null,
+        item_alignment?: string | null,
+        padding?: {
+          top?: number | null,
+          right?: number | null,
+          bottom?: number | null,
+          left?: number | null
+        } | null,
+        wrap?: boolean | null,
+        wrap_gap?: number | null,
+        column_count?: number | null,
+        column_gap?: number | null,
+        row_count?: number | null,
+        row_gap?: number | null,
+        column_sizes?: {
+          type?: string | null,
+          value?: number | null
+        }[] | null,
+        row_sizes?: {
+          type?: string | null,
+          value?: number | null
+        }[] | null
+      } | null,
+      constraints?: {
+        relative_to?: string | null,
+        horizontal?: {
+          sizing_mode?: string | null,
+          min?: boolean | null,
+          max?: boolean | null
+        } | null,
+        vertical?: {
+          sizing_mode?: string | null,
+          min?: boolean | null,
+          max?: boolean | null
+        } | null
+      } | null,
+      corner_radius?: {
+        top_left?: number | null,
+        top_right?: number | null,
+        bottom_right?: number | null,
+        bottom_left?: number | null
+      } | null,
+      layout_alignment?: string | null,
+      layout_grow?: number | null,
+      grid_child_horizontal_alignment?: string | null,
+      grid_child_vertical_alignment?: string | null,
+      grid_column_index?: number | null,
+      grid_column_span?: number | null,
+      grid_row_index?: number | null,
+      grid_row_span?: number | null,
+      min_width?: number | null,
+      max_width?: number | null,
+      min_height?: number | null,
+      max_height?: number | null
+    }[] | null,
+    component_name?: string | null,
+    layout?: {
+      direction?: string | null,
+      distribution?: string | null,
+      gap?: number | null,
+      item_alignment?: string | null,
+      padding?: {
+        top?: number | null,
+        right?: number | null,
+        bottom?: number | null,
+        left?: number | null
+      } | null,
+      wrap?: boolean | null,
+      wrap_gap?: number | null,
+      column_count?: number | null,
+      column_gap?: number | null,
+      row_count?: number | null,
+      row_gap?: number | null,
+      column_sizes?: {
+        type?: string | null,
+        value?: number | null
+      }[] | null,
+      row_sizes?: {
+        type?: string | null,
+        value?: number | null
+      }[] | null
+    } | null,
+    constraints?: {
+      relative_to?: string | null,
+      horizontal?: {
+        sizing_mode?: string | null,
+        min?: boolean | null,
+        max?: boolean | null
+      } | null,
+      vertical?: {
+        sizing_mode?: string | null,
+        min?: boolean | null,
+        max?: boolean | null
+      } | null
+    } | null,
+    corner_radius?: {
+      top_left?: number | null,
+      top_right?: number | null,
+      bottom_right?: number | null,
+      bottom_left?: number | null
+    } | null,
+    layout_alignment?: string | null,
+    layout_grow?: number | null,
+    grid_child_horizontal_alignment?: string | null,
+    grid_child_vertical_alignment?: string | null,
+    grid_column_index?: number | null,
+    grid_column_span?: number | null,
+    grid_row_index?: number | null,
+    grid_row_span?: number | null,
+    min_width?: number | null,
+    max_width?: number | null,
+    min_height?: number | null,
+    max_height?: number | null
+  }[] | null,
+  assets?: {
+    layer_source_id?: string | null,
+    display_name?: string | null,
+    layer_name?: string | null,
+    contents?: {
+      url?: string | null,
+      format?: string | null,
+      density?: number | null
+    }[] | null
+  }[] | null,
+  created?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLatest
+
+`versions.getLatest`
+
+Get details of the latest version.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.versions.getLatest({ project_id: '5db81e73e1e36ee19f138c1a', screen_id: '5dbad85a76ea51c1f35b6f69' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project id |
+| `screen_id` | `string` | Yes | Screen id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  creator?: {
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    emotar?: string | null,
+    avatar?: string | null,
+    last_seen?: number | null
+  } | null,
+  commit?: {
+    message?: string | null,
+    author?: {
+      id?: string | null,
+      email?: string | null,
+      username?: string | null,
+      emotar?: string | null,
+      avatar?: string | null,
+      last_seen?: number | null
+    } | null,
+    color?: {
+      r?: number | null,
+      g?: number | null,
+      b?: number | null,
+      a?: number | null
+    } | null
+  } | null,
+  image_url?: string | null,
+  thumbnails?: {
+    small?: string | null,
+    medium?: string | null,
+    large?: string | null
+  } | null,
+  source?: string & any | null,
+  source_file_url?: string | null,
+  width?: number | null,
+  height?: number | null,
+  background_color?: {
+    source_id?: string | null,
+    r?: number | null,
+    g?: number | null,
+    b?: number | null,
+    a?: number | null
+  } | null,
+  density_scale?: number | null,
+  links?: {
+    rect?: {
+      width?: number | null,
+      height?: number | null,
+      x?: number | null,
+      y?: number | null
+    } | null,
+    destination?: {
+      name?: string | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  grid?: {
+    horizontal_offset?: number | null,
+    vertical_offset?: number | null,
+    vertical?: {
+      gutter_width?: number | null,
+      column_width?: number | null,
+      number_of_cols?: number | null,
+      gutters_on_outside?: boolean | null
+    } | null,
+    horizontal?: {
+      gutter_height?: number | null,
+      row_height?: number | null,
+      number_of_rows?: number | null
+    } | null
+  } | null,
+  layers?: {
+    id?: string | null,
+    source_id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    rect?: {
+      width?: number | null,
+      height?: number | null,
+      x?: number | null,
+      y?: number | null,
+      absolute?: {
+        x?: number | null,
+        y?: number | null
+      } | null
+    } | null,
+    fills?: {
+      type?: string | null,
+      color?: {
+        source_id?: string | null,
+        r?: number | null,
+        g?: number | null,
+        b?: number | null,
+        a?: number | null
+      } | null,
+      gradient?: {
+        type?: string | null,
+        angle?: number | null,
+        scale?: number | null,
+        color_stops?: {
+          color?: {
+            source_id?: string | null,
+            r?: number | null,
+            g?: number | null,
+            b?: number | null,
+            a?: number | null
+          } | null,
+          position?: number | null
+        }[] | null,
+        opacity?: number | null
+      } | null,
+      blend_mode?: string | null
+    }[] | null,
+    borders?: {
+      position?: string | null,
+      thickness?: number | null,
+      fill?: {
+        type?: string | null,
+        color?: {
+          source_id?: string | null,
+          r?: number | null,
+          g?: number | null,
+          b?: number | null,
+          a?: number | null
+        } | null,
+        gradient?: {
+          type?: string | null,
+          angle?: number | null,
+          scale?: number | null,
+          color_stops?: {
+            color?: {
+              source_id?: string | null,
+              r?: number | null,
+              g?: number | null,
+              b?: number | null,
+              a?: number | null
+            } | null,
+            position?: number | null
+          }[] | null,
+          opacity?: number | null
+        } | null,
+        blend_mode?: string | null
+      } | null
+    }[] | null,
+    shadows?: {
+      type?: string | null,
+      offset_x?: number | null,
+      offset_y?: number | null,
+      blur_radius?: number | null,
+      spread?: number | null,
+      color?: {
+        source_id?: string | null,
+        r?: number | null,
+        g?: number | null,
+        b?: number | null,
+        a?: number | null
+      } | null
+    }[] | null,
+    blur?: {
+      type?: string | null,
+      radius?: number | null
+    } | null,
+    opacity?: number | null,
+    blend_mode?: string | null,
+    border_radius?: number | null,
+    rotation?: number | null,
+    exportable?: boolean | null,
+    content?: string | null,
+    text_styles?: {
+      range?: {
+        location?: number | null,
+        length?: number | null
+      } | null,
+      style?: {
+        postscript_name?: string | null,
+        font_family?: string | null,
+        font_size?: number | null,
+        font_weight?: number | null,
+        font_style?: string | null,
+        font_stretch?: number | null,
+        line_height?: number | null,
+        letter_spacing?: number | null,
+        text_align?: string | null,
+        color?: {
+          source_id?: string | null,
+          r?: number | null,
+          g?: number | null,
+          b?: number | null,
+          a?: number | null
+        } | null
+      } | null
+    }[] | null,
+    layers?: {
+      id?: string | null,
+      source_id?: string | null,
+      type?: string | null,
+      name?: string | null,
+      rect?: {
+        width?: number | null,
+        height?: number | null,
+        x?: number | null,
+        y?: number | null,
+        absolute?: {
+          x?: number | null,
+          y?: number | null
+        } | null
+      } | null,
+      fills?: {
+        type?: string | null,
+        color?: {
+          source_id?: string | null,
+          r?: number | null,
+          g?: number | null,
+          b?: number | null,
+          a?: number | null
+        } | null,
+        gradient?: {
+          type?: string | null,
+          angle?: number | null,
+          scale?: number | null,
+          color_stops?: {
+            color?: {
+              source_id?: string | null,
+              r?: number | null,
+              g?: number | null,
+              b?: number | null,
+              a?: number | null
+            } | null,
+            position?: number | null
+          }[] | null,
+          opacity?: number | null
+        } | null,
+        blend_mode?: string | null
+      }[] | null,
+      borders?: {
+        position?: string | null,
+        thickness?: number | null,
+        fill?: {
+          type?: string | null,
+          color?: {
+            source_id?: string | null,
+            r?: number | null,
+            g?: number | null,
+            b?: number | null,
+            a?: number | null
+          } | null,
+          gradient?: {
+            type?: string | null,
+            angle?: number | null,
+            scale?: number | null,
+            color_stops?: {
+              color?: {
+                source_id?: string | null,
+                r?: number | null,
+                g?: number | null,
+                b?: number | null,
+                a?: number | null
+              } | null,
+              position?: number | null
+            }[] | null,
+            opacity?: number | null
+          } | null,
+          blend_mode?: string | null
+        } | null
+      }[] | null,
+      shadows?: {
+        type?: string | null,
+        offset_x?: number | null,
+        offset_y?: number | null,
+        blur_radius?: number | null,
+        spread?: number | null,
+        color?: {
+          source_id?: string | null,
+          r?: number | null,
+          g?: number | null,
+          b?: number | null,
+          a?: number | null
+        } | null
+      }[] | null,
+      blur?: {
+        type?: string | null,
+        radius?: number | null
+      } | null,
+      opacity?: number | null,
+      blend_mode?: string | null,
+      border_radius?: number | null,
+      rotation?: number | null,
+      exportable?: boolean | null,
+      content?: string | null,
+      text_styles?: {
+        range?: {
+          location?: number | null,
+          length?: number | null
+        } | null,
+        style?: {
+          postscript_name?: string | null,
+          font_family?: string | null,
+          font_size?: number | null,
+          font_weight?: number | null,
+          font_style?: string | null,
+          font_stretch?: number | null,
+          line_height?: number | null,
+          letter_spacing?: number | null,
+          text_align?: string | null,
+          color?: {
+            source_id?: string | null,
+            r?: number | null,
+            g?: number | null,
+            b?: number | null,
+            a?: number | null
+          } | null
+        } | null
+      }[] | null,
+      layers?: (recursive)[] | null,
+      component_name?: string | null,
+      layout?: {
+        direction?: string | null,
+        distribution?: string | null,
+        gap?: number | null,
+        item_alignment?: string | null,
+        padding?: {
+          top?: number | null,
+          right?: number | null,
+          bottom?: number | null,
+          left?: number | null
+        } | null,
+        wrap?: boolean | null,
+        wrap_gap?: number | null,
+        column_count?: number | null,
+        column_gap?: number | null,
+        row_count?: number | null,
+        row_gap?: number | null,
+        column_sizes?: {
+          type?: string | null,
+          value?: number | null
+        }[] | null,
+        row_sizes?: {
+          type?: string | null,
+          value?: number | null
+        }[] | null
+      } | null,
+      constraints?: {
+        relative_to?: string | null,
+        horizontal?: {
+          sizing_mode?: string | null,
+          min?: boolean | null,
+          max?: boolean | null
+        } | null,
+        vertical?: {
+          sizing_mode?: string | null,
+          min?: boolean | null,
+          max?: boolean | null
+        } | null
+      } | null,
+      corner_radius?: {
+        top_left?: number | null,
+        top_right?: number | null,
+        bottom_right?: number | null,
+        bottom_left?: number | null
+      } | null,
+      layout_alignment?: string | null,
+      layout_grow?: number | null,
+      grid_child_horizontal_alignment?: string | null,
+      grid_child_vertical_alignment?: string | null,
+      grid_column_index?: number | null,
+      grid_column_span?: number | null,
+      grid_row_index?: number | null,
+      grid_row_span?: number | null,
+      min_width?: number | null,
+      max_width?: number | null,
+      min_height?: number | null,
+      max_height?: number | null
+    }[] | null,
+    component_name?: string | null,
+    layout?: {
+      direction?: string | null,
+      distribution?: string | null,
+      gap?: number | null,
+      item_alignment?: string | null,
+      padding?: {
+        top?: number | null,
+        right?: number | null,
+        bottom?: number | null,
+        left?: number | null
+      } | null,
+      wrap?: boolean | null,
+      wrap_gap?: number | null,
+      column_count?: number | null,
+      column_gap?: number | null,
+      row_count?: number | null,
+      row_gap?: number | null,
+      column_sizes?: {
+        type?: string | null,
+        value?: number | null
+      }[] | null,
+      row_sizes?: {
+        type?: string | null,
+        value?: number | null
+      }[] | null
+    } | null,
+    constraints?: {
+      relative_to?: string | null,
+      horizontal?: {
+        sizing_mode?: string | null,
+        min?: boolean | null,
+        max?: boolean | null
+      } | null,
+      vertical?: {
+        sizing_mode?: string | null,
+        min?: boolean | null,
+        max?: boolean | null
+      } | null
+    } | null,
+    corner_radius?: {
+      top_left?: number | null,
+      top_right?: number | null,
+      bottom_right?: number | null,
+      bottom_left?: number | null
+    } | null,
+    layout_alignment?: string | null,
+    layout_grow?: number | null,
+    grid_child_horizontal_alignment?: string | null,
+    grid_child_vertical_alignment?: string | null,
+    grid_column_index?: number | null,
+    grid_column_span?: number | null,
+    grid_row_index?: number | null,
+    grid_row_span?: number | null,
+    min_width?: number | null,
+    max_width?: number | null,
+    min_height?: number | null,
+    max_height?: number | null
+  }[] | null,
+  assets?: {
+    layer_source_id?: string | null,
+    display_name?: string | null,
+    layer_name?: string | null,
+    contents?: {
+      url?: string | null,
+      format?: string | null,
+      density?: number | null
+    }[] | null
+  }[] | null,
+  created?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`versions.list`
+
+List all versions of the screen in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.versions.list({ project_id: '5db81e73e1e36ee19f138c1a', screen_id: '5dbad85a76ea51c1f35b6f69', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project id |
+| `screen_id` | `string` | Yes | Screen id |
+| `limit` | `number` | No | Pagination limit |
+| `offset` | `number` | No | Pagination offset |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  creator?: {
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    emotar?: string | null,
+    avatar?: string | null,
+    last_seen?: number | null
+  } | null,
+  commit?: {
+    message?: string | null,
+    author?: {
+      id?: string | null,
+      email?: string | null,
+      username?: string | null,
+      emotar?: string | null,
+      avatar?: string | null,
+      last_seen?: number | null
+    } | null,
+    color?: {
+      r?: number | null,
+      g?: number | null,
+      b?: number | null,
+      a?: number | null
+    } | null
+  } | null,
+  image_url?: string | null,
+  thumbnails?: {
+    small?: string | null,
+    medium?: string | null,
+    large?: string | null
+  } | null,
+  source?: string & any | null,
+  source_file_url?: string | null,
+  width?: number | null,
+  height?: number | null,
+  background_color?: {
+    source_id?: string | null,
+    r?: number | null,
+    g?: number | null,
+    b?: number | null,
+    a?: number | null
+  } | null,
+  density_scale?: number | null,
+  links?: {
+    rect?: {
+      width?: number | null,
+      height?: number | null,
+      x?: number | null,
+      y?: number | null
+    } | null,
+    destination?: {
+      name?: string | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  created?: number | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

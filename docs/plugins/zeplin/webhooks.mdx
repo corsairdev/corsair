@@ -1,0 +1,1543 @@
+---
+title: "Zeplin webhooks"
+sidebarTitle: "Webhooks"
+description: "Zeplin incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Zeplin plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/zeplin/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `ping` (`events.ping`)
+  - `projectColor` (`events.projectColor`)
+  - `projectComponent` (`events.projectComponent`)
+  - `projectFlowBoard` (`events.projectFlowBoard`)
+  - `projectMember` (`events.projectMember`)
+  - `projectNote` (`events.projectNote`)
+  - `projectNoteComment` (`events.projectNoteComment`)
+  - `projectNoteCommentReaction` (`events.projectNoteCommentReaction`)
+  - `projectScreen` (`events.projectScreen`)
+  - `projectScreenVersion` (`events.projectScreenVersion`)
+  - `projectSpacingToken` (`events.projectSpacingToken`)
+  - `projectTextStyle` (`events.projectTextStyle`)
+  - `styleguideColor` (`events.styleguideColor`)
+  - `styleguideComponent` (`events.styleguideComponent`)
+  - `styleguideMember` (`events.styleguideMember`)
+  - `styleguideSpacingToken` (`events.styleguideSpacingToken`)
+  - `styleguideTextStyle` (`events.styleguideTextStyle`)
+  - `workspaceNotification` (`events.workspaceNotification`)
+  - `workspaceOrganization` (`events.workspaceOrganization`)
+  - `workspaceOrganizationMember` (`events.workspaceOrganizationMember`)
+  - `workspaceProject` (`events.workspaceProject`)
+  - `workspaceStyleguide` (`events.workspaceStyleguide`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Ping
+
+`events.ping`
+
+Receives Zeplin’s ping deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ping` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            ping: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Project Color
+
+`events.projectColor`
+
+Receives Zeplin’s project.color deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.color` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            projectColor: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Project Component
+
+`events.projectComponent`
+
+Receives Zeplin’s project.component deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.component` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            projectComponent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Project Flow Board
+
+`events.projectFlowBoard`
+
+Receives Zeplin’s project.flow_board deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.flow_board` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            projectFlowBoard: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Project Member
+
+`events.projectMember`
+
+Receives Zeplin’s project.member deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.member` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            projectMember: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Project Note
+
+`events.projectNote`
+
+Receives Zeplin’s project.note deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.note` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            projectNote: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Project Note Comment
+
+`events.projectNoteComment`
+
+Receives Zeplin’s project.note.comment deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.note.comment` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            projectNoteComment: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Project Note Comment Reaction
+
+`events.projectNoteCommentReaction`
+
+Receives Zeplin’s project.note.comment.reaction deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.note.comment.reaction` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            projectNoteCommentReaction: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Project Screen
+
+`events.projectScreen`
+
+Receives Zeplin’s project.screen deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.screen` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            projectScreen: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Project Screen Version
+
+`events.projectScreenVersion`
+
+Receives Zeplin’s project.screen.version deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.screen.version` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            projectScreenVersion: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Project Spacing Token
+
+`events.projectSpacingToken`
+
+Receives Zeplin’s project.spacing_token deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.spacing_token` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            projectSpacingToken: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Project Text Style
+
+`events.projectTextStyle`
+
+Receives Zeplin’s project.text_style deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project.text_style` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            projectTextStyle: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Styleguide Color
+
+`events.styleguideColor`
+
+Receives Zeplin’s styleguide.color deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `styleguide.color` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            styleguideColor: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Styleguide Component
+
+`events.styleguideComponent`
+
+Receives Zeplin’s styleguide.component deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `styleguide.component` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            styleguideComponent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Styleguide Member
+
+`events.styleguideMember`
+
+Receives Zeplin’s styleguide.member deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `styleguide.member` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            styleguideMember: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Styleguide Spacing Token
+
+`events.styleguideSpacingToken`
+
+Receives Zeplin’s styleguide.spacing_token deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `styleguide.spacing_token` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            styleguideSpacingToken: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Styleguide Text Style
+
+`events.styleguideTextStyle`
+
+Receives Zeplin’s styleguide.text_style deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `styleguide.text_style` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            styleguideTextStyle: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Workspace Notification
+
+`events.workspaceNotification`
+
+Receives Zeplin’s workspace.notification deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `workspace.notification` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            workspaceNotification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Workspace Organization
+
+`events.workspaceOrganization`
+
+Receives Zeplin’s workspace.organization deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `workspace.organization` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            workspaceOrganization: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Workspace Organization Member
+
+`events.workspaceOrganizationMember`
+
+Receives Zeplin’s workspace.organization.member deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `workspace.organization.member` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            workspaceOrganizationMember: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Workspace Project
+
+`events.workspaceProject`
+
+Receives Zeplin’s workspace.project deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `workspace.project` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            workspaceProject: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Workspace Styleguide
+
+`events.workspaceStyleguide`
+
+Receives Zeplin’s workspace.styleguide deliveries.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `workspace.styleguide` | Yes | — |
+| `action` | `string` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `resource` | `object` | Yes | — |
+| `context` | `object` | No | — |
+| `actor` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+zeplin({
+    webhookHooks: {
+        events: {
+            workspaceStyleguide: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
