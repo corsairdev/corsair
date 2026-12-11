@@ -68,7 +68,7 @@ export async function requestAimtell(
 		const info = record(data);
 		const rejected = info.result === 'error';
 		if (response.ok && !rejected) {
-			if (raw === undefined && method === 'GET')
+			if (raw === undefined)
 				throw new Error('Could not read the Aimtell response.');
 			return {
 				status: response.status,
@@ -97,24 +97,22 @@ export async function requestAimtell(
 			typeof info.error_code === 'number'
 				? String(info.error_code)
 				: typeof info.error_code === 'string'
-					? scrub(info.error_code.slice(0, 256))
+					? scrub(info.error_code).slice(0, 256)
 					: undefined;
 		const status = response.ok && rejected ? 400 : response.status;
 		const message =
 			typeof info.message === 'string'
-				? scrub(info.message.slice(0, 4096))
+				? scrub(info.message).slice(0, 4096)
 				: undefined;
 		const errors = Object.fromEntries(
 			Object.entries(record(info.errors))
 				.slice(0, 20)
 				.map(([field, reasons]) => [
-					/^[a-zA-Z_][\w.[\]-]{0,100}$/.test(field)
-						? field
-						: scrub(field).slice(0, 100),
+					scrub(field).slice(0, 100),
 					(Array.isArray(reasons) ? reasons : [reasons])
 						.slice(0, 10)
 						.filter((detail): detail is string => typeof detail === 'string')
-						.map((detail) => scrub(detail.slice(0, 1024))),
+						.map((detail) => scrub(detail).slice(0, 1024)),
 				]),
 		);
 		const issues = Object.entries(errors).flatMap(([field, reasons]) =>

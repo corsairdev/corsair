@@ -1,7 +1,7 @@
 const alphanumeric = /[\p{L}\p{N}]/u;
 const secretField =
 	/^(?:authorization|password|(?:api|access|secret|client)[_-]?(?:key|token|secret)|refresh[_-]?token|client[_-]?id|share[_-]?key|signing[_-]?secret|signature|headers|webhook[_-]?url|auth[_-]?token|push[_-]?token|email[_-]?hash|gcm[_-]?id|private[_-]?key|priv|ip[_-]?address|ip|username|email|latitude|longitude)$/i;
-const email = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
+const email = /(?<![\w.+-])[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
 const phone =
 	/(?:\+\d{7,15}|(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)[-. ]?|\d{3}[-. ])\d{3}[-. ]\d{4})\b/g;
 const vendor =

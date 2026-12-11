@@ -3,6 +3,17 @@ import type { RequiredPluginEndpointSchemas } from 'corsair/core';
 import { z } from 'zod';
 import { define } from './define';
 
+const scheduleDate = z.union([
+	z.iso.date(),
+	z
+		.string()
+		.regex(
+			/^\d{4}-\d{2}-\d{2}[ T](?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?$/,
+		)
+		.refine((value) => z.iso.date().safeParse(value.slice(0, 10)).success, {
+			message: 'Use a valid schedule date.',
+		}),
+]);
 const operations = {
 	'analytics.getBySite': define(
 		'GET',
@@ -368,9 +379,9 @@ const operations = {
 				autoPrompt: z.int(),
 				priority: z.int(),
 				device_type: z.string().optional(),
-				seconds_delay: z.int().optional(),
-				scroll_delay: z.int().optional(),
-				pages_delay: z.int().optional(),
+				seconds_delay: z.int().nullable().optional(),
+				scroll_delay: z.int().nullable().optional(),
+				pages_delay: z.int().nullable().optional(),
 				cookie_required: z.string().optional(),
 				browser: z.string().optional(),
 			}),
@@ -417,9 +428,9 @@ const operations = {
 				autoPrompt: z.int(),
 				priority: z.int(),
 				device_type: z.string().optional(),
-				seconds_delay: z.int().optional(),
-				scroll_delay: z.int().optional(),
-				pages_delay: z.int().optional(),
+				seconds_delay: z.int().nullable().optional(),
+				scroll_delay: z.int().nullable().optional(),
+				pages_delay: z.int().nullable().optional(),
 				cookie_required: z.string().optional(),
 				browser: z.string().optional(),
 				disabled: z.int().optional(),
@@ -594,9 +605,10 @@ const operations = {
 				})
 				.refine(
 					(body) =>
-						[body.subscriber_uids, body.segmentId, body.alias].filter(Boolean)
-							.length === 1 &&
-						(!body.alias || body.alias.includes('==')),
+						[body.subscriber_uids, body.segmentId, body.alias].filter(
+							(target) => target !== undefined,
+						).length === 1 &&
+						(body.alias === undefined || body.alias.includes('==')),
 					{
 						message: 'Choose one audience. A tracked alias uses field==value.',
 					},
@@ -619,7 +631,7 @@ const operations = {
 				title: z.string().optional(),
 				body: z.string().optional(),
 				link: z.url({ protocol: /^https?$/ }).optional(),
-				schedule_date: z.iso.date().optional(),
+				schedule_date: scheduleDate.optional(),
 				segments: z.string().optional(),
 				automation: z.string().optional(),
 				push_ttl: z.int().optional(),
@@ -720,7 +732,7 @@ const operations = {
 				title: z.string().optional(),
 				body: z.string().optional(),
 				link: z.url({ protocol: /^https?$/ }).optional(),
-				schedule_date: z.iso.date().optional(),
+				schedule_date: scheduleDate.optional(),
 				segments: z.string().optional(),
 				automation: z.string().optional(),
 				automation_end: z.iso.date().optional(),

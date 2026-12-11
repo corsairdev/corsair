@@ -190,3 +190,96 @@ it('falls back to the default option with empty database keys, then prefers the 
 		db.cleanup();
 	}
 });
+
+it('accepts documented null prompt delays and dated campaign schedules', async () => {
+	const fetch = jest.mocked(globalThis.fetch);
+	fetch.mockResolvedValueOnce(Response.json({ result: 'success' }));
+	fetch.mockResolvedValueOnce(Response.json({ result: 'success' }));
+	await client().promptConditions.create({
+		idSite: 'site-id',
+		body: {
+			page: '*',
+			promptId: 10,
+			autoPrompt: 0,
+			priority: 0,
+			seconds_delay: 5,
+			scroll_delay: null,
+			pages_delay: null,
+		},
+	});
+	await client().manualCampaigns.create({
+		body: {
+			name: 'Sample campaign',
+			idSite: '179',
+			schedule_date: '2017-08-25 21:16:50',
+		},
+	});
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toMatchObject({
+		scroll_delay: null,
+		pages_delay: null,
+	});
+	expect(JSON.parse(String(fetch.mock.calls[1]?.[1]?.body))).toMatchObject({
+		schedule_date: '2017-08-25 21:16:50',
+	});
+});
+
+it('counts an explicit zero segment as a supplied audience selector', async () => {
+	const fetch = jest.mocked(globalThis.fetch);
+	await expect(
+		client().notifications.send({
+			body: {
+				idSite: 179,
+				title: 'Sample',
+				body: 'Sample',
+				link: 'https://example.com',
+				subscriber_uids: ['test-subscriber'],
+				segmentId: 0,
+			},
+		}),
+	).rejects.toThrow('Choose one audience');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('redacts both arbitrary error fields and credentials across the display cutoff', async () => {
+	const fetch = jest.mocked(globalThis.fetch);
+	fetch.mockResolvedValueOnce(
+		Response.json(
+			{
+				result: 'error',
+				message: 'a'.repeat(4094) + key,
+				errors: { [key]: ['Token refused.'] },
+			},
+			{ status: 422 },
+		),
+	);
+	let error: unknown;
+	try {
+		await client().subscribers.list({ id: 179 });
+	} catch (caught) {
+		error = caught;
+	}
+	expect(error).toMatchObject({
+		status: 422,
+		body: { data: { errors: { '[REDACTED]': ['Token refused.'] } } },
+	});
+	expect((error as Error).message).not.toContain('aaaaun');
+	expect((error as Error).message).toContain('[REDACTED]');
+});
+
+it('reports a broken write response stream as an unconfirmed outcome', async () => {
+	const fetch = jest.mocked(globalThis.fetch);
+	fetch.mockResolvedValueOnce(
+		new Response(
+			new ReadableStream({
+				start(controller) {
+					controller.error(new Error('connection lost'));
+				},
+			}),
+			{ status: 200 },
+		),
+	);
+	await expect(
+		client().users.updateCurrent({ body: { timezone: 'America/Los_Angeles' } }),
+	).rejects.toThrow('Could not read the Aimtell response.');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
