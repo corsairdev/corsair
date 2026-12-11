@@ -108,9 +108,7 @@ export function qualtrics<const T extends QualtricsOptions>(
 		},
 		keyBuilder: async (ctx: KeyContext, source) => {
 			const local =
-				!ctx.keys && (ctx.tenantId ?? 'default') === 'default'
-					? options
-					: undefined;
+				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
 			if (source === 'webhook') {
 				const [savedBrand, savedSecret] = await Promise.all([
 					stored(() => ctx.keys?.get_qualtrics_brand_id()),

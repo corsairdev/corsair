@@ -301,10 +301,10 @@ it('scrubs embedded fields named after enum fields and a token at the truncation
 	});
 });
 
-it('does not substitute an inline key for a selected account without a token', async () => {
+it('does not substitute the default factory key for a named tenant without a token', async () => {
 	const db = createTestDatabase();
 	try {
-		await createIntegrationAndAccount(db.db, 'qualtrics', 'default');
+		await createIntegrationAndAccount(db.db, 'qualtrics', 'other');
 		const c = createCorsair({
 			plugins: [qualtrics({ key, datacenter: 'yul1' })],
 			database: db.db,
@@ -315,12 +315,32 @@ it('does not substitute an inline key for a selected account without a token', a
 			.selectFrom('corsair_accounts')
 			.select('id')
 			.executeTakeFirstOrThrow();
-		const selected = c.withTenant('default', {
+		const selected = c.withTenant('other', {
 			accounts: { qualtrics: row.id },
 		}).qualtrics;
 		await expect(selected.api.surveys.list({})).rejects.toThrow(/qualtrics/i);
 		expect(fetch).not.toHaveBeenCalled();
 	} finally {
 		await db.cleanup();
+	}
+});
+
+it('uses the factory credential when the default database account has no stored key', async () => {
+	const database = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(database.db, 'qualtrics');
+		const corsair = createCorsair({
+			database: database.db,
+			kek: '0123456789abcdef0123456789abcdef',
+			plugins: [qualtrics({ key, datacenter: 'yul1' })],
+		});
+		const { keys, api } = corsair.qualtrics;
+		await keys.issue_new_dek();
+		expect(await keys.get_api_key()).toBeNull();
+		queue({ result: { elements: [], nextPage: null }, meta });
+		await api.surveys.list({});
+		wire('GET', '/surveys');
+	} finally {
+		await database.cleanup();
 	}
 });
