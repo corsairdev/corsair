@@ -184,6 +184,7 @@ it('rejects an empty token and strips Vault tokens from query results', async ()
 
 it('verifies a token-free Spark delivery using the registered Vault and callback URL', async () => {
 	const callbackUrl = 'https://example.com/spark?tenantId=default';
+	const hooks = { before: jest.fn(), after: jest.fn() };
 	const { publicKey, privateKey } = generateKeyPairSync('rsa', {
 		modulusLength: 2048,
 	});
@@ -193,7 +194,13 @@ it('verifies a token-free Spark delivery using the registered Vault and callback
 			new Response(publicKey.export({ type: 'spki', format: 'pem' })),
 		);
 	const corsair = createCorsair({
-		plugins: [veevavault({ ...options, callbackUrl })],
+		plugins: [
+			veevavault({
+				...options,
+				callbackUrl,
+				webhookHooks: { events: { sparkMessage: hooks } },
+			}),
+		],
 	});
 	const body = JSON.stringify(
 		{
@@ -242,6 +249,7 @@ it('verifies a token-free Spark delivery using the registered Vault and callback
 	await expect(
 		processWebhook(corsair, headers, body + '\n'),
 	).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+	expect(hooks.after).toHaveBeenCalledTimes(1);
 	await expect(
 		processWebhook(corsair, {}, body, undefined, {
 			plugin: 'veevavault',
@@ -258,4 +266,6 @@ it('verifies a token-free Spark delivery using the registered Vault and callback
 	await expect(
 		processWebhook(corsair, headers, withSecret),
 	).resolves.toMatchObject({ body: null });
+	expect(hooks.after).toHaveBeenCalledTimes(2);
+	expect(hooks.before).not.toHaveBeenCalled();
 });

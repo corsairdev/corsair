@@ -29,6 +29,10 @@ import {
 	veevavaultWebhooks,
 } from './webhooks';
 
+type VeevaVaultEventHooks = NonNullable<
+	NonNullable<InternalVeevaVaultPlugin['webhookHooks']>['events']
+>;
+
 export type VeevaVaultPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** A Veeva Vault API access token issued for the connected Vault. */
@@ -37,7 +41,15 @@ export type VeevaVaultPluginOptions = {
 	domain?: string;
 	/** The full HTTPS Spark callback URL registered with Vault. */
 	callbackUrl?: string;
-	webhookHooks?: InternalVeevaVaultPlugin['webhookHooks'];
+	/** Runs after the provider callback is authenticated. */
+	webhookHooks?: {
+		events?: {
+			[Name in keyof VeevaVaultEventHooks]?: Pick<
+				NonNullable<VeevaVaultEventHooks[Name]>,
+				'after'
+			>;
+		};
+	};
 	hooks?: InternalVeevaVaultPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof veevavaultEndpointsNested>;
@@ -116,7 +128,13 @@ export function veevavault<const T extends VeevaVaultPluginOptions>(
 		endpoints: veevavaultEndpointsNested,
 		webhooks: veevavaultWebhooks,
 		webhookSchemas: veevavaultWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: {
+			events: Object.fromEntries(
+				Object.entries(options.webhookHooks?.events ?? {}).map(
+					([name, hooks]) => [name, { after: hooks?.after }],
+				),
+			),
+		},
 		authConfig: veevavaultAuthConfig,
 		endpointMeta: veevavaultEndpointMeta,
 		endpointSchemas: veevavaultEndpointSchemas,
