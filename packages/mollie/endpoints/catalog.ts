@@ -487,7 +487,7 @@ export const mollieEndpointMeta = {
 			'Retrieve all chargebacks initiated for all your payments. The results are paginated.',
 	},
 	'checkoutSessions.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Beta: the specification may still change. Create a Checkout Session to start a checkout process with Mollie Components. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
 	},
@@ -740,7 +740,7 @@ export const mollieEndpointMeta = {
 			'Retrieve partnership details about the currently authenticated organization. Only relevant for so-called *partner accounts*. Needs an organization access token (`access_...`); an API key is refused.',
 	},
 	'paymentLinks.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'With the Payment links API you can generate payment links that by default, unlike regular payments, do not expire. The payment link can be shared with your customers and will redirect them to them the payment page where they can complete the payment. A payment will only be created once the customer initiates the payment. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
 	},
@@ -765,7 +765,7 @@ export const mollieEndpointMeta = {
 			'Retrieve the list of payments for a specific payment link. The results are paginated.',
 	},
 	'paymentLinks.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Certain details of an existing payment link can be updated. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.',
 	},

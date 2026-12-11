@@ -23,6 +23,11 @@ import type {
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { MollieSchema } from './schema';
+import {
+	matchMollieWebhook,
+	mollieWebhookSchemas,
+	mollieWebhooks,
+} from './webhooks';
 
 export type MolliePluginOptions = {
 	authType?: PickAuth<'api_key'>;
@@ -32,12 +37,23 @@ export type MolliePluginOptions = {
 	 * Mollie serves live and test mode from api.mollie.com; the API key (or `testmode`) picks the mode.
 	 */
 	baseUrl?: string;
+	/**
+	 * The signing secret of a next-gen webhook subscription, for the default
+	 * tenant. Left out, the plugin reads the account's `webhook_signature`
+	 * (webhooks.create stores each new subscription's secret there).
+	 */
+	webhookSecret?: string;
 	hooks?: InternalMolliePlugin['hooks'];
+	webhookHooks?: InternalMolliePlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof mollieEndpointsNested>;
 };
 
-/** One API key per connected account, sent in the `Authorization` header. */
+/**
+ * One API key (or organization access token) per connected account, sent in
+ * the `Authorization` header. `webhook_signature` holds the signing secrets of
+ * the account's next-gen webhook subscriptions.
+ */
 export const mollieAuthConfig = {
 	api_key: {},
 } as const satisfies PluginAuthConfig;
@@ -78,7 +94,7 @@ export type BaseMolliePlugin<T extends MolliePluginOptions> = CorsairPlugin<
 	'mollie',
 	typeof MollieSchema,
 	typeof mollieEndpointsNested,
-	{},
+	typeof mollieWebhooks,
 	T,
 	typeof defaultAuthType,
 	typeof mollieAuthConfig
@@ -103,11 +119,13 @@ export function mollie<const T extends MolliePluginOptions>(
 		options: options,
 		hooks: options.hooks,
 		endpoints: mollieEndpointsNested,
-		webhooks: {},
+		webhooks: mollieWebhooks,
+		webhookSchemas: mollieWebhookSchemas,
+		webhookHooks: options.webhookHooks,
 		authConfig: mollieAuthConfig,
 		endpointMeta: mollieEndpointMeta,
 		endpointSchemas: mollieEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matchMollieWebhook,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
@@ -126,10 +144,21 @@ export function mollie<const T extends MolliePluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: MollieKeyBuilderContext, source) => {
+			// Options configure the default tenant only (rule 13).
 			const local =
 				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
+			if (source === 'webhook') {
+				if (local?.webhookSecret?.trim()) return local.webhookSecret.trim();
+				const stored = await tryGetStoredKey(() =>
+					ctx.keys?.get_webhook_signature(),
+				);
+				if (!stored?.trim()) {
+					throw new AuthMissingError('mollie', 'webhook_signature');
+				}
+				return stored;
+			}
 			if (source !== 'endpoint') return '';
-			if (local?.key) return local?.key;
+			if (local?.key) return local.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
@@ -155,3 +184,5 @@ export {
 	MollieEndpointInputSchemas,
 	MollieEndpointOutputSchemas,
 } from './endpoints/types';
+export type { MollieEvent } from './webhooks';
+export { MOLLIE_EVENTS } from './webhooks';

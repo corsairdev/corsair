@@ -1,0 +1,1183 @@
+---
+title: "Mollie API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Mollie API reference for Subscriptions: 7 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`subscriptions.cancel`
+
+Cancel an existing subscription. Canceling a subscription has no effect on the mandates of the customer. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mollie.api.subscriptions.cancel({ customerId: 'cst_stTC2WHAuS', subscriptionId: 'sub_rVKGtNd6s3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `subscriptionId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `testmode` | `boolean \| null` | No | Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a subscription object. Will always contain the string `subscription` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this subscription. Example: `sub_rVKGtNd6s3`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `status` | `string \| null` | No | The subscription's current status is directly related to the status of the underlying customer or mandate that is enabling the subscription. |
+| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `times` | `number \| null \| null` | No | Total number of payments for the subscription. Once this number of payments is reached, the subscription is considered completed. Test mode subscriptions will get canceled automatically after 10 payments. |
+| `timesRemaining` | `number \| null \| null` | No | Number of payments left for the subscription. |
+| `interval` | `string \| null` | No | Interval to wait between payments, for example `1 month` or `14 days`. The maximum interval is one year (`12 months`, `52 weeks`, or `365 days`). Possible values: `... days`, `... weeks`, `... months`. |
+| `startDate` | `string \| null` | No | The start date of the subscription in `YYYY-MM-DD` format. |
+| `nextPaymentDate` | `string \| null \| null` | No | The date of the next scheduled payment in `YYYY-MM-DD` format. If the subscription has been completed or canceled, this parameter will not be returned. |
+| `description` | `string \| null` | No | The subscription's description will be used as the description of the resulting individual payments and so showing up on the bank statement of the consumer. **Please note:** the description needs to be unique for the Customer in case it has multiple active subscriptions. |
+| `method` | `string \| null \| null` | No | The payment method used for this subscription. If omitted, any of the customer's valid mandates may be used. |
+| `applicationFee` | `object \| null` | No | With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants. Setting an application fee on the subscription will ensure this fee is charged on each individual payment. Refer to the `applicationFee` parameter on the [Get payment endpoint](get-payment) documentation for more information. |
+| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `webhookUrl` | `string \| null \| null` | No | We will call this URL for any payment status changes of payments resulting from this subscription. This webhook will receive **all** events for the subscription's payments. This may include payment failures as well. Be sure to verify the payment's subscription ID and its status. |
+| `customerId` | `string \| null` | No | The customer this subscription belongs to. |
+| `mandateId` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `canceledAt` | `string \| null \| null` | No | The subscription's date and time of cancellation, in ISO 8601 format. This parameter is omitted if the subscription is not canceled (yet). |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="applicationFee full type">
+
+```text
+{
+  amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+string | number | {
+} | string[] | null | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  customer?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  mandate?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  profile?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  payments?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`subscriptions.create`
+
+With subscriptions, you can schedule recurring payments to take place at regular intervals. For example, by simply specifying an `amount` and an `interval`, you can create an endless subscription to charge a monthly fee, until you cancel the subscription. Or, you could use the times parameter to only charge a limited number of times, for example to split a big transaction in multiple parts. A few example usages: `amount[currency]="EUR"` `amount[value]="5.00"` `interval="2 weeks"` Your customer will be charged €5 once every two weeks. `amount[currency]="EUR"` `amount[value]="20.00"` `interval="1 day" times=5` Your customer will be charged €20 every day, for five consecutive days. The customer's mandate is charged on every interval until `times` is reached or the subscription is canceled. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.subscriptions.create({
+	customerId: 'cst_stTC2WHAuS',
+	amount: { currency: 'EUR', value: '25.00' },
+	times: 4,
+	interval: '3 months',
+	startDate: '2023-06-01',
+	description: 'Quarterly payment',
+	webhookUrl: 'https://shop.harborcoffee.co/subscriptions/webhook/',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `amount` | `object` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `times` | `number \| null` | No | Total number of payments for the subscription. Once this number of payments is reached, the subscription is considered completed. Test mode subscriptions will get canceled automatically after 10 payments. |
+| `interval` | `string` | No | Interval to wait between payments, for example `1 month` or `14 days`. The maximum interval is one year (`12 months`, `52 weeks`, or `365 days`). Possible values: `... days`, `... weeks`, `... months`. |
+| `startDate` | `string` | No | The start date of the subscription in `YYYY-MM-DD` format. |
+| `description` | `string` | No | The subscription's description will be used as the description of the resulting individual payments and so showing up on the bank statement of the consumer. **Please note:** the description needs to be unique for the Customer in case it has multiple active subscriptions. |
+| `method` | `creditcard \| directdebit \| paypal \| null` | No | The payment method used for this subscription. If omitted, any of the customer's valid mandates may be used. |
+| `applicationFee` | `object` | No | With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants. Setting an application fee on the subscription will ensure this fee is charged on each individual payment. Refer to the `applicationFee` parameter on the [Get payment endpoint](get-payment) documentation for more information. |
+| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `webhookUrl` | `string \| null` | No | We will call this URL for any payment status changes of payments resulting from this subscription. This webhook will receive **all** events for the subscription's payments. This may include payment failures as well. Be sure to verify the payment's subscription ID and its status. |
+| `mandateId` | `string` | No | — |
+| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `testmode` | `boolean \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency: string,
+  value: string
+}
+```
+</Accordion>
+
+<Accordion title="applicationFee full type">
+
+```text
+{
+  amount: {
+    currency: string,
+    value: string
+  },
+  description: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+string | number | {
+} | string[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a subscription object. Will always contain the string `subscription` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this subscription. Example: `sub_rVKGtNd6s3`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `status` | `string \| null` | No | The subscription's current status is directly related to the status of the underlying customer or mandate that is enabling the subscription. |
+| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `times` | `number \| null \| null` | No | Total number of payments for the subscription. Once this number of payments is reached, the subscription is considered completed. Test mode subscriptions will get canceled automatically after 10 payments. |
+| `timesRemaining` | `number \| null \| null` | No | Number of payments left for the subscription. |
+| `interval` | `string \| null` | No | Interval to wait between payments, for example `1 month` or `14 days`. The maximum interval is one year (`12 months`, `52 weeks`, or `365 days`). Possible values: `... days`, `... weeks`, `... months`. |
+| `startDate` | `string \| null` | No | The start date of the subscription in `YYYY-MM-DD` format. |
+| `nextPaymentDate` | `string \| null \| null` | No | The date of the next scheduled payment in `YYYY-MM-DD` format. If the subscription has been completed or canceled, this parameter will not be returned. |
+| `description` | `string \| null` | No | The subscription's description will be used as the description of the resulting individual payments and so showing up on the bank statement of the consumer. **Please note:** the description needs to be unique for the Customer in case it has multiple active subscriptions. |
+| `method` | `string \| null \| null` | No | The payment method used for this subscription. If omitted, any of the customer's valid mandates may be used. |
+| `applicationFee` | `object \| null` | No | With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants. Setting an application fee on the subscription will ensure this fee is charged on each individual payment. Refer to the `applicationFee` parameter on the [Get payment endpoint](get-payment) documentation for more information. |
+| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `webhookUrl` | `string \| null \| null` | No | We will call this URL for any payment status changes of payments resulting from this subscription. This webhook will receive **all** events for the subscription's payments. This may include payment failures as well. Be sure to verify the payment's subscription ID and its status. |
+| `customerId` | `string \| null` | No | The customer this subscription belongs to. |
+| `mandateId` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `canceledAt` | `string \| null \| null` | No | The subscription's date and time of cancellation, in ISO 8601 format. This parameter is omitted if the subscription is not canceled (yet). |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="applicationFee full type">
+
+```text
+{
+  amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+string | number | {
+} | string[] | null | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  customer?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  mandate?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  profile?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  payments?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Retrieve a single subscription by its ID and the ID of its parent customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.subscriptions.get({ customerId: 'cst_stTC2WHAuS', subscriptionId: 'sub_rVKGtNd6s3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `subscriptionId` | `string` | Yes | — |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a subscription object. Will always contain the string `subscription` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this subscription. Example: `sub_rVKGtNd6s3`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `status` | `string \| null` | No | The subscription's current status is directly related to the status of the underlying customer or mandate that is enabling the subscription. |
+| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `times` | `number \| null \| null` | No | Total number of payments for the subscription. Once this number of payments is reached, the subscription is considered completed. Test mode subscriptions will get canceled automatically after 10 payments. |
+| `timesRemaining` | `number \| null \| null` | No | Number of payments left for the subscription. |
+| `interval` | `string \| null` | No | Interval to wait between payments, for example `1 month` or `14 days`. The maximum interval is one year (`12 months`, `52 weeks`, or `365 days`). Possible values: `... days`, `... weeks`, `... months`. |
+| `startDate` | `string \| null` | No | The start date of the subscription in `YYYY-MM-DD` format. |
+| `nextPaymentDate` | `string \| null \| null` | No | The date of the next scheduled payment in `YYYY-MM-DD` format. If the subscription has been completed or canceled, this parameter will not be returned. |
+| `description` | `string \| null` | No | The subscription's description will be used as the description of the resulting individual payments and so showing up on the bank statement of the consumer. **Please note:** the description needs to be unique for the Customer in case it has multiple active subscriptions. |
+| `method` | `string \| null \| null` | No | The payment method used for this subscription. If omitted, any of the customer's valid mandates may be used. |
+| `applicationFee` | `object \| null` | No | With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants. Setting an application fee on the subscription will ensure this fee is charged on each individual payment. Refer to the `applicationFee` parameter on the [Get payment endpoint](get-payment) documentation for more information. |
+| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `webhookUrl` | `string \| null \| null` | No | We will call this URL for any payment status changes of payments resulting from this subscription. This webhook will receive **all** events for the subscription's payments. This may include payment failures as well. Be sure to verify the payment's subscription ID and its status. |
+| `customerId` | `string \| null` | No | The customer this subscription belongs to. |
+| `mandateId` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `canceledAt` | `string \| null \| null` | No | The subscription's date and time of cancellation, in ISO 8601 format. This parameter is omitted if the subscription is not canceled (yet). |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="applicationFee full type">
+
+```text
+{
+  amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+string | number | {
+} | string[] | null | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  customer?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  mandate?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  profile?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  payments?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+Retrieve all subscriptions of a customer. The results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.subscriptions.list({ customerId: 'cst_stTC2WHAuS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `from` | `string` | No | — |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `sort` | `asc \| desc` | No | — |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  subscriptions?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    status?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    times?: number | null | null,
+    timesRemaining?: number | null | null,
+    interval?: string | null,
+    startDate?: string | null,
+    nextPaymentDate?: string | null | null,
+    description?: string | null,
+    method?: string | null | null,
+    applicationFee?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      description?: string | null
+    } | null,
+    metadata?: string | number | {
+    } | string[] | null | null,
+    webhookUrl?: string | null | null,
+    customerId?: string | null,
+    mandateId?: string | null,
+    createdAt?: string | null,
+    canceledAt?: string | null | null,
+    profileId?: string | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      customer?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      mandate?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null,
+      profile?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payments?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`subscriptions.listAll`
+
+Retrieve all subscriptions initiated across all your customers. The results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.subscriptions.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) you wish to retrieve subscriptions for. Most API credentials are linked to a single profile. In these cases the `profileId` is already implied. To retrieve all subscriptions across the organization, use an organization-level API credential and omit the `profileId` parameter. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  subscriptions?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    status?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    times?: number | null | null,
+    timesRemaining?: number | null | null,
+    interval?: string | null,
+    startDate?: string | null,
+    nextPaymentDate?: string | null | null,
+    description?: string | null,
+    method?: string | null | null,
+    applicationFee?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      description?: string | null
+    } | null,
+    metadata?: string | number | {
+    } | string[] | null | null,
+    webhookUrl?: string | null | null,
+    customerId?: string | null,
+    mandateId?: string | null,
+    createdAt?: string | null,
+    canceledAt?: string | null | null,
+    profileId?: string | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      customer?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      mandate?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null,
+      profile?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payments?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayments
+
+`subscriptions.listPayments`
+
+Retrieve all payments of a specific subscription. The results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.subscriptions.listPayments({ customerId: 'cst_stTC2WHAuS', subscriptionId: 'sub_8JfGzs6v3K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `subscriptionId` | `string` | Yes | — |
+| `from` | `string` | No | — |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `sort` | `asc \| desc` | No | — |
+| `profileId` | `string` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  payments?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    description?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountRefunded?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountRemaining?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountCaptured?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountChargedBack?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    redirectUrl?: string | null | null,
+    cancelUrl?: string | null | null,
+    webhookUrl?: string | null | null,
+    lines?: {
+      type?: string | null,
+      description?: string | null,
+      quantity?: number | null,
+      quantityUnit?: string | null,
+      unitPrice?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      discountAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      totalAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      vatRate?: string | null,
+      vatAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      sku?: string | null,
+      categories?: string[] | null,
+      imageUrl?: string | null,
+      productUrl?: string | null,
+      recurring?: {
+        description?: string | null,
+        interval?: string | null,
+        amount?: {
+          currency?: string | null,
+          value?: string | null
+        } | null,
+        times?: number | null,
+        startDate?: string | null | null
+      } | null
+    }[] | null | null,
+    billingAddress?: {
+      title?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      organizationName?: string | null,
+      streetAndNumber?: string | null,
+      streetAdditional?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      city?: string | null,
+      region?: string | null,
+      country?: string | null
+    } | null,
+    shippingAddress?: {
+      title?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      organizationName?: string | null,
+      streetAndNumber?: string | null,
+      streetAdditional?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      city?: string | null,
+      region?: string | null,
+      country?: string | null
+    } | null,
+    locale?: string | null | null,
+    countryCode?: string | null | null,
+    method?: string | null | null,
+    issuer?: string | null | null,
+    restrictPaymentMethodsToCountry?: string | null | null,
+    metadata?: string | number | {
+    } | string[] | null | null,
+    captureMode?: string | null | null,
+    captureDelay?: string | null | null,
+    captureBefore?: string | null | null,
+    applicationFee?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      description?: string | null
+    } | null | null,
+    routing?: {
+      resource?: string | null,
+      id?: string | null,
+      mode?: string | null,
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      destination?: {
+        type?: string | null,
+        organizationId?: string | null
+      } | null,
+      createdAt?: string | null,
+      releaseDate?: string | null | null,
+      _links?: {
+        self?: {
+          href?: string | null,
+          type?: string | null
+        } | null,
+        payment?: {
+          href?: string | null,
+          type?: string | null
+        } | null
+      } | null
+    }[] | null | null,
+    sequenceType?: string | null,
+    subscriptionId?: string | null | null,
+    mandateId?: string | null | null,
+    customerId?: string | null,
+    profileId?: string | null,
+    settlementId?: string | null | null,
+    orderId?: string | null | null,
+    status?: string | null,
+    statusReason?: {
+      code?: string & (string | string | string | string) | null,
+      message?: string | null
+    } | null | null,
+    isCancelable?: boolean | null | null,
+    details?: {
+      consumerName?: string | null | null,
+      consumerAccount?: string | null | null,
+      consumerBic?: string | null | null,
+      shippingAddress?: {
+      } | null | null,
+      cardNumber?: string | null | null,
+      bankName?: string | null,
+      bankAccount?: string | null,
+      bankBic?: string | null,
+      transferReference?: string | null | null,
+      bizumReference?: string | null | null,
+      cardFingerprint?: string | null | null,
+      cardHolder?: string | null | null,
+      cardAudience?: string | null | null,
+      cardLabel?: string | null | null,
+      cardCountryCode?: string | null | null,
+      cardExpiryDate?: string | null | null,
+      cardFunding?: string | null | null,
+      cardSecurity?: string | null | null,
+      feeRegion?: string | null | null,
+      cardMaskedNumber?: string | null | null,
+      card3dsEci?: string | null | null,
+      cardBin?: string | null | null,
+      cardIssuer?: string | null | null,
+      failureReason?: string | null | null,
+      failureMessage?: string | null | null,
+      wallet?: string | null | null,
+      multibancoReference?: string | null | null,
+      multibancoEntity?: string | null | null,
+      paypalReference?: string | null | null,
+      paypalPayerId?: string | null | null,
+      sellerProtection?: string | null | null,
+      paypalFee?: {
+        currency?: string | null,
+        value?: string | null
+      } | null | null,
+      customerReference?: string | null,
+      terminalId?: string | null,
+      maskedNumber?: string | null | null,
+      creditorIdentifier?: string | null | null,
+      dueDate?: string | null | null,
+      signatureDate?: string | null | null,
+      bankReasonCode?: string | null | null,
+      bankReason?: string | null | null,
+      endToEndIdentifier?: string | null | null,
+      mandateReference?: string | null | null,
+      batchReference?: string | null | null,
+      fileReference?: string | null | null,
+      qrCode?: {
+        height?: number | null,
+        width?: number | null,
+        src?: string | null
+      } | null,
+      voucherNumber?: string | null,
+      giftcards?: {
+      }[] | null,
+      issuer?: string | null,
+      vouchers?: {
+      }[] | null,
+      remainderAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      remainderMethod?: string | null,
+      remainderDetails?: {
+      } | null
+    } | null | null,
+    createdAt?: string | null,
+    authorizedAt?: string | null | null,
+    paidAt?: string | null | null,
+    canceledAt?: string | null | null,
+    expiresAt?: string | null | null,
+    expiredAt?: string | null | null,
+    failedAt?: string | null | null,
+    dueDate?: string | null | null,
+    storeCredentials?: boolean | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      checkout?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      mobileAppCheckout?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      changePaymentState?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null,
+      dashboard?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      refunds?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      chargebacks?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      captures?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      settlement?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      customer?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      mandate?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      subscription?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      order?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      terminal?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      status?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payOnline?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Update an existing subscription. Canceled subscriptions cannot be updated. For an in-depth explanation of each parameter, refer to the Create subscription endpoint. A new `amount`, `interval` or `mandateId` changes what is charged from the next payment on. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.subscriptions.update({
+	customerId: 'cst_stTC2WHAuS',
+	subscriptionId: 'sub_rVKGtNd6s3',
+	amount: { currency: 'EUR', value: '10.00' },
+	times: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `subscriptionId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `amount` | `object` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `description` | `string` | No | The subscription's description will be used as the description of the resulting individual payments and so showing up on the bank statement of the consumer. **Please note:** the description needs to be unique for the Customer in case it has multiple active subscriptions. |
+| `interval` | `string` | No | Interval to wait between payments, for example `1 month` or `14 days`. The maximum interval is one year (`12 months`, `52 weeks`, or `365 days`). Possible values: `... days`, `... weeks`, `... months`. |
+| `startDate` | `string` | No | The start date of the subscription in `YYYY-MM-DD` format. |
+| `times` | `number` | No | Total number of payments for the subscription. Once this number of payments is reached, the subscription is considered completed. Test mode subscriptions will get canceled automatically after 10 payments. |
+| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `webhookUrl` | `string` | No | We will call this URL for any payment status changes of payments resulting from this subscription. This webhook will receive **all** events for the subscription's payments. This may include payment failures as well. Be sure to verify the payment's subscription ID and its status. |
+| `mandateId` | `string` | No | — |
+| `testmode` | `boolean` | No | Whether the entity was created in test mode or live mode. This field does not update the mode of the entity. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency: string,
+  value: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+string | number | {
+} | string[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a subscription object. Will always contain the string `subscription` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this subscription. Example: `sub_rVKGtNd6s3`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `status` | `string \| null` | No | The subscription's current status is directly related to the status of the underlying customer or mandate that is enabling the subscription. |
+| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `times` | `number \| null \| null` | No | Total number of payments for the subscription. Once this number of payments is reached, the subscription is considered completed. Test mode subscriptions will get canceled automatically after 10 payments. |
+| `timesRemaining` | `number \| null \| null` | No | Number of payments left for the subscription. |
+| `interval` | `string \| null` | No | Interval to wait between payments, for example `1 month` or `14 days`. The maximum interval is one year (`12 months`, `52 weeks`, or `365 days`). Possible values: `... days`, `... weeks`, `... months`. |
+| `startDate` | `string \| null` | No | The start date of the subscription in `YYYY-MM-DD` format. |
+| `nextPaymentDate` | `string \| null \| null` | No | The date of the next scheduled payment in `YYYY-MM-DD` format. If the subscription has been completed or canceled, this parameter will not be returned. |
+| `description` | `string \| null` | No | The subscription's description will be used as the description of the resulting individual payments and so showing up on the bank statement of the consumer. **Please note:** the description needs to be unique for the Customer in case it has multiple active subscriptions. |
+| `method` | `string \| null \| null` | No | The payment method used for this subscription. If omitted, any of the customer's valid mandates may be used. |
+| `applicationFee` | `object \| null` | No | With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants. Setting an application fee on the subscription will ensure this fee is charged on each individual payment. Refer to the `applicationFee` parameter on the [Get payment endpoint](get-payment) documentation for more information. |
+| `metadata` | `string \| number \| object \| string[] \| null` | No | Provide any data you like, for example a string or a JSON object. We will save the data alongside the entity. Whenever you fetch the entity with our API, we will also include the metadata. You can use up to approximately 1kB. |
+| `webhookUrl` | `string \| null \| null` | No | We will call this URL for any payment status changes of payments resulting from this subscription. This webhook will receive **all** events for the subscription's payments. This may include payment failures as well. Be sure to verify the payment's subscription ID and its status. |
+| `customerId` | `string \| null` | No | The customer this subscription belongs to. |
+| `mandateId` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `canceledAt` | `string \| null \| null` | No | The subscription's date and time of cancellation, in ISO 8601 format. This parameter is omitted if the subscription is not canceled (yet). |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `testmode` | `boolean \| null \| null` | No | Whether to create the entity in test mode or live mode. Most API credentials are specifically created for either live mode or test mode, in which case this parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting `testmode` to `true`. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="applicationFee full type">
+
+```text
+{
+  amount?: {
+    currency?: string | null,
+    value?: string | null
+  } | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+string | number | {
+} | string[] | null | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  customer?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  mandate?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  profile?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  payments?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

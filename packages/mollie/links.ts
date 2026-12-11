@@ -7,7 +7,9 @@
  */
 
 /** Operations whose answer is the signed link (Y32: destructive, or a gated read). */
-export const MOLLIE_KEEP_LINKS: ReadonlySet<string> = new Set<string>([]);
+export const MOLLIE_KEEP_LINKS: ReadonlySet<string> = new Set<string>([
+	'reports.get',
+]);
 
 /** Query parameters that sign or authorize a link (an Azure Functions `code`, a receiver's `secret` too). */
 const SIGNING_PARAM =

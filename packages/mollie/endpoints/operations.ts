@@ -1,11 +1,18 @@
+import { randomUUID } from 'node:crypto';
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse, FileInput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
 import type { MollieRequest } from '../client';
-import { MOLLIE_UPLOAD_MAX_BYTES, makeMollieRequest } from '../client';
+import {
+	MOLLIE_UPLOAD_MAX_BYTES,
+	makeMollieRequest,
+	tryGetStoredKey,
+} from '../client';
 import type { MollieContext } from '../index';
 import { MOLLIE_KEEP_LINKS, withoutAnyLinkCredentials } from '../links';
+import { maskMollie } from '../mask';
+import { withMollieSecret, withoutMollieSecret } from '../webhooks';
 import type { MollieOperationDefinition } from './manifest';
 import {
 	customerMapKeys,
@@ -121,13 +128,12 @@ async function buildForm(
 	operation: MollieOperationDefinition,
 	// `unknown` because the body fields are validated per operation.
 	body: Record<string, unknown>,
-	wire: (name: string) => string,
 ): Promise<FormData> {
 	const files = fileFields(operation);
 	const form = new FormData();
 	for (const [name, value] of Object.entries(body)) {
 		if (value === undefined || value === null) continue;
-		const key = wire(name);
+		const key = name;
 		if (files.has(name)) {
 			const list = Array.isArray(value) ? value : [value];
 			for (const item of list) {
@@ -212,9 +218,74 @@ function landedWrite(
 	return {
 		landed: true,
 		status: '2xx',
-		note: `Mollie answered ${id} with a 2xx, so the write is done, but the answer was ${why}. Don't send it again: read the record to check it.`,
+		note: `Mollie (or a proxy in front of it) answered ${id} with a 2xx, so the write most likely went through, but the answer was ${why}. Don't send it again: read the record to check it.`,
 		answer: typeof answer === 'string' ? answer.slice(0, 2000) : answer,
 	};
+}
+
+/** An object answer with the Idempotency-Key the write was sent with (Y70). */
+// `unknown` because the answer is any parsed output.
+function withKey(answer: unknown, idempotencyKey: string | undefined): unknown {
+	if (!idempotencyKey) return answer;
+	if (typeof answer !== 'object' || answer === null || Array.isArray(answer)) {
+		return answer;
+	}
+	return { ...answer, idempotencyKey };
+}
+
+/**
+ * webhooks.create: Mollie answers with the subscription's `webhookSecret`
+ * once. It is stored on the account (`webhook_signature`, a JSON object of
+ * subscription id -> secret) for the signature check, and the answer says
+ * `webhookSecretStored` instead. When it can't be stored the secret is still
+ * left out, with a note to rotate it in the dashboard and store it by hand.
+ */
+// `unknown` because the answer is untrusted until the output schema parses it.
+async function storeSecret(
+	ctx: MollieContext,
+	answer: unknown,
+): Promise<unknown> {
+	if (typeof answer !== 'object' || answer === null || Array.isArray(answer)) {
+		return answer;
+	}
+	const { webhookSecret, ...rest } = answer as Record<string, unknown>;
+	if (typeof webhookSecret !== 'string' || !webhookSecret) {
+		return { ...rest, webhookSecretStored: false };
+	}
+	try {
+		if (!ctx.keys?.set_webhook_signature) throw new Error('no key store');
+		const stored = await tryGetStoredKey(() =>
+			ctx.keys.get_webhook_signature(),
+		);
+		const id = typeof rest.id === 'string' ? rest.id : 'webhook';
+		await ctx.keys.set_webhook_signature(
+			withMollieSecret(stored, id, webhookSecret),
+		);
+		return { ...rest, webhookSecretStored: true };
+	} catch {
+		return {
+			...rest,
+			webhookSecretStored: false,
+			note: "The subscription was created, but its signing secret could not be stored on this account. Rotate the secret in the Mollie dashboard (Developers > Webhooks) and store it as the account's webhook_signature.",
+		};
+	}
+}
+
+/** webhooks.delete: the deleted subscription's stored secret goes too. */
+async function removeSecret(
+	ctx: MollieContext,
+	webhookId: string | undefined,
+): Promise<void> {
+	if (!webhookId || !ctx.keys?.set_webhook_signature) return;
+	try {
+		const stored = await tryGetStoredKey(() =>
+			ctx.keys.get_webhook_signature(),
+		);
+		const next = withoutMollieSecret(stored, webhookId);
+		if (next !== undefined) await ctx.keys.set_webhook_signature(next);
+	} catch {
+		// The subscription is gone at Mollie; a stale secret only checks events nobody sends.
+	}
 }
 
 /**
@@ -262,6 +333,24 @@ export function createMollieOperation<Id extends MollieOperationId>(
 			}
 		}
 
+		// Y70: every write carries an Idempotency-Key (the caller's, or a UUID4
+		// made here) and hands it back, so a retry after a timeout is not done twice.
+		let idempotencyKey: string | undefined;
+		if (fields.some((field) => field.name === 'idempotencyKey')) {
+			idempotencyKey = headers['idempotency-key'] || randomUUID();
+			headers['idempotency-key'] = idempotencyKey;
+		}
+		const send = async (sent: MollieRequest) => {
+			try {
+				return await makeMollieRequest(ctx, sent);
+			} catch (error) {
+				if (idempotencyKey && error instanceof Error) {
+					error.message += ` (Idempotency-Key ${idempotencyKey}: to retry, send the same call with this idempotencyKey so Mollie does not do it twice)`;
+				}
+				throw error;
+			}
+		};
+
 		const request: MollieRequest = {
 			method: operation.method,
 			path: operation.path,
@@ -285,7 +374,7 @@ export function createMollieOperation<Id extends MollieOperationId>(
 		if (operation.request === 'json') {
 			request.body = body;
 		} else if (operation.request === 'multipart') {
-			request.body = await buildForm(operation, valid, wire);
+			request.body = await buildForm(operation, valid);
 		}
 
 		// `unknown` because the response is untrusted until the output schema parses it.
@@ -298,7 +387,7 @@ export function createMollieOperation<Id extends MollieOperationId>(
 			// is still read: any body there (JSON or not) means the route did
 			// something other than documented, so it throws instead of counting
 			// as a success.
-			const raw = await makeMollieRequest(ctx, request);
+			const raw = await send(request);
 			// `unknown` because the body is untrusted until it is decoded.
 			let answer: unknown;
 			try {
@@ -321,7 +410,7 @@ export function createMollieOperation<Id extends MollieOperationId>(
 				);
 			}
 		} else {
-			const result = await makeMollieRequest(ctx, request);
+			const result = await send(request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a Mollie answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
@@ -341,6 +430,13 @@ export function createMollieOperation<Id extends MollieOperationId>(
 		// Y50: links lose user info and signing parameters (links.ts).
 		if (!MOLLIE_KEEP_LINKS.has(id))
 			response = withoutAnyLinkCredentials(response);
+		// The new subscription's signing secret goes to the account, never to the caller.
+		if (id === 'webhooks.create') response = await storeSecret(ctx, response);
+		if (id === 'webhooks.delete') {
+			await removeSecret(ctx, pathParameters.webhookId);
+		}
+		// mask.ts: the same masks on every answer, before it is parsed or handed back raw (Y44, Y110).
+		response = maskMollie(response, { operationId: id });
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
@@ -353,13 +449,16 @@ export function createMollieOperation<Id extends MollieOperationId>(
 				'completed',
 			);
 			// The write landed: its answer comes back as it came (Y90).
-			return landedWrite(
-				id,
-				unexpected ??
-					(parsedOutput.success
-						? 'not the documented shape'
-						: `not the documented shape (${describeIssues(id, parsedOutput.error.issues, 'output', 3)})`),
-				response,
+			return withKey(
+				landedWrite(
+					id,
+					unexpected ??
+						(parsedOutput.success
+							? 'not the documented shape'
+							: `not the documented shape (${describeIssues(id, parsedOutput.error.issues, 'output', 3)})`),
+					response,
+				),
+				idempotencyKey,
 			) as MollieOperationOutputs[Id];
 		}
 		if (!parsedOutput.success) {
@@ -375,6 +474,9 @@ export function createMollieOperation<Id extends MollieOperationId>(
 			{ operationId: id },
 			'completed',
 		);
-		return parsedOutput.data as MollieOperationOutputs[Id];
+		return withKey(
+			parsedOutput.data,
+			idempotencyKey,
+		) as MollieOperationOutputs[Id];
 	};
 }

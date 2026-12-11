@@ -1,0 +1,549 @@
+---
+title: "Mollie API: Profiles"
+sidebarTitle: "Profiles"
+description: "Mollie API reference for Profiles: 6 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`profiles.create`
+
+Create a profile to process payments on. Profiles are required for payment processing. Normally they are created via the Mollie dashboard. Alternatively, you can use this endpoint to automate profile creation. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.mollie.api.profiles.create({
+	name: 'My website name',
+	website: 'https://shop.harborcoffee.co',
+	email: 'info@harborcoffee.co',
+	phone: '+31208202070',
+	businessCategory: 'OTHER_MERCHANDISE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `name` | `string` | Yes | The profile's name, this will usually reflect the trade name or brand name of the profile's website or application. |
+| `website` | `string` | Yes | The URL to the profile's website or application. Only `https` or `http` URLs are allowed. No `@` signs are allowed. |
+| `email` | `string` | Yes | The email address associated with the profile's trade name or brand. If the domain contains non-ASCII characters, encode it as Punycode per [RFC 3492](https://www.rfc-editor.org/rfc/rfc3492). |
+| `phone` | `string` | Yes | The phone number associated with the profile's trade name or brand. |
+| `description` | `string` | No | The products or services offered by the profile's website or application. |
+| `countriesOfActivity` | `string[]` | No | A list of countries where you expect that the majority of the profile's customers reside, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. |
+| `businessCategory` | `string \| null` | No | The industry associated with the profile's trade name or brand. Please refer to the [business category list](common-data-types#business-category) for all possible options. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a profile object. Will always contain the string `profile` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this profile. Example: `pfl_v9hTwCvYqw`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `name` | `string \| null` | No | The profile's name, this will usually reflect the trade name or brand name of the profile's website or application. |
+| `website` | `string \| null` | No | The URL to the profile's website or application. Only `https` or `http` URLs are allowed. No `@` signs are allowed. |
+| `email` | `string \| null` | No | The email address associated with the profile's trade name or brand. If the domain contains non-ASCII characters, encode it as Punycode per [RFC 3492](https://www.rfc-editor.org/rfc/rfc3492). |
+| `phone` | `string \| null` | No | The phone number associated with the profile's trade name or brand. |
+| `description` | `string \| null` | No | The products or services offered by the profile's website or application. |
+| `countriesOfActivity` | `string[] \| null` | No | A list of countries where you expect that the majority of the profile's customers reside, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. |
+| `businessCategory` | `(string \| null) & (string \| null) \| null` | No | — |
+| `status` | `string \| null` | No | The profile status determines whether the profile is able to receive live payments. * `unverified`: The profile has not been verified yet and can only be used to create test payments. * `verified`: The profile has been verified and can be used to create live payments and test payments. * `blocked`: The profile is blocked and can no longer be used or changed. |
+| `review` | `object \| null` | No | Present if changes have been made that have not yet been approved by Mollie. Changes to test profiles are approved automatically, unless a switch to a live profile has been requested. The review object will therefore usually be `null` in test mode. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="review full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  dashboard?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  chargebacks?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  methods?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  payments?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  refunds?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  checkoutPreviewUrl?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`profiles.delete`
+
+Delete a profile. A deleted profile and its related credentials can no longer be used for accepting payments. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mollie.api.profiles.delete({ profileId: 'pfl_QkEhN94Ba' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mollie accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`profiles.get`
+
+Retrieve a single profile by its ID. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.profiles.get({ profileId: 'pfl_QkEhN94Ba' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `testmode` | `boolean` | No | You can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a profile object. Will always contain the string `profile` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this profile. Example: `pfl_v9hTwCvYqw`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `name` | `string \| null` | No | The profile's name, this will usually reflect the trade name or brand name of the profile's website or application. |
+| `website` | `string \| null` | No | The URL to the profile's website or application. Only `https` or `http` URLs are allowed. No `@` signs are allowed. |
+| `email` | `string \| null` | No | The email address associated with the profile's trade name or brand. If the domain contains non-ASCII characters, encode it as Punycode per [RFC 3492](https://www.rfc-editor.org/rfc/rfc3492). |
+| `phone` | `string \| null` | No | The phone number associated with the profile's trade name or brand. |
+| `description` | `string \| null` | No | The products or services offered by the profile's website or application. |
+| `countriesOfActivity` | `string[] \| null` | No | A list of countries where you expect that the majority of the profile's customers reside, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. |
+| `businessCategory` | `(string \| null) & (string \| null) \| null` | No | — |
+| `status` | `string \| null` | No | The profile status determines whether the profile is able to receive live payments. * `unverified`: The profile has not been verified yet and can only be used to create test payments. * `verified`: The profile has been verified and can be used to create live payments and test payments. * `blocked`: The profile is blocked and can no longer be used or changed. |
+| `review` | `object \| null` | No | Present if changes have been made that have not yet been approved by Mollie. Changes to test profiles are approved automatically, unless a switch to a live profile has been requested. The review object will therefore usually be `null` in test mode. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="review full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  dashboard?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  chargebacks?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  methods?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  payments?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  refunds?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  checkoutPreviewUrl?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCurrent
+
+`profiles.getCurrent`
+
+Retrieve the currently authenticated profile. A convenient alias of the Get profile endpoint. For a complete reference of the profile object, refer to the Get profile endpoint documentation. Needs an API key (`live_...` or `test_...`); an organization access token is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.profiles.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a profile object. Will always contain the string `profile` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this profile. Example: `pfl_v9hTwCvYqw`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `name` | `string \| null` | No | The profile's name, this will usually reflect the trade name or brand name of the profile's website or application. |
+| `website` | `string \| null` | No | The URL to the profile's website or application. Only `https` or `http` URLs are allowed. No `@` signs are allowed. |
+| `email` | `string \| null` | No | The email address associated with the profile's trade name or brand. If the domain contains non-ASCII characters, encode it as Punycode per [RFC 3492](https://www.rfc-editor.org/rfc/rfc3492). |
+| `phone` | `string \| null` | No | The phone number associated with the profile's trade name or brand. |
+| `description` | `string \| null` | No | The products or services offered by the profile's website or application. |
+| `countriesOfActivity` | `string[] \| null` | No | A list of countries where you expect that the majority of the profile's customers reside, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. |
+| `businessCategory` | `(string \| null) & (string \| null) \| null` | No | — |
+| `status` | `string \| null` | No | The profile status determines whether the profile is able to receive live payments. * `unverified`: The profile has not been verified yet and can only be used to create test payments. * `verified`: The profile has been verified and can be used to create live payments and test payments. * `blocked`: The profile is blocked and can no longer be used or changed. |
+| `review` | `object \| null` | No | Present if changes have been made that have not yet been approved by Mollie. Changes to test profiles are approved automatically, unless a switch to a live profile has been requested. The review object will therefore usually be `null` in test mode. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="review full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  dashboard?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  chargebacks?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  methods?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  payments?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  refunds?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  checkoutPreviewUrl?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`profiles.list`
+
+Retrieve a list of all of your profiles. The results are paginated. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.profiles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  profiles?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    name?: string | null,
+    website?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    description?: string | null,
+    countriesOfActivity?: string[] | null,
+    businessCategory?: (string | null)& (string | null) | null,
+    status?: string | null,
+    review?: {
+      status?: string | null
+    } | null,
+    createdAt?: string | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      dashboard?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      chargebacks?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      methods?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payments?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      refunds?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      checkoutPreviewUrl?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`profiles.update`
+
+Update an existing profile. Profiles are required for payment processing. Normally they are created and updated via the Mollie dashboard. Alternatively, you can use this endpoint to automate profile management. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.profiles.update({ profileId: 'pfl_QkEhN94Ba', name: 'My updated website name', website: 'https://shop.harborcoffee.co' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` can be omitted in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `name` | `string \| null` | No | The profile's name, this will usually reflect the trade name or brand name of the profile's website or application. |
+| `website` | `string \| null` | No | The URL to the profile's website or application. Only `https` or `http` URLs are allowed. No `@` signs are allowed. |
+| `email` | `string \| null` | No | The email address associated with the profile's trade name or brand. If the domain contains non-ASCII characters, encode it as Punycode per [RFC 3492](https://www.rfc-editor.org/rfc/rfc3492). |
+| `phone` | `string \| null` | No | The phone number associated with the profile's trade name or brand. |
+| `description` | `string \| null` | No | The products or services offered by the profile's website or application. |
+| `countriesOfActivity` | `string[] \| null` | No | A list of countries where you expect that the majority of the profile's customers reside, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. |
+| `businessCategory` | `string \| null` | No | The industry associated with the profile's trade name or brand. Please refer to the [business category list](common-data-types) for all possible options. |
+| `mode` | `live \| test` | No | Whether this entity was created in live mode or in test mode. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a profile object. Will always contain the string `profile` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this profile. Example: `pfl_v9hTwCvYqw`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `name` | `string \| null` | No | The profile's name, this will usually reflect the trade name or brand name of the profile's website or application. |
+| `website` | `string \| null` | No | The URL to the profile's website or application. Only `https` or `http` URLs are allowed. No `@` signs are allowed. |
+| `email` | `string \| null` | No | The email address associated with the profile's trade name or brand. If the domain contains non-ASCII characters, encode it as Punycode per [RFC 3492](https://www.rfc-editor.org/rfc/rfc3492). |
+| `phone` | `string \| null` | No | The phone number associated with the profile's trade name or brand. |
+| `description` | `string \| null` | No | The products or services offered by the profile's website or application. |
+| `countriesOfActivity` | `string[] \| null` | No | A list of countries where you expect that the majority of the profile's customers reside, in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. |
+| `businessCategory` | `(string \| null) & (string \| null) \| null` | No | — |
+| `status` | `string \| null` | No | The profile status determines whether the profile is able to receive live payments. * `unverified`: The profile has not been verified yet and can only be used to create test payments. * `verified`: The profile has been verified and can be used to create live payments and test payments. * `blocked`: The profile is blocked and can no longer be used or changed. |
+| `review` | `object \| null` | No | Present if changes have been made that have not yet been approved by Mollie. Changes to test profiles are approved automatically, unless a switch to a live profile has been requested. The review object will therefore usually be `null` in test mode. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="review full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  dashboard?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  chargebacks?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  methods?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  payments?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  refunds?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  checkoutPreviewUrl?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -211,12 +211,6 @@ export type MollieBalanceTransferCategoryInput =
 /** Defines the type of the party. At the moment, only `organization` is supported. */
 export type MollieBalanceTransferPartyTypeInput = 'organization';
 
-/** The status of the transfer. */
-export type MollieBalanceTransferStatusInput =
-	| 'created'
-	| 'failed'
-	| 'succeeded';
-
 export type MollieBalanceTokenInput = string;
 
 /** A related API item that can be embedded into the billing configuration response. */
@@ -316,19 +310,6 @@ export type MollieDraftTransferStatusInput =
 	| 'pending-review'
 	| 'approved'
 	| 'declined';
-
-/** The reason for the draft transfer's current status. `null` unless `status` is `declined`. */
-export type MollieDraftTransferStatusReasonInput = {
-	code: MollieDraftTransferStatusReasonCodeResponseInput;
-	/** A human-readable explanation of the status reason. For `declined-by-initiator`, this includes the initiator's free-text reason when they provided one. */
-	message: string;
-} | null;
-
-/** A machine-readable code that indicates the reason for the draft transfer's current status. */
-export type MollieDraftTransferStatusReasonCodeResponseInput =
-	| 'deleted-by-creator'
-	| 'declined-by-initiator'
-	| 'account-closed';
 
 export type MollieDraftTransferTokenInput = string;
 
@@ -937,39 +918,6 @@ export type MolliePaymentLinkTokenInput = string;
 
 export type MolliePaymentTokenInput = string;
 
-/** The status of the payout. */
-export type MolliePayoutStatusInput =
-	| 'requested'
-	| 'initiated'
-	| 'processing-at-bank'
-	| 'completed'
-	| 'failed'
-	| 'canceled';
-
-/** The reason for the payout's current status. */
-export type MolliePayoutStatusReasonInput = {
-	code: MolliePayoutStatusReasonCodeInput;
-	/** A human-readable description of the status reason. */
-	message: string;
-};
-
-/** A machine-readable code describing the reason for the payout's current status. */
-export type MolliePayoutStatusReasonCodeInput =
-	| 'requested'
-	| 'initiated'
-	| 'processing_at_bank'
-	| 'completed'
-	| 'canceled'
-	| 'failed'
-	| 'insufficient_funds'
-	| 'returned'
-	| 'invalid_request'
-	| 'organization_inactive'
-	| 'payouts_blocked'
-	| 'bank_processing_failed'
-	| 'balance_not_found'
-	| 'expired';
-
 export type MolliePermissionTokenInput = string;
 
 /** The identifier referring to the [profile](get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](authentication). */
@@ -1021,12 +969,6 @@ export type MollieSalesInvoiceDiscountInput = {
 
 /** The type of discount. */
 export type MollieSalesInvoiceDiscountTypeInput = 'amount' | 'percentage';
-
-/** The e-invoice submission status for the invoice, if it was configured to be an e-invoice. */
-export type MollieSalesInvoiceEInvoiceStatusInput =
-	| 'issuing'
-	| 'issued'
-	| 'failed';
 
 export type MollieSalesInvoiceEmailDetailsInput = {
 	/** The subject of the email to be sent. */
@@ -5212,13 +5154,10 @@ export type MollieOperationInputs = {
 		destination: MollieEntityBalanceTransferPartyInput;
 		/** The transfer description for initiating party. */
 		description: string;
-		status: MollieBalanceTransferStatusInput;
 		category?: MollieBalanceTransferCategoryInput;
 		/** A JSON object that you can attach to a balance transfer. This can be useful for storing additional information about the transfer in a structured format. Maximum size is approximately 1KB. */
 		metadata?: Record<string, MollieJsonValue>;
-		createdAt: MollieCreatedAtInput;
 		testmode?: MollieOauthTestmodeCreateInput;
-		mode: MollieModeInput;
 	};
 	'balanceTransfers.get': {
 		/** Provide the ID of the related balance transfer. */
@@ -5288,13 +5227,11 @@ export type MollieOperationInputs = {
 		paymentId: MolliePaymentTokenInput;
 		/** A unique key to ensure idempotent requests. This key should be a UUID v4 string. */
 		idempotencyKey?: string;
-		mode?: MollieModeInput;
 		/** The description of the capture. */
 		description?: string;
 		/** The amount captured. If no amount is provided, the full authorized amount is captured. */
 		amount?: MollieAmountNullableInput;
 		metadata?: MollieMetadataInput;
-		createdAt?: MollieCreatedAtInput;
 		testmode?: MollieTestmodeCreateInput;
 	};
 	'captures.get': {
@@ -5358,7 +5295,6 @@ export type MollieOperationInputs = {
 	'checkoutSessions.create': {
 		/** A unique key to ensure idempotent requests. This key should be a UUID v4 string. */
 		idempotencyKey?: string;
-		mode?: MollieModeInput;
 		amount: MollieAmountInput;
 		/** A user-friendly description of the Checkout Session that may be shown to the customer during the checkout process. Any payment created for the Checkout Session will use the same description. */
 		description: string;
@@ -5398,7 +5334,6 @@ export type MollieOperationInputs = {
 		/** The identifier referring to the [profile](get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](authentication). */
 		profileId?: MollieProfileTokenInput;
 		testmode?: MollieTestmodeCreateInput;
-		createdAt?: MollieCreatedAtInput;
 	};
 	'checkoutSessions.get': {
 		/** Provide the ID of the related Checkout Session. */
@@ -5475,7 +5410,6 @@ export type MollieOperationInputs = {
 	'customers.create': {
 		/** A unique key to ensure idempotent requests. This key should be a UUID v4 string. */
 		idempotencyKey?: string;
-		mode?: MollieModeInput;
 		/** The full name of the customer. */
 		name?: string | null;
 		/** The email address of the customer. If the domain contains non-ASCII characters, encode it as Punycode per [RFC 3492](https://www.rfc-editor.org/rfc/rfc3492). */
@@ -5483,7 +5417,6 @@ export type MollieOperationInputs = {
 		/** Preconfigure the language to be used in the hosted payment pages shown to the customer. Should only be provided if absolutely necessary. If not provided, the browser language will be used which is typically highly accurate. */
 		locale?: MollieLocaleResponseInput;
 		metadata?: MollieMetadataInput;
-		createdAt?: MollieCreatedAtInput;
 		testmode?: MollieTestmodeCreateInput;
 	};
 	'customers.createPayment': {
@@ -5728,7 +5661,6 @@ export type MollieOperationInputs = {
 	'draftTransfers.create': {
 		/** A unique key to ensure idempotent requests. This key should be a UUID v4 string. */
 		idempotencyKey?: string;
-		mode?: MollieModeInput;
 		/** The IBAN of the debtor's (sender) Mollie Business Account. */
 		debtorIban: string;
 		/** The creditor (recipient) of the draft transfer, including their name and account details. */
@@ -5739,8 +5671,6 @@ export type MollieOperationInputs = {
 		description: string | null;
 		/** The date on which the resulting transfer will be executed, once approved. Defaults to same-day if omitted, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date format. */
 		scheduledExecutionDate?: string | null;
-		statusReason?: MollieDraftTransferStatusReasonInput;
-		createdAt?: MollieCreatedAtInput;
 		testmode?: MollieTestmodeCreateInput;
 	};
 	'draftTransfers.get': {
@@ -5843,7 +5773,6 @@ export type MollieOperationInputs = {
 		idempotencyKey?: string;
 		/** The identifier uniquely referring to this mandate. Example: `mdt_pWUnw6pkBN`. */
 		id?: MollieMandateTokenInput;
-		mode?: MollieModeInput;
 		method: MollieMandateMethodInput;
 		/** The customer's name. */
 		consumerName: string;
@@ -5861,7 +5790,6 @@ export type MollieOperationInputs = {
 		paypalBillingAgreementId?: string | null;
 		/** The Vault ID given by PayPal. For example: `8kk8451t`. Required for PayPal mandates. Must provide either this field or `paypalBillingAgreementId`, but not both. */
 		payPalVaultId?: string | null;
-		createdAt?: MollieCreatedAtInput;
 		testmode?: MollieTestmodeCreateInput;
 	};
 	'mandates.get': {
@@ -6129,7 +6057,6 @@ export type MollieOperationInputs = {
 		include?: string | null;
 		/** A unique key to ensure idempotent requests. This key should be a UUID v4 string. */
 		idempotencyKey?: string;
-		mode?: MollieModeInput;
 		/** The description of the payment will be shown to your customer on their card or bank statement when possible. We truncate the description automatically according to the limits of the used payment method. The description is also visible in any exports you generate. We recommend you use a unique… */
 		description: string;
 		/** The amount that you want to charge, e.g. `{currency:"EUR", value:"1000.00"}` if you would want to charge €1000.00. You can find the minimum and maximum amounts per payment method in our help center. Additionally, they can be retrieved using the Get method endpoint. If a tip was added for a… */
@@ -6183,9 +6110,6 @@ export type MollieOperationInputs = {
 		customerId?: MollieCustomerTokenInput;
 		/** The identifier referring to the [profile](get-profile) this entity belongs to. When using an API Key, the `profileId` must not be sent since it is linked to the key. However, for OAuth and Organization tokens, the `profileId` is required. For more information, see [Authentication](authentication). */
 		profileId?: MollieProfileTokenInput;
-		statusReason?: MollieStatusReasonInput;
-		details?: MolliePaymentDetailsInput;
-		createdAt?: MollieCreatedAtInput;
 		/** The date the bank transfer payment should expire, in `YYYY-MM-DD` format. The minimum date is tomorrow, and the maximum date is 100 days after tomorrow. Sending `null` has the same effect as omitting the field. After you created the payment, you can still update the `dueDate` via [Update… */
 		dueDate?: string | null;
 		/** Whether the card details should be stored for the customer after a successful payment. This will create a mandate for the customer, allowing for future customer present saved-card CIT payments. Requires customerId, cardToken, and the creditcard method to be specified. */
@@ -6290,10 +6214,6 @@ export type MollieOperationInputs = {
 		amount?: MollieAmountNullableInput;
 		/** The description that will appear on the bank statement for this payout. */
 		description?: string | null;
-		status: MolliePayoutStatusInput;
-		statusReason: MolliePayoutStatusReasonInput;
-		createdAt: MollieCreatedAtInput;
-		mode: MollieModeInput;
 		testmode?: MollieTestmodeCreateInput;
 	};
 	'payouts.get': {
@@ -6324,7 +6244,6 @@ export type MollieOperationInputs = {
 	'profiles.create': {
 		/** A unique key to ensure idempotent requests. This key should be a UUID v4 string. */
 		idempotencyKey?: string;
-		mode?: MollieModeInput;
 		/** The profile's name, this will usually reflect the trade name or brand name of the profile's website or application. */
 		name: string;
 		/** The URL to the profile's website or application. Only `https` or `http` URLs are allowed. No `@` signs are allowed. */
@@ -6339,7 +6258,6 @@ export type MollieOperationInputs = {
 		countriesOfActivity?: Array<string>;
 		/** The industry associated with the profile's trade name or brand. Please refer to the [business category list](common-data-types#business-category) for all possible options. */
 		businessCategory?: string | null;
-		createdAt?: MollieCreatedAtInput;
 	};
 	'profiles.delete': {
 		/** Provide the ID of the related profile. */
@@ -6397,13 +6315,11 @@ export type MollieOperationInputs = {
 		paymentId: MolliePaymentTokenInput;
 		/** A unique key to ensure idempotent requests. This key should be a UUID v4 string. */
 		idempotencyKey?: string;
-		mode?: MollieModeInput;
 		/** The description of the refund that may be shown to your customer, depending on the payment method used. */
 		description?: string | null;
 		/** The amount refunded to your customer with this refund. The amount is allowed to be lower than the original payment amount. */
 		amount: MollieAmountInput;
 		metadata?: MollieMetadataInput;
-		createdAt?: MollieCreatedAtInput;
 		/** *This feature is only available to marketplace operators.* With Mollie Connect you can charge fees on payments that your app is processing on behalf of other Mollie merchants, by providing the `routing` object during [payment creation](create-payment). When creating refunds for these *routed*… */
 		reverseRouting?: boolean | null;
 		/** *This feature is only available to marketplace operators.* When creating refunds for *routed* payments, by default the full amount is deducted from your balance. If you want to pull back funds from the connected merchant(s), you can use this parameter to specify what amount needs to be reversed… */
@@ -6499,12 +6415,10 @@ export type MollieOperationInputs = {
 	'salesInvoices.create': {
 		/** A unique key to ensure idempotent requests. This key should be a UUID v4 string. */
 		idempotencyKey?: string;
-		mode?: MollieModeInput;
 		testmode?: MollieTestmodeCreateInput;
 		/** The identifier referring to the [profile](get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId`… */
 		profileId?: string | null;
 		status: MollieSalesInvoiceStatusInput;
-		eInvoiceStatus?: MollieSalesInvoiceEInvoiceStatusInput;
 		vatScheme?: MollieSalesInvoiceVatSchemeInput;
 		vatMode?: MollieSalesInvoiceVatModeInput;
 		/** A free-form memo you can set on the invoice, and will be shown on the invoice PDF. */
@@ -6529,7 +6443,6 @@ export type MollieOperationInputs = {
 		discount?: MollieSalesInvoiceDiscountInput;
 		/** This indicates whether the invoice is an e-invoice. The default value is `false` and can't be changed after the invoice has been issued. When `emailDetails` is provided, an additional email is sent to the recipient. E-invoicing is only available for merchants based in Belgium, Germany, and the… */
 		isEInvoice?: boolean;
-		createdAt?: MollieCreatedAtInput;
 	};
 	'salesInvoices.delete': {
 		/** Provide the ID of the related sales invoice. */
@@ -6656,7 +6569,6 @@ export type MollieOperationInputs = {
 		customerId: MollieCustomerTokenInput;
 		/** A unique key to ensure idempotent requests. This key should be a UUID v4 string. */
 		idempotencyKey?: string;
-		mode?: MollieModeInput;
 		/** The amount for each individual payment that is charged with this subscription. For example, for a monthly subscription of €10, the subscription amount should be set to €10. */
 		amount?: MollieAmountInput;
 		/** Total number of payments for the subscription. Once this number of payments is reached, the subscription is considered completed. Test mode subscriptions will get canceled automatically after 10 payments. */
@@ -6679,7 +6591,6 @@ export type MollieOperationInputs = {
 		webhookUrl?: string | null;
 		/** The mandate used for this subscription, if any. */
 		mandateId?: MollieMandateTokenInput;
-		createdAt?: MollieCreatedAtInput;
 		profileId?: MollieProfileTokenInput;
 		testmode?: MollieTestmodeCreateInput;
 	};

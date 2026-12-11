@@ -3,14 +3,15 @@
 # docs-examples.test.ts parses every example with its input schema.
 displayName: Mollie
 domain: mollie.com
+category: commerce
 description: "Create payments, refunds, payment links and subscriptions, manage customers and mandates, and read settlements, balances and payouts through the Mollie API (145 operations)."
 recommendedAuth: api_key
 overviewNote: |
-  Connect with a Mollie **API key** (`live_...` or `test_...`, under **Developers** > **API keys** in the Mollie dashboard) or an **organization access token** (`access_...`, created there by an organization Admin with the permissions the routes need). An API key covers one website profile and picks live or test mode by itself; an organization access token reaches organization-level data (balances, settlements, invoices, clients, webhooks) and takes `testmode: true` for test data and a `profileId` on profile routes. Each operation says which credential it takes; a call with the other kind is refused before it is sent. Accounts that turned on request signing can't use this plugin.
+  Connect with a Mollie **API key** (`live_...` or `test_...`, under **Developers** > **API keys** in the Mollie dashboard) or an **organization access token** (`access_...`, created there by an organization Admin with the permissions the routes need). An API key covers one website profile and picks live or test mode by itself; an organization access token reaches organization-level data (balances, settlements, invoices, clients, webhooks) and takes `testmode: true` for test data and a `profileId` on profile routes. Each operation says which credential it takes; Mollie refuses a call made with the other kind. Accounts that turned on request signing can't use this plugin.
 
-  Lists take `limit` (Mollie's default 50) and `from` (the id to start at; pass the id in `_links.next` of the previous page). Amounts are strings with two decimals (`{ "currency": "EUR", "value": "10.00" }`). IBANs, bank account numbers and VAT numbers in answers are masked to their last 4 characters. Writes send an `Idempotency-Key` (yours as `idempotencyKey`, or one Corsair makes) and return it, so a retry after a timeout is not done twice. Payments, refunds, captures, payouts, transfers, mandates, subscriptions, issued sales invoices, dispute answers and webhook changes need approval.
+  Lists take `limit` (Mollie's default 50) and `from` (the id to start at; pass the id in `_links.next` of the previous page). Amounts are strings with two decimals (`{ "currency": "EUR", "value": "10.00" }`). IBANs, bank account numbers and VAT numbers in answers are masked to their last 4 characters. Writes send an `Idempotency-Key` (yours as `idempotencyKey`, or one Corsair makes) and return it, so a retry after a timeout is not done twice. Payments, payment links, checkout sessions, refunds, captures, payouts, transfers, mandates, subscriptions, issued sales invoices, dispute answers and webhook changes need approval.
 
-  Webhooks: this plugin takes Mollie's **next-gen webhooks** (Webhooks API, signed with `X-Mollie-Signature: sha256=<hex HMAC-SHA256 of the body>`). `webhooks.create` stores the subscription's signing secret on the account (`webhook_signature`); for a webhook made in the dashboard, store its secret there yourself (several, space-separated, for several subscriptions). Mollie's events don't name the account, so each account gets its own webhook URL (`?tenantId=`). Classic payment webhooks (a payment's `webhookUrl`) carry only an id and no signature; read the payment with `payments.get` instead.
+  Webhooks: this plugin takes Mollie's **next-gen webhooks** (Webhooks API, signed with `X-Mollie-Signature: sha256=<hex HMAC-SHA256 of the body>`). `webhooks.create` stores the subscription's signing secret on the account (`webhook_signature`) and `webhooks.delete` removes it; for a webhook made in the dashboard, store its secret there yourself (the whole value is one secret). Mollie's events don't name the account, so each account gets its own webhook URL (`?tenantId=`). Classic payment webhooks (a payment's `webhookUrl`) carry only an id and no signature; read the payment with `payments.get` instead.
 examples:
   read:
     path: payments.list
@@ -108,7 +109,7 @@ apiExamples:
   files.list:
     args: {}
   files.upload:
-    args: {"purpose": "dispute-evidence"}
+    args: {"purpose": "dispute-evidence", "file": {"base64": "JVBERi0xLjQKJcfsj6IKMSAwIG9iago8PC9UeXBlL0NhdGFsb2c+PgplbmRvYmoKdHJhaWxlcgo8PC9Sb290IDEgMCBSPj4KJSVFT0YK", "filename": "delivery-receipt.pdf", "contentType": "application/pdf"}}
   invoiceTemplates.create:
     args: {"name": "Default Dutch Invoice", "locale": "nl_NL", "memo": "Thank you for your business.", "deliveryMethods": ["email"]}
   invoiceTemplates.delete:
@@ -156,7 +157,7 @@ apiExamples:
   organizations.getPartnerStatus:
     args: {}
   paymentLinks.create:
-    args: {"description": "Bicycle tires", "amount": {"currency": "EUR", "value": "24.95"}, "minimumAmount": {}, "redirectUrl": "https://shop.harborcoffee.co/thanks", "webhookUrl": "https://shop.harborcoffee.co/payment-links/webhook", "expiresAt": "2023-06-06T11:00:00+00:00", "reusable": false, "allowedMethods": ["ideal"], "sequenceType": "first", "customerId": "cst_vsKJpSsabw"}
+    args: {"description": "Bicycle tires", "amount": {"currency": "EUR", "value": "24.95"}, "redirectUrl": "https://shop.harborcoffee.co/thanks", "webhookUrl": "https://shop.harborcoffee.co/payment-links/webhook", "expiresAt": "2023-06-06T11:00:00+00:00", "reusable": false, "allowedMethods": ["ideal"], "sequenceType": "first", "customerId": "cst_vsKJpSsabw"}
   paymentLinks.delete:
     args: {"paymentLinkId": "pl_4Y0eZitmBnQ6IDoMqZQKh"}
   paymentLinks.get:
@@ -192,7 +193,7 @@ apiExamples:
   permissions.list:
     args: {}
   profiles.create:
-    args: {"name": "My website name", "website": "https://shop.harborcoffee.co", "email": "info@harborcoffee.co", "phone": "+31208202070", "businessCategory": "OTHER_MERCHANDISE", "mode": "live"}
+    args: {"name": "My website name", "website": "https://shop.harborcoffee.co", "email": "info@harborcoffee.co", "phone": "+31208202070", "businessCategory": "OTHER_MERCHANDISE"}
   profiles.delete:
     args: {"profileId": "pfl_QkEhN94Ba"}
   profiles.get:

@@ -1,0 +1,152 @@
+---
+title: "Mollie API: Onboarding"
+sidebarTitle: "Onboarding"
+description: "Mollie API reference for Onboarding: 2 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`onboarding.getStatus`
+
+Retrieve the onboarding status of the currently authenticated organization. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.onboarding.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains an onboarding status object. Will always contain the string `onboarding` for this resource type. |
+| `name` | `string \| null` | No | The name of the organization. |
+| `status` | `string \| null` | No | The current status of the organization's onboarding process. |
+| `canReceivePayments` | `boolean \| null` | No | Whether the organization can receive payments. |
+| `canReceiveSettlements` | `boolean \| null` | No | Whether the organization can receive settlements to their external bank account. |
+| `signedUpAt` | `string \| null` | No | The sign up date time of the organization in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  dashboard?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  organization?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`onboarding.submit`
+
+** We no longer recommend implementing this endpoint. Please refer to the Client Links API instead to kick off the onboarding process for your merchants.** Submit data that will be prefilled in the merchant's onboarding. The data you submit will only be processed when the onboarding status is `needs-data`. Information that the merchant has entered in their dashboard will not be overwritten. Needs an organization access token (`access_...`); an API key is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.mollie.api.onboarding.submit({
+	organization: {
+		name: 'Mollie B.V.',
+		address: {
+			streetAndNumber: 'Keizersgracht 126',
+			postalCode: '1015 CW',
+			city: 'Amsterdam',
+			country: 'NL',
+		},
+		registrationNumber: '30204462',
+		vatNumber: 'NL815839091B01',
+	},
+	profile: {
+		name: 'Mollie',
+		url: 'https://www.mollie.com',
+		email: 'info@mollie.com',
+		phone: '+31208202070',
+		businessCategory: 'MONEY_SERVICES',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `organization` | `object` | No | — |
+| `profile` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  name?: string,
+  address?: {
+    streetAndNumber: string,
+    postalCode: string,
+    city: string,
+    country: string
+  },
+  registrationNumber?: string,
+  vatNumber?: string | null,
+  vatRegulation?: dutch | british | shifted | null
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  name?: string,
+  url?: string,
+  email?: string,
+  phone?: string,
+  description?: string | null,
+  businessCategory?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mollie accepted the call; it answered with no body. |
+
+
+
+---
+

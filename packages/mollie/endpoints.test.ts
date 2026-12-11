@@ -130,8 +130,25 @@ describe('every operation', () => {
 			const args = docs.apiExamples[id]?.args ?? {};
 			const result = await endpointFor(id)(ctx(), args);
 			expect(calls).toHaveLength(1);
+			const takesKey =
+				'idempotencyKey' in
+				((operation.input.properties ?? {}) as Record<string, unknown>);
 			if (operation.response === 'empty') {
-				expect(result).toEqual({ success: true });
+				expect(result).toEqual(
+					takesKey
+						? { success: true, idempotencyKey: expect.any(String) }
+						: { success: true },
+				);
+			}
+			// Y70: every write sends an Idempotency-Key and hands it back.
+			if (takesKey) {
+				const sent = calls[0]?.headers['idempotency-key'];
+				expect(sent).toMatch(/^[0-9a-f-]{36}$/);
+				if (operation.response === 'empty') {
+					expect((result as { idempotencyKey?: string }).idempotencyKey).toBe(
+						sent,
+					);
+				}
 			}
 			const url = new URL(String(calls[0]?.url));
 			const base = new URL(MOLLIE_API_BASE);
@@ -284,7 +301,9 @@ describe('errors', () => {
 		expect(error).toBeInstanceOf(ApiError);
 		const api = error as ApiError;
 		expect(api.status).toBe(400);
-		expect(api.message).toBe('Mollie 400: bad thing');
+		expect(api.message).toMatch(
+			/^Mollie 400: bad thing \(Idempotency-Key [0-9a-f-]{36}: to retry, send the same call with this idempotencyKey so Mollie does not do it twice\)$/,
+		);
 		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
 		expect(api.request.headers).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain(KEY);

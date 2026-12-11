@@ -1,0 +1,644 @@
+---
+title: "Mollie API: Disputes"
+sidebarTitle: "Disputes"
+description: "Mollie API reference for Disputes: 7 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDefense
+
+`disputes.createDefense`
+
+Beta: the specification may still change. Submits a defense for a dispute. The API stores the defense before it submits the defense to the payment provider asynchronously. Reuse the same idempotency key when you retry a request. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.disputes.createDefense({
+	disputeId: 'dsp_5B8cwPMGnU6qLbRvo7qEZo',
+	description: 'Customer received and used the product before disputing',
+	evidence: [{ fileId: 'file_1A2B3C4D5E', description: 'Shipping confirmation', type: 'shipping-proof' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `disputeId` | `string` | Yes | — |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+| `idempotencyKey` | `string \| null` | No | A client-generated key that prevents duplicate submissions. The same key for an organization returns the cached response for 24 hours. Use a key no longer than 64 characters. |
+| `description` | `string \| null` | No | Additional information about the defense. |
+| `evidence` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="evidence full type">
+
+```text
+{
+  fileId: string,
+  description?: string | null,
+  type: shipping-proof | customer-communication | refund-proof | cancellation-policy | terms-of-service | receipt | other
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a dispute defense object. Will always contain the string `dispute-defense` for this endpoint. |
+| `id` | `string \| null` | No | — |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `submitter` | `string \| null` | No | Indicates who submitted the dispute defense. |
+| `status` | `string \| null` | No | The processing state of the defense submission. |
+| `description` | `string \| null \| null` | No | Additional information provided with the defense. |
+| `evidence` | `object[] \| null` | No | Evidence files attached to the defense. A defense can contain up to 50 items. |
+| `_links` | `object \| null` | No | An object with several URL objects relevant to the dispute defense. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="evidence full type">
+
+```text
+{
+  fileId?: string | null,
+  description?: string | null | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createResolution
+
+`disputes.createResolution`
+
+Beta: the specification may still change. Accepting the loss is an available action for a dispute. Accepting the loss means that you have no evidence to submit and acknowledge the dispute as lost. The dispute status changes to `lost`. The payment provider may create a chargeback or confirm an existing chargeback. The API processes this request synchronously. The action is irreversible. Reuse the same idempotency key when you retry a request. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it is not done twice.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mollie.api.disputes.createResolution({ disputeId: 'dsp_5B8cwPMGnU6qLbRvo7qEZo', type: 'loss-accepted' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `disputeId` | `string` | Yes | — |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+| `idempotencyKey` | `string \| null` | No | A client-generated key that prevents duplicate resolutions. The same key for an organization returns the cached response for 24 hours. Use a key no longer than 64 characters. |
+| `type` | `loss-accepted` | Yes | The type of resolution applied to the dispute. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mollie accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`disputes.get`
+
+Beta: the specification may still change. Returns details about a dispute, including its status, reason, amount, related payment, and requested embeds. Evidence download links (single-use, 10 minutes) are left out; open the files in the Mollie dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.disputes.get({ disputeId: 'dsp_5B8cwPMGnU6qLbRvo7qEZo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `disputeId` | `string` | Yes | — |
+| `embed` | `evidence \| resolution \| null` | No | Related resources to include in the dispute response. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a dispute object. Will always contain the string `dispute` for this endpoint. |
+| `id` | `string \| null` | No | — |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `updatedAt` | `string \| null` | No | The timestamp of the latest accepted update to the dispute. |
+| `responseDueBefore` | `string \| null` | No | The deadline by which a response to the dispute is expected, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `reason` | `object \| null` | No | Details about the dispute reason. |
+| `status` | `string \| null` | No | The current status of the dispute. |
+| `amount` | `object \| null` | No | In v2 endpoints, monetary amounts are represented as objects with a `currency` and `value` field. |
+| `paymentId` | `string \| null` | No | — |
+| `_embedded` | `object \| null` | No | An object with the embedded resources you requested via the `embed` query string parameter. Only present when the `embed` parameter was used. |
+| `_links` | `object \| null` | No | An object with several URL objects relevant to the dispute. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="reason full type">
+
+```text
+{
+  code?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  evidence?: {
+    resource?: string | null,
+    type?: string | null,
+    id?: string | null,
+    fileId?: string | null,
+    description?: string | null | null,
+    _links?: {
+      download?: {
+        href?: string | null,
+        type?: string | null,
+        expiresAt?: string | null
+      } | null
+    } | null
+  }[] | null,
+  resolution?: {
+    resource?: string | null,
+    id?: string | null,
+    type?: string | null,
+    outcome?: string | null,
+    outcomeDetails?: string | null | null,
+    createdAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  payment?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  defenses?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefense
+
+`disputes.getDefense`
+
+Beta: the specification may still change. Retrieves the details of a specific defense, including all evidence and the merchant's explanation. Useful for reviewing previously submitted responses to a dispute.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.disputes.getDefense({ disputeId: 'dsp_5B8cwPMGnU6qLbRvo7qEZo', defenseId: 'dspd_5B8cwPMGnU6qLbRvo7qEZo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `disputeId` | `string` | Yes | — |
+| `defenseId` | `string` | Yes | — |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a dispute defense object. Will always contain the string `dispute-defense` for this endpoint. |
+| `id` | `string \| null` | No | — |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `submitter` | `string \| null` | No | Indicates who submitted the dispute defense. |
+| `status` | `string \| null` | No | The processing state of the defense submission. |
+| `description` | `string \| null \| null` | No | Additional information provided with the defense. |
+| `evidence` | `object[] \| null` | No | Evidence files attached to the defense. A defense can contain up to 50 items. |
+| `_links` | `object \| null` | No | An object with several URL objects relevant to the dispute defense. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="evidence full type">
+
+```text
+{
+  fileId?: string | null,
+  description?: string | null | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`disputes.list`
+
+Beta: the specification may still change. Returns disputes for the authenticated merchant. Filter by status or payment ID, or sort by response deadline. For update-time synchronization, sort by `updatedAt` in ascending order and follow each next link unchanged. Pages can repeat disputes. This is an at-least-once scan, not an exactly-once change feed. Evidence download links (single-use, 10 minutes) are left out; open the files in the Mollie dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.disputes.list({ updatedSince: '2026-01-15T10:30:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | The last dispute ID from the previous page. |
+| `limit` | `number \| null` | No | The maximum number of disputes to return. Defaults to 10. |
+| `status` | `open \| response-required \| under-review \| lost \| won` | No | The current status of the dispute. |
+| `paymentId` | `string` | No | — |
+| `sort[responseDueBefore]` | `desc \| null` | No | Sort direction for disputes ordered by response deadline. |
+| `sort[updatedAt]` | `asc \| null` | No | Sort direction for disputes ordered by their latest update. |
+| `updatedSince` | `string \| null` | No | Include disputes updated at or after this timestamp. Use the `updatedUntil` value from the first page as the upper watermark for the scan. |
+| `cursor` | `string \| null` | No | An opaque continuation cursor for update-time synchronization. Follow the next link unchanged. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `updatedUntil` | `string \| null \| null` | No | The fixed upper watermark for an update-time synchronization scan. Not present on ordinary list requests. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  disputes?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    responseDueBefore?: string | null,
+    reason?: {
+      code?: string | null,
+      description?: string | null
+    } | null,
+    status?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    paymentId?: string | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payment?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      defenses?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDefenses
+
+`disputes.listDefenses`
+
+Beta: the specification may still change. Returns defenses submitted for a dispute. Each defense contains the merchant's explanation and evidence.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.disputes.listDefenses({ disputeId: 'dsp_5B8cwPMGnU6qLbRvo7qEZo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `disputeId` | `string` | Yes | — |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+| `from` | `string \| null` | No | The last defense ID from the previous page. |
+| `limit` | `number \| null` | No | The maximum number of defenses to return. Defaults to 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  disputeDefenses?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    createdAt?: string | null,
+    submitter?: string | null,
+    status?: string | null,
+    description?: string | null | null,
+    evidence?: {
+      fileId?: string | null,
+      description?: string | null | null,
+      type?: string | null
+    }[] | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForPayment
+
+`disputes.listForPayment`
+
+Beta: the specification may still change. Returns disputes linked to a payment. Evidence download links (single-use, 10 minutes) are left out; open the files in the Mollie dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.disputes.listForPayment({ paymentId: 'tr_5B8cwPMGnU6qLbRvo7qEZo', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string` | Yes | — |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+| `from` | `string \| null` | No | The last dispute ID from the previous page. |
+| `limit` | `number \| null` | No | The maximum number of disputes to return. Defaults to 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  disputes?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    responseDueBefore?: string | null,
+    reason?: {
+      code?: string | null,
+      description?: string | null
+    } | null,
+    status?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    paymentId?: string | null,
+    _embedded?: {
+      evidence?: {
+        resource?: string | null,
+        type?: string | null,
+        id?: string | null,
+        fileId?: string | null,
+        description?: string | null | null,
+        _links?: {
+          download?: {
+            href?: string | null,
+            type?: string | null,
+            expiresAt?: string | null
+          } | null
+        } | null
+      }[] | null,
+      resolution?: {
+        resource?: string | null,
+        id?: string | null,
+        type?: string | null,
+        outcome?: string | null,
+        outcomeDetails?: string | null | null,
+        createdAt?: string | null
+      } | null
+    } | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payment?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      defenses?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      documentation?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
