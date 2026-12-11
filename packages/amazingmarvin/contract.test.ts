@@ -105,6 +105,7 @@ it('checks the webhook secret and event selected by the callback URL', async () 
 		action: 'events.addTask',
 		response: { success: true },
 	});
+	expect(after).toHaveBeenCalledTimes(1);
 	await expect(
 		processWebhook(corsair, {}, JSON.stringify(task), {
 			marvinEvent: 'addTask',
@@ -117,6 +118,7 @@ it('checks the webhook secret and event selected by the callback URL', async () 
 			tenantId: 'other',
 		}),
 	).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+	expect(after).toHaveBeenCalledTimes(1);
 	await expect(
 		processWebhook(
 			corsair,
@@ -187,10 +189,12 @@ it('uses one request and retains retry timing when the shared quota is exhausted
 
 it('returns an HTTP-date Retry-After without retrying a quota response', async () => {
 	const retry = new Date(Date.now() + 120_000).toUTCString();
+	const cancel = jest.fn();
+	const body = new ReadableStream({ cancel });
 	const mock = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValue(
-			new Response('', { status: 429, headers: { 'Retry-After': retry } }),
+			new Response(body, { status: 429, headers: { 'Retry-After': retry } }),
 		);
 	const corsair = createCorsair({ plugins: [amazingmarvin({ key: limited })] });
 	const result = corsair.amazingmarvin.api.items.listScheduled({});
@@ -199,4 +203,5 @@ it('returns an HTTP-date Retry-After without retrying a quota response', async (
 	expect(error).toHaveProperty('retryAfter', expect.any(Number));
 	expect(error).toHaveProperty('retryAfter', expect.closeTo(120_000, -4));
 	expect(mock).toHaveBeenCalledTimes(1);
+	expect(cancel).toHaveBeenCalledTimes(1);
 });

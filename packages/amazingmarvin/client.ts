@@ -135,6 +135,7 @@ export async function makeAmazingMarvinRequest(
 		),
 	});
 	if (!response.ok) {
+		await response.body?.cancel().catch(() => undefined);
 		const retry = response.headers.get('Retry-After')?.trim();
 		const delay =
 			retry && /^\d+$/.test(retry)

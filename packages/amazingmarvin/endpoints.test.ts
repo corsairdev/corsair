@@ -321,6 +321,22 @@ describe('responses', () => {
 		]);
 	});
 
+	it('rejects non-JSON custom document and setter values before fetch', async () => {
+		reply(200, {});
+		await expect(
+			endpointFor('documents.create')(ctx(), {
+				document: { db: 'Tasks', custom: { amounts: [NaN] } },
+			}),
+		).rejects.toThrow('Invalid input');
+		await expect(
+			endpointFor('documents.update')(ctx(), {
+				itemId: 'test-doc',
+				setters: [{ key: 'field', val: [Infinity] }],
+			}),
+		).rejects.toThrow('Invalid input');
+		expect(calls).toHaveLength(0);
+	});
+
 	it('acknowledges an accepted creation with malformed JSON without inventing an ID', async () => {
 		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			new Response('{"id":', {
@@ -393,6 +409,9 @@ describe('errors', () => {
 		}).catch((error: unknown) => error);
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error).toMatchObject({ status: 404 });
+		expect((error as ApiError).message).not.toMatch(
+			/Private task name|customer-id|requested-id/,
+		);
 		expect(JSON.stringify(error)).not.toMatch(
 			/Private task name|customer-id|requested-id/,
 		);

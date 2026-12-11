@@ -192,6 +192,9 @@ function schemaFromOpenApi(
 		// `unknown` is necessary because the spec leaves this JSON value untyped.
 		return z.unknown();
 	}
+	if (strict && value['x-corsair-json'] === true) {
+		return withDescription(z.json(), value);
+	}
 
 	const reference = value.$ref;
 	if (typeof reference === 'string') {
@@ -400,10 +403,15 @@ function schemaFromOpenApi(
 			}
 			// Unknown keys are kept (see SchemaMode), except in a request object the
 			// spec closes with `additionalProperties: false`.
-			let objectSchema =
+			let objectSchema: z.ZodObject =
 				strict && value.additionalProperties === false
 					? z.object(shape).strict()
 					: z.object(shape).passthrough();
+			if (strict && isRecord(value.additionalProperties)) {
+				objectSchema = objectSchema.catchall(
+					schemaFromOpenApi(value.additionalProperties, mode, cache),
+				);
+			}
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
 			// of those fields must be set.
 			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];
