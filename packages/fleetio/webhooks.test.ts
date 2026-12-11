@@ -118,3 +118,28 @@ it('excludes contact email and credentials from the verified event output', asyn
 		/operator@example\.com|mock-protected-key/,
 	);
 });
+
+it('scrubs embedded addresses and point coordinates in webhook strings', async () => {
+	const body = {
+		...event,
+		event: 'location_entry_created',
+		payload: {
+			vehicle_id: 42,
+			location: 'POINT (-84.468697 33.739286)',
+			note: 'Contact operator@example.com',
+		},
+	};
+	const result = await fleetioWebhooks.events.received.handler(
+		{} as FleetioContext,
+		{ payload: body, headers: {}, hubVerified: true },
+	);
+	expect(result).toMatchObject({
+		data: {
+			payload: {
+				vehicle_id: 42,
+				location: '[REDACTED]',
+				note: 'Contact [REDACTED]',
+			},
+		},
+	});
+});

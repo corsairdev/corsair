@@ -2335,7 +2335,7 @@ export const fleetioEndpointMeta = {
 			'Returns a list of Line Items for a given Work Order. Pass next_cursor as start_cursor to continue paging.',
 	},
 	'workOrderLineItems.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update a Work Order Line Item. To delete one of its sub line items, send it in `work_order_sub_line_items_attributes` with its `id`, its `item_type` (`Part` or `Contact`), and `_destroy` set to `true`.',
 	},

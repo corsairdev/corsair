@@ -6,6 +6,7 @@ const FINANCIAL_ID =
 	/^(?:(?:employee|employer|federal|national|bank|primary|secondary)*)(?:ssn|socialsecurity(?:number)?|(?:federal)?(?:employer)?identificationnumber|(?:bank)?(?:account|routing|routingtransit)(?:number|no)|aba(?:number)?|iban|(?:ein|tin|taxid)(?:number)?|passport(?:id|number)?|nationalid(?:number)?|driverslicense(?:number)?|accountnumberunmasked|driverlicensenumber|lat|lon|lng|latitude|longitude|polygoncoordinatesraw)$/i;
 const CONTACT_FIELD =
 	/(?:email|phone|pager|addressline|streetaddress|postaladdress|latitude|longitude)/i;
+const EMAIL_VALUE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
 const CONTACT_VALUE =
 	/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|(?<![\d-])(?:\+1[ .-]?)?(?:\(\d{3}\)[ .-]?|\d{3}[ .-]?)\d{3}[ .-]?\d{4}(?![\d-])|\b\d{3}-\d{2}-\d{4}\b/gi;
 const SIGNED_LINK =
@@ -35,9 +36,16 @@ export function maskOutput(
 	if (Array.isArray(value))
 		return value.map((item) => maskOutput(item, webhook, list));
 	if (value === null || typeof value !== 'object') {
-		return typeof value === 'string'
-			? value.replace(SIGNED_LINK, REDACTED)
-			: value;
+		if (typeof value !== 'string') return value;
+		const sanitized = value.replace(SIGNED_LINK, REDACTED);
+		return webhook
+			? sanitized
+					.replace(EMAIL_VALUE, REDACTED)
+					.replace(
+						/\bPOINT\s*\(\s*-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s*\)/gi,
+						REDACTED,
+					)
+			: sanitized;
 	}
 	return Object.fromEntries(
 		Object.entries(value)

@@ -211,3 +211,21 @@ describe('Fleetio API 2025-05-05', () => {
 		}
 	});
 });
+
+it('preserves template-defined fields on custom object writes', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	const api = client().fleetio.api;
+	const custom_object = { custom_fields: { note: 'Checked', quantity: 3 } };
+	await api.customObjects.create({ key: 'example-template', custom_object });
+	await api.customObjects.update({ id: '42', custom_object });
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+		key: 'example-template',
+		custom_object,
+	});
+	expect(JSON.parse(String(fetch.mock.calls[1]?.[1]?.body))).toEqual({
+		custom_object,
+	});
+});
