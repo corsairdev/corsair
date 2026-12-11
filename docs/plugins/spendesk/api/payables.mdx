@@ -310,51 +310,47 @@ await corsair.spendesk.api.payables.search({});
   operator: = | !=,
   value: (invoicePurchase | creditNote | mileageAllowance | perDiemAllowance | singleCardPurchase | physicalCardPurchase | multiUseCardPurchase | subscription | cardRefund | expenseClaim)[] | any | null
 } | {
-  field: description | documentaryEvidenceNumber
-}& (
-  {
-    operator: = | !=,
-    value: string | null
-  } | {
-    operator: contains | notContains | startsWith | endsWith,
-    value: string
+  field: description | documentaryEvidenceNumber,
+  operator: = | !=,
+  value: string | null
+} | {
+  field: description | documentaryEvidenceNumber,
+  operator: contains | notContains | startsWith | endsWith,
+  value: string
+} | {
+  field: grossAmount | netAmount | vatAmount,
+  operator: = | != | < |> | <= |>=,
+  value: number
+} | {
+  field: grossAmount | netAmount | vatAmount,
+  operator: between | notBetween,
+  value: {
+    from: number,
+    to: number
   }
-) | {
-  field: grossAmount | netAmount | vatAmount
-}& (
-  {
-    operator: = | != | < |> | <= |>=,
-    value: number
-  } | {
-    operator: between | notBetween,
-    value: {
-      from: number,
-      to: number
-    }
+} | {
+  field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+  operator: =,
+  value: string | today | yesterday | thisMonth | lastMonth | null
+} | {
+  field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+  operator: before | after,
+  value: string | today | yesterday | thisMonth | lastMonth
+} | {
+  field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+  operator: between,
+  value: {
+    from: string | today | yesterday | thisMonth | lastMonth,
+    to: string | today | yesterday | thisMonth | lastMonth
   }
-) | {
-  field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate
-}& (
-  {
-    operator: =,
-    value: string | today | yesterday | thisMonth | lastMonth | null
-  } | {
-    operator: before | after,
-    value: string | today | yesterday | thisMonth | lastMonth
-  } | {
-    operator: between,
-    value: {
-      from: string | today | yesterday | thisMonth | lastMonth,
-      to: string | today | yesterday | thisMonth | lastMonth
-    }
-  } | {
-    operator: inLast,
-    value: {
-      amount: number,
-      timeUnit: days | months | years
-    }
+} | {
+  field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+  operator: inLast,
+  value: {
+    amount: number,
+    timeUnit: days | months | years
   }
-) | {
+} | {
   field: withBookkeepingStartDate,
   operator: =,
   value: boolean
@@ -393,57 +389,53 @@ await corsair.spendesk.api.payables.search({});
       operator: = | !=,
       value: (invoicePurchase | creditNote | mileageAllowance | perDiemAllowance | singleCardPurchase | physicalCardPurchase | multiUseCardPurchase | subscription | cardRefund | expenseClaim)[] | any | null
     } | {
-      field: description | documentaryEvidenceNumber
-    }& (
-      {
-        operator: = | !=,
-        value: string | null
-      } | {
-        operator: contains | notContains | startsWith | endsWith,
-        value: string
+      field: description | documentaryEvidenceNumber,
+      operator: = | !=,
+      value: string | null
+    } | {
+      field: description | documentaryEvidenceNumber,
+      operator: contains | notContains | startsWith | endsWith,
+      value: string
+    } | {
+      field: grossAmount | netAmount | vatAmount,
+      operator: = | != | < |> | <= |>=,
+      value: number
+    } | {
+      field: grossAmount | netAmount | vatAmount,
+      operator: between | notBetween,
+      value: {
+        from: number,
+        to: number
       }
-    ) | {
-      field: grossAmount | netAmount | vatAmount
-    }& (
-      {
-        operator: = | != | < |> | <= |>=,
-        value: number
-      } | {
-        operator: between | notBetween,
-        value: {
-          from: number,
-          to: number
-        }
+    } | {
+      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+      operator: =,
+      value: string | today | yesterday | thisMonth | lastMonth | null
+    } | {
+      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+      operator: before | after,
+      value: string | today | yesterday | thisMonth | lastMonth
+    } | {
+      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+      operator: between,
+      value: {
+        from: string | today | yesterday | thisMonth | lastMonth,
+        to: string | today | yesterday | thisMonth | lastMonth
       }
-    ) | {
-      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate
-    }& (
-      {
-        operator: =,
-        value: string | today | yesterday | thisMonth | lastMonth | null
-      } | {
-        operator: before | after,
-        value: string | today | yesterday | thisMonth | lastMonth
-      } | {
-        operator: between,
-        value: {
-          from: string | today | yesterday | thisMonth | lastMonth,
-          to: string | today | yesterday | thisMonth | lastMonth
-        }
-      } | {
-        operator: inLast,
-        value: {
-          amount: number,
-          timeUnit: days | months | years
-        }
+    } | {
+      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+      operator: inLast,
+      value: {
+        amount: number,
+        timeUnit: days | months | years
       }
-    ) | {
+    } | {
       field: withBookkeepingStartDate,
       operator: =,
       value: boolean
     } | {
       operator: and | or,
-      subfilters: (recursive)[] | (
+      subfilters: (
         {
           field: id,
           operator: = | !=,
@@ -476,51 +468,206 @@ await corsair.spendesk.api.payables.search({});
           operator: = | !=,
           value: (invoicePurchase | creditNote | mileageAllowance | perDiemAllowance | singleCardPurchase | physicalCardPurchase | multiUseCardPurchase | subscription | cardRefund | expenseClaim)[] | any | null
         } | {
-          field: description | documentaryEvidenceNumber
-        }& (
-          {
-            operator: = | !=,
-            value: string | null
-          } | {
-            operator: contains | notContains | startsWith | endsWith,
-            value: string
+          field: description | documentaryEvidenceNumber,
+          operator: = | !=,
+          value: string | null
+        } | {
+          field: description | documentaryEvidenceNumber,
+          operator: contains | notContains | startsWith | endsWith,
+          value: string
+        } | {
+          field: grossAmount | netAmount | vatAmount,
+          operator: = | != | < |> | <= |>=,
+          value: number
+        } | {
+          field: grossAmount | netAmount | vatAmount,
+          operator: between | notBetween,
+          value: {
+            from: number,
+            to: number
           }
-        ) | {
-          field: grossAmount | netAmount | vatAmount
-        }& (
-          {
-            operator: = | != | < |> | <= |>=,
-            value: number
-          } | {
-            operator: between | notBetween,
-            value: {
-              from: number,
-              to: number
-            }
+        } | {
+          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+          operator: =,
+          value: string | today | yesterday | thisMonth | lastMonth | null
+        } | {
+          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+          operator: before | after,
+          value: string | today | yesterday | thisMonth | lastMonth
+        } | {
+          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+          operator: between,
+          value: {
+            from: string | today | yesterday | thisMonth | lastMonth,
+            to: string | today | yesterday | thisMonth | lastMonth
           }
-        ) | {
-          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate
-        }& (
-          {
-            operator: =,
-            value: string | today | yesterday | thisMonth | lastMonth | null
-          } | {
-            operator: before | after,
-            value: string | today | yesterday | thisMonth | lastMonth
-          } | {
-            operator: between,
-            value: {
-              from: string | today | yesterday | thisMonth | lastMonth,
-              to: string | today | yesterday | thisMonth | lastMonth
-            }
-          } | {
-            operator: inLast,
-            value: {
-              amount: number,
-              timeUnit: days | months | years
-            }
+        } | {
+          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+          operator: inLast,
+          value: {
+            amount: number,
+            timeUnit: days | months | years
           }
-        ) | {
+        } | {
+          field: withBookkeepingStartDate,
+          operator: =,
+          value: boolean
+        } | {
+          operator: and | or,
+          subfilters: (recursive)[] | (
+            {
+              field: id,
+              operator: = | !=,
+              value: string[] | any | null
+            } | {
+              field: supplier | requestor | accountPayable | costCenter | paymentId | requestId,
+              operator: = | !=,
+              value: string[] | any | null
+            } | {
+              field: customField,
+              operator: = | !=,
+              value: {
+                key: string,
+                value: string[] | any | null
+              }
+            } | {
+              field: documentaryEvidenceStatus,
+              operator: = | !=,
+              value: (provided | providedAndDpr | missing | cannotBeProvided | declaredAsInvalid | hasDprError | hasDpr)[] | any | null
+            } | {
+              field: paymentStatus,
+              operator: = | !=,
+              value: (toPay | paid)[] | any | null
+            } | {
+              field: bookkeepingStatus,
+              operator: = | !=,
+              value: (toPrepare | toExport | exported)[] | any | null
+            } | {
+              field: payableType,
+              operator: = | !=,
+              value: (invoicePurchase | creditNote | mileageAllowance | perDiemAllowance | singleCardPurchase | physicalCardPurchase | multiUseCardPurchase | subscription | cardRefund | expenseClaim)[] | any | null
+            } | {
+              field: description | documentaryEvidenceNumber,
+              operator: = | !=,
+              value: string | null
+            } | {
+              field: description | documentaryEvidenceNumber,
+              operator: contains | notContains | startsWith | endsWith,
+              value: string
+            } | {
+              field: grossAmount | netAmount | vatAmount,
+              operator: = | != | < |> | <= |>=,
+              value: number
+            } | {
+              field: grossAmount | netAmount | vatAmount,
+              operator: between | notBetween,
+              value: {
+                from: number,
+                to: number
+              }
+            } | {
+              field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+              operator: =,
+              value: string | today | yesterday | thisMonth | lastMonth | null
+            } | {
+              field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+              operator: before | after,
+              value: string | today | yesterday | thisMonth | lastMonth
+            } | {
+              field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+              operator: between,
+              value: {
+                from: string | today | yesterday | thisMonth | lastMonth,
+                to: string | today | yesterday | thisMonth | lastMonth
+              }
+            } | {
+              field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+              operator: inLast,
+              value: {
+                amount: number,
+                timeUnit: days | months | years
+              }
+            } | {
+              field: withBookkeepingStartDate,
+              operator: =,
+              value: boolean
+            }
+          )[]
+        }
+      )[] | (
+        {
+          field: id,
+          operator: = | !=,
+          value: string[] | any | null
+        } | {
+          field: supplier | requestor | accountPayable | costCenter | paymentId | requestId,
+          operator: = | !=,
+          value: string[] | any | null
+        } | {
+          field: customField,
+          operator: = | !=,
+          value: {
+            key: string,
+            value: string[] | any | null
+          }
+        } | {
+          field: documentaryEvidenceStatus,
+          operator: = | !=,
+          value: (provided | providedAndDpr | missing | cannotBeProvided | declaredAsInvalid | hasDprError | hasDpr)[] | any | null
+        } | {
+          field: paymentStatus,
+          operator: = | !=,
+          value: (toPay | paid)[] | any | null
+        } | {
+          field: bookkeepingStatus,
+          operator: = | !=,
+          value: (toPrepare | toExport | exported)[] | any | null
+        } | {
+          field: payableType,
+          operator: = | !=,
+          value: (invoicePurchase | creditNote | mileageAllowance | perDiemAllowance | singleCardPurchase | physicalCardPurchase | multiUseCardPurchase | subscription | cardRefund | expenseClaim)[] | any | null
+        } | {
+          field: description | documentaryEvidenceNumber,
+          operator: = | !=,
+          value: string | null
+        } | {
+          field: description | documentaryEvidenceNumber,
+          operator: contains | notContains | startsWith | endsWith,
+          value: string
+        } | {
+          field: grossAmount | netAmount | vatAmount,
+          operator: = | != | < |> | <= |>=,
+          value: number
+        } | {
+          field: grossAmount | netAmount | vatAmount,
+          operator: between | notBetween,
+          value: {
+            from: number,
+            to: number
+          }
+        } | {
+          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+          operator: =,
+          value: string | today | yesterday | thisMonth | lastMonth | null
+        } | {
+          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+          operator: before | after,
+          value: string | today | yesterday | thisMonth | lastMonth
+        } | {
+          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+          operator: between,
+          value: {
+            from: string | today | yesterday | thisMonth | lastMonth,
+            to: string | today | yesterday | thisMonth | lastMonth
+          }
+        } | {
+          field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+          operator: inLast,
+          value: {
+            amount: number,
+            timeUnit: days | months | years
+          }
+        } | {
           field: withBookkeepingStartDate,
           operator: =,
           value: boolean
@@ -560,51 +707,47 @@ await corsair.spendesk.api.payables.search({});
       operator: = | !=,
       value: (invoicePurchase | creditNote | mileageAllowance | perDiemAllowance | singleCardPurchase | physicalCardPurchase | multiUseCardPurchase | subscription | cardRefund | expenseClaim)[] | any | null
     } | {
-      field: description | documentaryEvidenceNumber
-    }& (
-      {
-        operator: = | !=,
-        value: string | null
-      } | {
-        operator: contains | notContains | startsWith | endsWith,
-        value: string
+      field: description | documentaryEvidenceNumber,
+      operator: = | !=,
+      value: string | null
+    } | {
+      field: description | documentaryEvidenceNumber,
+      operator: contains | notContains | startsWith | endsWith,
+      value: string
+    } | {
+      field: grossAmount | netAmount | vatAmount,
+      operator: = | != | < |> | <= |>=,
+      value: number
+    } | {
+      field: grossAmount | netAmount | vatAmount,
+      operator: between | notBetween,
+      value: {
+        from: number,
+        to: number
       }
-    ) | {
-      field: grossAmount | netAmount | vatAmount
-    }& (
-      {
-        operator: = | != | < |> | <= |>=,
-        value: number
-      } | {
-        operator: between | notBetween,
-        value: {
-          from: number,
-          to: number
-        }
+    } | {
+      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+      operator: =,
+      value: string | today | yesterday | thisMonth | lastMonth | null
+    } | {
+      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+      operator: before | after,
+      value: string | today | yesterday | thisMonth | lastMonth
+    } | {
+      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+      operator: between,
+      value: {
+        from: string | today | yesterday | thisMonth | lastMonth,
+        to: string | today | yesterday | thisMonth | lastMonth
       }
-    ) | {
-      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate
-    }& (
-      {
-        operator: =,
-        value: string | today | yesterday | thisMonth | lastMonth | null
-      } | {
-        operator: before | after,
-        value: string | today | yesterday | thisMonth | lastMonth
-      } | {
-        operator: between,
-        value: {
-          from: string | today | yesterday | thisMonth | lastMonth,
-          to: string | today | yesterday | thisMonth | lastMonth
-        }
-      } | {
-        operator: inLast,
-        value: {
-          amount: number,
-          timeUnit: days | months | years
-        }
+    } | {
+      field: payableDate | firstCreatedAt | firstExportedAt | lastUpdatedAt | dueDate | accountingDate,
+      operator: inLast,
+      value: {
+        amount: number,
+        timeUnit: days | months | years
       }
-    ) | {
+    } | {
       field: withBookkeepingStartDate,
       operator: =,
       value: boolean

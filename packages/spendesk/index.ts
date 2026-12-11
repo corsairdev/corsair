@@ -33,6 +33,8 @@ import {
 
 export type SpendeskPluginOptions = {
 	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	/** Extra scopes approved for the partner app by Spendesk. */
+	experimentalScopes?: readonly string[];
 	/** Spendesk Public API client ID and secret joined with a colon. */
 	key?: string;
 	/** The environment that issued the API credentials or partner OAuth app. */
@@ -65,7 +67,7 @@ export type SpendeskContext = CorsairPluginContext<
 	SpendeskPluginOptions,
 	undefined,
 	typeof spendeskAuthConfig
->;
+> & { _spendeskEnvironment?: SpendeskEnvironment };
 
 export type SpendeskKeyBuilderContext = KeyBuilderContext<
 	SpendeskPluginOptions,
@@ -153,6 +155,7 @@ export function spendesk<const T extends SpendeskPluginOptions>(
 				'user:read',
 				'wallet-load:read',
 				'wallet-summary:read',
+				...(options.experimentalScopes ?? []),
 			],
 		},
 		errorHandlers: (() => {
@@ -204,6 +207,7 @@ export function spendesk<const T extends SpendeskPluginOptions>(
 				storedEnvironment || (defaultTenant ? options.environment : undefined),
 			);
 			Object.assign(ctx, {
+				_spendeskEnvironment: environment,
 				_refreshAuth: () => tokens(tenant, environment, credential, true),
 			});
 			return tokens(tenant, environment, credential);

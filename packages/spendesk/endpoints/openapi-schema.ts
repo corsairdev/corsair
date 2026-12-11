@@ -259,6 +259,35 @@ function schemaFromOpenApi(
 	}
 
 	if (Array.isArray(value.allOf)) {
+		// Distribute an object union before strict validation. An intersection of
+		// two strict partial objects would reject the fields owned by its peer.
+		const members = value.allOf;
+		const choices = members
+			.map(resolve)
+			.find(
+				(part) =>
+					isRecord(part) &&
+					(Array.isArray(part.oneOf) || Array.isArray(part.anyOf)),
+			);
+		if (isRecord(choices)) {
+			const alternatives = choices.oneOf ?? choices.anyOf;
+			if (Array.isArray(alternatives)) {
+				const variants = alternatives.map((alternative) =>
+					schemaFromOpenApi(
+						{
+							...value,
+							allOf: members.map((part) =>
+								resolve(part) === choices ? alternative : part,
+							),
+						},
+						mode,
+						cache,
+					),
+				);
+				const union = z.union(variants);
+				return withDescription(nullable ? union.nullable() : union, value);
+			}
+		}
 		const merged = mergeAllOf(value.allOf, mode);
 		const schema = merged
 			? schemaFromOpenApi(

@@ -105,16 +105,9 @@ export async function makeSpendeskRequest(
 ): Promise<{ status: number; body: unknown }> {
 	if (!ctx.key)
 		throw new AuthMissingError('spendesk', ctx.options.authType ?? 'api_key');
-	const oauth = ctx.options.authType === 'oauth_2';
 	const defaultTenant = (ctx.tenantId ?? 'default') === 'default';
-	const storedEnvironment = oauth
-		? undefined
-		: await tryGetStoredKey(() => ctx.keys?.get_environment?.());
 	const base = spendeskHost(
-		spendeskEnvironment(
-			storedEnvironment ||
-				(oauth || defaultTenant ? ctx.options.environment : undefined),
-		),
+		ctx._spendeskEnvironment || spendeskEnvironment(ctx.options.environment),
 	);
 	const url = requestUrl(base, options);
 	const scoped =

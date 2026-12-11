@@ -5168,7 +5168,6 @@ type SpendeskDocumentedOutputs = {
 	};
 	'webhookInstances.create': {
 		ids?: Array<string> | null;
-		secret?: string | null;
 	};
 	'webhookInstances.delete': {
 		/** Spendesk accepted the call; it answered with no body. */
@@ -5203,8 +5202,6 @@ type SpendeskDocumentedOutputs = {
 			/** Last update date. */
 			updatedAt?: string | null;
 		} | null;
-		/** Generated signing secret. Only returned when no secret was sent. */
-		secret?: string | null;
 	};
 	'webhookSubscriptions.delete': {
 		/** Spendesk accepted the call; it answered with no body. */
