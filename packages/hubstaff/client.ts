@@ -271,7 +271,8 @@ export function parseWebhookSecrets(value: string | null | undefined) {
 
 export async function storedKey(get: () => Promise<string | null | undefined>) {
 	try {
-		return await get();
+		const value = await get();
+		return value?.trim() ? value : undefined;
 	} catch (error) {
 		if (
 			error instanceof Error &&
