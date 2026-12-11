@@ -55,7 +55,7 @@ export type NinjaOneOpenApiSchema = z.infer<typeof OpenApiSchemaDocument>;
 type NinjaOneManifest = z.infer<typeof NinjaOneManifestSchema>;
 
 export const ninjaoneManifest =
-	// `unknown` is necessary because a JSON import's inferred type is too wide to assign directly; schema.test.ts parses the file with NinjaOneManifestSchema.
+	// `unknown` is necessary because a JSON import's inferred type is too wide to assign directly; endpoints.test.ts parses the file with NinjaOneManifestSchema.
 	ninjaoneManifestJson as unknown as NinjaOneManifest;
 
 export const ninjaoneOperations: readonly NinjaOneOperationDefinition[] =

@@ -115,6 +115,7 @@ async function connect(
 }
 
 export function createNinjaOneConnectionResolver() {
+	const resolved = new WeakMap<Promise<Connection>, Connection>();
 	const cache = new Map<
 		string,
 		{
@@ -126,9 +127,7 @@ export function createNinjaOneConnectionResolver() {
 	>();
 	return {
 		async resolve(tenant: string, options: NinjaOneCredentials, keys?: Keys) {
-			const direct =
-				tenant === 'default' &&
-				(options.clientId || options.clientSecret || options.region);
+			const direct = tenant === 'default' && !keys;
 			const [region, clientId, clientSecret] = direct
 				? [options.region, options.clientId, options.clientSecret]
 				: await Promise.all([
@@ -136,7 +135,9 @@ export function createNinjaOneConnectionResolver() {
 						stored(keys?.get_client_id),
 						stored(keys?.get_client_secret),
 					]);
-			const parsedRegion = regionSchema.safeParse(region ?? 'us');
+			const parsedRegion = regionSchema.safeParse(
+				region ?? (tenant === 'default' ? options.region : undefined) ?? 'us',
+			);
 			if (!parsedRegion.success)
 				throw new AuthMissingError(
 					'ninjaone',
@@ -176,6 +177,7 @@ export function createNinjaOneConnectionResolver() {
 			}
 			try {
 				const found = await pending;
+				resolved.set(pending, found);
 				return JSON.stringify({
 					token: found.token,
 					origin: found.origin,
@@ -187,8 +189,7 @@ export function createNinjaOneConnectionResolver() {
 		},
 		async invalidate(tenant: string, rejected: string) {
 			const entry = cache.get(tenant);
-			const value = await entry?.pending.catch(() => undefined);
-			if (cache.get(tenant) === entry && value?.token === rejected)
+			if (entry && resolved.get(entry.pending)?.token === rejected)
 				cache.delete(tenant);
 		},
 	};

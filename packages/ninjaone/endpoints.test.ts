@@ -1,9 +1,12 @@
 import { createCorsair } from 'corsair/core';
+import { createNinjaOneConnectionResolver } from './auth';
 import { ninjaoneApiError } from './client';
 import { createNinjaOneOperation, NINJAONE_OPERATION_IDS } from './endpoints';
+import { NinjaOneManifestSchema } from './endpoints/manifest';
 import type { NinjaOneOperationId } from './endpoints/operation-types';
 import type { NinjaOneContext } from './index';
 import { ninjaone } from './index';
+import manifest from './ninjaone-manifest.json';
 import contracts from './reference-fixtures.json';
 
 const key = 'mock-ninjaone-token';
@@ -132,4 +135,93 @@ it('acknowledges an empty successful inventory read', async () => {
 		ok: true,
 		status: 200,
 	});
+});
+
+it('applies a regional option to stored credentials and uses the account secrets', async () => {
+	const scoped = {
+		get_client_id: jest.fn().mockResolvedValue('selected-id'),
+		get_client_secret: jest.fn().mockResolvedValue('selected-secret'),
+	};
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ access_token: key, expires_in: 3600 }),
+		);
+	await createNinjaOneConnectionResolver().resolve(
+		'default',
+		{ region: 'eu' },
+		scoped,
+	);
+	expect(String(fetcher.mock.calls[0]?.[0])).toBe(host + '/oauth/token');
+	expect(
+		new URLSearchParams(String(fetcher.mock.calls[0]?.[1]?.body)).get(
+			'client_id',
+		),
+	).toBe('selected-id');
+});
+
+it('does not wait for a replacement exchange when invalidating an old key', async () => {
+	const resolve = createNinjaOneConnectionResolver();
+	const credentials = { clientId: 'one', clientSecret: 'test' };
+	let respond: (value: Response) => void = () => {};
+	const pending = new Promise<Response>((finish) => {
+		respond = finish;
+	});
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ access_token: key, expires_in: 3600 }),
+		)
+		.mockReturnValueOnce(pending);
+	await resolve.resolve('default', credentials);
+	const next = resolve.resolve('default', { ...credentials, clientId: 'two' });
+	await resolve.invalidate('default', key);
+	respond(Response.json({ access_token: 'new-token', expires_in: 3600 }));
+	expect(JSON.parse(await next).token).toBe('new-token');
+}, 1000);
+
+it('requests and preserves the documented BitLocker encryption status', async () => {
+	const response = [
+		{
+			name: 'System',
+			bitLockerStatus: {
+				conversionStatus: 'FULLY_ENCRYPTED',
+				protectionStatus: 'PROTECTED',
+			},
+		},
+	];
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(response));
+	expect(
+		await createNinjaOneOperation('inventory.listVolumes')(ctx, {
+			id: 1,
+			include: 'bl',
+		}),
+	).toEqual(response);
+	expect(String(fetcher.mock.calls[0]?.[0])).toBe(
+		host + '/v2/device/1/volumes?include=bl',
+	);
+});
+
+it('rejects invalid activity page sizes and redacts short device names', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ message: 'Device display name HR is invalid.' },
+				{ status: 400 },
+			),
+		);
+	await expect(
+		createNinjaOneOperation('devices.rename')(ctx, {
+			id: 1,
+			displayName: 'HR',
+		}),
+	).rejects.toThrow('Device display name [REDACTED] is invalid.');
+	await expect(
+		createNinjaOneOperation('activities.list')(ctx, { pageSize: 1001 }),
+	).rejects.toThrow('Invalid input');
+	expect(fetcher).toHaveBeenCalledTimes(1);
+	expect(NinjaOneManifestSchema.parse(manifest).operations).toHaveLength(21);
 });

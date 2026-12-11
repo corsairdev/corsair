@@ -13,7 +13,7 @@ export type NinjaOneRequest = {
 const contact =
 	/(?<![\w.%+-])[\w.%+-]{1,64}@[\w.-]{1,253}\.[a-z]{2,63}|\+\d[\d ().-]{5,18}\d|(?<!\w)\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\w)/gi;
 const vendor =
-	/(?<![\w.@-])(?:support@ninjaone[.]com|(?:[\w-]+[.])*ninjaone[.]com)(?![\w.-])/gi;
+	/(?<![\w.@-])(?:support@ninjaone[.]com|(?:www[.]|app[.])?ninjaone[.]com)(?![\w-]|[.][\w-])/gi;
 
 function escapePattern(value: string): string {
 	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -34,7 +34,7 @@ function requestValues(input: NinjaOneRequest): string[] {
 			if (
 				!/^(type|sort|order|action)$/.test(field) &&
 				typeof value === 'string' &&
-				value.length >= 3
+				/[\p{L}\p{N}]/u.test(value)
 			)
 				values.push(value);
 		}
@@ -57,7 +57,7 @@ function scrub(value: string, sensitive: readonly string[]): string {
 	for (const item of new Set(sensitive)) {
 		// Empty or punctuation-only input can never enter the matching loop.
 		if (!/[\p{L}\p{N}]/u.test(item)) continue;
-		const encoded = encodeURIComponent(item);
+		const encoded = encodeURIComponent(item.toWellFormed());
 		for (const spelling of new Set([
 			item,
 			encoded,

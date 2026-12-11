@@ -1,7 +1,7 @@
 // Generated from NinjaOne's OpenAPI spec (https://app.ninjaone.com/apidocs/NinjaRMM-API-v2.json,
 // fetched 2026-12-11); ninjaone-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
-// make every declared field optional and nullable. The runtime projects the reviewed response fields from the manifest.
+// make every declared field optional and nullable. The runtime projects reviewed response fields.
 
 export type NinjaOneJsonValue =
 	| null
@@ -121,6 +121,8 @@ export type NinjaOneOperationInputs = {
 	'inventory.listVolumes': {
 		/** Device identifier */
 		id: number;
+		/** Include BitLocker status for supported volumes. */
+		include?: 'bl';
 	};
 	'locations.create': {
 		id: number;
@@ -436,7 +438,19 @@ type NinjaOneProviderOutputs = {
 		capacity?: number | null;
 		/** Free Space (bytes) */
 		freeSpace?: number | null;
-		bitLockerStatus?: Record<string, NinjaOneJsonValue> | null;
+		/** BitLocker Status */
+		bitLockerStatus?: {
+			/** Volume encryption or decryption status. */
+			conversionStatus?: string | null;
+			/** Indicated the encryption algorithm and key size used on the volume */
+			encryptionMethod?: string | null;
+			/** indicates whether the volume and its encryption key (if any) are secured. */
+			protectionStatus?: string | null;
+			/** Indicates whether the contents of the volume are accessible from Windows */
+			lockStatus?: string | null;
+			/** Is initialized for protection */
+			initializedForProtection?: boolean | null;
+		} | null;
 	}>;
 	'locations.create': {
 		/** Location name */

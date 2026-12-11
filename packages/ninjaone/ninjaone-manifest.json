@@ -2779,6 +2779,12 @@
             "minimum": 1,
             "description": "Device identifier",
             "x-corsair-in": "path"
+          },
+          "include": {
+            "type": "string",
+            "enum": ["bl"],
+            "description": "Include BitLocker status for supported volumes.",
+            "x-corsair-in": "query"
           }
         },
         "required": ["id"]
@@ -2826,7 +2832,51 @@
             },
             "bitLockerStatus": {
               "type": "object",
-              "properties": {}
+              "properties": {
+                "conversionStatus": {
+                  "type": "string",
+                  "description": "Volume encryption or decryption status.",
+                  "enum": [
+                    "FULLY_DECRYPTED",
+                    "FULLY_ENCRYPTED",
+                    "ENCRYPTION_IN_PROGRESS",
+                    "DECRYPTION_IN_PROGRESS",
+                    "ENCRYPTION_PAUSED",
+                    "DECRYPTION_PAUSED",
+                    "UNKNOWN"
+                  ]
+                },
+                "encryptionMethod": {
+                  "type": "string",
+                  "description": "Indicated the encryption algorithm and key size used on the volume",
+                  "enum": [
+                    "NONE",
+                    "AES_128_WITH_DIFFUSER",
+                    "AES_256_WITH_DIFFUSER",
+                    "AES_128",
+                    "AES_256",
+                    "HARDWARE_ENCRYPTION",
+                    "XTS_AES_128",
+                    "XTS_AES_256",
+                    "UNKNOWN"
+                  ]
+                },
+                "protectionStatus": {
+                  "type": "string",
+                  "description": "indicates whether the volume and its encryption key (if any) are secured.",
+                  "enum": ["UNPROTECTED", "PROTECTED", "UNKNOWN", "PENDING"]
+                },
+                "lockStatus": {
+                  "type": "string",
+                  "description": "Indicates whether the contents of the volume are accessible from Windows",
+                  "enum": ["UNKNOWN", "UNLOCKED", "LOCKED"]
+                },
+                "initializedForProtection": {
+                  "type": "boolean",
+                  "description": "Is initialized for protection"
+                }
+              },
+              "description": "BitLocker Status"
             }
           },
           "required": []
