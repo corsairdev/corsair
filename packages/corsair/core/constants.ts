@@ -336,6 +336,7 @@ export const BaseProviders = [
 	'dovetail',
 	'draftable',
 	'dreamstudio',
+	'dribbble',
 	'dripcel',
 	'dropbox',
 	'dropboxsign',
@@ -1544,6 +1545,7 @@ export const ProviderDisplayNames = {
 	dovetail: 'Dovetail',
 	draftable: 'Draftable',
 	dreamstudio: 'DreamStudio',
+	dribbble: 'Dribbble',
 	dripcel: 'Dripcel',
 	dropbox: 'Dropbox',
 	dropboxsign: 'Dropbox Sign',
@@ -2759,6 +2761,7 @@ export type AllProviders =
 	| 'dovetail'
 	| 'draftable'
 	| 'dreamstudio'
+	| 'dribbble'
 	| 'dripcel'
 	| 'dropbox'
 	| 'dropboxsign'
