@@ -336,3 +336,75 @@ it('routes two stored JobAdder webhook IDs and verifies each authorization value
 		db.cleanup();
 	}
 });
+
+it('passes attachment conversion MIME types as the vendor Accept header', async () => {
+	const corsair = corsairWithToken();
+	const mock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(new Uint8Array([37, 80, 68, 70]), {
+			headers: { 'content-type': 'application/pdf' },
+		}),
+	);
+	await expect(
+		corsair.jobadder.api.candidates.attachments.download({
+			candidateId: 18220,
+			attach: 42,
+			accept: 'application/pdf',
+		}),
+	).resolves.toMatchObject({ contentType: 'application/pdf' });
+	expect(mock.mock.calls[0]?.[0]).toBe(
+		'https://api.jobadder.com/v2/candidates/18220/attachments/42',
+	);
+	expect(new Headers(mock.mock.calls[0]?.[1]?.headers).get('Accept')).toBe(
+		'application/pdf',
+	);
+});
+
+it('calls webhook hooks after authorization with contact fields masked', async () => {
+	const after = jest.fn();
+	const corsair = createCorsair({
+		plugins: [
+			jobadder({
+				webhookId,
+				webhookAuthorization: 'Bearer mock-hook-credential',
+				webhookHooks: { events: { candidate_status_changed: { after } } },
+			}),
+		],
+	});
+	const payload = {
+		apiVersion: 2,
+		event: 'candidate_status_changed',
+		eventId: '28288c41-f766-41fe-96f7-3dd4ae7f1c5a',
+		eventDate: '2019-05-02T01:42:24Z',
+		eventUser: {
+			userId: 42,
+			email: 'person@example.com',
+			mobile: '+12025550106',
+		},
+		candidate: {
+			candidateId: 18220,
+			email: 'candidate@example.com',
+			mobile: '+12025550107',
+		},
+	};
+	await processWebhook(
+		corsair,
+		{ 'x-jobadder-webhookid': webhookId, authorization: 'Bearer wrong' },
+		payload,
+	);
+	expect(after).not.toHaveBeenCalled();
+	await processWebhook(
+		corsair,
+		{
+			'x-jobadder-webhookid': webhookId,
+			authorization: 'Bearer mock-hook-credential',
+		},
+		payload,
+	);
+	expect(after).toHaveBeenCalledTimes(1);
+	const data = after.mock.calls[0]?.[1]?.data;
+	expect(data).toMatchObject({
+		eventUser: { userId: 42 },
+		candidate: { candidateId: 18220 },
+	});
+	expect(JSON.stringify(data)).not.toMatch(/example\.com|202555/);
+});

@@ -19,7 +19,7 @@ pnpm add @corsair-dev/jobadder
 | `applications.activitysettings.get` | `jobadder.api.applications.activitysettings.get` | `read` | Get job application activity settings with details. Job application activity settings. |
 | `applications.activitysettings.list` | `jobadder.api.applications.activitysettings.list` | `read` | Get all job application activity settings definitions. List of job application activity settings definitions. |
 | `applications.attachments.create` | `jobadder.api.applications.attachments.create` | `write` | Add a single attachment for the supplied attach. |
-| `applications.attachments.download` | `jobadder.api.applications.attachments.download` | `read` | Get a job application attachment.<br />Setting the Accept header will attempt a file conversion. |
+| `applications.attachments.download` | `jobadder.api.applications.attachments.download` | `read` | Get a job application attachment.<br />Set accept to request a file conversion. |
 | `applications.attachments.list` | `jobadder.api.applications.attachments.list` | `read` | Find attachments. List of job application attachments matching the specified criteria. Set Offset and Limit to request subsequent pages. |
 | `applications.attachments.update` | `jobadder.api.applications.attachments.update` | `write` | Update attachment details for the supplied attach. |
 | `applications.deleted.get` | `jobadder.api.applications.deleted.get` | `read` | Provides a list of job applications recently (last 14 days) deleted from JobAdder, allowing the management of referenced data for local privacy law compliance (e.g. GDPR). |
@@ -62,7 +62,7 @@ pnpm add @corsair-dev/jobadder
 | `candidates.applications.listActive` | `jobadder.api.candidates.applications.listActive` | `read` | Get active job applications. List of active job applications for the specified candidate. Set Offset and Limit to request subsequent pages. |
 | `candidates.attachmentcategory.list` | `jobadder.api.candidates.attachmentcategory.list` | `read` | Get all attachment categories. List of candidate attachment categories. |
 | `candidates.attachments.create` | `jobadder.api.candidates.attachments.create` | `write` | Add a single attachment for the supplied attach. |
-| `candidates.attachments.download` | `jobadder.api.candidates.attachments.download` | `read` | Get a candidate attachment.<br />Setting the Accept header will attempt a file conversion. |
+| `candidates.attachments.download` | `jobadder.api.candidates.attachments.download` | `read` | Get a candidate attachment.<br />Set accept to request a file conversion. |
 | `candidates.attachments.list` | `jobadder.api.candidates.attachments.list` | `read` | Find candidate attachments. List of candidate attachments matching the specified criteria. Set Offset and Limit to request subsequent pages. |
 | `candidates.attachments.listAllCandidateAttachments` | `jobadder.api.candidates.attachments.listAllCandidateAttachments` | `read` | Find attachments. List of candidate attachments matching the specified criteria. Set Offset and Limit to request subsequent pages. |
 | `candidates.attachments.update` | `jobadder.api.candidates.attachments.update` | `write` | Update attachment details for the supplied attach. |
@@ -243,7 +243,7 @@ pnpm add @corsair-dev/jobadder
 | `jobs.applications.listActive` | `jobadder.api.jobs.applications.listActive` | `read` | Get active job applications. List of active applications for the specified job. Set Offset and Limit to request subsequent pages. |
 | `jobs.attachmentcategory.list` | `jobadder.api.jobs.attachmentcategory.list` | `read` | Get all attachment categories. List of job attachment categories. |
 | `jobs.attachments.create` | `jobadder.api.jobs.attachments.create` | `write` | Add a single attachment for the supplied attach. |
-| `jobs.attachments.download` | `jobadder.api.jobs.attachments.download` | `read` | Get a job attachment.<br />Setting the Accept header will attempt a file conversion. |
+| `jobs.attachments.download` | `jobadder.api.jobs.attachments.download` | `read` | Get a job attachment.<br />Set accept to request a file conversion. |
 | `jobs.attachments.list` | `jobadder.api.jobs.attachments.list` | `read` | Find attachments. List of job attachments matching the specified criteria. Set Offset and Limit to request subsequent pages. |
 | `jobs.attachments.update` | `jobadder.api.jobs.attachments.update` | `write` | Update attachment details for the supplied attach. |
 | `jobs.create` | `jobadder.api.jobs.create` | `write` | Add a job in the connected JobAdder account. |
@@ -295,7 +295,7 @@ pnpm add @corsair-dev/jobadder
 | `placements.activitysettings.list` | `jobadder.api.placements.activitysettings.list` | `read` | Get all placement activity settings definitions. List of Placement activity settings definitions. |
 | `placements.attachmentcategory.list` | `jobadder.api.placements.attachmentcategory.list` | `read` | Get all attachment categories. List of placement attachment categories. |
 | `placements.attachments.create` | `jobadder.api.placements.attachments.create` | `destructive` | Add a single attachment for the supplied attach. |
-| `placements.attachments.download` | `jobadder.api.placements.attachments.download` | `read` | Get a placement attachment.<br />Setting the Accept header will attempt a file conversion. |
+| `placements.attachments.download` | `jobadder.api.placements.attachments.download` | `read` | Get a placement attachment.<br />Set accept to request a file conversion. |
 | `placements.attachments.list` | `jobadder.api.placements.attachments.list` | `read` | Find attachments. List of placement attachments matching the specified criteria. Set Offset and Limit to request subsequent pages. |
 | `placements.attachments.update` | `jobadder.api.placements.attachments.update` | `destructive` | Update attachment details for the supplied attach. |
 | `placements.awards.get` | `jobadder.api.placements.awards.get` | `read` | Get all awards. List of placement award definitions. |
@@ -338,7 +338,7 @@ pnpm add @corsair-dev/jobadder
 | `requisitions.submit.update` | `jobadder.api.requisitions.submit.update` | `destructive` | Submit a requisition for approval for the supplied requisitionId. |
 | `requisitions.update` | `jobadder.api.requisitions.update` | `destructive` | Update a requisition for the supplied requisitionId. |
 | `search.emailaddress.list` | `jobadder.api.search.emailaddress.list` | `read` | Find candidates, contacts or users by email address. |
-| `search.phonenumber.list` | `jobadder.api.search.phonenumber.list` | `read` | Find candidates, contacts, companies or users by phone number. Use `exact=true` to only perform exact E.164 matching. |
+| `search.phonenumber.list` | `jobadder.api.search.phonenumber.list` | `read` | Find candidates, contacts, companies or users by phone number. Use `Exact=true` to only perform exact E.164 matching. |
 | `submissions.get` | `jobadder.api.submissions.get` | `read` | Get a submission. Requested candidate submission details. |
 | `submissions.list` | `jobadder.api.submissions.list` | `read` | Find submissions. List of candidate submissions matching the specified criteria. Set Offset and Limit to request subsequent pages. |
 | `userGroups.get` | `jobadder.api.userGroups.get` | `read` | Get a group. Requested user group details. |

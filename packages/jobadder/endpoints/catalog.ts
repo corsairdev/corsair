@@ -1362,7 +1362,7 @@ export const jobadderEndpointMeta = {
 	'applications.attachments.download': {
 		riskLevel: 'read',
 		description:
-			'Get a job application attachment.<br />Setting the Accept header will attempt a file conversion.',
+			'Get a job application attachment.<br />Set accept to request a file conversion.',
 	},
 	'applications.attachments.list': {
 		riskLevel: 'read',
@@ -1556,7 +1556,7 @@ export const jobadderEndpointMeta = {
 	'candidates.attachments.download': {
 		riskLevel: 'read',
 		description:
-			'Get a candidate attachment.<br />Setting the Accept header will attempt a file conversion.',
+			'Get a candidate attachment.<br />Set accept to request a file conversion.',
 	},
 	'candidates.attachments.list': {
 		riskLevel: 'read',
@@ -2375,7 +2375,7 @@ export const jobadderEndpointMeta = {
 	'jobs.attachments.download': {
 		riskLevel: 'read',
 		description:
-			'Get a job attachment.<br />Setting the Accept header will attempt a file conversion.',
+			'Get a job attachment.<br />Set accept to request a file conversion.',
 	},
 	'jobs.attachments.list': {
 		riskLevel: 'read',
@@ -2605,7 +2605,7 @@ export const jobadderEndpointMeta = {
 	'placements.attachments.download': {
 		riskLevel: 'read',
 		description:
-			'Get a placement attachment.<br />Setting the Accept header will attempt a file conversion.',
+			'Get a placement attachment.<br />Set accept to request a file conversion.',
 	},
 	'placements.attachments.list': {
 		riskLevel: 'read',
@@ -2799,7 +2799,7 @@ export const jobadderEndpointMeta = {
 	'search.phonenumber.list': {
 		riskLevel: 'read',
 		description:
-			'Find candidates, contacts, companies or users by phone number. Use `exact=true` to only perform exact E.164 matching.',
+			'Find candidates, contacts, companies or users by phone number. Use `Exact=true` to only perform exact E.164 matching.',
 	},
 	'submissions.get': {
 		riskLevel: 'read',

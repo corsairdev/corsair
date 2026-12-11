@@ -75,6 +75,17 @@ function equalsAuthorization(left: string, right: string) {
 	return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
+// A delivery can contain people’s contact details in eventUser and in its record.
+function maskEvent(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(maskEvent);
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([key]) => !/(?:email|mobile|phone)/i.test(key))
+			.map(([key, child]) => [key, maskEvent(child)]),
+	);
+}
+
 function handler(
 	event: EventName,
 ): CorsairWebhook<JobAdderContext, Delivery, Delivery> {
@@ -99,7 +110,9 @@ function handler(
 					};
 				}
 			}
-			const payload = envelope.safeParse(maskJobAdderOutput(request.payload));
+			const payload = envelope.safeParse(
+				maskEvent(maskJobAdderOutput(request.payload)),
+			);
 			if (!payload.success || payload.data.event !== event) {
 				return {
 					success: false,
@@ -115,7 +128,7 @@ function handler(
 export const jobadderWebhooks = {
 	events: Object.fromEntries(
 		jobadderEventNames.map((event) => [event, handler(event)]),
-	),
+	) as Record<EventName, ReturnType<typeof handler>>,
 };
 export const jobadderWebhookSchemas = Object.fromEntries(
 	jobadderEventNames.map((event) => [

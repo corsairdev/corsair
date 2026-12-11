@@ -1,3 +1,4 @@
+import type { jobadderEventNames } from '../webhooks/event-names';
 // Generated from JobAdder's OpenAPI spec (https://api.jobadder.com/v2/openapi.json,
 // fetched 2026-12-11); jobadder-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
@@ -5,6 +6,8 @@
 // response fields at runtime. Regenerate rather than edit.
 
 import type { FileInput, FileOutput } from 'corsair/http';
+
+type JobAdderSubscribedEventName = (typeof jobadderEventNames)[number];
 
 export type JobAdderJsonValue =
 	| null
@@ -4586,6 +4589,8 @@ export type JobAdderOperationInputs = {
 		applicationId: number;
 		/** Attachment Id */
 		attach: number;
+		/** MIME type to request for JobAdder file conversion. */
+		accept?: string;
 	};
 	'applications.attachments.list': {
 		applicationId: number;
@@ -4949,6 +4954,8 @@ export type JobAdderOperationInputs = {
 		candidateId: number;
 		/** Attachment Id */
 		attach: number;
+		/** MIME type to request for JobAdder file conversion. */
+		accept?: string;
 	};
 	'candidates.attachments.list': {
 		candidateId: number;
@@ -6481,6 +6488,8 @@ export type JobAdderOperationInputs = {
 		jobId: number;
 		/** Attachment Id */
 		attach: number;
+		/** MIME type to request for JobAdder file conversion. */
+		accept?: string;
 	};
 	'jobs.attachments.list': {
 		jobId: number;
@@ -6971,6 +6980,8 @@ export type JobAdderOperationInputs = {
 		placementId: number;
 		/** Attachment Id */
 		attach: number;
+		/** MIME type to request for JobAdder file conversion. */
+		accept?: string;
 	};
 	'placements.attachments.list': {
 		placementId: number;

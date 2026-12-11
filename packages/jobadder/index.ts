@@ -31,6 +31,12 @@ import {
 	webhookSettings,
 } from './webhooks';
 
+type AfterWebhookHooks<T> = {
+	[K in keyof T]?: 'after' extends keyof NonNullable<T[K]>
+		? Pick<NonNullable<T[K]>, 'after'>
+		: AfterWebhookHooks<NonNullable<T[K]>>;
+};
+
 export type JobAdderPluginOptions = {
 	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	/** A short-lived OAuth bearer token for an externally managed connection. */
@@ -42,6 +48,9 @@ export type JobAdderPluginOptions = {
 	/** Complete Authorization header value JobAdder sends back with deliveries. */
 	webhookAuthorization?: string;
 	webhookId?: string;
+	webhookHooks?: AfterWebhookHooks<
+		NonNullable<InternalJobAdderPlugin['webhookHooks']>
+	>;
 	hooks?: InternalJobAdderPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof jobadderEndpointsNested>;
@@ -124,6 +133,7 @@ export function jobadder<const T extends JobAdderPluginOptions>(
 		hooks: options.hooks,
 		endpoints: jobadderEndpointsNested,
 		webhooks: jobadderWebhooks,
+		webhookHooks: options.webhookHooks,
 		webhookSchemas: jobadderWebhookSchemas,
 		oauthConfig: {
 			providerName: 'JobAdder',
