@@ -685,6 +685,12 @@ describe('review follow-ups', () => {
 		expect(plugin.oauthConfig?.tokenAuthMethod).toBe('basic');
 	});
 
+	it('asks core to send grant_type=AUTHORIZATION_CODE on the code exchange', () => {
+		expect(carta().oauthConfig?.codeExchangeParams).toEqual({
+			grant_type: 'AUTHORIZATION_CODE',
+		});
+	});
+
 	it('honors a scopes option on the default tenant with stored credentials', async () => {
 		respond([tokenAnswer(TOKEN)]);
 		await keyBuilderOf(carta({ scopes: 'read_issuer_info' }))(
