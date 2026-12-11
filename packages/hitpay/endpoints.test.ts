@@ -236,3 +236,30 @@ it('uploads binary parts inside multipart product variations', async () => {
 	});
 	expect(form.get('variations[0][price]')).toBe('12');
 });
+
+it('removes sent values echoed as provider error property names', async () => {
+	const reference = 'mock-private-client-reference';
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	fetch.mockResolvedValueOnce(
+		reply(
+			{
+				message: 'Invalid customer reference',
+				errors: { [reference]: ['Invalid reference'] },
+			},
+			400,
+		),
+	);
+	const { hitpay: c } = createCorsair({ plugins: [hitpay({ key })] });
+	const error = await c.api.paymentRequests
+		.create({
+			amount: 10,
+			currency: 'SGD',
+			reference_number: reference,
+		})
+		.catch((failure: unknown) => failure);
+	expect(error).toMatchObject({
+		status: 400,
+		body: { errors: { '[REDACTED]#0': ['Invalid reference'] } },
+	});
+	expect(JSON.stringify(error)).not.toContain(reference);
+});

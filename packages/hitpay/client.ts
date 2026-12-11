@@ -636,7 +636,17 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					recordOf(node.properties)?.[key] ?? node.additionalProperties,
 				),
 			);
-			visit(inner, child, depth + 1, secret || SECRET_KEY.test(key), false);
+			visit(
+				inner,
+				child,
+				depth + 1,
+				secret || SECRET_KEY.test(key),
+				child.some(
+					(node) =>
+						node.additionalProperties === true ||
+						recordOf(node.additionalProperties) !== undefined,
+				),
+			);
 		}
 	};
 
@@ -687,12 +697,18 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([field, child]) => [
-				field,
-				field === 'loc' || scrubSent(child, sent, depth + 1),
-			]),
-		);
+		const result: Record<string, unknown> = Object.create(null);
+		let renamed = 0;
+		for (const [field, child] of Object.entries(value)) {
+			if (field === 'loc') continue;
+			const scrubbed = scrubSent(field, sent, depth + 1);
+			const safeField =
+				scrubbed === field
+					? field
+					: replacementKey(result, value, () => renamed++);
+			result[safeField] = scrubSent(child, sent, depth + 1);
+		}
+		return result;
 	}
 	return value;
 }
