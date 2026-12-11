@@ -193,8 +193,11 @@ export function createEspoCrmOperation<Id extends EspoCrmOperationId>(
 					: { success: true, raw: result };
 			return resultForEmpty as unknown as EspoCrmOperationOutputs[Id];
 		}
-		if (result === undefined)
+		if (result === undefined) {
+			if (operation.method === 'GET')
+				throw new Error('EspoCRM returned no readable response');
 			return { ok: true } as unknown as EspoCrmOperationOutputs[Id];
+		}
 		const parsedOutput = getEspoCrmOutputSchema(id).safeParse(result);
 		if (!parsedOutput.success) {
 			if (operation.method !== 'GET')

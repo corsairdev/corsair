@@ -205,3 +205,17 @@ it('omits returned API credentials in users, including nested values', async () 
 		connection: {},
 	});
 });
+
+it('refuses a redirect without forwarding the API key to another origin', async () => {
+	const mock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(null, {
+			status: 307,
+			headers: { Location: 'https://other.example.test/' },
+		}),
+	);
+	await expect(endpoint('accounts.list')(ctx, {})).rejects.toMatchObject({
+		status: 307,
+	});
+	expect(mock).toHaveBeenCalledTimes(1);
+	expect(mock.mock.calls[0]?.[1]?.redirect).toBe('manual');
+});

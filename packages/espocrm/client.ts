@@ -1,11 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
-import { ApiError, request } from 'corsair/http';
+import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import { espocrmDefinitions, espocrmOperations } from './endpoints/manifest';
 
 /**
@@ -115,17 +111,6 @@ export function baseUrlOf(ctx: EspoCrmCallContext): string {
 		.replace(/\/api\/v1$/, '');
 }
 
-function configFor(base: string, timeoutMs?: number): OpenAPIConfig {
-	return {
-		BASE: base,
-		VERSION: 'v1',
-		WITH_CREDENTIALS: false,
-		CREDENTIALS: 'omit',
-		TIMEOUT: timeoutMs ?? ESPOCRM_DEFAULT_TIMEOUT_MS,
-		ENCODE_PATH: encodeEspoCrmPathValue,
-	};
-}
-
 /**
  * A 429 is retried three times by withCappedRateLimitWaits: after `Retry-After` in seconds when it is a minute or less, with a backoff of 1, 2 and 4 seconds when the header is missing; a longer `Retry-After` fails at once.
  */
@@ -136,12 +121,6 @@ export const ESPOCRM_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	backoffMultiplier: 2,
 	headerNames: { retryAfter: 'Retry-After' },
 };
-
-function mediaTypeFor(options: EspoCrmRequest): string | undefined {
-	const body = options.body;
-	if (body === undefined) return undefined;
-	return 'application/json';
-}
 
 /**
  * Sends one EspoCrm call through core's transport (a 429 is retried by
@@ -156,7 +135,6 @@ export async function makeEspoCrmRequest(
 	}
 	const base = baseUrlOf(ctx);
 	const credentials = credentialOf(ctx.key);
-	const config = configFor(base, options.timeoutMs);
 	// Official JS client signs METHOD + space + slash + the action, without /api/v1 or the query.
 	const action = options.path
 		.replace(/^\/api\/v1/, '')
@@ -192,15 +170,11 @@ export async function makeEspoCrmRequest(
 				: undefined,
 		headers: { ...options.headers, ...authHeaders },
 		body: options.body,
-		mediaType: mediaTypeFor(options),
 	};
 	try {
 		const rateLimit = ESPOCRM_RATE_LIMIT_CONFIG;
 		return await withCappedRateLimitWaits(
-			() =>
-				request<unknown>(config, requestOptions, {
-					rateLimitConfig: { ...rateLimit, maxRetries: 0 },
-				}),
+			() => sendRequest(base, requestOptions, options.timeoutMs),
 			rateLimit,
 		);
 	} catch (error) {
@@ -212,6 +186,74 @@ export async function makeEspoCrmRequest(
 		}
 		throw error;
 	}
+}
+
+// This credential uses a custom header, which Fetch would preserve across redirects.
+async function sendRequest(
+	base: string,
+	request: ApiRequestOptions,
+	timeout = ESPOCRM_DEFAULT_TIMEOUT_MS,
+): Promise<unknown> {
+	const path = request.url.replace(/\{([^}]+)\}/g, (_, name: string) =>
+		encodeEspoCrmPathValue(String(request.path?.[name] ?? '')),
+	);
+	const url = new URL(base + path);
+	for (const [name, value] of Object.entries(request.query ?? {})) {
+		if (value === undefined || value === null) continue;
+		if (Array.isArray(value)) {
+			for (const item of value) url.searchParams.append(name, String(item));
+		} else {
+			url.searchParams.set(name, String(value));
+		}
+	}
+	const headers = new Headers({
+		Accept: 'application/json',
+		...request.headers,
+	});
+	if (request.body !== undefined)
+		headers.set('Content-Type', 'application/json');
+	const response = await fetch(url.toString(), {
+		method: request.method,
+		headers,
+		body: request.body === undefined ? undefined : JSON.stringify(request.body),
+		redirect: 'manual',
+		credentials: 'omit',
+		signal: AbortSignal.timeout(timeout),
+	});
+	const text = await response.text().catch(() => undefined);
+	let body: unknown;
+	if (text) {
+		try {
+			body = JSON.parse(text);
+		} catch {
+			body = text;
+		}
+	}
+	if (!response.ok) {
+		const retryAfter = response.headers.get('Retry-After');
+		const seconds = retryAfter === null ? NaN : Number(retryAfter);
+		const date = retryAfter === null ? NaN : Date.parse(retryAfter);
+		throw new ApiError(
+			request,
+			{
+				url: url.toString(),
+				ok: false,
+				status: response.status,
+				statusText: response.statusText,
+				body,
+			},
+			'Provider request failed',
+			{
+				retryAfter:
+					Number.isFinite(seconds) && seconds >= 0
+						? seconds * 1000
+						: Number.isFinite(date)
+							? Math.max(0, date - Date.now())
+							: undefined,
+			},
+		);
+	}
+	return body;
 }
 
 /** The longest Retry-After this client waits out; a longer one fails at once. */
@@ -640,7 +682,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return Object.fromEntries(
 			Object.entries(value).map(([field, child]) => [
 				field,
-				field === 'loc' ? child : scrubSent(child, sent, depth + 1),
+				scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}
