@@ -1,0 +1,141 @@
+---
+title: "Buddy API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Buddy API reference for Webhooks: 3 `buddyworks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Buddy API reference](/plugins/buddyworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`webhooks.delete`
+
+Delete a workspace webhook and stop subsequent deliveries for that subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buddyworks.api.webhooks.delete({ workspace_domain: 'my-company', id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_domain` | `string` | Yes | The human-readable ID of the workspace |
+| `id` | `number` | Yes | The ID of the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Buddyworks accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Read a single webhook subscription. Callback URLs, signing secrets and delivery logs are withheld.
+
+**Risk:** `read`
+
+```ts
+await corsair.buddyworks.api.webhooks.get({ workspace_domain: 'my-company', id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_domain` | `string` | Yes | The human-readable ID of the workspace |
+| `id` | `number` | Yes | The ID of the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint to GET this object |
+| `html_url` | `string \| null` | No | Web URL to view this object in Buddy.works |
+| `id` | `number \| null` | No | The ID of the webhook |
+| `target_url` | `string \| null` | No | The URL to which the payload will be sent |
+| `name` | `string \| null` | No | The name of the webhook |
+| `secret_key` | `string \| null` | No | The value sent in the payload required by the webservice to validate the request |
+| `projects` | `string[] \| null` | No | The array of project name IDs from which webhooks will be executed |
+| `events` | `string[] \| null` | No | Set of events that trigger the webhook |
+| `requests` | `object[] \| null` | No | Collection of recent webhook requests |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  url?: string | null,
+  html_url?: string | null,
+  post_date?: string | null,
+  response_status?: number | null,
+  body?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Read the workspace’s webhook subscriptions. Callback URLs and signing secrets are withheld.
+
+**Risk:** `read`
+
+```ts
+await corsair.buddyworks.api.webhooks.list({ workspace_domain: 'my-company' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_domain` | `string` | Yes | The human-readable ID of the workspace |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint to GET this object |
+| `html_url` | `string \| null` | No | Web URL to view this object in Buddy.works |
+| `webhooks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  url?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  target_url?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

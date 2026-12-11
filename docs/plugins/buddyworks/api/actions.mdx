@@ -1,0 +1,121 @@
+---
+title: "Buddy API: Actions"
+sidebarTitle: "Actions"
+description: "Buddy API reference for Actions: 2 `buddyworks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Buddy API reference](/plugins/buddyworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`actions.get`
+
+Read a single configured action by numeric ID in a pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.buddyworks.api.actions.get({
+	workspace_domain: 'my-company',
+	project_name: 'my-project',
+	pipeline_id: 123,
+	id: 456,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_domain` | `string` | Yes | The human-readable ID of the workspace |
+| `project_name` | `string` | Yes | The human-readable ID of the project |
+| `pipeline_id` | `number` | Yes | The ID of the pipeline |
+| `id` | `number` | Yes | The ID of the action |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint to GET this object |
+| `html_url` | `string \| null` | No | Web URL to view this object in Buddy.works |
+| `id` | `number \| null` | No | The ID of the action |
+| `name` | `string \| null` | No | The name of the action |
+| `type` | `string \| null` | No | The type of the action |
+| `current_revision` | `string \| null` | No | The git revision of the last successful run of the action |
+| `trigger_time` | `string \| null` | No | Specifies when the action should be executed. ON_SUCCESS actions run after every successful run, also one ended by an EARLY_EXIT action |
+| `run_next` | `string \| null` | No | Defines whether the action should run in parallel with the next one |
+| `run_only_on_first_failure` | `boolean \| null` | No | Defines whether the action should be executed on each failure. Restricted to and required if the `trigger_time` is `ON_FAILURE` |
+| `disabled` | `boolean \| null` | No | When set to `true` the action is disabled. By default it is set to `false` |
+| `timeout` | `number \| null` | No | The timeout in seconds |
+| `ignore_errors` | `boolean \| null` | No | If set to `true` the execution will proceed, mark action as a warning and jump to the next action. Doesn't apply to deployment actions |
+| `retry_count` | `number \| null` | No | Number of retries if the action fails |
+| `retry_interval` | `number \| null` | No | Delay time between auto retries in seconds |
+| `last_execution_status` | `string \| null` | No | The status of the last run of the action |
+
+
+
+---
+
+## list
+
+`actions.list`
+
+List the actions configured on a pipeline, optionally filtered by trigger time.
+
+**Risk:** `read`
+
+```ts
+await corsair.buddyworks.api.actions.list({ workspace_domain: 'my-company', project_name: 'my-project', pipeline_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_domain` | `string` | Yes | The human-readable ID of the workspace |
+| `project_name` | `string` | Yes | The human-readable ID of the project |
+| `pipeline_id` | `number` | Yes | The ID of the pipeline |
+| `trigger_time` | `ON_EVERY_EXECUTION \| ON_SUCCESS \| ON_FAILURE \| ON_BACK_TO_SUCCESS \| ON_WARNING \| ON_WAIT_FOR_APPROVE \| ON_TERMINATE` | No | Filter actions by trigger time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint to GET this object |
+| `html_url` | `string \| null` | No | Web URL to view this object in Buddy.works |
+| `actions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  url?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  current_revision?: string | null,
+  trigger_time?: string | null,
+  run_next?: string | null,
+  run_only_on_first_failure?: boolean | null,
+  disabled?: boolean | null,
+  timeout?: number | null,
+  ignore_errors?: boolean | null,
+  retry_count?: number | null,
+  retry_interval?: number | null,
+  last_execution_status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
