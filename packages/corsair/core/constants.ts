@@ -438,6 +438,7 @@ export const BaseProviders = [
 	'geokeo',
 	'getprospect',
 	'getresponse',
+	'gettyimages',
 	'ghost',
 	'giftup',
 	'gigasheet',
@@ -1612,6 +1613,7 @@ export const ProviderDisplayNames = {
 	geokeo: 'Geokeo',
 	getprospect: 'GetProspect',
 	getresponse: 'GetResponse',
+	gettyimages: 'Getty Images',
 	ghost: 'Ghost',
 	giftup: 'Gift Up!',
 	gigasheet: 'Gigasheet',
@@ -2793,6 +2795,7 @@ export type AllProviders =
 	| 'geokeo'
 	| 'getprospect'
 	| 'getresponse'
+	| 'gettyimages'
 	| 'ghost'
 	| 'giftup'
 	| 'gigasheet'
