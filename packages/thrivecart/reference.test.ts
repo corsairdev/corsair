@@ -135,7 +135,7 @@ it('sends refund parameters as a URL-encoded form in test mode', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json({ success: true }));
 	await corsair.thrivecart.api.transactions.refund({
-		order_id: 42,
+		order_id: '42',
 		reference: 'product-1',
 		reason: 'Order correction',
 	});
@@ -145,7 +145,7 @@ it('sends refund parameters as a URL-encoded form in test mode', async () => {
 	const request = mock.mock.calls[0]?.[1];
 	const headers = new Headers(request?.headers);
 	expect(headers.get('authorization')).toBe('Bearer unit-token');
-	expect(headers.get('x-tc-api-mode')).toBe('test');
+	expect(headers.get('x-tc-mode')).toBe('test');
 	expect(headers.get('content-type')).toBe('application/x-www-form-urlencoded');
 	expect(
 		Object.fromEntries(new URLSearchParams(String(request?.body))),
@@ -154,6 +154,48 @@ it('sends refund parameters as a URL-encoded form in test mode', async () => {
 		reference: 'product-1',
 		reason: 'Order correction',
 	});
+});
+
+it('accepts documented affiliate product lists and lowercase currencies', async () => {
+	const corsair = createCorsair({
+		plugins: [thrivecart({ key: 'unit-token' })],
+	});
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(Response.json({ transactions: [] }));
+	await corsair.thrivecart.api.affiliates.create({
+		email: 'affiliate@example.com',
+		product_ids: [1, 15],
+	});
+	await corsair.thrivecart.api.transactions.search({ currency: 'usd' });
+	const form = new URLSearchParams(String(fetch.mock.calls[0]?.[1]?.body));
+	expect(form.get('product_ids')).toBe('[1,15]');
+	expect(form.has('product_id')).toBe(false);
+	expect(
+		new URL(String(fetch.mock.calls[1]?.[0])).searchParams.get('currency'),
+	).toBe('usd');
+});
+
+it('handles JSON refund notifications only after verification', async () => {
+	const before = jest.fn();
+	const after = jest.fn();
+	const opts = {
+		webhookAccount: 'harbor',
+		webhookSecret: 'mock-secret',
+		webhookHooks: { orders: { changed: { before, after } } },
+	};
+	const corsair = createCorsair({ plugins: [thrivecart(opts)] });
+	const event = { event: 'order_refund', thrivecart_account: 'harbor' };
+	await expect(
+		processWebhook(corsair, {}, { ...event, thrivecart_secret: 'wrong' }),
+	).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+	expect(after).not.toHaveBeenCalled();
+	await expect(
+		processWebhook(corsair, {}, { ...event, thrivecart_secret: 'mock-secret' }),
+	).resolves.toMatchObject({ response: { success: true } });
+	expect(before).not.toHaveBeenCalled();
+	expect(after).toHaveBeenCalledTimes(1);
 });
 
 it('uses the documented multipart keys for a ThriveCart Learn student', async () => {

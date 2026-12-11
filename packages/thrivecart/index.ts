@@ -30,6 +30,12 @@ import {
 	thrivecartWebhooks,
 } from './webhooks';
 
+type AfterHooks<T> = {
+	[K in keyof T]?: 'after' extends keyof NonNullable<T[K]>
+		? Pick<NonNullable<T[K]>, 'after'>
+		: AfterHooks<NonNullable<T[K]>>;
+};
+
 export type ThrivecartPluginOptions = {
 	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	/** Create an API token from Account Settings → API & webhooks. */
@@ -39,7 +45,9 @@ export type ThrivecartPluginOptions = {
 	/** Account subdomain and secret word for default-tenant webhook deliveries. */
 	webhookAccount?: string;
 	webhookSecret?: string;
-	webhookHooks?: InternalThrivecartPlugin['webhookHooks'];
+	webhookHooks?: AfterHooks<
+		NonNullable<InternalThrivecartPlugin['webhookHooks']>
+	>;
 	/**
 	 * Override the ThriveCart API base URL for the default tenant, for example to use a proxy.
 	 */
@@ -122,7 +130,21 @@ export function thrivecart<const T extends ThrivecartPluginOptions>(
 		hooks: options.hooks,
 		endpoints: thrivecartEndpointsNested,
 		webhooks: thrivecartWebhooks,
-		webhookHooks: options.webhookHooks,
+		// The handler verifies the account and secret before caller hooks run.
+		webhookHooks: {
+			orders: {
+				changed: { after: options.webhookHooks?.orders?.changed?.after },
+			},
+			subscriptions: {
+				changed: { after: options.webhookHooks?.subscriptions?.changed?.after },
+			},
+			carts: {
+				abandoned: { after: options.webhookHooks?.carts?.abandoned?.after },
+			},
+			affiliates: {
+				changed: { after: options.webhookHooks?.affiliates?.changed?.after },
+			},
+		},
 		webhookSchemas: thrivecartWebhookSchemas,
 		oauthConfig: {
 			providerName: 'ThriveCart',
@@ -163,8 +185,12 @@ export function thrivecart<const T extends ThrivecartPluginOptions>(
 					ctx.keys?.get_webhook_secret(),
 				);
 				return JSON.stringify({
-					account: account ?? (isDefault ? options.webhookAccount : undefined),
-					secret: secret ?? (isDefault ? options.webhookSecret : undefined),
+					account:
+						account ??
+						(!secret && isDefault ? options.webhookAccount : undefined),
+					secret:
+						secret ??
+						(!account && isDefault ? options.webhookSecret : undefined),
 				});
 			}
 			if (ctx.authType === 'oauth_2') {
@@ -173,7 +199,7 @@ export function thrivecart<const T extends ThrivecartPluginOptions>(
 					tokenUrl: 'https://thrivecart.com/authorization/token',
 				});
 			}
-			if (isDefault && options.key) return options.key;
+			if (isDefault && !ctx.keys && options.key) return options.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

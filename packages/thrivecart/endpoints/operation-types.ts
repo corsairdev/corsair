@@ -2,7 +2,8 @@
 // fetched 2026-12-11); thrivecart-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional
-// response fields at runtime. Regenerate rather than edit.
+// response fields at runtime. Request types also incorporate vendor examples
+// where the examples accept more than the published schema.
 
 export type ThrivecartJsonValue =
 	| null
@@ -61,8 +62,6 @@ export type ThrivecartOperationInputs = {
 		email: string;
 		name?: string;
 		affiliate_id?: string;
-		product_id: number;
-		product_ids?: Array<number>;
 		auto_approve?: boolean;
 		parent_affiliate?: number;
 		first_name?: string;
@@ -73,7 +72,10 @@ export type ThrivecartOperationInputs = {
 		state?: string;
 		zip?: string;
 		trigger_emails?: boolean;
-	};
+	} & (
+		| { product_id: number; product_ids?: Array<number> }
+		| { product_id?: number; product_ids: [number, ...number[]] }
+	);
 	'affiliates.delete': {
 		affiliate_id: number | string;
 	};
@@ -158,20 +160,20 @@ export type ThrivecartOperationInputs = {
 		trigger_emails?: boolean;
 	};
 	'subscriptions.cancel': {
-		order_id: number;
-		subscription_id: number;
+		order_id: number | string;
+		subscription_id: number | string;
 	};
 	'subscriptions.pause': {
-		order_id: number;
-		subscription_id: number;
+		order_id: number | string;
+		subscription_id: number | string;
 		auto_resume?: number;
 	};
 	'subscriptions.resume': {
-		order_id: number;
-		subscription_id: number;
+		order_id: number | string;
+		subscription_id: number | string;
 	};
 	'transactions.refund': {
-		order_id: number;
+		order_id: number | string;
 		reference: string;
 		reason?: string;
 	};

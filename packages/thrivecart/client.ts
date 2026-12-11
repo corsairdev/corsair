@@ -161,7 +161,7 @@ export async function makeThrivecartRequest(
 		query: options.query,
 		headers: {
 			...options.headers,
-			'X-TC-Api-Mode': ctx.options.mode ?? 'live',
+			'X-TC-Mode': ctx.options.mode ?? 'live',
 			'X-TC-Version': '1.0.0',
 		},
 		body: options.body,
@@ -389,11 +389,22 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? entry.loc
+							.filter(
+								(part) =>
+									(typeof part === 'string' || typeof part === 'number') &&
+									part !== 'body',
+							)
+							.join('.')
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? entry.path
+									.filter(
+										(part) =>
+											typeof part === 'string' || typeof part === 'number',
+									)
+									.join('.')
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})

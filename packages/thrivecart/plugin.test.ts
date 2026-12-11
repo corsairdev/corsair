@@ -44,11 +44,24 @@ describe('thrivecart plugin', () => {
 		});
 	});
 
-	it('prefers the key from options', async () => {
+	it('uses the options key without a stored account', async () => {
 		const plugin = thrivecart({ key: 'from-options' });
 		await expect(
-			keyBuilderOf(plugin)({ tenantId: 'default', keys: {} }, 'endpoint'),
+			keyBuilderOf(plugin)({ tenantId: 'default' }, 'endpoint'),
 		).resolves.toBe('from-options');
+	});
+
+	it('uses the account key when the default tenant selects a stored account', async () => {
+		const plugin = thrivecart({ key: 'from-options' });
+		await expect(
+			keyBuilderOf(plugin)(
+				{
+					tenantId: 'default',
+					keys: { get_api_key: async () => 'selected-account' },
+				},
+				'endpoint',
+			),
+		).resolves.toBe('selected-account');
 	});
 
 	it('reads the stored key', async () => {

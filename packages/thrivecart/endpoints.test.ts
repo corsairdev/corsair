@@ -271,6 +271,18 @@ describe('errors', () => {
 		expect(JSON.stringify(api.request)).not.toContain(KEY);
 	});
 
+	it('keeps a validation error when a field path contains malformed values', async () => {
+		reply(422, {
+			detail: [{ path: [{ toString: 'bad' }], msg: 'Missing field' }],
+		});
+		await expect(endpointFor('accounts.ping')(ctx(), {})).rejects.toMatchObject(
+			{
+				status: 422,
+				message: 'ThriveCart 422: Missing field',
+			},
+		);
+	});
+
 	it('reads the common error body shapes', () => {
 		expect(thrivecartErrorMessage(404, 'Not Found', { message: 'gone' })).toBe(
 			'ThriveCart 404: gone',
