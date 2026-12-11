@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { contentstack } from './index';
 
 const host = 'https://api.contentstack.io';
@@ -37,6 +38,36 @@ const articleSample = {
 	locale: 'en-us',
 	tags: [],
 };
+
+it('uses the stored stack token and region in a database-backed client', async () => {
+	const database = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(database.db, 'contentstack');
+		const corsair = createCorsair({
+			database: database.db,
+			kek: '0123456789abcdef0123456789abcdef',
+			plugins: [contentstack({ key, stackKey })],
+		});
+		const keys = corsair.contentstack.keys;
+		await keys.issue_new_dek();
+		await keys.set_api_key('mock-stored-token');
+		await keys.set_stack_key('mock-stored-stack');
+		await keys.set_region('aws-eu');
+		mockReply({ entries: [articleSample] });
+		await expect(
+			corsair.contentstack.api.entries.list(article),
+		).resolves.toMatchObject({ entries: [articleSample] });
+		const [url, request] = jest.mocked(fetch).mock.lastCall ?? [];
+		expect(String(url)).toBe(
+			'https://eu-api.contentstack.com/v3/content_types/article/entries',
+		);
+		const headers = new Headers(request?.headers);
+		expect(headers.get('api_key')).toBe('mock-stored-stack');
+		expect(headers.get('authorization')).toBe('mock-stored-token');
+	} finally {
+		await database.cleanup();
+	}
+});
 
 it('pages through the documented entries collection with a branch header', async () => {
 	const { entries } = getApi();
