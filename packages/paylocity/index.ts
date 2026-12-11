@@ -165,20 +165,24 @@ export function paylocity<const T extends PaylocityPluginOptions>(
 			const environment = environmentSchema.parse(
 				options.environment ?? 'production',
 			);
-			if (local?.key) return JSON.stringify([environment, local.key]);
-			const [clientId, clientSecret] =
-				local?.clientId || local?.clientSecret
-					? [local?.clientId, local?.clientSecret]
-					: await Promise.all([
-							storedKey(() => ctx.keys.get_client_id()),
-							storedKey(() => ctx.keys.get_client_secret()),
-						]);
-			if (!clientId || !clientSecret) {
-				const token =
-					local?.key ?? (await storedKey(() => ctx.keys.get_api_key()));
-				if (!token) throw new AuthMissingError('paylocity', 'api_key');
-				return JSON.stringify([environment, token]);
+			const [storedClientId, storedClientSecret, storedToken] = ctx.keys
+				? await Promise.all([
+						storedKey(() => ctx.keys.get_client_id()),
+						storedKey(() => ctx.keys.get_client_secret()),
+						storedKey(() => ctx.keys.get_api_key()),
+					])
+				: [];
+			const storedPair = storedClientId && storedClientSecret;
+			if (!storedPair) {
+				const token = storedToken || local?.key;
+				if (token) return JSON.stringify([environment, token]);
 			}
+			// Keep the client ID and secret from the same credential source.
+			const [clientId, clientSecret] = storedPair
+				? [storedClientId, storedClientSecret]
+				: [local?.clientId, local?.clientSecret];
+			if (!clientId || !clientSecret)
+				throw new AuthMissingError('paylocity', 'api_key');
 			const token = await resolveToken(ctx.tenantId, {
 				clientId,
 				clientSecret,

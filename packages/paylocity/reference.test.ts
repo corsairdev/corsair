@@ -1,5 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { ApiError } from 'corsair/http';
 import { createPaylocityOperation } from './endpoints';
 import {
@@ -447,4 +448,80 @@ it('sends the letter codes documented for a staged employee state-tax entry', as
 		'nonPrimaryStateTax',
 		tax,
 	);
+});
+
+it('uses configured credentials with an empty database and prefers saved credentials', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'paylocity');
+		const account = createCorsair({
+			plugins: [paylocity({ key: TOKEN })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		}).paylocity;
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => new Response(null, { status: 204 }));
+		await account.api.employees.get({
+			companyId: COMPANY,
+			employeeId: EMPLOYEE,
+		});
+		await account.keys.issue_new_dek();
+		await expect(account.keys.get_api_key()).resolves.toBeNull();
+		await account.api.employees.get({
+			companyId: COMPANY,
+			employeeId: EMPLOYEE,
+		});
+		await account.keys.set_api_key('mock-stored-credential');
+		await account.api.employees.get({
+			companyId: COMPANY,
+			employeeId: EMPLOYEE,
+		});
+		expect(fetch).toHaveBeenCalledTimes(3);
+		const [uninitialized, fallback, saved] = fetch.mock.calls.map(
+			([, init]) => new Headers(init?.headers),
+		);
+		expect(uninitialized?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+		expect(fallback?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+		expect(saved?.get('Authorization')).toBe('Bearer mock-stored-credential');
+	} finally {
+		db.cleanup();
+	}
+});
+
+it('uses configured WebLink client credentials when the database has none', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'paylocity');
+		const account = createCorsair({
+			plugins: [
+				paylocity({
+					clientId: 'mock-configured-client',
+					clientSecret: 'mock-configured-secret',
+				}),
+			],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		}).paylocity;
+		await account.keys.issue_new_dek();
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(token())
+			.mockResolvedValueOnce(Response.json({ employeeId: EMPLOYEE }));
+		await account.api.employees.get({
+			companyId: COMPANY,
+			employeeId: EMPLOYEE,
+		});
+		expect(
+			Object.fromEntries(fetch.mock.calls[0]?.[1]?.body as URLSearchParams),
+		).toMatchObject({
+			client_id: 'mock-configured-client',
+			client_secret: 'mock-configured-secret',
+		});
+		expect(
+			new Headers(fetch.mock.calls[1]?.[1]?.headers).get('Authorization'),
+		).toBe(`Bearer ${TOKEN}`);
+	} finally {
+		db.cleanup();
+	}
 });
