@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict';
 import { ApiError } from 'corsair/http';
-import {
-	SPENDESK_API_BASE,
-	spendeskErrorMessage,
-	withoutRequestData,
-} from './client';
+import { SPENDESK_API_BASE, spendeskErrorMessage } from './client';
 import { spendeskEndpointsNested } from './endpoints/catalog';
 import { spendeskDefinitions, spendeskOperations } from './endpoints/manifest';
 import { queryValue } from './endpoints/operations';

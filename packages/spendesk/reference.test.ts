@@ -235,19 +235,17 @@ it.each(['', ' ', '-'])(
 );
 
 it('returns the provider status and a scrubbed body if a supplier write landed with an unexpected response', async () => {
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			response(
-				[
-					{
-						bankInfo: { iban: 'DE123456789' },
-						callbackUrl: 'https://example.com/webhook?token=mock',
-					},
-				],
-				207,
-			),
-		);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response(
+			[
+				{
+					bankInfo: { iban: 'DE123456789' },
+					callbackUrl: 'https://example.com/webhook?token=mock',
+				},
+			],
+			207,
+		),
+	);
 	await expect(
 		endpoints.suppliers.update(context(), {
 			id: '7j6mvn11rqf7j5',
