@@ -24,6 +24,7 @@ import type {
 import { errorHandlers } from './error-handlers';
 import { SharefileSchema } from './schema';
 import {
+	guardSharefileHooks,
 	matchSharefileTenant,
 	matchSharefileWebhook,
 	sharefileWebhookSchemas,
@@ -119,7 +120,9 @@ export function sharefile<const T extends SharefilePluginOptions>(
 		schema: SharefileSchema,
 		options: options,
 		hooks: options.hooks,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: options.webhookHooks
+			? guardSharefileHooks(options.webhookHooks)
+			: undefined,
 		endpoints: sharefileEndpointsNested,
 		webhooks: sharefileWebhooks,
 		webhookSchemas: sharefileWebhookSchemas,
@@ -149,22 +152,22 @@ export function sharefile<const T extends SharefilePluginOptions>(
 			if (source === 'webhook') {
 				const [subscriptionId, accountId, primary, secondary] =
 					await Promise.all([
-						tryGetStoredKey(() => ctx.keys.get_subscription_id()),
-						tryGetStoredKey(() => ctx.keys.get_account_id()),
-						tryGetStoredKey(() => ctx.keys.get_webhook_signature()),
-						tryGetStoredKey(() => ctx.keys.get_secondary_webhook_signature()),
+						tryGetStoredKey(() => ctx.keys?.get_subscription_id?.()),
+						tryGetStoredKey(() => ctx.keys?.get_account_id?.()),
+						tryGetStoredKey(() => ctx.keys?.get_webhook_signature?.()),
+						tryGetStoredKey(() =>
+							ctx.keys?.get_secondary_webhook_signature?.(),
+						),
 					]);
 				return subscriptionId && accountId && (primary || secondary)
 					? JSON.stringify({ subscriptionId, accountId, primary, secondary })
 					: '';
 			}
+			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
+			if (storedKey) return storedKey;
 			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
 				return options.key;
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('sharefile', 'api_key');
-			return storedKey;
+			throw new AuthMissingError('sharefile', 'api_key');
 		},
 	} satisfies InternalSharefilePlugin;
 }

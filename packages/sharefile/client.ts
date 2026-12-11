@@ -90,14 +90,28 @@ export function validateSharefileOrigin(value: string | undefined): string {
 }
 
 async function originFor(ctx: SharefileContext): Promise<string> {
-	const stored = ctx.database
-		? await tryGetStoredKey(() => ctx.keys.get_api_origin())
-		: undefined;
-	const fallback =
+	const [storedKey, storedValue] = ctx.database
+		? await Promise.all([
+				tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
+				tryGetStoredKey(() => ctx.keys?.get_api_origin?.()),
+			])
+		: [undefined, undefined];
+	if (storedKey && storedKey !== ctx.key) {
+		throw new Error(
+			'The Sharefile account credential changed during request setup',
+		);
+	}
+	const supplied =
 		(ctx.tenantId ?? 'default') === 'default'
 			? ctx.options.apiOrigin
 			: undefined;
-	return validateSharefileOrigin(stored ?? fallback);
+	const value = storedKey
+		? storedValue
+		: !ctx.database
+			? ((await tryGetStoredKey(() => ctx.keys?.get_api_origin?.())) ??
+				supplied)
+			: supplied;
+	return validateSharefileOrigin(value);
 }
 
 /**

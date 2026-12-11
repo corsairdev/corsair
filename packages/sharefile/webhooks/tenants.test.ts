@@ -92,6 +92,13 @@ it('accepts rotation keys only for their corresponding header and original paylo
 });
 
 it('routes signed events by subscription and uses the matching tenant’s OData host and token', async () => {
+	const before = jest.fn(
+		(
+			ctx: import('../index').SharefileContext,
+			args: import('corsair/core').WebhookRequest,
+		) => ({ ctx, args, continue: true as const }),
+	);
+
 	const database = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(database.db, 'sharefile', 'first');
@@ -110,7 +117,11 @@ it('routes signed events by subscription and uses the matching tenant’s OData 
 			.execute();
 		const client = createCorsair({
 			plugins: [
-				sharefile({ key: 'default-key', apiOrigin: accounts.first.origin }),
+				sharefile({
+					key: 'default-key',
+					apiOrigin: accounts.first.origin,
+					webhookHooks: { files: { deleted: { before } } },
+				}),
 			],
 			database: database.db,
 			kek,
@@ -149,6 +160,7 @@ it('routes signed events by subscription and uses the matching tenant’s OData 
 		await expect(
 			processWebhook(client, wrong.headers, wrong.body),
 		).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+		expect(before).toHaveBeenCalledTimes(1);
 		const request = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			new Response(JSON.stringify({ Id: 'u123' }), {
 				headers: { 'content-type': 'application/json' },

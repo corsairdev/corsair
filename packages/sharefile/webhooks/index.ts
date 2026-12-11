@@ -1,5 +1,9 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
+import type {
+	CorsairWebhook,
+	RawWebhookRequest,
+	WebhookRequest,
+} from 'corsair/core';
 import { z } from 'zod';
 import type { SharefileContext } from '../index';
 import { maskSharefileOutput } from '../privacy';
@@ -96,6 +100,48 @@ export function matchSharefileTenant(request: RawWebhookRequest) {
 		: null;
 }
 
+/** Authenticate before any plugin consumer's webhook hook observes the request. */
+function authenticDelivery(
+	ctx: SharefileContext,
+	request: WebhookRequest,
+): boolean {
+	if (request.hubVerified === true) return true;
+	const received = payload.safeParse(parse(request.rawBody ?? request.payload));
+	const stored = credentials.safeParse(parse(ctx.key));
+	return (
+		!!request.rawBody &&
+		received.success &&
+		stored.success &&
+		received.data.WebhookSubscriptionId === stored.data.subscriptionId &&
+		received.data.AccountInfo.AccountId === stored.data.accountId &&
+		verifySharefileSignature(request.headers, request.rawBody, stored.data)
+	);
+}
+
+export function guardSharefileHooks<T extends object>(hooks: T): T {
+	return Object.fromEntries(
+		Object.entries(hooks).map(([name, node]) => {
+			if (!node || typeof node !== 'object') return [name, node];
+			if (typeof node.before !== 'function')
+				return [name, guardSharefileHooks(node)];
+			const before = node.before as (
+				ctx: SharefileContext,
+				request: WebhookRequest,
+			) => unknown;
+			return [
+				name,
+				{
+					...node,
+					before: (ctx: SharefileContext, request: WebhookRequest) =>
+						authenticDelivery(ctx, request)
+							? before(ctx, request)
+							: { ctx, args: request, continue: true as const },
+				},
+			];
+		}),
+	) as T;
+}
+
 function event<const Resource extends string, const Operation extends string>(
 	resource: Resource,
 	operation: Operation,
@@ -123,26 +169,12 @@ function event<const Resource extends string, const Operation extends string>(
 					statusCode: 400,
 					error: 'Invalid ShareFile event',
 				};
-			if (request.hubVerified !== true) {
-				const stored = credentials.safeParse(parse(ctx.key));
-				if (
-					!stored.success ||
-					stored.data.subscriptionId !== result.data.WebhookSubscriptionId ||
-					stored.data.accountId !== result.data.AccountInfo.AccountId ||
-					request.rawBody === undefined ||
-					!verifySharefileSignature(
-						request.headers,
-						request.rawBody,
-						stored.data,
-					)
-				) {
-					return {
-						success: false,
-						statusCode: 401,
-						error: 'Invalid ShareFile signature or subscription',
-					};
-				}
-			}
+			if (!authenticDelivery(ctx, request))
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Invalid ShareFile signature or subscription',
+				};
 			return {
 				success: true,
 				data: maskSharefileOutput(result.data) as z.output<typeof schema>,

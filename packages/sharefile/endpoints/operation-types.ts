@@ -429,6 +429,7 @@ export type SharefileOperationInputs = {
 		id: string;
 		recursive?: boolean;
 		Principal: {
+			Id?: string;
 			url?: string;
 		};
 		CanUpload?: boolean;
@@ -520,6 +521,8 @@ export type SharefileOperationInputs = {
 		id: string;
 		recursive?: boolean;
 		Principal: {
+			Id?: string;
+			url?: string;
 			Email?: string;
 		};
 		CanUpload?: boolean;
@@ -533,8 +536,8 @@ export type SharefileOperationInputs = {
 		type?: string;
 	};
 	'accounts.getBranding': Record<string, never>;
-	'accounts.getClients': Record<string, never>;
-	'accounts.getEmployees': Record<string, never>;
+	'accounts.getClients': { $top?: number; $skip?: number };
+	'accounts.getEmployees': { $top?: number; $skip?: number };
 	'accounts.getFolderAccessControlDomains': Record<string, never>;
 	'accounts.getOutlookInformation': Record<string, never>;
 	'accounts.getPreferences': Record<string, never>;
@@ -1252,6 +1255,7 @@ export type SharefileOperationInputs = {
 		notify?: boolean;
 		ShareType: string;
 		Title: string;
+		Parent?: { Id: string };
 		Items?: Array<{
 			Id?: string;
 		}>;
@@ -1495,7 +1499,7 @@ export type SharefileOperationInputs = {
 	'webhookSubscriptions.create': {
 		SubscriptionContext: {
 			ResourceType: string;
-			ResourceId: string;
+			ResourceId?: string;
 		};
 		WebhookUrl: string;
 		Events: Array<{

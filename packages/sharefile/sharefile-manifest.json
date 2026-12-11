@@ -60,9 +60,22 @@
             "additionalProperties": false,
             "properties": {
               "url": {
-                "type": "string"
+                "type": "string",
+                "format": "uri"
+              },
+              "Id": {
+                "type": "string",
+                "minLength": 1
               }
-            }
+            },
+            "anyOf": [
+              {
+                "required": ["url"]
+              },
+              {
+                "required": ["Id"]
+              }
+            ]
           },
           "CanUpload": {
             "type": "boolean"
@@ -507,8 +520,27 @@
               "Email": {
                 "type": "string",
                 "format": "email"
+              },
+              "Id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
               }
-            }
+            },
+            "anyOf": [
+              {
+                "required": ["Email"]
+              },
+              {
+                "required": ["Id"]
+              },
+              {
+                "required": ["url"]
+              }
+            ]
           },
           "CanUpload": {
             "type": "boolean"
@@ -628,7 +660,20 @@
       "response": "json",
       "input": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Maximum entries to return.",
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Entries to skip when fetching the next page.",
+            "x-corsair-in": "query"
+          }
+        }
       },
       "output": {
         "type": "object",
@@ -660,7 +705,20 @@
       "response": "json",
       "input": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "$top": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Maximum entries to return.",
+            "x-corsair-in": "query"
+          },
+          "$skip": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Entries to skip when fetching the next page.",
+            "x-corsair-in": "query"
+          }
+        }
       },
       "output": {
         "type": "object",
@@ -4751,6 +4809,18 @@
           },
           "UsesStreamIDs": {
             "type": "boolean"
+          },
+          "Parent": {
+            "type": "object",
+            "properties": {
+              "Id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+              }
+            },
+            "required": ["Id"],
+            "additionalProperties": false,
+            "description": "Destination folder for a Request share."
           }
         },
         "additionalProperties": false,
@@ -6132,10 +6202,11 @@
                 "type": "string"
               },
               "ResourceId": {
-                "type": "string"
+                "type": "string",
+                "description": "Required outside account context."
               }
             },
-            "required": ["ResourceType", "ResourceId"]
+            "required": ["ResourceType"]
           },
           "WebhookUrl": {
             "type": "string",

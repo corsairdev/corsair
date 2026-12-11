@@ -110,6 +110,19 @@ export function createSharefileOperation<Id extends SharefileOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		if (id === 'webhookSubscriptions.create') {
+			const context = valid.SubscriptionContext as {
+				ResourceType: string;
+				ResourceId?: string;
+			};
+			if (
+				context.ResourceType.toLowerCase() !== 'account' &&
+				!context.ResourceId?.trim()
+			)
+				throw new Error(
+					'ShareFile requires a webhook resource ID outside account context',
+				);
+		}
 		const fields = sharefileInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;

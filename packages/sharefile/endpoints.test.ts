@@ -219,3 +219,106 @@ it.each(
 			args[operation.bodyField],
 		);
 });
+
+it('uses a configured credential with an empty vault and the stored credential after connection', async () => {
+	const { createCorsair } = await import('corsair/core');
+	const { createIntegrationAndAccount, createTestDatabase } = await import(
+		'corsair/tests'
+	);
+	const { sharefile } = await import('./index');
+	const testDb = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(testDb.db, 'sharefile', 'default');
+		const corsair = createCorsair({
+			plugins: [
+				sharefile({
+					apiOrigin: 'https://acme.sf-api.com',
+					key: 'mock-options-credential',
+				}),
+			],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const response = () =>
+			new Response(JSON.stringify({ Id: 'mock-user' }), {
+				headers: { 'content-type': 'application/json' },
+			});
+		const outgoing = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response())
+			.mockResolvedValueOnce(response());
+		await corsair.sharefile.api.users.getCurrent({});
+		const keys = corsair.sharefile.keys;
+		await keys.issue_new_dek();
+		await keys.set_api_origin('https://other.sf-api.com');
+		await keys.set_api_key('mock-stored-credential');
+		await corsair.sharefile.api.users.getCurrent({});
+		const expected = (kind: 'options' | 'stored') =>
+			'Bearer mock-' + kind + '-credential';
+		expect(
+			outgoing.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual([expected('options'), expected('stored')]);
+		expect(
+			outgoing.mock.calls.map(([target]) => new URL(String(target)).origin),
+		).toEqual(['https://acme.sf-api.com', 'https://other.sf-api.com']);
+	} finally {
+		testDb.cleanup();
+	}
+});
+
+it('passes the documented principal ID, Request share folder and account webhook context', async () => {
+	const acl = mock({});
+	await api.accessControls.create({
+		id: folder,
+		Principal: { Id: 'mock-principal' },
+		CanView: true,
+	});
+	expect(JSON.parse(String(acl.mock.calls[0]?.[1]?.body))).toMatchObject({
+		Principal: { Id: 'mock-principal' },
+	});
+
+	const share = mock({});
+	await api.shares.create({
+		ShareType: 'Request',
+		Title: 'Upload documents',
+		Parent: { Id: folder },
+	});
+	expect(JSON.parse(String(share.mock.calls[1]?.[1]?.body))).toMatchObject({
+		Parent: { Id: folder },
+	});
+
+	const subscription = mock({});
+	const args = {
+		WebhookUrl: 'https://example.com/sharefile-events',
+		Events: [{ ResourceType: 'File', OperationName: 'Upload' }],
+	};
+	await api.webhookSubscriptions.create({
+		...args,
+		SubscriptionContext: { ResourceType: 'Account' },
+	});
+	expect(
+		JSON.parse(String(subscription.mock.calls[2]?.[1]?.body)),
+	).toMatchObject({
+		SubscriptionContext: { ResourceType: 'Account' },
+	});
+	await expect(
+		api.webhookSubscriptions.create({
+			...args,
+			SubscriptionContext: { ResourceType: 'Folder' },
+		}),
+	).rejects.toThrow(/requires a webhook resource ID/);
+});
+
+it('requests later client and employee pages with OData query parameters', async () => {
+	const sent = mock({ value: [] });
+	await api.accounts.getClients({ $top: 20, $skip: 40 });
+	mock({ value: [] });
+	await api.accounts.getEmployees({ $top: 20, $skip: 40 });
+	expect(
+		sent.mock.calls.map(([url]) =>
+			new URL(String(url)).searchParams.get('$skip'),
+		),
+	).toEqual(['40', '40']);
+});
