@@ -1,0 +1,657 @@
+---
+title: "Importly API reference"
+sidebarTitle: "API"
+description: "API reference for the Importly plugin in Corsair: every `importly.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### balance
+
+`account.balance`
+
+Retrieve your remaining credit balance in US dollars
+
+**Risk:** `read`
+
+```ts
+await corsair.importly.api.account.balance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance` | `number` | Yes | — |
+| `currency` | `string` | Yes | — |
+
+
+
+---
+
+## Collection
+
+### get
+
+`collection.get`
+
+Retrieve the status or result of a collection listing job
+
+**Risk:** `read`
+
+```ts
+await corsair.importly.api.collection.get({ jobId: 'b81e0a18-ad5a-4103-bd19-9a659c2ff554' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `status` | `queued \| running \| completed \| failed` | Yes | — |
+| `message` | `string` | No | — |
+| `code` | `string` | No | — |
+| `documentationUrl` | `string` | No | — |
+| `retryable` | `boolean` | No | — |
+| `retryAfterSeconds` | `number` | No | — |
+| `balanceDollars` | `number` | No | — |
+| `heldDollars` | `number` | No | — |
+| `webhook` | `Record<string, any>` | No | — |
+| `result` | `object` | No | — |
+| `costInDollars` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  collection: {
+    id: string | null,
+    url: string,
+    title: string | null,
+    uploader: string | null,
+    itemCount: number | null
+  },
+  items: {
+    id: string,
+    url: string,
+    title: string | null,
+    duration: number | null,
+    isLive: boolean | null,
+    isCollection: boolean
+  }[],
+  nextCursor: string | null,
+  truncated: boolean,
+  costInDollars: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### start
+
+`collection.start`
+
+Start a job that lists one page of items in a playlist, channel or podcast feed
+
+**Risk:** `write`
+
+```ts
+await corsair.importly.api.collection.start({ url: 'https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `webhookUrl` | `string` | No | — |
+| `idempotencyKey` | `string` | No | — |
+
+Lists one page of a playlist, channel, profile, album or podcast feed. Send the same `url` again with the previous `result.nextCursor` as `cursor` to get the next page. A single video's link is rejected with `NOT_A_COLLECTION`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `status` | `queued \| running \| completed \| failed` | Yes | — |
+| `message` | `string` | No | — |
+
+
+
+---
+
+## Media
+
+### getImport
+
+`media.getImport`
+
+Retrieve the status of an import job and, once complete, the download link
+
+**Risk:** `read`
+
+```ts
+await corsair.importly.api.media.getImport({ jobId: 'a824760e-ece1-4415-8838-ce2a7785ea6b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `status` | `queued \| running \| completed \| failed` | Yes | — |
+| `message` | `string` | No | — |
+| `code` | `string` | No | — |
+| `documentationUrl` | `string` | No | — |
+| `retryable` | `boolean` | No | — |
+| `retryAfterSeconds` | `number` | No | — |
+| `balanceDollars` | `number` | No | — |
+| `heldDollars` | `number` | No | — |
+| `webhook` | `Record<string, any>` | No | — |
+| `result` | `object` | No | — |
+| `estimatedCostDollars` | `number \| null` | No | — |
+| `costInDollars` | `number` | No | — |
+| `affordableVideoQuality` | `string \| null` | No | — |
+| `affordableEstimatedCostDollars` | `number` | No | — |
+| `liveStatus` | `string` | No | — |
+| `scheduledStartTime` | `string` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  mediaUrl?: string,
+  title?: string,
+  duration?: number,
+  thumbnailUrl?: string,
+  filename?: string,
+  mimeType?: string,
+  fileSizeBytes?: number,
+  downloadedBytes?: number,
+  videoCodec?: string,
+  audioCodec?: string,
+  costInDollars?: number,
+  totalCostInDollars?: number,
+  transcript?: {
+    status: completed | skipped | running,
+    transcribeJobId?: string,
+    reason?: string,
+    code?: string,
+    text?: string,
+    source?: string,
+    language?: string | null,
+    duration?: number | null,
+    data?: {
+      segments: {
+        start?: number,
+        end?: number,
+        text?: string,
+        speaker?: string
+      }[]
+    },
+    costInDollars?: number
+  },
+  s3Storage?: {
+    url?: string,
+    bucket?: string,
+    key?: string
+  },
+  s3StorageError?: string,
+  videoQuality?: string,
+  requestedVideoQuality?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### startImport
+
+`media.startImport`
+
+Start a job that turns a media URL into a downloadable video or audio file
+
+**Risk:** `write`
+
+```ts
+await corsair.importly.api.media.startImport({
+	url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
+	includeVideo: false,
+	audioFormat: 'mp3',
+	maxCostDollars: 0.05,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `includeVideo` | `boolean` | No | — |
+| `includeAudio` | `boolean` | No | — |
+| `videoQuality` | `lowest \| 144p \| 240p \| 360p \| 480p \| 720p \| 1080p \| 1440p \| 2160p \| best` | No | — |
+| `audioQuality` | `lowest \| low \| medium \| high \| best` | No | — |
+| `audioFormat` | `original \| mp3 \| m4a \| opus \| wav \| flac` | No | — |
+| `compatibleCodecs` | `boolean` | No | — |
+| `maxCostDollars` | `number` | No | — |
+| `allowLowerQuality` | `boolean` | No | — |
+| `webhookUrl` | `string` | No | — |
+| `includeTranscript` | `boolean` | No | — |
+| `transcriptMode` | `auto \| captions \| ai` | No | — |
+| `transcriptSpeakerLabels` | `boolean` | No | — |
+| `transcriptSpeakersExpected` | `number` | No | — |
+| `transcriptLanguage` | `string` | No | — |
+| `store` | `boolean` | No | — |
+| `storagePath` | `string` | No | — |
+| `storageFilename` | `string` | No | — |
+| `storageBucket` | `string` | No | — |
+| `storageClass` | `string` | No | — |
+| `idempotencyKey` | `string` | No | — |
+
+Downloads the video and/or audio at a link and gives you a signed download link in `result.mediaUrl` once the job is `completed`. Start with `includeVideo: false` for audio only, and set `maxCostDollars` to cap the cost. Billed by file size, with a $0.01 minimum per import.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `status` | `queued \| running \| completed \| failed` | Yes | — |
+| `message` | `string` | No | — |
+
+
+
+---
+
+## Metadata
+
+### get
+
+`metadata.get`
+
+Retrieve the status or result of a metadata job
+
+**Risk:** `read`
+
+```ts
+await corsair.importly.api.metadata.get({ jobId: 'b4285983-b23e-4c6a-996b-28d68f0b91ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `status` | `queued \| running \| completed \| failed` | Yes | — |
+| `message` | `string` | No | — |
+| `code` | `string` | No | — |
+| `documentationUrl` | `string` | No | — |
+| `retryable` | `boolean` | No | — |
+| `retryAfterSeconds` | `number` | No | — |
+| `balanceDollars` | `number` | No | — |
+| `heldDollars` | `number` | No | — |
+| `webhook` | `Record<string, any>` | No | — |
+| `result` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: string,
+  title?: string,
+  description?: string,
+  duration?: number,
+  uploader?: string,
+  uploader_id?: string,
+  upload_date?: string,
+  view_count?: number,
+  like_count?: number,
+  thumbnail?: string,
+  thumbnails?: Record<string, any>[],
+  downloadOptions?: {
+    video: {
+      estimatedBytes?: number | null,
+      estimatedCost?: number | null,
+      videoQuality: string,
+      width?: number | null,
+      height?: number | null,
+      fps?: number | null,
+      ext?: string | null,
+      h264?: boolean
+    }[],
+    audio: {
+      estimatedBytes?: number | null,
+      estimatedCost?: number | null,
+      audioQuality: string,
+      bitrateKbps?: number | null
+    }[]
+  },
+  subtitles?: Record<string, any>,
+  automatic_captions?: Record<string, any>,
+  tags?: string[],
+  categories?: string[],
+  webpage_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getBasic
+
+`metadata.getBasic`
+
+Retrieve the status or result of a basic metadata job
+
+**Risk:** `read`
+
+```ts
+await corsair.importly.api.metadata.getBasic({ jobId: 'b4285983-b23e-4c6a-996b-28d68f0b91ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `status` | `queued \| running \| completed \| failed` | Yes | — |
+| `message` | `string` | No | — |
+| `code` | `string` | No | — |
+| `documentationUrl` | `string` | No | — |
+| `retryable` | `boolean` | No | — |
+| `retryAfterSeconds` | `number` | No | — |
+| `balanceDollars` | `number` | No | — |
+| `heldDollars` | `number` | No | — |
+| `webhook` | `Record<string, any>` | No | — |
+| `result` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  title?: string | null,
+  duration?: number | null,
+  thumbnail?: string | null,
+  isLive?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### start
+
+`metadata.start`
+
+Start a job that reads a media URL's full metadata and download options
+
+**Risk:** `write`
+
+```ts
+await corsair.importly.api.metadata.start({ url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `webhookUrl` | `string` | No | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `status` | `queued \| running \| completed \| failed` | Yes | — |
+| `message` | `string` | No | — |
+
+
+
+---
+
+### startBasic
+
+`metadata.startBasic`
+
+Start a job that reads a media URL's title, duration and thumbnail
+
+**Risk:** `write`
+
+```ts
+await corsair.importly.api.metadata.startBasic({ url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `webhookUrl` | `string` | No | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `status` | `queued \| running \| completed \| failed` | Yes | — |
+| `message` | `string` | No | — |
+
+
+
+---
+
+## Transcript
+
+### get
+
+`transcript.get`
+
+Retrieve the status or result of a transcript job
+
+**Risk:** `read`
+
+```ts
+await corsair.importly.api.transcript.get({ jobId: '95be812f-4a2c-410a-9fcb-3ca5b445cc44' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `status` | `queued \| running \| completed \| failed` | Yes | — |
+| `message` | `string` | No | — |
+| `code` | `string` | No | — |
+| `documentationUrl` | `string` | No | — |
+| `retryable` | `boolean` | No | — |
+| `retryAfterSeconds` | `number` | No | — |
+| `balanceDollars` | `number` | No | — |
+| `heldDollars` | `number` | No | — |
+| `webhook` | `Record<string, any>` | No | — |
+| `result` | `object` | No | — |
+| `availableCaptionLanguages` | `string[]` | No | — |
+| `quote` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  text: string,
+  source: string,
+  captionKind?: string | null,
+  language: string | null,
+  duration: number | null,
+  data: {
+    segments: {
+      start?: number,
+      end?: number,
+      text?: string,
+      speaker?: string
+    }[]
+  },
+  costInDollars?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### start
+
+`transcript.start`
+
+Start a transcript job for a media URL, from captions or speech-to-text
+
+**Risk:** `write`
+
+```ts
+await corsair.importly.api.transcript.start({ url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw', mode: 'captions', wait: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `mode` | `auto \| captions \| ai` | No | — |
+| `speakerLabels` | `boolean` | No | — |
+| `speakersExpected` | `number` | No | — |
+| `wait` | `boolean \| number` | No | — |
+| `language` | `string` | No | — |
+| `maxCostDollars` | `number` | No | — |
+| `webhookUrl` | `string` | No | — |
+| `idempotencyKey` | `string` | No | — |
+
+`mode: "captions"` uses the media's own captions only (the cheapest), `ai` always runs speech-to-text, and `auto` (the default) uses captions and falls back to speech-to-text. Set `wait` to get the finished transcript in the same response when it is ready in time.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `status` | `queued \| running \| completed \| failed` | Yes | — |
+| `message` | `string` | No | — |
+| `code` | `string` | No | — |
+| `documentationUrl` | `string` | No | — |
+| `retryable` | `boolean` | No | — |
+| `retryAfterSeconds` | `number` | No | — |
+| `balanceDollars` | `number` | No | — |
+| `heldDollars` | `number` | No | — |
+| `webhook` | `Record<string, any>` | No | — |
+| `result` | `object` | No | — |
+| `availableCaptionLanguages` | `string[]` | No | — |
+| `quote` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  text: string,
+  source: string,
+  captionKind?: string | null,
+  language: string | null,
+  duration: number | null,
+  data: {
+    segments: {
+      start?: number,
+      end?: number,
+      text?: string,
+      speaker?: string
+    }[]
+  },
+  costInDollars?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
