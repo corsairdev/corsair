@@ -25,11 +25,11 @@ pnpm add @corsair-dev/centralstationcrm
 | `avatars.delete` | `centralstationcrm.api.avatars.delete` | `destructive` | Delete avatar in the connected CentralStationCRM account. |
 | `avatars.get` | `centralstationcrm.api.avatars.get` | `read` | Retrieve avatar in the connected CentralStationCRM account. |
 | `avatars.list` | `centralstationcrm.api.avatars.list` | `read` | Retrieves all avatars with the specified pagination and filters. |
-| `calendarEvents.calEventAttendees.create` | `centralstationcrm.api.calendarEvents.calEventAttendees.create` | `write` | Creates a cal event attendee in the connected CentralStationCRM account. |
+| `calendarEvents.calEventAttendees.create` | `centralstationcrm.api.calendarEvents.calEventAttendees.create` | `destructive` | Creates a cal event attendee in the connected CentralStationCRM account. |
 | `calendarEvents.calEventAttendees.delete` | `centralstationcrm.api.calendarEvents.calEventAttendees.delete` | `destructive` | Destroy a cal event attendee in the connected CentralStationCRM account. |
 | `calendarEvents.calEventAttendees.get` | `centralstationcrm.api.calendarEvents.calEventAttendees.get` | `read` | Retrieves a cal event attendee in the connected CentralStationCRM account. |
 | `calendarEvents.calEventAttendees.list` | `centralstationcrm.api.calendarEvents.calEventAttendees.list` | `read` | Retrieves all cal event attendees in the connected CentralStationCRM account. |
-| `calendarEvents.calEventAttendees.update` | `centralstationcrm.api.calendarEvents.calEventAttendees.update` | `write` | Update a cal event attendee in the connected CentralStationCRM account. |
+| `calendarEvents.calEventAttendees.update` | `centralstationcrm.api.calendarEvents.calEventAttendees.update` | `destructive` | Update a cal event attendee in the connected CentralStationCRM account. |
 | `calendarEvents.create` | `centralstationcrm.api.calendarEvents.create` | `destructive` | Creates a cal event in the connected CentralStationCRM account. |
 | `calendarEvents.delete` | `centralstationcrm.api.calendarEvents.delete` | `destructive` | Destroy a cal event in the connected CentralStationCRM account. |
 | `calendarEvents.get` | `centralstationcrm.api.calendarEvents.get` | `read` | Retrieves a cal event in the connected CentralStationCRM account. |
@@ -55,7 +55,7 @@ pnpm add @corsair-dev/centralstationcrm
 | `companies.contactDetails.list` | `centralstationcrm.api.companies.contactDetails.list` | `read` | Retrieves all contact_details of the company with the specified pagination and filters. |
 | `companies.contactDetails.update` | `centralstationcrm.api.companies.contactDetails.update` | `write` | Update a contact_detail in the connected CentralStationCRM account. |
 | `companies.count` | `centralstationcrm.api.companies.count` | `read` | Retrieves total amount of companies in the connected CentralStationCRM account. |
-| `companies.create` | `centralstationcrm.api.companies.create` | `destructive` | When creating a company you may add nested attributes aside the basic company attributes. Some can be found within the examples below. All allowed nested options are custom_fields_attributes, avatar_attributes, tels_attributes, emails_attributes, homepages_attributes, ims_attributes, sms_attributes, addrs_attributes, tags_attributes and connections_attributes. |
+| `companies.create` | `centralstationcrm.api.companies.create` | `destructive` | Create a company with basic fields and the nested attributes shown in the request schema. |
 | `companies.delete` | `centralstationcrm.api.companies.delete` | `destructive` | Destroy a company in the connected CentralStationCRM account. |
 | `companies.externalEmails.count` | `centralstationcrm.api.companies.externalEmails.count` | `read` | Retrieves total amount of external_emails in the connected CentralStationCRM account. |
 | `companies.externalEmails.list` | `centralstationcrm.api.companies.externalEmails.list` | `read` | Retrieves all external_emails with the specified pagination and filters. |
@@ -73,7 +73,7 @@ pnpm add @corsair-dev/centralstationcrm
 | `customFieldsTypes.list` | `centralstationcrm.api.customFieldsTypes.list` | `read` | Retrieves all CustomFieldTypes of the account with the specified pagination and filters. |
 | `customFieldsTypes.update` | `centralstationcrm.api.customFieldsTypes.update` | `write` | The ftype of an existing custom field type cannot be changed. category and position are ignored. |
 | `deals.count` | `centralstationcrm.api.deals.count` | `read` | Retrieves total amount of deals in the connected CentralStationCRM account. |
-| `deals.create` | `centralstationcrm.api.deals.create` | `destructive` | When creating a deal you may add nested attributes aside the basic deal attributes. Some can be found within the examples below. All allowed nested options are custom_fields_attributes and tags_attributes. |
+| `deals.create` | `centralstationcrm.api.deals.create` | `destructive` | Create a deal with basic fields and the nested attributes shown in the request schema. |
 | `deals.delete` | `centralstationcrm.api.deals.delete` | `destructive` | Destroy a deal in the connected CentralStationCRM account. |
 | `deals.externalEmails.count` | `centralstationcrm.api.deals.externalEmails.count` | `read` | Retrieves total amount of external_emails in the connected CentralStationCRM account. |
 | `deals.externalEmails.list` | `centralstationcrm.api.deals.externalEmails.list` | `read` | Retrieves all external_emails with the specified pagination and filters. |
@@ -121,7 +121,7 @@ pnpm add @corsair-dev/centralstationcrm
 | `people.contactDetails.list` | `centralstationcrm.api.people.contactDetails.list` | `read` | Retrieves all contact_details of the person with the specified pagination and filters. |
 | `people.contactDetails.update` | `centralstationcrm.api.people.contactDetails.update` | `write` | Update a contact_detail in the connected CentralStationCRM account. |
 | `people.count` | `centralstationcrm.api.people.count` | `read` | Retrieves total amount of people in the connected CentralStationCRM account. |
-| `people.create` | `centralstationcrm.api.people.create` | `destructive` | When creating a person you may add nested attributes aside the basic person attributes. Some can be found within the examples below. All allowed nested options are custom_fields_attributes, avatar_attributes, tels_attributes, emails_attributes, homepages_attributes, ims_attributes, sms_attributes, addrs_attributes, assis_attributes, historic_events_attributes, positions_attributes, tags_attributes and connections_attributes. |
+| `people.create` | `centralstationcrm.api.people.create` | `destructive` | Create a person with basic fields and the nested attributes shown in the request schema. |
 | `people.customFields.create` | `centralstationcrm.api.people.customFields.create` | `write` | Creates a basic custom field in the connected CentralStationCRM account. |
 | `people.customFields.delete` | `centralstationcrm.api.people.customFields.delete` | `destructive` | Destroy a custom_field in the connected CentralStationCRM account. |
 | `people.customFields.get` | `centralstationcrm.api.people.customFields.get` | `read` | Retrieves the custom field in the connected CentralStationCRM account. |

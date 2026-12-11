@@ -238,14 +238,14 @@ export type CentralStationCRMAvatarRefInput = {
 
 export type CentralStationCRMCalEventAttendeeRefInput = {
 	/** id of the related CSCRM person. Either person_id or user_id has to be set to valid records */
-	person_id: number | null;
+	person_id?: number | null;
 	/** id of the related CSCRM user. Either person_id or user_id has to be set to valid records */
 	user_id?: number | null;
 	/** email address of the attending person or user. Invitations will be sent to this address, if email_notifications is set to true for the related cal event */
 	email?: string | null;
 	/** can be new, invited, no_invite, accepted, rejected, perhaps or canceled */
 	status: string;
-};
+} & ({ person_id: number } | { user_id: number });
 
 export type CentralStationCRMCalEventRefInput = {
 	user_id: number;
@@ -1287,9 +1287,8 @@ export type CentralStationCRMProtocolResponseProperties = {
 };
 
 export type CentralStationCRMProtocolUserNoteResponse = {
-	protocol_external?:
+	protocol_user_note?:
 		| (CentralStationCRMProtocolRef &
-				CentralStationCRMJsonValue &
 				CentralStationCRMProtocolResponseProperties)
 		| null;
 };
@@ -2211,7 +2210,8 @@ export type CentralStationCRMOperationInputs = {
 		no_log?: boolean;
 		/** Correlation value echoed in webhooks triggered by this change. */
 		reference_for_webhooks?: string;
-		company: CentralStationCRMCompanyRefInput;
+		company: CentralStationCRMCompanyRefInput &
+			CentralStationCRMCompanyCreateNestedFields;
 	};
 	'companies.delete': {
 		id: string;
@@ -2631,9 +2631,11 @@ export type CentralStationCRMOperationInputs = {
 		no_log?: boolean;
 		/** Correlation value echoed in webhooks triggered by this change. */
 		reference_for_webhooks?: string;
-		deal:
+		deal: (
 			| CentralStationCRMDealV1RefInput
-			| CentralStationCRMDealV2CreateRefInput;
+			| CentralStationCRMDealV2CreateRefInput
+		) &
+			CentralStationCRMDealCreateNestedFields;
 	};
 	'deals.delete': {
 		id: string;
@@ -3501,7 +3503,8 @@ export type CentralStationCRMOperationInputs = {
 		no_log?: boolean;
 		/** Correlation value echoed in webhooks triggered by this change. */
 		reference_for_webhooks?: string;
-		person: CentralStationCRMPersonRefInput;
+		person: CentralStationCRMPersonRefInput &
+			CentralStationCRMPersonCreateNestedFields;
 	};
 	'people.customFields.create': {
 		/** ID of the person the custom fields belong to */
@@ -4002,19 +4005,19 @@ export type CentralStationCRMOperationInputs = {
 		includes?: string;
 		/** Correlation value echoed in webhooks triggered by this change. */
 		reference_for_webhooks?: string;
-		protocol: CentralStationCRMProtocolRefInput &
-			CentralStationCRMJsonValue & {
-				/** An array of the person ids the protocol shall be assigned to. */
-				person_ids?: Array<number>;
-				/** An array of the company ids the protocol shall be assigned to. */
-				company_ids?: Array<number>;
-				/** An array of the deal ids the protocol shall be assigned to. */
-				deal_ids?: Array<number>;
-				/** An array of the project ids the protocol shall be assigned to. */
-				project_ids?: Array<number>;
-				/** An array of conversion step names the protocol shall be assigned to. Leading and trailing whitespace is removed, then each name has to match an existing conversion step exactly. This is the type chosen in the web interface (e.g. call or meeting). */
-				conversion_step_names?: Array<string>;
-			};
+		protocol: CentralStationCRMProtocolRefInput & {
+			content: string;
+			/** An array of the person ids the protocol shall be assigned to. */
+			person_ids?: Array<number>;
+			/** An array of the company ids the protocol shall be assigned to. */
+			company_ids?: Array<number>;
+			/** An array of the deal ids the protocol shall be assigned to. */
+			deal_ids?: Array<number>;
+			/** An array of the project ids the protocol shall be assigned to. */
+			project_ids?: Array<number>;
+			/** An array of conversion step names the protocol shall be assigned to. Leading and trailing whitespace is removed, then each name has to match an existing conversion step exactly. This is the type chosen in the web interface (e.g. call or meeting). */
+			conversion_step_names?: Array<string>;
+		};
 		attachment?: CentralStationCRMAttachmentRefInput & {
 			/** find or create the attachment_category by given value */
 			attachment_category_name?: string;
@@ -4058,19 +4061,19 @@ export type CentralStationCRMOperationInputs = {
 		id: string;
 		/** Correlation value echoed in webhooks triggered by this change. */
 		reference_for_webhooks?: string;
-		protocol: CentralStationCRMProtocolRefInput &
-			CentralStationCRMJsonValue & {
-				/** An array of the person ids the protocol shall be assigned to. */
-				person_ids?: Array<number>;
-				/** An array of the company ids the protocol shall be assigned to. */
-				company_ids?: Array<number>;
-				/** An array of the deal ids the protocol shall be assigned to. */
-				deal_ids?: Array<number>;
-				/** An array of the project ids the protocol shall be assigned to. */
-				project_ids?: Array<number>;
-				/** An array of conversion step names the protocol shall be assigned to. Leading and trailing whitespace is removed, then each name has to match an existing conversion step exactly. This is the type chosen in the web interface (e.g. call or meeting). */
-				conversion_step_names?: Array<string>;
-			};
+		protocol: CentralStationCRMProtocolRefInput & {
+			content: string;
+			/** An array of the person ids the protocol shall be assigned to. */
+			person_ids?: Array<number>;
+			/** An array of the company ids the protocol shall be assigned to. */
+			company_ids?: Array<number>;
+			/** An array of the deal ids the protocol shall be assigned to. */
+			deal_ids?: Array<number>;
+			/** An array of the project ids the protocol shall be assigned to. */
+			project_ids?: Array<number>;
+			/** An array of conversion step names the protocol shall be assigned to. Leading and trailing whitespace is removed, then each name has to match an existing conversion step exactly. This is the type chosen in the web interface (e.g. call or meeting). */
+			conversion_step_names?: Array<string>;
+		};
 		attachment?: CentralStationCRMAttachmentRefInput & {
 			/** find or create the attachment_category by given value */
 			attachment_category_name?: string;
@@ -4542,10 +4545,7 @@ export type CentralStationCRMOperationOutputs = {
 	'protocols.get': CentralStationCRMShowProtocol;
 	'protocols.list': CentralStationCRMIndexProtocol;
 	'protocols.update': CentralStationCRMJsonValue;
-	'search.search': {
-		/** CentralStationCRM accepted the call; it answered with no body. */
-		success: true;
-	};
+	'search.search': Array<Record<string, CentralStationCRMJsonValue>>;
 	'tags.create': CentralStationCRMShowTag;
 	'tags.list': CentralStationCRMIndexTag;
 	'tags.listNames': CentralStationCRMListTags;
@@ -4571,4 +4571,181 @@ export type CentralStationCRMOperationOutputs = {
 	};
 	'webhooks.get': CentralStationCRMShowHook;
 	'webhooks.list': CentralStationCRMIndexHook;
+};
+
+export type CentralStationCRMPersonCreateNestedFields = {
+	avatars_attributes?: Array<{
+		attachable_type?: string | null;
+		attachable_id?: number | null;
+		filename?: string;
+		content_type?: string;
+		data?: string | null;
+		orignal_filename?: string;
+	}>;
+	custom_fields_attributes?: Array<{
+		attachable_type?: string;
+		attachable_id?: number | null;
+		custom_fields_type_id?: number | null;
+		name?: string;
+		api_input?: boolean;
+	}>;
+	tels_attributes?: Array<{
+		attachable_type?: string;
+		attachable_id?: number | null;
+		atype?: string;
+		name?: string;
+		_ignore_when_existing?: boolean;
+	}>;
+	emails_attributes?: Array<{
+		attachable_type?: string;
+		attachable_id?: number | null;
+		atype?: string;
+		name?: string;
+		doi?: boolean;
+		_ignore_when_existing?: boolean;
+	}>;
+	homepages_attributes?: Array<{
+		attachable_type?: string;
+		attachable_id?: number | null;
+		atype?: string;
+		name?: string;
+		_ignore_when_existing?: boolean;
+	}>;
+	ims_attributes?: Array<{
+		attachable_type?: string;
+		attachable_id?: number | null;
+		atype?: string;
+		name?: string;
+		_ignore_when_existing?: boolean;
+	}>;
+	sms_attributes?: Array<{
+		attachable_type?: string;
+		attachable_id?: number | null;
+		atype?: string;
+		name?: string;
+		_ignore_when_existing?: boolean;
+	}>;
+	addrs_attributes?: Array<{
+		attachable_type?: string;
+		attachable_id?: number | null;
+		street?: string;
+		zip?: number;
+		city?: string;
+		state_code?: string;
+		country_code?: string;
+		primary?: boolean;
+		atype?: string;
+		api_input?: boolean;
+	}>;
+	historic_events_attributes?: Array<{
+		atype?: string | null;
+		name?: string;
+		desc?: string | null;
+	}>;
+	positions_attributes?: Array<{
+		person_id?: number | null;
+		company_id?: number | null;
+		name?: string;
+		department?: string;
+		company_name?: string;
+		primary_function?: boolean;
+		former?: boolean;
+	}>;
+	tags_attributes?: Array<{
+		attachable_id?: number | null;
+		attachable_type?: string | null;
+		name?: string;
+		api_input?: boolean;
+		_ignore_when_existing?: boolean;
+	}>;
+};
+
+export type CentralStationCRMCompanyCreateNestedFields = {
+	avatars_attributes?: Array<{
+		attachable_type?: string | null;
+		attachable_id?: number | null;
+		filename?: string;
+		content_type?: string;
+		data?: string | null;
+		orignal_filename?: string;
+	}>;
+	custom_fields_attributes?: Array<{
+		attachable_type?: string;
+		attachable_id?: number | null;
+		custom_fields_type_id?: number | null;
+		name?: string;
+		api_input?: boolean;
+	}>;
+	tels_attributes?: Array<{
+		attachable_type?: string;
+		attachable_id?: number | null;
+		atype?: string;
+		name?: string;
+		_ignore_when_existing?: boolean;
+	}>;
+	emails_attributes?: Array<{
+		attachable_type?: string;
+		attachable_id?: number | null;
+		atype?: string;
+		name?: string;
+		doi?: boolean;
+		_ignore_when_existing?: boolean;
+	}>;
+	homepages_attributes?: Array<{
+		attachable_type?: string;
+		attachable_id?: number | null;
+		atype?: string;
+		name?: string;
+		_ignore_when_existing?: boolean;
+	}>;
+	ims_attributes?: Array<{
+		attachable_type?: string;
+		attachable_id?: number | null;
+		atype?: string;
+		name?: string;
+		_ignore_when_existing?: boolean;
+	}>;
+	sms_attributes?: Array<{
+		attachable_type?: string;
+		attachable_id?: number | null;
+		atype?: string;
+		name?: string;
+		_ignore_when_existing?: boolean;
+	}>;
+	addrs_attributes?: Array<{
+		attachable_type?: string;
+		attachable_id?: number | null;
+		street?: string;
+		zip?: number;
+		city?: string;
+		state_code?: string;
+		country_code?: string;
+		primary?: boolean;
+		atype?: string;
+		api_input?: boolean;
+	}>;
+	tags_attributes?: Array<{
+		attachable_id?: number | null;
+		attachable_type?: string | null;
+		name?: string;
+		api_input?: boolean;
+		_ignore_when_existing?: boolean;
+	}>;
+};
+
+export type CentralStationCRMDealCreateNestedFields = {
+	custom_fields_attributes?: Array<{
+		attachable_type?: string;
+		attachable_id?: number | null;
+		custom_fields_type_id?: number | null;
+		name?: string;
+		api_input?: boolean;
+	}>;
+	tags_attributes?: Array<{
+		attachable_id?: number | null;
+		attachable_type?: string | null;
+		name?: string;
+		api_input?: boolean;
+		_ignore_when_existing?: boolean;
+	}>;
 };

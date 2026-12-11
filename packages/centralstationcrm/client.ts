@@ -110,13 +110,11 @@ function appendQuery(params: URLSearchParams, key: string, value: unknown) {
 	}
 }
 
-function retryAfterSeconds(value: string | null) {
+function retryAfterMilliseconds(value: string | null) {
 	if (!value) return undefined;
-	if (/^\d+$/.test(value)) return Number(value);
+	if (/^\d+$/.test(value)) return Number(value) * 1000;
 	const at = Date.parse(value);
-	return Number.isFinite(at)
-		? Math.max(0, (at - Date.now()) / 1000)
-		: undefined;
+	return Number.isFinite(at) ? Math.max(0, at - Date.now()) : undefined;
 }
 
 export async function makeCentralStationCRMRequest(
@@ -183,7 +181,9 @@ export async function makeCentralStationCRMRequest(
 					},
 					'CentralStationCRM request failed',
 					{
-						retryAfter: retryAfterSeconds(response.headers.get('Retry-After')),
+						retryAfter: retryAfterMilliseconds(
+							response.headers.get('Retry-After'),
+						),
 					},
 				),
 				ctx.key,

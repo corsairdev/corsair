@@ -157,6 +157,14 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 			part = mergeAllOf(part.allOf);
 		}
 		if (!isRecord(part)) return undefined;
+		if (isConstraintOnly(part) && Array.isArray(part.required)) {
+			required.push(
+				...part.required.filter(
+					(name): name is string => typeof name === 'string',
+				),
+			);
+			continue;
+		}
 		if (Array.isArray(part.oneOf) || Array.isArray(part.anyOf)) {
 			return undefined;
 		}
@@ -471,12 +479,25 @@ export function centralstationcrmOperationFor(
 function buildInputSchema(
 	operation: CentralStationCRMOperationDefinition,
 ): z.ZodType {
-	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	let schema = schemaFromOpenApi(operation.input, 'request', new Map());
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	schema =
+		operation.request === 'none' && schema instanceof z.ZodObject
+			? schema.strict()
+			: schema;
+	if (operation.id === 'historicEvents.list') {
+		schema = schema.refine(
+			(value) => {
+				if (!isRecord(value)) return false;
+				return (
+					(value.date_from === undefined) === (value.date_to === undefined)
+				);
+			},
+			{ message: 'date_from and date_to must be set together' },
+		);
+	}
+	return schema;
 }
 
 // `unknown` is necessary because each operation's input has its own fields.
@@ -497,6 +518,16 @@ export function getCentralStationCRMInputSchema(
 function buildOutputSchema(
 	operation: CentralStationCRMOperationDefinition,
 ): z.ZodType {
+	if (operation.id === 'contactDetails.search') {
+		const variants = ['person', 'company'].map((key) =>
+			schemaFromOpenApi(
+				{ $ref: key + '_response' },
+				'response',
+				definitionCache,
+			).refine((value) => isRecord(value) && value[key] != null),
+		);
+		return z.array(unionOf(variants));
+	}
 	if (operation.response === 'empty')
 		return CentralStationCRMEmptyResponseSchema;
 	// The top-level response stays non-null: a null or empty body is malformed.

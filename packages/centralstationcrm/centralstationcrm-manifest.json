@@ -670,7 +670,27 @@
             "description": "ID of the desired account activities (one scope parameter is required)",
             "x-corsair-in": "query"
           }
-        }
+        },
+        "anyOf": [
+          {
+            "required": ["person_id"]
+          },
+          {
+            "required": ["company_id"]
+          },
+          {
+            "required": ["deal_id"]
+          },
+          {
+            "required": ["project_id"]
+          },
+          {
+            "required": ["user_id"]
+          },
+          {
+            "required": ["account_id"]
+          }
+        ]
       },
       "output": {
         "$ref": "index_activity"
@@ -2480,7 +2500,14 @@
             "x-corsair-in": "query"
           },
           "company": {
-            "$ref": "company_ref"
+            "allOf": [
+              {
+                "$ref": "company_ref"
+              },
+              {
+                "$ref": "company_create_nested_fields"
+              }
+            ]
           }
         },
         "required": ["company"]
@@ -3841,10 +3868,24 @@
           "deal": {
             "oneOf": [
               {
-                "$ref": "deal_v1_ref"
+                "allOf": [
+                  {
+                    "$ref": "deal_v1_ref"
+                  },
+                  {
+                    "$ref": "deal_create_nested_fields"
+                  }
+                ]
               },
               {
-                "$ref": "deal_v2_create_ref"
+                "allOf": [
+                  {
+                    "$ref": "deal_v2_create_ref"
+                  },
+                  {
+                    "$ref": "deal_create_nested_fields"
+                  }
+                ]
               }
             ]
           }
@@ -6720,7 +6761,14 @@
             "x-corsair-in": "query"
           },
           "person": {
-            "$ref": "person_ref"
+            "allOf": [
+              {
+                "$ref": "person_ref"
+              },
+              {
+                "$ref": "person_create_nested_fields"
+              }
+            ]
           }
         },
         "required": ["person"]
@@ -8769,7 +8817,7 @@
       "tag": "Search",
       "summary": "Retrieves search results",
       "request": "none",
-      "response": "empty",
+      "response": "json",
       "input": {
         "type": "object",
         "properties": {
@@ -8778,6 +8826,14 @@
             "x-corsair-in": "query"
           }
         }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "description": "Search matches. The provider does not publish the fields of each match."
       }
     },
     {
@@ -9842,7 +9898,7 @@
     },
     "cal_event_attendee_ref": {
       "type": "object",
-      "required": ["cal_event_id", "person_id", "status"],
+      "required": ["status"],
       "properties": {
         "person_id": {
           "type": "integer",
@@ -9864,7 +9920,15 @@
           "type": "string",
           "description": "can be new, invited, no_invite, accepted, rejected, perhaps or canceled"
         }
-      }
+      },
+      "anyOf": [
+        {
+          "required": ["person_id"]
+        },
+        {
+          "required": ["user_id"]
+        }
+      ]
     },
     "cal_event_attendee_response": {
       "type": "object",
@@ -11740,7 +11804,7 @@
       "type": "object",
       "required": ["protocol_user_note"],
       "properties": {
-        "protocol_external": {
+        "protocol_user_note": {
           "allOf": [
             {
               "$ref": "protocol_ref"
@@ -12166,6 +12230,591 @@
               }
             }
           ]
+        }
+      }
+    },
+    "person_create_nested_fields": {
+      "type": "object",
+      "properties": {
+        "avatars_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": ["string", "null"]
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "filename": {
+                "type": "string"
+              },
+              "content_type": {
+                "type": "string"
+              },
+              "data": {
+                "type": ["string", "null"]
+              },
+              "orignal_filename": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "custom_fields_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": "string"
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "custom_fields_type_id": {
+                "type": ["integer", "null"]
+              },
+              "name": {
+                "type": "string"
+              },
+              "api_input": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "tels_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": "string"
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "atype": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "_ignore_when_existing": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "emails_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": "string"
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "atype": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "doi": {
+                "type": "boolean"
+              },
+              "_ignore_when_existing": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "homepages_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": "string"
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "atype": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "_ignore_when_existing": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "ims_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": "string"
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "atype": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "_ignore_when_existing": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "sms_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": "string"
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "atype": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "_ignore_when_existing": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "addrs_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": "string"
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "street": {
+                "type": "string"
+              },
+              "zip": {
+                "type": "integer"
+              },
+              "city": {
+                "type": "string"
+              },
+              "state_code": {
+                "type": "string"
+              },
+              "country_code": {
+                "type": "string"
+              },
+              "primary": {
+                "type": "boolean"
+              },
+              "atype": {
+                "type": "string"
+              },
+              "api_input": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "historic_events_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "atype": {
+                "type": ["string", "null"]
+              },
+              "name": {
+                "type": "string"
+              },
+              "desc": {
+                "type": ["string", "null"]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "positions_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "person_id": {
+                "type": ["integer", "null"]
+              },
+              "company_id": {
+                "type": ["integer", "null"]
+              },
+              "name": {
+                "type": "string"
+              },
+              "department": {
+                "type": "string"
+              },
+              "company_name": {
+                "type": "string"
+              },
+              "primary_function": {
+                "type": "boolean"
+              },
+              "former": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "tags_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "attachable_type": {
+                "type": ["string", "null"]
+              },
+              "name": {
+                "type": "string"
+              },
+              "api_input": {
+                "type": "boolean"
+              },
+              "_ignore_when_existing": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "company_create_nested_fields": {
+      "type": "object",
+      "properties": {
+        "avatars_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": ["string", "null"]
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "filename": {
+                "type": "string"
+              },
+              "content_type": {
+                "type": "string"
+              },
+              "data": {
+                "type": ["string", "null"]
+              },
+              "orignal_filename": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "custom_fields_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": "string"
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "custom_fields_type_id": {
+                "type": ["integer", "null"]
+              },
+              "name": {
+                "type": "string"
+              },
+              "api_input": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "tels_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": "string"
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "atype": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "_ignore_when_existing": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "emails_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": "string"
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "atype": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "doi": {
+                "type": "boolean"
+              },
+              "_ignore_when_existing": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "homepages_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": "string"
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "atype": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "_ignore_when_existing": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "ims_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": "string"
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "atype": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "_ignore_when_existing": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "sms_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": "string"
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "atype": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "_ignore_when_existing": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "addrs_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": "string"
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "street": {
+                "type": "string"
+              },
+              "zip": {
+                "type": "integer"
+              },
+              "city": {
+                "type": "string"
+              },
+              "state_code": {
+                "type": "string"
+              },
+              "country_code": {
+                "type": "string"
+              },
+              "primary": {
+                "type": "boolean"
+              },
+              "atype": {
+                "type": "string"
+              },
+              "api_input": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "tags_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "attachable_type": {
+                "type": ["string", "null"]
+              },
+              "name": {
+                "type": "string"
+              },
+              "api_input": {
+                "type": "boolean"
+              },
+              "_ignore_when_existing": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "deal_create_nested_fields": {
+      "type": "object",
+      "properties": {
+        "custom_fields_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_type": {
+                "type": "string"
+              },
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "custom_fields_type_id": {
+                "type": ["integer", "null"]
+              },
+              "name": {
+                "type": "string"
+              },
+              "api_input": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "tags_attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attachable_id": {
+                "type": ["integer", "null"]
+              },
+              "attachable_type": {
+                "type": ["string", "null"]
+              },
+              "name": {
+                "type": "string"
+              },
+              "api_input": {
+                "type": "boolean"
+              },
+              "_ignore_when_existing": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
         }
       }
     }

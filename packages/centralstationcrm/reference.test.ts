@@ -191,3 +191,95 @@ it('uses default options for empty storage and prefers the stored key and accoun
 		db.cleanup();
 	}
 });
+
+it('returns global-search matches instead of dropping the JSON result', async () => {
+	const matches = [{ person: { id: 42, name: 'Example' } }];
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(matches));
+	await expect(
+		crm().centralstationcrm.api.search.search({ term: 'Example' }),
+	).resolves.toEqual(matches);
+	expect(fetch.mock.calls[0]?.[0]).toBe(
+		'https://accountname.centralstationcrm.net/api/search?term=Example',
+	);
+});
+
+it('validates scope, date bounds, and protocol content before calling the API', async () => {
+	const api = crm().centralstationcrm.api;
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json([]))
+		.mockResolvedValueOnce(Response.json([]));
+	await expect(api.activities.list({})).rejects.toThrow(/at least one of/);
+	await expect(
+		api.historicEvents.list({ date_from: '2026-12-01' }),
+	).rejects.toThrow(/must be set together/);
+	const invalid = { protocol: {} } as Parameters<
+		typeof api.protocols.create
+	>[0];
+	await expect(api.protocols.create(invalid)).rejects.toThrow(/content/);
+	expect(fetch).not.toHaveBeenCalled();
+	await api.activities.list({ person_id: 42 });
+	await api.historicEvents.list({
+		date_from: '2026-12-01',
+		date_to: '2026-12-02',
+	});
+	expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('accepts nested phone creation and a calendar attendee linked only to a user', async () => {
+	const api = crm().centralstationcrm.api;
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ person: { id: 42 } }, { status: 201 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ cal_event_attendee: { id: 9 } }, { status: 201 }),
+		);
+	const person = {
+		name: 'Example',
+		tels_attributes: [{ atype: 'mobile', name: '+15550101000' }],
+	};
+	await api.people.create({ person });
+	await api.calendarEvents.calEventAttendees.create({
+		cal_event_id: '42',
+		cal_event_attendee: { user_id: 7, status: 'new' },
+	});
+	expect(
+		fetch.mock.calls.map(([, init]) => JSON.parse(String(init?.body))),
+	).toEqual([
+		{ person },
+		{ cal_event_attendee: { user_id: 7, status: 'new' } },
+	]);
+});
+
+it('uses the selected contact-detail result variant', async () => {
+	const api = crm().centralstationcrm.api;
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json([{ person: { id: 'bad' } }]))
+		.mockResolvedValueOnce(Response.json([{ company: { id: 42 } }]));
+	await expect(api.contactDetails.search({ name: 'Example' })).rejects.toThrow(
+		/documented schema/,
+	);
+	await expect(api.contactDetails.search({ name: 'Example' })).resolves.toEqual(
+		[{ company: { id: 42 } }],
+	);
+});
+
+it('interprets an over-cap Retry-After on the wire as seconds', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({}, { status: 429, headers: { 'Retry-After': '3600' } }),
+		);
+	await expect(
+		crm().centralstationcrm.api.people.list({}),
+	).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 3_600_000,
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});

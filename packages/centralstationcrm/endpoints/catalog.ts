@@ -645,7 +645,7 @@ export const centralstationcrmEndpointMeta = {
 			'Retrieves all avatars with the specified pagination and filters.',
 	},
 	'calendarEvents.calEventAttendees.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Creates a cal event attendee in the connected CentralStationCRM account.',
 	},
@@ -665,7 +665,7 @@ export const centralstationcrmEndpointMeta = {
 			'Retrieves all cal event attendees in the connected CentralStationCRM account.',
 	},
 	'calendarEvents.calEventAttendees.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update a cal event attendee in the connected CentralStationCRM account.',
 	},
@@ -791,7 +791,7 @@ export const centralstationcrmEndpointMeta = {
 	'companies.create': {
 		riskLevel: 'destructive',
 		description:
-			'When creating a company you may add nested attributes aside the basic company attributes. Some can be found within the examples below. All allowed nested options are custom_fields_attributes, avatar_attributes, tels_attributes, emails_attributes, homepages_attributes, ims_attributes, sms_attributes, addrs_attributes, tags_attributes and connections_attributes.',
+			'Create a company with basic fields and the nested attributes shown in the request schema.',
 	},
 	'companies.delete': {
 		riskLevel: 'destructive',
@@ -890,7 +890,7 @@ export const centralstationcrmEndpointMeta = {
 	'deals.create': {
 		riskLevel: 'destructive',
 		description:
-			'When creating a deal you may add nested attributes aside the basic deal attributes. Some can be found within the examples below. All allowed nested options are custom_fields_attributes and tags_attributes.',
+			'Create a deal with basic fields and the nested attributes shown in the request schema.',
 	},
 	'deals.delete': {
 		riskLevel: 'destructive',
@@ -1110,7 +1110,7 @@ export const centralstationcrmEndpointMeta = {
 	'people.create': {
 		riskLevel: 'destructive',
 		description:
-			'When creating a person you may add nested attributes aside the basic person attributes. Some can be found within the examples below. All allowed nested options are custom_fields_attributes, avatar_attributes, tels_attributes, emails_attributes, homepages_attributes, ims_attributes, sms_attributes, addrs_attributes, assis_attributes, historic_events_attributes, positions_attributes, tags_attributes and connections_attributes.',
+			'Create a person with basic fields and the nested attributes shown in the request schema.',
 	},
 	'people.customFields.create': {
 		riskLevel: 'write',
