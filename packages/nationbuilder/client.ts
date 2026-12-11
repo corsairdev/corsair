@@ -44,6 +44,7 @@ export async function tryGetStoredKey(
 export type NationBuilderCallContext = {
 	key: string;
 	tenantId?: string;
+	_refreshAuth?: () => Promise<string>;
 };
 
 /**
@@ -101,7 +102,7 @@ function configFor(base: string, key: string, timeoutMs?: number) {
 		ENCODE_PATH: encodeNationBuilderPathValue,
 		TIMEOUT: Math.ceil(timeoutMs ?? NATIONBUILDER_DEFAULT_TIMEOUT_MS),
 		HEADERS: {
-			Accept: 'application/json',
+			Accept: 'application/vnd.api+json, application/json',
 			Authorization: `Bearer ${key}`,
 		},
 	} satisfies OpenAPIConfig;
@@ -140,7 +141,6 @@ export async function makeNationBuilderRequest(
 		throw new AuthMissingError('nationbuilder', 'api_key');
 	}
 	const { token, baseUrl: base } = credentialOf(ctx.key);
-	const config = configFor(base, token, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -150,20 +150,50 @@ export async function makeNationBuilderRequest(
 		body: options.body,
 		mediaType: mediaTypeFor(options),
 	};
-	try {
-		const rateLimit = NATIONBUILDER_RATE_LIMIT_CONFIG;
-		return await withCappedRateLimitWaits(
-			() =>
-				request<unknown>(config, requestOptions, {
-					rateLimitConfig: { ...rateLimit, maxRetries: 0 },
-				}),
-			rateLimit,
-		);
-	} catch (error) {
-		if (error instanceof ApiError) {
-			throw withoutRequestData(error, token, base);
+	const send = async (access: string) => {
+		try {
+			const result = await withCappedRateLimitWaits(
+				() =>
+					request<unknown>(
+						configFor(base, access, options.timeoutMs),
+						requestOptions,
+						{
+							rateLimitConfig: {
+								...NATIONBUILDER_RATE_LIMIT_CONFIG,
+								maxRetries: 0,
+							},
+						},
+					),
+				NATIONBUILDER_RATE_LIMIT_CONFIG,
+			);
+			return decodeDocument(result);
+		} catch (error) {
+			if (error instanceof ApiError)
+				throw withoutRequestData(error, access, base);
+			throw error;
 		}
-		throw error;
+	};
+	try {
+		return await send(token);
+	} catch (error) {
+		if (
+			!(error instanceof ApiError) ||
+			error.status !== 401 ||
+			options.method === 'GET' ||
+			!ctx._refreshAuth
+		)
+			throw error;
+		return send(credentialOf(await ctx._refreshAuth()).token);
+	}
+}
+
+// Core currently returns application/vnd.api+json as text.
+function decodeDocument(body: unknown): unknown {
+	if (typeof body !== 'string') return body;
+	try {
+		return JSON.parse(body);
+	} catch {
+		return body;
 	}
 }
 
@@ -321,7 +351,9 @@ export function withoutRequestData(
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
+	const body = scrubContacts(
+		scrubSent(withoutEchoedValues(decodeDocument(error.body)), sent),
+	);
 	// A proxy can send its own reason phrase: it is scrubbed like the body.
 	const scrubbedStatus = scrubContacts(scrubSent(error.statusText, sent));
 	const statusText = typeof scrubbedStatus === 'string' ? scrubbedStatus : '';

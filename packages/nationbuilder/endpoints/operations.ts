@@ -199,8 +199,11 @@ export function createNationBuilderOperation<
 		const result = maskNationBuilderOutput(raw, process);
 		if (operation.response === 'empty')
 			return { success: true } as unknown as NationBuilderOperationOutputs[Id];
-		if (result === undefined)
+		if (result === undefined) {
+			if (operation.method === 'GET')
+				throw new Error('NationBuilder returned no readable response');
 			return { ok: true } as unknown as NationBuilderOperationOutputs[Id];
+		}
 		const parsedOutput = getNationBuilderOutputSchema(id).safeParse(result);
 		if (!parsedOutput.success) {
 			if (operation.method !== 'GET')

@@ -200,3 +200,58 @@ it('uses the stored nation for a named tenant, ahead of the default nation', asy
 		db.cleanup();
 	}
 });
+
+it('parses vendor JSON:API media type with the same list response contract', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response(
+			{
+				data: [
+					{ id: '2', type: 'signups', attributes: { first_name: 'Taylor' } },
+				],
+			},
+			200,
+			{ 'Content-Type': 'application/vnd.api+json' },
+		),
+	);
+	await expect(endpoint('signups.list')(ctx, {})).resolves.toHaveProperty(
+		'data.0.id',
+		'2',
+	);
+});
+
+it('refreshes a rejected OAuth credential once for a write with an explicit 401', async () => {
+	const refresh = jest.fn(async () =>
+		JSON.stringify({
+			token: 'unit-new',
+			baseUrl: 'https://harbor.nationbuilder.com',
+		}),
+	);
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			response({ errors: [{ detail: 'Unauthorized' }] }, 401),
+		)
+		.mockResolvedValueOnce(
+			response(
+				{
+					data: {
+						id: '1',
+						type: 'signup_tags',
+						attributes: { name: 'supporter' },
+					},
+				},
+				201,
+			),
+		);
+	await expect(
+		endpoint('signupTags.create')(
+			{ ...ctx, _refreshAuth: refresh } as NationBuilderContext,
+			{ data: { type: 'signup_tags', attributes: { name: 'supporter' } } },
+		),
+	).resolves.toHaveProperty('data.id', '1');
+	expect(mock).toHaveBeenCalledTimes(2);
+	expect(refresh).toHaveBeenCalledTimes(1);
+	expect(
+		new Headers(mock.mock.calls[1]?.[1]?.headers).get('authorization'),
+	).toBe('Bearer unit-new');
+});
