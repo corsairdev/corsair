@@ -157,7 +157,7 @@ export function wealthbox<const T extends WealthboxPluginOptions>(
 			}
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			const token =
-				storedKey ??
+				storedKey ||
 				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
 			if (!token) throw new AuthMissingError('wealthbox', 'api_key');
 			return JSON.stringify({ token, oauth: false });
