@@ -1,0 +1,475 @@
+---
+title: "Pennylane API: Suppliers"
+sidebarTitle: "Suppliers"
+description: "Pennylane API reference for Suppliers: 6 `pennylane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pennylane API reference](/plugins/pennylane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`suppliers.create`
+
+This endpoint returns the created supplier.
+
+**Risk:** `write`
+
+```ts
+await corsair.pennylane.api.suppliers.create({ name: 'Pennylane' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `name` | `string` | Yes | — |
+| `establishment_no` | `string \| null` | No | Supplier identification number (SIRET). - 14-digit number combining SIREN (9 digits) and NIC (5 digits) - Only applicable for French companies |
+| `reg_no` | `string` | No | Supplier registration number (SIREN). - 9-digit number - Only applicable for French companies - When omitted, a French supplier gets the first 9 digits of `establishment_no` |
+| `postal_address` | `object` | No | — |
+| `vat_number` | `string` | No | — |
+| `ledger_account` | `object \| null` | No | — |
+| `emails` | `string[]` | No | — |
+| `iban` | `string` | No | — |
+| `supplier_payment_method` | `automatic_transfer \| manual_transfer \| automatic_debiting \| bill_of_exchange \| check \| cash \| card \| other \| null` | No | — |
+| `supplier_due_date_delay` | `number` | No | — |
+| `supplier_due_date_rule` | `days \| days_or_end_of_month \| null` | No | — |
+| `external_reference` | `string` | No | A unique external reference you can provide to track this supplier. If not provided, Pennylane will generate an identifier for you. |
+
+<AccordionGroup>
+<Accordion title="postal_address full type">
+
+```text
+{
+  address: string,
+  postal_code: string,
+  city: string,
+  country_alpha2: string
+}
+```
+</Accordion>
+
+<Accordion title="ledger_account full type">
+
+```text
+{
+  number: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `establishment_no` | `string \| null \| null` | No | Supplier identification number (SIRET). - 14-digit number combining SIREN (9 digits) and NIC (5 digits) - Only applicable for French companies |
+| `reg_no` | `string \| null \| null` | No | Supplier registration number (SIREN). - 9-digit number - Only applicable for French companies |
+| `vat_number` | `string \| null` | No | — |
+| `ledger_account` | `object \| null` | No | — |
+| `emails` | `string[] \| null` | No | — |
+| `iban` | `string \| null` | No | The IBAN of the supplier |
+| `bic` | `string \| null \| null` | No | The Bank Identifier Code (BIC) of the supplier's bank. `null` when the supplier has no BIC for its current IBAN. |
+| `postal_address` | `object \| null` | No | — |
+| `supplier_payment_method` | `string \| null \| null` | No | — |
+| `supplier_due_date_delay` | `number \| null \| null` | No | — |
+| `supplier_due_date_rule` | `string \| null \| null` | No | — |
+| `external_reference` | `string \| null` | No | The unique external reference that was assigned during creation either by you or Pennylane |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ledger_account full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="postal_address full type">
+
+```text
+{
+  address?: string | null,
+  postal_code?: string | null,
+  city?: string | null,
+  country_alpha2?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`suppliers.get`
+
+This endpoint returns a supplier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.suppliers.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Supplier identifier |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `establishment_no` | `string \| null \| null` | No | Supplier identification number (SIRET). - 14-digit number combining SIREN (9 digits) and NIC (5 digits) - Only applicable for French companies |
+| `reg_no` | `string \| null \| null` | No | Supplier registration number (SIREN). - 9-digit number - Only applicable for French companies |
+| `vat_number` | `string \| null` | No | — |
+| `ledger_account` | `object \| null` | No | — |
+| `emails` | `string[] \| null` | No | — |
+| `iban` | `string \| null` | No | The IBAN of the supplier |
+| `bic` | `string \| null \| null` | No | The Bank Identifier Code (BIC) of the supplier's bank. `null` when the supplier has no BIC for its current IBAN. |
+| `postal_address` | `object \| null` | No | — |
+| `supplier_payment_method` | `string \| null \| null` | No | — |
+| `supplier_due_date_delay` | `number \| null \| null` | No | — |
+| `supplier_due_date_rule` | `string \| null \| null` | No | — |
+| `external_reference` | `string \| null` | No | The unique external reference that was assigned during creation either by you or Pennylane |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ledger_account full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="postal_address full type">
+
+```text
+{
+  address?: string | null,
+  postal_code?: string | null,
+  city?: string | null,
+  country_alpha2?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`suppliers.list`
+
+List suppliers &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `suppliers:all`, `suppliers:readonly`. This operation applies to the authorized Pennylane company.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.suppliers.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `filter` | `string` | No | You can choose to filter items on specific fields. Available fields and values: - `id`: `lt`, `lteq`, `gt`, `gteq`, `eq`, `not_eq`, `in`, `not_in` - `ledger_account_id`: `eq`, `not_eq`, `in`, `not_in` - `name`: `start_with`, `eq` - `external_reference`: `eq`, `not_eq`, `in`, `not_in` - `emails`: `in` |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : `id` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | The list of items returned |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  establishment_no?: string | null | null,
+  reg_no?: string | null | null,
+  vat_number?: string | null,
+  ledger_account?: {
+    id?: number | null,
+    number?: string | null,
+    url?: string | null
+  } | null | null,
+  emails?: string[] | null,
+  iban?: string | null,
+  bic?: string | null | null,
+  postal_address?: {
+    address?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    country_alpha2?: string | null
+  } | null,
+  supplier_payment_method?: string | null | null,
+  supplier_due_date_delay?: number | null | null,
+  supplier_due_date_rule?: string | null | null,
+  external_reference?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`suppliers.listCategories`
+
+List categories of a supplier &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `suppliers:readonly`, `suppliers:all`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.suppliers.listCategories({ supplier_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplier_id` | `number` | Yes | — |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  weight?: string | null,
+  category_group?: {
+    id?: number | null
+  } | null,
+  analytical_code?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ledger_account?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`suppliers.update`
+
+This endpoint returns the updated supplier.
+
+**Risk:** `write`
+
+```ts
+await corsair.pennylane.api.suppliers.update({ id: 123, name: 'Pennylane' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `name` | `string` | No | — |
+| `establishment_no` | `string \| null` | No | Supplier identification number (SIRET). - 14-digit number combining SIREN (9 digits) and NIC (5 digits) - Only applicable for French companies |
+| `reg_no` | `string` | No | Supplier registration number (SIREN). - 9-digit number - Only applicable for French companies - When omitted and `establishment_no` changes, a French supplier gets the first 9 digits of `establishment_no` |
+| `postal_address` | `object` | No | — |
+| `vat_number` | `string` | No | — |
+| `emails` | `string[]` | No | — |
+| `iban` | `string` | No | — |
+| `supplier_payment_method` | `automatic_transfer \| manual_transfer \| automatic_debiting \| bill_of_exchange \| check \| cash \| card \| other \| null` | No | — |
+| `supplier_due_date_delay` | `number \| null` | No | — |
+| `supplier_due_date_rule` | `days \| days_or_end_of_month \| null` | No | — |
+| `external_reference` | `string` | No | The unique external reference that was assigned during creation either by you or Pennylane. |
+
+<AccordionGroup>
+<Accordion title="postal_address full type">
+
+```text
+{
+  address: string,
+  postal_code: string,
+  city: string,
+  country_alpha2: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `establishment_no` | `string \| null \| null` | No | Supplier identification number (SIRET). - 14-digit number combining SIREN (9 digits) and NIC (5 digits) - Only applicable for French companies |
+| `reg_no` | `string \| null \| null` | No | Supplier registration number (SIREN). - 9-digit number - Only applicable for French companies |
+| `vat_number` | `string \| null` | No | — |
+| `ledger_account` | `object \| null` | No | — |
+| `emails` | `string[] \| null` | No | — |
+| `iban` | `string \| null` | No | The IBAN of the supplier |
+| `bic` | `string \| null \| null` | No | The Bank Identifier Code (BIC) of the supplier's bank. `null` when the supplier has no BIC for its current IBAN. |
+| `postal_address` | `object \| null` | No | — |
+| `supplier_payment_method` | `string \| null \| null` | No | — |
+| `supplier_due_date_delay` | `number \| null \| null` | No | — |
+| `supplier_due_date_rule` | `string \| null \| null` | No | — |
+| `external_reference` | `string \| null` | No | The unique external reference that was assigned during creation either by you or Pennylane |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ledger_account full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="postal_address full type">
+
+```text
+{
+  address?: string | null,
+  postal_code?: string | null,
+  city?: string | null,
+  country_alpha2?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCategories
+
+`suppliers.updateCategories`
+
+Update the categories of a supplier. You can pass categories that don't belong to the same category group. The sum of categories of a same group must equal `1`. In the following example, the two first categories belong to the same category group A, the sum of the weights is `1`. The third category belongs to a category group B, its weight is `1`. ``` [ { "id": 59, "weight": "0.5" }, // category group A { "id": 33, "weight": "0.5" }, // category group A { "id": 65, "weight": "1" } // category group B ] ```.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.suppliers.updateCategories({
+	supplier_id: 123,
+	data: [{ id: 426, weight: '0.6575' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplier_id` | `number` | Yes | — |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  weight: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  weight?: string | null,
+  category_group?: {
+    id?: number | null
+  } | null,
+  analytical_code?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ledger_account?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,774 @@
+---
+title: "Workday Adaptive Planning API reference"
+sidebarTitle: "API"
+description: "API reference for Workday Adaptive Planning: every `workdayadaptiveplanning.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### create
+
+`accounts.create`
+
+Create a GL, custom, or assumption account beneath the specified parent account.
+
+**Risk:** `write`
+
+```ts
+await corsair.workdayadaptiveplanning.api.accounts.create({
+	parentId: 441,
+	name: 'Travel Expense',
+	code: 'TRAVEL_EXPENSE',
+	isGroup: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentId` | `number` | Yes | A numeric Workday Adaptive Planning identifier. |
+| `name` | `string` | Yes | The configured name in Workday Adaptive Planning. |
+| `code` | `string` | Yes | The configured internal code in Workday Adaptive Planning. |
+| `isGroup` | `boolean` | Yes | Create a group account. |
+| `description` | `string` | No | A description of the model resource. |
+| `shortName` | `string` | No | The short label displayed in the model. |
+| `exchangeRateType` | `string` | No | The configured internal code in Workday Adaptive Planning. |
+| `attributes` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  attributeId: number,
+  valueId: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`accounts.list`
+
+List GL, custom, and assumption account metadata visible for the requested version or sheet.
+
+**Risk:** `read`
+
+```ts
+await corsair.workdayadaptiveplanning.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionName` | `string` | No | The plan or actuals version name. |
+| `sheetId` | `number` | No | A numeric Workday Adaptive Planning identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+## Data
+
+### export
+
+`data.export`
+
+Export values from a selected plan or actuals version, optionally filtered by account, level, or time span.
+
+**Risk:** `read`
+
+```ts
+await corsair.workdayadaptiveplanning.api.data.export({ versionName: 'Annual Budget', start: '01/2026', end: '12/2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionName` | `string` | Yes | The plan or actuals version name. |
+| `stream` | `boolean` | No | Use the provider streaming response format. |
+| `start` | `string` | No | Beginning of the time span, using a configured time code. |
+| `end` | `string` | No | End of the time span, using a configured time code. |
+| `accounts` | `object[]` | No | — |
+| `levels` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  code: string,
+  isAssumption?: boolean,
+  includeDescendants?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="levels full type">
+
+```text
+{
+  name: string,
+  includeDescendants?: boolean,
+  isRollup?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+### exportModeledSheet
+
+`data.exportModeledSheet`
+
+Export modeled-sheet rows for a specified version and sheet, with optional paging and time filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.workdayadaptiveplanning.api.data.exportModeledSheet({ versionName: 'Annual Budget', sheetName: 'Capital Model' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionName` | `string` | Yes | The plan or actuals version name. |
+| `sheetName` | `string` | Yes | The configured name in Workday Adaptive Planning. |
+| `jobNumber` | `number` | No | A numeric Workday Adaptive Planning identifier. |
+| `pageNumber` | `number` | No | A numeric Workday Adaptive Planning identifier. |
+| `start` | `string` | No | Beginning of the time span. |
+| `end` | `string` | No | End of the time span. |
+| `levels` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="levels full type">
+
+```text
+{
+  name: string,
+  includeDescendants?: boolean,
+  isRollup?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+## Dimensions
+
+### create
+
+`dimensions.create`
+
+Create a model dimension using a name and optional display label.
+
+**Risk:** `write`
+
+```ts
+await corsair.workdayadaptiveplanning.api.dimensions.create({ name: 'Region' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The configured name in Workday Adaptive Planning. |
+| `shortName` | `string` | No | The short label displayed in the model. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+### createValue
+
+`dimensions.createValue`
+
+Create a value within an existing dimension and assign optional attributes.
+
+**Risk:** `write`
+
+```ts
+await corsair.workdayadaptiveplanning.api.dimensions.createValue({ dimensionId: 10, name: 'North' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dimensionId` | `number` | Yes | A numeric Workday Adaptive Planning identifier. |
+| `name` | `string` | Yes | The configured name in Workday Adaptive Planning. |
+| `description` | `string` | No | A description of the model resource. |
+| `shortName` | `string` | No | The short label displayed in the model. |
+| `attributes` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`dimensions.list`
+
+List model dimensions and optionally filter by version or dimension IDs and include dimension values.
+
+**Risk:** `read`
+
+```ts
+await corsair.workdayadaptiveplanning.api.dimensions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionName` | `string` | No | The plan or actuals version name. |
+| `dimensionIds` | `number[]` | No | — |
+| `dimensionValues` | `boolean` | No | Include dimension value records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+### listFamilies
+
+`dimensions.listFamilies`
+
+List the dimension families configured in the planning instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.workdayadaptiveplanning.api.dimensions.listFamilies({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+## Levels
+
+### create
+
+`levels.create`
+
+Create an organization level beneath an existing parent level, with optional model attributes.
+
+**Risk:** `write`
+
+```ts
+await corsair.workdayadaptiveplanning.api.levels.create({ parentId: 2, name: 'Planning Operations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentId` | `number` | Yes | A numeric Workday Adaptive Planning identifier. |
+| `name` | `string` | Yes | The configured name in Workday Adaptive Planning. |
+| `shortName` | `string` | No | The short label displayed in the model. |
+| `attributes` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`levels.list`
+
+List organization levels with optional version and sheet context.
+
+**Risk:** `read`
+
+```ts
+await corsair.workdayadaptiveplanning.api.levels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionId` | `number` | No | The plan or actuals version ID. |
+| `inaccessibleValues` | `boolean` | No | Include otherwise inaccessible member values if the user has permission. |
+| `sheetId` | `number` | No | A numeric Workday Adaptive Planning identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+## Model
+
+### getCalendar
+
+`model.getCalendar`
+
+Retrieve calendar metadata for the planning instance, including configured time structures.
+
+**Risk:** `read`
+
+```ts
+await corsair.workdayadaptiveplanning.api.model.getCalendar({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+### getTime
+
+`model.getTime`
+
+Retrieve model time strata and periods with optional legacy and locale fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.workdayadaptiveplanning.api.model.getTime({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeAllLocales` | `boolean` | No | Include labels for all locales. |
+| `includeLegacyInformation` | `boolean` | No | Include time metadata for legacy clients. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+### getTransactionDefinition
+
+`model.getTransactionDefinition`
+
+Retrieve the columns and metadata configured for transaction data in the planning instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.workdayadaptiveplanning.api.model.getTransactionDefinition({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+### listAttributes
+
+`model.listAttributes`
+
+List custom model attributes and associated attribute values in the planning instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.workdayadaptiveplanning.api.model.listAttributes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+### listCurrencies
+
+`model.listCurrencies`
+
+List the currencies currently enabled in the planning instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.workdayadaptiveplanning.api.model.listCurrencies({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+### listInstances
+
+`model.listInstances`
+
+List the planning instances and optionally limit the results to instances accessible to the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.workdayadaptiveplanning.api.model.listInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessibleInstances` | `boolean` | No | Limit the results to instances accessible to the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+### listLocales
+
+`model.listLocales`
+
+List locales configured for Workday Adaptive Planning.
+
+**Risk:** `read`
+
+```ts
+await corsair.workdayadaptiveplanning.api.model.listLocales({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+## Sheets
+
+### getDefinition
+
+`sheets.getDefinition`
+
+Retrieve a modeled or cube sheet definition by ID, including columns or model dimensions.
+
+**Risk:** `read`
+
+```ts
+await corsair.workdayadaptiveplanning.api.sheets.getDefinition({ sheetId: 3, kind: 'modeled' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number` | Yes | A numeric Workday Adaptive Planning identifier. |
+| `kind` | `modeled \| cube` | Yes | The sheet definition type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`sheets.list`
+
+List sheets accessible to the current user in the selected planning instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.workdayadaptiveplanning.api.sheets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---
+
+## Versions
+
+### list
+
+`versions.list`
+
+List plan and actuals versions visible to the authenticated integration user.
+
+**Risk:** `read`
+
+```ts
+await corsair.workdayadaptiveplanning.api.versions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `output` | `any \| null` | No | Provider output as parsed XML or CSV text. |
+| `messages` | `any \| null` | No | Provider warning details. |
+| `rowCountSent` | `number \| null` | No | — |
+
+
+
+---

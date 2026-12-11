@@ -52,6 +52,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
 	{
 		title: 'Company',
 		links: [
+			{ label: 'Brand', href: '/brand' },
 			{ label: 'Security', href: '/security' },
 			{ label: 'Privacy', href: '/privacy-policy' },
 			{ label: 'Terms', href: '/terms-of-service' },
