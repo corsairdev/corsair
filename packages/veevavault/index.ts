@@ -161,30 +161,39 @@ export function veevavault<const T extends VeevaVaultPluginOptions>(
 			const storedDomain = await tryGetStoredKey(() =>
 				ctx.keys?.get_vault_domain(),
 			);
-			const domainValue =
-				storedDomain || (defaultTenant ? options.domain?.trim() : undefined);
-			const domain = domainValue
-				? new URL(vaultOrigin(domainValue)).hostname
-				: undefined;
+			const defaultDomain = defaultTenant ? options.domain?.trim() : undefined;
 			if (source === 'webhook') {
+				const domainValue = storedDomain || defaultDomain;
 				const stored = await tryGetStoredKey(() =>
 					ctx.keys?.get_spark_callback_url(),
 				);
 				const callbackUrl =
 					stored || (defaultTenant ? options.callbackUrl?.trim() : undefined);
-				if (!domain || !callbackUrl || !callbackUrl.startsWith('https://'))
+				if (!domainValue || !callbackUrl || !callbackUrl.startsWith('https://'))
 					return '';
+				const domain = new URL(vaultOrigin(domainValue)).hostname;
 				return JSON.stringify({ domain, callbackUrl });
 			}
 			const storedToken = await tryGetStoredKey(() => ctx.keys?.get_api_key());
+			// A pre-issued bearer token is valid for one Vault. Keep its hostname
+			// in the same credential source so a partial update cannot send it elsewhere.
+			const hasStoredCredentials = Boolean(storedToken || storedDomain);
+			const domain = hasStoredCredentials ? storedDomain : defaultDomain;
 			const token = (
-				storedToken || (defaultTenant ? options.key?.trim() : undefined)
+				hasStoredCredentials
+					? storedToken
+					: defaultTenant
+						? options.key?.trim()
+						: undefined
 			)
-				?.replace(/^Bearer\s*/i, '')
+				?.replace(/^Bearer\s+/i, '')
 				.trim();
 			if (!domain || !token)
 				throw new AuthMissingError('veevavault', 'api_key');
-			return JSON.stringify({ token, domain });
+			return JSON.stringify({
+				token,
+				domain: new URL(vaultOrigin(domain)).hostname,
+			});
 		},
 	} satisfies InternalVeevaVaultPlugin;
 }

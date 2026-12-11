@@ -187,14 +187,12 @@ export type VeevaVaultOperationInputs = {
 	'documentTypes.list': Record<string, never>;
 	'documentTypes.listFields': Record<string, never>;
 	'documents.create': {
-		name__v: string;
 		type__v: string;
 		subtype__v?: string;
 		classification__v?: string;
 		lifecycle__v: string;
 		major_version_number__v?: number;
 		minor_version_number__v?: number;
-		file?: FileInput;
 		fromTemplate?: string;
 		source_vault_id__v?: number;
 		source_document_id__v?: number;
@@ -205,7 +203,15 @@ export type VeevaVaultOperationInputs = {
 		content_creation_currency__v?: string;
 		content_creation_cost__v?: number;
 		fields?: Record<string, string | number | boolean>;
-	};
+	} & (
+		| { name__v: string; file?: FileInput }
+		| {
+				name__v?: string;
+				type__v: 'undefined__v';
+				lifecycle__v: 'unclassified__v';
+				file: FileInput;
+		  }
+	);
 	'documents.createVersion': {
 		doc_id: number;
 		/** Set to true to suppress automatic generation of the viewable rendition. If omitted, defaults to false */
@@ -293,7 +299,7 @@ export type VeevaVaultOperationInputs = {
 		status?: string;
 		/** Paginate the results by specifying the maximum number of histories per page in the response. This can be any value between 1 and 200. If omitted, defaults to 50. */
 		limit?: number;
-		/** Paginate the results displayed per page by specifying the amount of offset from the first job history returned. If omitted, defaults to 0. If you are viewing the first 50 results (page 1) and want to see the next page, set this to offset=51. */
+		/** Paginate the results displayed per page by specifying the amount of offset from the first job history returned. If omitted, defaults to 0. If you are viewing the first 50 results (page 1) and want to see the next page, set this to offset=50. */
 		offset?: number;
 	};
 	'jobs.listMonitors': {
@@ -305,7 +311,7 @@ export type VeevaVaultOperationInputs = {
 		status?: string;
 		/** Paginate the results by specifying the maximum number of jobs per page in the response. This can be any value between 1 and 200. If omitted, defaults to 50. */
 		limit?: number;
-		/** Paginate the results displayed per page by specifying the amount of offset from the first job instance returned. If omitted, defaults to 0. If you are viewing the first 50 results (page 1) and want to see the next page, set this to offset=51. */
+		/** Paginate the results displayed per page by specifying the amount of offset from the first job instance returned. If omitted, defaults to 0. If you are viewing the first 50 results (page 1) and want to see the next page, set this to offset=50. */
 		offset?: number;
 	};
 	'jobs.listTasks': {
@@ -484,7 +490,7 @@ export type VeevaVaultOperationInputs = {
 		object__v?: string;
 		/** To retrieve all workflows configured on an object, include the Vault object name__v and object record id field values as ?object__v={name__v}&record_id__v={id}. These two parameters are required when the participant parameter is not used. */
 		record_id__v?: string;
-		/** To retrieve all workflows available to a particular user, include the user id field value as ?participant={id}. To retrieve your own workflows, set this value to ?participant=me. This parameter is required when the object__v and record_id__v parameters are not used. */
+		/** To retrieve all workflows available to a particular user, include the user id field value as ?participant={id}. To retrieve your own workflows, set this value to ?participant=me(). This parameter is required when the object__v and record_id__v parameters are not used. */
 		participant?: string;
 		/** To retrieve all workflows with specific statuses, include one or more status name__v field values. For example: status__v=active__v, status__v=active__v,completed__v. Workflows with `status__v=active__v` are in progress for the indicated object record. Valid statuses include: active__v… */
 		status__v?: string;
@@ -504,7 +510,7 @@ export type VeevaVaultOperationInputs = {
 		object__v?: string;
 		/** To retrieve all workflow tasks configured on an object, include the Vault object name__v and object record id field values as ?object__v={name__v}&record_id__v={id}. These two parameters are required when the assignee__v parameter is not used. */
 		record_id__v?: string;
-		/** To retrieve all workflow tasks available to a particular user, include the user id field value as ?assignee__v={id}. To retrieve your own workflow tasks, set this value to ?assignee__v=me. This parameter is required when the object__v and record_id__v parameters are not used. */
+		/** To retrieve all workflow tasks available to a particular user, include the user id field value as ?assignee__v={id}. To retrieve your own workflow tasks, set this value to ?assignee__v=me(). This parameter is required when the object__v and record_id__v parameters are not used. */
 		assignee__v?: string;
 		/** To retrieve all workflow tasks with specific statuses, include one or more status name__v field values. For example: ?status__v=available__v or ?status__v=available__v,completed__v. */
 		status__v?: string;
@@ -560,6 +566,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'attachments.delete': {
 		responseStatus?: string | null;
@@ -567,6 +574,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'attachments.download': FileOutput;
 	'attachments.get': {
@@ -596,6 +604,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'binders.create': {
 		responseStatus?: string | null;
@@ -603,6 +612,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'binders.delete': {
 		responseStatus?: string | null;
@@ -610,6 +620,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'binders.get': {
 		responseStatus?: string | null;
@@ -638,6 +649,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'documentTypes.get': {
 		responseStatus?: string | null;
@@ -682,11 +694,13 @@ export type VeevaVaultOperationOutputs = {
 		status?: number | null;
 	};
 	'documents.create': {
+		id?: number | null;
 		responseStatus?: string | null;
 		data?: VeevaVaultJsonValue | null;
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'documents.createVersion': {
 		responseStatus?: string | null;
@@ -694,6 +708,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'documents.delete': {
 		responseStatus?: string | null;
@@ -701,6 +716,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'documents.deleteVersion': {
 		responseStatus?: string | null;
@@ -708,6 +724,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'documents.download': FileOutput;
 	'documents.downloadThumbnail': FileOutput;
@@ -754,6 +771,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'documents.unlock': {
 		responseStatus?: string | null;
@@ -761,6 +779,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'documents.update': {
 		responseStatus?: string | null;
@@ -768,6 +787,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'documents.updateVersion': {
 		responseStatus?: string | null;
@@ -775,6 +795,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'jobs.cancel': {
 		responseStatus?: string | null;
@@ -782,6 +803,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'jobs.get': {
 		responseStatus?: string | null;
@@ -817,6 +839,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'objects.get': {
 		responseStatus?: string | null;
@@ -856,14 +879,24 @@ export type VeevaVaultOperationOutputs = {
 	'query.getPage': {
 		responseStatus?: string | null;
 		data?: VeevaVaultJsonValue | null;
-		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
+		responseDetails?:
+			| (Record<string, VeevaVaultJsonValue | undefined> & {
+					next_page?: string | null;
+					previous_page?: string | null;
+			  })
+			| null;
 		success?: boolean | null;
 		status?: number | null;
 	};
 	'query.run': {
 		responseStatus?: string | null;
 		data?: VeevaVaultJsonValue | null;
-		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
+		responseDetails?:
+			| (Record<string, VeevaVaultJsonValue | undefined> & {
+					next_page?: string | null;
+					previous_page?: string | null;
+			  })
+			| null;
 		success?: boolean | null;
 		status?: number | null;
 	};
@@ -873,6 +906,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'recordAttachments.delete': {
 		responseStatus?: string | null;
@@ -880,6 +914,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'recordAttachments.download': FileOutput;
 	'recordAttachments.get': {
@@ -902,6 +937,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'records.delete': {
 		responseStatus?: string | null;
@@ -909,6 +945,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'records.get': {
 		responseStatus?: string | null;
@@ -930,6 +967,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'records.upsert': {
 		responseStatus?: string | null;
@@ -937,6 +975,7 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 	'renditions.download': FileOutput;
 	'renditions.downloadVersion': FileOutput;
@@ -1037,5 +1076,6 @@ export type VeevaVaultOperationOutputs = {
 		responseDetails?: Record<string, VeevaVaultJsonValue> | null;
 		success?: boolean | null;
 		status?: number | null;
+		responseUnrecognized?: true;
 	};
 };

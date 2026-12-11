@@ -162,7 +162,7 @@ const message: CorsairWebhook<
 					error: 'Vault signing certificate is unavailable',
 				};
 			}
-			if (!valid)
+			if (!valid || Date.now() >= end)
 				return {
 					success: false,
 					statusCode: 401,

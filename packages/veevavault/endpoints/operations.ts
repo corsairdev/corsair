@@ -86,25 +86,21 @@ export function createVeevaVaultOperation<Id extends VeevaVaultOperationId>(
 			if (field.in === 'body' || field.in === 'rawBody')
 				inputFields[field.wire] = value;
 		}
-		if (
-			id === 'documents.create' &&
-			[
-				inputFields.file,
-				inputFields.fromTemplate,
-				inputFields.source_document_id__v,
-			].filter(Boolean).length > 1
-		) {
-			throw new Error(
-				'Choose a file, a template, or a linked source to create a Vault document',
-			);
+		if (id === 'documents.createVersion') {
+			if (inputFields.createDraft === 'uploadedContent' && !inputFields.file) {
+				throw new Error('The Vault uploadedContent draft requires a file');
+			}
+			if (inputFields.createDraft === 'latestContent' && inputFields.file) {
+				throw new Error('Omit the file when using Vault latestContent');
+			}
 		}
-		if (
-			id === 'documents.createVersion' &&
-			((inputFields.createDraft === 'uploadedContent' && !inputFields.file) ||
-				(inputFields.createDraft === 'latestContent' &&
-					Boolean(inputFields.file)))
-		) {
-			throw new Error('The Vault uploadedContent draft requires a file');
+		if (id === 'workflows.list' || id === 'workflows.listTasks') {
+			const selector = id === 'workflows.list' ? 'participant' : 'assignee__v';
+			const hasRecord = target.searchParams.get('record_id__v');
+			const hasObject = target.searchParams.get('object__v');
+			if (!target.searchParams.get(selector) && !(hasRecord && hasObject)) {
+				throw new Error(`Pass ${selector} or both object__v and record_id__v`);
+			}
 		}
 		if (
 			id.startsWith('records.') &&
@@ -140,6 +136,30 @@ export function createVeevaVaultOperation<Id extends VeevaVaultOperationId>(
 		) {
 			const { file, fields, ...standard } = inputFields;
 			const scalar = fieldsFor(fields, standard);
+			if (id === 'documents.create') {
+				const linkedDocument = Boolean(scalar.source_document_id__v);
+				const linkedVault = Boolean(scalar.source_vault_id__v);
+				if (linkedDocument !== linkedVault) {
+					throw new Error('A Vault CrossLink requires both source IDs');
+				}
+				if (
+					[file, scalar.fromTemplate, linkedDocument].filter(Boolean).length > 1
+				) {
+					throw new Error(
+						'Choose a file, a template, or a linked source to create a Vault document',
+					);
+				}
+				if (
+					!scalar.name__v &&
+					!(
+						file &&
+						scalar.type__v === 'undefined__v' &&
+						scalar.lifecycle__v === 'unclassified__v'
+					)
+				) {
+					throw new Error('Pass name__v to create a Vault document');
+				}
+			}
 			const form =
 				definition.request === 'multipart'
 					? new FormData()
@@ -151,7 +171,7 @@ export function createVeevaVaultOperation<Id extends VeevaVaultOperationId>(
 					maxBytes: VAULT_FILE_MAX_BYTES,
 				}).catch(() => {
 					throw new Error(
-						'Could not prepare the Vault file within the 25 MiB limit',
+						'Could not prepare the Vault file. Supply a readable, nonempty file of up to 25 MiB.',
 					);
 				});
 				form.append('file', resolved.file, resolved.filename);
@@ -178,8 +198,9 @@ export function createVeevaVaultOperation<Id extends VeevaVaultOperationId>(
 		if (answer.bytes) {
 			output = toFileOutput(answer.bytes, answer.contentType, {
 				text: id === 'documents.getVersionText',
+				maxBytes: VAULT_FILE_MAX_BYTES,
 			});
-		} else if (answer.value === undefined) {
+		} else if (!read && answer.status === 204 && answer.value === undefined) {
 			output = { success: true, status: answer.status };
 		} else {
 			output = cleanVaultOutput(answer.value);
@@ -187,7 +208,11 @@ export function createVeevaVaultOperation<Id extends VeevaVaultOperationId>(
 		const schema = getVeevaVaultOutputSchema(id);
 		let result = schema.safeParse(output);
 		if (!result.success && !read) {
-			result = schema.safeParse({ success: true, status: answer.status });
+			result = schema.safeParse({
+				success: true,
+				status: answer.status,
+				responseUnrecognized: true,
+			});
 		}
 		if (!result.success)
 			throw new Error(`Vault returned an invalid response for ${id}`);

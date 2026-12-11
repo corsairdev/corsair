@@ -125,7 +125,7 @@ it('blocks a foreign pagination URL and duplicate record deletion identifiers', 
 	expect(mock).not.toHaveBeenCalled();
 });
 
-it('uses the stored domain and independently falls back to the default token', async () => {
+it('keeps stored token and domain paired and falls back to the complete default pair', async () => {
 	const db = createTestDatabase();
 	try {
 		await createIntegrationAndAccount(db.db, 'veevavault', 'default');
@@ -136,27 +136,122 @@ it('uses the stored domain and independently falls back to the default token', a
 		});
 		const keys = corsair.veevavault.keys;
 		await keys.issue_new_dek();
-		await keys.set_vault_domain('other-vault.veevavault.com');
 		const mock = jest
 			.spyOn(globalThis, 'fetch')
 			.mockImplementation(async () =>
 				Response.json({ responseStatus: 'SUCCESS' }),
 			);
 		await corsair.veevavault.api.account.listVersions({});
-		expect(String(mock.mock.calls[0]?.[0])).toBe(
-			'https://other-vault.veevavault.com/api/',
-		);
+		expect(String(mock.mock.calls[0]?.[0])).toBe(`${origin}/api/`);
 		expect(
 			new Headers(mock.mock.calls[0]?.[1]?.headers).get('Authorization'),
 		).toBe(`Bearer ${options.key}`);
+		await keys.set_vault_domain('other-vault.veevavault.com');
+		await expect(
+			corsair.veevavault.api.account.listVersions({}),
+		).rejects.toBeInstanceOf(AuthMissingError);
+		expect(mock).toHaveBeenCalledTimes(1);
 		await keys.set_api_key('mock-stored-token');
 		await corsair.veevavault.api.account.listVersions({});
+		expect(String(mock.mock.calls[1]?.[0])).toBe(
+			'https://other-vault.veevavault.com/api/',
+		);
 		expect(
 			new Headers(mock.mock.calls[1]?.[1]?.headers).get('Authorization'),
 		).toBe('Bearer mock-stored-token');
 	} finally {
 		db.cleanup();
 	}
+});
+
+it('checks failure status even when the error details are malformed', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ responseStatus: 'FAILURE', errors: null }),
+		);
+	const corsair = createCorsair({ plugins: [veevavault(options)] });
+	await expect(
+		corsair.veevavault.api.documents.get({ doc_id: 42 }),
+	).rejects.toMatchObject({
+		status: 400,
+	});
+});
+
+it('rejects a missing JSON read and flags an unrecognized accepted write', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response('', { status: 200 }))
+		.mockResolvedValueOnce(new Response('not JSON', { status: 200 }));
+	const corsair = createCorsair({ plugins: [veevavault(options)] });
+	await expect(
+		corsair.veevavault.api.documents.get({ doc_id: 42 }),
+	).rejects.toThrow('invalid response');
+	await expect(
+		corsair.veevavault.api.documents.delete({ doc_id: 42 }),
+	).resolves.toEqual({
+		success: true,
+		status: 200,
+		responseUnrecognized: true,
+	});
+});
+
+it('validates merged CrossLink fields and sends an unclassified upload with no name', async () => {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ responseStatus: 'SUCCESS', id: 42 }),
+		);
+	const corsair = createCorsair({ plugins: [veevavault(options)] });
+	const file = new File(['Planning notes'], 'agenda.txt');
+	await expect(
+		corsair.veevavault.api.documents.create({
+			name__v: 'Agenda',
+			type__v: 'document__c',
+			lifecycle__v: 'draft__c',
+			file,
+			fields: { source_document_id__v: 42, source_vault_id__v: 19 },
+		}),
+	).rejects.toThrow('Choose a file, a template, or a linked source');
+	expect(mock).not.toHaveBeenCalled();
+	await corsair.veevavault.api.documents.create({
+		type__v: 'undefined__v',
+		lifecycle__v: 'unclassified__v',
+		file,
+	});
+	const form = mock.mock.calls[0]?.[1]?.body as FormData;
+	expect(form.get('name__v')).toBeNull();
+	expect(form.get('file')).toHaveProperty('name', 'agenda.txt');
+});
+
+it('returns the content of supported downloads above the default inline size', async () => {
+	const size = 1024 * 1024;
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(new Uint8Array(size), {
+			headers: { 'Content-Type': 'application/octet-stream' },
+		}),
+	);
+	const corsair = createCorsair({ plugins: [veevavault(options)] });
+	const file = await corsair.veevavault.api.documents.download({ doc_id: 42 });
+	expect(Buffer.from(file.contentBase64 ?? '', 'base64')).toHaveLength(size);
+});
+
+it('passes a UTC timestamp and zero limit in the deleted records query', async () => {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ responseStatus: 'SUCCESS', data: [] }),
+		);
+	const corsair = createCorsair({ plugins: [veevavault(options)] });
+	const start = '2026-12-11T10:00:00Z';
+	await corsair.veevavault.api.records.listDeleted({
+		object_name: 'product__v',
+		start_date: start,
+		limit: 0,
+	});
+	const url = new URL(String(mock.mock.calls[0]?.[0]));
+	expect(url.searchParams.get('start_date')).toBe(start);
+	expect(url.searchParams.get('limit')).toBe('0');
 });
 
 it('rejects an empty token and strips Vault tokens from query results', async () => {

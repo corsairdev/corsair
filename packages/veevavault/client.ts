@@ -64,8 +64,10 @@ type Request = {
 	read?: boolean;
 };
 
-const envelope = z.looseObject({
+const envelopeStatus = z.object({
 	responseStatus: z.string().optional(),
+});
+const envelopeError = z.object({
 	errors: z
 		.array(
 			z.object({
@@ -211,7 +213,7 @@ export async function sendVaultRequest(
 				throw new Error('Vault returned an invalid JSON response');
 		}
 	}
-	const result = envelope.safeParse(value);
+	const result = envelopeStatus.safeParse(value);
 	const bodyStatus = result.success
 		? result.data.responseStatus?.toUpperCase()
 		: undefined;
@@ -221,10 +223,11 @@ export async function sendVaultRequest(
 			(status) => status === 'FAILURE' || status === 'EXCEPTION',
 		)
 	) {
+		const details = envelopeError.safeParse(value);
 		throw failure(
 			request,
 			response,
-			result.success ? result.data.errors?.[0]?.type : undefined,
+			details.success ? details.data.errors?.[0]?.type : undefined,
 		);
 	}
 	return { value, status: response.status, contentType };

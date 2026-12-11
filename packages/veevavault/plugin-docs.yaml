@@ -7,9 +7,9 @@ category: files
 description: "Query Veeva Vault and manage documents, binders, object records, and workflows."
 recommendedAuth: api_key
 overviewNote: |
-  Create a Vault API access token from your Vault profile and use the domain where the token was issued. Set `domain` and `key` for the default tenant or store `vault_domain` and `api_key` on the connected account. Vault needs to grant that user API and resource permissions. This package targets Vault Platform API v26.3.
+  Create a Vault API access token from your Vault profile and use the domain where the token was issued. Set `domain` and `key` for the default tenant or store `vault_domain` and `api_key` together on the connected account. Vault needs to grant that user API and resource permissions. This package targets Vault Platform API v26.3.
 
-  Use `query.run` for VQL and pass the returned `next_page` or `previous_page` to `query.getPage`. Configure custom fields using the field API names from Vault metadata. Record batches take up to 500 JSON records. Document and attachment transfers support files up to 25 MiB. Poll a specific job at most once every 10 seconds.
+  Use `query.run` for VQL and pass the returned `next_page` or `previous_page` to `query.getPage`. Configure custom fields using the field API names from Vault metadata. Record batches take up to 500 JSON records. Document and attachment transfers support files up to 25 MiB. Poll a specific job at most once every 10 seconds. A write response with `responseUnrecognized: true` confirms that Vault returned a success HTTP status without a usable result.
 
   For Spark Messaging, register a self-hosted HTTPS callback URL with Vault and store that exact URL as `spark_callback_url` on the account or set `callbackUrl` for the default tenant. Include `tenantId` for named tenants. The handler verifies the V2 signature and validity window against the sending Vault's signing certificate. Configure Spark messages with record references and no authorization attributes or tokens. Server credentials stay in the connected Vault account.
 examples:
@@ -159,7 +159,7 @@ apiExamples:
   renditions.listForVersion:
     args: {"doc_id": 42, "major_version": 1, "minor_version": 0}
   users.get:
-    args: {"id": "V01000000000001"}
+    args: {"id": "1006546"}
   users.getMetadata:
     args: {}
   users.getMyPermissions:
@@ -175,10 +175,10 @@ apiExamples:
   workflows.getTask:
     args: {"task_id": 21}
   workflows.list:
-    args: {}
+    args: {"participant": "me()"}
   workflows.listDocumentWorkflows:
     args: {}
   workflows.listTasks:
-    args: {}
+    args: {"assignee__v": "me()"}
   workflows.startDocument:
     args: {"workflow_name": "Objectworkflow.review__c", "contents__sys": "Document:42", "description__sys": "Review agenda"}

@@ -1124,11 +1124,12 @@
           }
         },
         "additionalProperties": false,
-        "required": ["name__v", "type__v", "lifecycle__v"]
+        "required": ["type__v", "lifecycle__v"]
       },
       "output": {
         "type": "object",
         "properties": {
+          "id": { "type": "integer" },
           "responseStatus": {
             "type": "string"
           },
@@ -1562,13 +1563,13 @@
         "properties": {
           "start_date": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}:\\d{2}Z)?$",
             "description": "Specify a date (no more than 30 days past) after which Vault will look for deleted documents. Dates must be YYYY-MM-DDTHH:MM:SSZ format, for example, 7AM on January 15, 2016 would use 2016-01-15T07:00:00Z",
             "x-corsair-in": "query"
           },
           "end_date": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}:\\d{2}Z)?$",
             "description": "Specify a date (no more than 30 days past) before which Vault will look for deleted documents. Dates must be YYYY-MM-DDTHH:MM:SSZ format, for example, 7AM on January 15, 2016 would use 2016-01-15T07:00:00Z",
             "x-corsair-in": "query"
           }
@@ -1951,13 +1952,13 @@
         "properties": {
           "start_date": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}:\\d{2}Z)?$",
             "description": "Sets the date to start retrieving completed jobs, in the format YYYY-MM-DDTHH:MM:SSZ. For example, for 7AM on January 15, 2016, use 2016-01-15T07:00:00Z. If omitted, defaults to the first completed job.",
             "x-corsair-in": "query"
           },
           "end_date": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}:\\d{2}Z)?$",
             "description": "Sets the date to end retrieving completed jobs, in the format YYYY-MM-DDTHH:MM:SSZ. For example, for 7AM on January 15, 2016, use 2016-01-15T07:00:00Z. If omitted, defaults to the current date and time.",
             "x-corsair-in": "query"
           },
@@ -1976,7 +1977,7 @@
           "offset": {
             "type": "integer",
             "minimum": 0,
-            "description": "Paginate the results displayed per page by specifying the amount of offset from the first job history returned. If omitted, defaults to 0. If you are viewing the first 50 results (page 1) and want to see the next page, set this to offset=51.",
+            "description": "Paginate the results displayed per page by specifying the amount of offset from the first job history returned. If omitted, defaults to 0. If you are viewing the first 50 results (page 1) and want to see the next page, set this to offset=50.",
             "x-corsair-in": "query"
           }
         },
@@ -2016,13 +2017,13 @@
         "properties": {
           "start_date": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}:\\d{2}Z)?$",
             "description": "Sets the date to start retrieving uncompleted jobs, based on the date and time the job instance was created. Value must be in the format YYYY-MM-DDTHH:MM:SSZ. For example, for 7AM on January 15, 2016, use 2016-01-15T07:00:00Z. If omitted, defaults to the first completed job.",
             "x-corsair-in": "query"
           },
           "end_date": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}:\\d{2}Z)?$",
             "description": "Sets the date to end retrieving uncompleted jobs, based on the date and time the job instance was created. Value must be in the format YYYY-MM-DDTHH:MM:SSZ. For example, for 7AM on January 15, 2016, use 2016-01-15T07:00:00Z. If omitted, defaults to the current date and time.",
             "x-corsair-in": "query"
           },
@@ -2041,7 +2042,7 @@
           "offset": {
             "type": "integer",
             "minimum": 0,
-            "description": "Paginate the results displayed per page by specifying the amount of offset from the first job instance returned. If omitted, defaults to 0. If you are viewing the first 50 results (page 1) and want to see the next page, set this to offset=51.",
+            "description": "Paginate the results displayed per page by specifying the amount of offset from the first job instance returned. If omitted, defaults to 0. If you are viewing the first 50 results (page 1) and want to see the next page, set this to offset=50.",
             "x-corsair-in": "query"
           }
         },
@@ -2411,6 +2412,10 @@
           "data": {},
           "responseDetails": {
             "type": "object",
+            "properties": {
+              "next_page": { "type": "string" },
+              "previous_page": { "type": "string" }
+            },
             "additionalProperties": true
           },
           "success": {
@@ -2452,6 +2457,10 @@
           "data": {},
           "responseDetails": {
             "type": "object",
+            "properties": {
+              "next_page": { "type": "string" },
+              "previous_page": { "type": "string" }
+            },
             "additionalProperties": true
           },
           "success": {
@@ -2896,19 +2905,19 @@
           },
           "start_date": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}:\\d{2}Z)?$",
             "description": "Specify a date (no more than 30 days past) after which Vault will look for deleted object records. Dates must be `YYYY-MM-DDTHH:MM:SSZ` format, for example, 7AM on January 15, 2016 would use `2016-01-15T07:00:00Z`",
             "x-corsair-in": "query"
           },
           "end_date": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}:\\d{2}Z)?$",
             "description": "Specify a date (no more than 30 days past) before which Vault will look for deleted object records. Dates must be `YYYY-MM-DDTHH:MM:SSZ` format, for example, 7AM on January 15, 2016 would use `2016-01-15T07:00:00Z`",
             "x-corsair-in": "query"
           },
           "limit": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "description": "Paginate the results by specifying the maximum number of records per page in the response. This can be any value between `0` and `5000`. If omitted, defaults to `1000`.",
             "x-corsair-in": "query"
           },
@@ -3653,7 +3662,7 @@
           "participant": {
             "type": "string",
             "minLength": 1,
-            "description": "To retrieve all workflows available to a particular user, include the user id field value as ?participant={id}. To retrieve your own workflows, set this value to ?participant=me. This parameter is required when the object__v and record_id__v parameters are not used.",
+            "description": "To retrieve all workflows available to a particular user, include the user id field value as ?participant={id}. To retrieve your own workflows, set this value to ?participant=me(). This parameter is required when the object__v and record_id__v parameters are not used.",
             "x-corsair-in": "query"
           },
           "status__v": {
@@ -3771,7 +3780,7 @@
           "assignee__v": {
             "type": "string",
             "minLength": 1,
-            "description": "To retrieve all workflow tasks available to a particular user, include the user id field value as ?assignee__v={id}. To retrieve your own workflow tasks, set this value to ?assignee__v=me. This parameter is required when the object__v and record_id__v parameters are not used.",
+            "description": "To retrieve all workflow tasks available to a particular user, include the user id field value as ?assignee__v={id}. To retrieve your own workflow tasks, set this value to ?assignee__v=me(). This parameter is required when the object__v and record_id__v parameters are not used.",
             "x-corsair-in": "query"
           },
           "status__v": {
