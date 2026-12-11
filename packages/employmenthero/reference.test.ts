@@ -279,3 +279,33 @@ it('parses free-text employee custom-field records and propagates stream failure
 		api.employees.list({ organisation_id: ORGANISATION }),
 	).rejects.toThrow('Mock body read failure');
 });
+
+it('uses configured credentials with an empty database and prefers saved credentials', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'employmenthero');
+		const account = createCorsair({
+			plugins: [employmenthero({ key: TOKEN })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		}).employmenthero;
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => new Response(null, { status: 204 }));
+		await account.api.organisations.list({});
+		await account.keys.issue_new_dek();
+		await expect(account.keys.get_access_token()).resolves.toBeNull();
+		await account.api.organisations.list({});
+		await account.keys.set_access_token('mock-stored-credential');
+		await account.api.organisations.list({});
+		expect(fetch).toHaveBeenCalledTimes(3);
+		const [uninitialized, fallback, saved] = fetch.mock.calls.map(
+			([, init]) => new Headers(init?.headers),
+		);
+		expect(uninitialized?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+		expect(fallback?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+		expect(saved?.get('Authorization')).toBe('Bearer mock-stored-credential');
+	} finally {
+		db.cleanup();
+	}
+});

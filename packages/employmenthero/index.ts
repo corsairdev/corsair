@@ -160,11 +160,12 @@ export function employmenthero<const T extends EmploymentheroPluginOptions>(
 			}
 			const local =
 				(ctx.tenantId ?? 'default') === 'default' ? options.key : undefined;
-			if (local !== undefined) {
-				if (!local.trim())
-					throw new AuthMissingError('employmenthero', 'oauth_2');
-				return local;
+			if (local?.trim()) {
+				const stored =
+					ctx.keys && (await storedKey(() => ctx.keys.get_access_token()));
+				return stored || local;
 			}
+			if (!ctx.keys) throw new AuthMissingError('employmenthero', 'oauth_2');
 			return getOAuthAccessToken(ctx, {
 				plugin: 'employmenthero',
 				tokenUrl: TOKEN_URL,
