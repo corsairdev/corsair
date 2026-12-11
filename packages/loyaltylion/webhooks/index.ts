@@ -71,10 +71,41 @@ function maskWebhookFields(value: unknown, customer = false): unknown {
 				field,
 				maskWebhookFields(
 					item,
-					customer || /^(?:customer|customers)$/i.test(field),
+					customer ||
+						/^(?:customers?|(?:referring|referred)_customer)$/i.test(field),
 				),
 			]),
 	);
+}
+
+function sanitizeDelivery(delivery: unknown, sanitized: object) {
+	if (
+		delivery === null ||
+		typeof delivery !== 'object' ||
+		!Object.isExtensible(delivery)
+	)
+		return false;
+	const prototype = Object.getPrototypeOf(delivery);
+	if (prototype !== Object.prototype && prototype !== null) return false;
+	const projected = Object.getOwnPropertyDescriptors(sanitized);
+	const existing = Object.getOwnPropertyDescriptors(delivery);
+	const locked = Object.entries(existing).filter(
+		([, descriptor]) => !descriptor.configurable,
+	);
+	if (
+		locked.some(
+			([field, descriptor]) =>
+				!('value' in descriptor) ||
+				!Object.hasOwn(projected, field) ||
+				!Object.is(descriptor.value, projected[field]?.value),
+		)
+	)
+		return false;
+	for (const [field] of locked) delete projected[field];
+	for (const [field, descriptor] of Object.entries(existing))
+		if (descriptor.configurable) Reflect.deleteProperty(delivery, field);
+	Object.defineProperties(delivery, projected);
+	return true;
 }
 
 export function event<K extends keyof typeof topics>(name: K) {
@@ -129,6 +160,13 @@ export function event<K extends keyof typeof topics>(name: K) {
 					success: false,
 					statusCode: 400,
 					error: 'Invalid LoyaltyLion webhook payload.',
+				};
+			// Core also returns the parsed dispatcher payload. Keep both public results sanitized.
+			if (!sanitizeDelivery(request.payload, parsed.data))
+				return {
+					success: false,
+					statusCode: 400,
+					error: 'LoyaltyLion webhook requires a mutable JSON payload.',
 				};
 			return { success: true, data: parsed.data as z.output<typeof schema> };
 		},

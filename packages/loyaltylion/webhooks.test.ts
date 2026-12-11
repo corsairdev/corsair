@@ -159,3 +159,48 @@ it('keeps public loyalty values and masks names and voucher codes in webhook dat
 		},
 	});
 });
+
+it('removes personal names from both sides of a referral in handler and dispatcher output', async () => {
+	const c = createCorsair({
+		plugins: [loyaltylion({ webhookRoute: route, webhookSecret: secret })],
+	});
+	const payload = {
+		id: 'referral-event',
+		topic: 'program_events/customer.referral_complete',
+		created_at: '2026-12-11T09:00:00Z',
+		payload: {
+			properties: {
+				referring_customer: {
+					id: 77,
+					properties: { name: 'Referring Person', locale: 'en' },
+				},
+				referred_customer: {
+					id: 78,
+					properties: {
+						first_name: 'Referred',
+						last_name: 'Person',
+						locale: 'en',
+					},
+				},
+			},
+		},
+	};
+	const raw = JSON.stringify(payload);
+	const clean = {
+		properties: {
+			referring_customer: { id: 77, properties: { locale: 'en' } },
+			referred_customer: { id: 78, properties: { locale: 'en' } },
+		},
+	};
+	const result = await processWebhook(c, headers(raw), raw, query());
+	expect(result.response).toMatchObject({ success: true });
+	expect(result.body).toHaveProperty('payload', clean);
+	await expect(
+		c.loyaltylion.webhooks.program.referralComplete.handler({
+			payload,
+			rawBody: raw,
+			headers: headers(raw),
+			query: query(),
+		}),
+	).resolves.toMatchObject({ success: true, data: { payload: clean } });
+});
