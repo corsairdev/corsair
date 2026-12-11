@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import type { GleanPluginOptions } from '../index';
 import { glean } from '../index';
 
 const kek = '0123456789abcdef0123456789abcdef';
@@ -61,7 +62,7 @@ function delivery(payload: unknown, signingKey: Buffer) {
 	};
 }
 
-async function configured() {
+async function configured(webhookHooks?: GleanPluginOptions['webhookHooks']) {
 	const testDb = createTestDatabase();
 	await createIntegrationAndAccount(testDb.db, 'glean', 'acme');
 	const now = new Date();
@@ -78,7 +79,7 @@ async function configured() {
 		} as never)
 		.execute();
 	const corsair = createCorsair({
-		plugins: [glean({ serverUrl: 'https://acme-be.glean.com' })],
+		plugins: [glean({ serverUrl: 'https://acme-be.glean.com', webhookHooks })],
 		database: testDb.db,
 		kek,
 		multiTenancy: true,
@@ -96,8 +97,16 @@ async function configured() {
 	return { corsair, testDb };
 }
 
-it('routes both documented events using the stored trigger links and keys', async () => {
-	const { corsair, testDb } = await configured();
+it('routes verified deliveries using stored trigger links and exposes them to hooks', async () => {
+	const before = jest.fn((ctx, args) => ({
+		ctx,
+		args,
+		continue: true as const,
+	}));
+	const after = jest.fn();
+	const { corsair, testDb } = await configured({
+		triggers: { documentChange: { before, after } },
+	});
 	try {
 		const first = delivery(document, tenants.acme.signingKey);
 		const second = delivery(schedule, tenants.northwind.signingKey);
@@ -122,6 +131,12 @@ it('routes both documented events using the stored trigger links and keys', asyn
 			plugin: 'glean',
 			response: { success: false, statusCode: 401 },
 		});
+		expect(before).toHaveBeenCalledTimes(1);
+		expect(after).toHaveBeenCalledTimes(1);
+		expect(after.mock.calls[0]?.[1].data).toMatchObject({
+			event_type: 'DOCUMENT_CHANGE',
+		});
+		expect(after.mock.calls[0]?.[1].data).not.toHaveProperty('view_url');
 	} finally {
 		testDb.cleanup();
 	}

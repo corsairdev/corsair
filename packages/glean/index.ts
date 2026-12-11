@@ -27,6 +27,7 @@ import { GleanSchema } from './schema';
 import {
 	gleanWebhookSchemas,
 	gleanWebhooks,
+	guardGleanHooks,
 	matchGleanTenant,
 	matchGleanWebhook,
 } from './webhooks';
@@ -40,6 +41,7 @@ export type GleanPluginOptions = {
 	 */
 	serverUrl?: string;
 	hooks?: InternalGleanPlugin['hooks'];
+	webhookHooks?: InternalGleanPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof gleanEndpointsNested>;
 };
@@ -112,6 +114,7 @@ export function glean<const T extends GleanPluginOptions>(
 		schema: GleanSchema,
 		options: options,
 		hooks: options.hooks,
+		webhookHooks: options.webhookHooks && guardGleanHooks(options.webhookHooks),
 		endpoints: gleanEndpointsNested,
 		webhooks: gleanWebhooks,
 		webhookSchemas: gleanWebhookSchemas,

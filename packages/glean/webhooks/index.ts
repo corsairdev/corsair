@@ -1,7 +1,11 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
+import type {
+	CorsairWebhook,
+	RawWebhookRequest,
+	WebhookRequest,
+} from 'corsair/core';
 import { z } from 'zod';
-import type { GleanContext } from '../index';
+import type { GleanContext, InternalGleanPlugin } from '../index';
 
 const base = z.looseObject({
 	version: z.literal('1'),
@@ -103,6 +107,70 @@ export function verifyGleanSignature(
 	});
 }
 
+const receivedAt = Symbol('gleanReceivedAt');
+type GleanWebhookRequest = WebhookRequest & { [receivedAt]?: number };
+
+function authenticDelivery(
+	ctx: GleanContext,
+	request: GleanWebhookRequest,
+	triggerId: string,
+): boolean {
+	if (request.hubVerified === true) return true;
+	const stored = auth.safeParse(parseBody(ctx.key));
+	return (
+		stored.success &&
+		stored.data.triggerId === triggerId &&
+		request.rawBody !== undefined &&
+		verifyGleanSignature(
+			request.headers,
+			request.rawBody,
+			stored.data.secret,
+			request[receivedAt],
+		)
+	);
+}
+
+type GleanWebhookHooks = NonNullable<InternalGleanPlugin['webhookHooks']>;
+type TriggerHook = NonNullable<GleanWebhookHooks['triggers']>['documentChange'];
+
+export function guardGleanHooks(hooks: GleanWebhookHooks): GleanWebhookHooks {
+	const triggers = hooks.triggers;
+	if (!triggers) return hooks;
+	const guard = (
+		schema: typeof document | typeof schedule,
+		hook: TriggerHook,
+	): TriggerHook => {
+		const before = hook?.before;
+		if (!before) return hook;
+		return {
+			...hook,
+			before: (ctx, request) => {
+				const parsed = schema.safeParse(
+					parseBody(request.rawBody ?? request.payload),
+				);
+				const observed = {
+					...request,
+					[receivedAt]: Math.floor(Date.now() / 1000),
+				};
+				if (
+					!parsed.success ||
+					!authenticDelivery(ctx, observed, parsed.data.trigger_id)
+				) {
+					return { ctx, args: request, continue: true };
+				}
+				return before(ctx, observed);
+			},
+		};
+	};
+	return {
+		...hooks,
+		triggers: {
+			documentChange: guard(document, triggers.documentChange),
+			contentSchedule: guard(schedule, triggers.contentSchedule),
+		},
+	};
+}
+
 function event<Schema extends typeof document | typeof schedule>(
 	schema: Schema,
 	type: 'DOCUMENT_CHANGE' | 'CONTENT_SCHEDULE',
@@ -119,24 +187,12 @@ function event<Schema extends typeof document | typeof schedule>(
 					statusCode: 400,
 					error: 'Invalid Glean trigger payload',
 				};
-			if (request.hubVerified !== true) {
-				const stored = auth.safeParse(parseBody(ctx.key));
-				if (
-					!stored.success ||
-					stored.data.triggerId !== parsed.data.trigger_id ||
-					request.rawBody === undefined ||
-					!verifyGleanSignature(
-						request.headers,
-						request.rawBody,
-						stored.data.secret,
-					)
-				) {
-					return {
-						success: false,
-						statusCode: 401,
-						error: 'Invalid Glean trigger signature or connection',
-					};
-				}
+			if (!authenticDelivery(ctx, request, parsed.data.trigger_id)) {
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Invalid Glean trigger signature or connection',
+				};
 			}
 			return {
 				success: true,
