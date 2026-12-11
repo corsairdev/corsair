@@ -1,0 +1,354 @@
+import type { CorsairEndpoint } from 'corsair/core';
+import { logEventFromContext } from 'corsair/core';
+import type { BinaryResponse, FileInput } from 'corsair/http';
+import { resolveFileInput, toFileOutput } from 'corsair/http';
+import type { AdobeSignRequest } from '../client';
+import { ADOBESIGN_UPLOAD_MAX_BYTES, makeAdobeSignRequest } from '../client';
+import type { AdobeSignContext } from '../index';
+import { maskAdobeSignOutput } from '../privacy';
+import type { AdobeSignOperationDefinition } from './manifest';
+import {
+	adobesignInputFields,
+	adobesignOperationFor,
+	getAdobeSignInputSchema,
+	getAdobeSignOutputSchema,
+	MASKED_KEY,
+	maskedIssuePath,
+} from './openapi-schema';
+import type {
+	AdobeSignOperationId,
+	AdobeSignOperationInputs,
+	AdobeSignOperationOutputs,
+} from './operation-types';
+
+export type AdobeSignOperationEndpoint<Id extends AdobeSignOperationId> =
+	CorsairEndpoint<
+		AdobeSignContext,
+		AdobeSignOperationInputs[Id],
+		AdobeSignOperationOutputs[Id]
+	>;
+
+type Issue = {
+	path: readonly PropertyKey[];
+	message: string;
+	code?: string;
+	keys?: readonly string[];
+};
+
+/**
+ * Issue paths and zod's messages, which name what was expected rather than the
+ * value sent. Map keys (metadata keys) are masked, and so is every unknown key
+ * the caller sent; the message lists the fields the operation takes instead.
+ */
+export function describeIssues(
+	id: string,
+	issues: readonly Issue[],
+	mode: 'input' | 'output',
+	limit: number,
+): string {
+	return issues
+		.slice(0, limit)
+		.map((issue) => {
+			const where =
+				maskedIssuePath(id, issue.path, mode) ||
+				(mode === 'input' ? 'input' : 'response');
+			const unknown = issue.keys?.length ?? 0;
+			const message =
+				issue.code === 'unrecognized_keys'
+					? `${unknown} unknown field${unknown === 1 ? '' : 's'} (${Array(
+							unknown,
+						)
+							.fill(MASKED_KEY)
+							.join(', ')})${
+							issue.path.length === 0 && mode === 'input'
+								? `; this operation takes ${
+										adobesignInputFields(id)
+											.map((field) => field.name)
+											.join(', ') || 'no fields'
+									}`
+								: ''
+						}`
+					: issue.message;
+			return `${where}: ${message}`;
+		})
+		.join('; ');
+}
+
+// `unknown` because a form value is a validated scalar, file, list or object.
+function isFileValue(value: unknown): value is FileInput | Blob {
+	if (typeof Blob !== 'undefined' && value instanceof Blob) return true;
+	if (typeof value === 'string') return false;
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		!Array.isArray(value) &&
+		('base64' in value || 'url' in value)
+	);
+}
+
+/** Top-level input fields that hold a file. */
+export function fileFields(
+	operation: AdobeSignOperationDefinition,
+): Set<string> {
+	const names = new Set<string>();
+	const properties = operation.input.properties;
+	if (typeof properties !== 'object' || properties === null) return names;
+	for (const [name, schema] of Object.entries(properties)) {
+		if (typeof schema !== 'object' || schema === null) continue;
+		// `unknown` because a property schema is raw provider JSON Schema.
+		const record = schema as Record<string, unknown>;
+		const items = record.items as Record<string, unknown> | undefined;
+		if (record.format === 'binary' || items?.format === 'binary') {
+			names.add(name);
+		}
+	}
+	return names;
+}
+
+// `unknown` because the value is a validated file input of any accepted form.
+async function bytesOf(value: unknown, maxBytes = ADOBESIGN_UPLOAD_MAX_BYTES) {
+	return resolveFileInput(value as FileInput, {
+		maxBytes,
+		fallbackName: 'file',
+	});
+}
+
+/**
+ * The multipart form for an upload route. Each file field is turned into bytes
+ * with core's `resolveFileInput` (a public URL is downloaded, base64 is
+ * decoded) before the form is built; a bare string in a file field is a URL.
+ * Other values go as text (objects and lists as JSON).
+ */
+async function buildForm(
+	operation: AdobeSignOperationDefinition,
+	// `unknown` because the body fields are validated per operation.
+	body: Record<string, unknown>,
+	wire: (name: string) => string,
+): Promise<FormData> {
+	const files = fileFields(operation);
+	const form = new FormData();
+	for (const [name, value] of Object.entries(body)) {
+		if (value === undefined || value === null) continue;
+		const key = wire(name);
+		if (files.has(name)) {
+			const list = Array.isArray(value) ? value : [value];
+			for (const item of list) {
+				if (isFileValue(item) || typeof item === 'string') {
+					const resolved = await bytesOf(item, operation.maxUploadBytes);
+					if (!resolved.file.size)
+						throw new Error('AdobeSign requires a non-empty document');
+					form.append(key, resolved.file, resolved.filename);
+				}
+			}
+		} else if (Array.isArray(value)) {
+			for (const item of value) {
+				form.append(
+					key,
+					typeof item === 'object' ? JSON.stringify(item) : String(item),
+				);
+			}
+		} else {
+			form.append(
+				key,
+				typeof value === 'object' ? JSON.stringify(value) : String(value),
+			);
+		}
+	}
+	return form;
+}
+
+/** File extensions for the content types downloads come back as. */
+const EXTENSIONS: Record<string, string> = {
+	'application/pdf': 'pdf',
+	'application/zip': 'zip',
+	'application/x-zip-compressed': 'zip',
+	'text/csv': 'csv',
+	'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+	'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+		'docx',
+	'text/plain': 'txt',
+	'image/png': 'png',
+	'image/jpeg': 'jpg',
+	'image/gif': 'gif',
+};
+
+/**
+ * What to call a downloaded file, from the operation and the content type:
+ * `adobesign-workflow-documents-download.pdf`.
+ */
+export function fileNameFor(id: string, contentType?: string | null): string {
+	const what = id
+		.replace(/\./g, '-')
+		.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+	const extension = EXTENSIONS[type];
+	return `adobesign-${what}${extension ? `.${extension}` : ''}`;
+}
+
+function isBinaryResponse(value: unknown): value is BinaryResponse {
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		'bytes' in value &&
+		value.bytes instanceof Uint8Array
+	);
+}
+
+/**
+ * Query values: lists repeat the key (or go out as one joined value where
+ * the spec says `explode: false`), maps go out as `name[key]=value`.
+ */
+// `unknown` because query values are validated scalars, lists or maps.
+export function queryValue(value: unknown, join?: string): unknown {
+	if (Array.isArray(value) && join !== undefined) {
+		return value.map(String).join(join);
+	}
+	if (Array.isArray(value)) {
+		return value.map((item) =>
+			typeof item === 'object' && item !== null ? JSON.stringify(item) : item,
+		);
+	}
+	// A map goes through as is: core writes it as `name[key]=value` (deepObject).
+	return value;
+}
+
+/**
+ * One endpoint per manifest operation. The caller passes one flat object;
+ * each named field goes to the path, query string or a header as the spec
+ * says, and everything else is the request body.
+ */
+export function createAdobeSignOperation<Id extends AdobeSignOperationId>(
+	id: Id,
+): AdobeSignOperationEndpoint<Id> {
+	return async (ctx, input) => {
+		const operation = adobesignOperationFor(id);
+		const parsedInput = getAdobeSignInputSchema(id).safeParse(input ?? {});
+		if (!parsedInput.success) {
+			// Paths and messages only: zod's messages name what was expected, not the value sent.
+			throw new Error(
+				`Invalid input for adobesign ${id}: ${describeIssues(id, parsedInput.error.issues, 'input', 5)}`,
+			);
+		}
+		// Send what was validated, not the caller's object.
+		// `unknown` is necessary because the fields differ per operation; each was just validated.
+		const valid: Record<string, unknown> = { ...parsedInput.data };
+		const fields = adobesignInputFields(id);
+		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
+		const wire = (name: string) => wireNames.get(name) ?? name;
+
+		const pathParameters: Record<string, string> = {};
+		// `unknown` because query values are validated scalars or lists.
+		const query: Record<string, unknown> = {};
+		const headers: Record<string, string> = {};
+		// `unknown` because a raw body is a validated JSON value or a file.
+		let rawBody: unknown;
+		for (const field of fields) {
+			if (field.in === 'body') continue;
+			const value = valid[field.name];
+			delete valid[field.name];
+			if (value === undefined) continue;
+			if (field.in === 'rawBody') {
+				rawBody = value;
+				continue;
+			}
+			if (value === null) continue;
+			switch (field.in) {
+				case 'path':
+					pathParameters[field.wire] = String(value);
+					const copy = (
+						operation.input.properties as Record<
+							string,
+							Record<string, unknown>
+						>
+					)[field.name]?.['x-corsair-body-copy'];
+					if (typeof copy === 'string') valid[copy] = value;
+					break;
+				case 'header':
+					headers[field.header ?? field.wire] = String(value);
+					break;
+				case 'query':
+					query[field.wire] =
+						field.wire === 'filters' ? value : queryValue(value, field.join);
+					break;
+			}
+		}
+
+		const request: AdobeSignRequest = {
+			method: operation.method,
+			path: operation.path,
+			pathParameters,
+			query,
+			headers,
+
+			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
+		};
+		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
+		for (const name of operation.serverSetFields ?? []) delete valid[name];
+		// `unknown` because each body field keeps its validated type.
+		const body: Record<string, unknown> = {};
+		for (const [name, value] of Object.entries(valid)) {
+			if (value !== undefined) body[wire(name)] = value;
+		}
+		if (operation.request === 'json') {
+			request.body = operation.bodyField ? rawBody : body;
+		} else if (operation.request === 'multipart') {
+			request.body = await buildForm(operation, valid, wire);
+		}
+
+		if (operation.response === 'file') request.responseType = 'binary';
+		request.conditional = operation.conditional;
+		request.report = id === 'reports.downloadLatest';
+		const {
+			body: result,
+			status,
+			retryAfterMs,
+		} = await makeAdobeSignRequest(ctx, request);
+		let response: unknown;
+		if (status === 304) {
+			response = { notModified: true, status };
+		} else if (status === 202 && request.report) {
+			response = { pending: true, status, retryAfterMs };
+		} else if (operation.response === 'empty' || result === undefined) {
+			response = {
+				success: true,
+				status,
+				...(result === undefined
+					? {}
+					: { body: maskAdobeSignOutput(result, ctx.key) }),
+			};
+		} else if (operation.response === 'file') {
+			if (!isBinaryResponse(result) || !result.bytes.length) {
+				throw new Error(`Acrobat Sign ${id} answered without a file`);
+			}
+			response = toFileOutput(result.bytes, result.contentType, {
+				filename: fileNameFor(id, result.contentType),
+			});
+		} else {
+			const safe = maskAdobeSignOutput(result, ctx.key);
+			response =
+				operation.method !== 'GET' &&
+				!getAdobeSignOutputSchema(id).safeParse(safe).success
+					? { success: true, status, body: safe }
+					: safe;
+		}
+
+		// The output schema is built from the documented response; a body that
+		// doesn't match it is an error, never replaced with a default.
+		const parsedOutput = getAdobeSignOutputSchema(id).safeParse(response);
+		if (!parsedOutput.success) {
+			throw new Error(
+				`AdobeSign ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
+			);
+		}
+
+		// Inputs and results hold agreements, documents and participant information: log only which operation ran.
+		if (ctx.database)
+			await logEventFromContext(
+				ctx,
+				'adobesign.operation',
+				{ operationId: id },
+				'completed',
+			);
+		return parsedOutput.data as AdobeSignOperationOutputs[Id];
+	};
+}

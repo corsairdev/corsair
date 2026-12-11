@@ -1,0 +1,1386 @@
+---
+title: "Adobe Acrobat Sign API: Library Documents"
+sidebarTitle: "Library Documents"
+description: "Adobe Acrobat Sign API reference for Library Documents: 20 `adobesign.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe Acrobat Sign API reference](/plugins/adobesign/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`libraryDocuments.create`
+
+Creates a template that is placed in the library of the user for reuse in Acrobat Sign. OAuth scope options include library_write, agreement_read.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.create({
+	fileInfos: [{}],
+	name: 'Partnership agreement',
+	sharingMode: 'USER',
+	state: 'AUTHORING',
+	templateTypes: ['DOCUMENT'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `creatorEmail` | `string` | No | Email address of the library document creator. It will be ignored in POST/PUT requests |
+| `sharingMode` | `USER \| GROUP \| ACCOUNT \| GLOBAL \| MIXED` | Yes | Specifies who should have access to this library document. GLOBAL sharing is a restricted operation. |
+| `groupId` | `string` | No | The unique identifier of the group to which the library template belongs to. If not provided during creation, primary group of the creator will be used |
+| `creatorName` | `string` | No | Name of the library document creator. It will be ignored in POST/PUT requests |
+| `ownerId` | `string` | No | The unique identifier of the library document owner. It will be ignored in POST requests |
+| `ownerEmail` | `string` | No | Email address of the library document owner. It will be ignored in POST/PUT requests |
+| `createdDate` | `string` | No | Date when library document was created. It will be ignored in POST/PUT requests. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `isDocumentRetentionApplied` | `boolean` | No | Is document retention applied for this resource. If provided in POST or PUT, it will simply be ignored. |
+| `templateTypes` | `(DOCUMENT \| FORM_FIELD_LAYER)[]` | Yes | A list of one or more library template types |
+| `ownerName` | `string` | No | Name of the library document owner. It will be ignored in POST/PUT requests |
+| `lastEventDate` | `string` | No | The date of the last event that occurred for this library document |
+| `modifiedDate` | `string` | No | Date when library document was last modified. It will be ignored in POST/PUT requests. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `name` | `string` | Yes | The name of the library template that will be used to identify it, in emails and on the website |
+| `sharingGroupInfos` | `object[]` | No | List of sharees, valid only in case of USER share |
+| `fileInfos` | `object[]` | Yes | A list of one or more files (or references to files) that will be used to create the template. If more than one file is provided, they will be combined into one PDF. Note: Only a single parameter in every FileInfo object must be specified |
+| `id` | `string` | No | The unique identifier that is used to refer to the library template. It will be ignored in POST requests |
+| `state` | `AUTHORING \| ACTIVE` | Yes | State of the library document. |
+| `status` | `AUTHORING \| ACTIVE \| REMOVED` | No | Status of the library document |
+
+<AccordionGroup>
+<Accordion title="sharingGroupInfos full type">
+
+```text
+{
+  shareeName?: string,
+  shareeEmail?: string,
+  shareeId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fileInfos full type">
+
+```text
+{
+  notarize?: boolean,
+  transientDocumentId?: string,
+  agreementId?: string,
+  urlFileInfo?: {
+    name: string,
+    mimeType: string,
+    url: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadAuditTrail
+
+`libraryDocuments.downloadAuditTrail`
+
+Retrieves the audit trail associated with a library document in Acrobat Sign. OAuth scope options include library_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.downloadAuditTrail({ libraryDocumentId: 'mock-libraryDocumentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadCombinedDocument
+
+`libraryDocuments.downloadCombinedDocument`
+
+Retrieves the combined document associated with a library document in Acrobat Sign. OAuth scope options include library_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.downloadCombinedDocument({ libraryDocumentId: 'mock-libraryDocumentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+| `attachAuditReport` | `boolean` | No | When set to YES attach an audit report to the library document PDF. Default value will be false. |
+| `skipDocumentSealing` | `boolean` | No | When set to true, return non sealed library document PDF. This flag is ignored when the document is locked for editing (the source file was encrypted, certified, carries usage rights, or is digitally signed); in that case the sealed document is returned and the response's lockedForEditing is true. The default value is false. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadDocument
+
+`libraryDocuments.downloadDocument`
+
+Retrieves the file stream of a document of library document in Acrobat Sign. OAuth scope options include library_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.downloadDocument({ libraryDocumentId: 'mock-libraryDocumentId', documentId: 'mock-documentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+| `documentId` | `string` | Yes | The document identifier, as retrieved from the API which fetches the documents of a specified library document |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadFormData
+
+`libraryDocuments.downloadFormData`
+
+This API can only be called by the creator of the library document. OAuth scope options include library_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.downloadFormData({ libraryDocumentId: 'mock-libraryDocumentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `cursor` | `string` | No | Used to navigate through the pages. If not provided, returns the first page. |
+| `pageSize` | `number` | No | Number of intended items in the response page. If not provided, it is decided by the application settings. |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`libraryDocuments.get`
+
+Retrieves the details of a library document in Acrobat Sign. OAuth scope options include library_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.get({ libraryDocumentId: 'mock-libraryDocumentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  creatorEmail?: string | null,
+  sharingMode?: string | null,
+  groupId?: string | null,
+  creatorName?: string | null,
+  ownerId?: string | null,
+  ownerEmail?: string | null,
+  createdDate?: string | null,
+  isDocumentRetentionApplied?: boolean | null,
+  templateTypes?: string[] | null,
+  ownerName?: string | null,
+  lastEventDate?: string | null,
+  modifiedDate?: string | null,
+  name?: string | null,
+  sharingGroupInfos?: {
+    shareeName?: string | null,
+    shareeEmail?: string | null,
+    shareeId?: string | null
+  }[] | null,
+  fileInfos?: {
+    notarize?: boolean | null,
+    transientDocumentId?: string | null,
+    agreementId?: string | null,
+    urlFileInfo?: {
+      name?: string | null,
+      mimeType?: string | null,
+      url?: string | null
+    } | null
+  }[] | null,
+  id?: string | null,
+  state?: string | null,
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMe
+
+`libraryDocuments.getMe`
+
+Retrieves the library document information related to the api caller in Acrobat Sign. OAuth scope options include library_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.getMe({ libraryDocumentId: 'mock-libraryDocumentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accountSharers?: {
+    permissions?: string[] | null,
+    fullName?: string | null,
+    userId?: string | null,
+    email?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getNote
+
+`libraryDocuments.getNote`
+
+Retrieves the latest note of a library document for the API user in Acrobat Sign. OAuth scope options include library_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.getNote({ libraryDocumentId: 'mock-libraryDocumentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  note?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`libraryDocuments.list`
+
+Retrieves library documents for a user in Acrobat Sign. OAuth scope options include library_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `groupId` | `string` | No | The group identifier, as returned by the group creation API or retrieved from the API to fetch groups. |
+| `showHiddenLibraryDocuments` | `boolean` | No | A query parameter to fetch all the hidden library documents along with the visible library documents. Default value is false. |
+| `includeSharees` | `boolean` | No | A query parameter to fetch all library documents sharees. Default value is false. |
+| `cursor` | `string` | No | Used to navigate through the pages. If not provided, returns the first page. |
+| `pageSize` | `number` | No | Number of intended items in the response page. If not provided, it is decided by the application settings. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  libraryDocumentList?: {
+    hidden?: boolean | null,
+    creatorEmail?: string | null,
+    sharingMode?: string | null,
+    groupId?: string | null,
+    ownerEmail?: string | null,
+    templateTypes?: string[] | null,
+    ownerName?: string | null,
+    modifiedDate?: string | null,
+    name?: string | null,
+    sharingGroupInfos?: {
+      shareeName?: string | null,
+      shareeEmail?: string | null,
+      shareeId?: string | null
+    }[] | null,
+    id?: string | null,
+    sharees?: {
+      name?: string | null,
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    status?: string | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDocuments
+
+`libraryDocuments.listDocuments`
+
+Retrieves the IDs of the documents associated with library document in Acrobat Sign. OAuth scope options include library_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.listDocuments({ libraryDocumentId: 'mock-libraryDocumentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+| `versionId` | `string` | No | The version identifier of library_document as provided by the API which retrieves information of a specific library document. If not provided then latest version will be used. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  documents?: {
+    numPages?: number | null,
+    createdDate?: any | null,
+    fileSize?: any | null,
+    name?: string | null,
+    id?: string | null,
+    label?: string | null,
+    mimeType?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`libraryDocuments.listEvents`
+
+Retrieves the events information for a library document in Acrobat Sign. OAuth scope options include library_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.listEvents({ libraryDocumentId: 'mock-libraryDocumentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  events?: {
+    date?: string | null,
+    participantIsPrivate?: boolean | null,
+    signerNewName?: string | null,
+    signingReason?: string | null,
+    signerOldName?: string | null,
+    description?: string | null,
+    signatureInputType?: string | null,
+    actingUserIpAddress?: string | null,
+    participantEmail?: string | null,
+    type?: string | null,
+    participantId?: string | null,
+    actingUserEmail?: string | null,
+    digitalSignatureInfo?: {
+      cloudProviderIp?: string | null,
+      certificateIssuer?: string | null,
+      cloudProviderName?: string | null,
+      name?: string | null,
+      company?: string | null,
+      cloudProviderUrl?: string | null,
+      email?: string | null
+    } | null,
+    signatureDevice?: string | null,
+    id?: string | null,
+    participantPhoneNumber?: string | null,
+    initiatingUserName?: string | null,
+    reminderParticipants?: {
+      participantId?: string | null,
+      phoneDeliveryInfo?: any | null,
+      name?: string | null,
+      deliverableEmail?: boolean | null,
+      email?: string | null
+    }[] | null,
+    actingUserName?: string | null,
+    replacedParticipantEmail?: string | null,
+    participantRole?: string | null,
+    vaultEventId?: string | null,
+    versionId?: string | null,
+    devicePhoneNumber?: string | null,
+    initiatingUserEmail?: string | null,
+    replacedParticipantName?: string | null,
+    vaultProviderName?: string | null,
+    comment?: string | null,
+    device?: string | null,
+    synchronizationId?: string | null,
+    deviceLocation?: {
+      latitude?: any | null,
+      longitude?: any | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFormFields
+
+`libraryDocuments.listFormFields`
+
+Retrieves details of form fields of a library document in Acrobat Sign. OAuth scope options include library_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.listFormFields({ libraryDocumentId: 'mock-libraryDocumentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  formFieldGroups?: {
+    validationRule?: {
+      minSelection?: number | null,
+      maxSelection?: number | null
+    } | null,
+    fieldNames?: string[] | null,
+    name?: string | null
+  }[] | null,
+  fields?: {
+    radioCheckType?: string | null,
+    borderColor?: string | null,
+    valueExpression?: string | null,
+    maskingText?: string | null,
+    defaultValue?: string | null,
+    masked?: boolean | null,
+    minLength?: number | null,
+    origin?: string | null,
+    tooltip?: string | null,
+    hiddenOptions?: string[] | null,
+    required?: boolean | null,
+    validationData?: string | null,
+    minValue?: number | null,
+    borderWidth?: number | null,
+    urlOverridable?: boolean | null,
+    currency?: string | null,
+    inputType?: string | null,
+    borderStyle?: string | null,
+    calculated?: boolean | null,
+    contentType?: string | null,
+    validation?: string | null,
+    displayLabel?: string | null,
+    hyperlink?: {
+      linkType?: string | null,
+      documentLocation?: any | null,
+      url?: string | null
+    } | null,
+    backgroundColor?: string | null,
+    visible?: boolean | null,
+    displayFormatType?: string | null,
+    maxValue?: number | null,
+    validationErrMsg?: string | null,
+    displayFormat?: string | null,
+    visibleOptions?: string[] | null,
+    readOnly?: boolean | null,
+    fontName?: string | null,
+    conditionalAction?: {
+      predicates?: any[] | null,
+      anyOrAll?: string | null,
+      action?: string | null
+    } | null,
+    name?: string | null,
+    fontSize?: number | null,
+    locations?: {
+      pageNumber?: number | null,
+      top?: number | null,
+      left?: number | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    assignee?: string | null,
+    alignment?: string | null,
+    fontColor?: string | null,
+    maxLength?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMembers
+
+`libraryDocuments.listMembers`
+
+Retrieves information of members (creator) of the library document in Acrobat Sign. OAuth scope options include library_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.listMembers({ libraryDocumentId: 'mock-libraryDocumentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  creatorInfo?: {
+    participantId?: string | null,
+    createdDate?: any | null,
+    hidden?: boolean | null,
+    name?: string | null,
+    self?: boolean | null,
+    company?: string | null,
+    userId?: string | null,
+    email?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listShares
+
+`libraryDocuments.listShares`
+
+Retrieves the details of a library document in Acrobat Sign. OAuth scope options include library_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.listShares({ libraryDocumentId: 'mock-libraryDocumentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sharees?: {
+    name?: string | null,
+    id?: string | null,
+    type?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`libraryDocuments.update`
+
+Currently status, name, sharingMode and templateTypes of the library document can only be updated. OAuth scope options include library_write.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.update({
+	libraryDocumentId: 'mock-libraryDocumentId',
+	fileInfos: [{}],
+	name: 'Partnership agreement',
+	sharingMode: 'USER',
+	status: 'AUTHORING',
+	templateTypes: ['DOCUMENT'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+| `documentUpdateOnly` | `boolean` | No | When set to true, only the underlying document of the library template is replaced; all metadata (name, templateTypes, sharingMode) is left unchanged. The default value is false. |
+| `creatorEmail` | `string` | No | Email address of the library document creator. It will be ignored in POST/PUT requests |
+| `sharingMode` | `USER \| GROUP \| ACCOUNT \| GLOBAL \| MIXED` | Yes | Specifies who should have access to this library document. GLOBAL sharing is a restricted operation. |
+| `groupId` | `string` | No | The unique identifier of the group to which the library template belongs to. If not provided during creation, primary group of the creator will be used |
+| `creatorName` | `string` | No | Name of the library document creator. It will be ignored in POST/PUT requests |
+| `ownerId` | `string` | No | The unique identifier of the library document owner. It will be ignored in POST requests |
+| `ownerEmail` | `string` | No | Email address of the library document owner. It will be ignored in POST/PUT requests |
+| `createdDate` | `string` | No | Date when library document was created. It will be ignored in POST/PUT requests. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `isDocumentRetentionApplied` | `boolean` | No | Is document retention applied for this resource. If provided in POST or PUT, it will simply be ignored. |
+| `templateTypes` | `(DOCUMENT \| FORM_FIELD_LAYER)[]` | Yes | A list of one or more library template types |
+| `ownerName` | `string` | No | Name of the library document owner. It will be ignored in POST/PUT requests |
+| `lastEventDate` | `string` | No | The date of the last event that occurred for this library document |
+| `modifiedDate` | `string` | No | Date when library document was last modified. It will be ignored in POST/PUT requests. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `name` | `string` | Yes | The name of the library template that will be used to identify it, in emails and on the website |
+| `sharingGroupInfos` | `object[]` | No | List of sharees, valid only in case of USER share |
+| `fileInfos` | `object[]` | Yes | A list of one or more files (or references to files) that will be used to create the template. If more than one file is provided, they will be combined into one PDF. Note: Only a single parameter in every FileInfo object must be specified |
+| `id` | `string` | No | The unique identifier that is used to refer to the library template. It will be ignored in POST requests |
+| `state` | `AUTHORING \| ACTIVE` | No | State of the library document. |
+| `status` | `AUTHORING \| ACTIVE \| REMOVED` | Yes | Status of the library document |
+
+<AccordionGroup>
+<Accordion title="sharingGroupInfos full type">
+
+```text
+{
+  shareeName?: string,
+  shareeEmail?: string,
+  shareeId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fileInfos full type">
+
+```text
+{
+  notarize?: boolean,
+  transientDocumentId?: string,
+  agreementId?: string,
+  urlFileInfo?: {
+    name: string,
+    mimeType: string,
+    url: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | AdobeSign accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateFormFields
+
+`libraryDocuments.updateFormFields`
+
+When enabled for the account, if a field is required and its contentType is not DATA or CALC, assignee must be specified and cannot be null; otherwise the request fails with MISSING_FORM_FIELD_PROPERTY. OAuth scope options include library_write.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.updateFormFields({
+	libraryDocumentId: 'mock-libraryDocumentId',
+	fields: [{
+		name: 'Partnership agreement',
+		locations: [{
+			pageNumber: 0,
+			top: 1,
+			left: 1,
+			width: 1,
+			height: 1,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+| `formFieldGroups` | `object[]` | No | The list of groups of related form fields. Only supports checkbox groups. |
+| `fields` | `object[]` | Yes | The list of fields to update or replace. |
+
+<AccordionGroup>
+<Accordion title="formFieldGroups full type">
+
+```text
+{
+  validationRule: {
+    minSelection?: number,
+    maxSelection?: number
+  },
+  fieldNames: string[],
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  radioCheckType?: CIRCLE | CHECK | CROSS | DIAMOND | SQUARE | STAR,
+  borderColor?: string,
+  valueExpression?: string,
+  maskingText?: string,
+  defaultValue?: string,
+  masked?: boolean,
+  minLength?: number,
+  origin?: AUTHORED | GENERATED | IMPORTED,
+  tooltip?: string,
+  hiddenOptions?: string[],
+  required?: boolean,
+  validationData?: string,
+  minValue?: number,
+  borderWidth?: number,
+  urlOverridable?: boolean,
+  currency?: string,
+  inputType?: TEXT_FIELD | MULTILINE | PASSWORD | RADIO | CHECKBOX | DROP_DOWN | LISTBOX | SIGNATURE | PDF_SIGNATURE | BUTTON | BLOCK | FILE_CHOOSER | COMB | INLINE_IMAGE | UNSUPPORTED,
+  borderStyle?: SOLID | DASHED | BEVELED | INSET | UNDERLINE,
+  calculated?: boolean,
+  contentType?: DATA | SIGNATURE_BLOCK | SIGNATURE | SIGNER_NAME | SIGNER_FIRST_NAME | SIGNER_LAST_NAME | SIGNER_INITIALS | SIGNER_EMAIL | SIGNER_TITLE | SIGNER_COMPANY | SIGNATURE_DATE | AGREEMENT_NAME | AGREEMENT_MESSAGE | TRANSACTION_ID | SIGNATURE_STAMP | PAYMENT | DIGITAL_SIGNATURE | CALC,
+  validation?: NONE | STRING | NUMBER | DATE | DATE_CUSTOM | TIME | ZIP | PHONE | SOCIAL_SEC | EMAIL | CURRENCY | PERCENT | FORMULA | CUSTOM | XFA_PICTURE,
+  displayLabel?: string,
+  hyperlink?: {
+    linkType?: INTERNAL | EXTERNAL | FROM_TEXT,
+    documentLocation?: {
+      pageNumber: number,
+      top: number,
+      left: number,
+      width: number,
+      height: number
+    },
+    url?: string
+  },
+  backgroundColor?: string,
+  visible?: boolean,
+  displayFormatType?: DEFAULT | DATE | NUMBER,
+  maxValue?: number,
+  validationErrMsg?: string,
+  displayFormat?: string,
+  visibleOptions?: string[],
+  readOnly?: boolean,
+  fontName?: string,
+  conditionalAction?: {
+    predicates?: {
+      fieldName?: string,
+      value?: string,
+      operator?: EQUALS | NOT_EQUALS | LESS_THAN | LESS_THAN_EQUALS | GREATER_THAN | GREATER_THAN_EQUALS | IN | NOT_IN | CONTAINS | NOT_CONTAINS,
+      fieldLocationIndex?: number
+    }[],
+    anyOrAll?: ALL | ANY,
+    action?: SHOW | HIDE | DISABLE | ENABLE
+  },
+  name: string,
+  fontSize?: number,
+  locations: {
+    pageNumber: number,
+    top: number,
+    left: number,
+    width: number,
+    height: number
+  }[],
+  assignee?: string,
+  alignment?: LEFT | RIGHT | CENTER,
+  fontColor?: string,
+  maxLength?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  formFieldGroups?: {
+    validationRule?: {
+      minSelection?: number | null,
+      maxSelection?: number | null
+    } | null,
+    fieldNames?: string[] | null,
+    name?: string | null
+  }[] | null,
+  fields?: {
+    radioCheckType?: string | null,
+    borderColor?: string | null,
+    valueExpression?: string | null,
+    maskingText?: string | null,
+    defaultValue?: string | null,
+    masked?: boolean | null,
+    minLength?: number | null,
+    origin?: string | null,
+    tooltip?: string | null,
+    hiddenOptions?: string[] | null,
+    required?: boolean | null,
+    validationData?: string | null,
+    minValue?: number | null,
+    borderWidth?: number | null,
+    urlOverridable?: boolean | null,
+    currency?: string | null,
+    inputType?: string | null,
+    borderStyle?: string | null,
+    calculated?: boolean | null,
+    contentType?: string | null,
+    validation?: string | null,
+    displayLabel?: string | null,
+    hyperlink?: {
+      linkType?: string | null,
+      documentLocation?: any | null,
+      url?: string | null
+    } | null,
+    backgroundColor?: string | null,
+    visible?: boolean | null,
+    displayFormatType?: string | null,
+    maxValue?: number | null,
+    validationErrMsg?: string | null,
+    displayFormat?: string | null,
+    visibleOptions?: string[] | null,
+    readOnly?: boolean | null,
+    fontName?: string | null,
+    conditionalAction?: {
+      predicates?: any[] | null,
+      anyOrAll?: string | null,
+      action?: string | null
+    } | null,
+    name?: string | null,
+    fontSize?: number | null,
+    locations?: {
+      pageNumber?: number | null,
+      top?: number | null,
+      left?: number | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    assignee?: string | null,
+    alignment?: string | null,
+    fontColor?: string | null,
+    maxLength?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateNote
+
+`libraryDocuments.updateNote`
+
+Updates the latest note of a library document for the API user in Acrobat Sign. OAuth scope options include library_write.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.updateNote({ libraryDocumentId: 'mock-libraryDocumentId', note: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+| `note` | `string` | Yes | Content of Note field |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateShares
+
+`libraryDocuments.updateShares`
+
+Updates library document sharing in Acrobat Sign. OAuth scope options include library_write.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.updateShares({ libraryDocumentId: 'mock-libraryDocumentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+| `sharees` | `object[]` | No | List of sharees to which library document is shared |
+
+<AccordionGroup>
+<Accordion title="sharees full type">
+
+```text
+{
+  name?: string,
+  id: string,
+  type?: GROUP
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  libraryDocumentShareResponseList?: {
+    id?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateState
+
+`libraryDocuments.updateState`
+
+Currently state can be changed from AUTHORING to ACTIVE, AUTHORING to REMOVED or ACTIVE to REMOVED. OAuth scope options include library_write.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.updateState({ libraryDocumentId: 'mock-libraryDocumentId', state: 'AUTHORING' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+| `state` | `AUTHORING \| ACTIVE \| REMOVED` | Yes | State of the library document. |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateVisibility
+
+`libraryDocuments.updateVisibility`
+
+Updates the visibility of library document in Acrobat Sign. OAuth scope options include library_write.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobesign.api.libraryDocuments.updateVisibility({ libraryDocumentId: 'mock-libraryDocumentId', visibility: 'SHOW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `libraryDocumentId` | `string` | Yes | The document identifier, as retrieved from the API to fetch library documents. |
+| `visibility` | `SHOW \| HIDE` | Yes | Specifies the visibility. The possible values are HIDE or SHOW |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

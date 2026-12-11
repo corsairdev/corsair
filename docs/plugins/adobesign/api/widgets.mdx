@@ -1,0 +1,2258 @@
+---
+title: "Adobe Acrobat Sign API: Widgets"
+sidebarTitle: "Widgets"
+description: "Adobe Acrobat Sign API reference for Widgets: 25 `adobesign.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe Acrobat Sign API reference](/plugins/adobesign/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`widgets.create`
+
+This is a primary endpoint which is used to create a new web form. You can create a web form in one of the 3 mentioned states: a) DRAFT - to incrementally build the web form, b) AUTHORING - to add/edit form fields in the web form, c) ACTIVE - to immediately host the web form. You can use the PUT /widgets/&#123;widgetId&#125;/state endpoint to transition a web form between the above mentioned states. An allowed transition would follow the any of the following sequences: DRAFT-&gt;AUTHORING-&gt;ACTIVE, ACTIVEINACTIVE, DRAFT-&gt;CANCELLED. OAuth scope options include widget_write. Sending can notify recipients and use transaction allowance, according to the requested state and account plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.widgets.create({
+	fileInfos: [{}],
+	name: 'Partnership agreement',
+	state: 'DRAFT',
+	widgetParticipantSetInfo: {
+		role: 'SIGNER',
+		memberInfos: [{ email: 'reviewer@example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `additionalParticipantSetsInfo` | `object[]` | No | List of all the participants in the web form except web form signer |
+| `creatorEmail` | `string` | No | Email of web form creator. Only returned in GET response. Cannot be provided in POST/PUT request. If provided in POST, it will simply be ignored |
+| `groupId` | `string` | No | The ID of the group to which the web form belongs to. If not provided during creation, primary group of the creator will be used |
+| `creatorName` | `string` | No | Name of web form creator. It will be ignored in POST/PUT requests |
+| `locale` | `string` | No | The locale associated with this web form - specifies the language for the signing page and emails, for example en_US or fr_FR. If none specified, defaults to the language configured for the web form creator |
+| `ownerId` | `string` | No | The unique identifier of the web form owner. It will be ignored in POST requests |
+| `vaultingInfo` | `object` | No | — |
+| `securityOption` | `object` | No | — |
+| `ownerEmail` | `string` | No | Email of web form owner. It will be ignored in POST/PUT requests |
+| `widgetParticipantSetInfo` | `object` | Yes | — |
+| `widgetInActiveInfo` | `object` | No | — |
+| `ccs` | `object[]` | No | A list of one or more email addresses that you want to copy on this transaction. The email addresses will each receive an email when the final agreement created through web form is signed. The email addresses will also receive a copy of the document, attached as a PDF file |
+| `redirectOptions` | `object[]` | No | Enhanced redirect information for the specific page the user will be taken to after completing the signing process. redirectOptions should not be provided in offline agreement creation. Note - A query parameter agreementStatus=declined will be automatically appended to the redirect URL when a participant declines the agreement |
+| `createdDate` | `string` | No | Date when web form was created. If provided in POST, it will simply be ignored. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `isDocumentRetentionApplied` | `boolean` | No | Is document retention applied for this resource. If provided in POST or PUT, it will simply be ignored. |
+| `ownerName` | `string` | No | Name of web form owner. It will be ignored in POST/PUT requests |
+| `lastEventDate` | `string` | No | The date of the last event that occurred for this web form. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `name` | `string` | Yes | The name of the web form that will be used to identify it, in emails, website and other places |
+| `completionInfo` | `object` | No | — |
+| `authFailureInfo` | `object` | No | — |
+| `fileInfos` | `object[]` | Yes | A list of one or more files (or references to files) that will be used to create the web form. If more than one file is provided, they will be combined before the web form is created. Library documents are not permitted. Note: Only one of the four parameters in every FileInfo object must be specified |
+| `id` | `string` | No | A resource identifier that can be used to uniquely identify the web form in other apis. If provided in POST, it will simply be ignored |
+| `state` | `DRAFT \| ACTIVE \| AUTHORING` | Yes | The state in which the web form should land. For example in order to create a web form in DRAFT state, field should be DRAFT. The state field will never get returned in GET /widgets/&#123;ID&#125; and will be ignored if provided in PUT /widgets/&#123;ID&#125; call. The eventual status of the web form can be obtained from GET /widgets/ID |
+| `status` | `DRAFT \| AUTHORING \| ACTIVE \| DOCUMENTS_NOT_YET_PROCESSED \| DISABLED \| DISCARDED` | No | Status of the Web Form. If provided in POST, it will simply be ignored |
+
+<AccordionGroup>
+<Accordion title="additionalParticipantSetsInfo full type">
+
+```text
+{
+  providerParticipantSetInfo?: {
+    actionRequired: boolean,
+    actionDescription?: string
+  },
+  role: SIGNER | DELEGATE_TO_SIGNER | APPROVER | DELEGATE_TO_APPROVER | ACCEPTOR | DELEGATE_TO_ACCEPTOR | FORM_FILLER | DELEGATE_TO_FORM_FILLER | CERTIFIED_RECIPIENT | DELEGATE_TO_CERTIFIED_RECIPIENT | ELECTRONIC_SEALER,
+  electronicSealId?: string,
+  name?: string,
+  id?: string,
+  privateMessage?: string,
+  memberInfos: {
+    phoneDeliveryInfo?: {
+      countryIsoCode?: string,
+      phone?: string,
+      countryCode?: string,
+      notificationMethod?: SMS | WHATSAPP
+    },
+    formDataLastAutoSavedTime?: any,
+    name?: string,
+    deliverableEmail?: boolean,
+    id?: string,
+    isPrivate?: boolean,
+    email: string,
+    securityOption?: {
+      password?: string,
+      authenticationMethod: NONE | PASSWORD | PHONE | KBA | WEB_IDENTITY | ADOBE_SIGN | DIG_ID | EMAIL_OTP,
+      notaryAuthentication?: MULTI_FACTOR_AUTHENTICATION | NONE,
+      digAuthInfo?: any,
+      nameInfo?: any,
+      phoneInfo?: any,
+      identityCheckInfo?: any
+    }
+  }[],
+  order?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="vaultingInfo full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="securityOption full type">
+
+```text
+{
+  contentProtectionPreference?: {
+    external?: ENABLE | DISABLE,
+    internal?: ENABLE | DISABLE
+  },
+  openPassword?: string
+}
+```
+</Accordion>
+
+<Accordion title="widgetParticipantSetInfo full type">
+
+```text
+{
+  role: SIGNER | DELEGATE_TO_SIGNER | APPROVER | DELEGATE_TO_APPROVER | ACCEPTOR | DELEGATE_TO_ACCEPTOR | FORM_FILLER | DELEGATE_TO_FORM_FILLER | CERTIFIED_RECIPIENT | DELEGATE_TO_CERTIFIED_RECIPIENT | ELECTRONIC_SEALER,
+  memberInfos: {
+    phoneDeliveryInfo?: {
+      countryIsoCode?: string,
+      phone?: string,
+      countryCode?: string,
+      notificationMethod?: SMS | WHATSAPP
+    },
+    formDataLastAutoSavedTime?: any,
+    name?: string,
+    deliverableEmail?: boolean,
+    id?: string,
+    isPrivate?: boolean,
+    email: string,
+    securityOption?: {
+      password?: string,
+      authenticationMethod: NONE | PASSWORD | PHONE | KBA | WEB_IDENTITY | ADOBE_SIGN | DIG_ID | EMAIL_OTP,
+      notaryAuthentication?: MULTI_FACTOR_AUTHENTICATION | NONE,
+      digAuthInfo?: any,
+      nameInfo?: any,
+      phoneInfo?: any,
+      identityCheckInfo?: any
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="widgetInActiveInfo full type">
+
+```text
+{
+  redirectUrl: string,
+  message: string
+}
+```
+</Accordion>
+
+<Accordion title="ccs full type">
+
+```text
+{
+  privateMessage?: string,
+  email: string
+}[]
+```
+</Accordion>
+
+<Accordion title="redirectOptions full type">
+
+```text
+{
+  delay?: number,
+  action: DECLINED,
+  url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="completionInfo full type">
+
+```text
+{
+  delay?: number,
+  deframe?: boolean,
+  url: string
+}
+```
+</Accordion>
+
+<Accordion title="authFailureInfo full type">
+
+```text
+{
+  delay?: number,
+  deframe?: boolean,
+  url: string
+}
+```
+</Accordion>
+
+<Accordion title="fileInfos full type">
+
+```text
+{
+  notarize?: boolean,
+  transientDocumentId?: string,
+  document?: {
+    numPages: number,
+    createdDate: any,
+    fileSize?: any,
+    name?: string,
+    id: string,
+    label: string,
+    mimeType?: string
+  },
+  urlFileInfo?: {
+    name: string,
+    mimeType: string,
+    url: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadAuditTrail
+
+`widgets.downloadAuditTrail`
+
+Retrieves the audit trail of a web form identified by widgetId in Acrobat Sign. OAuth scope options include widget_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.widgets.downloadAuditTrail({ widgetId: 'mock-widgetId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadCombinedDocument
+
+`widgets.downloadCombinedDocument`
+
+Retrieves a single combined PDF document for the documents associated with a web form in Acrobat Sign. OAuth scope options include widget_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.widgets.downloadCombinedDocument({ widgetId: 'mock-widgetId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+| `versionId` | `string` | No | The version identifier of web form as provided by the API which retrieves information of a specific web form. If not provided then latest version will be used. |
+| `participantId` | `string` | No | The ID of the participant to be used to retrieve documents. If not mentioned, the participation of api caller is used. |
+| `attachAuditReport` | `boolean` | No | When set to YES, attach an audit report to the signed Web Form PDF. Default value is false |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadDocument
+
+`widgets.downloadDocument`
+
+Retrieves the file stream of a document of a web form in Acrobat Sign. OAuth scope options include widget_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.widgets.downloadDocument({ widgetId: 'mock-widgetId', documentId: 'mock-documentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+| `documentId` | `string` | Yes | The document identifier, as retrieved from the API which fetches the documents of a specified web form |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadFormData
+
+`widgets.downloadFormData`
+
+CSV/JSON file stream containing form data information. OAuth scope options include widget_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.widgets.downloadFormData({ widgetId: 'mock-widgetId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `cursor` | `string` | No | Used to navigate through the pages. If not provided, returns the first page. |
+| `pageSize` | `number` | No | Number of intended items in the response page. If not provided, it is decided by the application settings. |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`widgets.get`
+
+Retrieves the details of a web form in Acrobat Sign. OAuth scope options include widget_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.widgets.get({ widgetId: 'mock-widgetId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  additionalParticipantSetsInfo?: {
+    providerParticipantSetInfo?: {
+      actionRequired?: boolean | null,
+      actionDescription?: string | null
+    } | null,
+    role?: string | null,
+    electronicSealId?: string | null,
+    name?: string | null,
+    id?: string | null,
+    privateMessage?: string | null,
+    memberInfos?: {
+      phoneDeliveryInfo?: any | null,
+      formDataLastAutoSavedTime?: any | null,
+      name?: string | null,
+      deliverableEmail?: boolean | null,
+      id?: string | null,
+      isPrivate?: boolean | null,
+      email?: string | null,
+      securityOption?: any | null
+    }[] | null,
+    order?: number | null
+  }[] | null,
+  creatorEmail?: string | null,
+  groupId?: string | null,
+  creatorName?: string | null,
+  locale?: string | null,
+  ownerId?: string | null,
+  vaultingInfo?: {
+    enabled?: boolean | null
+  } | null,
+  securityOption?: {
+    contentProtectionPreference?: {
+      external?: string | null,
+      internal?: string | null
+    } | null,
+    openPassword?: string | null
+  } | null,
+  ownerEmail?: string | null,
+  widgetParticipantSetInfo?: {
+    role?: string | null,
+    memberInfos?: {
+      phoneDeliveryInfo?: any | null,
+      formDataLastAutoSavedTime?: any | null,
+      name?: string | null,
+      deliverableEmail?: boolean | null,
+      id?: string | null,
+      isPrivate?: boolean | null,
+      email?: string | null,
+      securityOption?: any | null
+    }[] | null
+  } | null,
+  widgetInActiveInfo?: {
+    redirectUrl?: string | null,
+    message?: string | null
+  } | null,
+  ccs?: {
+    privateMessage?: string | null,
+    email?: string | null
+  }[] | null,
+  redirectOptions?: {
+    delay?: number | null,
+    action?: string | null,
+    url?: string | null
+  }[] | null,
+  createdDate?: string | null,
+  isDocumentRetentionApplied?: boolean | null,
+  ownerName?: string | null,
+  lastEventDate?: string | null,
+  name?: string | null,
+  completionInfo?: {
+    delay?: number | null,
+    deframe?: boolean | null,
+    url?: string | null
+  } | null,
+  authFailureInfo?: {
+    delay?: number | null,
+    deframe?: boolean | null,
+    url?: string | null
+  } | null,
+  fileInfos?: {
+    notarize?: boolean | null,
+    transientDocumentId?: string | null,
+    document?: {
+      numPages?: number | null,
+      createdDate?: any | null,
+      fileSize?: any | null,
+      name?: string | null,
+      id?: string | null,
+      label?: string | null,
+      mimeType?: string | null
+    } | null,
+    urlFileInfo?: {
+      name?: string | null,
+      mimeType?: string | null,
+      url?: string | null
+    } | null
+  }[] | null,
+  id?: string | null,
+  state?: string | null,
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMe
+
+`widgets.getMe`
+
+Retrieves the web form information related to the api caller in Acrobat Sign. OAuth scope options include widget_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.widgets.getMe({ widgetId: 'mock-widgetId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accountSharers?: {
+    permissions?: string[] | null,
+    fullName?: string | null,
+    userId?: string | null,
+    email?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMembersParticipantSets
+
+`widgets.getMembersParticipantSets`
+
+Retrieves the participant set of a web form identified by widgetId in the path in Acrobat Sign. OAuth scope options include widget_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.widgets.getMembersParticipantSets({ widgetId: 'mock-widgetId', participantSetId: 'mock-participantSetId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+| `participantSetId` | `string` | Yes | The participant set identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  providerParticipantSetInfo?: {
+    actionRequired?: boolean | null,
+    actionDescription?: string | null
+  } | null,
+  role?: string | null,
+  name?: string | null,
+  id?: string | null,
+  memberInfos?: {
+    hidden?: boolean | null,
+    isPrivate?: boolean | null,
+    userId?: string | null,
+    securityOption?: {
+      password?: string | null,
+      authenticationMethod?: string | null,
+      notaryAuthentication?: string | null,
+      digAuthInfo?: any | null,
+      nameInfo?: any | null,
+      phoneInfo?: any | null,
+      identityCheckInfo?: any | null
+    } | null,
+    phoneDeliveryInfo?: {
+      countryIsoCode?: string | null,
+      phone?: string | null,
+      countryCode?: string | null,
+      notificationMethod?: string | null
+    } | null,
+    createdDate?: any | null,
+    formDataLastAutoSavedTime?: any | null,
+    name?: string | null,
+    self?: boolean | null,
+    company?: string | null,
+    deliverableEmail?: boolean | null,
+    id?: string | null,
+    email?: string | null
+  }[] | null,
+  order?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMembersParticipantSetsParticipantsSecurityOptions
+
+`widgets.getMembersParticipantSetsParticipantsSecurityOptions`
+
+Retrieves the security options for a particular participant in Acrobat Sign. OAuth scope options include widget_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.widgets.getMembersParticipantSetsParticipantsSecurityOptions({ widgetId: 'mock-widgetId', participantSetId: 'mock-participantSetId', participantId: 'mock-participantId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+| `participantSetId` | `string` | Yes | The participant set identifier |
+| `participantId` | `string` | Yes | The participant identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  password?: string | null,
+  authenticationMethod?: string | null,
+  notaryAuthentication?: string | null,
+  digAuthInfo?: {
+    loginHint?: string | null,
+    providerId?: string | null,
+    providerDesc?: string | null,
+    providerName?: string | null
+  } | null,
+  nameInfo?: {
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  phoneInfo?: {
+    countryIsoCode?: string | null,
+    phone?: string | null,
+    countryCode?: string | null
+  } | null,
+  identityCheckInfo?: {
+    emailMatch?: {
+      allowCustomAlternateEmail?: boolean | null,
+      allowRegisteredAlternateEmail?: boolean | null,
+      alternateEmails?: string[] | null,
+      requireEmailMatching?: boolean | null
+    } | null,
+    nameMatch?: {
+      nameMatchCriteria?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getNote
+
+`widgets.getNote`
+
+Retrieves the latest note of a web form for the API user in Acrobat Sign. OAuth scope options include widget_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.widgets.getNote({ widgetId: 'mock-widgetId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  note?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`widgets.list`
+
+Retrieves web forms for a user in Acrobat Sign. OAuth scope options include widget_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.widgets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `groupId` | `string` | No | The group identifier, as returned by the group creation API or retrieved from the API to fetch groups. |
+| `showHiddenWidgets` | `boolean` | No | A query parameter to fetch all the hidden web forms along with the visible web forms. Default value is false. |
+| `cursor` | `string` | No | Used to navigate through the pages. If not provided, returns the first page. |
+| `pageSize` | `number` | No | Number of intended items in the response page. If not provided, it is decided by the application settings. |
+| `frameParent` | `string` | No | An optional field to provide the comma-separated list of parent domain urls where the returned URLs may be iframed. If provided with non-empty and valid list of parent domain urls, it will be used to allow framing for the same. By default the value is null and the Acrobat Sign pages will not be viewable in an iframe. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userWidgetList?: {
+    hidden?: boolean | null,
+    groupId?: string | null,
+    modifiedDate?: string | null,
+    name?: string | null,
+    id?: string | null,
+    javascript?: string | null,
+    url?: string | null,
+    status?: string | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAgreements
+
+`widgets.listAgreements`
+
+Retrieves agreements for the web form in Acrobat Sign. OAuth scope options include widget_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.widgets.listAgreements({ widgetId: 'mock-widgetId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+| `showHiddenAgreements` | `boolean` | No | A query parameter to fetch all the hidden agreements along with the visible agreements. Default value is false. |
+| `showUnverifiedWidgetAgreements` | `boolean` | No | A query parameter to fetch all the WIDGET_WAITING_FOR_VERIFICATION agreements along with the visible agreements. Default value is false. |
+| `cursor` | `string` | No | Used to navigate through the pages. If not provided, returns the first page. |
+| `pageSize` | `number` | No | Number of intended items in the response page. If not provided, it is decided by the application settings. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userAgreementList?: {
+    hidden?: boolean | null,
+    displayDate?: string | null,
+    groupId?: string | null,
+    esign?: boolean | null,
+    name?: string | null,
+    displayParticipantSetInfos?: {
+      displayUserSetMemberInfos?: any[] | null
+    }[] | null,
+    latestVersionId?: string | null,
+    id?: string | null,
+    type?: string | null,
+    parentId?: string | null,
+    status?: string | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDocuments
+
+`widgets.listDocuments`
+
+Retrieves the IDs of the documents associated with web form in Acrobat Sign. OAuth scope options include widget_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.widgets.listDocuments({ widgetId: 'mock-widgetId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+| `versionId` | `string` | No | The version identifier of web form as provided by the API which retrieves information of a specific web form. If not provided then latest version will be used. |
+| `participantId` | `string` | No | The ID of the participant to be used to retrieve documents. If not mentioned, the participation of api caller is used. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  documents?: {
+    numPages?: number | null,
+    createdDate?: any | null,
+    fileSize?: any | null,
+    name?: string | null,
+    id?: string | null,
+    label?: string | null,
+    mimeType?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`widgets.listEvents`
+
+Retrieves the events information for a web form in Acrobat Sign. OAuth scope options include widget_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.widgets.listEvents({ widgetId: 'mock-widgetId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  events?: {
+    date?: string | null,
+    participantIsPrivate?: boolean | null,
+    signerNewName?: string | null,
+    signingReason?: string | null,
+    signerOldName?: string | null,
+    description?: string | null,
+    signatureInputType?: string | null,
+    actingUserIpAddress?: string | null,
+    participantEmail?: string | null,
+    type?: string | null,
+    participantId?: string | null,
+    actingUserEmail?: string | null,
+    digitalSignatureInfo?: {
+      cloudProviderIp?: string | null,
+      certificateIssuer?: string | null,
+      cloudProviderName?: string | null,
+      name?: string | null,
+      company?: string | null,
+      cloudProviderUrl?: string | null,
+      email?: string | null
+    } | null,
+    signatureDevice?: string | null,
+    id?: string | null,
+    participantPhoneNumber?: string | null,
+    initiatingUserName?: string | null,
+    reminderParticipants?: {
+      participantId?: string | null,
+      phoneDeliveryInfo?: any | null,
+      name?: string | null,
+      deliverableEmail?: boolean | null,
+      email?: string | null
+    }[] | null,
+    actingUserName?: string | null,
+    replacedParticipantEmail?: string | null,
+    participantRole?: string | null,
+    vaultEventId?: string | null,
+    versionId?: string | null,
+    devicePhoneNumber?: string | null,
+    initiatingUserEmail?: string | null,
+    replacedParticipantName?: string | null,
+    vaultProviderName?: string | null,
+    comment?: string | null,
+    device?: string | null,
+    synchronizationId?: string | null,
+    deviceLocation?: {
+      latitude?: any | null,
+      longitude?: any | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFormFields
+
+`widgets.listFormFields`
+
+Retrieves form fields for a web form in Acrobat Sign. OAuth scope options include widget_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.widgets.listFormFields({ widgetId: 'mock-widgetId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fields?: {
+    radioCheckType?: string | null,
+    borderColor?: string | null,
+    valueExpression?: string | null,
+    maskingText?: string | null,
+    defaultValue?: string | null,
+    masked?: boolean | null,
+    minLength?: number | null,
+    origin?: string | null,
+    tooltip?: string | null,
+    hiddenOptions?: string[] | null,
+    required?: boolean | null,
+    validationData?: string | null,
+    minValue?: number | null,
+    borderWidth?: number | null,
+    urlOverridable?: boolean | null,
+    currency?: string | null,
+    inputType?: string | null,
+    borderStyle?: string | null,
+    calculated?: boolean | null,
+    contentType?: string | null,
+    validation?: string | null,
+    displayLabel?: string | null,
+    hyperlink?: {
+      linkType?: string | null,
+      documentLocation?: any | null,
+      url?: string | null
+    } | null,
+    backgroundColor?: string | null,
+    visible?: boolean | null,
+    displayFormatType?: string | null,
+    maxValue?: number | null,
+    validationErrMsg?: string | null,
+    displayFormat?: string | null,
+    visibleOptions?: string[] | null,
+    readOnly?: boolean | null,
+    fontName?: string | null,
+    conditionalAction?: {
+      predicates?: any[] | null,
+      anyOrAll?: string | null,
+      action?: string | null
+    } | null,
+    name?: string | null,
+    fontSize?: number | null,
+    locations?: {
+      pageNumber?: number | null,
+      top?: number | null,
+      left?: number | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    assignee?: string | null,
+    alignment?: string | null,
+    fontColor?: string | null,
+    maxLength?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMembers
+
+`widgets.listMembers`
+
+Retrieves detailed member info along with IDs for different types of participants in Acrobat Sign. OAuth scope options include widget_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.widgets.listMembers({ widgetId: 'mock-widgetId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ccsInfo?: {
+    participantId?: string | null,
+    hidden?: boolean | null,
+    name?: string | null,
+    self?: boolean | null,
+    company?: string | null,
+    email?: string | null
+  }[] | null,
+  additionalParticipantSets?: {
+    providerParticipantSetInfo?: {
+      actionRequired?: boolean | null,
+      actionDescription?: string | null
+    } | null,
+    role?: string | null,
+    name?: string | null,
+    id?: string | null,
+    memberInfos?: {
+      hidden?: boolean | null,
+      isPrivate?: boolean | null,
+      userId?: string | null,
+      securityOption?: any | null,
+      phoneDeliveryInfo?: any | null,
+      createdDate?: any | null,
+      formDataLastAutoSavedTime?: any | null,
+      name?: string | null,
+      self?: boolean | null,
+      company?: string | null,
+      deliverableEmail?: boolean | null,
+      id?: string | null,
+      email?: string | null
+    }[] | null,
+    order?: number | null
+  }[] | null,
+  widgetParticipantSet?: {
+    providerParticipantSetInfo?: {
+      actionRequired?: boolean | null,
+      actionDescription?: string | null
+    } | null,
+    role?: string | null,
+    name?: string | null,
+    id?: string | null,
+    memberInfos?: {
+      hidden?: boolean | null,
+      isPrivate?: boolean | null,
+      userId?: string | null,
+      securityOption?: any | null,
+      phoneDeliveryInfo?: any | null,
+      createdDate?: any | null,
+      formDataLastAutoSavedTime?: any | null,
+      name?: string | null,
+      self?: boolean | null,
+      company?: string | null,
+      deliverableEmail?: boolean | null,
+      id?: string | null,
+      email?: string | null
+    }[] | null,
+    order?: number | null
+  } | null,
+  sharesInfo?: {
+    participantId?: string | null,
+    hidden?: boolean | null,
+    name?: string | null,
+    self?: boolean | null,
+    sharerParticipantId?: string | null,
+    company?: string | null,
+    email?: string | null
+  }[] | null,
+  creatorInfo?: {
+    participantId?: string | null,
+    createdDate?: any | null,
+    hidden?: boolean | null,
+    name?: string | null,
+    self?: boolean | null,
+    company?: string | null,
+    userId?: string | null,
+    email?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## share
+
+`widgets.share`
+
+Share a web form with someone in Acrobat Sign. OAuth scope options include widget_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.widgets.share({
+	widgetId: 'mock-widgetId',
+	shareCreationInfo: [{ email: 'reviewer@example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+| `shareCreationInfo` | `object[]` | Yes | List of ShareCreationInfo |
+
+<AccordionGroup>
+<Accordion title="shareCreationInfo full type">
+
+```text
+{
+  message?: string,
+  email: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shareCreationResponseList?: {
+    participantId?: string | null,
+    email?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`widgets.update`
+
+Updates a web form in Acrobat Sign. OAuth scope options include widget_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.widgets.update({
+	widgetId: 'mock-widgetId',
+	fileInfos: [{}],
+	name: 'Partnership agreement',
+	status: 'DRAFT',
+	widgetParticipantSetInfo: {
+		role: 'SIGNER',
+		memberInfos: [{ email: 'reviewer@example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+| `additionalParticipantSetsInfo` | `object[]` | No | List of all the participants in the web form except web form signer |
+| `creatorEmail` | `string` | No | Email of web form creator. Only returned in GET response. Cannot be provided in POST/PUT request. If provided in POST, it will simply be ignored |
+| `groupId` | `string` | No | The ID of the group to which the web form belongs to. If not provided during creation, primary group of the creator will be used |
+| `creatorName` | `string` | No | Name of web form creator. It will be ignored in POST/PUT requests |
+| `locale` | `string` | No | The locale associated with this web form - specifies the language for the signing page and emails, for example en_US or fr_FR. If none specified, defaults to the language configured for the web form creator |
+| `ownerId` | `string` | No | The unique identifier of the web form owner. It will be ignored in POST requests |
+| `vaultingInfo` | `object` | No | — |
+| `securityOption` | `object` | No | — |
+| `ownerEmail` | `string` | No | Email of web form owner. It will be ignored in POST/PUT requests |
+| `widgetParticipantSetInfo` | `object` | Yes | — |
+| `widgetInActiveInfo` | `object` | No | — |
+| `ccs` | `object[]` | No | A list of one or more email addresses that you want to copy on this transaction. The email addresses will each receive an email when the final agreement created through web form is signed. The email addresses will also receive a copy of the document, attached as a PDF file |
+| `redirectOptions` | `object[]` | No | Enhanced redirect information for the specific page the user will be taken to after completing the signing process. redirectOptions should not be provided in offline agreement creation. Note - A query parameter agreementStatus=declined will be automatically appended to the redirect URL when a participant declines the agreement |
+| `createdDate` | `string` | No | Date when web form was created. If provided in POST, it will simply be ignored. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `isDocumentRetentionApplied` | `boolean` | No | Is document retention applied for this resource. If provided in POST or PUT, it will simply be ignored. |
+| `ownerName` | `string` | No | Name of web form owner. It will be ignored in POST/PUT requests |
+| `lastEventDate` | `string` | No | The date of the last event that occurred for this web form. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `name` | `string` | Yes | The name of the web form that will be used to identify it, in emails, website and other places |
+| `completionInfo` | `object` | No | — |
+| `authFailureInfo` | `object` | No | — |
+| `fileInfos` | `object[]` | Yes | A list of one or more files (or references to files) that will be used to create the web form. If more than one file is provided, they will be combined before the web form is created. Library documents are not permitted. Note: Only one of the four parameters in every FileInfo object must be specified |
+| `id` | `string` | No | A resource identifier that can be used to uniquely identify the web form in other apis. If provided in POST, it will simply be ignored |
+| `state` | `DRAFT \| ACTIVE \| AUTHORING` | No | The state in which the web form should land. For example in order to create a web form in DRAFT state, field should be DRAFT. The state field will never get returned in GET /widgets/&#123;ID&#125; and will be ignored if provided in PUT /widgets/&#123;ID&#125; call. The eventual status of the web form can be obtained from GET /widgets/ID |
+| `status` | `DRAFT \| AUTHORING \| ACTIVE \| DOCUMENTS_NOT_YET_PROCESSED \| DISABLED \| DISCARDED` | Yes | Status of the Web Form. If provided in POST, it will simply be ignored |
+
+<AccordionGroup>
+<Accordion title="additionalParticipantSetsInfo full type">
+
+```text
+{
+  providerParticipantSetInfo?: {
+    actionRequired: boolean,
+    actionDescription?: string
+  },
+  role: SIGNER | DELEGATE_TO_SIGNER | APPROVER | DELEGATE_TO_APPROVER | ACCEPTOR | DELEGATE_TO_ACCEPTOR | FORM_FILLER | DELEGATE_TO_FORM_FILLER | CERTIFIED_RECIPIENT | DELEGATE_TO_CERTIFIED_RECIPIENT | ELECTRONIC_SEALER,
+  electronicSealId?: string,
+  name?: string,
+  id?: string,
+  privateMessage?: string,
+  memberInfos: {
+    phoneDeliveryInfo?: {
+      countryIsoCode?: string,
+      phone?: string,
+      countryCode?: string,
+      notificationMethod?: SMS | WHATSAPP
+    },
+    formDataLastAutoSavedTime?: any,
+    name?: string,
+    deliverableEmail?: boolean,
+    id?: string,
+    isPrivate?: boolean,
+    email: string,
+    securityOption?: {
+      password?: string,
+      authenticationMethod: NONE | PASSWORD | PHONE | KBA | WEB_IDENTITY | ADOBE_SIGN | DIG_ID | EMAIL_OTP,
+      notaryAuthentication?: MULTI_FACTOR_AUTHENTICATION | NONE,
+      digAuthInfo?: any,
+      nameInfo?: any,
+      phoneInfo?: any,
+      identityCheckInfo?: any
+    }
+  }[],
+  order?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="vaultingInfo full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="securityOption full type">
+
+```text
+{
+  contentProtectionPreference?: {
+    external?: ENABLE | DISABLE,
+    internal?: ENABLE | DISABLE
+  },
+  openPassword?: string
+}
+```
+</Accordion>
+
+<Accordion title="widgetParticipantSetInfo full type">
+
+```text
+{
+  role: SIGNER | DELEGATE_TO_SIGNER | APPROVER | DELEGATE_TO_APPROVER | ACCEPTOR | DELEGATE_TO_ACCEPTOR | FORM_FILLER | DELEGATE_TO_FORM_FILLER | CERTIFIED_RECIPIENT | DELEGATE_TO_CERTIFIED_RECIPIENT | ELECTRONIC_SEALER,
+  memberInfos: {
+    phoneDeliveryInfo?: {
+      countryIsoCode?: string,
+      phone?: string,
+      countryCode?: string,
+      notificationMethod?: SMS | WHATSAPP
+    },
+    formDataLastAutoSavedTime?: any,
+    name?: string,
+    deliverableEmail?: boolean,
+    id?: string,
+    isPrivate?: boolean,
+    email: string,
+    securityOption?: {
+      password?: string,
+      authenticationMethod: NONE | PASSWORD | PHONE | KBA | WEB_IDENTITY | ADOBE_SIGN | DIG_ID | EMAIL_OTP,
+      notaryAuthentication?: MULTI_FACTOR_AUTHENTICATION | NONE,
+      digAuthInfo?: any,
+      nameInfo?: any,
+      phoneInfo?: any,
+      identityCheckInfo?: any
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="widgetInActiveInfo full type">
+
+```text
+{
+  redirectUrl: string,
+  message: string
+}
+```
+</Accordion>
+
+<Accordion title="ccs full type">
+
+```text
+{
+  privateMessage?: string,
+  email: string
+}[]
+```
+</Accordion>
+
+<Accordion title="redirectOptions full type">
+
+```text
+{
+  delay?: number,
+  action: DECLINED,
+  url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="completionInfo full type">
+
+```text
+{
+  delay?: number,
+  deframe?: boolean,
+  url: string
+}
+```
+</Accordion>
+
+<Accordion title="authFailureInfo full type">
+
+```text
+{
+  delay?: number,
+  deframe?: boolean,
+  url: string
+}
+```
+</Accordion>
+
+<Accordion title="fileInfos full type">
+
+```text
+{
+  notarize?: boolean,
+  transientDocumentId?: string,
+  document?: {
+    numPages: number,
+    createdDate: any,
+    fileSize?: any,
+    name?: string,
+    id: string,
+    label: string,
+    mimeType?: string
+  },
+  urlFileInfo?: {
+    name: string,
+    mimeType: string,
+    url: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateFormFields
+
+`widgets.updateFormFields`
+
+Updates details of form fields of a web form in Acrobat Sign. OAuth scope options include widget_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.widgets.updateFormFields({
+	widgetId: 'mock-widgetId',
+	fields: [{
+		name: 'Partnership agreement',
+		locations: [{
+			pageNumber: 0,
+			top: 1,
+			left: 1,
+			width: 1,
+			height: 1,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+| `fields` | `object[]` | Yes | The list of fields to update or replace. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  radioCheckType?: CIRCLE | CHECK | CROSS | DIAMOND | SQUARE | STAR,
+  borderColor?: string,
+  valueExpression?: string,
+  maskingText?: string,
+  defaultValue?: string,
+  masked?: boolean,
+  minLength?: number,
+  origin?: AUTHORED | GENERATED | IMPORTED,
+  tooltip?: string,
+  hiddenOptions?: string[],
+  required?: boolean,
+  validationData?: string,
+  minValue?: number,
+  borderWidth?: number,
+  urlOverridable?: boolean,
+  currency?: string,
+  inputType?: TEXT_FIELD | MULTILINE | PASSWORD | RADIO | CHECKBOX | DROP_DOWN | LISTBOX | SIGNATURE | PDF_SIGNATURE | BUTTON | BLOCK | FILE_CHOOSER | COMB | INLINE_IMAGE | UNSUPPORTED,
+  borderStyle?: SOLID | DASHED | BEVELED | INSET | UNDERLINE,
+  calculated?: boolean,
+  contentType?: DATA | SIGNATURE_BLOCK | SIGNATURE | SIGNER_NAME | SIGNER_FIRST_NAME | SIGNER_LAST_NAME | SIGNER_INITIALS | SIGNER_EMAIL | SIGNER_TITLE | SIGNER_COMPANY | SIGNATURE_DATE | AGREEMENT_NAME | AGREEMENT_MESSAGE | TRANSACTION_ID | SIGNATURE_STAMP | PAYMENT | DIGITAL_SIGNATURE | CALC,
+  validation?: NONE | STRING | NUMBER | DATE | DATE_CUSTOM | TIME | ZIP | PHONE | SOCIAL_SEC | EMAIL | CURRENCY | PERCENT | FORMULA | CUSTOM | XFA_PICTURE,
+  displayLabel?: string,
+  hyperlink?: {
+    linkType?: INTERNAL | EXTERNAL | FROM_TEXT,
+    documentLocation?: {
+      pageNumber: number,
+      top: number,
+      left: number,
+      width: number,
+      height: number
+    },
+    url?: string
+  },
+  backgroundColor?: string,
+  visible?: boolean,
+  displayFormatType?: DEFAULT | DATE | NUMBER,
+  maxValue?: number,
+  validationErrMsg?: string,
+  displayFormat?: string,
+  visibleOptions?: string[],
+  readOnly?: boolean,
+  fontName?: string,
+  conditionalAction?: {
+    predicates?: {
+      fieldName?: string,
+      value?: string,
+      operator?: EQUALS | NOT_EQUALS | LESS_THAN | LESS_THAN_EQUALS | GREATER_THAN | GREATER_THAN_EQUALS | IN | NOT_IN | CONTAINS | NOT_CONTAINS,
+      fieldLocationIndex?: number
+    }[],
+    anyOrAll?: ALL | ANY,
+    action?: SHOW | HIDE | DISABLE | ENABLE
+  },
+  name: string,
+  fontSize?: number,
+  locations: {
+    pageNumber: number,
+    top: number,
+    left: number,
+    width: number,
+    height: number
+  }[],
+  assignee?: string,
+  alignment?: LEFT | RIGHT | CENTER,
+  fontColor?: string,
+  maxLength?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fields?: {
+    radioCheckType?: string | null,
+    borderColor?: string | null,
+    valueExpression?: string | null,
+    maskingText?: string | null,
+    defaultValue?: string | null,
+    masked?: boolean | null,
+    minLength?: number | null,
+    origin?: string | null,
+    tooltip?: string | null,
+    hiddenOptions?: string[] | null,
+    required?: boolean | null,
+    validationData?: string | null,
+    minValue?: number | null,
+    borderWidth?: number | null,
+    urlOverridable?: boolean | null,
+    currency?: string | null,
+    inputType?: string | null,
+    borderStyle?: string | null,
+    calculated?: boolean | null,
+    contentType?: string | null,
+    validation?: string | null,
+    displayLabel?: string | null,
+    hyperlink?: {
+      linkType?: string | null,
+      documentLocation?: any | null,
+      url?: string | null
+    } | null,
+    backgroundColor?: string | null,
+    visible?: boolean | null,
+    displayFormatType?: string | null,
+    maxValue?: number | null,
+    validationErrMsg?: string | null,
+    displayFormat?: string | null,
+    visibleOptions?: string[] | null,
+    readOnly?: boolean | null,
+    fontName?: string | null,
+    conditionalAction?: {
+      predicates?: any[] | null,
+      anyOrAll?: string | null,
+      action?: string | null
+    } | null,
+    name?: string | null,
+    fontSize?: number | null,
+    locations?: {
+      pageNumber?: number | null,
+      top?: number | null,
+      left?: number | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    assignee?: string | null,
+    alignment?: string | null,
+    fontColor?: string | null,
+    maxLength?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMembersCcParticipants
+
+`widgets.updateMembersCcParticipants`
+
+Updates the Email of CC participant of a Web Form identified by WidgetId in the path in Acrobat Sign. OAuth scope options include widget_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.widgets.updateMembersCcParticipants({
+	widgetId: 'mock-widgetId',
+	ccInfoList: [{ email: 'reviewer@example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+| `ccInfoList` | `object[]` | Yes | List of emails of all the CC participant of the web form |
+
+<AccordionGroup>
+<Accordion title="ccInfoList full type">
+
+```text
+{
+  privateMessage?: string,
+  email: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMembersParticipantSets
+
+`widgets.updateMembersParticipantSets`
+
+Updates the Email of participant set of a Web Form identified by WidgetId in the path in Acrobat Sign. OAuth scope options include widget_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.widgets.updateMembersParticipantSets({
+	widgetId: 'mock-widgetId',
+	participantSetId: 'mock-participantSetId',
+	memberInfos: [{
+		id: 'mock-id',
+		email: 'reviewer@example.com',
+		securityOption: { authenticationMethod: 'NONE' },
+	}],
+	order: 0,
+	role: 'SIGNER',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+| `participantSetId` | `string` | Yes | The participant set identifier |
+| `providerParticipantSetInfo` | `object` | No | — |
+| `role` | `SIGNER \| SENDER \| APPROVER \| ACCEPTOR \| CERTIFIED_RECIPIENT \| FORM_FILLER \| DELEGATE_TO_SIGNER \| DELEGATE_TO_APPROVER \| DELEGATE_TO_ACCEPTOR \| DELEGATE_TO_CERTIFIED_RECIPIENT \| DELEGATE_TO_FORM_FILLER \| SHARE \| NOTARY_SIGNER \| ELECTRONIC_SEALER \| WITNESS \| IN_PERSON_SIGNER \| HOST` | Yes | Role assumed by all participants in the set (signer, approver etc.). This cannot be changed as part of the PUT call. |
+| `name` | `string` | No | Name of ParticipantSet (it can be empty, but needs not to be unique in a single agreement). Maximum no of characters in participant set name is restricted to 255. This cannot be changed as part of the PUT call. |
+| `id` | `string` | No | The unique identifier of the participant set. This cannot be changed as part of the PUT call. |
+| `memberInfos` | `object[]` | Yes | Array of ParticipantInfo objects, containing participant-specific data (e.g. email). All participants in the array belong to the same set |
+| `order` | `number` | Yes | Index indicating sequential signing group (specified for hybrid routing). This cannot be changed as part of the PUT call. |
+
+<AccordionGroup>
+<Accordion title="providerParticipantSetInfo full type">
+
+```text
+{
+  actionRequired: boolean,
+  actionDescription?: string
+}
+```
+</Accordion>
+
+<Accordion title="memberInfos full type">
+
+```text
+{
+  hidden?: boolean,
+  isPrivate?: boolean,
+  userId?: string,
+  securityOption: {
+    password?: string,
+    authenticationMethod: NONE | PASSWORD | PHONE | KBA | WEB_IDENTITY | ADOBE_SIGN | DIG_ID | EMAIL_OTP,
+    notaryAuthentication?: MULTI_FACTOR_AUTHENTICATION | NONE,
+    digAuthInfo?: {
+      loginHint?: string,
+      providerId: string,
+      providerDesc?: string,
+      providerName?: string
+    },
+    nameInfo?: {
+      firstName?: string,
+      lastName?: string
+    },
+    phoneInfo?: {
+      countryIsoCode?: string,
+      phone?: string,
+      countryCode?: string
+    },
+    identityCheckInfo?: {
+      emailMatch?: any,
+      nameMatch?: any
+    }
+  },
+  phoneDeliveryInfo?: {
+    countryIsoCode?: string,
+    phone?: string,
+    countryCode?: string,
+    notificationMethod?: SMS | WHATSAPP
+  },
+  createdDate?: any,
+  formDataLastAutoSavedTime?: any,
+  name?: string,
+  self?: boolean,
+  company?: string,
+  deliverableEmail?: boolean,
+  id: string,
+  email: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMembersParticipantSetsParticipantsSecurityOptions
+
+`widgets.updateMembersParticipantSetsParticipantsSecurityOptions`
+
+Updates the security options for a particular participant in Acrobat Sign. OAuth scope options include widget_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.widgets.updateMembersParticipantSetsParticipantsSecurityOptions({
+	widgetId: 'mock-widgetId',
+	participantSetId: 'mock-participantSetId',
+	participantId: 'mock-participantId',
+	authenticationMethod: 'NONE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+| `participantSetId` | `string` | Yes | The participant set identifier |
+| `participantId` | `string` | Yes | The participant identifier |
+| `password` | `string` | No | The password required for the participant to view and sign the document. Note that Acrobat Sign will never show this password to anyone, so you will need to separately communicate it to any relevant parties. The password will not be returned in GET call. When replacing a participant that has PASSWORD authentication specified, you must supply a password for the new participant. |
+| `authenticationMethod` | `NONE \| PASSWORD \| PHONE \| KBA \| WEB_IDENTITY \| ADOBE_SIGN \| DIG_ID \| EMAIL_OTP` | Yes | The authentication method for the participants to have access to view and sign the document. When replacing a participant that has PASSWORD or PHONE authentication specified, you must supply a password or phone number for the new participant, and you cannot change the authentication method. For Unknown Participants, apart from email, other authentication methods can also be selected, including EMAIL OTP. |
+| `notaryAuthentication` | `MULTI_FACTOR_AUTHENTICATION \| NONE` | No | The authentication method of the notary participant to the notary |
+| `digAuthInfo` | `object` | No | — |
+| `nameInfo` | `object` | No | — |
+| `phoneInfo` | `object` | No | — |
+| `identityCheckInfo` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="digAuthInfo full type">
+
+```text
+{
+  loginHint?: string,
+  providerId: string,
+  providerDesc?: string,
+  providerName?: string
+}
+```
+</Accordion>
+
+<Accordion title="nameInfo full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string
+}
+```
+</Accordion>
+
+<Accordion title="phoneInfo full type">
+
+```text
+{
+  countryIsoCode?: string,
+  phone?: string,
+  countryCode?: string
+}
+```
+</Accordion>
+
+<Accordion title="identityCheckInfo full type">
+
+```text
+{
+  emailMatch?: {
+    allowCustomAlternateEmail?: boolean,
+    allowRegisteredAlternateEmail?: boolean,
+    alternateEmails?: string[],
+    requireEmailMatching?: boolean
+  },
+  nameMatch?: {
+    nameMatchCriteria?: DISABLED | EXACT | PARTIAL_MINIMAL | PARTIAL_MAXIMAL
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateNote
+
+`widgets.updateNote`
+
+Updates the latest note of a web form for the API user in Acrobat Sign. OAuth scope options include widget_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.widgets.updateNote({ widgetId: 'mock-widgetId', note: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+| `note` | `string` | Yes | Content of Note field |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateState
+
+`widgets.updateState`
+
+This endpoint can be used by creator of the web form to transition between the states of web form. An allowed transition would follow any of the following sequence : DRAFT-&gt;AUTHORING-&gt;ACTIVE, ACTIVEINACTIVE, DRAFT-&gt;CANCELLED. OAuth scope options include widget_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.widgets.updateState({ widgetId: 'mock-widgetId', state: 'ACTIVE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+| `widgetInActiveInfo` | `object` | No | — |
+| `state` | `ACTIVE \| INACTIVE \| AUTHORING \| CANCELLED` | Yes | State of the Web Form |
+
+<AccordionGroup>
+<Accordion title="widgetInActiveInfo full type">
+
+```text
+{
+  redirectUrl: string,
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateVisibility
+
+`widgets.updateVisibility`
+
+Updates the visibility of web form in Acrobat Sign. OAuth scope options include widget_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.widgets.updateVisibility({ widgetId: 'mock-widgetId', visibility: 'SHOW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `widgetId` | `string` | Yes | The web form identifier, as returned by the web form creation API or retrieved from the API to fetch web forms. |
+| `visibility` | `SHOW \| HIDE` | Yes | Specifies the visibility. The possible values are HIDE or SHOW |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

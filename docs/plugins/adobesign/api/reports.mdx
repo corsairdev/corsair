@@ -1,0 +1,59 @@
+---
+title: "Adobe Acrobat Sign API: Reports"
+sidebarTitle: "Reports"
+description: "Adobe Acrobat Sign API reference for Reports: 1 `adobesign.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Adobe Acrobat Sign API reference](/plugins/adobesign/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadLatest
+
+`reports.downloadLatest`
+
+Downloads the most recent CSV file available for a scheduled report. Pre-requisite: The customer must set up a schedule from the CFBI Reporting UI (one-time setup) before using this API. Important: This API only downloads existing CSV files and does not trigger the generation of new files. Feature Flag: This API is gated behind the phone transaction reporting feature setting. OAuth scope options include agreement_read. A 202 response indicates Adobe is preparing the report; use the returned retry interval before trying again.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.reports.downloadLatest({ scheduleId: 'mock-scheduleId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | Encrypted schedule ID. The raw schedule ID is encrypted using DataEncryption.encrypt(). This ID is obtained from the CFBI Reporting UI when setting up a scheduled report. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  pending: true,
+  status: 202,
+  retryAfterMs?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

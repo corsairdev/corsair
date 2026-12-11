@@ -1,0 +1,3690 @@
+---
+title: "Adobe Acrobat Sign API: Agreements"
+sidebarTitle: "Agreements"
+description: "Adobe Acrobat Sign API reference for Agreements: 42 `adobesign.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe Acrobat Sign API reference](/plugins/adobesign/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`agreements.copy`
+
+Creates a new draft agreement using the documents and participants from the specified agreement. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.copy({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`agreements.create`
+
+This is a primary endpoint which is used to create a new agreement. An agreement can be created using transientDocument, libraryDocument or a URL. You can create an agreement in one of the 3 mentioned states: a) DRAFT - to incrementally build the agreement before sending out, b) AUTHORING - to add/edit form fields in the agreement, c) IN_PROCESS - to immediately send the agreement. You can use the PUT /agreements/&#123;agreementId&#125;/state endpoint to transition an agreement between the above mentioned states. An allowed transition would follow the following sequence: DRAFT -&gt; AUTHORING -&gt; IN_PROCESS -&gt; CANCELLED. Note - When creating an agreement via this endpoint with a custom workflow, the agreement will be created with an ESIGN signatureType regardless of the signatureType provided in the request. OAuth scope options include agreement_write. Sending can notify recipients and use transaction allowance, according to the requested state and account plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.create({
+	name: 'Partnership agreement',
+	fileInfos: [{ transientDocumentId: 'mock-document-id' }],
+	participantSetsInfo: [{
+		memberInfos: [{ email: 'reviewer@example.com' }],
+		order: 1,
+		role: 'SIGNER',
+	}],
+	signatureType: 'ESIGN',
+	state: 'DRAFT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `hasPreservedDigitalSignatures` | `boolean` | No | True if the agreement was created with a document containing valid digital signatures and is preserving them. If provided in POST or PUT, it will simply be ignored. |
+| `groupId` | `string` | No | The unique identifier of the group to which the agreement belongs to. If not provided during agreement creation, primary group of the creator will be used |
+| `locale` | `string` | No | The locale associated with this agreement - specifies the language for the signing page and emails, for example en_US or fr_FR. If none specified, defaults to the language configured for the agreement sender |
+| `type` | `AGREEMENT \| MEGASIGN_CHILD \| WIDGET_INSTANCE` | No | The kind of agreement |
+| `vaultingInfo` | `object` | No | — |
+| `securityOption` | `object` | No | — |
+| `postSignOption` | `object` | No | — |
+| `notaryInfo` | `object` | No | Additional information for agreements that require notarization |
+| `ccs` | `object[]` | No | A list of one or more CCs that will be copied in the agreement transaction. The CCs will each receive an email at the beginning of the transaction and also when the final document is signed. The email addresses will also receive a copy of the document, attached as a PDF file. Should not be provided in offline agreement creation. |
+| `senderSigns` | `FIRST \| LAST \| NEVER \| APPROVE \| ARCHIVE \| FORWARD \| SEQUENTIAL \| DELIVER \| FILL_SIGN \| SEND_ONLY_TO_SELF` | No | Indicates the SenderSigns type that applies to the agreement. |
+| `documentVisibilityEnabled` | `boolean` | No | If set to true, enable limited document visibility. Should not be provided in offline agreement creation. |
+| `isDocumentRetentionApplied` | `boolean` | No | Is document retention applied for this resource. If provided in POST or PUT, it will simply be ignored. |
+| `documentRetentionAppliedDate` | `any` | No | Document retention applied date for this resource. If provided in POST or PUT, it will simply be ignored. |
+| `hasSignerIdentityReport` | `boolean` | No | True if agreement has signer identity report available. If provided in POST or PUT, it will simply be ignored. |
+| `lastEventDate` | `any` | No | The date of the last event that occurred for this agreement. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `senderEmail` | `string` | No | Email of agreement sender. Only provided in GET. Can not be provided in POST/PUT request. If provided in POST/PUT, it will be ignored |
+| `id` | `string` | No | The unique identifier of the agreement.If provided in POST, it will simply be ignored |
+| `state` | `AUTHORING \| DRAFT \| IN_PROCESS \| RESTART \| IN_REVISION \| PAUSED` | Yes | The state in which the agreement should land. The state field can only be provided in POST calls, will never get returned in GET /agreements/&#123;ID&#125; and will be ignored if provided in PUT /agreements/&#123;ID&#125; call. The eventual status of the agreement can be obtained from GET /agreements/ID |
+| `mergeFieldInfo` | `object[]` | No | Optional default values for fields to merge into the document. The values will be presented to the signers for editable fields; for read-only fields the provided values will not be editable during the signing process. |
+| `senderDisabledNotificationTypes` | `(INITIAL \| INTERMEDIATE \| FINAL \| CANCELLATION \| REMINDER)[]` | No | Notification types to disable for the agreement sender. Currently applies only to email notifications; SMS and WhatsApp notifications are not affected. INITIAL: agreement sent confirmation when the agreement is first created and sent out. INTERMEDIATE: status update notifications during the signing workflow, including when participants sign, delegate, reject, or when other workflow events occur. FINAL: completion notification when the agreement is fully executed and all participants have completed their actions. CANCELLATION: notifications when the agreement is cancelled or expires. REMINDER: all reminder notifications (typically not sent to sender). This will be ignored as part of PUT calls. Not returned in GET calls. |
+| `firstReminderDelay` | `number` | No | Integer which specifies the delay in hours before sending the first reminder. This is an optional field. The minimum value allowed is 1 hour and the maximum value can’t be more than the difference of agreement creation and expiry time of the agreement in hours. If this is not specified but the reminder frequency is specified, then the first reminder will be sent based on frequency. i.e. if the reminder is created with frequency specified as daily, the firstReminderDelay will be 24 hours. Should not be provided in offline agreement creation. |
+| `agreementSettingsInfo` | `object` | No | — |
+| `emailOption` | `object` | No | — |
+| `formFieldGenerators` | `object[]` | No | A list of form field generators that will produce form fields on the agreement once the agreement is placed in an AUTHORING or IN_PROCESS state |
+| `signatureType` | `ESIGN \| WRITTEN` | Yes | Specifies the type of signature you would like to request - written or e-signature. The possible values are ESIGN : Agreement needs to be signed electronically , WRITTEN : Agreement will be signed using handwritten signature and signed document will be uploaded into the system |
+| `externalId` | `object` | No | — |
+| `message` | `string` | No | An optional message to the participants, describing what is being sent or why their signature is required |
+| `deviceInfo` | `object` | No | — |
+| `parentId` | `string` | No | The parent id of a bulk send child *OR* the originating id of a web form agreement instance |
+| `restrictedFor` | `NONE \| RECIPIENTS` | No | This value specifies the participants for whom the agreement is restricted |
+| `pauseInfo` | `object` | No | — |
+| `reminderFrequency` | `DAILY_UNTIL_SIGNED \| WEEKDAILY_UNTIL_SIGNED \| EVERY_OTHER_DAY_UNTIL_SIGNED \| EVERY_THIRD_DAY_UNTIL_SIGNED \| EVERY_FIFTH_DAY_UNTIL_SIGNED \| WEEKLY_UNTIL_SIGNED \| ONCE` | No | Optional parameter that sets how often you want to send reminders to the participants. If it is not specified, the default frequency set for the account will be used. Should not be provided in offline agreement creation. If provided in PUT as a different value than the current one, an error will be thrown. |
+| `redirectOptions` | `object[]` | No | Enhanced redirect information for the specific page the user will be taken to after completing the signing process. redirectOptions should not be provided in offline agreement creation. Note - A query parameter agreementStatus=declined will be automatically appended to the redirect URL when a participant declines the agreement |
+| `createdDate` | `string` | No | Date when agreement was created. This is a server generated attributed and can not be provided in POST/PUT calls. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `participantSetsInfo` | `object[]` | Yes | A list of one or more participant set. A participant set may have one or more participant. If any member of the participant set takes the action that has been assigned to the set(Sign/Approve/Acknowledge etc), the action is considered as the action taken by whole participation set. For regular (non-Send in Bulk) documents, there is no limit on the number of electronic signatures in a single document. Written signatures are limited to four per document |
+| `hasFormFieldData` | `boolean` | No | True if form field data is present. If provided in POST or PUT, it will simply be ignored. |
+| `expirationTime` | `string` | No | Time after which Agreement expires and needs to be signed before it. Format should be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time. Should not be provided in offline agreement creation. Agreements in DRAFT and AUTHORING status do not expire. The expiration count down starts when agreement is sent. |
+| `formFieldLayerTemplates` | `object[]` | No | Specifies the form field layer template or source of form fields to apply on the files in this transaction. If specified, the FileInfo for this parameter must refer to a form field layer template via libraryDocumentId or libraryDocumentName, or if specified via transientDocumentId or documentURL, it must be of a supported file type. Note: Only one of the four parameters in every FileInfo object must be specified |
+| `name` | `string` | Yes | The name of the agreement that will be used to identify it, in emails, website and other places |
+| `sendType` | `FILL_SIGN \| SELF_SIGN \| REGULAR_SEND` | No | Indicates the experience being used by the originator to send an agreement. FILL_SIGN: originator is using Fill and Sign experience SELF_SIGN: originator is using Self Signing experience REGULAR_SEND: originator is using regular Send experience |
+| `fileInfos` | `object[]` | Yes | A list of one or more files (or references to files) that will be sent out for signature. If more than one file is provided, they will be combined into one PDF before being sent out. Note: Only one of the four parameters in every FileInfo object must be specified |
+| `createdGroupId` | `string` | No | The group id of agreement at the time of creation. |
+| `workflowId` | `string` | No | The identifier of custom workflow which defines the routing path of an agreement. Should not be provided in offline agreement creation. |
+| `status` | `OUT_FOR_SIGNATURE \| OUT_FOR_DELIVERY \| OUT_FOR_ACCEPTANCE \| OUT_FOR_FORM_FILLING \| OUT_FOR_APPROVAL \| OUT_FOR_WITNESSING \| AUTHORING \| CANCELLED \| SIGNED \| APPROVED \| DELIVERED \| ACCEPTED \| FORM_FILLED \| EXPIRED \| ARCHIVED \| PREFILL \| WIDGET_WAITING_FOR_VERIFICATION \| DRAFT \| DOCUMENTS_NOT_YET_PROCESSED \| WAITING_FOR_FAXIN \| WAITING_FOR_VERIFICATION \| WAITING_FOR_NOTARIZATION \| WAITING_FOR_REVISION \| PAUSED` | No | This is a server generated attribute which provides the detailed status of an agreement. |
+
+<AccordionGroup>
+<Accordion title="vaultingInfo full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="securityOption full type">
+
+```text
+{
+  contentProtectionPreference?: {
+    external?: ENABLE | DISABLE,
+    internal?: ENABLE | DISABLE
+  },
+  openPassword?: string
+}
+```
+</Accordion>
+
+<Accordion title="postSignOption full type">
+
+```text
+{
+  redirectUrl?: string,
+  redirectDelay?: number
+}
+```
+</Accordion>
+
+<Accordion title="notaryInfo full type">
+
+```text
+{
+  note?: string,
+  notaryEmail?: string,
+  notaryType?: PROVIDER_NOTARY | BYON_NOTARY,
+  appointment?: string,
+  payment?: BY_SENDER | BY_SIGNER
+}
+```
+</Accordion>
+
+<Accordion title="ccs full type">
+
+```text
+{
+  visiblePages?: string[],
+  disabledNotificationTypes?: (INITIAL | INTERMEDIATE | FINAL | CANCELLATION | REMINDER)[],
+  label?: string,
+  ccSigningOrder?: number[],
+  extendedStatus?: ACTIVE | REPLACED | REMOVED | COMPLETED,
+  email: string,
+  status?: ACTIVE | REPLACED
+}[]
+```
+</Accordion>
+
+<Accordion title="mergeFieldInfo full type">
+
+```text
+{
+  fieldName: string,
+  defaultValue: string
+}[]
+```
+</Accordion>
+
+<Accordion title="agreementSettingsInfo full type">
+
+```text
+{
+  hipaaEnabled?: boolean,
+  canEditFiles?: boolean,
+  canEditAgreementSettings?: boolean,
+  canEditElectronicSeals?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="emailOption full type">
+
+```text
+{
+  sendOptions?: {
+    initEmails?: ALL | NONE,
+    inFlightEmails?: ALL | NONE,
+    completionEmails?: ALL | NONE
+  }
+}
+```
+</Accordion>
+
+<Accordion title="formFieldGenerators full type">
+
+```text
+{
+  formFieldNamePrefix: string,
+  participantSetName: string,
+  formFieldDescription: {
+    radioCheckType?: CIRCLE | CHECK | CROSS | DIAMOND | SQUARE | STAR,
+    borderColor?: string,
+    valueExpression?: string,
+    maskingText?: string,
+    defaultValue?: string,
+    masked?: boolean,
+    minLength?: number,
+    origin?: AUTHORED | GENERATED | IMPORTED,
+    tooltip?: string,
+    hiddenOptions?: string[],
+    required?: boolean,
+    validationData?: string,
+    minValue?: number,
+    borderWidth?: number,
+    urlOverridable?: boolean,
+    currency?: string,
+    inputType?: TEXT_FIELD | MULTILINE | PASSWORD | RADIO | CHECKBOX | DROP_DOWN | LISTBOX | SIGNATURE | PDF_SIGNATURE | BUTTON | BLOCK | FILE_CHOOSER | COMB | INLINE_IMAGE | UNSUPPORTED,
+    borderStyle?: SOLID | DASHED | BEVELED | INSET | UNDERLINE,
+    calculated?: boolean,
+    contentType?: DATA | SIGNATURE_BLOCK | SIGNATURE | SIGNER_NAME | SIGNER_FIRST_NAME | SIGNER_LAST_NAME | SIGNER_INITIALS | SIGNER_EMAIL | SIGNER_TITLE | SIGNER_COMPANY | SIGNATURE_DATE | AGREEMENT_NAME | AGREEMENT_MESSAGE | TRANSACTION_ID | SIGNATURE_STAMP | PAYMENT | DIGITAL_SIGNATURE | CALC,
+    validation?: NONE | STRING | NUMBER | DATE | DATE_CUSTOM | TIME | ZIP | PHONE | SOCIAL_SEC | EMAIL | CURRENCY | PERCENT | FORMULA | CUSTOM | XFA_PICTURE,
+    displayLabel?: string,
+    hyperlink?: {
+      linkType?: INTERNAL | EXTERNAL | FROM_TEXT,
+      documentLocation?: any,
+      url?: string
+    },
+    backgroundColor?: string,
+    visible?: boolean,
+    displayFormatType?: DEFAULT | DATE | NUMBER,
+    maxValue?: number,
+    validationErrMsg?: string,
+    displayFormat?: string,
+    visibleOptions?: string[],
+    readOnly?: boolean,
+    fontName?: string,
+    conditionalAction?: {
+      predicates?: any[],
+      anyOrAll?: ALL | ANY,
+      action?: SHOW | HIDE | DISABLE | ENABLE
+    },
+    fontSize?: number,
+    alignment?: LEFT | RIGHT | CENTER,
+    fontColor?: string,
+    maxLength?: number
+  },
+  anchorTextInfo?: {
+    anchorText: string,
+    anchoredFormFieldLocation: {
+      offsetX?: any,
+      offsetY?: any,
+      width: any,
+      height: any
+    },
+    pages?: any[],
+    fileInfoLabel?: string
+  },
+  generatorType: ANCHOR_TEXT,
+  linked?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="externalId full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="deviceInfo full type">
+
+```text
+{
+  deviceDescription: string,
+  applicationDescription: string,
+  deviceTime?: string
+}
+```
+</Accordion>
+
+<Accordion title="pauseInfo full type">
+
+```text
+{
+  reason: AUTH_EXHAUSTED | AGREEMENT_EXPIRED,
+  expiration: any,
+  triggeredBy?: string
+}
+```
+</Accordion>
+
+<Accordion title="redirectOptions full type">
+
+```text
+{
+  delay?: number,
+  action: DECLINED,
+  url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="participantSetsInfo full type">
+
+```text
+{
+  role: SIGNER | APPROVER | ACCEPTOR | CERTIFIED_RECIPIENT | FORM_FILLER | DELEGATE_TO_SIGNER | DELEGATE_TO_APPROVER | DELEGATE_TO_ACCEPTOR | DELEGATE_TO_CERTIFIED_RECIPIENT | DELEGATE_TO_FORM_FILLER | NOTARY_SIGNER | ELECTRONIC_SEALER | WITNESS | HOST | IN_PERSON_SIGNER,
+  signatureInputTypes?: (TYPED | SCRIBBLE | IMAGE)[],
+  disabledNotificationTypes?: (INITIAL | INTERMEDIATE | FINAL | CANCELLATION | REMINDER)[],
+  label?: string,
+  memberInfos?: {
+    phoneDeliveryInfo?: {
+      countryIsoCode?: string,
+      phone?: string,
+      countryCode?: string,
+      notificationMethod?: SMS | WHATSAPP
+    },
+    formDataLastAutoSavedTime?: any,
+    name?: string,
+    deliverableEmail?: boolean,
+    id?: string,
+    isPrivate?: boolean,
+    extendedStatus?: ACTIVE | REPLACED | REMOVED | COMPLETED,
+    email?: string,
+    securityOption?: {
+      password?: string,
+      authenticationMethod: NONE | PASSWORD | PHONE | KBA | WEB_IDENTITY | ADOBE_SIGN | GOV_ID | DIG_ID | EMAIL_OTP | WHATSAPP,
+      notaryAuthentication?: MULTI_FACTOR_AUTHENTICATION | NONE,
+      digAuthInfo?: any,
+      nameInfo?: any,
+      phoneInfo?: any,
+      identityCheckInfo?: any
+    },
+    status?: ACTIVE | REPLACED
+  }[],
+  visiblePages?: string[],
+  providerParticipationInfo?: {
+    participationSetId?: string,
+    label?: string,
+    participationId?: string
+  },
+  electronicSealId?: string,
+  name?: string,
+  id?: string,
+  privateMessage?: string,
+  isDigitalSignatureRequired?: boolean,
+  order: number
+}[]
+```
+</Accordion>
+
+<Accordion title="formFieldLayerTemplates full type">
+
+```text
+{
+  notarize?: boolean,
+  transientDocumentId?: string,
+  document?: {
+    numPages: number,
+    createdDate: any,
+    fileSize?: any,
+    name?: string,
+    id: string,
+    label: string,
+    mimeType?: string
+  },
+  libraryDocumentId?: string,
+  label?: string,
+  urlFileInfo?: {
+    name: string,
+    mimeType: string,
+    url: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="fileInfos full type">
+
+```text
+{
+  notarize?: boolean,
+  transientDocumentId?: string,
+  document?: {
+    numPages: number,
+    createdDate: any,
+    fileSize?: any,
+    name?: string,
+    id: string,
+    label: string,
+    mimeType?: string
+  },
+  libraryDocumentId?: string,
+  label?: string,
+  urlFileInfo?: {
+    name: string,
+    mimeType: string,
+    url: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createFormFields
+
+`agreements.createFormFields`
+
+Adds template fields to an agreement in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.createFormFields({ agreementId: 'mock-agreementId', templateId: 'mock-templateId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `templateId` | `string` | Yes | The ID of the template from which to add new fields |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fields?: {
+    radioCheckType?: string | null,
+    borderColor?: string | null,
+    valueExpression?: string | null,
+    maskingText?: string | null,
+    defaultValue?: string | null,
+    masked?: boolean | null,
+    minLength?: number | null,
+    origin?: string | null,
+    tooltip?: string | null,
+    hiddenOptions?: string[] | null,
+    required?: boolean | null,
+    validationData?: string | null,
+    minValue?: number | null,
+    borderWidth?: number | null,
+    urlOverridable?: boolean | null,
+    currency?: string | null,
+    inputType?: string | null,
+    borderStyle?: string | null,
+    calculated?: boolean | null,
+    contentType?: string | null,
+    validation?: string | null,
+    displayLabel?: string | null,
+    hyperlink?: {
+      linkType?: string | null,
+      documentLocation?: any | null,
+      url?: string | null
+    } | null,
+    backgroundColor?: string | null,
+    visible?: boolean | null,
+    displayFormatType?: string | null,
+    maxValue?: number | null,
+    validationErrMsg?: string | null,
+    displayFormat?: string | null,
+    visibleOptions?: string[] | null,
+    readOnly?: boolean | null,
+    fontName?: string | null,
+    conditionalAction?: {
+      predicates?: any[] | null,
+      anyOrAll?: string | null,
+      action?: string | null
+    } | null,
+    name?: string | null,
+    fontSize?: number | null,
+    locations?: {
+      pageNumber?: number | null,
+      top?: number | null,
+      left?: number | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    assignee?: string | null,
+    alignment?: string | null,
+    fontColor?: string | null,
+    maxLength?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMembersParticipantSetsDelegatedParticipantSets
+
+`agreements.createMembersParticipantSetsDelegatedParticipantSets`
+
+Participants marked as delegator can call this API endpoint. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.createMembersParticipantSetsDelegatedParticipantSets({ agreementId: 'mock-agreementId', participantSetId: 'mock-participantSetId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `participantSetId` | `string` | Yes | The participant set identifier |
+| `privateMessage` | `string` | No | Participant set's private message - all participants in the set will receive the same message. This cannot be changed as part of the PUT call. |
+| `memberInfos` | `object[]` | No | Array of ParticipantInfo objects, containing participant-specific data (e.g. email). All participants in the array belong to the same set. Required, unless ParticipantSet has the ELECTRONIC_SEALER role. Email and/or phone delivery info field is expected. |
+
+<AccordionGroup>
+<Accordion title="memberInfos full type">
+
+```text
+{
+  phoneDeliveryInfo?: {
+    countryIsoCode?: string,
+    phone?: string,
+    countryCode?: string,
+    notificationMethod?: SMS | WHATSAPP
+  },
+  fullName?: string,
+  email: string,
+  securityOption: {
+    phoneInfo?: {
+      countryIsoCode?: string,
+      phone?: string,
+      countryCode?: string
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMobileFocus
+
+`agreements.createMobileFocus`
+
+Create a mobilefocus specification for agreements in Acrobat Sign. OAuth scope options include agreement_write, agreement_read, library_read.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.createMobileFocus({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agreementId` | `string` | Yes | agreementId |
+| `libraryDocumentIds` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createReminders
+
+`agreements.createReminders`
+
+Creates a reminder on the specified participants of an agreement identified by agreementId in the path in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.createReminders({
+	agreementId: 'mock-agreementId',
+	recipientParticipantIds: ['example'],
+	status: 'ACTIVE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `note` | `string` | No | An optional message sent to the recipients, describing why their participation is required |
+| `lastSentDate` | `string` | No | The date when the reminder was last sent. Only provided in GET. Cannot be provided in POST request. If provided in POST, it will be ignored. Cannot be updated in a PUT. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `nextSentDate` | `string` | No | The date when the reminder is scheduled to be sent next. When provided in POST request, frequency needs to be ONCE (or not specified), startReminderCounterFrom needs to be REMINDER_CREATION (or not specified) and firstReminderDelay needs to be 0 (or not specified). Cannot be updated in a PUT. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `reminderId` | `string` | No | An identifier of the reminder resource created on the server. If provided in POST or PUT, it will be ignored |
+| `firstReminderDelay` | `number` | No | Integer which specifies the delay in hours before sending the first reminder. This is an optional field. The minimum value allowed is 1 hour and the maximum value can’t be more than the difference of agreement creation and expiry time of the agreement in hours. If this is not specified but the reminder frequency is specified, then the first reminder will be sent based on frequency. i.e. if the reminder is created with frequency specified as daily, the firstReminderDelay will be 24 hours. Cannot be updated in a PUT |
+| `recipientParticipantIds` | `string[]` | Yes | A list of one or more participant IDs that the reminder should be sent to. These must be recipients of the agreement and not sharees or cc's. |
+| `startReminderCounterFrom` | `AGREEMENT_AVAILABILITY \| REMINDER_CREATION` | No | Reminder can be sent based on when the agreement becomes available or when the reminder is created AGREEMENT_AVAILABILITY: If the agreement is not available to the participant at the time of reminder creation, the reminder will be sent for the first time, only when the agreement becomes available to the participant taking the firstReminderDelay into account. Subsequent reminders will be sent based on the frequency specified. If the agreement is already available to the participant at the time of reminder creation, the first reminder will be sent after the delay specified by firstReminderDelay from the reminder creation time. REMINDER_CREATION: The first reminder will be sent after the delay specified by firstReminderDelay from the reminder creation time only if the agreement is available at that time. Subsequent reminders will be triggered based on the frequency specified and will be sent only if the agreement is available at that time. For agreements in authoring state, creating reminder with startReminderCounterFrom as REMINDER_CREATION is not allowed. Note : If firstReminderDelay, frequency and startReminderCounterFrom fields are not specified in POST, reminder will be sent right now if the agreement is available. If agreement is not available, an error will be thrown. Cannot be updated in a PUT |
+| `frequency` | `DAILY_UNTIL_SIGNED \| WEEKDAILY_UNTIL_SIGNED \| EVERY_OTHER_DAY_UNTIL_SIGNED \| EVERY_THIRD_DAY_UNTIL_SIGNED \| EVERY_FIFTH_DAY_UNTIL_SIGNED \| WEEKLY_UNTIL_SIGNED \| ONCE` | No | The frequency at which reminder will be sent until the agreement is completed. If frequency is not provided, the reminder will be sent once (if the agreement is available at the specified time) with the delay based on the firstReminderDelay field and will never repeat again. If the agreement is not available at that time, reminder will not be sent. Cannot be updated in a PUT |
+| `status` | `ACTIVE \| CANCELED \| COMPLETE` | Yes | Current status of the reminder. The only valid update in a PUT is from ACTIVE to CANCELED. Must be provided as ACTIVE in a POST. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  disabledRecipients?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteDocuments
+
+`agreements.deleteDocuments`
+
+Deletes all the documents of an agreement in Acrobat Sign. OAuth scope options include agreement_retention.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.deleteDocuments({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteShares
+
+`agreements.deleteShares`
+
+Delete an agreement share in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.deleteShares({
+	agreementId: 'mock-agreementId',
+	deleteAgreementSharesInfo: [{ participationId: 'mock-participationId' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `deleteAgreementSharesInfo` | `object[]` | Yes | The list of share deletions |
+
+<AccordionGroup>
+<Accordion title="deleteAgreementSharesInfo full type">
+
+```text
+{
+  participationId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadAuditTrail
+
+`agreements.downloadAuditTrail`
+
+PDF file stream containing audit trail information. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.downloadAuditTrail({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadCombinedDocument
+
+`agreements.downloadCombinedDocument`
+
+Retrieves a single combined PDF document for the documents associated with an agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.downloadCombinedDocument({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `versionId` | `string` | No | The version identifier of agreement as provided by the API which retrieves information of a specific agreement. If not provided then latest version will be used. |
+| `participantId` | `string` | No | The participant identifier to be used to retrieve documents. If not mentioned, the participation of api caller is used. |
+| `attachSupportingDocuments` | `boolean` | No | When set to true, attach corresponding supporting documents to the signed agreement PDF. Default value of this parameter is true. |
+| `attachAuditReport` | `boolean` | No | When set to true, attach an audit report to the signed agreement PDF. The default value is false. |
+| `includeMergedFieldData` | `boolean` | No | When set to true, include the fields and the default/merged data in the preview document. The default value is false. This query param will only affect the resulting PDF download when the agreement is in an AUTHORING state |
+| `userDefinedWatermark` | `string` | No | When defined, the generated output stream will include the specified watermark as part of the pdf. The default value is empty and will not apply any watermark. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadDocument
+
+`agreements.downloadDocument`
+
+Retrieves the file stream of a document of an agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.downloadDocument({ agreementId: 'mock-agreementId', documentId: 'mock-documentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `documentId` | `string` | Yes | The document identifier, as retrieved from the API which fetches the documents of a specified agreement |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadFormData
+
+`agreements.downloadFormData`
+
+This API can only be called by the creator of the agreement. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.downloadFormData({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `participantId` | `string` | No | The unique identifier of the participant |
+| `allowInProcessAgreement` | `boolean` | No | If true, form data will be returned for agreements that are IN_PROCESS instead of just completed agreements. Default value is false. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadSignerIdentityReport
+
+`agreements.downloadSignerIdentityReport`
+
+PDF file stream containing signer identify information. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.downloadSignerIdentityReport({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `securityOption` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="securityOption full type">
+
+```text
+{
+  contentProtectionPreference?: {
+    external?: ENABLE | DISABLE,
+    internal?: ENABLE | DISABLE
+  },
+  openPassword?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`agreements.get`
+
+Retrieves the current status of an agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.get({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  hasPreservedDigitalSignatures?: boolean | null,
+  groupId?: string | null,
+  locale?: string | null,
+  type?: string | null,
+  vaultingInfo?: {
+    enabled?: boolean | null
+  } | null,
+  securityOption?: {
+    contentProtectionPreference?: {
+      external?: string | null,
+      internal?: string | null
+    } | null,
+    openPassword?: string | null
+  } | null,
+  postSignOption?: {
+    redirectUrl?: string | null,
+    redirectDelay?: number | null
+  } | null,
+  notaryInfo?: {
+    note?: string | null,
+    notaryEmail?: string | null,
+    notaryType?: string | null,
+    appointment?: string | null,
+    payment?: string | null
+  } | null,
+  ccs?: {
+    visiblePages?: string[] | null,
+    disabledNotificationTypes?: string[] | null,
+    label?: string | null,
+    ccSigningOrder?: number[] | null,
+    extendedStatus?: string | null,
+    email?: string | null,
+    status?: string | null
+  }[] | null,
+  senderSigns?: string | null,
+  documentVisibilityEnabled?: boolean | null,
+  isDocumentRetentionApplied?: boolean | null,
+  documentRetentionAppliedDate?: any | null,
+  hasSignerIdentityReport?: boolean | null,
+  lastEventDate?: any | null,
+  senderEmail?: string | null,
+  id?: string | null,
+  state?: string | null,
+  mergeFieldInfo?: {
+    fieldName?: string | null,
+    defaultValue?: string | null
+  }[] | null,
+  senderDisabledNotificationTypes?: string[] | null,
+  firstReminderDelay?: number | null,
+  agreementSettingsInfo?: {
+    hipaaEnabled?: boolean | null,
+    canEditFiles?: boolean | null,
+    canEditAgreementSettings?: boolean | null,
+    canEditElectronicSeals?: boolean | null
+  } | null,
+  emailOption?: {
+    sendOptions?: {
+      initEmails?: string | null,
+      inFlightEmails?: string | null,
+      completionEmails?: string | null
+    } | null
+  } | null,
+  formFieldGenerators?: {
+    formFieldNamePrefix?: string | null,
+    participantSetName?: string | null,
+    formFieldDescription?: {
+      radioCheckType?: string | null,
+      borderColor?: string | null,
+      valueExpression?: string | null,
+      maskingText?: string | null,
+      defaultValue?: string | null,
+      masked?: boolean | null,
+      minLength?: number | null,
+      origin?: string | null,
+      tooltip?: string | null,
+      hiddenOptions?: string[] | null,
+      required?: boolean | null,
+      validationData?: string | null,
+      minValue?: number | null,
+      borderWidth?: number | null,
+      urlOverridable?: boolean | null,
+      currency?: string | null,
+      inputType?: string | null,
+      borderStyle?: string | null,
+      calculated?: boolean | null,
+      contentType?: string | null,
+      validation?: string | null,
+      displayLabel?: string | null,
+      hyperlink?: any | null,
+      backgroundColor?: string | null,
+      visible?: boolean | null,
+      displayFormatType?: string | null,
+      maxValue?: number | null,
+      validationErrMsg?: string | null,
+      displayFormat?: string | null,
+      visibleOptions?: string[] | null,
+      readOnly?: boolean | null,
+      fontName?: string | null,
+      conditionalAction?: any | null,
+      fontSize?: number | null,
+      alignment?: string | null,
+      fontColor?: string | null,
+      maxLength?: number | null
+    } | null,
+    anchorTextInfo?: {
+      anchorText?: string | null,
+      anchoredFormFieldLocation?: any | null,
+      pages?: any[] | null,
+      fileInfoLabel?: string | null
+    } | null,
+    generatorType?: string | null,
+    linked?: boolean | null
+  }[] | null,
+  signatureType?: string | null,
+  externalId?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  deviceInfo?: {
+    deviceDescription?: string | null,
+    applicationDescription?: string | null,
+    deviceTime?: string | null
+  } | null,
+  parentId?: string | null,
+  restrictedFor?: string | null,
+  pauseInfo?: {
+    reason?: string | null,
+    expiration?: any | null,
+    triggeredBy?: string | null
+  } | null,
+  reminderFrequency?: string | null,
+  redirectOptions?: {
+    delay?: number | null,
+    action?: string | null,
+    url?: string | null
+  }[] | null,
+  createdDate?: string | null,
+  participantSetsInfo?: {
+    role?: string | null,
+    signatureInputTypes?: string[] | null,
+    disabledNotificationTypes?: string[] | null,
+    label?: string | null,
+    memberInfos?: {
+      phoneDeliveryInfo?: any | null,
+      formDataLastAutoSavedTime?: any | null,
+      name?: string | null,
+      deliverableEmail?: boolean | null,
+      id?: string | null,
+      isPrivate?: boolean | null,
+      extendedStatus?: string | null,
+      email?: string | null,
+      securityOption?: any | null,
+      status?: string | null
+    }[] | null,
+    visiblePages?: string[] | null,
+    providerParticipationInfo?: {
+      participationSetId?: string | null,
+      label?: string | null,
+      participationId?: string | null
+    } | null,
+    electronicSealId?: string | null,
+    name?: string | null,
+    id?: string | null,
+    privateMessage?: string | null,
+    isDigitalSignatureRequired?: boolean | null,
+    order?: number | null
+  }[] | null,
+  hasFormFieldData?: boolean | null,
+  expirationTime?: string | null,
+  formFieldLayerTemplates?: {
+    notarize?: boolean | null,
+    transientDocumentId?: string | null,
+    document?: {
+      numPages?: number | null,
+      createdDate?: any | null,
+      fileSize?: any | null,
+      name?: string | null,
+      id?: string | null,
+      label?: string | null,
+      mimeType?: string | null
+    } | null,
+    libraryDocumentId?: string | null,
+    label?: string | null,
+    urlFileInfo?: {
+      name?: string | null,
+      mimeType?: string | null,
+      url?: string | null
+    } | null
+  }[] | null,
+  name?: string | null,
+  sendType?: string | null,
+  fileInfos?: {
+    notarize?: boolean | null,
+    transientDocumentId?: string | null,
+    document?: {
+      numPages?: number | null,
+      createdDate?: any | null,
+      fileSize?: any | null,
+      name?: string | null,
+      id?: string | null,
+      label?: string | null,
+      mimeType?: string | null
+    } | null,
+    libraryDocumentId?: string | null,
+    label?: string | null,
+    urlFileInfo?: {
+      name?: string | null,
+      mimeType?: string | null,
+      url?: string | null
+    } | null
+  }[] | null,
+  createdGroupId?: string | null,
+  workflowId?: string | null,
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCombinedDocumentPagesInfo
+
+`agreements.getCombinedDocumentPagesInfo`
+
+Retrieves info of all pages of a combined PDF document for the documents associated with an agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.getCombinedDocumentPagesInfo({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `includeSupportingDocumentsPagesInfo` | `boolean` | No | When set to true, returns info of all pages of supporting documents as well. Else, return the info of pages of only the original document. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  documentPagesInfo?: {
+    rotation?: number | null,
+    width?: number | null,
+    index?: number | null,
+    height?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFormFieldsMergeInfo
+
+`agreements.getFormFieldsMergeInfo`
+
+Retrieves the merge info stored with an agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.getFormFieldsMergeInfo({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fieldMergeInfos?: {
+    fieldName?: string | null,
+    defaultValue?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMe
+
+`agreements.getMe`
+
+Retrieves the agreement information related to the api caller in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.getMe({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accountSharers?: {
+    permissions?: string[] | null,
+    fullName?: string | null,
+    userId?: string | null,
+    email?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMembersParticipantSets
+
+`agreements.getMembersParticipantSets`
+
+Retrieves the participant set of an agreement identified by agreementId in the path in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.getMembersParticipantSets({ agreementId: 'mock-agreementId', participantSetId: 'mock-participantSetId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `participantSetId` | `string` | Yes | The participant set identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  role?: string | null,
+  providerParticipationInfo?: {
+    participationSetId?: string | null,
+    label?: string | null,
+    participationId?: string | null
+  } | null,
+  electronicSealId?: string | null,
+  signatureInputTypes?: string[] | null,
+  name?: string | null,
+  id?: string | null,
+  privateMessage?: string | null,
+  memberInfos?: {
+    hidden?: boolean | null,
+    isPrivate?: boolean | null,
+    extendedStatus?: string | null,
+    userId?: string | null,
+    securityOption?: {
+      password?: string | null,
+      authenticationMethod?: string | null,
+      notaryAuthentication?: string | null,
+      digAuthInfo?: any | null,
+      nameInfo?: any | null,
+      phoneInfo?: any | null,
+      identityCheckInfo?: any | null
+    } | null,
+    phoneDeliveryInfo?: {
+      countryIsoCode?: string | null,
+      phone?: string | null,
+      countryCode?: string | null,
+      notificationMethod?: string | null
+    } | null,
+    createdDate?: any | null,
+    formDataLastAutoSavedTime?: any | null,
+    name?: string | null,
+    self?: boolean | null,
+    company?: string | null,
+    deliverableEmail?: boolean | null,
+    id?: string | null,
+    privateMessage?: string | null,
+    email?: string | null,
+    status?: string | null
+  }[] | null,
+  isDigitalSignatureRequired?: boolean | null,
+  order?: number | null,
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMembersParticipantSetsParticipantsSecurityOptions
+
+`agreements.getMembersParticipantSetsParticipantsSecurityOptions`
+
+Retrieves the security options for a particular participant in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.getMembersParticipantSetsParticipantsSecurityOptions({ agreementId: 'mock-agreementId', participantSetId: 'mock-participantSetId', participantId: 'mock-participantId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `participantSetId` | `string` | Yes | The participant set identifier |
+| `participantId` | `string` | Yes | The participant identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  password?: string | null,
+  authenticationMethod?: string | null,
+  notaryAuthentication?: string | null,
+  digAuthInfo?: {
+    loginHint?: string | null,
+    providerId?: string | null,
+    providerDesc?: string | null,
+    providerName?: string | null
+  } | null,
+  nameInfo?: {
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  phoneInfo?: {
+    countryIsoCode?: string | null,
+    phone?: string | null,
+    countryCode?: string | null
+  } | null,
+  identityCheckInfo?: {
+    emailMatch?: {
+      allowCustomAlternateEmail?: boolean | null,
+      allowRegisteredAlternateEmail?: boolean | null,
+      alternateEmails?: string[] | null,
+      requireEmailMatching?: boolean | null
+    } | null,
+    nameMatch?: {
+      nameMatchCriteria?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getNote
+
+`agreements.getNote`
+
+Retrieves the latest note associated with an agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.getNote({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  note?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getReminder
+
+`agreements.getReminder`
+
+Retrieves a specific reminder associated with an agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.getReminder({ agreementId: 'mock-agreementId', reminderId: 'mock-reminderId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `reminderId` | `string` | Yes | The reminder identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  note?: string | null,
+  lastSentDate?: string | null,
+  nextSentDate?: string | null,
+  reminderId?: string | null,
+  firstReminderDelay?: number | null,
+  recipientParticipantIds?: string[] | null,
+  startReminderCounterFrom?: string | null,
+  frequency?: string | null,
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSettings
+
+`agreements.getSettings`
+
+Get the settings for the agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.getSettings({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  hipaaEnabled?: boolean | null,
+  canEditFiles?: boolean | null,
+  canEditAgreementSettings?: boolean | null,
+  canEditElectronicSeals?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`agreements.list`
+
+Retrieves agreements for the user in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `externalId` | `string` | No | Case-sensitive ExternalID for which you would like to retrieve agreement information. ExternalId is passed in the call to the agreement creation API. Note: the externalId value is visible to all participants through the API, so should not be used to contain a sensitive token. |
+| `groupId` | `string` | No | The group identifier, as returned by the group creation API or retrieved from the API to fetch groups. |
+| `showHiddenAgreements` | `boolean` | No | A query parameter to fetch all the hidden agreements along with the visible agreements. Default value is false. |
+| `cursor` | `string` | No | Used to navigate through the pages. If not provided, returns the first page. |
+| `pageSize` | `number` | No | Number of intended items in the response page. If not provided, it is decided by the application settings. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userAgreementList?: {
+    hidden?: boolean | null,
+    displayDate?: string | null,
+    groupId?: string | null,
+    esign?: boolean | null,
+    name?: string | null,
+    displayParticipantSetInfos?: {
+      displayUserSetMemberInfos?: any[] | null,
+      displayUserSetName?: string | null
+    }[] | null,
+    latestVersionId?: string | null,
+    id?: string | null,
+    type?: string | null,
+    parentId?: string | null,
+    status?: string | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDocuments
+
+`agreements.listDocuments`
+
+Retrieves the IDs of the documents of an agreement identified by agreementId in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.listDocuments({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `versionId` | `string` | No | The version identifier of agreement as provided by the API which retrieves information of a specific agreement. If not provided then latest version will be used. |
+| `participantId` | `string` | No | The participant identifier to be used to retrieve documents. If not mentioned, the participation of api caller is used. |
+| `supportingDocumentContentFormat` | `ORIGINAL \| CONVERTED_PDF` | No | Content format of the supported documents. It can have two possible values ORIGINAL or CONVERTED_PDF. Default value is CONVERTED_PDF. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  documents?: {
+    numPages?: number | null,
+    createdDate?: any | null,
+    fileSize?: any | null,
+    name?: string | null,
+    id?: string | null,
+    label?: string | null,
+    mimeType?: string | null
+  }[] | null,
+  supportingDocuments?: {
+    displayLabel?: string | null,
+    participantId?: string | null,
+    numPages?: number | null,
+    fieldName?: string | null,
+    id?: string | null,
+    mimeType?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`agreements.listEvents`
+
+Retrieves the events information for an agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.listEvents({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  events?: {
+    date?: string | null,
+    participantIsPrivate?: boolean | null,
+    signerNewName?: string | null,
+    signingReason?: string | null,
+    signerOldName?: string | null,
+    description?: string | null,
+    signatureInputType?: string | null,
+    actingUserIpAddress?: string | null,
+    participantEmail?: string | null,
+    type?: string | null,
+    participantId?: string | null,
+    actingUserEmail?: string | null,
+    digitalSignatureInfo?: {
+      cloudProviderIp?: string | null,
+      certificateIssuer?: string | null,
+      cloudProviderName?: string | null,
+      name?: string | null,
+      company?: string | null,
+      cloudProviderUrl?: string | null,
+      email?: string | null
+    } | null,
+    signatureDevice?: string | null,
+    id?: string | null,
+    participantPhoneNumber?: string | null,
+    initiatingUserName?: string | null,
+    reminderParticipants?: {
+      participantId?: string | null,
+      phoneDeliveryInfo?: any | null,
+      name?: string | null,
+      deliverableEmail?: boolean | null,
+      email?: string | null
+    }[] | null,
+    actingUserName?: string | null,
+    replacedParticipantEmail?: string | null,
+    electronicSealInfo?: {
+      name?: string | null,
+      company?: string | null,
+      id?: string | null
+    } | null,
+    participantRole?: string | null,
+    vaultEventId?: string | null,
+    versionId?: string | null,
+    devicePhoneNumber?: string | null,
+    initiatingUserEmail?: string | null,
+    replacedParticipantName?: string | null,
+    vaultProviderName?: string | null,
+    comment?: string | null,
+    device?: string | null,
+    removedParticipants?: {
+      name?: string | null,
+      email?: string | null
+    }[] | null,
+    synchronizationId?: string | null,
+    deviceLocation?: {
+      latitude?: any | null,
+      longitude?: any | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFormFields
+
+`agreements.listFormFields`
+
+Retrieves details of form fields of an agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.listFormFields({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `participantEmail` | `string` | No | The email address of the participant to be used to retrieve its associated form fields. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  formFieldGroups?: {
+    validationRule?: {
+      minSelection?: number | null,
+      maxSelection?: number | null
+    } | null,
+    fieldNames?: string[] | null,
+    name?: string | null
+  }[] | null,
+  fields?: {
+    radioCheckType?: string | null,
+    borderColor?: string | null,
+    valueExpression?: string | null,
+    maskingText?: string | null,
+    defaultValue?: string | null,
+    masked?: boolean | null,
+    minLength?: number | null,
+    origin?: string | null,
+    tooltip?: string | null,
+    hiddenOptions?: string[] | null,
+    required?: boolean | null,
+    validationData?: string | null,
+    minValue?: number | null,
+    borderWidth?: number | null,
+    urlOverridable?: boolean | null,
+    currency?: string | null,
+    inputType?: string | null,
+    borderStyle?: string | null,
+    calculated?: boolean | null,
+    contentType?: string | null,
+    validation?: string | null,
+    displayLabel?: string | null,
+    hyperlink?: {
+      linkType?: string | null,
+      documentLocation?: any | null,
+      url?: string | null
+    } | null,
+    backgroundColor?: string | null,
+    visible?: boolean | null,
+    displayFormatType?: string | null,
+    maxValue?: number | null,
+    validationErrMsg?: string | null,
+    displayFormat?: string | null,
+    visibleOptions?: string[] | null,
+    readOnly?: boolean | null,
+    fontName?: string | null,
+    conditionalAction?: {
+      predicates?: any[] | null,
+      anyOrAll?: string | null,
+      action?: string | null
+    } | null,
+    name?: string | null,
+    fontSize?: number | null,
+    locations?: {
+      pageNumber?: number | null,
+      top?: number | null,
+      left?: number | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    assignee?: string | null,
+    alignment?: string | null,
+    fontColor?: string | null,
+    maxLength?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMembers
+
+`agreements.listMembers`
+
+Retrieves information of members of the agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.listMembers({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `includeNextParticipantSet` | `boolean` | No | A query parameter to fetch next active participation members. Default value is false. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  participantSets?: {
+    role?: string | null,
+    providerParticipationInfo?: {
+      participationSetId?: string | null,
+      label?: string | null,
+      participationId?: string | null
+    } | null,
+    electronicSealId?: string | null,
+    signatureInputTypes?: string[] | null,
+    name?: string | null,
+    id?: string | null,
+    privateMessage?: string | null,
+    memberInfos?: {
+      hidden?: boolean | null,
+      isPrivate?: boolean | null,
+      extendedStatus?: string | null,
+      userId?: string | null,
+      securityOption?: any | null,
+      phoneDeliveryInfo?: any | null,
+      createdDate?: any | null,
+      formDataLastAutoSavedTime?: any | null,
+      name?: string | null,
+      self?: boolean | null,
+      company?: string | null,
+      deliverableEmail?: boolean | null,
+      id?: string | null,
+      privateMessage?: string | null,
+      email?: string | null,
+      status?: string | null
+    }[] | null,
+    isDigitalSignatureRequired?: boolean | null,
+    order?: number | null,
+    status?: string | null
+  }[] | null,
+  ccsInfo?: {
+    participantId?: string | null,
+    hidden?: boolean | null,
+    name?: string | null,
+    self?: boolean | null,
+    company?: string | null,
+    ccSigningOrder?: number[] | null,
+    extendedStatus?: string | null,
+    email?: string | null,
+    status?: string | null
+  }[] | null,
+  nextParticipantSets?: {
+    role?: string | null,
+    providerParticipationInfo?: {
+      participationSetId?: string | null,
+      label?: string | null,
+      participationId?: string | null
+    } | null,
+    electronicSealId?: string | null,
+    signatureInputTypes?: string[] | null,
+    name?: string | null,
+    id?: string | null,
+    privateMessage?: string | null,
+    memberInfos?: {
+      hidden?: boolean | null,
+      isPrivate?: boolean | null,
+      extendedStatus?: string | null,
+      userId?: string | null,
+      securityOption?: any | null,
+      phoneDeliveryInfo?: any | null,
+      createdDate?: any | null,
+      formDataLastAutoSavedTime?: any | null,
+      name?: string | null,
+      self?: boolean | null,
+      company?: string | null,
+      deliverableEmail?: boolean | null,
+      id?: string | null,
+      privateMessage?: string | null,
+      email?: string | null,
+      status?: string | null
+    }[] | null,
+    isDigitalSignatureRequired?: boolean | null,
+    order?: number | null,
+    status?: string | null
+  }[] | null,
+  senderInfo?: {
+    participantId?: string | null,
+    createdDate?: any | null,
+    hidden?: boolean | null,
+    name?: string | null,
+    self?: boolean | null,
+    company?: string | null,
+    userId?: string | null,
+    email?: string | null,
+    status?: string | null
+  } | null,
+  sharesInfo?: {
+    participantId?: string | null,
+    hidden?: boolean | null,
+    name?: string | null,
+    self?: boolean | null,
+    sharerParticipantId?: string | null,
+    company?: string | null,
+    email?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReminders
+
+`agreements.listReminders`
+
+Retrieves the reminders of an agreement, identified by agreementId in the path in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.listReminders({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `status` | `string` | No | A comma-separated list of reminder statuses of the reminders which should be returned in the response. Currently supported values are ACTIVE, CANCELED, COMPLETE |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reminderInfoList?: {
+    note?: string | null,
+    lastSentDate?: string | null,
+    nextSentDate?: string | null,
+    reminderId?: string | null,
+    firstReminderDelay?: number | null,
+    recipientParticipantIds?: string[] | null,
+    startReminderCounterFrom?: string | null,
+    frequency?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listShares
+
+`agreements.listShares`
+
+Retrieves information of Shares of the agreement in Acrobat Sign. OAuth scope options include agreement_read.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobesign.api.agreements.listShares({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifNoneMatch` | `string` | No | Pass the value of the e-tag header obtained from the previous response to the same request to get a RESOURCE_NOT_MODIFIED(304) if the resource hasn't changed. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shareParticipantInfo?: {
+    participantId?: string | null,
+    hidden?: boolean | null,
+    name?: string | null,
+    self?: boolean | null,
+    sharerParticipantId?: string | null,
+    company?: string | null,
+    email?: string | null
+  }[] | null,
+  mySharesInfo?: {
+    participantId?: string | null,
+    hidden?: boolean | null,
+    name?: string | null,
+    self?: boolean | null,
+    sharerParticipantId?: string | null,
+    company?: string | null,
+    email?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+} | {
+  notModified: true,
+  status: 304
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## share
+
+`agreements.share`
+
+Share an agreement with someone in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.share({
+	agreementId: 'mock-agreementId',
+	shareCreationInfo: [{ email: 'reviewer@example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `shareCreationInfo` | `object[]` | Yes | List of ShareCreationInfo |
+
+<AccordionGroup>
+<Accordion title="shareCreationInfo full type">
+
+```text
+{
+  message?: string,
+  email: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shareCreationResponseList?: {
+    participantId?: string | null,
+    email?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## transferSender
+
+`agreements.transferSender`
+
+This API can change sender for an agreement that has status of draft in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.transferSender({ agreementId: 'mock-agreementId', senderId: 'mock-senderId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `senderId` | `string` | Yes | The unique identifier of the new sender. |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`agreements.update`
+
+Updates the draft agreement or update the expiration of an existing in progress agreement in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.update({
+	agreementId: 'mock-agreementId',
+	fileInfos: [{}],
+	name: 'Partnership agreement',
+	participantSetsInfo: [{ role: 'SIGNER', order: 0 }],
+	signatureType: 'ESIGN',
+	status: 'OUT_FOR_SIGNATURE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `documentUpdateOnly` | `boolean` | No | When set to true, only the underlying document of the agreement is replaced (used when editing the document during authoring); all other agreement metadata is left unchanged. The default value is false. |
+| `hasPreservedDigitalSignatures` | `boolean` | No | True if the agreement was created with a document containing valid digital signatures and is preserving them. If provided in POST or PUT, it will simply be ignored. |
+| `groupId` | `string` | No | The unique identifier of the group to which the agreement belongs to. If not provided during agreement creation, primary group of the creator will be used |
+| `locale` | `string` | No | The locale associated with this agreement - specifies the language for the signing page and emails, for example en_US or fr_FR. If none specified, defaults to the language configured for the agreement sender |
+| `type` | `AGREEMENT \| MEGASIGN_CHILD \| WIDGET_INSTANCE` | No | The kind of agreement |
+| `vaultingInfo` | `object` | No | — |
+| `securityOption` | `object` | No | — |
+| `postSignOption` | `object` | No | — |
+| `notaryInfo` | `object` | No | Additional information for agreements that require notarization |
+| `ccs` | `object[]` | No | A list of one or more CCs that will be copied in the agreement transaction. The CCs will each receive an email at the beginning of the transaction and also when the final document is signed. The email addresses will also receive a copy of the document, attached as a PDF file. Should not be provided in offline agreement creation. |
+| `senderSigns` | `FIRST \| LAST \| NEVER \| APPROVE \| ARCHIVE \| FORWARD \| SEQUENTIAL \| DELIVER \| FILL_SIGN \| SEND_ONLY_TO_SELF` | No | Indicates the SenderSigns type that applies to the agreement. |
+| `documentVisibilityEnabled` | `boolean` | No | If set to true, enable limited document visibility. Should not be provided in offline agreement creation. |
+| `isDocumentRetentionApplied` | `boolean` | No | Is document retention applied for this resource. If provided in POST or PUT, it will simply be ignored. |
+| `documentRetentionAppliedDate` | `any` | No | Document retention applied date for this resource. If provided in POST or PUT, it will simply be ignored. |
+| `hasSignerIdentityReport` | `boolean` | No | True if agreement has signer identity report available. If provided in POST or PUT, it will simply be ignored. |
+| `lastEventDate` | `any` | No | The date of the last event that occurred for this agreement. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `senderEmail` | `string` | No | Email of agreement sender. Only provided in GET. Can not be provided in POST/PUT request. If provided in POST/PUT, it will be ignored |
+| `id` | `string` | No | The unique identifier of the agreement.If provided in POST, it will simply be ignored |
+| `state` | `AUTHORING \| DRAFT \| IN_PROCESS \| RESTART \| IN_REVISION \| PAUSED` | No | The state in which the agreement should land. The state field can only be provided in POST calls, will never get returned in GET /agreements/&#123;ID&#125; and will be ignored if provided in PUT /agreements/&#123;ID&#125; call. The eventual status of the agreement can be obtained from GET /agreements/ID |
+| `mergeFieldInfo` | `object[]` | No | Optional default values for fields to merge into the document. The values will be presented to the signers for editable fields; for read-only fields the provided values will not be editable during the signing process. |
+| `senderDisabledNotificationTypes` | `(INITIAL \| INTERMEDIATE \| FINAL \| CANCELLATION \| REMINDER)[]` | No | Notification types to disable for the agreement sender. Currently applies only to email notifications; SMS and WhatsApp notifications are not affected. INITIAL: agreement sent confirmation when the agreement is first created and sent out. INTERMEDIATE: status update notifications during the signing workflow, including when participants sign, delegate, reject, or when other workflow events occur. FINAL: completion notification when the agreement is fully executed and all participants have completed their actions. CANCELLATION: notifications when the agreement is cancelled or expires. REMINDER: all reminder notifications (typically not sent to sender). This will be ignored as part of PUT calls. Not returned in GET calls. |
+| `firstReminderDelay` | `number` | No | Integer which specifies the delay in hours before sending the first reminder. This is an optional field. The minimum value allowed is 1 hour and the maximum value can’t be more than the difference of agreement creation and expiry time of the agreement in hours. If this is not specified but the reminder frequency is specified, then the first reminder will be sent based on frequency. i.e. if the reminder is created with frequency specified as daily, the firstReminderDelay will be 24 hours. Should not be provided in offline agreement creation. |
+| `agreementSettingsInfo` | `object` | No | — |
+| `emailOption` | `object` | No | — |
+| `formFieldGenerators` | `object[]` | No | A list of form field generators that will produce form fields on the agreement once the agreement is placed in an AUTHORING or IN_PROCESS state |
+| `signatureType` | `ESIGN \| WRITTEN` | Yes | Specifies the type of signature you would like to request - written or e-signature. The possible values are ESIGN : Agreement needs to be signed electronically , WRITTEN : Agreement will be signed using handwritten signature and signed document will be uploaded into the system |
+| `externalId` | `object` | No | — |
+| `message` | `string` | No | An optional message to the participants, describing what is being sent or why their signature is required |
+| `deviceInfo` | `object` | No | — |
+| `parentId` | `string` | No | The parent id of a bulk send child *OR* the originating id of a web form agreement instance |
+| `restrictedFor` | `NONE \| RECIPIENTS` | No | This value specifies the participants for whom the agreement is restricted |
+| `pauseInfo` | `object` | No | — |
+| `reminderFrequency` | `DAILY_UNTIL_SIGNED \| WEEKDAILY_UNTIL_SIGNED \| EVERY_OTHER_DAY_UNTIL_SIGNED \| EVERY_THIRD_DAY_UNTIL_SIGNED \| EVERY_FIFTH_DAY_UNTIL_SIGNED \| WEEKLY_UNTIL_SIGNED \| ONCE` | No | Optional parameter that sets how often you want to send reminders to the participants. If it is not specified, the default frequency set for the account will be used. Should not be provided in offline agreement creation. If provided in PUT as a different value than the current one, an error will be thrown. |
+| `redirectOptions` | `object[]` | No | Enhanced redirect information for the specific page the user will be taken to after completing the signing process. redirectOptions should not be provided in offline agreement creation. Note - A query parameter agreementStatus=declined will be automatically appended to the redirect URL when a participant declines the agreement |
+| `createdDate` | `string` | No | Date when agreement was created. This is a server generated attributed and can not be provided in POST/PUT calls. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `participantSetsInfo` | `object[]` | Yes | A list of one or more participant set. A participant set may have one or more participant. If any member of the participant set takes the action that has been assigned to the set(Sign/Approve/Acknowledge etc), the action is considered as the action taken by whole participation set. For regular (non-Send in Bulk) documents, there is no limit on the number of electronic signatures in a single document. Written signatures are limited to four per document |
+| `hasFormFieldData` | `boolean` | No | True if form field data is present. If provided in POST or PUT, it will simply be ignored. |
+| `expirationTime` | `string` | No | Time after which Agreement expires and needs to be signed before it. Format should be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time. Should not be provided in offline agreement creation. Agreements in DRAFT and AUTHORING status do not expire. The expiration count down starts when agreement is sent. |
+| `formFieldLayerTemplates` | `object[]` | No | Specifies the form field layer template or source of form fields to apply on the files in this transaction. If specified, the FileInfo for this parameter must refer to a form field layer template via libraryDocumentId or libraryDocumentName, or if specified via transientDocumentId or documentURL, it must be of a supported file type. Note: Only one of the four parameters in every FileInfo object must be specified |
+| `name` | `string` | Yes | The name of the agreement that will be used to identify it, in emails, website and other places |
+| `sendType` | `FILL_SIGN \| SELF_SIGN \| REGULAR_SEND` | No | Indicates the experience being used by the originator to send an agreement. FILL_SIGN: originator is using Fill and Sign experience SELF_SIGN: originator is using Self Signing experience REGULAR_SEND: originator is using regular Send experience |
+| `fileInfos` | `object[]` | Yes | A list of one or more files (or references to files) that will be sent out for signature. If more than one file is provided, they will be combined into one PDF before being sent out. Note: Only one of the four parameters in every FileInfo object must be specified |
+| `createdGroupId` | `string` | No | The group id of agreement at the time of creation. |
+| `workflowId` | `string` | No | The identifier of custom workflow which defines the routing path of an agreement. Should not be provided in offline agreement creation. |
+| `status` | `OUT_FOR_SIGNATURE \| OUT_FOR_DELIVERY \| OUT_FOR_ACCEPTANCE \| OUT_FOR_FORM_FILLING \| OUT_FOR_APPROVAL \| OUT_FOR_WITNESSING \| AUTHORING \| CANCELLED \| SIGNED \| APPROVED \| DELIVERED \| ACCEPTED \| FORM_FILLED \| EXPIRED \| ARCHIVED \| PREFILL \| WIDGET_WAITING_FOR_VERIFICATION \| DRAFT \| DOCUMENTS_NOT_YET_PROCESSED \| WAITING_FOR_FAXIN \| WAITING_FOR_VERIFICATION \| WAITING_FOR_NOTARIZATION \| WAITING_FOR_REVISION \| PAUSED` | Yes | This is a server generated attribute which provides the detailed status of an agreement. |
+
+<AccordionGroup>
+<Accordion title="vaultingInfo full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="securityOption full type">
+
+```text
+{
+  contentProtectionPreference?: {
+    external?: ENABLE | DISABLE,
+    internal?: ENABLE | DISABLE
+  },
+  openPassword?: string
+}
+```
+</Accordion>
+
+<Accordion title="postSignOption full type">
+
+```text
+{
+  redirectUrl?: string,
+  redirectDelay?: number
+}
+```
+</Accordion>
+
+<Accordion title="notaryInfo full type">
+
+```text
+{
+  note?: string,
+  notaryEmail?: string,
+  notaryType?: PROVIDER_NOTARY | BYON_NOTARY,
+  appointment?: string,
+  payment?: BY_SENDER | BY_SIGNER
+}
+```
+</Accordion>
+
+<Accordion title="ccs full type">
+
+```text
+{
+  visiblePages?: string[],
+  disabledNotificationTypes?: (INITIAL | INTERMEDIATE | FINAL | CANCELLATION | REMINDER)[],
+  label?: string,
+  ccSigningOrder?: number[],
+  extendedStatus?: ACTIVE | REPLACED | REMOVED | COMPLETED,
+  email: string,
+  status?: ACTIVE | REPLACED
+}[]
+```
+</Accordion>
+
+<Accordion title="mergeFieldInfo full type">
+
+```text
+{
+  fieldName: string,
+  defaultValue: string
+}[]
+```
+</Accordion>
+
+<Accordion title="agreementSettingsInfo full type">
+
+```text
+{
+  hipaaEnabled?: boolean,
+  canEditFiles?: boolean,
+  canEditAgreementSettings?: boolean,
+  canEditElectronicSeals?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="emailOption full type">
+
+```text
+{
+  sendOptions?: {
+    initEmails?: ALL | NONE,
+    inFlightEmails?: ALL | NONE,
+    completionEmails?: ALL | NONE
+  }
+}
+```
+</Accordion>
+
+<Accordion title="formFieldGenerators full type">
+
+```text
+{
+  formFieldNamePrefix: string,
+  participantSetName: string,
+  formFieldDescription: {
+    radioCheckType?: CIRCLE | CHECK | CROSS | DIAMOND | SQUARE | STAR,
+    borderColor?: string,
+    valueExpression?: string,
+    maskingText?: string,
+    defaultValue?: string,
+    masked?: boolean,
+    minLength?: number,
+    origin?: AUTHORED | GENERATED | IMPORTED,
+    tooltip?: string,
+    hiddenOptions?: string[],
+    required?: boolean,
+    validationData?: string,
+    minValue?: number,
+    borderWidth?: number,
+    urlOverridable?: boolean,
+    currency?: string,
+    inputType?: TEXT_FIELD | MULTILINE | PASSWORD | RADIO | CHECKBOX | DROP_DOWN | LISTBOX | SIGNATURE | PDF_SIGNATURE | BUTTON | BLOCK | FILE_CHOOSER | COMB | INLINE_IMAGE | UNSUPPORTED,
+    borderStyle?: SOLID | DASHED | BEVELED | INSET | UNDERLINE,
+    calculated?: boolean,
+    contentType?: DATA | SIGNATURE_BLOCK | SIGNATURE | SIGNER_NAME | SIGNER_FIRST_NAME | SIGNER_LAST_NAME | SIGNER_INITIALS | SIGNER_EMAIL | SIGNER_TITLE | SIGNER_COMPANY | SIGNATURE_DATE | AGREEMENT_NAME | AGREEMENT_MESSAGE | TRANSACTION_ID | SIGNATURE_STAMP | PAYMENT | DIGITAL_SIGNATURE | CALC,
+    validation?: NONE | STRING | NUMBER | DATE | DATE_CUSTOM | TIME | ZIP | PHONE | SOCIAL_SEC | EMAIL | CURRENCY | PERCENT | FORMULA | CUSTOM | XFA_PICTURE,
+    displayLabel?: string,
+    hyperlink?: {
+      linkType?: INTERNAL | EXTERNAL | FROM_TEXT,
+      documentLocation?: any,
+      url?: string
+    },
+    backgroundColor?: string,
+    visible?: boolean,
+    displayFormatType?: DEFAULT | DATE | NUMBER,
+    maxValue?: number,
+    validationErrMsg?: string,
+    displayFormat?: string,
+    visibleOptions?: string[],
+    readOnly?: boolean,
+    fontName?: string,
+    conditionalAction?: {
+      predicates?: any[],
+      anyOrAll?: ALL | ANY,
+      action?: SHOW | HIDE | DISABLE | ENABLE
+    },
+    fontSize?: number,
+    alignment?: LEFT | RIGHT | CENTER,
+    fontColor?: string,
+    maxLength?: number
+  },
+  anchorTextInfo?: {
+    anchorText: string,
+    anchoredFormFieldLocation: {
+      offsetX?: any,
+      offsetY?: any,
+      width: any,
+      height: any
+    },
+    pages?: any[],
+    fileInfoLabel?: string
+  },
+  generatorType: ANCHOR_TEXT,
+  linked?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="externalId full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="deviceInfo full type">
+
+```text
+{
+  deviceDescription: string,
+  applicationDescription: string,
+  deviceTime?: string
+}
+```
+</Accordion>
+
+<Accordion title="pauseInfo full type">
+
+```text
+{
+  reason: AUTH_EXHAUSTED | AGREEMENT_EXPIRED,
+  expiration: any,
+  triggeredBy?: string
+}
+```
+</Accordion>
+
+<Accordion title="redirectOptions full type">
+
+```text
+{
+  delay?: number,
+  action: DECLINED,
+  url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="participantSetsInfo full type">
+
+```text
+{
+  role: SIGNER | APPROVER | ACCEPTOR | CERTIFIED_RECIPIENT | FORM_FILLER | DELEGATE_TO_SIGNER | DELEGATE_TO_APPROVER | DELEGATE_TO_ACCEPTOR | DELEGATE_TO_CERTIFIED_RECIPIENT | DELEGATE_TO_FORM_FILLER | NOTARY_SIGNER | ELECTRONIC_SEALER | WITNESS | HOST | IN_PERSON_SIGNER,
+  signatureInputTypes?: (TYPED | SCRIBBLE | IMAGE)[],
+  disabledNotificationTypes?: (INITIAL | INTERMEDIATE | FINAL | CANCELLATION | REMINDER)[],
+  label?: string,
+  memberInfos?: {
+    phoneDeliveryInfo?: {
+      countryIsoCode?: string,
+      phone?: string,
+      countryCode?: string,
+      notificationMethod?: SMS | WHATSAPP
+    },
+    formDataLastAutoSavedTime?: any,
+    name?: string,
+    deliverableEmail?: boolean,
+    id?: string,
+    isPrivate?: boolean,
+    extendedStatus?: ACTIVE | REPLACED | REMOVED | COMPLETED,
+    email?: string,
+    securityOption?: {
+      password?: string,
+      authenticationMethod: NONE | PASSWORD | PHONE | KBA | WEB_IDENTITY | ADOBE_SIGN | GOV_ID | DIG_ID | EMAIL_OTP | WHATSAPP,
+      notaryAuthentication?: MULTI_FACTOR_AUTHENTICATION | NONE,
+      digAuthInfo?: any,
+      nameInfo?: any,
+      phoneInfo?: any,
+      identityCheckInfo?: any
+    },
+    status?: ACTIVE | REPLACED
+  }[],
+  visiblePages?: string[],
+  providerParticipationInfo?: {
+    participationSetId?: string,
+    label?: string,
+    participationId?: string
+  },
+  electronicSealId?: string,
+  name?: string,
+  id?: string,
+  privateMessage?: string,
+  isDigitalSignatureRequired?: boolean,
+  order: number
+}[]
+```
+</Accordion>
+
+<Accordion title="formFieldLayerTemplates full type">
+
+```text
+{
+  notarize?: boolean,
+  transientDocumentId?: string,
+  document?: {
+    numPages: number,
+    createdDate: any,
+    fileSize?: any,
+    name?: string,
+    id: string,
+    label: string,
+    mimeType?: string
+  },
+  libraryDocumentId?: string,
+  label?: string,
+  urlFileInfo?: {
+    name: string,
+    mimeType: string,
+    url: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="fileInfos full type">
+
+```text
+{
+  notarize?: boolean,
+  transientDocumentId?: string,
+  document?: {
+    numPages: number,
+    createdDate: any,
+    fileSize?: any,
+    name?: string,
+    id: string,
+    label: string,
+    mimeType?: string
+  },
+  libraryDocumentId?: string,
+  label?: string,
+  urlFileInfo?: {
+    name: string,
+    mimeType: string,
+    url: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateFormFields
+
+`agreements.updateFormFields`
+
+Updates form fields of an agreement. Form fields generated by text tags and FormFieldGenerators are not available to be modified until the agreement has been placed in AUTHORING mode in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.updateFormFields({
+	agreementId: 'mock-agreementId',
+	fields: [{
+		name: 'Partnership agreement',
+		locations: [{
+			pageNumber: 0,
+			top: 1,
+			left: 1,
+			width: 1,
+			height: 1,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `formFieldGroups` | `object[]` | No | The list of groups of related form fields. Only supports checkbox groups. |
+| `fields` | `object[]` | Yes | The list of fields to update or replace. |
+
+<AccordionGroup>
+<Accordion title="formFieldGroups full type">
+
+```text
+{
+  validationRule: {
+    minSelection?: number,
+    maxSelection?: number
+  },
+  fieldNames: string[],
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  radioCheckType?: CIRCLE | CHECK | CROSS | DIAMOND | SQUARE | STAR,
+  borderColor?: string,
+  valueExpression?: string,
+  maskingText?: string,
+  defaultValue?: string,
+  masked?: boolean,
+  minLength?: number,
+  origin?: AUTHORED | GENERATED | IMPORTED,
+  tooltip?: string,
+  hiddenOptions?: string[],
+  required?: boolean,
+  validationData?: string,
+  minValue?: number,
+  borderWidth?: number,
+  urlOverridable?: boolean,
+  currency?: string,
+  inputType?: TEXT_FIELD | MULTILINE | PASSWORD | RADIO | CHECKBOX | DROP_DOWN | LISTBOX | SIGNATURE | PDF_SIGNATURE | BUTTON | BLOCK | FILE_CHOOSER | COMB | INLINE_IMAGE | UNSUPPORTED,
+  borderStyle?: SOLID | DASHED | BEVELED | INSET | UNDERLINE,
+  calculated?: boolean,
+  contentType?: DATA | SIGNATURE_BLOCK | SIGNATURE | SIGNER_NAME | SIGNER_FIRST_NAME | SIGNER_LAST_NAME | SIGNER_INITIALS | SIGNER_EMAIL | SIGNER_TITLE | SIGNER_COMPANY | SIGNATURE_DATE | AGREEMENT_NAME | AGREEMENT_MESSAGE | TRANSACTION_ID | SIGNATURE_STAMP | PAYMENT | DIGITAL_SIGNATURE | CALC,
+  validation?: NONE | STRING | NUMBER | DATE | DATE_CUSTOM | TIME | ZIP | PHONE | SOCIAL_SEC | EMAIL | CURRENCY | PERCENT | FORMULA | CUSTOM | XFA_PICTURE,
+  displayLabel?: string,
+  hyperlink?: {
+    linkType?: INTERNAL | EXTERNAL | FROM_TEXT,
+    documentLocation?: {
+      pageNumber: number,
+      top: number,
+      left: number,
+      width: number,
+      height: number
+    },
+    url?: string
+  },
+  backgroundColor?: string,
+  visible?: boolean,
+  displayFormatType?: DEFAULT | DATE | NUMBER,
+  maxValue?: number,
+  validationErrMsg?: string,
+  displayFormat?: string,
+  visibleOptions?: string[],
+  readOnly?: boolean,
+  fontName?: string,
+  conditionalAction?: {
+    predicates?: {
+      fieldName?: string,
+      value?: string,
+      operator?: EQUALS | NOT_EQUALS | LESS_THAN | LESS_THAN_EQUALS | GREATER_THAN | GREATER_THAN_EQUALS | IN | NOT_IN | CONTAINS | NOT_CONTAINS,
+      fieldLocationIndex?: number
+    }[],
+    anyOrAll?: ALL | ANY,
+    action?: SHOW | HIDE | DISABLE | ENABLE
+  },
+  name: string,
+  fontSize?: number,
+  locations: {
+    pageNumber: number,
+    top: number,
+    left: number,
+    width: number,
+    height: number
+  }[],
+  assignee?: string,
+  alignment?: LEFT | RIGHT | CENTER,
+  fontColor?: string,
+  maxLength?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  formFieldGroups?: {
+    validationRule?: {
+      minSelection?: number | null,
+      maxSelection?: number | null
+    } | null,
+    fieldNames?: string[] | null,
+    name?: string | null
+  }[] | null,
+  fields?: {
+    radioCheckType?: string | null,
+    borderColor?: string | null,
+    valueExpression?: string | null,
+    maskingText?: string | null,
+    defaultValue?: string | null,
+    masked?: boolean | null,
+    minLength?: number | null,
+    origin?: string | null,
+    tooltip?: string | null,
+    hiddenOptions?: string[] | null,
+    required?: boolean | null,
+    validationData?: string | null,
+    minValue?: number | null,
+    borderWidth?: number | null,
+    urlOverridable?: boolean | null,
+    currency?: string | null,
+    inputType?: string | null,
+    borderStyle?: string | null,
+    calculated?: boolean | null,
+    contentType?: string | null,
+    validation?: string | null,
+    displayLabel?: string | null,
+    hyperlink?: {
+      linkType?: string | null,
+      documentLocation?: any | null,
+      url?: string | null
+    } | null,
+    backgroundColor?: string | null,
+    visible?: boolean | null,
+    displayFormatType?: string | null,
+    maxValue?: number | null,
+    validationErrMsg?: string | null,
+    displayFormat?: string | null,
+    visibleOptions?: string[] | null,
+    readOnly?: boolean | null,
+    fontName?: string | null,
+    conditionalAction?: {
+      predicates?: any[] | null,
+      anyOrAll?: string | null,
+      action?: string | null
+    } | null,
+    name?: string | null,
+    fontSize?: number | null,
+    locations?: {
+      pageNumber?: number | null,
+      top?: number | null,
+      left?: number | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    assignee?: string | null,
+    alignment?: string | null,
+    fontColor?: string | null,
+    maxLength?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateFormFieldsMergeInfo
+
+`agreements.updateFormFieldsMergeInfo`
+
+Set the merge info for an agreement in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.updateFormFieldsMergeInfo({ agreementId: 'mock-agreementId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `fieldMergeInfos` | `object[]` | No | A mapping of field names to default values |
+
+<AccordionGroup>
+<Accordion title="fieldMergeInfos full type">
+
+```text
+{
+  fieldName: string,
+  defaultValue: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMembersParticipantSets
+
+`agreements.updateMembersParticipantSets`
+
+Updates the participant set of an agreement identified by agreementId in the path in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.updateMembersParticipantSets({
+	agreementId: 'mock-agreementId',
+	participantSetId: 'mock-participantSetId',
+	order: 0,
+	role: 'SIGNER',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `participantSetId` | `string` | Yes | The participant set identifier |
+| `role` | `SIGNER \| SENDER \| APPROVER \| ACCEPTOR \| CERTIFIED_RECIPIENT \| FORM_FILLER \| DELEGATE_TO_SIGNER \| DELEGATE_TO_APPROVER \| DELEGATE_TO_ACCEPTOR \| DELEGATE_TO_CERTIFIED_RECIPIENT \| DELEGATE_TO_FORM_FILLER \| SHARE \| NOTARY_SIGNER \| ELECTRONIC_SEALER \| WITNESS \| IN_PERSON_SIGNER \| HOST` | Yes | Role assumed by all participants in the set (signer, approver etc.). This cannot be changed as part of the PUT call. |
+| `providerParticipationInfo` | `object` | No | — |
+| `electronicSealId` | `string` | No | ID of the sealing credential, which can be obtained through GET /autoseals call. |
+| `signatureInputTypes` | `(TYPED \| SCRIBBLE \| IMAGE)[]` | No | The allowed signature types for participants in the set. |
+| `name` | `string` | No | Name of ParticipantSet (it can be empty, but needs not to be unique in a single agreement). Maximum no of characters in participant set name is restricted to 255. This cannot be changed as part of the PUT call. |
+| `id` | `string` | No | The unique identifier of the participant set. This cannot be changed as part of the PUT call. |
+| `privateMessage` | `string` | No | Participant set's private message - all participants in the set will receive the same message. This cannot be changed as part of the PUT call. |
+| `memberInfos` | `object[]` | No | Array of ParticipantInfo objects, containing participant-specific data (e.g. email). All participants in the array belong to the same set. Required, unless ParticipantSet has the ELECTRONIC_SEALER role. Email and/or phone delivery info field is expected. |
+| `isDigitalSignatureRequired` | `boolean` | No | Require recipient to sign agreement with digital signature |
+| `order` | `number` | Yes | Index indicating sequential signing group (specified for hybrid routing). This cannot be changed as part of the PUT call. |
+| `status` | `CANCELLED \| COMPLETED \| EXPIRED \| NOT_YET_VISIBLE \| WAITING_FOR_NOTARIZATION \| WAITING_FOR_OTHERS \| WAITING_FOR_MY_APPROVAL \| WAITING_FOR_AUTHORING \| WAITING_FOR_MY_ACKNOWLEDGEMENT \| WAITING_FOR_MY_ACCEPTANCE \| WAITING_FOR_MY_FORM_FILLING \| WAITING_FOR_MY_DELEGATION \| WAITING_FOR_MY_SIGNATURE \| WAITING_FOR_MY_VERIFICATION \| WAITING_FOR_MY_ATTESTATION \| WAITING_FOR_MY_HOSTING \| WAITING_FOR_PREFILL \| REMOVED \| WAITING_FOR_REVISION \| PAUSED` | No | The agreement status with respect to the participant set. This cannot be changed as part of the PUT call. |
+
+<AccordionGroup>
+<Accordion title="providerParticipationInfo full type">
+
+```text
+{
+  participationSetId?: string,
+  label?: string,
+  participationId?: string
+}
+```
+</Accordion>
+
+<Accordion title="memberInfos full type">
+
+```text
+{
+  hidden?: boolean,
+  isPrivate?: boolean,
+  extendedStatus?: ACTIVE | REPLACED | REMOVED | COMPLETED,
+  userId?: string,
+  securityOption: {
+    password?: string,
+    authenticationMethod: NONE | PASSWORD | PHONE | KBA | WEB_IDENTITY | ADOBE_SIGN | GOV_ID | DIG_ID | EMAIL_OTP | WHATSAPP,
+    notaryAuthentication?: MULTI_FACTOR_AUTHENTICATION | NONE,
+    digAuthInfo?: {
+      loginHint?: string,
+      providerId: string,
+      providerDesc?: string,
+      providerName?: string
+    },
+    nameInfo?: {
+      firstName?: string,
+      lastName?: string
+    },
+    phoneInfo?: {
+      countryIsoCode?: string,
+      phone?: string,
+      countryCode?: string
+    },
+    identityCheckInfo?: {
+      emailMatch?: any,
+      nameMatch?: any
+    }
+  },
+  phoneDeliveryInfo?: {
+    countryIsoCode?: string,
+    phone?: string,
+    countryCode?: string,
+    notificationMethod?: SMS | WHATSAPP
+  },
+  createdDate?: any,
+  formDataLastAutoSavedTime?: any,
+  name?: string,
+  self?: boolean,
+  company?: string,
+  deliverableEmail?: boolean,
+  id?: string,
+  privateMessage?: string,
+  email: string,
+  status?: ACTIVE | REPLACED
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMembersParticipantSetsParticipantsReject
+
+`agreements.updateMembersParticipantSetsParticipantsReject`
+
+Rejects the agreement for a participant in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.updateMembersParticipantSetsParticipantsReject({
+	agreementId: 'mock-agreementId',
+	participantSetId: 'mock-participantSetId',
+	participantId: 'mock-participantId',
+	comment: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `participantSetId` | `string` | Yes | The participant set identifier |
+| `participantId` | `string` | Yes | The participant identifier |
+| `comment` | `string` | Yes | Comment describing the reason to reject this agreement. |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMembersParticipantSetsParticipantsSecurityOptions
+
+`agreements.updateMembersParticipantSetsParticipantsSecurityOptions`
+
+Updates the security options for a particular participant in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.updateMembersParticipantSetsParticipantsSecurityOptions({
+	agreementId: 'mock-agreementId',
+	participantSetId: 'mock-participantSetId',
+	participantId: 'mock-participantId',
+	authenticationMethod: 'NONE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `participantSetId` | `string` | Yes | The participant set identifier |
+| `participantId` | `string` | Yes | The participant identifier |
+| `password` | `string` | No | The password required for the participant to view and sign the document. Note that Acrobat Sign will never show this password to anyone, so you will need to separately communicate it to any relevant parties. The password will not be returned in GET call. When replacing a participant that has PASSWORD authentication specified, you must supply a password for the new participant. |
+| `authenticationMethod` | `NONE \| PASSWORD \| PHONE \| KBA \| WEB_IDENTITY \| ADOBE_SIGN \| GOV_ID \| DIG_ID \| EMAIL_OTP \| WHATSAPP` | Yes | The authentication method for the participants to have access to view and sign the document. When replacing a participant that has PASSWORD or PHONE authentication specified, you must supply a password or phone number for the new participant, and you cannot change the authentication method |
+| `notaryAuthentication` | `MULTI_FACTOR_AUTHENTICATION \| NONE` | No | The authentication method of the notary participant to the notary |
+| `digAuthInfo` | `object` | No | — |
+| `nameInfo` | `object` | No | — |
+| `phoneInfo` | `object` | No | — |
+| `identityCheckInfo` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="digAuthInfo full type">
+
+```text
+{
+  loginHint?: string,
+  providerId: string,
+  providerDesc?: string,
+  providerName?: string
+}
+```
+</Accordion>
+
+<Accordion title="nameInfo full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string
+}
+```
+</Accordion>
+
+<Accordion title="phoneInfo full type">
+
+```text
+{
+  countryIsoCode?: string,
+  phone?: string,
+  countryCode?: string
+}
+```
+</Accordion>
+
+<Accordion title="identityCheckInfo full type">
+
+```text
+{
+  emailMatch?: {
+    allowCustomAlternateEmail?: boolean,
+    allowRegisteredAlternateEmail?: boolean,
+    alternateEmails?: string[],
+    requireEmailMatching?: boolean
+  },
+  nameMatch?: {
+    nameMatchCriteria?: DISABLED | EXACT | PARTIAL_MINIMAL | PARTIAL_MAXIMAL
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateNote
+
+`agreements.updateNote`
+
+Updates the latest note associated with an agreement in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.updateNote({ agreementId: 'mock-agreementId', note: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `note` | `string` | Yes | Content of Note field |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateReminder
+
+`agreements.updateReminder`
+
+You can only update an ACTIVE reminder, and can only update the status to 'CANCELED', update reminderParticipantIds, or update note. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.updateReminder({
+	agreementId: 'mock-agreementId',
+	reminderId: 'mock-reminderId',
+	recipientParticipantIds: ['example'],
+	status: 'ACTIVE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `reminderId` | `string` | Yes | The reminder identifier |
+| `note` | `string` | No | An optional message sent to the recipients, describing why their participation is required |
+| `lastSentDate` | `string` | No | The date when the reminder was last sent. Only provided in GET. Cannot be provided in POST request. If provided in POST, it will be ignored. Cannot be updated in a PUT. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `nextSentDate` | `string` | No | The date when the reminder is scheduled to be sent next. When provided in POST request, frequency needs to be ONCE (or not specified), startReminderCounterFrom needs to be REMINDER_CREATION (or not specified) and firstReminderDelay needs to be 0 (or not specified). Cannot be updated in a PUT. Format would be yyyy-MM-dd'T'HH:mm:ssZ. For example, e.g 2016-02-25T18:46:19Z represents UTC time |
+| `firstReminderDelay` | `number` | No | Integer which specifies the delay in hours before sending the first reminder. This is an optional field. The minimum value allowed is 1 hour and the maximum value can’t be more than the difference of agreement creation and expiry time of the agreement in hours. If this is not specified but the reminder frequency is specified, then the first reminder will be sent based on frequency. i.e. if the reminder is created with frequency specified as daily, the firstReminderDelay will be 24 hours. Cannot be updated in a PUT |
+| `recipientParticipantIds` | `string[]` | Yes | A list of one or more participant IDs that the reminder should be sent to. These must be recipients of the agreement and not sharees or cc's. |
+| `startReminderCounterFrom` | `AGREEMENT_AVAILABILITY \| REMINDER_CREATION` | No | Reminder can be sent based on when the agreement becomes available or when the reminder is created AGREEMENT_AVAILABILITY: If the agreement is not available to the participant at the time of reminder creation, the reminder will be sent for the first time, only when the agreement becomes available to the participant taking the firstReminderDelay into account. Subsequent reminders will be sent based on the frequency specified. If the agreement is already available to the participant at the time of reminder creation, the first reminder will be sent after the delay specified by firstReminderDelay from the reminder creation time. REMINDER_CREATION: The first reminder will be sent after the delay specified by firstReminderDelay from the reminder creation time only if the agreement is available at that time. Subsequent reminders will be triggered based on the frequency specified and will be sent only if the agreement is available at that time. For agreements in authoring state, creating reminder with startReminderCounterFrom as REMINDER_CREATION is not allowed. Note : If firstReminderDelay, frequency and startReminderCounterFrom fields are not specified in POST, reminder will be sent right now if the agreement is available. If agreement is not available, an error will be thrown. Cannot be updated in a PUT |
+| `frequency` | `DAILY_UNTIL_SIGNED \| WEEKDAILY_UNTIL_SIGNED \| EVERY_OTHER_DAY_UNTIL_SIGNED \| EVERY_THIRD_DAY_UNTIL_SIGNED \| EVERY_FIFTH_DAY_UNTIL_SIGNED \| WEEKLY_UNTIL_SIGNED \| ONCE` | No | The frequency at which reminder will be sent until the agreement is completed. If frequency is not provided, the reminder will be sent once (if the agreement is available at the specified time) with the delay based on the firstReminderDelay field and will never repeat again. If the agreement is not available at that time, reminder will not be sent. Cannot be updated in a PUT |
+| `status` | `ACTIVE \| CANCELED \| COMPLETE` | Yes | Current status of the reminder. The only valid update in a PUT is from ACTIVE to CANCELED. Must be provided as ACTIVE in a POST. |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateState
+
+`agreements.updateState`
+
+This endpoint can be used by originator/sender of an agreement to transition between the states of agreement. An allowed transition would follow the following sequence: DRAFT -&gt; AUTHORING -&gt; IN_PROCESS -&gt; CANCELLED. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.updateState({ agreementId: 'mock-agreementId', state: 'AUTHORING' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `ifMatch` | `string` | No | The server will only update the resource if it matches the listed ETag otherwise error RESOURCE_MODIFIED(412) is returned. |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `agreementCancellationInfo` | `object` | No | — |
+| `agreementRestartInfo` | `object` | No | — |
+| `state` | `AUTHORING \| CANCELLED \| IN_PROCESS \| RESTART \| IN_REVISION \| PAUSED` | Yes | The state in which the agreement should land |
+
+<AccordionGroup>
+<Accordion title="agreementCancellationInfo full type">
+
+```text
+{
+  comment?: string,
+  notifyOthers?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="agreementRestartInfo full type">
+
+```text
+{
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateVaulted
+
+`agreements.updateVaulted`
+
+Complete the vaulting process and update the agreement as vaulted in Acrobat Sign. OAuth scope options include agreement_vault.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.updateVaulted({ agreementId: 'mock-agreementId', vaultEventId: 'mock-vaultEventId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `vaultEventComment` | `string` | No | The description provided by the vault provider for the vault event |
+| `vaultEventId` | `string` | Yes | The identifier assigned by the vault provider for the vault event |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateVisibility
+
+`agreements.updateVisibility`
+
+Updates the visibility of an agreement in Acrobat Sign. OAuth scope options include agreement_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobesign.api.agreements.updateVisibility({ agreementId: 'mock-agreementId', visibility: 'SHOW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiUser` | `string` | No | The userId or email of API caller using the account or group token in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. If it is not specified, then the caller is inferred from the token. |
+| `onBehalfOfUser` | `string` | No | The userId or email in the format userid:&#123;userId&#125; OR email:&#123;email&#125;. of the user that has shared his/her account |
+| `agreementId` | `string` | Yes | The agreement identifier, as returned by the agreement creation API or retrieved from the API to fetch agreements. |
+| `visibility` | `SHOW \| HIDE` | Yes | Specifies the visibility. The possible values are HIDE or SHOW |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

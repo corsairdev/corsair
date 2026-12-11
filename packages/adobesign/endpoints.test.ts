@@ -1,0 +1,294 @@
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { validateAdobeSignOrigin } from './client';
+import { adobesignEndpointsNested } from './endpoints/catalog';
+import type { AdobeSignOpenApiSchema } from './endpoints/manifest';
+import {
+	adobesignDefinitions,
+	adobesignOperations,
+} from './endpoints/manifest';
+import type { AdobeSignContext } from './index';
+import { adobesign } from './index';
+
+const token = 'mock-adobesign-integration-key';
+const region = 'https://api.eu1.adobesign.com';
+const api = createCorsair({
+	plugins: [adobesign({ key: token, apiOrigin: region })],
+}).adobesign.api;
+const pdf = Buffer.from('%PDF-1.4\n%%EOF\n');
+const page = { page: {}, userAgreementList: [] };
+const upload = {
+	base64: pdf.toString('base64'),
+	filename: 'draft.pdf',
+	contentType: 'application/pdf',
+};
+
+function json(body: unknown, status = 200) {
+	return new Response(JSON.stringify(body), {
+		status,
+		headers: { 'content-type': 'application/json' },
+	});
+}
+
+it('discovers the API shard and sends the page cursor, user and bearer headers there', async () => {
+	const discoveredApi = createCorsair({ plugins: [adobesign({ key: token })] })
+		.adobesign.api;
+	const outgoing = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			json({
+				apiAccessPoint: region + '/',
+				webAccessPoint: 'https://secure.eu1.adobesign.com/',
+			}),
+		)
+		.mockResolvedValueOnce(json(page));
+	await expect(
+		discoveredApi.agreements.list({
+			cursor: 'next+page=',
+			pageSize: 10,
+			apiUser: 'email:reviewer@example.com',
+		}),
+	).resolves.toEqual(page);
+
+	const [location, request] = outgoing.mock.calls[0] ?? [];
+	expect(location).toBe('https://api.adobesign.com/api/rest/v6/baseUris');
+	expect(new Headers(request?.headers).get('Authorization')).toBe(
+		`Bearer ${token}`,
+	);
+	const [target, init] = outgoing.mock.calls[1] ?? [];
+	const url = new URL(String(target));
+	expect(url.origin + url.pathname).toBe(region + '/api/rest/v6/agreements');
+	expect(Object.fromEntries(url.searchParams)).toEqual({
+		cursor: 'next+page=',
+		pageSize: '10',
+	});
+	expect(new Headers(init?.headers).get('X-API-USER')).toBe(
+		'email:reviewer@example.com',
+	);
+	expect(new Headers(init?.headers).get('Authorization')).toBe(
+		`Bearer ${token}`,
+	);
+});
+
+it.each([
+	'http://api.adobesign.com',
+	'https://api.adobesign.com.invalid',
+	'https://api.adobesign.com@other.example',
+	'https://api.adobesign.com/path',
+])(
+	'rejects an untrusted origin %s before sending the token there',
+	async (origin) => {
+		expect(() => validateAdobeSignOrigin(origin)).toThrow(
+			/Acrobat Sign HTTPS origin|AdobeSign HTTPS origin/,
+		);
+		const discovered = createCorsair({ plugins: [adobesign({ key: token })] })
+			.adobesign.api;
+		const outgoing = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(json({ apiAccessPoint: origin }));
+		await expect(discovered.agreements.list({})).rejects.toThrow(
+			/HTTPS origin/,
+		);
+		expect(outgoing).toHaveBeenCalledTimes(1);
+	},
+);
+
+it('uploads Acrobat Sign’s case-sensitive multipart parts with the original file bytes', async () => {
+	const outgoing = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(json({ transientDocumentId: 'mock-document' }));
+	await expect(
+		api.transientDocuments.upload({
+			file: upload,
+			fileName: 'draft.pdf',
+			mimeType: 'application/pdf',
+		}),
+	).resolves.toEqual({ transientDocumentId: 'mock-document' });
+	const [url, init] = outgoing.mock.calls[0] ?? [];
+	expect(url).toBe(region + '/api/rest/v6/transientDocuments');
+	expect(init?.method).toBe('POST');
+	expect(new Headers(init?.headers).has('Content-Type')).toBe(false);
+	const form = init?.body as FormData;
+	expect(form.get('File-Name')).toBe('draft.pdf');
+	expect(form.get('Mime-Type')).toBe('application/pdf');
+	expect(Buffer.from(await (form.get('File') as File).arrayBuffer())).toEqual(
+		pdf,
+	);
+});
+
+it('returns PDF bytes directly and handles a conditional 304 for the same document', async () => {
+	const outgoing = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(new Uint8Array(pdf), {
+				headers: { 'content-type': 'application/pdf' },
+			}),
+		)
+		.mockResolvedValueOnce(new Response(null, { status: 304 }));
+	const args = { agreementId: 'mock-agreement', ifNoneMatch: '"revision-1"' };
+	await expect(
+		api.agreements.downloadCombinedDocument(args),
+	).resolves.toMatchObject({
+		contentType: 'application/pdf',
+		contentBase64: pdf.toString('base64'),
+		byteLength: pdf.length,
+	});
+	await expect(api.agreements.downloadCombinedDocument(args)).resolves.toEqual({
+		notModified: true,
+		status: 304,
+	});
+	expect(
+		new Headers(outgoing.mock.calls[1]?.[1]?.headers).get('If-None-Match'),
+	).toBe('"revision-1"');
+});
+
+it('returns the preparation status and retry interval for a scheduled report', async () => {
+	const outgoing = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response('{}', {
+			status: 202,
+			headers: { 'Content-Type': 'application/json', 'Retry-After': '23' },
+		}),
+	);
+	await expect(
+		api.reports.downloadLatest({ scheduleId: 'mock-schedule' }),
+	).resolves.toEqual({
+		pending: true,
+		status: 202,
+		retryAfterMs: 23_000,
+	});
+	expect(outgoing).toHaveBeenCalledTimes(1);
+});
+
+it.each(['', '  ', '?'])(
+	'keeps Adobe’s reason when search is %j',
+	async (query) => {
+		const outgoing = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				json({ reason: 'The search criteria are invalid.' }, 400),
+			);
+		const args = { query, scope: ['AGREEMENT_ASSETS'] };
+		const error = await api.search
+			.resources(args)
+			.catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).message).toContain(
+			'The search criteria are invalid.',
+		);
+		expect(JSON.parse(String(outgoing.mock.calls[0]?.[1]?.body))).toEqual(args);
+	},
+);
+
+const docs = require('./plugin-docs.yaml') as {
+	apiExamples: Record<string, { args: Record<string, unknown> }>;
+};
+const ctx = {
+	key: token,
+	options: { apiOrigin: region },
+	endpoints: {},
+} as AdobeSignContext;
+type Endpoint = (
+	ctx: AdobeSignContext,
+	args: Record<string, unknown>,
+) => Promise<unknown>;
+
+function find(id: string): Endpoint {
+	let node: unknown = adobesignEndpointsNested;
+	for (const part of id.split('.'))
+		node = (node as Record<string, unknown>)[part];
+	if (typeof node !== 'function') throw new Error(`Missing operation ${id}`);
+	return node as Endpoint;
+}
+
+function fixture(schema: AdobeSignOpenApiSchema = {}): unknown {
+	if (typeof schema.$ref === 'string')
+		return fixture(adobesignDefinitions[schema.$ref]);
+	if (Array.isArray(schema.enum)) return schema.enum[0];
+	switch (schema.type) {
+		case 'array':
+			return [];
+		case 'boolean':
+			return false;
+		case 'number':
+		case 'integer':
+			return 1;
+		case 'string':
+			if (schema.format === 'date') return '2026-09-20';
+			if (schema.format === 'date-time') return '2026-09-20T12:00:00Z';
+			if (schema.format === 'uri') return 'https://example.com';
+			if (schema.format === 'email') return 'reviewer@example.com';
+			return 'mock-value';
+		default: {
+			const props = schema.properties as
+				| Record<string, AdobeSignOpenApiSchema>
+				| undefined;
+			return Object.fromEntries(
+				((schema.required as string[] | undefined) ?? []).map((key) => [
+					key,
+					fixture(props?.[key]),
+				]),
+			);
+		}
+	}
+}
+
+it.each(
+	adobesignOperations.map((operation) => [operation.id, operation] as const),
+)('uses the documented authenticated route for %s', async (id, definition) => {
+	const outgoing = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		definition.response === 'file'
+			? new Response(new Uint8Array(pdf), {
+					headers: { 'content-type': 'application/octet-stream' },
+				})
+			: definition.response === 'empty'
+				? new Response(null, { status: 204 })
+				: json(fixture(definition.output)),
+	);
+	const args = docs.apiExamples[id]?.args ?? {};
+	await find(id)(ctx, args);
+	const [target, request] = outgoing.mock.calls[0] ?? [];
+	const url = new URL(String(target));
+	const path = definition.path.replace(/\{(\w+)\}/g, (_, name: string) =>
+		encodeURIComponent(String(args[name])),
+	);
+	expect(url.origin + url.pathname).toBe(region + path);
+	expect(request?.method).toBe(definition.method);
+	expect(new Headers(request?.headers).get('authorization')).toBe(
+		`Bearer ${token}`,
+	);
+	expect(request?.redirect).toBe('manual');
+});
+
+it('reports empty successful read and write responses with their actual status', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 200 }))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await expect(api.agreements.list({})).resolves.toEqual({
+		success: true,
+		status: 200,
+	});
+	await expect(
+		api.transientDocuments.upload({ file: upload }),
+	).resolves.toEqual({ success: true, status: 204 });
+});
+
+it('reports an unexpected successful write after removing credentials from its body', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		json(
+			{
+				accessCode: 'mock-signing-code',
+				transientDocumentId: true,
+				queued: true,
+			},
+			201,
+		),
+	);
+	await expect(
+		api.transientDocuments.upload({ file: upload }),
+	).resolves.toEqual({
+		success: true,
+		status: 201,
+		body: { transientDocumentId: true, queued: true },
+	});
+});
