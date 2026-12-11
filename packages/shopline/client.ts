@@ -181,7 +181,9 @@ export async function makeShoplineRequest(
 				}
 			}
 		} catch {
-			// The status still tells us whether Shopline accepted the request.
+			// The status still tells us whether SHOPLINE accepted a write.
+			if (response.ok && options.method === 'GET')
+				throw new Error('Could not read the SHOPLINE API response');
 		}
 		if (response.ok)
 			return {

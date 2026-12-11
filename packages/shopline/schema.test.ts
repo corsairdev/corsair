@@ -153,7 +153,6 @@ describe('risk levels (R8)', () => {
 		const readPosts: string[] = [
 			'customerAddresses.batchQueryCustomerAddress20',
 			'customers.checkCustomerInformationViaEmail',
-			'editOrderCombinationInterface.addProductDiscount',
 			'inventoryLocation.getOneOrMoreInventoryLocations',
 			'localizations.queryStoreTranslationDataInBulk',
 			'orders.estimateRefund',

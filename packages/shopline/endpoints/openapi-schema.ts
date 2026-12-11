@@ -1,4 +1,4 @@
-import { FileInputSchema, FileOutputSchema } from 'corsair/http';
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type {
 	ShoplineOpenApiSchema,

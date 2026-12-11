@@ -2548,7 +2548,7 @@ export const shoplineEndpointMeta = {
 			'add-items-in-order. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_orders`.',
 	},
 	'editOrderCombinationInterface.addProductDiscount': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'add-product-discount. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_orders`.',
 	},

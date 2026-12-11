@@ -8,6 +8,9 @@ import { protectShoplineWebhookOutput } from '../privacy';
 const payload = z.looseObject({
 	id: z.union([z.string(), z.number()]).nullish(),
 });
+const customerPayload = payload.extend({
+	verified_email: z.boolean().nullish(),
+});
 type ShoplineEvent = z.infer<typeof payload>;
 
 function header(
@@ -53,6 +56,7 @@ function verify(
 }
 
 function register(topic: string, description: string) {
+	const topicPayload = topic === 'customers/update' ? customerPayload : payload;
 	const handler: CorsairWebhook<ShoplineContext, ShoplineEvent, ShoplineEvent> =
 		{
 			match: ({ headers }) => topicOf(headers) === topic,
@@ -87,7 +91,7 @@ function register(topic: string, description: string) {
 						};
 					}
 				}
-				const parsed = payload.safeParse(
+				const parsed = topicPayload.safeParse(
 					protectShoplineWebhookOutput(
 						request.payload,
 						topic.startsWith('gift_card/'),
@@ -102,7 +106,10 @@ function register(topic: string, description: string) {
 				return { success: true, data: parsed.data };
 			},
 		};
-	return { handler, schema: { description, payload, response: payload } };
+	return {
+		handler,
+		schema: { description, payload: topicPayload, response: topicPayload },
+	};
 }
 
 const topics = new Set([

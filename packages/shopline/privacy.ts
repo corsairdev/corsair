@@ -39,7 +39,7 @@ export function protectShoplineOutput(
 // Webhook receivers need resource identifiers and state. Keep identifying
 // contact fields out of the results forwarded to downstream hooks.
 const webhookPersonalField =
-	/^(?:name|firstname|lastname|fullname|displayname|contactname|contactemail|contactphone|customername|customeremail|customerphone|recipientname|recipientemail|recipientphone|email|emailaddress|phone|phonenumber|mobile|mobilenumber|address|addresses|billingaddress|shippingaddress|street|streetaddress|addressline[12]|postalcode|zipcode|taxidnumber|nationalidnumber|recipient|billingcontact|shippingcontact|latitude|longitude|browserip|ipaddress)$/i;
+	/^(?:name|firstname|lastname|fullname|displayname|nickname|birthday|birthdate|dateofbirth|contactname|contactemail|contactphone|customername|customeremail|customerphone|recipientname|recipientemail|recipientphone|email|emailaddress|phone|phonenumber|mobile|mobilenumber|address|addresses|defaultaddress|billingaddress|shippingaddress|street|streetaddress|addressline[12]|address[12]|zip|postalcode|zipcode|taxidnumber|nationalidnumber|recipient|billingcontact|shippingcontact|latitude|longitude|browserip|ipaddress)$/i;
 
 export function protectShoplineWebhookOutput(
 	value: unknown,

@@ -181,3 +181,60 @@ it('authenticates the raw product event and rejects a mismatched store', async (
 		),
 	).resolves.toMatchObject({ response: { success: false, statusCode: 403 } });
 });
+
+it('does not retry an order-line discount after a server error', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(reply({ message: 'Temporary failure' }, 503));
+	const c = connector();
+	await expect(
+		c.api.editOrderCombinationInterface.addProductDiscount({
+			request: { id: itemId, line_item_id: 'example-line', discount: {} },
+		}),
+	).rejects.toMatchObject({ status: 503 });
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('masks personal data in customer events and validates the email flag', async () => {
+	const secret = 'mock private-app signing secret';
+	const after = jest.fn();
+	const c = createCorsair({
+		plugins: [
+			shopline({
+				shopHandle: handle,
+				webhookSecret: secret,
+				webhookHooks: { customers: { update: { after } } },
+			}),
+		],
+	});
+	const deliver = (verified_email: unknown) => {
+		const raw = JSON.stringify({
+			id: itemId,
+			verified_email,
+			birthday: '2000-01-01',
+			nick_name: 'Example nickname',
+			default_address: { address1: '123 Example St', zip: '00000' },
+		});
+		return processWebhook(
+			c,
+			{
+				'X-Shopline-Shop-Domain': handle + '.myshopline.com',
+				'X-Shopline-Topic': 'customers/update',
+				'X-Shopline-Hmac-Sha256': createHmac('sha256', secret)
+					.update(raw)
+					.digest('hex'),
+			},
+			raw,
+		);
+	};
+	await expect(deliver(false)).resolves.toMatchObject({
+		response: { success: true },
+	});
+	expect(after.mock.calls[0]?.[1]).toEqual({
+		success: true,
+		data: { id: itemId, verified_email: false },
+	});
+	await expect(deliver('false')).resolves.toMatchObject({
+		response: { success: false, statusCode: 400 },
+	});
+});
