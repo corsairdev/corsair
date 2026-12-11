@@ -309,7 +309,9 @@ it('uses the inline token for an empty default account and prefers stored OAuth'
 	try {
 		await createIntegrationAndAccount(db.db, 'podium', 'default');
 		const corsair = createCorsair({
-			plugins: [podium({ key: 'mock-inline' })],
+			plugins: [
+				podium({ key: 'mock-inline', baseUrl: 'https://override.example.com' }),
+			],
 			database: db.db,
 			kek: Buffer.alloc(32, 51).toString('base64'),
 		});
@@ -335,6 +337,11 @@ it('uses the inline token for an empty default account and prefers stored OAuth'
 				new Headers(init?.headers).get('authorization'),
 			),
 		).toEqual(['Bearer mock-inline', 'Bearer mock-stored']);
+		expect(
+			mock.mock.calls
+				.map(([url]) => new URL(String(url)))
+				.map((url) => url.origin),
+		).toEqual(['https://override.example.com', 'https://override.example.com']);
 	} finally {
 		db.cleanup();
 	}
@@ -367,6 +374,8 @@ it('uses the inline webhook secret for a stored default scope until a secret is 
 		await expect(deliver('mock-inline')).resolves.toMatchObject({
 			response: { success: false, statusCode: 401 },
 		});
+		await keys.set_webhook_scope_uid(null);
+		expect(await keys.get_webhook_scope_uid()).toBeNull();
 		await expect(deliver('mock-stored')).resolves.toMatchObject({
 			response: { success: true },
 		});
