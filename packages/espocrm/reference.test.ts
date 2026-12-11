@@ -226,14 +226,19 @@ it('uses the inline key for an empty default account and prefers its stored key'
 	try {
 		await createIntegrationAndAccount(db.db, 'espocrm', 'default');
 		const corsair = createCorsair({
-			plugins: [espocrm({ key: 'mock-inline' })],
+			plugins: [
+				espocrm({
+					key: 'mock-inline',
+					baseUrl: 'https://override.example.com',
+				}),
+			],
 			database: db.db,
 			kek: Buffer.alloc(32, 51).toString('base64'),
 		});
 		await corsair.keys.espocrm.issue_new_dek();
 		const account = corsair.espocrm;
 		await account.keys.issue_new_dek();
-		await account.keys.set_base_url('https://saved.example.com');
+		expect(await account.keys.get_base_url()).toBeNull();
 		expect(await account.keys.get_api_key()).toBeNull();
 		const mock = jest
 			.spyOn(globalThis, 'fetch')
@@ -241,14 +246,22 @@ it('uses the inline key for an empty default account and prefers its stored key'
 		await account.api.accounts.list({});
 		await account.keys.set_api_key('mock-stored');
 		await account.api.accounts.list({});
+		await account.keys.set_base_url('https://saved.example.com');
+		await account.api.accounts.list({});
 		expect(
 			mock.mock.calls.map(([, init]) =>
 				new Headers(init?.headers).get('x-api-key'),
 			),
-		).toEqual(['mock-inline', 'mock-stored']);
-		expect(mock.mock.calls.map(([url]) => new URL(String(url)).origin)).toEqual(
-			['https://saved.example.com', 'https://saved.example.com'],
-		);
+		).toEqual(['mock-inline', 'mock-stored', 'mock-stored']);
+		expect(
+			mock.mock.calls
+				.map(([url]) => new URL(String(url)))
+				.map((url) => url.origin),
+		).toEqual([
+			'https://override.example.com',
+			'https://override.example.com',
+			'https://saved.example.com',
+		]);
 	} finally {
 		db.cleanup();
 	}

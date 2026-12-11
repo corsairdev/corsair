@@ -170,18 +170,14 @@ export function espocrm<const T extends EspoCrmPluginOptions>(
 				tryGetStoredKey(() => ctx.keys?.get_api_key()),
 				tryGetStoredKey(() => ctx.keys?.get_hmac_secret()),
 			]);
-			if (storedKey && storedBase) {
-				return JSON.stringify({
-					token: storedKey,
-					baseUrl: storedBase,
-					secret,
-				});
-			}
-			const inlineBase = options.baseUrl || storedBase;
-			if (!storedKey && isDefault && options.key && inlineBase) {
-				return JSON.stringify({ token: options.key, baseUrl: inlineBase });
-			}
-			throw new AuthMissingError('espocrm', 'api_key');
+			const baseUrl = storedBase ?? (isDefault ? options.baseUrl : undefined);
+			const token = storedKey || (isDefault ? options.key : undefined);
+			if (!token || !baseUrl) throw new AuthMissingError('espocrm', 'api_key');
+			return JSON.stringify({
+				token,
+				baseUrl,
+				secret: storedKey ? secret : undefined,
+			});
 		},
 	} satisfies InternalEspoCrmPlugin;
 }
