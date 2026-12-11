@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import type { FaqItem } from '@/components/gateway/gateway-ui';
 import { JsonLd, pageJsonLd } from '@/components/gateway/gateway-ui';
+import { AppLogo } from '@/components/site/catalog/app-logo';
 import { ClaimForm } from '@/components/site/claim-form';
 import { HomeHow } from '@/components/site/home-how';
 import { PosterBlocks } from '@/components/site/patterns';
@@ -29,20 +30,29 @@ const URL_EXAMPLE = 'https://yourname.lug.dev/work';
 
 const TASKS = [
 	{
-		ask: 'Summarise this week’s customer emails and post the list in #support.',
-		apps: 'Gmail, Slack',
+		ask: 'Post this week’s customer emails in #support.',
+		apps: [
+			{ id: 'gmail', name: 'Gmail' },
+			{ id: 'slack', name: 'Slack' },
+		],
 	},
 	{
-		ask: 'Turn this Slack thread into a Linear issue and reply with the link.',
-		apps: 'Slack, Linear',
+		ask: 'Turn this Slack thread into a Linear issue.',
+		apps: [
+			{ id: 'slack', name: 'Slack' },
+			{ id: 'linear', name: 'Linear' },
+		],
 	},
 	{
-		ask: 'List the pull requests merged this week and add them to the release notes page.',
-		apps: 'GitHub, Notion',
+		ask: 'Add this week’s merged pull requests to the release notes.',
+		apps: [
+			{ id: 'github', name: 'GitHub' },
+			{ id: 'notion', name: 'Notion' },
+		],
 	},
 	{
-		ask: 'Find a free hour with Sam on Thursday and send the invite.',
-		apps: 'Google Calendar',
+		ask: 'Find an hour with Sam on Thursday and send the invite.',
+		apps: [{ id: 'googlecalendar', name: 'Google Calendar' }],
 	},
 ] as const;
 
@@ -146,9 +156,6 @@ export default function McpGatewayPage() {
 									choose what each agent may do.
 								</p>
 								<ClaimForm />
-								<a className="mg-jump" href="#setup">
-									Set up your client ↓
-								</a>
 							</div>
 							<PosterBlocks />
 						</div>
@@ -169,9 +176,19 @@ export default function McpGatewayPage() {
 						</div>
 						<ul className="mg-tasks">
 							{TASKS.map((t) => (
-								<li key={t.apps}>
+								<li key={t.ask}>
 									<p>{t.ask}</p>
-									<span className="mg-apps">{t.apps}</span>
+									<span className="mg-apps">
+										<span className="sr-only">
+											{t.apps.map((a) => a.name).join(', ')}
+										</span>
+										{t.apps.map((a, i) => (
+											<span key={a.id} aria-hidden="true">
+												{i > 0 ? <em>→</em> : null}
+												<AppLogo id={a.id} name={a.name} size={28} />
+											</span>
+										))}
+									</span>
 								</li>
 							))}
 						</ul>

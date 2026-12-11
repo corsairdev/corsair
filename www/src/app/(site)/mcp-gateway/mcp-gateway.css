@@ -10,10 +10,6 @@
 	font-size: 19px;
 	color: var(--muted-foreground);
 }
-.mg-jump {
-	justify-self: start;
-	font-size: 14px;
-}
 .mg-tasks,
 .mg-setup {
 	list-style: none;
@@ -38,10 +34,19 @@
 	line-height: 1.45;
 }
 .mg-apps {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.mg-apps > span {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+.mg-apps em {
+	font-style: normal;
 	font-family: var(--font-code);
-	font-size: 12.5px;
 	color: var(--muted-foreground);
-	text-align: right;
 }
 .mg-tasks li {
 	transition: background 120ms var(--ease-jetway);
@@ -159,14 +164,33 @@
 	.mg-setup li {
 		grid-template-columns: minmax(0, 1fr);
 	}
-	.mg-apps {
-		text-align: left;
-	}
 	.mg-modes {
 		font-size: 13px;
 	}
 	.mg-modes .badge {
 		padding: 0 6px;
 		font-size: 11px;
+	}
+}
+
+/* rows arrive as they scroll in: decelerating, short; nothing runs under reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) {
+		.mg-tasks li,
+		.mg-setup li {
+			animation: mg-in linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 55%;
+		}
+	}
+}
+@keyframes mg-in {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
 	}
 }
