@@ -280,14 +280,20 @@ export async function downloadWalmartReport(
 	} catch {
 		throw new Error('Walmart returned an invalid report download URL');
 	}
+	const marketplaceReport =
+		url.origin === endpointBase(credentials.sandbox) &&
+		['/v3/reports/getReport/', '/download/'].some((prefix) =>
+			url.pathname.startsWith(prefix),
+		);
+	const sandboxReport =
+		credentials.sandbox === true &&
+		url.origin === 'https://sandbox-assets.walmartapis.com' &&
+		url.pathname.startsWith('/reports/');
 	if (
-		url.origin !== endpointBase(credentials.sandbox) ||
+		(!marketplaceReport && !sandboxReport) ||
 		url.username ||
 		url.password ||
-		url.hash ||
-		!['/v3/reports/getReport/', '/download/'].some((prefix) =>
-			url.pathname.startsWith(prefix),
-		)
+		url.hash
 	) {
 		throw new Error(
 			'Walmart report download URL points outside the Marketplace report service',

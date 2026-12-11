@@ -102,7 +102,11 @@ function register(schema: z.ZodType<Event>, description: string) {
 					!partnerId ||
 					(event.payload.partnerId && event.payload.partnerId !== partnerId)
 				) {
-					return { success: true };
+					return {
+						success: false,
+						statusCode: 403,
+						error: 'Webhook does not match this account',
+					};
 				}
 			}
 			return {

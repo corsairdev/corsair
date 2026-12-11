@@ -50,12 +50,36 @@ describe('Walmart Marketplace contract', () => {
 					}),
 				);
 			} else {
-				fetchMock.mockResolvedValueOnce(Response.json({}));
+				const fixtures: Record<string, object> = {
+					'inventory.get': {
+						sku: 'MUG',
+						quantity: { unit: 'EACH', amount: 1 },
+					},
+					'inventory.update': {
+						sku: 'MUG',
+						quantity: { unit: 'EACH', amount: 1 },
+					},
+					'items.getTaxonomy': { itemTaxonomy: {} },
+					'items.list': { ItemResponse: [] },
+					'items.retire': { sku: 'MUG' },
+					'orders.get': {
+						purchaseOrderId: 'mock-order',
+						orderLines: {},
+						shippingInfo: {},
+					},
+					'returns.list': {
+						meta: { limit: 10, nextCursor: '', totalCount: 0 },
+						returnOrders: [],
+					},
+				};
+				fetchMock.mockResolvedValueOnce(Response.json(fixtures[id] ?? {}));
 			}
 			const args = docs.apiExamples[id]?.args ?? {};
-			await endpointFor(id)(context, args).catch((error: unknown) => {
-				if (fetchMock.mock.calls.length === 0) throw error;
-			});
+			const result = await endpointFor(id)(context, args);
+			expect(result).toBeDefined();
+			expect(fetchMock).toHaveBeenCalledTimes(
+				id === 'reports.download' ? 2 : 1,
+			);
 			const [raw, init] = fetchMock.mock.calls[0] ?? [];
 			const url = new URL(String(raw));
 			const path = operation.path.replace(/\{([^}]+)\}/g, (_, field: string) =>
@@ -245,4 +269,42 @@ it('retains the fulfillment address on an authenticated order read', async () =>
 	).resolves.toMatchObject({
 		shippingInfo: { postalAddress: { address1: 'Mock fulfillment address' } },
 	});
+});
+
+it.each(['items.getSpec', 'items.searchCatalog', 'prices.getInsights'])(
+	'rejects an HTML reply from read-only POST %s',
+	async (id) => {
+		expect(
+			walmartEndpointMeta[id as keyof typeof walmartEndpointMeta].riskLevel,
+		).toBe('read');
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response('<html>Unavailable</html>'));
+		await expect(
+			endpointFor(id)(context, docs.apiExamples[id]?.args),
+		).rejects.toThrow('response did not match its documented schema');
+	},
+);
+
+it('downloads a report from Walmart’s sandbox asset service without forwarding credentials', async () => {
+	const target =
+		'https://sandbox-assets.walmartapis.com/reports/mock-report.csv';
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ downloadUrl: target }))
+		.mockResolvedValueOnce(
+			new Response('sku\nMUG\n', { headers: { 'content-type': 'text/csv' } }),
+		);
+	const corsair = createCorsair({
+		plugins: [walmart({ accessToken: merchantToken, sandbox: true })],
+	});
+	await expect(
+		corsair.walmart.api.reports.download({ requestId: reportId }),
+	).resolves.toMatchObject({
+		contentType: 'text/csv',
+	});
+	expect(String(fetch.mock.calls[1]?.[0])).toBe(target);
+	expect(
+		new Headers(fetch.mock.calls[1]?.[1]?.headers).has('WM_SEC.ACCESS_TOKEN'),
+	).toBe(false);
 });

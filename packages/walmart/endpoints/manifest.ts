@@ -28,6 +28,8 @@ const OperationSchema = z
 		request: z.enum(['json', 'multipart', 'none']),
 		/** `json`: a JSON body. `file`: bytes returned as a Files output. */
 		response: z.enum(['json', 'file']),
+		/** Read-only operation that uses a method other than GET. */
+		readOnly: z.literal(true).optional(),
 		/** The input field that holds the whole body (a JSON array, a file). */
 		bodyField: z.string().optional(),
 		/** The content types a `file` route documents. */

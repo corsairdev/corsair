@@ -361,7 +361,11 @@ export function createWalmartOperation<Id extends WalmartOperationId>(
 		}
 		const parsed = getWalmartOutputSchema(id).safeParse(result);
 		if (!parsed.success) {
-			if (operation.method !== 'GET' && operation.response !== 'file') {
+			if (
+				!operation.readOnly &&
+				operation.method !== 'GET' &&
+				operation.response !== 'file'
+			) {
 				return {
 					success: true,
 					status: answer.status,

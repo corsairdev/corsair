@@ -202,3 +202,24 @@ it('uses the option partner ID with a stored webhook signing key', async () => {
 		db.cleanup();
 	}
 });
+
+it('refuses a different seller before the default seller hook runs', async () => {
+	const secret = 'mock-walmart-signing-key';
+	const after = jest.fn();
+	const corsair = createCorsair({
+		plugins: [
+			walmart({
+				webhookSecret: secret,
+				webhookPartnerId: 'mock-configured-seller',
+				webhookHooks: { reports: { statusChanged: { after } } },
+			}),
+		],
+	});
+	const body = event('mock-other-seller');
+	await expect(
+		processWebhook(corsair, sign(body, secret), body),
+	).resolves.toMatchObject({
+		response: { success: false, statusCode: 403 },
+	});
+	expect(after).not.toHaveBeenCalled();
+});
