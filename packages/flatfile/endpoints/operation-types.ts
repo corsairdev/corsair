@@ -2880,8 +2880,14 @@ type FlatfileProviderOutputs = {
 	'workbooks.update': FlatfileWorkbooksWorkbookResponse;
 };
 
+export type FlatfileAcknowledgement = {
+	ok: true;
+	status: number;
+	response?: FlatfileJsonValue;
+};
+
 export type FlatfileOperationOutputs = {
-	[Id in keyof FlatfileProviderOutputs]:
-		| FlatfileProviderOutputs[Id]
-		| { success: true };
+	[Id in keyof FlatfileProviderOutputs]: FlatfileProviderOutputs[Id] extends FileOutput
+		? FlatfileProviderOutputs[Id]
+		: FlatfileProviderOutputs[Id] | FlatfileAcknowledgement;
 };

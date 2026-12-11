@@ -29,7 +29,11 @@ test('lists records by page with the vendor-required header and bearer auth', as
 	});
 	await expect(
 		api.records.list(context, { sheetId, pageSize: 10, pageNumber: 2 }),
-	).resolves.toMatchObject({ data: { records: [{ id: 'us_rc_YOUR_ID' }] } });
+	).resolves.toMatchObject({
+		data: {
+			records: [{ id: 'us_rc_YOUR_ID' }],
+		},
+	});
 	expect(fetcher).toHaveBeenCalledWith(
 		base + '/sheets/us_sh_YOUR_ID/records?pageSize=10&pageNumber=2',
 		expect.objectContaining({ method: 'GET' }),
@@ -194,3 +198,69 @@ test.each([
 		);
 	},
 );
+
+test('rejects an empty record update and preserves the array wire shape', async () => {
+	const fetcher = reply({ data: [] });
+	await expect(
+		api.records.update(context, { sheetId: 'us_sh_YOUR_ID', body: [] }),
+	).rejects.toThrow();
+	expect(fetcher).not.toHaveBeenCalled();
+	await api.records.update(context, {
+		sheetId: 'us_sh_YOUR_ID',
+		body: [{ id: 'us_rc_YOUR_ID', values: { status: { value: 'reviewed' } } }],
+	});
+	expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual([
+		{ id: 'us_rc_YOUR_ID', values: { status: { value: 'reviewed' } } },
+	]);
+});
+
+test('keeps ordinary cells when a column is named token and masks signed URLs in arrays', async () => {
+	reply({
+		data: {
+			records: [
+				{
+					id: 'us_rc_YOUR_ID',
+					values: {
+						token: { value: 'blue' },
+						urls: {
+							value: [
+								'https://files.example/?token=private',
+								'https://example.com/public',
+							],
+						},
+					},
+				},
+			],
+		},
+	});
+	await expect(
+		api.records.list(context, { sheetId: 'us_sh_YOUR_ID' }),
+	).resolves.toMatchObject({
+		data: {
+			records: [
+				{
+					values: {
+						token: { value: 'blue' },
+						urls: { value: ['[REDACTED]', 'https://example.com/public'] },
+					},
+				},
+			],
+		},
+	});
+});
+
+test('downloads an HTML file declared as binary content', async () => {
+	const html = '<!doctype html><p>Template</p>';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(html, {
+			status: 200,
+			headers: { 'Content-Type': 'application/octet-stream' },
+		}),
+	);
+	await expect(
+		api.files.download(context, { fileId: 'us_fi_YOUR_ID' }),
+	).resolves.toMatchObject({
+		byteLength: Buffer.byteLength(html),
+		contentType: 'application/octet-stream',
+	});
+});

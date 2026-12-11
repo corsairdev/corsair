@@ -3,15 +3,19 @@ import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse, FileInput } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { FlatfileRequest } from '../client';
-import { FLATFILE_UPLOAD_MAX_BYTES, makeFlatfileRequest } from '../client';
+import {
+	FLATFILE_UPLOAD_MAX_BYTES,
+	makeFlatfileRequest,
+	scrubContacts,
+} from '../client';
 import type { FlatfileContext } from '../index';
 import { filterFlatfileOutput } from '../privacy';
 import type { FlatfileOperationDefinition } from './manifest';
 import {
 	flatfileInputFields,
 	flatfileOperationFor,
+	getFlatfileDocumentedOutputSchema,
 	getFlatfileInputSchema,
-	getFlatfileOutputSchema,
 	MASKED_KEY,
 	maskedIssuePath,
 } from './openapi-schema';
@@ -203,7 +207,9 @@ export function isUsableFile(
 	const head = new TextDecoder()
 		.decode(bytes.subarray(0, 1024))
 		.replace(/^[\s﻿]+/, '');
-	return !/^<(!doctype html|html)/i.test(head);
+	return (
+		type === 'application/octet-stream' || !/^<(!doctype html|html)/i.test(head)
+	);
 }
 
 // `unknown` because the value came from core's binary transport.
@@ -308,35 +314,43 @@ export function createFlatfileOperation<Id extends FlatfileOperationId>(
 			request.body = await buildForm(operation, valid, wire);
 		}
 
+		const fileRoute = operation.response === 'file';
+		if (fileRoute) request.responseType = 'binary';
+		const result = await makeFlatfileRequest(ctx, request);
 		let response: unknown;
-		if (operation.response === 'file') {
-			request.responseType = 'binary';
-			const binary = await makeFlatfileRequest(ctx, request);
-			if (!isBinaryResponse(binary))
-				throw new Error('Flatfile returned no file');
-			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
+		if (fileRoute) {
+			if (
+				!isBinaryResponse(result.data) ||
+				!isUsableFile(operation, result.data.bytes, result.data.contentType)
+			) {
 				throw new Error(`Flatfile ${id} answered without a file`);
 			}
-			response = toFileOutput(binary.bytes, binary.contentType, {
-				filename: fileNameFor(id, binary.contentType),
+			response = toFileOutput(result.data.bytes, result.data.contentType, {
+				filename: fileNameFor(id, result.data.contentType),
 			});
 		} else {
-			const result = await makeFlatfileRequest(ctx, request);
-			if (result === undefined)
-				return { success: true } as FlatfileOperationOutputs[Id];
-			response = filterFlatfileOutput(result);
+			response = filterFlatfileOutput(result.data);
 		}
-
-		// The output schema is built from the documented response; a body that
-		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getFlatfileOutputSchema(id).safeParse(response);
-		if (!parsedOutput.success) {
-			if (operation.method !== 'GET')
-				return { success: true } as FlatfileOperationOutputs[Id];
+		const parsedOutput =
+			getFlatfileDocumentedOutputSchema(id).safeParse(response);
+		const acknowledge =
+			!fileRoute &&
+			(response === undefined ||
+				(!parsedOutput.success && operation.method !== 'GET'));
+		if (!parsedOutput.success && !acknowledge) {
 			throw new Error(
 				`Flatfile ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
 		}
+		const output = acknowledge
+			? {
+					ok: true,
+					status: result.status,
+					...(response === undefined
+						? {}
+						: { response: scrubContacts(response) }),
+				}
+			: parsedOutput.data;
 
 		// Inputs and results hold file import and data onboarding: log only which operation ran.
 		await logEventFromContext(
@@ -345,6 +359,6 @@ export function createFlatfileOperation<Id extends FlatfileOperationId>(
 			{ operationId: id },
 			'completed',
 		);
-		return parsedOutput.data as FlatfileOperationOutputs[Id];
+		return output as FlatfileOperationOutputs[Id];
 	};
 }

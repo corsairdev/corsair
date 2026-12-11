@@ -9,12 +9,27 @@ export function filterFlatfileOutput(value: unknown, depth = 0): unknown {
 	if (typeof value === 'string')
 		return keyedLink.test(value) ? undefined : value;
 	if (Array.isArray(value))
-		return value.map((item) => filterFlatfileOutput(item, depth + 1));
+		return value.map((item) => {
+			const filtered = filterFlatfileOutput(item, depth + 1);
+			return filtered === undefined ? '[REDACTED]' : filtered;
+		});
 	if (typeof value !== 'object' || value === null) return value;
 	return Object.fromEntries(
 		Object.entries(value).flatMap(([name, child]) => {
 			if (confidential.test(name)) return [];
-			const filtered = filterFlatfileOutput(child, depth + 1);
+			const filtered =
+				name === 'values' &&
+				'id' in value &&
+				child &&
+				typeof child === 'object' &&
+				!Array.isArray(child)
+					? Object.fromEntries(
+							Object.entries(child).map(([column, cell]) => [
+								column,
+								filterFlatfileOutput(cell, depth + 1),
+							]),
+						)
+					: filterFlatfileOutput(child, depth + 1);
 			return filtered === undefined ? [] : [[name, filtered]];
 		}),
 	);

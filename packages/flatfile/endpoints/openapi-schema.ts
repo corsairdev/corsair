@@ -211,6 +211,13 @@ function schemaFromOpenApi(
 			}
 			cache.set(cacheKey, schema);
 		}
+		if (
+			strict &&
+			typeof value.minItems === 'number' &&
+			schema instanceof z.ZodArray
+		) {
+			schema = schema.min(value.minItems);
+		}
 		return value.nullable === true ? schema.nullable() : schema;
 	}
 
@@ -483,7 +490,7 @@ function buildOutputSchema(operation: FlatfileOperationDefinition): z.ZodType {
 	return schema;
 }
 
-export function getFlatfileOutputSchema(id: string): z.ZodType {
+export function getFlatfileDocumentedOutputSchema(id: string): z.ZodType {
 	let schema = outputSchemaCache.get(id);
 	if (!schema) {
 		schema = buildOutputSchema(flatfileOperationFor(id));
@@ -505,6 +512,23 @@ export function flatfileSchemaEntry(id: string): {
 			return getFlatfileOutputSchema(id);
 		},
 	};
+}
+
+const acknowledgement = z.strictObject({
+	ok: z.literal(true),
+	status: z.number().int(),
+	response: z.json().optional(),
+});
+const acknowledgementSchemas = new Map<string, z.ZodType>();
+export function getFlatfileOutputSchema(id: string): z.ZodType {
+	const documented = getFlatfileDocumentedOutputSchema(id);
+	if (flatfileOperationFor(id).response === 'file') return documented;
+	let output = acknowledgementSchemas.get(id);
+	if (!output) {
+		output = z.union([acknowledgement, documented]);
+		acknowledgementSchemas.set(id, output);
+	}
+	return output;
 }
 
 function lazyRecord(

@@ -1,10 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
-import { ApiError, request } from 'corsair/http';
+import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import { flatfileDefinitions, flatfileOperations } from './endpoints/manifest';
 
 /**
@@ -94,22 +90,6 @@ function flatfileBaseUrl(value?: string): string {
 	return origin + '/v1';
 }
 
-function configFor(base: string, key: string, timeoutMs?: number) {
-	return {
-		BASE: base,
-		VERSION: '1',
-		WITH_CREDENTIALS: false,
-		CREDENTIALS: 'omit',
-		ENCODE_PATH: encodeFlatfilePathValue,
-		TIMEOUT: Math.ceil(timeoutMs ?? FLATFILE_DEFAULT_TIMEOUT_MS),
-		HEADERS: {
-			Accept: 'application/json',
-			'X-Disable-Hooks': 'true',
-			Authorization: `Bearer ${key}`,
-		},
-	} satisfies OpenAPIConfig;
-}
-
 /**
  * A 429 is retried three times by withCappedRateLimitWaits: after `Retry-After` in seconds when it is a minute or less, with a backoff of 1, 2 and 4 seconds when the header is missing; a longer `Retry-After` fails at once.
  */
@@ -121,26 +101,25 @@ export const FLATFILE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'Retry-After' },
 };
 
-function mediaTypeFor(options: FlatfileRequest): string | undefined {
-	const body = options.body;
-	if (body === undefined) return undefined;
-	if (typeof FormData !== 'undefined' && body instanceof FormData) {
-		return undefined;
-	}
-	return 'application/json';
+function retryAfter(response: Response): number | undefined {
+	const value = response.headers.get('retry-after');
+	if (!value) return undefined;
+	const wait = /^\d+$/.test(value)
+		? Number(value) * 1000
+		: Date.parse(value) - Date.now();
+	return Number.isFinite(wait) ? Math.max(0, wait) : undefined;
 }
 
-/**
- * Sends one Flatfile call through core's transport (a 429 is retried by
- * withCappedRateLimitWaits) and raises `ApiError` with the status.
- */
+/** Send credentials only to the configured Flatfile HTTPS host. */
 export async function makeFlatfileRequest(
 	ctx: FlatfileCallContext,
 	options: FlatfileRequest,
-): Promise<unknown> {
-	if (!ctx.key) {
-		throw new AuthMissingError('flatfile', 'api_key');
-	}
+) {
+	if (!ctx.key) throw new AuthMissingError('flatfile', 'api_key');
+	const key = ctx.key;
+	const path = options.path.replace(/\{(\w+)\}/g, (_, name: string) =>
+		encodeFlatfilePathValue(options.pathParameters?.[name] ?? ''),
+	);
 	const stored = await tryGetStoredKey(() => ctx.keys?.get_api_origin?.());
 	const selected =
 		stored?.trim() ||
@@ -148,32 +127,91 @@ export async function makeFlatfileRequest(
 			? ctx.options.apiOrigin?.trim()
 			: undefined);
 	const base = flatfileBaseUrl(selected);
-	const config = configFor(base, ctx.key, options.timeoutMs);
+	const url = new URL(base + path);
+	for (const [name, value] of Object.entries(options.query ?? {})) {
+		for (const item of Array.isArray(value) ? value : [value])
+			url.searchParams.append(name, String(item));
+	}
+	const headers = new Headers(options.headers);
+	headers.set('Accept', 'application/json');
+	headers.set('Authorization', `Bearer ${key}`);
+	headers.set('X-Disable-Hooks', 'true');
+	let body: string | FormData | undefined;
+	if (options.body instanceof FormData) body = options.body;
+	else if (options.body !== undefined) {
+		body = JSON.stringify(options.body);
+		headers.set('Content-Type', 'application/json');
+	}
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
 		path: options.pathParameters,
 		query: options.query,
-		headers: options.headers,
 		body: options.body,
-		mediaType: mediaTypeFor(options),
-		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
-	try {
-		const rateLimit = FLATFILE_RATE_LIMIT_CONFIG;
-		return await withCappedRateLimitWaits(
-			() =>
-				request<unknown>(config, requestOptions, {
-					rateLimitConfig: { ...rateLimit, maxRetries: 0 },
-				}),
-			rateLimit,
-		);
-	} catch (error) {
-		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base);
-		}
-		throw error;
-	}
+	return withCappedRateLimitWaits(
+		async () => {
+			const result = await fetch(url.toString(), {
+				method: options.method,
+				headers,
+				body,
+				redirect: 'error',
+				credentials: 'omit',
+				signal: AbortSignal.timeout(
+					options.timeoutMs ?? FLATFILE_DEFAULT_TIMEOUT_MS,
+				),
+			});
+			if (result.ok && options.responseType === 'binary') {
+				return {
+					data: {
+						bytes: new Uint8Array(await result.arrayBuffer()),
+						contentType: result.headers.get('Content-Type'),
+					},
+					status: result.status,
+				};
+			}
+			// Headers already report the write as accepted even if the connection
+			// fails while streaming the response body.
+			const raw = await result.text().catch(() => undefined);
+			if (raw === undefined && result.ok && options.method === 'GET') {
+				throw new Error('Flatfile response body could not be read');
+			}
+			let data: unknown = raw;
+			if (raw?.trim()) {
+				try {
+					data = JSON.parse(raw);
+				} catch {
+					/* Some routes return plain text. */
+				}
+			} else {
+				data = undefined;
+			}
+			if (!result.ok) {
+				const error = new ApiError(
+					requestOptions,
+					{
+						url: base + options.path,
+						status: result.status,
+						statusText: result.statusText,
+						ok: false,
+						body: data,
+					},
+					'Flatfile request failed',
+					{ retryAfter: retryAfter(result) },
+				);
+				throw withoutRequestData(error, key, base);
+			}
+			return {
+				data,
+				status: result.status,
+			};
+		},
+		{
+			...FLATFILE_RATE_LIMIT_CONFIG,
+			maxRetries:
+				options.method === 'GET' ? FLATFILE_RATE_LIMIT_CONFIG.maxRetries : 0,
+		},
+	);
 }
 
 /** The longest Retry-After this client waits out; a longer one fails at once. */
